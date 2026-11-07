@@ -22,3 +22,6 @@ apps/web/partials
 
 # Maquettes HTML de la refonte (pages autonomes, gardées telles qu'elles ont été validées)
 UIUX/*.html
+
+# Skills de design d'autres auteurs, gardés tels qu'ils sont publiés (sources et commits : UIUX/README.md)
+.claude/skills

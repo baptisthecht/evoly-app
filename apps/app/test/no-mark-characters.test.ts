@@ -18,6 +18,7 @@ describe("typographie", () => {
         (p) =>
           p &&
           !p.startsWith("legacy/") &&
+          !p.startsWith(".claude/skills/") &&
           !p.includes("/prisma/migrations/") &&
           !BINARY.test(p) &&
           !p.endsWith("no-mark-characters.test.ts"),
