@@ -1,11 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { effectiveEnd, PALETTE } from "@evoly/core";
-import { formatDateTime, type Locale } from "@evoly/i18n";
-import { inkOn } from "@evoly/ui";
+import { effectiveEnd } from "@evoly/core";
+import { formatDateTime, toLocale, type Locale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { findOrderIdByToken } from "../checkout";
-import { emailBrandFor } from "../email/brand";
+import { walletIdentityFor, type WalletIdentity } from "./identity";
 
 export interface WalletTicket {
   ticketId: string;
@@ -27,10 +26,10 @@ export interface WalletTicket {
     city: string | null;
     country: string | null;
   };
-  organizationName: string;
+  organizationId: string;
   locale: Locale;
-  background: string;
-  foreground: string;
+  /** Nom, logo, icône et couleurs de l'organisateur, comme la page des billets et le PDF (RG-BRD-02). */
+  brand: WalletIdentity;
   /** faux : billet désactivé, son pass est annulé (RG-POST-04) */
   valid?: boolean;
 }
@@ -81,9 +80,8 @@ export async function walletTicketById(
     },
   });
   if (!t) return null;
-  const brand = await emailBrandFor(t.order.organizationId);
-  const locale = (t.order.buyerLocale === "en" ? "en" : "fr") as Locale;
-  const background = brand.primary ?? PALETTE.charbon;
+  const brand = await walletIdentityFor(t.order.organizationId, t.event.id);
+  const locale = toLocale(t.order.buyerLocale); // langue de l'acheteur, comme ses billets en PDF
   return {
     ticketId: t.id,
     code: t.code,
@@ -106,17 +104,16 @@ export async function walletTicketById(
       city: t.event.city,
       country: t.event.country,
     },
-    organizationName: brand.fromName,
+    organizationId: t.order.organizationId,
     locale,
-    background,
-    foreground: inkOn(background),
+    brand,
     valid:
       ["VALID", "CHECKED_IN"].includes(t.status) &&
       ["PAID", "PARTIALLY_REFUNDED"].includes(t.order.status),
   };
 }
 
-/** RG-POST-04 : empreinte de ce qu'affiche le pass ; un passage à l'entrée ne la change pas. */
+/** RG-POST-04 : empreinte de ce qu'affiche le pass (marque comprise) ; un passage à l'entrée ne la change pas. */
 export function walletFingerprint(
   t: WalletTicket & { valid: boolean },
 ): string {
@@ -132,8 +129,7 @@ export function walletFingerprint(
         t.typeName,
         t.holder,
         t.seat,
-        t.organizationName,
-        t.background,
+        t.brand,
         t.valid,
       ]),
     )

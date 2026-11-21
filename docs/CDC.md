@@ -945,6 +945,8 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 
 **PDF d'un billet** : QR code grand format, code court, événement, date, lieu, tarif, titulaire, référence de commande, siège (P2), logo de l'organisation (Pro) ou d'Evoly.
 
+**Pass wallet d'un billet** (Apple Wallet, Google Wallet) : QR code et code court, événement, date, lieu, tarif, place, titulaire, référence de commande, dans la langue de l'acheteur. Il porte l'identité de l'organisateur avec la règle de la page des billets et du PDF (RG-BRD-02, RG-BRD-03) : en Pro, le nom affiché, le logo et le favicon de la marque, la couleur principale en fond et la couleur d'accent sur les libellés (ajustée pour rester lisible), le style propre de l'événement remplaçant la marque réglage par réglage ; en Free, le nom de l'organisation avec le logo, l'icône et les couleurs d'Evoly. Si moins de la moitié du logo ressort sur la couleur principale (contraste de 3:1), le pass prend le fond de la page, où le logo est fait pour être lu. La mention « Billetterie Evoly » y figure quand la page et le PDF l'affichent.
+
 **Règles**
 
 - RG-POST-01 : le lien magique est un jeton aléatoire dont seul le hachage est stocké. Il ne donne accès qu'à une commande.

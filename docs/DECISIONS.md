@@ -3,6 +3,25 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 21 novembre 2026 : pass Wallet aux couleurs de l'organisateur
+
+Maquettes validées par le porteur du projet : `UIUX/wallet-pass.html`. Le pass Apple et le pass Google suivent la règle
+de la page des billets et du PDF (section 9.12 du cahier des charges).
+
+- **Pro** : nom affiché de la marque, son logo seul (le nom n'est pas répété à côté), son favicon comme icône (sinon
+  celle d'Evoly, comme l'onglet du navigateur), la couleur principale en fond, la couleur d'accent sur les libellés.
+  Sans logo, le nom affiché en texte, jamais le logo d'Evoly.
+- **Style propre de l'événement** : ses couleurs remplacent celles de la marque, réglage par réglage ; le logo reste
+  celui de l'organisation.
+- **Free** : comme avant (logo d'Evoly, nom de l'organisation à côté, fond charbon), avec les libellés en rose Evoly.
+- **Logo peu lisible** (option B retenue) : si moins de la moitié du logo ressort sur la couleur principale, le pass prend
+  le fond de la page, où le logo est fait pour être lu. L'option A (toujours la couleur principale, comme le bandeau du
+  PDF) a été écartée.
+- **Mention « Billetterie Evoly »** au verso du pass Apple et dans le détail du pass Google, quand la page et le PDF
+  l'affichent.
+- Pour plus tard : la même mesure du logo pour le bandeau du PDF ; le PDF aligné sur la page en fin d'offre Pro ; le
+  pass dans l'aperçu de la page Marque.
+
 ## 7 novembre 2026 : conformité aux maquettes A3, toutes les pages
 
 Le porteur du projet veut chaque écran conforme aux maquettes « à 100 % ». Les écrans maquettés sont comparés pixel par

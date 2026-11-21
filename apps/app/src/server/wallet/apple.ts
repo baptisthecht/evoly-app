@@ -5,6 +5,7 @@ import { strToU8, zipSync } from "fflate";
 import forge from "node-forge";
 import { env } from "@/lib/env";
 import { ICON, ICON_2X, ICON_3X, LOGO, LOGO_2X } from "./assets";
+import { appleIcon, appleLogo } from "./images";
 import { rgb, type WalletTicket } from "./ticket";
 
 export interface AppleCredentials {
@@ -53,6 +54,7 @@ const LABELS = {
     info: "À savoir",
     infoText:
       "Présentez ce QR code à l’entrée. Il n’est valable qu’une fois : ne le partagez pas.",
+    poweredBy: "Billetterie Evoly",
   },
   en: {
     seat: "SEAT",
@@ -67,6 +69,7 @@ const LABELS = {
     info: "Good to know",
     infoText:
       "Show this QR code at the entrance. It works only once: don't share it.",
+    poweredBy: "Evoly ticketing",
   },
   es: {
     seat: "PLAZA",
@@ -81,6 +84,7 @@ const LABELS = {
     info: "Información",
     infoText:
       "Muestra este código QR en el acceso. Solo vale una vez: no lo compartas.",
+    poweredBy: "Venta de entradas Evoly",
   },
   de: {
     seat: "PLATZ",
@@ -95,6 +99,7 @@ const LABELS = {
     info: "Gut zu wissen",
     infoText:
       "Zeigen Sie diesen QR-Code am Eingang vor. Er gilt nur einmal: Geben Sie ihn nicht weiter.",
+    poweredBy: "Ticketing von Evoly",
   },
   it: {
     seat: "POSTO",
@@ -109,6 +114,7 @@ const LABELS = {
     info: "Da sapere",
     infoText:
       "Mostra questo codice QR all’ingresso. Vale una sola volta: non condividerlo.",
+    poweredBy: "Biglietteria Evoly",
   },
   pt: {
     seat: "LUGAR",
@@ -123,6 +129,7 @@ const LABELS = {
     info: "A saber",
     infoText:
       "Apresente este código QR à entrada. Só é válido uma vez: não o partilhe.",
+    poweredBy: "Bilheteira Evoly",
   },
   nl: {
     seat: "PLAATS",
@@ -137,6 +144,7 @@ const LABELS = {
     info: "Goed om te weten",
     infoText:
       "Toon deze QR-code aan de ingang. Hij is maar één keer geldig: deel hem niet.",
+    poweredBy: "Ticketverkoop door Evoly",
   },
 } as const;
 
@@ -165,12 +173,13 @@ export function passJson(
     webServiceURL: `${env().NEXT_PUBLIC_APP_URL}/api/wallet/apple`,
     authenticationToken: applePassToken(t.ticketId),
     ...(t.valid === false ? { voided: true } : {}),
-    organizationName: t.organizationName,
+    // RG-BRD-02 : nom, logo et couleurs de l'organisateur ; le nom n'est pas répété à côté d'un logo de marque
+    organizationName: t.brand.name,
     description: `${t.title} - ${t.typeName}`,
-    logoText: t.organizationName,
-    backgroundColor: rgb(t.background),
-    foregroundColor: rgb(t.foreground),
-    labelColor: rgb(t.foreground),
+    ...(t.brand.logoText ? { logoText: t.brand.logoText } : {}),
+    backgroundColor: rgb(t.brand.background),
+    foregroundColor: rgb(t.brand.foreground),
+    labelColor: rgb(t.brand.label),
     relevantDate: t.startsAt.toISOString(),
     expirationDate: new Date(t.endsAt.getTime() + 24 * 3_600_000).toISOString(),
     barcodes: [
@@ -204,6 +213,16 @@ export function passJson(
         { key: "order", label: L.order, value: t.reference },
         { key: "code", label: L.code, value: t.shortCode },
         { key: "info", label: L.info, value: L.infoText },
+        // RG-BRD-03 : mention d'Evoly quand la page et le PDF l'affichent
+        ...(t.brand.poweredBy
+          ? [
+              {
+                key: "evoly",
+                value: `${L.poweredBy} · evoly.me`,
+                attributedValue: `${L.poweredBy} · <a href="https://evoly.me">evoly.me</a>`,
+              },
+            ]
+          : []),
       ],
     },
   };
@@ -244,18 +263,38 @@ function signManifest(
   );
 }
 
+/** Images du pass : logo et favicon de la marque (Pro), sinon logo et icône d'Evoly ; Pro sans logo : le nom seul. */
+async function passImages(
+  t: WalletTicket,
+): Promise<Record<string, Uint8Array>> {
+  const scale = ["", "@2x", "@3x"];
+  const icon: Uint8Array[] = (t.brand.iconUrl &&
+    (await appleIcon(t.brand.iconUrl))) || [ICON, ICON_2X, ICON_3X];
+  const logo: Uint8Array[] | null = t.brand.logoUrl
+    ? await appleLogo(t.brand.logoUrl)
+    : t.brand.evolyLogo
+      ? [LOGO, LOGO_2X]
+      : null;
+  const files: Record<string, Uint8Array> = {};
+  icon.forEach((b, i) => (files[`icon${scale[i]}.png`] = new Uint8Array(b)));
+  logo?.forEach((b, i) => (files[`logo${scale[i]}.png`] = new Uint8Array(b)));
+  return files;
+}
+
 /** US-POST-03 : fichier .pkpass (archive signée : pass.json, images, manifest.json, signature). */
-export function buildPkpass(
+export async function buildPkpass(
   t: WalletTicket,
   creds: AppleCredentials,
-): Uint8Array {
+): Promise<Uint8Array> {
+  const images = await passImages(t);
+  // logo de la marque devenu illisible entre-temps : le nom à sa place, jamais un pass sans nom ni logo
+  const brand =
+    t.brand.logoUrl && !images["logo.png"]
+      ? { ...t.brand, logoUrl: null, logoText: t.brand.name }
+      : t.brand;
   const files: Record<string, Uint8Array> = {
-    "pass.json": strToU8(JSON.stringify(passJson(t, creds))),
-    "icon.png": new Uint8Array(ICON),
-    "icon@2x.png": new Uint8Array(ICON_2X),
-    "icon@3x.png": new Uint8Array(ICON_3X),
-    "logo.png": new Uint8Array(LOGO),
-    "logo@2x.png": new Uint8Array(LOGO_2X),
+    "pass.json": strToU8(JSON.stringify(passJson({ ...t, brand }, creds))),
+    ...images,
   };
   const manifest = strToU8(
     JSON.stringify(

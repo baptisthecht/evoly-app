@@ -1,4 +1,5 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
+import { LOCALES } from "@evoly/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalletTicket } from "@/server/wallet/ticket";
 
@@ -35,10 +36,19 @@ const ticket = (over: Partial<WalletTicket> = {}): WalletTicket => ({
     city: "Bruxelles",
     country: "BE",
   },
-  organizationName: "Club",
+  organizationId: "org1",
   locale: "fr",
-  background: "#1B4D8C",
-  foreground: "#FFFFFF",
+  brand: {
+    name: "Club",
+    logoText: "Club",
+    logoUrl: null,
+    evolyLogo: true,
+    iconUrl: null,
+    background: "#1B4D8C",
+    foreground: "#FFFFFF",
+    label: "#FFB8E8",
+    poweredBy: true,
+  },
   ...over,
 });
 const dayAfter = (d: Date) =>
@@ -148,6 +158,54 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
     expect("voided" in passJson(ticket({ valid: true }), creds)).toBe(false);
   });
 
+  it("marque (RG-BRD-02) : nom de l'organisateur, libellés dans sa couleur, rien à côté de son logo ; sans logo, son nom", () => {
+    const p = passJson(
+      ticket({
+        brand: {
+          ...ticket().brand,
+          name: "Ondes Nocturnes",
+          logoText: null,
+          logoUrl: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
+          evolyLogo: false,
+          background: "#0E4D3A",
+          label: "#E8C15A",
+          poweredBy: false,
+        },
+      }),
+      creds,
+    );
+    expect(p).toMatchObject({
+      organizationName: "Ondes Nocturnes",
+      backgroundColor: "rgb(14, 77, 58)",
+      foregroundColor: "rgb(255, 255, 255)",
+      labelColor: "rgb(232, 193, 90)",
+    });
+    expect("logoText" in p).toBe(false);
+    expect(keys(p.eventTicket.backFields)).toEqual(["order", "code", "info"]);
+    expect(passJson(ticket(), creds)).toMatchObject({
+      organizationName: "Club",
+      logoText: "Club",
+      labelColor: "rgb(255, 184, 232)",
+    });
+  });
+
+  it("mention « Billetterie Evoly » au verso, comme sur la page et le PDF : dans les 7 langues, avec un lien", () => {
+    const mentions = LOCALES.map(
+      (locale) =>
+        passJson(ticket({ locale }), creds).eventTicket.backFields.find(
+          (f) => f.key === "evoly",
+        ) as { value: string; attributedValue: string },
+    );
+    for (const m of mentions) {
+      expect(m.value).toMatch(/Evoly.* · evoly\.me$/);
+      expect(m.attributedValue).toContain(
+        '<a href="https://evoly.me">evoly.me</a>',
+      );
+    }
+    expect(mentions[0]!.value).toBe("Billetterie Evoly · evoly.me");
+    expect(new Set(mentions.map((m) => m.value)).size).toBe(LOCALES.length);
+  });
+
   it("libellés dans la langue de l'acheteur, et toujours un libellé pour une autre langue", () => {
     expect(
       passJson(ticket({ locale: "en" }), creds).eventTicket.auxiliaryFields[1],
@@ -230,6 +288,68 @@ describe("carte Google Wallet (US-POST-03)", () => {
         googleWalletClaims(ticket({ place: "" }), g, "https://x", now).payload
           .eventTicketClasses[0]!,
     ).toBe(false);
+  });
+
+  it("marque (RG-BRD-02) : nom, couleur, logo rond et logo large de l'organisateur ; sans marque, le logo rond d'Evoly", () => {
+    const free = googleWalletClaims(ticket(), g, "https://x", now).payload
+      .eventTicketClasses[0]!;
+    expect(free).toMatchObject({
+      issuerName: "Club",
+      hexBackgroundColor: "#1B4D8C",
+      logo: {
+        sourceUri: {
+          uri: expect.stringMatching(/\/api\/wallet\/images\/evoly\.png$/),
+        },
+        contentDescription: { defaultValue: { language: "fr", value: "Club" } },
+      },
+    });
+    expect("wideLogo" in free).toBe(false);
+    const pro = googleWalletClaims(
+      ticket({
+        organizationId: "cmorg0000001",
+        brand: {
+          ...ticket().brand,
+          name: "Ondes Nocturnes",
+          logoText: null,
+          logoUrl: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
+          iconUrl: "https://files.evoly.me/orgs/cmorg0000001/favicon-b.png",
+          evolyLogo: false,
+          background: "#0E4D3A",
+        },
+      }),
+      g,
+      "https://x",
+      now,
+    ).payload.eventTicketClasses[0]!;
+    expect(pro).toMatchObject({
+      issuerName: "Ondes Nocturnes",
+      hexBackgroundColor: "#0E4D3A",
+    });
+    expect(pro.logo.sourceUri.uri).toMatch(
+      /\/api\/wallet\/images\/cmorg0000001-logo-[0-9a-f]{12}\.png$/,
+    );
+    expect(pro.wideLogo!.sourceUri.uri).toMatch(
+      /\/api\/wallet\/images\/cmorg0000001-wide-[0-9a-f]{12}\.png$/,
+    );
+  });
+
+  it("mention Evoly dans le détail du billet, dans la langue de l'acheteur ; liste vide sans mention", () => {
+    const links = (over: Partial<WalletTicket>) =>
+      googleWalletClaims(ticket(over), g, "https://x", now).payload
+        .eventTicketObjects[0]!.linksModuleData.uris;
+    expect(links({})).toEqual([
+      {
+        id: "evoly",
+        uri: "https://evoly.me",
+        description: "Billetterie Evoly",
+      },
+    ]);
+    expect(links({ locale: "nl" })[0]!.description).toBe(
+      "Ticketverkoop door Evoly",
+    );
+    expect(links({ brand: { ...ticket().brand, poweredBy: false } })).toEqual(
+      [],
+    );
   });
 
   it("sans titulaire ni place : ces champs n'apparaissent pas", () => {

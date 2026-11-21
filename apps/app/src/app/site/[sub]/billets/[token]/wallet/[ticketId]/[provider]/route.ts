@@ -33,7 +33,7 @@ export async function GET(
     const creds = appleCredentials();
     if (!creds)
       return new Response("Apple Wallet n’est pas configuré", { status: 404 });
-    return new Response(Buffer.from(buildPkpass(ticket, creds)), {
+    return new Response(Buffer.from(await buildPkpass(ticket, creds)), {
       headers: {
         ...headers,
         "content-type": "application/vnd.apple.pkpass",

@@ -123,6 +123,40 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
     expect(passJson(t2, APPLE)).toMatchObject({ voided: true });
   });
 
+  it("marque ou style de l'événement modifiés : empreinte changée, les passes déjà ajoutés prennent la nouvelle identité", async () => {
+    const { event, ticket } = await billet();
+    const t0 = (await walletTicketById(ticket.id))!;
+    expect(t0.brand).toMatchObject({ evolyLogo: true, background: "#222222" });
+    await db.subscription.create({
+      data: {
+        organizationId: event.organizationId,
+        planId: "pro",
+        status: "ACTIVE",
+      },
+    });
+    await db.organizationBrand.create({
+      data: {
+        organizationId: event.organizationId,
+        displayName: "Ondes Nocturnes",
+        primaryColor: "#2B2F8F",
+      },
+    });
+    const t1 = (await walletTicketById(ticket.id))!;
+    expect(t1.brand).toMatchObject({
+      name: "Ondes Nocturnes",
+      evolyLogo: false,
+      background: "#2B2F8F",
+    });
+    expect(walletFingerprint(t1)).not.toBe(walletFingerprint(t0));
+    await db.event.update({
+      where: { id: event.id },
+      data: { primaryColor: "#0E4D3A" },
+    });
+    const t2 = (await walletTicketById(ticket.id))!;
+    expect(t2.brand.background).toBe("#0E4D3A");
+    expect(walletFingerprint(t2)).not.toBe(walletFingerprint(t1));
+  });
+
   it("service web Apple : jeton propre au billet ; inscription d'un téléphone, passes modifiés depuis sa dernière synchronisation, désinscription", async () => {
     const { ticket } = await billet();
     const autre = await billet();
@@ -198,6 +232,14 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
     expect(
       calls.filter((c) => c.url.includes("/eventTicketClass/")),
     ).toHaveLength(1);
+    // l'événement mis à jour chez Google garde le nom, le logo et la couleur de l'organisateur
+    expect(
+      JSON.parse(calls.find((c) => c.url.includes("/eventTicketClass/"))!.body),
+    ).toMatchObject({
+      issuerName: expect.stringMatching(/^Club /),
+      hexBackgroundColor: "#222222",
+      logo: { sourceUri: { uri: expect.stringMatching(/\/evoly\.png$/) } },
+    });
     expect(
       JSON.parse(
         calls.find((c) => c.url.includes("/eventTicketObject/"))!.body,

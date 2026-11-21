@@ -11,3 +11,4 @@ tableau de bord ; les décisions sont dans [`docs/DECISIONS.md`](../docs/DECISIO
 | `propositions-a3.html` | **A3 retenue**, cinq façons de montrer les prochains événements ; l'option 2 (bandeau) est choisie               |
 | `pages-a3.html`        | A3 sur Événements, vue d'ensemble d'un événement, Commandes, Tarifs avec une fenêtre, Réglages, téléphone        |
 | `pages-a3-suite.html`  | A3 sur Finances, Marketing (campagnes), Équipe (membres et rôles)                                                |
+| `wallet-pass.html`     | Pass Apple Wallet et Google Wallet aux couleurs de l'organisateur (21 novembre 2026, option B retenue)           |

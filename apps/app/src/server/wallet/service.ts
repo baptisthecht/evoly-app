@@ -75,7 +75,7 @@ export async function latestPass(serial: string) {
     select: { walletUpdatedAt: true },
   });
   return {
-    bytes: buildPkpass(t, creds),
+    bytes: await buildPkpass(t, creds),
     lastModified: tk?.walletUpdatedAt ?? new Date(),
   };
 }

@@ -59,10 +59,13 @@ export async function emailBrandFor(
   };
 }
 
-/** Octets du logo pour le PDF (PNG ou JPEG ; WebP non pris en charge par les PDF standard). */
-export async function logoBytes(
+type ImageType = NonNullable<ReturnType<typeof sniffImage>>;
+
+/** Octets d'une image de la marque (logo, favicon) dans l'un des formats acceptés : fichier local, sinon téléchargé. */
+export async function brandImageBytes<T extends ImageType>(
   url: string | null,
-): Promise<{ bytes: Uint8Array; type: "image/png" | "image/jpeg" } | null> {
+  types: readonly T[],
+): Promise<{ bytes: Uint8Array; type: T } | null> {
   if (!url) return null;
   try {
     const prefix = publicFileUrl("");
@@ -74,10 +77,15 @@ export async function logoBytes(
       bytes = res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
     }
     const type = bytes ? sniffImage(bytes) : null;
-    return bytes && (type === "image/png" || type === "image/jpeg")
-      ? { bytes, type }
+    return bytes && type && (types as readonly ImageType[]).includes(type)
+      ? { bytes, type: type as T }
       : null;
   } catch {
     return null;
   }
+}
+
+/** Octets du logo pour le PDF (PNG ou JPEG ; WebP non pris en charge par les PDF standard). */
+export function logoBytes(url: string | null) {
+  return brandImageBytes(url, ["image/png", "image/jpeg"] as const);
 }

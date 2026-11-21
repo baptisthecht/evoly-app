@@ -98,7 +98,7 @@ describe("Apple Wallet et Google Wallet (US-POST-03)", () => {
   it("pass Apple : fichiers, manifeste d'empreintes, signature PKCS#7 vérifiée par OpenSSL", async () => {
     const p = await purchase();
     const t = (await walletTicket(p.token, p.tickets[0]!.id))!;
-    const files = unzipSync(buildPkpass(t, apple));
+    const files = unzipSync(await buildPkpass(t, apple));
     expect(Object.keys(files).sort()).toEqual([
       "icon.png",
       "icon@2x.png",
