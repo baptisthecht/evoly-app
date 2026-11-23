@@ -1423,7 +1423,9 @@
     "TRIAL_ALREADY_USED": "O teste gratuito já foi usado para esta organização.",
     "PAYMENT_PENDING": "Já há um pagamento em processamento: tente de novo dentro de alguns minutos.",
     "NOT_SUBSCRIBED": "Esta organização não tem nenhuma subscrição em curso.",
-    "PUBLISH_MOLLIE_REQUIRED": "Ligue uma conta Mollie ativa para vender bilhetes pagos."
+    "PUBLISH_MOLLIE_REQUIRED": "Ligue uma conta Mollie ativa para vender bilhetes pagos.",
+    "OFFER_UNAVAILABLE": "Esta oferta já não está disponível.",
+    "TRIAL_NOT_OFFERED": "O teste gratuito não é proposto a esta organização: aproveite antes a oferta indicada."
   },
   "eventSettings": {
     "unsaved": "Alterações em curso…",
@@ -2102,7 +2104,14 @@
     "keepInterval_YEAR": "Manter o anual",
     "subscribeDeferred": "Nada a pagar antes de {date}, no fim do seu período atual: a primeira cobrança é feita nesse dia e depois em cada renovação. Na página segura da Mollie, registe o seu cartão ou a sua conta (Bancontact) com um pagamento de verificação de {amount}, reembolsado de imediato. Pode cancelar a qualquer momento, com efeito no fim do período.",
     "statusScheduled": "Subscrição registada: nada a pagar antes de {date}, no fim do seu período atual. Depois, {price} {interval}.",
-    "returnScheduled": "Está registado: nada a pagar antes de {date}, data da primeira cobrança. Os {amount} de verificação são-lhe reembolsados."
+    "returnScheduled": "Está registado: nada a pagar antes de {date}, data da primeira cobrança. Os {amount} de verificação são-lhe reembolsados.",
+    "offerCta": "{duration} de Pro por {price}",
+    "offerDuration_MONTH": "{count, plural, one {# mês} other {# meses}}",
+    "offerDuration_DAY": "{count, plural, one {# dia} other {# dias}}",
+    "offerTerms": "Pago uma só vez na página segura da Mollie, com cartão ou Bancontact. Pro durante {duration} a partir do pagamento, depois regressa ao Free sem perder nada: nada é cobrado a seguir.",
+    "returnOffer": "Pagamento recebido: Pro até {date}. A fatura segue por e-mail.",
+    "returnOfferRefunded": "Pagamento recebido, mas esta oferta já não está disponível: será reembolsado.",
+    "statusOffer": "Pro até {date}, com a sua oferta. Subscreva para o manter depois."
   },
   "brand": {
     "sloganStart": "a sua próxima",

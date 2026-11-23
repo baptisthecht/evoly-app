@@ -65,11 +65,22 @@ valider : `docs/MOLLIE.md`. Branche `mollie`, un commit par lot.
 - Fait par le porteur le 18 novembre 2026 : applications Connect de production et de développement, clés dans le
   `.env` local, prélèvement SEPA activé, deuxième organisation Mollie de test reliée, achat de billet et offre Pro
   essayés en mode test. Connect pour plateformes en cours d'activation à la demande du support de Mollie. Reste avant
-  la mise en ligne : clés de production dans le `.env` du serveur, adresse complète et numéro de TVA d'Evoly
-  (`EVOLY_LEGAL_ADDRESS`, `EVOLY_VAT_NUMBER`) pour les factures et les relevés.
+  la mise en ligne, fait le 23 novembre 2026 : variables Mollie de production dans le `.env` du serveur (clé live du
+  profil Evoly Solutions, application Connect de production), adresse et numéro de TVA d'Evoly renseignés ; paiement
+  live ouvert depuis la page Abonnement puis abandonné, retour correct.
+- Lot 9, offre payante (RG-SUB-09, décidée le 23 novembre 2026) : fait. Une offre peut avoir un prix, payé une fois sur
+  la page de Mollie, sans mandat ; elle remplace l'essai tant qu'elle court, ouvre le Pro jusqu'à sa fin, avec une
+  facture, puis rien n'est prélevé ; remboursée si elle n'est plus disponible au paiement ; jamais pour l'offre
+  Partenaire (docs/OFFRES.md). Au déploiement : migration `20261124090000_offre_payante`, puis dans Administration ›
+  Offres : réserver l'offre de lancement (et l'offre fondateurs, si elle existe) au type « Association », en adaptant
+  son bandeau ; créer l'offre des autres organisations : 3 mois, prix 1, toute nouvelle organisation, types
+  Entreprise, Organisme public et Particulier.
+- Compte Mollie d'Evoly en revue depuis le 18 novembre 2026 : l'examen attend le premier paiement d'un client qui reste
+  sur le compte (docs/MOLLIE.md, « Vérification du compte d'Evoly ») ; virements des commissions en pause d'ici là.
 - Questions à Mollie : responsabilité des remboursements (art. 7 des conditions Connect), modèle de la mention
-  obligatoire (art. 8), réserve sur les comptes des organisateurs, associations de fait, frais de remboursement, de
-  litige et de Connect.
+  obligatoire (art. 8), réserve sur les comptes des organisateurs, frais de remboursement, de litige et de Connect.
+  Réponses du 23 novembre 2026 (docs/MOLLIE.md) : associations de fait belges acceptées au cas par cas, sur documents ;
+  les organisateurs reliés encaissent pendant l'examen du compte d'Evoly.
 
 ## Lots de novembre (décidés le 16 novembre 2026)
 

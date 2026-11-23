@@ -1,8 +1,8 @@
 # Traçabilité du cahier des charges
 
-État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (387 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus.
+État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (388 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus.
 
-**Bilan** : fait, testé : 220 · fait : 162 · partiel : 3 · hors périmètre : 2.
+**Bilan** : fait, testé : 221 · fait : 162 · partiel : 3 · hors périmètre : 2.
 
 ## Écarts connus
 
@@ -40,6 +40,7 @@
 | RG-SUB-06   |          | renouvellement prélevé au plus tôt la veille de l'échéance. Paiement échoué : abonnement impayé, e-mail d'alerte à chaqu  | fait, testé    | proBilling.ts, plans.ts, subscription.ts, layout.tsx, subscription.test.ts, mollie-pro.test.ts, mollie-pro-more.test.ts, billing.spec.ts                                                                     |
 | RG-SUB-07   |          | le passage en Pro prend effet immédiatement pour les nouvelles commandes (plafond à 1 €). Les commandes déjà réservées g  | fait, testé    | billing.test.ts, billing.ts                                                                                                                                                                                  |
 | RG-SUB-08   |          | effets de la rétrogradation en Free (aucune donnée n'est supprimée) :                                                     | fait, testé    | access.test.ts, billing.test.ts, billing.ts, context.ts, publicEvents.ts, templates.ts                                                                                                                       |
+| RG-SUB-09   |          | offre payante (docs/OFFRES.md) : une offre commerciale peut avoir un prix, payé une fois sur la page de Mollie, sans man  | fait, testé    | billing.ts, offre-payante.test.ts, onboarding.ts, PlanPicker.tsx, PricePlan.test.tsx, proBilling.ts, promotions.ts                                                                                           |
 | RG-ORG-04   |          | - ⚠ organisations supplémentaires du même propriétaire passées en lecture seule (voir RG-ORG-04).                         | fait, testé    | access.test.ts, context.ts, onboarding.ts, plans.ts                                                                                                                                                          |
 | RG-FEE-30   |          | chaque mois, un relevé des commissions est généré par organisation et par devise (`CommissionStatement`) : nombre de bil  | fait, testé    | finance.test.ts, finance.ts, finances.ts, route.ts                                                                                                                                                           |
 | RG-FEE-31   |          | le relevé est téléchargeable en PDF depuis la page Finances et envoyé par e-mail au propriétaire.                         | fait           | route.ts, finances.ts                                                                                                                                                                                        |

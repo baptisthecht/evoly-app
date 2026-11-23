@@ -8,6 +8,7 @@ import {
   resumeProSubscription,
   scheduleIntervalSwitch,
   startPaymentMethodChange,
+  startOfferCheckout,
   startProCheckout,
   startProTrial,
 } from "@/server/proBilling";
@@ -16,13 +17,14 @@ import { runOrgAction, type ActionState } from "@/server/guard";
 /**
  * Section 9.21 : passer en Pro, mensuel ou annuel (docs/MOLLIE.md, lot 6) : essai de 14 jours sans carte (bouton
  * « trial »), ou paiement sur la page de Mollie, qui crée le mandat des renouvellements (ou règle une période impayée).
+ * Offre payante (bouton « offer », docs/OFFRES.md) : son prix, payé une fois, sans mandat.
  */
 export async function checkoutAction(
   orgSlug: string,
   _: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  const trial = form.get("mode") === "trial";
+  const mode = form.get("mode");
   const r = await runOrgAction(
     orgSlug,
     { interval: form.get("interval") ?? "YEAR" },
@@ -32,7 +34,8 @@ export async function checkoutAction(
       write: false,
     },
     async (d, ctx) => {
-      if (!trial) return startProCheckout(ctx, d.interval);
+      if (mode === "offer") return startOfferCheckout(ctx);
+      if (mode !== "trial") return startProCheckout(ctx, d.interval);
       await startProTrial(ctx, d.interval);
       return `/o/${orgSlug}/billing?essai=ok`;
     },

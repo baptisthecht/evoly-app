@@ -4,6 +4,7 @@ import {
   pickPromotion,
   promotionApplies,
   promotionGrantEnd,
+  promotionIsPaid,
   promotionStatus,
   promotionText,
   type PromotionContext,
@@ -131,6 +132,28 @@ describe("choix entre plusieurs offres", () => {
     expect(pickPromotion([a, c], ctx({ offerCode: "google" }))!.id).toBe("c");
     expect(pickPromotion([a, d], ctx())!.id).toBe("d");
     expect(pickPromotion([b], ctx())).toBeNull();
+  });
+});
+
+describe("offre payante", () => {
+  it("payante dès qu'un prix est renseigné ; sans prix (ou à 0), offerte", () => {
+    expect(promotionIsPaid(promo({ priceMinor: 100 }))).toBe(true);
+    expect(promotionIsPaid(promo({ priceMinor: null }))).toBe(false);
+    expect(promotionIsPaid(promo({ priceMinor: 0 }))).toBe(false);
+    expect(promotionIsPaid(promo())).toBe(false);
+  });
+
+  it("une offre payante se choisit comme une offre offerte (mêmes conditions et priorités)", () => {
+    const pros = promo({
+      id: "pros",
+      priceMinor: 100,
+      organizationTypes: ["COMPANY", "PUBLIC_BODY", "INDIVIDUAL"],
+    });
+    const assos = promo({ id: "assos", organizationTypes: ["ASSOCIATION"] });
+    expect(pickPromotion([pros, assos], ctx())?.id).toBe("assos");
+    expect(
+      pickPromotion([pros, assos], ctx({ organizationType: "COMPANY" }))?.id,
+    ).toBe("pros");
   });
 });
 

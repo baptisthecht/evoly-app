@@ -6,6 +6,8 @@ import {
   firstPeriodStart,
   nextRenewalAttempt,
   PAST_DUE_GRACE_DAYS,
+  promotionGrantEnd,
+  promotionIsPaid,
   RENEWAL_LEAD_MS,
   renewsWithMollie,
   SETUP_AMOUNT_MINOR,
@@ -31,6 +33,7 @@ import type { OrgContext } from "./context";
 import { mollieWebhookUrl } from "./molliePayments";
 import { notify } from "./notifications";
 import { issueProInvoice } from "./proInvoices";
+import { pendingPaidOffer, redeemPromotion } from "./promotions";
 import { billingUrl, notifyOwner, subscriptionOwner } from "./subscriptionMail";
 
 /**
@@ -40,7 +43,8 @@ import { billingUrl, notifyOwner, subscriptionOwner } from "./subscriptionMail";
  * offert), l'abonnement ne coûte rien avant sa fin : le moyen de paiement est enregistré par un paiement de vérification
  * remboursé aussitôt, et le premier prélèvement a lieu à la fin de cette période. Evoly tient les périodes : passage au
  * mensuel ou à l'annuel au renouvellement, sans prorata ; résiliation en fin de période ; facture numérotée à chaque
- * paiement reçu.
+ * paiement reçu. Offre payante (docs/OFFRES.md) : son prix, payé une fois sans mandat, ouvre le Pro jusqu'à la fin de
+ * l'offre, puis l'organisation redevient Free.
  */
 
 /** Paiement Mollie avec les champs des paiements récurrents. */
@@ -185,6 +189,9 @@ export async function startProTrial(
     (await db.plan.findUnique({ where: { id: "pro" } }))?.trialDays ?? 14;
   if (!trialEligible(sub) || days <= 0)
     throw new CoreError("TRIAL_ALREADY_USED");
+  // offre payante en attente (RG-SUB-09) : elle remplace l'essai (RG-SUB-02)
+  if (await pendingPaidOffer(sub, now))
+    throw new CoreError("TRIAL_NOT_OFFERED");
   const end = new Date(now.getTime() + days * DAY);
   const data = {
     planId: "pro",
@@ -256,7 +263,7 @@ async function ensureCustomer(
  */
 async function openCheckout(input: {
   ctx: OrgContext;
-  kind: "FIRST" | "SETTLE" | "MANDATE" | "SETUP";
+  kind: "FIRST" | "SETTLE" | "MANDATE" | "SETUP" | "OFFER";
   interval: BillingInterval | null;
   amountMinor: number;
   period: { start: Date; end: Date } | null;
@@ -325,7 +332,8 @@ async function openCheckout(input: {
           subscriptionPaymentId: row.id,
           kind,
         },
-        sequenceType: "first",
+        // offre payante : paiement unique, sans mandat (rien n'est prélevé ensuite)
+        sequenceType: kind === "OFFER" ? "oneoff" : "first",
         customerId: sub.mollieCustomerId,
         // carte enregistrée sans paiement : Mollie n'accepte 0 € que pour une carte
         ...(kind === "MANDATE" ? { method: "creditcard" } : {}),
@@ -420,6 +428,41 @@ export async function startProCheckout(
     targetType: "Subscription",
     targetId: ctx.organization.id,
     metadata: { interval, provider: "MOLLIE", deferred },
+  });
+  return url;
+}
+
+/**
+ * Offre payante (RG-SUB-09, docs/OFFRES.md) : son prix, payé une fois sur la page de Mollie, sans mandat. Réservée à une organisation
+ * en Free dont l'offre retenue à la création est toujours en cours ; le Pro court du paiement à la fin de l'offre.
+ */
+export async function startOfferCheckout(
+  ctx: OrgContext,
+  now = new Date(),
+): Promise<string> {
+  requireMollie();
+  const sub = await db.subscription.findUnique({
+    where: { organizationId: ctx.organization.id },
+  });
+  if (sub && effectivePlan(sub, now) !== "free")
+    throw new CoreError("ALREADY_SUBSCRIBED");
+  const offer = await pendingPaidOffer(sub, now);
+  if (!offer) throw new CoreError("OFFER_UNAVAILABLE");
+  const url = await openCheckout({
+    ctx,
+    kind: "OFFER",
+    interval: null,
+    amountMinor: offer.priceMinor,
+    period: { start: now, end: promotionGrantEnd(offer, now) },
+    now,
+  });
+  await audit({
+    action: "billing.offer_checkout_started",
+    organizationId: ctx.organization.id,
+    actorUserId: ctx.user.id,
+    targetType: "Promotion",
+    targetId: offer.id,
+    metadata: { code: offer.code, priceMinor: offer.priceMinor },
   });
   return url;
 }
@@ -559,7 +602,10 @@ export async function applyProPayment(
     where: { id: row.subscriptionId },
   });
   const mandate =
-    next === "PAID" && row.kind !== "RENEWAL" && sub0.mollieCustomerId
+    next === "PAID" &&
+    row.kind !== "RENEWAL" &&
+    row.kind !== "OFFER" &&
+    sub0.mollieCustomerId
       ? await mandateOf(
           requireMollie(),
           p.customerId ?? sub0.mollieCustomerId,
@@ -648,6 +694,7 @@ async function paidChanges(
     : {};
   let paid = row;
   let scheduled: Date | null = null;
+  let refund = false;
   if (row.kind === "MANDATE") {
     await tx.subscription.update({ where: { id: sub.id }, data: mandateData });
   } else if (row.kind === "SETUP") {
@@ -687,6 +734,35 @@ async function paidChanges(
         where: { id: sub.id },
         data: { status: "ACTIVE", pastDueSince: null },
       });
+  } else if (row.kind === "OFFER") {
+    // offre payante : le Pro court du paiement à la fin de l'offre, sans mandat ni renouvellement ; offre épuisée ou
+    // retirée entre-temps, déjà accordée, ou Pro déjà actif : le paiement est remboursé (période effacée)
+    const until = await grantPaidOffer(tx, sub, now);
+    paid = await tx.subscriptionPayment.update({
+      where: { id: row.id },
+      data: until
+        ? { periodStart: now, periodEnd: until }
+        : { periodStart: null, periodEnd: null },
+    });
+    if (until)
+      await tx.subscription.update({
+        where: { id: sub.id },
+        data: {
+          planId: "pro",
+          status: "ACTIVE",
+          interval: null,
+          nextInterval: null,
+          trialEndsAt: null,
+          currentPeriodStart: now,
+          currentPeriodEnd: until,
+          cancelAtPeriodEnd: false,
+          canceledAt: null,
+          pastDueSince: null,
+          renewalNoticeFor: null,
+          offerPromotionId: null,
+        },
+      });
+    else refund = true;
   } else if (
     row.kind === "SETTLE" &&
     sub.status === "PAST_DUE" &&
@@ -720,6 +796,7 @@ async function paidChanges(
         canceledAt: null,
         pastDueSince: null,
         renewalNoticeFor: null,
+        offerPromotionId: null, // abonné au prix normal : l'offre payante en attente n'a plus lieu d'être
       },
     });
   }
@@ -736,6 +813,16 @@ async function paidChanges(
       targetId: row.id,
       metadata: { kind: row.kind, amountMinor: row.amountMinor },
     });
+    if (refund) {
+      await audit({
+        action: "billing.offer_refunded",
+        organizationId: sub.organizationId,
+        actorType: "SYSTEM",
+        targetType: "SubscriptionPayment",
+        targetId: row.id,
+      });
+      await refundOnce(paid, now);
+    }
     if (scheduled) {
       const at = scheduled;
       await audit({
@@ -746,7 +833,7 @@ async function paidChanges(
         targetId: sub.id,
         metadata: { firstChargeAt: at.toISOString() },
       });
-      await refundSetup(paid, now);
+      await refundOnce(paid, now);
       const fresh = await db.subscription.findUniqueOrThrow({
         where: { id: sub.id },
       });
@@ -779,7 +866,7 @@ async function paidChanges(
       });
       await notifyOwner(sub.organizationId, "STARTED");
     }
-    if (paid.amountMinor > 0 && paid.kind !== "SETUP")
+    if (paid.amountMinor > 0 && paid.kind !== "SETUP" && !refund)
       await issueInvoiceFor(paid.id, now);
   };
 }
@@ -805,9 +892,53 @@ async function issueInvoiceFor(paymentId: string, now: Date) {
   );
 }
 
-/** Remboursement du paiement de vérification, une seule fois ; Mollie injoignable : repris par la tâche horaire. */
-async function refundSetup(row: SubscriptionPayment, now: Date) {
-  if (row.kind !== "SETUP" || row.refundedAt || !row.molliePaymentId) return;
+/**
+ * Offre payante accordée dans la transaction du paiement : une seule fois par organisation (et dans la limite par
+ * organisateur), sans dépasser le plafond de l'offre. Renvoie la fin du Pro, ou null s'il faut rembourser.
+ */
+async function grantPaidOffer(
+  tx: Tx,
+  sub: Subscription,
+  now: Date,
+): Promise<Date | null> {
+  if (!sub.offerPromotionId || effectivePlan(sub, now) !== "free") return null;
+  const promotion = await tx.promotion.findUnique({
+    where: { id: sub.offerPromotionId },
+  });
+  if (!promotion || !promotionIsPaid(promotion)) return null;
+  const [owner, granted] = await Promise.all([
+    tx.organizationMember.findFirst({
+      where: {
+        organizationId: sub.organizationId,
+        role: { systemKey: "OWNER" },
+      },
+      select: { userId: true },
+    }),
+    tx.promotionRedemption.findUnique({
+      where: { organizationId: sub.organizationId },
+      select: { id: true },
+    }),
+  ]);
+  if (!owner || granted) return null;
+  const byOwner = await tx.promotionRedemption.count({
+    where: { promotionId: promotion.id, userId: owner.userId },
+  });
+  if (byOwner >= promotion.perOwnerLimit) return null;
+  return redeemPromotion(tx, promotion, {
+    organizationId: sub.organizationId,
+    userId: owner.userId,
+    now,
+  });
+}
+
+/**
+ * Remboursement, une seule fois : paiement de vérification (SETUP), ou offre payante qui n'a pas pu être accordée (OFFER
+ * sans période). Mollie injoignable : repris par la tâche horaire.
+ */
+async function refundOnce(row: SubscriptionPayment, now: Date) {
+  const offer = row.kind === "OFFER" && !row.periodEnd;
+  if ((row.kind !== "SETUP" && !offer) || row.refundedAt) return;
+  if (!row.molliePaymentId) return;
   try {
     await requireMollie()(`/payments/${row.molliePaymentId}/refunds`, {
       body: {
@@ -815,14 +946,18 @@ async function refundSetup(row: SubscriptionPayment, now: Date) {
         description: "Evoly Pro",
         metadata: { subscriptionPaymentId: row.id },
       },
-      idempotencyKey: `pro-setup-refund:${row.id}`,
+      idempotencyKey: `pro-${offer ? "offer" : "setup"}-refund:${row.id}`,
     });
     await db.subscriptionPayment.update({
       where: { id: row.id },
       data: { refundedAt: now },
     });
   } catch (err) {
-    console.error("vérification Pro à rembourser", row.id, safeError(err));
+    console.error(
+      offer ? "offre Pro à rembourser" : "vérification Pro à rembourser",
+      row.id,
+      safeError(err),
+    );
   }
 }
 
@@ -1199,6 +1334,7 @@ export async function runProBilling(now = new Date()) {
       kind: { not: "SETUP" },
       amountMinor: { gt: 0 },
       invoice: null,
+      NOT: { kind: "OFFER", periodEnd: null }, // offre remboursée : aucune facture
       paidAt: { gt: new Date(now.getTime() - 60 * DAY) },
       updatedAt: { lt: new Date(now.getTime() - STUCK_MS) },
     },
@@ -1210,10 +1346,11 @@ export async function runProBilling(now = new Date()) {
       console.error("facture Pro à émettre", u.id, safeError(err)),
     );
 
-  // vérification payée mais pas encore remboursée (Mollie injoignable au moment du paiement) : remboursée maintenant
+  // vérification payée, ou offre payée mais pas accordée, pas encore remboursée (Mollie injoignable au moment du
+  // paiement) : remboursée maintenant
   const toRefund = await db.subscriptionPayment.findMany({
     where: {
-      kind: "SETUP",
+      OR: [{ kind: "SETUP" }, { kind: "OFFER", periodEnd: null }],
       status: "PAID",
       refundedAt: null,
       paidAt: { gt: new Date(now.getTime() - 30 * DAY) },
@@ -1222,7 +1359,7 @@ export async function runProBilling(now = new Date()) {
     take: 50,
   });
   for (const r of toRefund) {
-    await refundSetup(r, now);
+    await refundOnce(r, now);
     if (
       (await db.subscriptionPayment.findUnique({ where: { id: r.id } }))
         ?.refundedAt

@@ -95,6 +95,10 @@ la branche `mollie`, partie de `main`, un commit par lot ; la boutique (branche 
   si Mollie ne répond pas). Il n'est jamais facturé. La période en cours va jusqu'au premier prélèvement, fait la
   veille de sa fin comme un renouvellement ; un e-mail confirme la date et le montant, un rappel part 7 jours avant.
   Payée après la fin de la période, la vérification déclenche le premier prélèvement tout de suite.
+- **Offre payante** (RG-SUB-09, docs/OFFRES.md) : paiement unique (`sequenceType` « oneoff », type `OFFER`), sans
+  mandat ; payé, il ouvre le Pro jusqu'à la fin de l'offre, avec une facture, puis rien n'est prélevé. Offre plus
+  disponible au moment du paiement : remboursé une seule fois. C'est aussi le paiement d'un client sur le compte d'Evoly
+  que Mollie attend pour commencer la vérification de ce compte (voir « Points à valider », réponses du 23 novembre).
 - **Renouvellement** prélevé au plus tôt la veille de l'échéance par la tâche horaire, à la périodicité choisie pour la
   suite (sans prorata). Échec : impayé, propriétaire prévenu à chaque échec, nouvelle tentative 3 jours puis 6 jours
   après ; au bout de 7 jours sans paiement, l'abonnement prend fin (retour en Free, rien n'est supprimé).
@@ -167,10 +171,28 @@ Tous faits (19 novembre 2026, boutique le 21 novembre) :
 3. **Commission jamais rendue par Mollie** : les deux cas où Evoly rend sa commission (commande impossible à servir,
    carte bloquée) passent en avoir sur le relevé mensuel de l'organisateur.
 4. **Réserve** : Mollie peut retenir une réserve sur les comptes des organisateurs (billetterie, livraison différée).
-5. **Particuliers et associations de fait** : à vérifier avec Mollie, qui ne les accepte peut-être pas.
+5. **Particuliers et associations de fait** : réponse du support de Mollie (23 novembre 2026) : en Belgique, une
+   association de fait sans numéro d'entreprise est examinée au cas par cas. Elle fournit les informations de
+   l'association, ses représentants et les personnes qui la contrôlent, leurs pièces d'identité, son compte bancaire,
+   des preuves de son existence et de ses activités, et une déclaration signée désignant ses représentants (avec les
+   statuts ou le règlement s'il y en a).
 6. **Tarifs à confirmer** : frais de remboursement (0,25 € selon des sites tiers), litiges, coût éventuel de Connect.
 7. **Reversements aux lieux partenaires** : transferts entre soldes Connect (réponse de Mollie attendue) ou virement
    bancaire par Evoly.
+
+## Vérification du compte d'Evoly
+
+Réponses du support de Mollie du 23 novembre 2026 (conversation avec un conseiller) :
+
+- les organisateurs reliés encaissent de vrais paiements, avec les frais d'Evoly, pendant l'examen du compte d'Evoly,
+  dès que leur propre compte peut recevoir des paiements, que le profil et ses moyens sont activés et qu'Evoly a leur
+  autorisation (ce que vérifie déjà Evoly avant d'ouvrir des ventes payantes) ; paiements et virements sont distincts ;
+- l'examen du compte d'Evoly suit la procédure standard : il commence après un premier paiement d'un client sur ce
+  compte, qui doit y rester (un paiement remboursé ne compte pas). Les ventes des organisateurs sont des paiements sur
+  leurs comptes, et les frais d'application des revenus de frais : ils ne comptent pas. D'où l'offre payante (lot 9,
+  RG-SUB-09) ;
+- pas de délai fixe pour ce premier paiement, mais une longue inactivité, ou des informations manquantes, peuvent faire
+  suspendre temporairement les paiements ou les virements (Mollie prévient par e-mail).
 
 ## À faire par le porteur
 

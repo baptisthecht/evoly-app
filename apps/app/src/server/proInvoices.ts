@@ -41,7 +41,7 @@ export async function issueProInvoice(
   if (
     p.status !== "PAID" ||
     p.amountMinor <= 0 ||
-    !p.interval ||
+    (!p.interval && p.kind !== "OFFER") ||
     !p.periodStart ||
     !p.periodEnd
   )
@@ -78,7 +78,7 @@ export async function issueProInvoice(
             Number(seq[0]!.n),
           ),
           issuedAt: now,
-          interval: p.interval!,
+          interval: p.interval, // vide : offre payante
           periodStart: p.periodStart!,
           periodEnd: p.periodEnd!,
           currency: p.currency,
@@ -149,6 +149,8 @@ const LABELS: Record<
     description: string;
     amount: string;
     line: Record<"MONTH" | "YEAR", string>;
+    /** offre payante (docs/OFFRES.md) : sans périodicité */
+    lineOffer: string;
     period: string;
     total: string;
     ofVat: string;
@@ -170,6 +172,7 @@ const LABELS: Record<
       MONTH: "Abonnement Evoly Pro, mensuel",
       YEAR: "Abonnement Evoly Pro, annuel",
     },
+    lineOffer: "Evoly Pro, offre promotionnelle",
     period: "Période",
     total: "Total TTC",
     ofVat: "dont TVA",
@@ -194,6 +197,7 @@ const LABELS: Record<
       MONTH: "Evoly Pro subscription, monthly",
       YEAR: "Evoly Pro subscription, yearly",
     },
+    lineOffer: "Evoly Pro, promotional offer",
     period: "Period",
     total: "Total incl. VAT",
     ofVat: "of which VAT",
@@ -215,6 +219,7 @@ const LABELS: Record<
       MONTH: "Suscripción Evoly Pro, mensual",
       YEAR: "Suscripción Evoly Pro, anual",
     },
+    lineOffer: "Evoly Pro, oferta promocional",
     period: "Periodo",
     total: "Total con IVA",
     ofVat: "de los cuales IVA",
@@ -236,6 +241,7 @@ const LABELS: Record<
       MONTH: "Abo Evoly Pro, monatlich",
       YEAR: "Abo Evoly Pro, jährlich",
     },
+    lineOffer: "Evoly Pro, Aktionsangebot",
     period: "Zeitraum",
     total: "Gesamt inkl. USt.",
     ofVat: "davon USt.",
@@ -257,6 +263,7 @@ const LABELS: Record<
       MONTH: "Abbonamento Evoly Pro, mensile",
       YEAR: "Abbonamento Evoly Pro, annuale",
     },
+    lineOffer: "Evoly Pro, offerta promozionale",
     period: "Periodo",
     total: "Totale IVA inclusa",
     ofVat: "di cui IVA",
@@ -278,6 +285,7 @@ const LABELS: Record<
       MONTH: "Subscrição Evoly Pro, mensal",
       YEAR: "Subscrição Evoly Pro, anual",
     },
+    lineOffer: "Evoly Pro, oferta promocional",
     period: "Período",
     total: "Total com IVA",
     ofVat: "dos quais IVA",
@@ -299,6 +307,7 @@ const LABELS: Record<
       MONTH: "Abonnement Evoly Pro, maandelijks",
       YEAR: "Abonnement Evoly Pro, jaarlijks",
     },
+    lineOffer: "Evoly Pro, promotieaanbod",
     period: "Periode",
     total: "Totaal incl. btw",
     ofVat: "waarvan btw",
@@ -397,7 +406,7 @@ export async function proInvoicePdf(
   text(L.description, 56, y, 10, bold);
   text(L.amount, 470, y, 10, bold);
   y -= 22;
-  text(L.line[inv.interval], 56, y, 10);
+  text(inv.interval ? L.line[inv.interval] : L.lineOffer, 56, y, 10);
   text(money(inv.totalMinor), 470, y, 10);
   y -= 14;
   text(

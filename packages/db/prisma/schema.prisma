@@ -230,12 +230,17 @@ model Subscription {
   paymentMethodLabel String? // moyen affiché : « Visa •••• 4242 », « BE68 •••• 0123 »
   nextInterval       BillingInterval? // périodicité choisie pour le prochain renouvellement, sans prorata
   renewalNoticeFor   DateTime? // fin de période pour laquelle le rappel de renouvellement est parti
+  // Offre payante retenue à la création (docs/OFFRES.md) : le Pro n'est accordé qu'une fois son prix payé ; vide sinon
+  offerPromotionId   String?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  plan         Plan                  @relation(fields: [planId], references: [id])
-  payments     SubscriptionPayment[]
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan           Plan                  @relation(fields: [planId], references: [id])
+  offerPromotion Promotion?            @relation("PendingOffer", fields: [offerPromotionId], references: [id], onDelete: SetNull)
+  payments       SubscriptionPayment[]
+
+  @@index([offerPromotionId])
 }
 
 enum SubscriptionPaymentKind {
@@ -245,6 +250,7 @@ enum SubscriptionPaymentKind {
   MANDATE // changement de moyen de paiement : carte enregistrée sans paiement (0 €), aucune période
   SETUP // abonnement pris pendant une période en cours : paiement de vérification (0,02 €) qui crée le mandat, remboursé
   //        aussitôt ; la période indiquée est la première qui sera prélevée, à la fin de celle en cours
+  OFFER // offre payante (docs/OFFRES.md) : paiement unique, sans mandat ; le Pro court du paiement à la fin de l'offre
 }
 
 enum SubscriptionPaymentStatus {
@@ -275,7 +281,7 @@ model SubscriptionPayment {
   failureReason   String?
   paidAt          DateTime?
   failedAt        DateTime?
-  refundedAt      DateTime? // paiement de vérification (SETUP) remboursé
+  refundedAt      DateTime? // remboursé : vérification (SETUP), ou offre payante qui n'a pas pu être accordée (OFFER)
   createdAt       DateTime                  @default(now())
   updatedAt       DateTime                  @updatedAt
 
@@ -289,22 +295,22 @@ model SubscriptionPayment {
 // Facture de l'offre Pro, émise par Evoly à chaque paiement reçu (docs/MOLLIE.md, lot 6) : numéro de la même série sans
 // trou que les relevés de commissions, client figé au jour de l'émission
 model ProInvoice {
-  id             String          @id @default(cuid())
+  id             String           @id @default(cuid())
   organizationId String
-  paymentId      String          @unique
-  number         String          @unique
+  paymentId      String           @unique
+  number         String           @unique
   issuedAt       DateTime
-  interval       BillingInterval
+  interval       BillingInterval? // vide : offre payante (docs/OFFRES.md)
   periodStart    DateTime
   periodEnd      DateTime
-  currency       String          @db.Char(3)
+  currency       String           @db.Char(3)
   totalMinor     Int
   vatRateBps     Int?
-  vatMinor       Int             @default(0)
+  vatMinor       Int              @default(0)
   vatMention     String? // BE_VAT, REVERSE_CHARGE, OSS, OUTSIDE_EU
   method         String? // moyen du paiement : creditcard, bancontact, directdebit…
   customer       Json // nom, adresse, pays et numéro de TVA du client au jour de l'émission
-  createdAt      DateTime        @default(now())
+  createdAt      DateTime         @default(now())
 
   organization Organization        @relation(fields: [organizationId], references: [id])
   payment      SubscriptionPayment @relation(fields: [paymentId], references: [id])
@@ -2337,6 +2343,7 @@ model Promotion {
   planId            String                @default("pro") // plan offert
   durationValue     Int                   @default(3)
   durationUnit      PromotionDurationUnit @default(MONTH)
+  priceMinor        Int? // payé une fois pour toute la durée, dans la devise de l'organisation ; vide : offerte
   startsAt          DateTime? // vide : dès maintenant
   endsAt            DateTime? // vide : sans fin
   audience          PromotionAudience     @default(ALL_NEW)
@@ -2352,6 +2359,7 @@ model Promotion {
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
   redemptions       PromotionRedemption[]
+  pendingOffers     Subscription[]        @relation("PendingOffer")
 }
 
 /// Organisation qui a profité d'une offre, et jusqu'à quand.

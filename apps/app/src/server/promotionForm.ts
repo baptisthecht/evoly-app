@@ -87,6 +87,16 @@ export function parsePromotionForm(
     fields.endsAtLocal = "validation.endBeforeStart";
   if (raw.durationUnit === "MONTH" && Number(raw.durationValue) > 36)
     fields.durationValue = "validation.number";
+  // prix d'une offre payante (docs/OFFRES.md), payé une fois : vide, offerte ; sinon au moins 0,02 (Bancontact)
+  const priceRaw = (raw.price ?? "").trim().replace(",", ".");
+  const priceMinor = priceRaw ? Math.round(Number(priceRaw) * 100) : null;
+  if (
+    priceRaw &&
+    (!/^\d{1,4}(\.\d{1,2})?$/.test(priceRaw) ||
+      priceMinor === null ||
+      priceMinor < 2)
+  )
+    fields.price = "validation.invalid";
   const messages: PromotionInput["messages"] = {};
   for (const l of OFFER_LOCALES) {
     const banner = (raw[`msg_${l}_banner`] ?? "").trim();
@@ -110,6 +120,7 @@ export function parsePromotionForm(
       planId: d.planId,
       durationValue: d.durationValue,
       durationUnit: d.durationUnit,
+      priceMinor,
       startsAt,
       endsAt,
       audience: d.audience,

@@ -30,7 +30,8 @@ export default async function OffersPage() {
           <h1 className="font-display text-3xl">Offres</h1>
           <p className="text-sm text-ink-muted">
             Attribuées automatiquement à la création d’une organisation qui
-            remplit leurs conditions, une seule fois.
+            remplit leurs conditions, une seule fois. Une offre payante n’est
+            accordée qu’une fois son prix payé.
           </p>
         </div>
         <Link href="/admin/offres/nouvelle" className="underline">
@@ -67,6 +68,9 @@ export default async function OffersPage() {
                     {r.audience === "LINK"
                       ? `lien ${APP}/start?offre=${r.code}`
                       : "toute nouvelle organisation"}
+                    {r.priceMinor !== null
+                      ? ` · payante : ${(r.priceMinor / 100).toFixed(2).replace(".", ",")}, une fois`
+                      : ""}
                   </div>
                 </td>
                 <td>{STATUS[r.status]}</td>
@@ -76,6 +80,11 @@ export default async function OffersPage() {
                 <td className="text-right tabular-nums">
                   {r.redemptions}
                   {r.maxRedemptions !== null ? ` / ${r.maxRedemptions}` : ""}
+                  {r.awaitingPayment > 0 ? (
+                    <div className="text-xs text-ink-muted">
+                      {r.awaitingPayment} en attente de paiement
+                    </div>
+                  ) : null}
                 </td>
                 <td className="text-right tabular-nums">{r.stillOffered}</td>
                 <td className="text-right tabular-nums">

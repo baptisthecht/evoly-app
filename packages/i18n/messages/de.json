@@ -1423,7 +1423,9 @@
     "TRIAL_ALREADY_USED": "Der kostenlose Test wurde für diese Organisation bereits genutzt.",
     "PAYMENT_PENDING": "Eine Zahlung wird bereits verarbeitet: Versuchen Sie es in ein paar Minuten erneut.",
     "NOT_SUBSCRIBED": "Diese Organisation hat kein laufendes Abo.",
-    "PUBLISH_MOLLIE_REQUIRED": "Verbinden Sie ein aktives Mollie-Konto, um kostenpflichtige Tickets zu verkaufen."
+    "PUBLISH_MOLLIE_REQUIRED": "Verbinden Sie ein aktives Mollie-Konto, um kostenpflichtige Tickets zu verkaufen.",
+    "OFFER_UNAVAILABLE": "Dieses Angebot ist nicht mehr verfügbar.",
+    "TRIAL_NOT_OFFERED": "Der kostenlose Test wird dieser Organisation nicht angeboten: Nutzen Sie stattdessen das angezeigte Angebot."
   },
   "eventSettings": {
     "unsaved": "Änderungen laufen…",
@@ -2102,7 +2104,14 @@
     "keepInterval_YEAR": "Bei jährlicher Zahlung bleiben",
     "subscribeDeferred": "Vor dem {date}, dem Ende Ihres laufenden Zeitraums, zahlen Sie nichts: Die erste Abbuchung erfolgt an diesem Tag, danach bei jeder Verlängerung. Hinterlegen Sie auf der sicheren Seite von Mollie Ihre Karte oder Ihr Konto (Bancontact) mit einer Prüfzahlung von {amount}, die sofort erstattet wird. Jederzeit kündbar, wirksam zum Ende des Zeitraums.",
     "statusScheduled": "Abo eingerichtet: Vor dem {date}, dem Ende Ihres laufenden Zeitraums, zahlen Sie nichts. Danach {price} {interval}.",
-    "returnScheduled": "Eingerichtet: Vor dem {date}, dem Tag der ersten Abbuchung, zahlen Sie nichts. Die {amount} der Überprüfung erhalten Sie zurück."
+    "returnScheduled": "Eingerichtet: Vor dem {date}, dem Tag der ersten Abbuchung, zahlen Sie nichts. Die {amount} der Überprüfung erhalten Sie zurück.",
+    "offerCta": "{duration} Pro für {price}",
+    "offerDuration_MONTH": "{count, plural, one {# Monat} other {# Monate}}",
+    "offerDuration_DAY": "{count, plural, one {# Tag} other {# Tage}}",
+    "offerTerms": "Einmal auf der sicheren Seite von Mollie bezahlt, per Karte oder Bancontact. Pro für {duration} ab der Zahlung, danach zurück zu Free, ohne etwas zu verlieren: Anschließend wird nichts abgebucht.",
+    "returnOffer": "Zahlung erhalten: Pro bis {date}. Die Rechnung kommt per E-Mail.",
+    "returnOfferRefunded": "Zahlung erhalten, aber dieses Angebot ist nicht mehr verfügbar: Der Betrag wird erstattet.",
+    "statusOffer": "Pro bis {date} mit Ihrem Angebot. Schließen Sie ein Abo ab, um es danach zu behalten."
   },
   "brand": {
     "sloganStart": "deine nächste",

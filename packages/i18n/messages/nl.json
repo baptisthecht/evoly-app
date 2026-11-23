@@ -1423,7 +1423,9 @@
     "TRIAL_ALREADY_USED": "De gratis proefperiode is voor deze organisatie al gebruikt.",
     "PAYMENT_PENDING": "Er wordt al een betaling verwerkt: probeer het over een paar minuten opnieuw.",
     "NOT_SUBSCRIBED": "Deze organisatie heeft geen lopend abonnement.",
-    "PUBLISH_MOLLIE_REQUIRED": "Koppel een actief Mollie-account om betaalde tickets te verkopen."
+    "PUBLISH_MOLLIE_REQUIRED": "Koppel een actief Mollie-account om betaalde tickets te verkopen.",
+    "OFFER_UNAVAILABLE": "Deze aanbieding is niet meer beschikbaar.",
+    "TRIAL_NOT_OFFERED": "De gratis proefperiode wordt voor deze organisatie niet aangeboden: neem in de plaats de getoonde aanbieding."
   },
   "eventSettings": {
     "unsaved": "Wijzigingen bezig…",
@@ -2102,7 +2104,14 @@
     "keepInterval_YEAR": "Jaarlijks blijven betalen",
     "subscribeDeferred": "Niets te betalen vóór {date}, wanneer je huidige periode eindigt: de eerste afschrijving gebeurt die dag, daarna bij elke verlenging. Registreer op de beveiligde pagina van Mollie je kaart of rekening (Bancontact) met een controlebetaling van {amount}, die meteen wordt terugbetaald. Altijd opzegbaar, met ingang aan het einde van de periode.",
     "statusScheduled": "Abonnement geregistreerd: niets te betalen vóór {date}, wanneer je huidige periode eindigt. Daarna {price} {interval}.",
-    "returnScheduled": "Geregistreerd: niets te betalen vóór {date}, de datum van de eerste afschrijving. De {amount} van de controle krijg je terug."
+    "returnScheduled": "Geregistreerd: niets te betalen vóór {date}, de datum van de eerste afschrijving. De {amount} van de controle krijg je terug.",
+    "offerCta": "{duration} Pro voor {price}",
+    "offerDuration_MONTH": "{count, plural, one {# maand} other {# maanden}}",
+    "offerDuration_DAY": "{count, plural, one {# dag} other {# dagen}}",
+    "offerTerms": "Eén keer betaald op de beveiligde pagina van Mollie, met kaart of Bancontact. Pro gedurende {duration} vanaf de betaling, daarna terug naar Free zonder iets te verliezen: er wordt daarna niets afgeschreven.",
+    "returnOffer": "Betaling ontvangen: Pro tot {date}. De factuur komt per e-mail.",
+    "returnOfferRefunded": "Betaling ontvangen, maar deze aanbieding is niet meer beschikbaar: je krijgt je geld terug.",
+    "statusOffer": "Pro tot {date} met je aanbieding. Neem een abonnement om het daarna te houden."
   },
   "brand": {
     "sloganStart": "je volgende",

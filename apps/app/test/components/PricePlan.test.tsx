@@ -249,4 +249,30 @@ describe("passage à l'offre Pro (RG-SUB-02)", () => {
     );
     expect(text).not.toContain(norm(b.subscribeTerms!));
   });
+
+  it("offre payante en attente (RG-SUB-09) : elle passe en premier, à la place de l'essai, et part seule ; l'abonnement reste proposé", async () => {
+    const offer = {
+      cta: "3 mois de Pro pour 1 €",
+      terms: "Payé une seule fois sur la page sécurisée de Mollie",
+    };
+    render(
+      <Fr>
+        <PlanPicker
+          orgSlug="club"
+          prices={prices}
+          currency="EUR"
+          trial={false}
+          offer={offer}
+        />
+      </Fr>,
+    );
+    expect(screen.queryByRole("button", { name: b.startTrial })).toBeNull();
+    const buttons = screen.getAllByRole("button").map((x) => x.textContent);
+    expect(buttons).toEqual([offer.cta, b.subscribeNow]);
+    expect(screen.getByText(offer.terms)).toBeTruthy();
+    expect(screen.getByText(b.subscribeTerms!)).toBeTruthy();
+    await click(offer.cta);
+    await waitFor(() => expect(actions.checkoutAction).toHaveBeenCalled());
+    expect(sent().get("mode")).toBe("offer");
+  });
 });

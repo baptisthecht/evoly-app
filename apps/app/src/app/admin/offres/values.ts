@@ -23,6 +23,7 @@ export const emptyPromotion: PromotionFormValues = {
   active: true,
   durationValue: 3,
   durationUnit: "MONTH",
+  price: "",
   startsAtLocal: "",
   endsAtLocal: "",
   audience: "ALL_NEW",
@@ -44,6 +45,10 @@ export function promotionValues(p: Promotion): PromotionFormValues {
     active: p.active,
     durationValue: p.durationValue,
     durationUnit: p.durationUnit,
+    price:
+      p.priceMinor === null
+        ? ""
+        : (p.priceMinor / 100).toFixed(2).replace(".", ","),
     startsAtLocal: brusselsInput(p.startsAt),
     endsAtLocal: brusselsInput(p.endsAt),
     audience: p.audience,

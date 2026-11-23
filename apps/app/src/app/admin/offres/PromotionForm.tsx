@@ -28,6 +28,8 @@ export interface PromotionFormValues {
   active: boolean;
   durationValue: number;
   durationUnit: "DAY" | "MONTH";
+  /** prix payé une fois (« 1 », « 0,02 ») ; vide : offerte */
+  price: string;
   startsAtLocal: string;
   endsAtLocal: string;
   audience: "ALL_NEW" | "LINK";
@@ -103,6 +105,20 @@ export function PromotionForm({
             <option value="MONTH">mois de Pro</option>
             <option value="DAY">jours de Pro</option>
           </Select>
+        </Field>
+        <Field
+          label="Prix"
+          htmlFor="p-price"
+          hint="Vide : offerte. Sinon payé une fois sur Mollie, dans la devise de l'organisation (au moins 0,02), sans prélèvement ensuite"
+          error={error("price")}
+        >
+          <Input
+            id="p-price"
+            name="price"
+            inputMode="decimal"
+            placeholder="1"
+            defaultValue={values.price}
+          />
         </Field>
         <Field
           label="Priorité"

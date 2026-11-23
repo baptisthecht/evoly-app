@@ -1,6 +1,7 @@
 /**
  * Offres commerciales (campagnes) gérées depuis l'administration : règles pures, sans base de données. Une offre donne
- * un plan pendant une durée à une nouvelle organisation qui remplit ses conditions ; une seule par organisation.
+ * un plan pendant une durée à une nouvelle organisation qui remplit ses conditions ; une seule par organisation. Une
+ * offre payante (prix renseigné) n'accorde ce plan qu'une fois son prix payé, en une fois (docs/OFFRES.md).
  */
 
 export type PromotionAudience = "ALL_NEW" | "LINK";
@@ -15,6 +16,8 @@ export interface PromotionRule {
   planId: string;
   durationValue: number;
   durationUnit: PromotionDurationUnit;
+  /** Prix payé une fois pour toute la durée, dans la devise de l'organisation ; vide : offerte. */
+  priceMinor?: number | null;
   startsAt: Date | null;
   endsAt: Date | null;
   audience: PromotionAudience;
@@ -91,6 +94,11 @@ export function pickPromotion<T extends PromotionRule>(
       a.id.localeCompare(b.id),
   );
   return ok[0] ?? null;
+}
+
+/** Offre payante : le plan n'est accordé qu'une fois son prix payé. */
+export function promotionIsPaid(p: Pick<PromotionRule, "priceMinor">): boolean {
+  return (p.priceMinor ?? 0) > 0;
 }
 
 /** Fin du plan offert à une organisation créée à `now`. */

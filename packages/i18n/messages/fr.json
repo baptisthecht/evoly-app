@@ -1209,7 +1209,9 @@
     "TRIAL_ALREADY_USED": "L’essai gratuit a déjà été utilisé pour cette organisation.",
     "PAYMENT_PENDING": "Un paiement est déjà en cours de traitement : réessayez dans quelques minutes.",
     "NOT_SUBSCRIBED": "Aucun abonnement en cours pour cette organisation.",
-    "PUBLISH_MOLLIE_REQUIRED": "Reliez un compte Mollie prêt pour vendre des billets payants."
+    "PUBLISH_MOLLIE_REQUIRED": "Reliez un compte Mollie prêt pour vendre des billets payants.",
+    "OFFER_UNAVAILABLE": "Cette offre n’est plus disponible.",
+    "TRIAL_NOT_OFFERED": "L’essai gratuit n’est pas proposé à cette organisation : profitez plutôt de l’offre affichée."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -2140,7 +2142,14 @@
     "keepInterval_YEAR": "Rester à l’annuel",
     "subscribeDeferred": "Rien à payer avant le {date}, à la fin de votre période en cours : le premier prélèvement aura lieu ce jour-là, puis à chaque échéance. Sur la page sécurisée de Mollie, enregistrez votre carte ou votre compte (Bancontact) avec un paiement de vérification de {amount}, remboursé aussitôt. Résiliable à tout moment, avec effet en fin de période.",
     "statusScheduled": "Abonnement enregistré : rien à payer avant le {date}, à la fin de votre période en cours. Ensuite, {price} {interval}.",
-    "returnScheduled": "C’est enregistré : rien à payer avant le {date}, date du premier prélèvement. Les {amount} de vérification vous sont remboursés."
+    "returnScheduled": "C’est enregistré : rien à payer avant le {date}, date du premier prélèvement. Les {amount} de vérification vous sont remboursés.",
+    "offerCta": "{duration} de Pro pour {price}",
+    "offerDuration_MONTH": "{count, plural, one {# mois} other {# mois}}",
+    "offerDuration_DAY": "{count, plural, one {# jour} other {# jours}}",
+    "offerTerms": "Payé une seule fois sur la page sécurisée de Mollie, par carte ou Bancontact. Pro pendant {duration} à partir du paiement, puis retour en Free sans rien perdre : rien n’est prélevé ensuite.",
+    "returnOffer": "Paiement reçu : Pro jusqu’au {date}. La facture vous est envoyée par e-mail.",
+    "returnOfferRefunded": "Paiement reçu, mais cette offre n’est plus disponible : il vous est remboursé.",
+    "statusOffer": "Pro jusqu’au {date} avec votre offre. Abonnez-vous pour le garder ensuite."
   },
   "permissions": {
     "ORG_SETTINGS_EDIT": "Modifier les paramètres de l’organisation",

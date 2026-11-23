@@ -1423,7 +1423,9 @@
     "TRIAL_ALREADY_USED": "La prova gratuita è già stata usata per questa organizzazione.",
     "PAYMENT_PENDING": "Un pagamento è già in elaborazione: riprova tra qualche minuto.",
     "NOT_SUBSCRIBED": "Questa organizzazione non ha un abbonamento in corso.",
-    "PUBLISH_MOLLIE_REQUIRED": "Collega un account Mollie attivo per vendere biglietti a pagamento."
+    "PUBLISH_MOLLIE_REQUIRED": "Collega un account Mollie attivo per vendere biglietti a pagamento.",
+    "OFFER_UNAVAILABLE": "Questa offerta non è più disponibile.",
+    "TRIAL_NOT_OFFERED": "La prova gratuita non è proposta a questa organizzazione: scegli invece la promozione indicata."
   },
   "eventSettings": {
     "unsaved": "Modifiche in corso…",
@@ -2102,7 +2104,14 @@
     "keepInterval_YEAR": "Resta all’annuale",
     "subscribeDeferred": "Nulla da pagare prima del {date}, alla fine del periodo in corso: il primo addebito avverrà quel giorno, poi a ogni rinnovo. Sulla pagina sicura di Mollie, registra la tua carta o il tuo conto (Bancontact) con un pagamento di verifica di {amount}, rimborsato subito. Disdicibile in qualsiasi momento, con effetto a fine periodo.",
     "statusScheduled": "Abbonamento registrato: nulla da pagare prima del {date}, alla fine del periodo in corso. Poi {price} {interval}.",
-    "returnScheduled": "Fatto: nulla da pagare prima del {date}, data del primo addebito. I {amount} di verifica ti vengono rimborsati."
+    "returnScheduled": "Fatto: nulla da pagare prima del {date}, data del primo addebito. I {amount} di verifica ti vengono rimborsati.",
+    "offerCta": "{duration} di Pro a {price}",
+    "offerDuration_MONTH": "{count, plural, one {# mese} other {# mesi}}",
+    "offerDuration_DAY": "{count, plural, one {# giorno} other {# giorni}}",
+    "offerTerms": "Pagato una sola volta sulla pagina sicura di Mollie, con carta o Bancontact. Pro per {duration} dal pagamento, poi torni a Free senza perdere nulla: dopo non viene addebitato nulla.",
+    "returnOffer": "Pagamento ricevuto: Pro fino al {date}. Ti inviamo la fattura via e-mail.",
+    "returnOfferRefunded": "Pagamento ricevuto, ma questa offerta non è più disponibile: ti viene rimborsato.",
+    "statusOffer": "Pro fino al {date} con la tua offerta. Abbonati per mantenerlo dopo."
   },
   "brand": {
     "sloganStart": "il tuo prossimo",

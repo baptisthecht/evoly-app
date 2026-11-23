@@ -192,6 +192,7 @@ Exemple : billet à 30 € payé par carte européenne standard, offre Free. Com
   - ⚠ paliers de prix des événements déjà publiés maintenus jusqu'à la fin de ces événements, sans création ni modification ;
   - ⚠ membres autres que le propriétaire suspendus (ils gardent leur compte mais n'accèdent plus à l'organisation), rôles personnalisés conservés ;
   - ⚠ organisations supplémentaires du même propriétaire passées en lecture seule (voir RG-ORG-04).
+- **RG-SUB-09** : offre payante (docs/OFFRES.md) : une offre commerciale peut avoir un prix, payé une fois sur la page de Mollie, sans mandat. L'organisation qui la reçoit naît en Free avec l'offre en attente, qui remplace l'essai (RG-SUB-02) tant qu'elle court ; payée, elle ouvre le Pro jusqu'à la fin de l'offre, avec une facture, puis l'organisation redevient Free sans aucun prélèvement (avertissement de RG-SUB-03). Offre épuisée, retirée ou déjà accordée au moment du paiement : paiement remboursé, une seule fois. L'offre Partenaire n'est jamais concernée. Décidé le 23 novembre 2026 : Pro offert aux associations, 3 mois de Pro pour 1 € aux autres organisations (le premier paiement d'un client sur le compte Mollie d'Evoly lance la vérification de ce compte par Mollie).
 
 ### 3.6 Facturation de la commission
 

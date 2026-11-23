@@ -96,7 +96,7 @@ export default async function BillingPage({
           })
         : status === "ACTIVE" && unpaidPro
           ? sub?.currentPeriodEnd
-            ? t("statusGranted", {
+            ? t(state.offerPaid ? "statusOffer" : "statusGranted", {
                 date: formatDate(sub.currentPeriodEnd, tz, locale),
               })
             : t("statusGrantedUnlimited")
@@ -137,6 +137,23 @@ export default async function BillingPage({
   );
   // pendant une période en cours (essai, Pro offert) : rien à payer avant sa fin, date du premier prélèvement
   const startsAt = deferredStart(sub, now);
+  // offre payante en attente (docs/OFFRES.md) : « 3 mois de Pro pour 1 € », à la place de l'essai
+  const paidOffer = state.paidOffer;
+  const offerDuration = paidOffer
+    ? t(`offerDuration_${paidOffer.durationUnit}`, {
+        count: paidOffer.durationValue,
+      })
+    : null;
+  const offer =
+    paidOffer && offerDuration
+      ? {
+          cta: t("offerCta", {
+            duration: offerDuration,
+            price: money(paidOffer.priceMinor),
+          }),
+          terms: t("offerTerms", { duration: offerDuration }),
+        }
+      : null;
   const current = sub?.interval ?? "MONTH";
   // offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)
   const mollieOffer =
@@ -222,6 +239,7 @@ export default async function BillingPage({
           trial={state.trialEligible && !isPro}
           startsOn={startsAt ? fmt(startsAt) : null}
           cta={isPro ? t("subscribe") : t("upgrade")}
+          offer={offer}
         />
       </div>
     );
@@ -250,13 +268,17 @@ export default async function BillingPage({
                   date: fmt(back.periodStart ?? now),
                   amount: money(SETUP_AMOUNT_MINOR),
                 })
-              : t(
-                  back.kind === "MANDATE"
-                    ? "returnMandate"
-                    : back.kind === "SETTLE"
-                      ? "returnSettled"
-                      : "returnPaid",
-                )
+              : back.kind === "OFFER"
+                ? back.periodEnd
+                  ? t("returnOffer", { date: fmt(back.periodEnd) })
+                  : t("returnOfferRefunded")
+                : t(
+                    back.kind === "MANDATE"
+                      ? "returnMandate"
+                      : back.kind === "SETTLE"
+                        ? "returnSettled"
+                        : "returnPaid",
+                  )
             : back.status === "PENDING"
               ? t("returnPending")
               : t("returnFailed")}

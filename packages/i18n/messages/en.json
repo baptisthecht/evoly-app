@@ -1209,7 +1209,9 @@
     "TRIAL_ALREADY_USED": "The free trial has already been used for this organisation.",
     "PAYMENT_PENDING": "A payment is already being processed: try again in a few minutes.",
     "NOT_SUBSCRIBED": "This organisation has no active subscription.",
-    "PUBLISH_MOLLIE_REQUIRED": "Connect an active Mollie account to sell paid tickets."
+    "PUBLISH_MOLLIE_REQUIRED": "Connect an active Mollie account to sell paid tickets.",
+    "OFFER_UNAVAILABLE": "This offer is no longer available.",
+    "TRIAL_NOT_OFFERED": "The free trial is not offered to this organisation: take the offer shown instead."
   },
   "validation": {
     "required": "This field is required.",
@@ -2140,7 +2142,14 @@
     "keepInterval_YEAR": "Stay on yearly",
     "subscribeDeferred": "Nothing to pay before {date}, when your current period ends: the first charge happens that day, then at each renewal. On Mollie’s secure page, save your card or bank account (Bancontact) with a {amount} verification payment, refunded right away. Cancel anytime, effective at the end of the period.",
     "statusScheduled": "Subscription set up: nothing to pay before {date}, when your current period ends. Then {price} {interval}.",
-    "returnScheduled": "All set: nothing to pay before {date}, the date of the first charge. The {amount} verification payment is refunded to you."
+    "returnScheduled": "All set: nothing to pay before {date}, the date of the first charge. The {amount} verification payment is refunded to you.",
+    "offerCta": "{duration} of Pro for {price}",
+    "offerDuration_MONTH": "{count, plural, one {# month} other {# months}}",
+    "offerDuration_DAY": "{count, plural, one {# day} other {# days}}",
+    "offerTerms": "Paid once on Mollie’s secure page, by card or Bancontact. Pro for {duration} from the payment, then back to Free without losing anything: nothing is charged afterwards.",
+    "returnOffer": "Payment received: Pro until {date}. The invoice is on its way by email.",
+    "returnOfferRefunded": "Payment received, but this offer is no longer available: it is being refunded.",
+    "statusOffer": "Pro until {date} with your offer. Subscribe to keep it afterwards."
   },
   "permissions": {
     "ORG_SETTINGS_EDIT": "Edit organisation settings",

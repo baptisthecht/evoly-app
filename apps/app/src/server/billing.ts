@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { audit } from "./audit";
 import type { OrgContext } from "./context";
 import { proBillingProvider, proBillingView } from "./proBilling";
+import { pendingPaidOffer } from "./promotions";
 import { notifyOwner } from "./subscriptionMail";
 
 /**
@@ -28,10 +29,38 @@ export async function billingState(ctx: OrgContext, now = new Date()) {
   ]);
   const pro = terms.find((t) => t.planId === "pro");
   const free = terms.find((t) => t.planId === "free");
+  const plan = effectivePlan(sub, now);
+  // offre payante retenue à la création (docs/OFFRES.md) : elle remplace l'essai tant qu'elle court
+  const offer = plan === "free" ? await pendingPaidOffer(sub, now) : null;
+  const offerPaid =
+    !!sub &&
+    plan === "pro" &&
+    !!sub.currentPeriodEnd &&
+    sub.billingProvider !== "MOLLIE" &&
+    !!(await db.subscriptionPayment.findFirst({
+      where: {
+        subscriptionId: sub.id,
+        kind: "OFFER",
+        status: "PAID",
+        periodEnd: sub.currentPeriodEnd,
+      },
+      select: { id: true },
+    }));
   return {
-    plan: effectivePlan(sub, now),
+    plan,
     sub,
-    trialEligible: trialEligible(sub) && (trialDays?.trialDays ?? 14) > 0,
+    trialEligible:
+      trialEligible(sub) && (trialDays?.trialDays ?? 14) > 0 && !offer,
+    /** offre payante en attente : son prix, payé une fois, et sa durée, à la place de l'essai */
+    paidOffer: offer
+      ? {
+          priceMinor: offer.priceMinor,
+          durationValue: offer.durationValue,
+          durationUnit: offer.durationUnit,
+        }
+      : null,
+    /** Pro ouvert par une offre payante, jusqu'à la fin de l'offre */
+    offerPaid,
     daysBeforeDowngrade: sub ? daysBeforeDowngrade(sub, now) : null,
     currency: ctx.organization.currency,
     prices: {

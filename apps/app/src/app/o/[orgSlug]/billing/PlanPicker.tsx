@@ -10,7 +10,8 @@ import { checkoutAction } from "./actions";
 
 /**
  * Passer en Pro : choix mensuel ou annuel (docs/MOLLIE.md, lot 6) : essai de 14 jours sans carte, ou abonnement payé
- * sur la page de Mollie ; pendant une période en cours (startsOn), rien à payer avant sa fin.
+ * sur la page de Mollie ; pendant une période en cours (startsOn), rien à payer avant sa fin. Offre payante en attente
+ * (docs/OFFRES.md) : elle passe en premier, à la place de l'essai, et l'abonnement reste proposé en second.
  */
 export function PlanPicker({
   orgSlug,
@@ -19,6 +20,7 @@ export function PlanPicker({
   trial,
   startsOn,
   cta,
+  offer,
 }: {
   orgSlug: string;
   prices: { MONTH: number; YEAR: number };
@@ -28,6 +30,8 @@ export function PlanPicker({
   startsOn?: string | null;
   /** libellé du bouton d'abonnement (« Passer en Pro », « S'abonner ») */
   cta?: string;
+  /** offre payante en attente : bouton (« 3 mois de Pro pour 1 € ») et conditions */
+  offer?: { cta: string; terms: string } | null;
 }) {
   const t = useTranslations("billing");
   const locale = useLocale() as Locale;
@@ -44,6 +48,20 @@ export function PlanPicker({
   );
   return (
     <form {...formProps} className="grid gap-4">
+      {offer ? (
+        <div className="grid gap-2 border-b border-line pb-4">
+          <SubmitButton
+            variant="primary"
+            name="mode"
+            value="offer"
+            pending={pending}
+            className="w-full sm:w-auto sm:justify-self-start"
+          >
+            {offer.cta}
+          </SubmitButton>
+          <p className="text-xs text-ink-muted">{offer.terms}</p>
+        </div>
+      ) : null}
       <div
         className="grid gap-3 sm:grid-cols-2"
         role="radiogroup"
@@ -88,7 +106,20 @@ export function PlanPicker({
         ))}
       </div>
       <FormError state={state} />
-      {trial ? (
+      {offer ? (
+        <div className="grid gap-2">
+          <SubmitButton
+            variant="secondary"
+            name="mode"
+            value="pay"
+            pending={pending}
+            className="w-full sm:w-auto sm:justify-self-start"
+          >
+            {t("subscribeNow")}
+          </SubmitButton>
+          <p className="text-xs text-ink-muted">{t("subscribeTerms")}</p>
+        </div>
+      ) : trial ? (
         <>
           <SubmitButton
             variant="primary"

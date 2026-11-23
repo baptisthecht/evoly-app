@@ -4,7 +4,11 @@ import { db } from "@/lib/db";
 import { findCountry } from "@/lib/countries";
 import { audit } from "./audit";
 import { subdomainAvailability } from "./subdomains";
-import { normalizePromotionCode, type Acquisition } from "@evoly/core";
+import {
+  normalizePromotionCode,
+  promotionIsPaid,
+  type Acquisition,
+} from "@evoly/core";
 import { findPromotionFor, OFFER_COOKIE, redeemPromotion } from "./promotions";
 import type { Prisma } from "@evoly/db";
 
@@ -53,10 +57,12 @@ export async function createOrganization(
     source: acquisition?.source ?? null,
     now,
   });
+  // offre payante (RG-SUB-09) : l'organisation naît en Free et garde l'offre en attente de son paiement
+  const paidOffer = !!promotion && promotionIsPaid(promotion);
   if (
     !canCreateOrganization({
       ownedFreeOrganizations: ownedFree,
-      startsAsPro: promotion?.planId === "pro",
+      startsAsPro: promotion?.planId === "pro" && !paidOffer,
     })
   )
     throw new CoreError("PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION");
@@ -86,14 +92,15 @@ export async function createOrganization(
         members: { create: { userId, roleId: ownerRole.id } },
       },
     });
-    // offre : attribuée une seule fois, sans dépasser son plafond ; sinon l'offre Free
-    const grantedUntil = promotion
-      ? await redeemPromotion(tx, promotion, {
-          organizationId: created.id,
-          userId,
-          now,
-        })
-      : null;
+    // offre : attribuée une seule fois, sans dépasser son plafond ; sinon l'offre Free (payante : accordée au paiement)
+    const grantedUntil =
+      promotion && !paidOffer
+        ? await redeemPromotion(tx, promotion, {
+            organizationId: created.id,
+            userId,
+            now,
+          })
+        : null;
     await tx.subscription.create({
       data:
         grantedUntil && promotion
@@ -109,6 +116,9 @@ export async function createOrganization(
               planId: "free",
               status: "NONE",
               currency: country.currency,
+              ...(paidOffer && promotion
+                ? { offerPromotionId: promotion.id }
+                : {}),
             },
     });
     await tx.session.updateMany({
@@ -118,6 +128,7 @@ export async function createOrganization(
     return {
       ...created,
       promotionCode: grantedUntil && promotion ? promotion.code : null,
+      pendingOfferCode: paidOffer && promotion ? promotion.code : null,
     };
   });
 
@@ -130,6 +141,7 @@ export async function createOrganization(
     metadata: {
       country: country.code,
       ...(org.promotionCode ? { promotion: org.promotionCode } : {}),
+      ...(org.pendingOfferCode ? { pendingOffer: org.pendingOfferCode } : {}),
     },
   });
   // section 9.22 : organisation parrainée (code mémorisé à l'arrivée sur l'app)

@@ -2,6 +2,7 @@ import {
   normalizePromotionCode,
   pickPromotion,
   promotionGrantEnd,
+  promotionIsPaid,
   promotionStatus,
   promotionText,
   type PromotionRule,
@@ -30,6 +31,7 @@ const toRule = (
   planId: p.planId,
   durationValue: p.durationValue,
   durationUnit: p.durationUnit,
+  priceMinor: p.priceMinor,
   startsAt: p.startsAt,
   endsAt: p.endsAt,
   audience: p.audience,
@@ -107,6 +109,23 @@ export async function redeemPromotion(
   return grantedUntil;
 }
 
+/**
+ * Offre payante retenue à la création d'une organisation (docs/OFFRES.md), tant qu'elle est en cours : son prix ouvre
+ * le Pro pour la durée de l'offre. Aucune sinon (offre terminée, suspendue, épuisée ou devenue gratuite).
+ */
+export async function pendingPaidOffer(
+  sub: { offerPromotionId: string | null } | null,
+  now = new Date(),
+) {
+  if (!sub?.offerPromotionId) return null;
+  const p = await db.promotion.findUnique({
+    where: { id: sub.offerPromotionId },
+  });
+  if (!p || !promotionIsPaid(p) || promotionStatus(p, now) !== "RUNNING")
+    return null;
+  return { ...toRule(p), priceMinor: p.priceMinor! };
+}
+
 export interface OfferDisplay {
   code: string;
   banner: string;
@@ -161,7 +180,11 @@ export interface PromotionStatsRow {
   startsAt: Date | null;
   endsAt: Date | null;
   maxRedemptions: number | null;
+  /** offre payante : prix payé une fois (bénéficiaires : celles qui l'ont payée) */
+  priceMinor: number | null;
   redemptions: number;
+  /** offre payante : organisations qui l'ont retenue mais pas encore payée */
+  awaitingPayment: number;
   stillOffered: number;
   published: number;
   firstSale: number;
@@ -176,6 +199,7 @@ export async function promotionStats(
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     include: {
       redemptions: { select: { organizationId: true, grantedUntil: true } },
+      _count: { select: { pendingOffers: true } },
     },
   });
   const orgIds = rows.flatMap((r) =>
@@ -221,7 +245,9 @@ export async function promotionStats(
       startsAt: r.startsAt,
       endsAt: r.endsAt,
       maxRedemptions: r.maxRedemptions,
+      priceMinor: r.priceMinor,
       redemptions: ids.length,
+      awaitingPayment: r._count.pendingOffers,
       stillOffered: r.redemptions.filter((x) => x.grantedUntil > now).length,
       published: ids.filter((i) => pub.has(i)).length,
       firstSale: ids.filter((i) => sale.has(i)).length,
@@ -238,6 +264,8 @@ export interface PromotionInput {
   planId: string;
   durationValue: number;
   durationUnit: "DAY" | "MONTH";
+  /** offre payante : prix payé une fois (vide ou absent : offerte) */
+  priceMinor?: number | null;
   startsAt: Date | null;
   endsAt: Date | null;
   audience: "ALL_NEW" | "LINK";
