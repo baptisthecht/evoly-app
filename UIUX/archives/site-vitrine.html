@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evoly, prix affiché, prix payé</title>
+<meta name="description" content="Billetterie, revente et scanner à l’entrée pour les associations, clubs et salles. Les frais sont inclus dans le prix : vos participants paient le prix affiché.">
+<meta name="theme-color" content="#FFB8E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2B2129" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600&family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand (Evoly) · job: sign up
+ * paper: oklch(97.8% 0.013 56) · accent: oklch(86.3% 0.102 339) · display: Archivo Black · body: Poppins · hero: Stage · nav: edge-aligned · footer: band then link columns · imagery: screenshots 2 (Playwright, compte de démo) · signature: le billet de Léa, poinçonné par le O perforé à l’entrée
+ * axes: light/grotesk-heavy/chromatic-pink · posture: full-palette (papier crème, champ rose, nuit charbon, encre) · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, la scène du jour J doit rester lisible sans l’animation */
+/* Hallmark · answered F7 · la forme de pilule ne sert qu’aux contrôles du billet et de la page : onglets, curseurs, lien d’évitement */
+/* Hallmark · dismissed 58 · les réponses des questions restent fermées par défaut, et les offres comme les mentions sur les frais du billet sont nécessaires à la décision */
+
+/* ====================================================================================================================
+   Jetons : couleurs (clair et sombre), échelle typographique, grille de 4, trois rayons, mouvement. Aucune couleur
+   littérale hors de ce bloc.
+   ==================================================================================================================== */
+:root {
+  color-scheme: light;
+  /* charte Evoly */
+  --charbon: #222222;
+  --graphite: #3D3D3D;
+  --creme: #FFF6F0;
+  --rose: #FFB8E8;
+  --blanc: #FFFFFF;
+  /* papier, encre, filets */
+  --color-paper: var(--creme);
+  --color-paper-2: var(--blanc);
+  --color-ink: var(--charbon);
+  --color-ink-2: #4A4542;
+  --color-ink-3: #6E6763;
+  --color-line: rgba(34, 34, 34, 0.12);
+  --color-line-2: rgba(34, 34, 34, 0.24);
+  /* champ rose (ouverture et fin) */
+  --color-field: var(--rose);
+  --color-on-field: var(--charbon);
+  --color-on-field-2: #55374B;
+  --color-field-line: rgba(34, 34, 34, 0.22);
+  /* nuit (jour J, Pro) */
+  --color-night: var(--charbon);
+  --color-night-2: #141414;
+  --color-on-night: var(--creme);
+  --color-on-night-2: #C9C1BC;
+  --color-night-line: rgba(255, 246, 240, 0.16);
+  --color-night-mark: rgba(255, 246, 240, 0.42);
+  --color-night-fill: rgba(255, 246, 240, 0.14);
+  /* action unique, signal, statuts */
+  --color-action: var(--charbon);
+  --color-action-hover: var(--graphite);
+  --color-on-action: var(--creme);
+  --color-accent: var(--rose);
+  --color-on-accent: var(--charbon);
+  --color-accent-ink: var(--charbon);
+  --color-ok: #1F7A4D;
+  --color-ok-night: #7FE0A8;
+  --color-void: #B3261E;
+  --color-focus: var(--charbon);
+  --color-focus-night: var(--creme);
+  /* objets imprimés : le billet reste un billet en mode sombre */
+  --color-ticket: var(--blanc);
+  --color-ticket-ink: var(--charbon);
+  --color-ticket-ink-2: #5C5652;
+  --color-ticket-rule: rgba(34, 34, 34, 0.3);
+  --color-ticket-ok: #1F7A4D;
+  --color-ticket-void: #B3261E;
+  /* couleurs d'organisateurs de la démo « Votre marque » */
+  --swatch-sapin: #2F5D50;
+  --swatch-bleu: #1E4E8C;
+  --swatch-brique: #B4471F;
+  --swatch-charbon: #222222;
+  --mask: #000;
+  --shadow-float: 0 1px 2px rgba(34, 34, 34, 0.06), 0 12px 32px -12px rgba(34, 34, 34, 0.22), 0 40px 72px -36px rgba(34, 34, 34, 0.3);
+  --shadow-night: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+  /* typographie : six crans, trois familles, trois graisses en usage */
+  --f-display: "Archivo Black", "Helvetica Neue", Arial, sans-serif;
+  --f-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-text: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  --t-hero: clamp(2.75rem, 1.2rem + 4.6vw, 5.5rem);
+  --t-1: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem);
+  --t-2: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1.06rem + 0.25vw, 1.3125rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.875rem;
+  /* espace : grille de 4 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --gap-a: 120px; --gap-b: 144px; --gap-c: 176px;
+  /* rayons : contrôle, bloc, écran */
+  --r-control: 999px;
+  --r-block: 16px;
+  --r-screen: 40px;
+  /* conteneur plafonné et centré */
+  --container: 1440px;
+  --gutter: clamp(16px, 4.5vw, 64px);
+  /* mouvement */
+  --e-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --e-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --e-lift: cubic-bezier(0.32, 0.72, 0, 1);
+  --e-hover: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --d-press: 90ms;
+  --d-state: 160ms;
+  --d-ui: 240ms;
+  --d-layout: 420ms;
+  --d-settle: 525ms;
+  --d-hero: 800ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: #1A1A1A;
+    --color-paper-2: #242424;
+    --color-ink: var(--creme);
+    --color-ink-2: #D4CCC7;
+    --color-ink-3: #A39B96;
+    --color-line: rgba(255, 246, 240, 0.12);
+    --color-line-2: rgba(255, 246, 240, 0.24);
+    --color-field: #2B2129;
+    --color-on-field: var(--creme);
+    --color-on-field-2: #E8C9DD;
+    --color-field-line: rgba(255, 184, 232, 0.26);
+    --color-night: #101010;
+    --color-night-2: #080808;
+    --color-action: var(--creme);
+    --color-action-hover: #E8DED8;
+    --color-on-action: var(--charbon);
+    --color-ok: #7FE0A8;
+    --color-void: #FF8A80;
+    --color-focus: var(--creme);
+    --color-ticket: var(--creme);
+    --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 40px 72px -36px rgba(0, 0, 0, 0.75);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #1A1A1A;
+  --color-paper-2: #242424;
+  --color-ink: var(--creme);
+  --color-ink-2: #D4CCC7;
+  --color-ink-3: #A39B96;
+  --color-line: rgba(255, 246, 240, 0.12);
+  --color-line-2: rgba(255, 246, 240, 0.24);
+  --color-field: #2B2129;
+  --color-on-field: var(--creme);
+  --color-on-field-2: #E8C9DD;
+  --color-field-line: rgba(255, 184, 232, 0.26);
+  --color-night: #101010;
+  --color-night-2: #080808;
+  --color-action: var(--creme);
+  --color-action-hover: #E8DED8;
+  --color-on-action: var(--charbon);
+  --color-ok: #7FE0A8;
+  --color-void: #FF8A80;
+  --color-focus: var(--creme);
+  --color-ticket: var(--creme);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 40px 72px -36px rgba(0, 0, 0, 0.75);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: var(--color-line-2) transparent; accent-color: var(--color-action); }
+body {
+  margin: 0; overflow-x: clip;
+  background: var(--color-paper); color: var(--color-ink);
+  font: 400 var(--t-body) / 1.6 var(--f-text);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+p { margin: 0; text-wrap: pretty; }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 400; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+button { font: inherit; color: inherit; }
+input { caret-color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+.night :focus-visible { outline-color: var(--color-focus-night); }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); }
+@media (max-width: 60rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.num { font-variant-numeric: tabular-nums; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon--16 { width: 16px; height: 16px; }
+.icon--24 { width: 24px; height: 24px; }
+
+/* ---------- lien d'évitement ---------- */
+.skip { position: absolute; left: var(--s-4); top: -100px; z-index: 50; padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--color-action); color: var(--color-on-action); font: 600 var(--t-small) / 1 var(--f-ui); text-decoration: none; }
+.skip:focus-visible { top: var(--s-4); }
+
+/* ---------- boutons : un style principal, un secondaire ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 52px; padding: 0 var(--s-6); border: 0; border-radius: var(--r-control);
+  font: 600 1rem / 1 var(--f-ui); text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: transform var(--d-state) var(--e-out), background-color var(--d-state) var(--e-hover), color var(--d-state) var(--e-hover), box-shadow var(--d-state) var(--e-hover);
+}
+.btn--sm { min-height: 44px; padding: 0 var(--s-5); font-size: 0.9375rem; }
+.btn--action { background: var(--color-action); color: var(--color-on-action); }
+.btn--line { background: transparent; color: currentColor; box-shadow: inset 0 0 0 1.5px currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--action:hover { background: var(--color-action-hover); transition-duration: var(--d-state), 60ms, 60ms, 60ms; }
+  .btn--line:hover { background: var(--color-line); transition-duration: var(--d-state), 60ms, 60ms, 60ms; }
+}
+.btn:not(:disabled):active { transform: scale(0.97); transition-duration: var(--d-press); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.link { font: 600 1rem / 1 var(--f-ui); text-decoration: underline; padding: var(--s-3) 0; }
+
+/* ---------- barre de navigation ---------- */
+.nav { position: sticky; top: 0; z-index: 40; background: var(--color-field); color: var(--color-on-field); transition: background-color var(--d-state) var(--e-out), color var(--d-state) var(--e-out), box-shadow var(--d-state) var(--e-out); }
+.nav.is-scrolled { background: var(--color-paper); color: var(--color-ink); box-shadow: 0 1px 0 var(--color-line); }
+.nav__in { display: flex; align-items: center; gap: var(--s-6); height: 72px; }
+.nav__logo { display: block; flex: none; }
+.nav__logo svg { width: auto; height: 34px; }
+.nav__links { display: flex; gap: var(--s-6); margin-left: var(--s-5); }
+.nav__links a, .nav__login { font: 500 0.9375rem / 1 var(--f-ui); text-decoration: none; padding: var(--s-3) 0; white-space: nowrap; }
+@media (hover: hover) { .nav__links a:hover, .nav__login:hover { text-decoration: underline; } }
+.nav__end { margin-left: auto; display: flex; align-items: center; gap: var(--s-5); }
+@media (max-width: 60rem) { .nav__links { display: none; } }
+@media (max-width: 30rem) { .nav__login { display: none; } }
+@media (max-width: 40rem) { .js .nav:not(.is-scrolled) .nav__end .btn { visibility: hidden; } }
+
+/* ---------- 1. ouverture (Stage) : acheté au prix affiché ---------- */
+.hero { background: var(--color-field); color: var(--color-on-field); overflow-x: clip; }
+.hero__grid { align-items: center; min-height: calc(100svh - 72px); padding-block: var(--s-8) var(--s-9); }
+.hero__copy { grid-column: 1 / span 6; position: relative; z-index: 2; }
+.hero__title { font-size: var(--t-hero); line-height: 1; letter-spacing: -0.015em; }
+.hero__title .ln { display: block; overflow: clip; padding-block: 0.14em 0.08em; margin-block: -0.14em -0.08em; }
+.hero__title .ln > span { display: block; }
+.hero__lead { margin-top: var(--s-5); font-size: var(--t-lead); line-height: 1.5; color: var(--color-on-field-2); max-width: 26ch; }
+.hero__actions { margin-top: var(--s-7); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
+.hero__terms { margin-top: var(--s-4); font-size: var(--t-small); color: var(--color-on-field-2); max-width: 34ch; }
+
+.stage { grid-column: 7 / span 6; position: relative; height: clamp(520px, 70svh, 640px); }
+.stage__capture { position: absolute; right: calc(-1 * min(40px, var(--gutter) - 16px)); top: 0; bottom: 0; aspect-ratio: 1170 / 2532; height: 100%; border-radius: var(--r-screen); overflow: hidden; background: var(--color-ticket); outline: 1px solid var(--color-line); outline-offset: -1px; }
+.stage__capture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.stage__mark { position: absolute; left: var(--mark-x, 0); top: var(--mark-y, 0); width: var(--mark-w, 0); height: var(--mark-h, 0); border-radius: 10px; outline: 2px solid var(--color-ticket-ink); outline-offset: 2px; pointer-events: none; }
+.stage__lea { position: absolute; left: 0; top: 54%; translate: 0 -50%; width: min(372px, 64%); z-index: 2; }
+.stage__lea .ticket { --stub: 104px; }
+.stage__lea .ticket__qr { width: 70px; }
+.stage__lea .ticket__main { padding: var(--s-5) var(--s-4) var(--s-5) var(--s-5); }
+.stage__lea .ticket__title { font-size: 1.375rem; }
+.ring { position: relative; }
+.ring::after { content: ""; position: absolute; inset: -7px -10px; border-radius: 10px; outline: 2px solid var(--color-ticket-ink); pointer-events: none; }
+
+/* ---------- le billet : une anatomie, une échelle ---------- */
+.ticket {
+  --notch: 12px; --stub: 128px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub);
+  background: var(--color-ticket); color: var(--color-ticket-ink); border-radius: var(--r-block);
+  box-shadow: var(--shadow-float);
+  -webkit-mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent var(--notch), var(--mask) calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent var(--notch), var(--mask) calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent var(--notch), var(--mask) calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent var(--notch), var(--mask) calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+.ticket__main { padding: var(--s-5) var(--s-5) var(--s-5) var(--s-6); min-width: 0; }
+.ticket__org { font: 500 0.8125rem / 1.3 var(--f-ui); color: var(--color-ticket-ink-2); }
+.ticket__title { margin-top: var(--s-1); font: 400 1.625rem / 1.05 var(--f-display); }
+.ticket__meta { margin: var(--s-4) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }
+.ticket__meta dt { font: 500 0.75rem / 1.3 var(--f-ui); color: var(--color-ticket-ink-2); }
+.ticket__meta dd { margin: 2px 0 0; font: 500 0.875rem / 1.35 var(--f-text); }
+.ticket__fees { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--color-ticket-rule); display: flex; justify-content: space-between; gap: var(--s-3); font: 500 0.75rem / 1.3 var(--f-ui); color: var(--color-ticket-ink-2); }
+.ticket__paid { margin-top: var(--s-3); display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.ticket__paid span { font: 500 0.75rem / 1 var(--f-ui); color: var(--color-ticket-ink-2); }
+.ticket__paid b { font: 400 1.75rem / 1 var(--f-display); }
+.ticket__stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); padding: var(--s-5) var(--s-4); background-image: linear-gradient(to bottom, var(--color-ticket-rule) 50%, transparent 50%); background-size: 1.5px 10px; background-repeat: repeat-y; background-position: left top; }
+.ticket__qr { width: 84px; color: var(--color-ticket-ink); }
+.ticket__no { font: 500 0.75rem / 1 var(--f-ui); color: var(--color-ticket-ink-2); }
+
+@media (max-width: 60rem) {
+  .hero__grid { min-height: 0; padding-block: var(--s-7) var(--s-8); row-gap: var(--s-7); }
+  .hero__copy, .stage { grid-column: 1 / -1; }
+  .stage { height: auto; display: grid; justify-items: start; }
+  .stage__capture { display: none; }
+  .stage__lea { position: relative; left: auto; top: auto; translate: none; width: min(452px, 100%); }
+}
+@media (max-width: 40rem) {
+  .ticket { --stub: 100px; }
+  .ticket__qr { width: 64px; }
+  .ticket__main { padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5); }
+  .ticket__title { font-size: 1.375rem; }
+  .stage__lea { margin-left: 0; width: 100%; }
+}
+
+/* ---------- 2. les frais (énoncé puis contrôle) ---------- */
+.fees { padding: var(--gap-b) 0 var(--gap-a); }
+.fees__head { align-items: end; row-gap: var(--s-5); }
+.fees__price { grid-column: 1 / span 8; font-size: clamp(3rem, 1.6rem + 5vw, 6rem); line-height: 0.95; letter-spacing: -0.02em; }
+.fees__price span { display: block; }
+.fees__price .soft { color: var(--color-ink-3); }
+.fees__lead { grid-column: 9 / span 4; font-size: var(--t-lead); color: var(--color-ink-2); }
+.sim { margin-top: var(--s-8); padding: var(--s-7); border-radius: var(--r-block); background: var(--color-paper-2); outline: 1px solid var(--color-line); outline-offset: -1px; row-gap: var(--s-7); }
+.sim__controls { grid-column: 1 / span 6; display: grid; align-content: start; gap: var(--s-6); }
+.sim__title { font: 600 1rem / 1.3 var(--f-ui); }
+.sim__labels { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-3); }
+.sim__labels label { font-size: 1rem; color: var(--color-ink-2); }
+.sim__labels output { font: 400 1.5rem / 1 var(--f-display); }
+.sim__lea { padding-top: var(--s-5); border-top: 1px solid var(--color-line); color: var(--color-ink-2); }
+.sim__lea b { color: var(--color-ink); font-weight: 600; }
+.sim__result { grid-column: 8 / span 5; }
+.sim__net-label { font-size: 1rem; color: var(--color-ink-2); }
+.sim__net { margin-top: var(--s-2); font: 400 clamp(2.75rem, 2rem + 2.4vw, 4rem) / 1 var(--f-display); letter-spacing: -0.02em; }
+.sim__advice { margin-top: var(--s-3); font-size: 1rem; color: var(--color-ink-2); min-height: 3.2em; }
+.sim__lines { margin: var(--s-5) 0 0; }
+.sim__lines div { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--color-line); font-size: 1rem; }
+.sim__lines dt { color: var(--color-ink-2); }
+.sim__lines dd { margin: 0; font-weight: 500; white-space: nowrap; }
+.sim__rival dt, .sim__rival dd { color: var(--color-ink-3); }
+.sim__note { grid-column: 1 / -1; font-size: var(--t-small); line-height: 1.5; color: var(--color-ink-3); max-width: 75ch; }
+.range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --f: 50%; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-control); background: linear-gradient(to right, var(--color-ink) var(--f), var(--color-line-2) var(--f)); }
+.range::-moz-range-track { height: 4px; border-radius: var(--r-control); background: var(--color-line-2); }
+.range::-moz-range-progress { height: 4px; border-radius: var(--r-control); background: var(--color-ink); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--color-ink); border: 5px solid var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-line-2); transition: transform var(--d-press) var(--e-out); }
+.range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); border: 5px solid var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-line-2); }
+.range:active::-webkit-slider-thumb { transform: scale(1.1); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.range:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 60rem) {
+  .fees__price, .fees__lead, .sim__controls, .sim__result { grid-column: 1 / -1; }
+  .sim { padding: var(--s-6) var(--s-5); }
+}
+
+/* ---------- 3. le jour J (chapitre épinglé) ---------- */
+.night { background: var(--color-night); color: var(--color-on-night); }
+.door__pin { padding: var(--gap-a) 0; }
+.door__grid { align-items: center; row-gap: var(--s-8); }
+.door__copy { grid-column: 1 / span 5; }
+.door h2 { font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 12ch; }
+.steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: var(--s-5); }
+.steps li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.steps p { font-size: 1.1875rem; line-height: 1.5; max-width: 28ch; }
+.steps__n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); font: 400 0.9375rem / 1 var(--f-display); }
+.scan { grid-column: 7 / span 6; justify-self: center; }
+.scan__screen { position: relative; width: 340px; height: 660px; border-radius: var(--r-screen); background: var(--color-night-2); outline: 1px solid var(--color-night-line); outline-offset: -1px; box-shadow: var(--shadow-night); overflow: hidden; padding: var(--s-6) var(--s-5) var(--s-5); display: flex; flex-direction: column; }
+.scan__event { font: 400 1.25rem / 1.1 var(--f-display); }
+.scan__count { margin-top: var(--s-2); font-size: 0.9375rem; color: var(--color-on-night-2); }
+.scan__count b { color: var(--color-on-night); font-weight: 600; }
+.reel { display: inline-flex; height: 1.6em; overflow: hidden; vertical-align: bottom; -webkit-mask: linear-gradient(transparent, var(--mask) 12%, var(--mask) 88%, transparent); mask: linear-gradient(transparent, var(--mask) 12%, var(--mask) 88%, transparent); }
+.reel__col { display: flex; flex-direction: column; }
+.reel__col span { display: block; height: 1.6em; }
+.scan__offline { margin-top: var(--s-3); display: inline-flex; align-items: center; gap: var(--s-2); font-size: 0.8125rem; color: var(--color-on-night-2); }
+.scan__view { position: relative; margin: var(--s-6) auto 0; width: 248px; height: 248px; display: grid; place-items: center; }
+.scan__corners { position: absolute; inset: 0; }
+.scan__corners span { position: absolute; width: 36px; height: 36px; border: 3px solid var(--color-accent); }
+.scan__corners span:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+.scan__corners span:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 14px; }
+.scan__corners span:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 14px; }
+.scan__corners span:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+.scan__stub { position: relative; width: 188px; height: 188px; border-radius: 12px; background: var(--color-ticket); display: grid; place-items: center; }
+.scan__stub .ticket__qr { width: 132px; margin: -12px 0 0 -12px; }
+.scan__hole { position: absolute; right: 8px; bottom: 8px; width: 52px; height: 52px; color: var(--color-night-2); }
+.scan__chad { position: absolute; right: 8px; bottom: 8px; width: 52px; height: 52px; color: var(--color-ticket); opacity: 0; }
+.scan__result { margin-top: auto; padding-top: var(--s-5); border-top: 1px solid var(--color-night-line); }
+.scan__ok { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 1rem / 1 var(--f-ui); color: var(--color-ok-night); }
+.scan__who { margin-top: var(--s-3); font: 400 1.5rem / 1.1 var(--f-display); }
+.scan__what { margin-top: var(--s-1); font-size: 0.875rem; color: var(--color-on-night-2); }
+@media (max-width: 60rem) { .door__copy, .scan { grid-column: 1 / -1; } }
+@media (max-width: 24rem) { .scan__screen { width: 300px; height: 620px; } }
+
+/* ---------- 4. le pilotage (titre puis capture) ---------- */
+.pilot { padding: var(--gap-c) 0 var(--gap-b); }
+.pilot__head { align-items: end; row-gap: var(--s-4); margin-bottom: var(--s-8); }
+.pilot__head h2 { grid-column: 1 / span 7; font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 13ch; }
+.pilot__head p { grid-column: 9 / span 4; font-size: var(--t-lead); color: var(--color-ink-2); }
+.shot { margin: 0; }
+.shot__frame { position: relative; border-radius: var(--r-block); overflow: hidden; background: var(--color-paper-2); outline: 1px solid var(--color-line); outline-offset: -1px; aspect-ratio: 1440 / 660; }
+.shot__frame picture { display: contents; }
+.shot__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.shot__mark { position: absolute; left: 17.6%; top: 23.4%; width: 81%; height: 19.4%; border-radius: 14px; outline: 2px solid var(--color-ticket-ink); outline-offset: 0; pointer-events: none; }
+.shot figcaption { margin-top: var(--s-4); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-6); font-size: var(--t-small); color: var(--color-ink-3); }
+.shot figcaption b { color: var(--color-ink); font-weight: 600; }
+@media (max-width: 60rem) { .pilot__head h2, .pilot__head p { grid-column: 1 / -1; } }
+@media (max-width: 40rem) {
+  .shot__frame { aspect-ratio: 390 / 520; max-width: 420px; }
+  .shot__mark { left: 4.6%; top: 28.8%; width: 90.8%; height: 29.8%; }
+}
+
+/* ---------- 5. la revente (deux colonnes, en miroir) ---------- */
+.resale { padding: var(--gap-b) 0; border-top: 1px solid var(--color-line); }
+.resale__grid { align-items: center; row-gap: var(--s-8); }
+.pair { grid-column: 1 / span 6; position: relative; height: 420px; }
+.resale__copy { grid-column: 8 / span 5; }
+.resale h2 { font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 12ch; }
+.resale__copy > p { margin-top: var(--s-5); font-size: var(--t-lead); color: var(--color-ink-2); max-width: 30ch; }
+.resale__copy .btn { margin-top: var(--s-6); }
+.resale__status { margin-top: var(--s-4); font-size: var(--t-small); color: var(--color-ink-3); min-height: 1.5lh; }
+.pair .ticket { position: absolute; width: min(440px, 100%); }
+.pair__old { left: 0; top: var(--s-5); z-index: 2; }
+.pair__new { right: 0; bottom: var(--s-5); z-index: 1; }
+.ticket__state { margin-top: var(--s-4); display: inline-flex; align-items: center; gap: var(--s-2); font: 600 0.875rem / 1 var(--f-ui); color: var(--color-ticket-ok); }
+.pair__old.is-void .ticket__state { color: var(--color-ticket-void); }
+.pair__old.is-void .ticket__qr, .pair__old.is-void .ticket__title, .pair__old.is-void .ticket__meta { opacity: 0.35; transition: opacity var(--d-layout) var(--e-out); }
+.pair__link { position: absolute; left: 0; bottom: var(--s-5); z-index: 4; display: inline-flex; align-items: center; gap: var(--s-2); min-height: 36px; padding: 0 var(--s-4); border-radius: 8px; background: var(--color-action); color: var(--color-on-action); font: 600 0.875rem / 1 var(--f-ui); white-space: nowrap; }
+@media (max-width: 60rem) {
+  .pair, .resale__copy { grid-column: 1 / -1; }
+  .resale__copy { order: -1; }
+}
+@media (max-width: 40rem) { .pair { height: 380px; } }
+
+/* ---------- 6. Pro (titre puis onglets) ---------- */
+.pro { padding: var(--gap-a) 0 var(--gap-b); }
+.pro__head { align-items: end; row-gap: var(--s-4); }
+.pro__head h2 { grid-column: 1 / span 7; font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 13ch; }
+.pro__head p { grid-column: 9 / span 4; font-size: var(--t-lead); color: var(--color-on-night-2); }
+.tabs { margin-top: var(--s-8); }
+.tabs__list { position: relative; display: inline-flex; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--color-night-line); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs__tab { position: relative; z-index: 1; min-height: 44px; padding: 0 var(--s-5); border: 0; border-radius: var(--r-control); background: transparent; color: var(--color-on-night-2); font: 600 0.9375rem / 1 var(--f-ui); cursor: pointer; white-space: nowrap; transition: color var(--d-state) var(--e-out); }
+.tabs__tab[aria-selected="true"] { color: var(--color-on-accent); }
+.tabs__ink { position: absolute; z-index: 0; inset: var(--s-1); border-radius: var(--r-control); background: var(--color-on-night); clip-path: inset(0 var(--ink-r, 66.6%) 0 var(--ink-l, 0%) round 999px); transition: clip-path var(--d-layout) var(--e-out); }
+.tabs__panel { margin-top: var(--s-7); }
+.tabs__panel[hidden] { display: none; }
+.panel { align-items: start; row-gap: var(--s-6); }
+.panel__text { grid-column: 1 / span 4; font-size: var(--t-lead); color: var(--color-on-night-2); }
+.panel__demo { grid-column: 6 / span 7; }
+
+.tiers__price { display: flex; align-items: flex-start; font: 400 clamp(5rem, 3rem + 6vw, 8.5rem) / 1 var(--f-display); letter-spacing: -0.02em; }
+.tiers__price .reel, .tiers__price .reel__col span { height: 1em; }
+.tiers__euro { font-size: 0.42em; margin: 0.14em 0 0 0.08em; }
+.tiers__name { margin-top: var(--s-3); font-size: 1.1875rem; }
+.tiers__chart { display: block; width: 100%; height: 160px; margin-top: var(--s-6); overflow: visible; }
+.tiers__area { fill: var(--color-night-fill); }
+.tiers__line { fill: none; stroke: var(--color-on-night); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tiers__now { stroke: var(--color-night-mark); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.panel__demo { position: relative; }
+.tiers__dot { position: absolute; left: 0; top: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-night); transform: translate(var(--dot-x, 0), var(--dot-y, 0)); transition: transform var(--d-state) var(--e-out); }
+.no-js .tiers__dot { display: none; }
+.tiers__track { position: relative; margin-top: var(--s-3); padding-top: 36px; }
+.tiers__band { position: absolute; top: 0; left: calc(var(--a) * 100%); width: calc((var(--b) - var(--a)) * 100%); height: 28px; display: flex; align-items: center; padding-left: var(--s-2); border-left: 1px solid var(--color-night-mark); font-size: 0.8125rem; color: var(--color-on-night-2); white-space: nowrap; overflow: hidden; }
+.range--night::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--color-accent) var(--f), var(--color-night-fill) var(--f)); }
+.range--night::-moz-range-track { background: var(--color-night-fill); }
+.range--night::-moz-range-progress { background: var(--color-accent); }
+.range--night::-webkit-slider-thumb { background: var(--color-on-night); border-color: var(--color-night); box-shadow: 0 0 0 1px var(--color-night-mark); }
+.range--night::-moz-range-thumb { background: var(--color-on-night); border-color: var(--color-night); }
+.range--night:focus-visible::-webkit-slider-thumb { outline-color: var(--color-focus-night); }
+.tiers__date { margin-top: var(--s-2); font-size: 0.9375rem; color: var(--color-on-night-2); }
+
+.seats__stage { width: 60%; margin: 0 auto var(--s-6); padding: var(--s-2) 0; border-radius: 8px; background: var(--color-night-fill); text-align: center; font: 600 0.8125rem / 1 var(--f-ui); color: var(--color-on-night-2); }
+.seats__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 16px repeat(7, minmax(0, 1fr)); gap: 8px; }
+.seat { aspect-ratio: 1; min-width: 0; border: 0; border-radius: 8px; padding: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-night-mark); cursor: pointer; transition: transform var(--d-press) var(--e-out), background-color var(--d-state) var(--e-out), box-shadow var(--d-state) var(--e-out); }
+.seat--aisle { visibility: hidden; pointer-events: none; }
+.seat[aria-disabled="true"] { background: var(--color-night-fill); box-shadow: none; cursor: not-allowed; }
+.seat[aria-pressed="true"] { background: var(--color-accent); box-shadow: none; }
+.seat.is-unsold { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-night-mark); }
+@media (hover: hover) { .seat:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 2px var(--color-on-night); } }
+.seat:active:not([aria-disabled="true"]) { transform: scale(0.92); }
+.seats__sum { margin-top: var(--s-5); font-size: 1.0625rem; min-height: 1.6lh; }
+
+.brand { display: flex; flex-wrap: wrap; gap: var(--s-7); align-items: center; }
+.brand__swatches { display: flex; gap: var(--s-3); }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--c); box-shadow: inset 0 0 0 1px var(--color-night-line); cursor: pointer; transition: transform var(--d-press) var(--e-out), box-shadow var(--d-state) var(--e-out); }
+.swatch--sapin { --c: var(--swatch-sapin); }
+.swatch--bleu { --c: var(--swatch-bleu); }
+.swatch--brique { --c: var(--swatch-brique); }
+.swatch--charbon { --c: var(--swatch-charbon); }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 3px var(--color-night), 0 0 0 5px var(--color-on-night); }
+.swatch:active { transform: scale(0.92); }
+.mini { --brand: var(--swatch-sapin); width: 300px; border-radius: var(--r-block); background: var(--color-ticket); color: var(--color-ticket-ink); overflow: hidden; }
+.mini__url { padding: var(--s-2) var(--s-4); font-size: 0.75rem; color: var(--color-ticket-ink-2); border-bottom: 1px solid var(--color-ticket-rule); }
+.mini__head { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-4); background: var(--brand); color: var(--creme); transition: background-color var(--d-layout) var(--e-out); }
+.mini__head p { font: 600 0.9375rem / 1 var(--f-ui); }
+.mini__logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px currentColor; font: 400 0.6875rem / 1 var(--f-display); }
+.mini__title { padding: var(--s-4) var(--s-4) 0; font: 400 1.375rem / 1.05 var(--f-display); }
+.mini__meta { padding: var(--s-1) var(--s-4) var(--s-3); font-size: 0.8125rem; color: var(--color-ticket-ink-2); }
+.mini__row { display: flex; justify-content: space-between; margin: 0 var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--color-ticket-rule); font-size: 0.875rem; }
+.mini__row b { font: 400 1rem / 1 var(--f-display); }
+.mini__btn { display: block; margin: var(--s-3) var(--s-4) var(--s-4); padding: var(--s-3); border-radius: var(--r-control); background: var(--brand); color: var(--creme); text-align: center; font: 600 0.875rem / 1 var(--f-ui); transition: background-color var(--d-layout) var(--e-out); }
+@media (max-width: 60rem) { .pro__head h2, .pro__head p, .panel__text, .panel__demo { grid-column: 1 / -1; } }
+@media (max-width: 40rem) {
+  .seats__grid { grid-template-columns: repeat(5, minmax(0, 1fr)) 12px repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .seat--wide { display: none; }
+}
+
+/* ---------- 7. les offres (diptyque) ---------- */
+.plans { padding: var(--gap-c) 0 var(--gap-a); }
+.plans h2 { font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 14ch; }
+.plans__grid { margin-top: var(--s-8); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+.plan { padding: var(--s-7) var(--s-6); border-radius: var(--r-block); outline: 1px solid var(--color-line); outline-offset: -1px; display: flex; flex-direction: column; }
+.plan--pro { background: var(--color-field); color: var(--color-on-field); outline: 0; }
+.plan__name { font: 400 1.75rem / 1 var(--f-display); }
+.plan__price { margin-top: var(--s-4); font-size: 1.0625rem; color: var(--color-ink-2); }
+.plan--pro .plan__price { color: var(--color-on-field-2); }
+.plan__price b { font: 400 3.5rem / 1 var(--f-display); letter-spacing: -0.02em; color: var(--color-ink); margin-right: var(--s-2); }
+.plan--pro .plan__price b { color: var(--color-on-field); }
+.plan__list { list-style: none; margin: var(--s-6) 0 var(--s-7); padding: 0; display: grid; gap: var(--s-3); }
+.plan__list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); font-size: 1rem; line-height: 1.5; }
+.plan__list .icon { margin-top: 0.15em; }
+.plan .btn { margin-top: auto; align-self: flex-start; }
+@media (max-width: 48rem) { .plans__grid { grid-template-columns: 1fr; } }
+
+/* ---------- 8. les questions (colonne de titre, liste) ---------- */
+.faq { padding: var(--s-9) 0 var(--gap-c); }
+.faq__grid { row-gap: var(--s-6); }
+.faq h2 { grid-column: 1 / span 4; font-size: var(--t-2); line-height: 1.1; letter-spacing: -0.01em; }
+.faq__list { grid-column: 5 / span 8; }
+.faq details { border-top: 1px solid var(--color-line); }
+.faq details:last-child { border-bottom: 1px solid var(--color-line); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); min-height: 64px; padding: var(--s-4) 0; cursor: pointer; list-style: none; font: 500 1.125rem / 1.4 var(--f-text); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .icon { transition: transform var(--d-state) var(--e-out); }
+.faq details[open] summary .icon { transform: rotate(45deg); }
+.faq__a { padding: 0 0 var(--s-5); max-width: 62ch; color: var(--color-ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .faq details[open] .faq__a { animation: answer var(--d-layout) var(--e-out) both; }
+}
+@keyframes answer { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 60rem) { .faq h2, .faq__list { grid-column: 1 / -1; } }
+
+/* ---------- 9. la fin : l'action de l'ouverture, une dernière fois ---------- */
+.end { background: var(--color-field); color: var(--color-on-field); padding: var(--gap-a) 0 var(--s-6); }
+.end__grid { row-gap: var(--s-9); }
+.end__close { grid-column: 1 / -1; display: grid; gap: var(--s-6); }
+.end h2 { font-size: var(--t-1); line-height: 1; letter-spacing: -0.015em; max-width: 17ch; }
+.end__action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.end__action p { font-size: var(--t-small); color: var(--color-on-field-2); }
+.end__nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--color-field-line); }
+.end__nav div { display: grid; gap: var(--s-1); align-content: start; }
+.end__h { font: 600 0.875rem / 1.3 var(--f-ui); color: var(--color-on-field-2); margin-bottom: var(--s-2); }
+.end__nav a { font-size: 0.9375rem; text-decoration: none; padding: var(--s-2) 0; white-space: nowrap; }
+@media (hover: hover) { .end__nav a:hover { text-decoration: underline; } }
+.end__base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
+.end__logo { height: 30px; width: auto; }
+.end__note { margin-left: auto; font-size: var(--t-small); color: var(--color-on-field-2); }
+.theme { display: inline-flex; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--color-field-line); }
+.theme button { min-height: 38px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: transparent; color: var(--color-on-field-2); font: 600 0.8125rem / 1 var(--f-ui); cursor: pointer; }
+.theme button[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px var(--color-on-field); color: var(--color-on-field); }
+@media (max-width: 48rem) { .end__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .end__note { margin-left: 0; } }
+
+/* ====================================================================================================================
+   Mouvement. Trois primitives : l'entrée de l'ouverture (une fois), le chapitre du jour J lié au défilement, les
+   retours des contrôles. La page sans script ni mouvement est la page finie : chaque animation part d'un état
+   intermédiaire et revient à l'état écrit plus haut.
+   ==================================================================================================================== */
+:root {
+  /* ressort à amortissement critique, sans rebond ni dépassement */
+  --e-spring: linear(0, 0.1174, 0.3269, 0.5235, 0.6775, 0.7881, 0.8637, 0.9137, 0.946, 0.9665, 0.9794, 0.9874, 0.9923, 0.9954, 0.9972, 0.9983, 1);
+  --e-fall: cubic-bezier(0.55, 0, 0.9, 0.55);
+}
+.no-js .stage__mark, .no-js [data-resale-play] { display: none; }
+.reel__col[data-reel] { transform: translateY(-1.6em); }
+
+/* 1. l'ouverture, une fois : les deux lignes du titre sortent de leur masque, le billet se pose, les deux prix sont
+   repérés. Tout est posé en moins d'une seconde ; le titre reste opaque (rien ne retarde son affichage). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__title .ln > span { animation: rise var(--d-hero) var(--e-expo) calc(var(--i, 0) * 80ms) both; }
+  .js .stage__lea { animation: settle 700ms var(--e-lift) 120ms both; }
+  .js .stage__capture { animation: settle 700ms var(--e-lift) 60ms both; }
+  .js .stage__mark { animation: mark var(--d-layout) var(--e-out) 560ms both; }
+  .js .stage .ring::after { animation: mark var(--d-layout) var(--e-out) 660ms both; }
+}
+@keyframes rise { from { transform: translateY(calc(100% + 0.25em)); } }
+@keyframes settle { from { transform: translateY(24px) scale(0.98); } }
+@keyframes mark { from { opacity: 0; transform: scale(1.12); } }
+
+/* 2. le jour J : un chapitre épinglé, lié au défilement (navigateurs qui le savent) */
+@keyframes stub-in { from { transform: translateY(168px) scale(1.2); } }
+@keyframes lock { from { transform: scale(1.18); opacity: 0.4; } }
+@keyframes punch { from { transform: scale(0); } }
+@keyframes chad { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(30px, 170px) rotate(64deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes tick { from { transform: none; } to { transform: translateY(-1.6em); } }
+@keyframes lit { from { opacity: 0.38; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    .js .door { height: 260svh; view-timeline: --door block; }
+    .js .door__pin { position: sticky; top: 72px; height: calc(100svh - 72px); display: grid; align-items: center; padding: 0; }
+    .js .door [data-stub] { animation: stub-in linear both; animation-timing-function: var(--e-out); animation-timeline: --door; animation-range: contain 0% contain 26%; }
+    .js .door [data-corners] { animation: lock linear both; animation-timing-function: var(--e-out); animation-timeline: --door; animation-range: contain 22% contain 30%; }
+    .js .door [data-hole] { animation: punch linear both; animation-timing-function: var(--e-out); animation-timeline: --door; animation-range: contain 36% contain 39%; }
+    .js .door [data-chad] { animation: chad linear both; animation-timing-function: var(--e-fall); animation-timeline: --door; animation-range: contain 37% contain 58%; }
+    .js .door [data-result] { animation: rise linear both; animation-timing-function: var(--e-out); animation-timeline: --door; animation-range: contain 41% contain 45%; }
+    .js .door [data-reel] { animation: tick linear both; animation-timing-function: var(--e-out); animation-timeline: --door; animation-range: contain 44% contain 47%; }
+    .js .door [data-step="2"] { animation: lit linear both; animation-timeline: --door; animation-range: contain 30% contain 36%; }
+    .js .door [data-step="3"] { animation: lit linear both; animation-timeline: --door; animation-range: contain 60% contain 66%; }
+  }
+}
+/* repli : la même scène, jouée une fois quand elle entre à l'écran (sans défilement lié) */
+@media (prefers-reduced-motion: no-preference) {
+  .door--timed [data-stub] { animation: stub-in 900ms var(--e-out) both paused; }
+  .door--timed [data-corners] { animation: lock 360ms var(--e-out) 760ms both paused; }
+  .door--timed [data-hole] { animation: punch 220ms var(--e-out) 1150ms both paused; }
+  .door--timed [data-chad] { animation: chad 820ms var(--e-fall) 1180ms both paused; }
+  .door--timed [data-result] { animation: rise 520ms var(--e-out) 1300ms both paused; }
+  .door--timed [data-reel] { animation: tick 420ms var(--e-out) 1380ms both paused; }
+  .door--timed [data-step="2"] { animation: lit 300ms var(--e-out) 700ms both paused; }
+  .door--timed [data-step="3"] { animation: lit 300ms var(--e-out) 1500ms both paused; }
+  .door--timed.is-playing [data-stub], .door--timed.is-playing [data-corners], .door--timed.is-playing [data-hole],
+  .door--timed.is-playing [data-chad], .door--timed.is-playing [data-result], .door--timed.is-playing [data-reel],
+  .door--timed.is-playing [data-step] { animation-play-state: running; }
+}
+
+/* 3. la revente : de l'état de départ (billet valide) à l'état final écrit plus haut */
+.pair__old, .pair__new { transition: transform var(--d-settle) var(--e-spring), opacity var(--d-layout) var(--e-out); }
+.pair__new { transition-delay: 140ms; }
+.pair__link { transition: opacity var(--d-state) var(--e-out), transform var(--d-layout) var(--e-spring); }
+.pair__old { transform: translate(-6px, -6px); }
+.pair__new { z-index: 3; }
+.pair.is-start .pair__old { transform: none; }
+.pair.is-start .pair__new { opacity: 0; transform: translate(-40px, -48px) scale(0.96); z-index: 1; }
+.pair.is-start .pair__link { opacity: 0; transform: translateY(8px) scale(0.96); }
+.pair.is-instant .pair__old, .pair.is-instant .pair__new, .pair.is-instant .pair__link { transition: none; }
+
+/* 4. contrôles : reels des prix, onglet actif */
+.tiers__price .reel__col { transition: transform var(--d-settle) var(--e-spring); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pair__old, .pair__new, .pair__link { transition-property: opacity; }
+  .tiers__price .reel__col, .tabs__ink, .tiers__dot { transition: none; }
+}
+
+
+</style>
+<script>document.documentElement.classList.replace("no-js", "js");</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="logo" viewBox="10 4 380 286"><g fill="currentColor"><path d="M 46.03 108.9 L 10.54 108.9 L 10.54 104.81 L 42.46 104.81 L 42.46 87.28 L 46.03 87.28 Z M 46.03 80.87 L 10.54 80.87 L 10.54 76.78 L 46.03 76.78 Z M 46.03 57.12 L 10.54 70.53 L 10.54 66.12 L 36 56.67 C 36.55 56.46 37.18 56.24 37.89 56 C 38.59 55.75 39.27 55.5 39.95 55.26 C 40.63 55.02 41.24 54.82 41.78 54.64 L 41.78 54.28 C 41.27 54.11 40.68 53.91 40.01 53.67 C 39.34 53.42 38.64 53.18 37.93 52.93 C 37.23 52.7 36.6 52.47 36.04 52.26 L 10.54 42.9 L 10.54 38.61 L 46.03 52.06 Z M 46.03 32.31 L 10.54 32.31 L 10.54 5.14 L 14.06 5.14 L 14.06 28.22 L 26.06 28.22 L 26.06 7.42 L 29.62 7.42 L 29.62 28.22 L 42.51 28.22 L 42.51 4.84 L 46.03 4.84 Z"/><path d="M 84.58 10.3 L 187.19 10.3 L 187.19 38.75 L 122.69 38.75 L 122.69 55.14 L 177.88 55.14 L 177.88 82.39 L 122.69 82.39 L 122.69 100.5 L 188.41 100.5 L 188.41 128.95 L 84.58 128.95 Z"/><path d="M 233.55 128.95 L 191.47 10.3 L 232.17 10.3 L 255.97 89.63 L 256.66 89.63 L 280.63 10.3 L 319.61 10.3 L 277.7 128.95 Z"/><path d="M 155.58 216.89 C 158.02 230.89 155.8 244.09 148.92 256.51 C 142.04 268.94 132.02 277.82 118.86 283.18 L 107.04 254.1 C 113.35 251.53 118.16 247.27 121.46 241.3 C 124.77 235.34 125.83 229 124.66 222.29 Z M 106.37 286.75 C 92.37 289.16 79.17 286.91 66.76 280 C 54.35 273.1 45.48 263.06 40.16 249.9 L 69.25 238.12 C 71.81 244.45 76.07 249.26 82.02 252.58 C 87.98 255.89 94.32 256.97 101.04 255.82 Z M 36.61 237.39 C 34.22 223.39 36.5 210.2 43.43 197.8 C 50.36 185.41 60.41 176.56 73.59 171.26 L 85.3 200.38 C 78.98 202.92 74.15 207.17 70.82 213.12 C 67.5 219.07 66.41 225.41 67.55 232.12 Z M 85.63 167.81 C 99.62 165.35 112.83 167.54 125.27 174.4 C 137.7 181.26 146.61 191.26 151.98 204.4 L 122.93 216.29 C 120.35 209.98 116.07 205.18 110.11 201.89 C 104.14 198.6 97.8 197.54 91.09 198.73 Z"/><path d="M 175.98 165.52 L 214.09 165.52 L 214.09 253.82 L 274.98 253.82 L 274.98 284.18 L 175.98 284.18 Z"/><path d="M 343.09 284.18 L 304.98 284.18 L 304.98 238.13 L 257.89 165.52 L 301.7 165.52 L 324.47 205.02 L 325.16 205.02 L 347.92 165.52 L 389.48 165.52 L 343.09 238.13 Z"/></g></symbol><symbol id="o" viewBox="-50 -50 100 100"><path fill="currentColor" d="M 48.02 -8.37 C 49.99 2.93 48.2 13.6 42.64 23.63 C 37.08 33.67 28.99 40.84 18.37 45.17 L 8.81 21.68 C 13.91 19.61 17.8 16.16 20.47 11.35 C 23.14 6.53 24 1.41 23.05 -4.01 ZM 8.28 48.05 C -3.03 50 -13.69 48.18 -23.72 42.6 C -33.74 37.03 -40.9 28.92 -45.2 18.29 L -21.7 8.78 C -19.63 13.89 -16.2 17.78 -11.39 20.45 C -6.57 23.13 -1.46 24 3.97 23.07 ZM -48.07 8.19 C -49.99 -3.12 -48.16 -13.78 -42.56 -23.79 C -36.96 -33.8 -28.84 -40.95 -18.2 -45.23 L -8.74 -21.71 C -13.84 -19.65 -17.74 -16.22 -20.43 -11.41 C -23.12 -6.61 -24 -1.49 -23.08 3.93 ZM -8.47 -48.01 C 2.82 -50 13.49 -48.23 23.54 -42.69 C 33.58 -37.15 40.77 -29.07 45.12 -18.46 L 21.66 -8.86 C 19.57 -13.95 16.12 -17.83 11.29 -20.49 C 6.47 -23.14 1.35 -24 -4.07 -23.04 Z"/></symbol></defs></svg>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="nav" data-nav>
+  <div class="wrap nav__in">
+    <a class="nav__logo" href="#top" aria-label="Evoly, accueil"><svg viewBox="10 4 380 286" aria-hidden="true"><use href="#logo"/></svg></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#frais">Les frais</a>
+      <a href="#jour-j">Le jour J</a>
+      <a href="#revente">La revente</a>
+      <a href="#offres">Offres</a>
+    </nav>
+    <div class="nav__end">
+      <a class="nav__login" href="https://app.evoly.me/login">Se connecter</a>
+      <a class="btn btn--line btn--sm" href="https://app.evoly.me/start">Créer mon événement</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <!-- 1. Acheté au prix affiché -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap grid hero__grid">
+      <div class="hero__copy">
+        <h1 id="hero-title" class="hero__title"><span class="ln" style="--i:0"><span>Prix affiché,</span></span> <span class="ln" style="--i:1"><span>prix payé.</span></span></h1>
+        <p class="hero__lead">La billetterie des associations, clubs et salles, revente et scanner compris.</p>
+        <div class="hero__actions">
+          <a class="btn btn--action" href="https://app.evoly.me/start">Créer mon événement</a>
+          <a class="link" href="#frais">Calculer mes frais</a>
+        </div>
+        <p class="hero__terms">Sans abonnement ni engagement. Apple Pay, Bancontact et douze autres moyens de paiement.</p>
+      </div>
+
+      <div class="stage" data-slot="hero" data-kind="product" data-alt="Page de vente publique d’un événement sur téléphone, et le billet émis après l’achat" data-stage>
+        <div class="stage__capture">
+          <img src="site-vitrine/billetterie-telephone.png" width="1170" height="2532" alt="Page de vente du Bal folk d’automne sur téléphone : prévente à 14 € complète, tarif normal à 18 €, tarif réduit à 12 €." decoding="async" fetchpriority="high">
+          <span class="stage__mark" aria-hidden="true" data-mark></span>
+        </div>
+        <div class="stage__lea" data-lea>
+          <article class="ticket" aria-label="Billet de Léa Martin pour le Bal folk d’automne, tarif Normal, 18 euros payés">
+            <div class="ticket__main">
+              <p class="ticket__org">Les Nuits du Quai</p>
+              <p class="ticket__title">Bal folk d’automne</p>
+              <dl class="ticket__meta">
+                <div><dt>Date</dt><dd>21 nov., 20&nbsp;h</dd></div>
+                <div><dt>Lieu</dt><dd>Wépion</dd></div>
+                <div><dt>Titulaire</dt><dd>Léa Martin</dd></div>
+                <div><dt>Tarif</dt><dd>Normal</dd></div>
+              </dl>
+              <p class="ticket__fees"><span>Frais ajoutés</span><span class="num">0,00&nbsp;€</span></p>
+              <p class="ticket__paid"><span>Payé</span><b class="num ring" data-paid>18,00&nbsp;€</b></p>
+            </div>
+            <div class="ticket__stub">
+              <div class="ticket__qr" data-qr="lea-000213"></div>
+              <p class="ticket__no num">N° 000213</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Ce que le billet vous rapporte -->
+  <section class="fees" id="frais" aria-labelledby="fees-title">
+    <div class="wrap">
+      <div class="grid fees__head">
+        <h2 id="fees-title" class="fees__price"><span>0,29&nbsp;€ + 2&nbsp;%</span> <span class="soft">par billet.</span></h2>
+        <p class="fees__lead">Jamais plus de 2,50&nbsp;€. Rien sur les billets gratuits.</p>
+      </div>
+
+      <form class="grid sim" aria-label="Simulateur de frais" data-sim>
+        <div class="sim__controls">
+          <div>
+            <div class="sim__labels"><label for="sim-p">Prix du billet</label><output for="sim-p" class="num" data-out="p">18&nbsp;€</output></div>
+            <input class="range" id="sim-p" type="range" min="1" max="150" step="1" value="18" data-in="p">
+          </div>
+          <div>
+            <div class="sim__labels"><label for="sim-n">Billets vendus</label><output for="sim-n" class="num" data-out="n">400</output></div>
+            <input class="range" id="sim-n" type="range" min="10" max="5000" step="10" value="400" data-in="n">
+          </div>
+          <p class="sim__lea">Sur le billet de Léa&#8239;: <b class="num">17,35&nbsp;€</b> pour vous, <span class="num">0,65&nbsp;€</span> pour Evoly.</p>
+        </div>
+        <div class="sim__result">
+          <p class="sim__net-label">Vous percevez</p>
+          <p class="sim__net num" data-out="net">6&nbsp;940&nbsp;€</p>
+          <p class="sim__advice" data-out="advice">À ce prix, l’offre Free est la plus avantageuse.</p>
+          <dl class="sim__lines">
+            <div><dt>Ventes</dt><dd class="num" data-out="g">7&nbsp;200&nbsp;€</dd></div>
+            <div><dt>Commission Free</dt><dd class="num" data-out="free">260&nbsp;€</dd></div>
+            <div><dt>Pro, abonnement compris</dt><dd class="num" data-out="pro">289&nbsp;€</dd></div>
+            <div class="sim__rival"><dt>Eventbrite, même volume</dt><dd class="num" data-out="eb">448&nbsp;€</dd></div>
+          </dl>
+        </div>
+        <p class="vh" aria-live="polite" data-sim-live></p>
+        <p class="sim__note">Hors frais Stripe, au coût réel. Eventbrite Essentials&#8239;: 3,5&nbsp;% + 0,49&nbsp;€ par billet, relevé le 18 octobre 2026.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. Poinçonné à l'entrée -->
+  <section class="door night" id="jour-j" aria-labelledby="door-title" data-door>
+    <div class="door__pin">
+      <div class="wrap grid door__grid">
+        <div class="door__copy">
+          <h2 id="door-title">À l’entrée, un téléphone suffit.</h2>
+          <ol class="steps">
+            <li data-step="1"><span class="steps__n" aria-hidden="true">1</span><p>Vos bénévoles ouvrent le scanner d’un lien, sans créer de compte.</p></li>
+            <li data-step="2"><span class="steps__n" aria-hidden="true">2</span><p>Le billet est validé en une seconde, même sans réseau.</p></li>
+            <li data-step="3"><span class="steps__n" aria-hidden="true">3</span><p>Chaque entrée s’affiche aussitôt dans votre espace.</p></li>
+          </ol>
+        </div>
+
+        <div class="scan" data-slot="scanner" data-kind="product" data-alt="Écran du scanner Evoly au moment où un billet est validé" role="img" aria-label="Le scanner valide le billet de Léa : entrée validée, 214 entrées sur 312.">
+          <div class="scan__screen">
+            <p class="scan__event">Bal folk d’automne</p>
+            <p class="scan__count num"><b><span>21</span><span class="reel"><span class="reel__col" data-reel><span>3</span><span>4</span></span></span></b> entrées sur 312</p>
+            <p class="scan__offline"><svg class="icon icon--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg>Hors ligne, synchronisé au retour du réseau</p>
+            <div class="scan__view">
+              <div class="scan__corners" data-corners><span></span><span></span><span></span><span></span></div>
+              <div class="scan__stub" data-stub>
+                <div class="ticket__qr" data-qr="lea-000213"></div>
+                <svg class="scan__hole" viewBox="-50 -50 100 100" aria-hidden="true" data-hole><use href="#o"/></svg>
+                <svg class="scan__chad" viewBox="-50 -50 100 100" aria-hidden="true" data-chad><use href="#o"/></svg>
+              </div>
+            </div>
+            <div class="scan__result" data-result>
+              <p class="scan__ok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Entrée validée</p>
+              <p class="scan__who">Léa Martin</p>
+              <p class="scan__what">Normal, billet N° 000213</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Compté, et la date du complet -->
+  <section class="pilot" id="pilotage" aria-labelledby="pilot-title">
+    <div class="wrap">
+      <div class="grid pilot__head">
+        <h2 id="pilot-title">Vous savez quand ce sera complet.</h2>
+        <p>Le rythme des ventes donne la date du complet. Vos chiffres bougent en direct.</p>
+      </div>
+      <figure class="shot" data-slot="pilotage" data-kind="product" data-alt="Vue d’ensemble d’un événement dans l’espace organisateur">
+        <div class="shot__frame">
+          <picture>
+            <source media="(max-width: 40rem)" srcset="site-vitrine/evenement-telephone.png" width="1170" height="2532">
+            <img src="site-vitrine/evenement.png" width="2880" height="1800" alt="Vue d’ensemble du Bal folk d’automne dans Evoly : complet prévu vers le 18 novembre, 312 billets sur 400, 4 595,48 € encaissés, les ventes de chaque tarif et les dernières commandes." loading="lazy" decoding="async">
+          </picture>
+          <span class="shot__mark" aria-hidden="true" data-shot-mark></span>
+        </div>
+        <figcaption><span><b>Complet vers le 18 novembre</b>&#8239;: la date suit le rythme des ventes, tarif par tarif.</span><span>Données de démonstration.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. Revendu si Léa ne peut plus venir -->
+  <section class="resale" id="revente" aria-labelledby="resale-title" data-resale>
+    <div class="wrap grid resale__grid">
+      <div class="pair" data-slot="revente" data-kind="product" data-alt="Billet annulé par la revente et nouveau billet envoyé à l’acheteur">
+        <article class="ticket pair__old is-void" data-old aria-label="Billet de Léa Martin">
+          <div class="ticket__main">
+            <p class="ticket__org">Les Nuits du Quai</p>
+            <p class="ticket__title">Bal folk d’automne</p>
+            <dl class="ticket__meta">
+              <div><dt>Titulaire</dt><dd>Léa Martin</dd></div>
+              <div><dt>Tarif</dt><dd>Normal</dd></div>
+            </dl>
+            <p class="ticket__state" data-old-state><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-old-icon><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span data-old-label>Annulé</span></p>
+          </div>
+          <div class="ticket__stub">
+            <div class="ticket__qr" data-qr="lea-000213"></div>
+            <p class="ticket__no num">N° 000213</p>
+          </div>
+        </article>
+        <p class="pair__link" data-link><svg class="icon icon--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>evoly.me/r/7KQ2</span></p>
+        <article class="ticket pair__new" data-new aria-label="Nouveau billet de Thomas Renard">
+          <div class="ticket__main">
+            <p class="ticket__org">Les Nuits du Quai</p>
+            <p class="ticket__title">Bal folk d’automne</p>
+            <dl class="ticket__meta">
+              <div><dt>Titulaire</dt><dd>Thomas Renard</dd></div>
+              <div><dt>Tarif</dt><dd>Normal</dd></div>
+            </dl>
+            <p class="ticket__state"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Envoyé par e-mail</span></p>
+          </div>
+          <div class="ticket__stub">
+            <div class="ticket__qr" data-qr="thomas-000377"></div>
+            <p class="ticket__no num">N° 000377</p>
+          </div>
+        </article>
+      </div>
+      <div class="resale__copy">
+        <h2 id="resale-title">Une place libérée trouve preneur.</h2>
+        <p>Léa partage un lien de revente. Le premier acheteur reçoit un billet neuf, l’ancien est annulé.</p>
+        <button class="btn btn--action" type="button" data-resale-play>Simuler la revente</button>
+        <p class="resale__status" aria-live="polite" data-resale-status>Thomas a acheté la place&#8239;: son billet est envoyé, celui de Léa est annulé.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Pro : les salles pleines -->
+  <section class="pro night" id="pro" aria-labelledby="pro-title">
+    <div class="wrap">
+      <div class="grid pro__head">
+        <h2 id="pro-title">Pour les soirées qui affichent complet.</h2>
+        <p>Pro&#8239;: 29&nbsp;€ par mois, commission plafonnée à 1&nbsp;€. Essai gratuit de 14 jours.</p>
+      </div>
+      <div class="tabs" data-tabs>
+        <div class="tabs__list" role="tablist" aria-label="Fonctions Pro">
+          <span class="tabs__ink" aria-hidden="true"></span>
+          <button class="tabs__tab" type="button" role="tab" id="tab-prix" aria-controls="panel-prix" aria-selected="true">Prix</button>
+          <button class="tabs__tab" type="button" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">Plan de salle</button>
+          <button class="tabs__tab" type="button" role="tab" id="tab-marque" aria-controls="panel-marque" aria-selected="false" tabindex="-1">Marque</button>
+        </div>
+
+        <div class="tabs__panel grid panel" role="tabpanel" id="panel-prix" aria-labelledby="tab-prix" tabindex="0" data-tiers>
+          <p class="panel__text">Le prix suit la date d’achat ou les places vendues. Faites glisser la date.</p>
+          <div class="panel__demo" data-slot="prix" data-kind="product" data-alt="Réglage des paliers de prix d’un événement">
+            <p class="tiers__price num" aria-live="polite"><span class="vh" data-tier-text>14 euros</span><span class="reel" aria-hidden="true"><span class="reel__col" data-tier-tens><span>1</span><span>2</span></span></span><span class="reel" aria-hidden="true"><span class="reel__col" data-tier-units><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="tiers__euro" aria-hidden="true">€</span></p>
+            <p class="tiers__name" data-tier-name>Prévente, jusqu’au 15 octobre</p>
+            <svg class="tiers__chart" viewBox="0 0 520 160" preserveAspectRatio="none" aria-hidden="true" data-tier-chart>
+              <path class="tiers__area" d="" data-tier-area/>
+              <path class="tiers__line" d="" data-tier-line/>
+              <line class="tiers__now" x1="0" x2="0" y1="0" y2="160" data-tier-now/>
+            </svg>
+            <span class="tiers__dot" aria-hidden="true" data-tier-dot></span>
+            <div class="tiers__track">
+              <span class="tiers__band" style="--a:0;--b:.288">Prévente 14&nbsp;€</span>
+              <span class="tiers__band" style="--a:.288;--b:.981">Normal 18&nbsp;€</span>
+              <span class="tiers__band" style="--a:.981;--b:1"><span class="vh">Sur place</span></span>
+              <input class="range range--night" type="range" min="0" max="51" value="6" step="1" aria-label="Date d’achat" aria-valuetext="7 octobre" data-tier-date>
+            </div>
+            <p class="tiers__date num" data-tier-label>Achat le 7 octobre</p>
+          </div>
+        </div>
+
+        <div class="tabs__panel grid panel" role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0" hidden data-seats>
+          <p class="panel__text">Vos participants choisissent leur place. Choisissez-en jusqu’à quatre.</p>
+          <div class="panel__demo" data-slot="plan" data-kind="product" data-alt="Plan de salle avec les places libres, vendues et choisies">
+            <p class="seats__stage">Scène</p>
+            <div class="seats__grid" role="group" aria-label="Places de la salle des fêtes" data-seat-grid></div>
+            <p class="seats__sum num" aria-live="polite" data-seat-sum>Aucune place choisie.</p>
+          </div>
+        </div>
+
+        <div class="tabs__panel grid panel" role="tabpanel" id="panel-marque" aria-labelledby="tab-marque" tabindex="0" hidden data-brand>
+          <p class="panel__text">Vos couleurs, votre logo, votre domaine. Sans mention d’Evoly.</p>
+          <div class="panel__demo brand" data-slot="marque" data-kind="product" data-alt="Page de vente aux couleurs de l’organisateur">
+            <div class="brand__swatches" role="radiogroup" aria-label="Couleur de l’organisateur">
+              <button class="swatch swatch--sapin" type="button" role="radio" aria-checked="true"><span class="vh">Vert sapin</span></button>
+              <button class="swatch swatch--bleu" type="button" role="radio" aria-checked="false" tabindex="-1"><span class="vh">Bleu</span></button>
+              <button class="swatch swatch--brique" type="button" role="radio" aria-checked="false" tabindex="-1"><span class="vh">Brique</span></button>
+              <button class="swatch swatch--charbon" type="button" role="radio" aria-checked="false" tabindex="-1"><span class="vh">Charbon</span></button>
+            </div>
+            <div class="mini" data-mini>
+              <p class="mini__url">billetterie.lesnuitsduquai.be</p>
+              <div class="mini__head"><span class="mini__logo" aria-hidden="true">NQ</span><p>Les Nuits du Quai</p></div>
+              <p class="mini__title">Bal folk d’automne</p>
+              <p class="mini__meta">Samedi 21 novembre, 20&nbsp;h, Wépion</p>
+              <div class="mini__row"><span>Normal</span><b class="num">18&nbsp;€</b></div>
+              <div class="mini__row"><span>Tarif réduit</span><b class="num">12&nbsp;€</b></div>
+              <span class="mini__btn">Acheter</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Les offres -->
+  <section class="plans" id="offres" aria-labelledby="plans-title">
+    <div class="wrap">
+      <h2 id="plans-title">Deux offres, sans surprise.</h2>
+      <div class="plans__grid">
+        <div class="plan">
+          <p class="plan__name">Free</p>
+          <p class="plan__price num"><b>0&nbsp;€</b>par mois</p>
+          <ul class="plan__list">
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>0,29&nbsp;€ + 2&nbsp;% par billet, 2,50&nbsp;€ au plus</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Billets gratuits sans commission</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Frais inclus dans votre prix</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Revente entre participants</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Scanner, même sans réseau</span></li>
+          </ul>
+          <a class="btn btn--action" href="https://app.evoly.me/start">Créer mon événement</a>
+        </div>
+        <div class="plan plan--pro">
+          <p class="plan__name">Pro</p>
+          <p class="plan__price num"><b>29&nbsp;€</b>par mois</p>
+          <ul class="plan__list">
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Commission plafonnée à 1&nbsp;€</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Prix qui évoluent</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Plan de salle numéroté</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Prévente par codes</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Votre marque, votre domaine</span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>E-mails et rôles d’équipe</span></li>
+          </ul>
+          <a class="btn btn--line" href="https://app.evoly.me/register?plan=pro">Essayer Pro 14 jours</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Questions -->
+  <section class="faq" id="questions" aria-labelledby="faq-title">
+    <div class="wrap grid faq__grid">
+      <h2 id="faq-title">Vos questions.</h2>
+      <div class="faq__list">
+        <details><summary>Comment fonctionne la commission&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>Evoly prélève 0,29&nbsp;€ + 2&nbsp;% par billet payant, plafonnée à 2,50&nbsp;€ par billet en Free et à 1&nbsp;€ en Pro. Les frais de paiement de Stripe s’ajoutent, au coût réel et sans marge. Tout est déduit de vos ventes&#8239;: vos participants ne paient rien en plus. Les billets gratuits restent à 0&nbsp;%.</p></div></details>
+        <details><summary>Quand suis-je payé&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>Les paiements passent par Stripe. Les recettes sont versées sur votre compte bancaire par votre compte Stripe, selon son calendrier de versement.</p></div></details>
+        <details><summary>Comment fonctionne la revente&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>Un participant qui ne peut plus venir partage un lien de revente. Sa place apparaît aussi dans la section Revente de votre page. Dès que le premier acheteur a payé, l’ancien billet est désactivé et le nouveau part par e-mail. La revente est incluse dans toutes les offres.</p></div></details>
+        <details><summary>Et si le réseau tombe à l’entrée&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>Le scanner garde la liste des billets sur le téléphone et continue de valider. Les entrées se synchronisent dès que le réseau revient. Vos bénévoles reçoivent un lien temporaire et scannent sans créer de compte.</p></div></details>
+        <details><summary>Et si j’annule un événement&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>Vous annulez depuis votre espace et vos participants sont prévenus par e-mail. Les billets payés sont remboursés par Stripe.</p></div></details>
+        <details><summary>Quelle différence avec HelloAsso&#8239;?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><div class="faq__a"><p>HelloAsso est réservé aux associations et se finance par une contribution volontaire proposée à vos participants au paiement. Evoly s’adresse à tous les organisateurs, avec une commission simple, plafonnée et incluse dans le prix.</p></div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 9. La fin -->
+<footer class="end" aria-labelledby="end-title">
+  <div class="wrap grid end__grid">
+    <div class="end__close">
+      <h2 id="end-title">Votre billetterie, prête en quelques minutes.</h2>
+      <div class="end__action"><a class="btn btn--action" href="https://app.evoly.me/start">Créer mon événement</a><p>Sans abonnement ni engagement.</p></div>
+    </div>
+    <nav class="end__nav" aria-label="Pied de page">
+      <div><p class="end__h">Produit</p><a href="#">Ouverture des ventes</a><a href="#">Prix dynamiques</a><a href="#">Votre marque</a><a href="#">Plan de salle</a><a href="#">Associations</a></div>
+      <div><p class="end__h">Comparer</p><a href="#">Evoly ou Eventbrite</a><a href="#">Evoly ou Weezevent</a><a href="#">Evoly ou Billetweb</a></div>
+      <div><p class="end__h">Evoly</p><a href="#">À propos</a><a href="https://app.evoly.me/login">Se connecter</a><a href="mailto:hello@evoly.me">hello@evoly.me</a></div>
+      <div><p class="end__h">Légal</p><a href="#">Conditions d’utilisation</a><a href="#">Conditions de vente</a><a href="#">Confidentialité</a><a href="#">Cookies</a><a href="#">Mentions légales</a></div>
+    </nav>
+    <div class="end__base">
+      <svg class="end__logo" viewBox="10 4 380 286" aria-hidden="true"><use href="#logo"/></svg>
+      <div class="theme" role="radiogroup" aria-label="Apparence" data-theme-switch>
+        <button type="button" role="radio" aria-checked="true" data-theme-value="auto">Auto</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-theme-value="light">Clair</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-theme-value="dark">Sombre</button>
+      </div>
+      <p class="end__note">Maquette de proposition, données de démonstration. © 2026 Evoly.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* QR et code-barres d'illustration, tirés d'une graine (même rendu à chaque chargement), comme sur le site actuel */
+const rng = (seed) => {
+  let a = 0;
+  for (const ch of String(seed)) a = (Math.imul(a ^ ch.charCodeAt(0), 2654435761) + 0x9e3779b9) | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+const qrModules = (seed, n = 25) => {
+  const r = rng(seed);
+  const g = Array.from({ length: n }, () => Array(n).fill(null));
+  for (const [fx, fy] of [[0, 0], [n - 7, 0], [0, n - 7]])
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 7; j++)
+        g[fy + j][fx + i] = i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4);
+  // motif d'alignement et lignes de synchronisation, comme un vrai QR de version 2
+  for (let i = -2; i <= 2; i++)
+    for (let j = -2; j <= 2; j++) g[n - 7 + j][n - 7 + i] = Math.max(Math.abs(i), Math.abs(j)) !== 1;
+  for (let k = 8; k < n - 8; k++) { g[6][k] = k % 2 === 0; g[k][6] = k % 2 === 0; }
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      if (g[y][x] === null) {
+        const near = (y < 8 && x < 8) || (y < 8 && x >= n - 8) || (y >= n - 8 && x < 8);
+        g[y][x] = near ? false : r() < 0.5;
+      }
+  return g;
+};
+const qrSvg = (seed, n = 25) => {
+  const g = qrModules(seed, n);
+  let d = "";
+  for (let y = 0; y < n; y++) {
+    let x = 0;
+    while (x < n) {
+      if (!g[y][x]) { x++; continue; }
+      const start = x;
+      while (x < n && g[y][x]) x++;
+      d += `M${start} ${y}h${x - start}v1h${start - x}z`;
+    }
+  }
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>`;
+};
+const barcodeSvg = (seed, w = 120, h = 28) => {
+  const r = rng(seed);
+  const bars = [];
+  let pos = 0;
+  while (pos < 96) {
+    const bw = [1, 1, 1, 2, 2, 3, 4][Math.floor(r() * 7)];
+    const gap = [1, 1, 2, 2, 3][Math.floor(r() * 5)];
+    bars.push([pos, bw]);
+    pos += bw + gap;
+  }
+  const k = w / pos;
+  const d = bars.map(([p, b]) => `M${(p * k).toFixed(2)} 0h${(b * k).toFixed(2)}v${h}h${(-b * k).toFixed(2)}z`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>`;
+};
+
+/* Interactions de la maquette. Sans ce script, la page reste complète (états finaux écrits dans le CSS). */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const motionOK = () => window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const nf0 = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 0 });
+  const eur0 = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const eur2 = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* QR codes des billets */
+  for (const el of $$("[data-qr]")) el.innerHTML = qrSvg(el.dataset.qr);
+
+  /* barre de navigation : pleine dès que l'ouverture est passée (observateur, pas d'écoute du défilement) */
+  const nav = $("[data-nav]");
+  const hero = $(".hero");
+  if (nav && hero && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => nav.classList.toggle("is-scrolled", !e.isIntersecting), { rootMargin: "-72px 0px 0px 0px" }).observe(hero);
+  }
+
+  /* ouverture : repère posé sur le « 18 € » de la vraie page, quelle que soit la taille de la capture */
+  const stage = $("[data-stage]");
+  if (stage) {
+    const capture = $(".stage__capture", stage), mark = $("[data-mark]", stage);
+    const SPOT = { x: 310, y: 522, w: 56, h: 34 }; // « 18 € » du tarif Normal, en pixels CSS de la capture (390 × 844)
+    const place = () => {
+      if (!capture.offsetWidth) return;
+      const k = capture.offsetWidth / 390;
+      mark.style.setProperty("--mark-x", `${(SPOT.x - SPOT.w / 2) * k}px`);
+      mark.style.setProperty("--mark-y", `${(SPOT.y - SPOT.h / 2) * k}px`);
+      mark.style.setProperty("--mark-w", `${SPOT.w * k}px`);
+      mark.style.setProperty("--mark-h", `${SPOT.h * k}px`);
+    };
+    place();
+    new ResizeObserver(place).observe(capture);
+  }
+
+  /* simulateur : même calcul que le site actuel (grille d'octobre 2026, commission hors frais de paiement) */
+  const sim = $("[data-sim]");
+  if (sim) {
+    sim.addEventListener("submit", (e) => e.preventDefault());
+    const inP = $('[data-in="p"]', sim), inN = $('[data-in="n"]', sim);
+    const out = (k) => $(`[data-out="${k}"]`, sim);
+    const SUB = 29;
+    const comm = (p, cap) => Math.min(cap, Math.round((0.29 + 0.02 * p) * 100) / 100);
+    const eb = (p) => Math.round((0.035 * p + 0.49) * 100) / 100; // Eventbrite Essentials, relevé du 18 octobre 2026
+    const fill = (r) => r.style.setProperty("--f", `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+    const lea = $(".sim__lea", sim);
+    const render = () => {
+      const p = +inP.value, n = +inN.value, g = n * p;
+      const commFree = Math.round(n * comm(p, 2.5) * 100) / 100;
+      const commPro = Math.round(n * comm(p, 1) * 100) / 100;
+      const pro = commPro + SUB;
+      const best = pro < commFree ? "pro" : "free";
+      const gain = comm(p, 2.5) - comm(p, 1);
+      const from = gain > 0 ? Math.ceil(SUB / gain) : 0;
+      const net = g - Math.min(commFree, pro);
+      out("p").textContent = eur0.format(p);
+      out("n").textContent = nf0.format(n);
+      out("g").textContent = eur0.format(g);
+      out("free").textContent = eur0.format(commFree);
+      out("pro").textContent = eur0.format(pro);
+      out("eb").textContent = eur0.format(Math.round(n * eb(p) * 100) / 100);
+      out("net").textContent = eur0.format(net);
+      out("advice").textContent = best === "pro"
+        ? `Le Pro vous fait économiser ${eur0.format(commFree - pro)} à ce volume.`
+        : from > 0 ? `Le Pro devient rentable dès ${nf0.format(from)} billets à ce prix.`
+        : "À ce prix, l’offre Free est la plus avantageuse.";
+      const c = comm(p, best === "pro" ? 1 : 2.5);
+      const who = p === 18 ? "Sur le billet de Léa" : `Sur un billet à ${eur0.format(p)}`;
+      lea.innerHTML = `${who} : <b class="num">${eur2.format(p - c)}</b> pour vous, <span class="num">${eur2.format(c)}</span> ${best === "pro" ? "de commission avec Pro" : "pour Evoly"}.`;
+      fill(inP); fill(inN);
+      inP.setAttribute("aria-valuetext", `${p} euros`);
+      inN.setAttribute("aria-valuetext", `${nf0.format(n)} billets`);
+      return { p, n, net };
+    };
+    const live = $("[data-sim-live]", sim);
+    const announce = () => {
+      const r = render();
+      live.textContent = `${nf0.format(r.n)} billets à ${r.p} euros : vous percevez ${eur0.format(r.net)}. ${out("advice").textContent}`;
+    };
+    for (const el of [inP, inN]) { el.addEventListener("input", render); el.addEventListener("change", announce); }
+    render();
+  }
+
+  /* jour J : repli joué une fois à l'écran quand le défilement lié n'existe pas */
+  const door = $("[data-door]");
+  const scrollDriven = window.CSS && CSS.supports("animation-timeline: view()");
+  if (door && motionOK() && (!scrollDriven || window.innerWidth < 640) && "IntersectionObserver" in window) {
+    door.classList.add("door--timed");
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { door.classList.add("is-playing"); io.disconnect(); }
+    }, { threshold: 0.45 });
+    io.observe($(".scan", door));
+  }
+
+  /* revente : de « billet valide » à « billet annulé, nouveau billet envoyé » */
+  const resale = $("[data-resale]");
+  if (resale) {
+    const pair = $(".pair", resale), btn = $("[data-resale-play]", resale), status = $("[data-resale-status]", resale);
+    const old = $("[data-old]", resale), label = $("[data-old-label]", resale), icon = $("[data-old-icon]", resale);
+    const CHECK = '<path d="M20 6 9 17l-5-5"/>', CROSS = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
+    const setStart = () => {
+      pair.classList.add("is-instant", "is-start");
+      old.classList.remove("is-void");
+      label.textContent = "Valide"; icon.innerHTML = CHECK;
+      status.textContent = "Le billet de Léa est valide.";
+      btn.textContent = "Simuler la revente";
+      void pair.offsetWidth;
+      pair.classList.remove("is-instant");
+    };
+    const play = () => {
+      pair.classList.remove("is-start");
+      old.classList.add("is-void");
+      label.textContent = "Annulé"; icon.innerHTML = CROSS;
+      status.textContent = "Thomas a acheté la place : son billet est envoyé, celui de Léa est annulé.";
+      btn.textContent = "Rejouer";
+    };
+    setStart();
+    btn.addEventListener("click", () => (pair.classList.contains("is-start") ? play() : (setStart(), requestAnimationFrame(() => requestAnimationFrame(play)))));
+  }
+
+  /* onglets Pro : flèches, Début, Fin ; repère qui glisse (clip-path) */
+  const tabs = $("[data-tabs]");
+  if (tabs) {
+    const list = $('[role="tablist"]', tabs), ink = $(".tabs__ink", tabs);
+    const all = $$('[role="tab"]', tabs);
+    const moveInk = (t) => {
+      const lw = list.clientWidth, left = t.offsetLeft - 4, right = lw - (t.offsetLeft + t.offsetWidth) - 4;
+      ink.style.setProperty("--ink-l", `${Math.max(0, left)}px`);
+      ink.style.setProperty("--ink-r", `${Math.max(0, right)}px`);
+    };
+    const select = (t, focus) => {
+      for (const o of all) {
+        const on = o === t;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+        const panel = $(`#${o.getAttribute("aria-controls")}`);
+        const wasHidden = panel.hidden;
+        panel.hidden = !on;
+        if (on && wasHidden) panel.dispatchEvent(new Event("evoly:shown"));
+      }
+      moveInk(t);
+      if (focus) t.focus();
+    };
+    for (const t of all) {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const i = all.indexOf(t);
+        const next = { ArrowRight: all[(i + 1) % all.length], ArrowLeft: all[(i - 1 + all.length) % all.length], Home: all[0], End: all[all.length - 1] }[e.key];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    }
+    const current = () => all.find((t) => t.getAttribute("aria-selected") === "true");
+    ink.style.transition = "none";
+    moveInk(current());
+    requestAnimationFrame(() => { ink.style.transition = ""; });
+    new ResizeObserver(() => moveInk(current())).observe(list);
+  }
+
+  /* prix qui évoluent : la date d'achat choisit le palier (1er octobre au 21 novembre), la courbe suit */
+  const tiers = $("[data-tiers]");
+  if (tiers) {
+    const date = $("[data-tier-date]", tiers), tens = $("[data-tier-tens]", tiers), units = $("[data-tier-units]", tiers);
+    const name = $("[data-tier-name]", tiers), label = $("[data-tier-label]", tiers), text = $("[data-tier-text]", tiers);
+    const chart = $("[data-tier-chart]", tiers), dot = $("[data-tier-dot]", tiers), now = $("[data-tier-now]", tiers);
+    const day = new Intl.DateTimeFormat("fr-BE", { day: "numeric", month: "long" });
+    const START = new Date(2026, 9, 1), W = 520, H = 160, SLOTS = 52;
+    const X = (i) => (i / SLOTS) * W;
+    const Y = (price) => ({ 14: 128, 18: 80, 22: 28 })[price];
+    const line = `M0 ${Y(14)} H${X(15)} V${Y(18)} H${X(51)} V${Y(22)} H${W}`;
+    $("[data-tier-line]", tiers).setAttribute("d", line);
+    $("[data-tier-area]", tiers).setAttribute("d", `M0 ${H} V${Y(14)} H${X(15)} V${Y(18)} H${X(51)} V${Y(22)} H${W} V${H} Z`);
+    const tierFor = (i) => (i <= 14 ? { price: 14, name: "Prévente, jusqu’au 15 octobre" } : i <= 50 ? { price: 18, name: "Normal, jusqu’au 20 novembre" } : { price: 22, name: "Sur place, le soir même" });
+    const render = () => {
+      const i = +date.value;
+      const d = new Date(START); d.setDate(d.getDate() + i);
+      const t = tierFor(i);
+      tens.style.transform = `translateY(${-(Math.floor(t.price / 10) - 1)}em)`;
+      units.style.transform = `translateY(${-(t.price % 10)}em)`;
+      name.textContent = t.name;
+      const when = day.format(d);
+      label.textContent = `Achat le ${when}`;
+      date.setAttribute("aria-valuetext", `${when}, ${t.price} euros`);
+      text.textContent = `${t.price} euros`;
+      date.style.setProperty("--f", `${(i / 51) * 100}%`);
+      const x = X(i + 0.5);
+      now.setAttribute("x1", x); now.setAttribute("x2", x);
+      const r = chart.getBoundingClientRect(), host = chart.parentElement.getBoundingClientRect();
+      dot.style.setProperty("--dot-x", `${r.left - host.left + (x / W) * r.width}px`);
+      dot.style.setProperty("--dot-y", `${r.top - host.top + (Y(t.price) / H) * r.height}px`);
+    };
+    date.addEventListener("input", render);
+    new ResizeObserver(render).observe(chart);
+    render();
+  }
+
+  /* plan de salle : places vendues tirées d'une graine, jusqu'à quatre places choisies, flèches pour se déplacer */
+  const seats = $("[data-seats]");
+  if (seats) {
+    const grid = $("[data-seat-grid]", seats), sum = $("[data-seat-sum]", seats);
+    const rows = "ABCDEFG", PER = 14, PRICE = 18, MAX = 4;
+    const r = rng("salle-des-fetes");
+    const buttons = [];
+    for (const row of rows) {
+      for (let n = 1; n <= PER; n++) {
+        if (n === 8) { const gap = document.createElement("span"); gap.className = "seat seat--aisle"; gap.setAttribute("aria-hidden", "true"); grid.append(gap); }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "seat" + (n <= 2 || n >= PER - 1 ? " seat--wide" : "");
+        b.dataset.seat = `${row}${n}`;
+        const sold = row <= "B" ? r() < 0.82 : r() < 0.38;
+        b.setAttribute("aria-label", `Rang ${row}, place ${n}${sold ? ", vendue" : ""}`);
+        if (sold) b.setAttribute("aria-disabled", "true"); else b.setAttribute("aria-pressed", "false");
+        b.tabIndex = -1;
+        grid.append(b);
+        buttons.push(b);
+      }
+    }
+    const sold = buttons.filter((b) => b.hasAttribute("aria-disabled"));
+    const free = buttons.filter((b) => !b.hasAttribute("aria-disabled"));
+    const rush = () => {
+      if (!motionOK()) return;
+      const order = sold.map((b, i) => [b, rows.indexOf(b.dataset.seat[0]) + Math.abs(+b.dataset.seat.slice(1) - 7.5) * 0.35 + r() * 2.5]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+      for (const b of order) b.classList.add("is-unsold");
+      order.forEach((b, i) => {
+        const t = 1 - Math.pow(1 - i / order.length, 3); // départ rapide, longue traîne
+        setTimeout(() => b.classList.remove("is-unsold"), 120 + t * 1800);
+      });
+    };
+    seats.addEventListener("evoly:shown", rush, { once: true });
+    (free.find((b) => b.dataset.seat === "D7") || free[0]).tabIndex = 0;
+    const render = () => {
+      const chosen = buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.seat);
+      sum.textContent = chosen.length
+        ? `${chosen.length} ${chosen.length > 1 ? "places choisies" : "place choisie"} : ${chosen.join(", ")}. Total ${eur2.format(chosen.length * PRICE)}.`
+        : "Aucune place choisie.";
+    };
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest(".seat");
+      if (!b || b.hasAttribute("aria-disabled") || b.classList.contains("seat--aisle")) return;
+      const on = b.getAttribute("aria-pressed") === "true";
+      const count = buttons.filter((x) => x.getAttribute("aria-pressed") === "true").length;
+      if (!on && count >= MAX) { sum.textContent = "Quatre places au plus par commande dans cette démonstration."; return; }
+      b.setAttribute("aria-pressed", String(!on));
+      render();
+    });
+    grid.addEventListener("keydown", (e) => {
+      const b = e.target.closest(".seat");
+      if (!b) return;
+      const visible = buttons.filter((x) => x.offsetParent !== null);
+      const i = visible.indexOf(b);
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length - 1;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (step === undefined) return;
+      e.preventDefault();
+      const next = visible[Math.min(visible.length - 1, Math.max(0, i + step))];
+      b.tabIndex = -1; next.tabIndex = 0; next.focus();
+    });
+    render();
+  }
+
+  /* votre marque : la couleur choisie habille la page de vente */
+  const brand = $("[data-brand]");
+  if (brand) {
+    const mini = $("[data-mini]", brand), radios = $$('[role="radio"]', brand);
+    const choose = (b, focus) => {
+      for (const x of radios) { const on = x === b; x.setAttribute("aria-checked", String(on)); x.tabIndex = on ? 0 : -1; }
+      mini.style.setProperty("--brand", getComputedStyle(b).getPropertyValue("--c").trim());
+      if (focus) b.focus();
+    };
+    for (const b of radios) {
+      b.addEventListener("click", () => choose(b));
+      b.addEventListener("keydown", (e) => {
+        const i = radios.indexOf(b);
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (d) { e.preventDefault(); choose(radios[(i + d + radios.length) % radios.length], true); }
+      });
+    }
+  }
+
+  /* apparence : automatique, claire ou sombre (préférence gardée dans ce navigateur) */
+  const themes = $("[data-theme-switch]");
+  if (themes) {
+    const root = document.documentElement, radios = $$('[role="radio"]', themes);
+    const apply = (v, save) => {
+      if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
+      for (const b of radios) { const on = b.dataset.themeValue === v; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; }
+      if (save) try { localStorage.setItem("evoly-theme", v); } catch {}
+    };
+    let saved = "auto";
+    try { saved = localStorage.getItem("evoly-theme") || "auto"; } catch {}
+    apply(saved, false);
+    for (const b of radios) {
+      b.addEventListener("click", () => apply(b.dataset.themeValue, true));
+      b.addEventListener("keydown", (e) => {
+        const i = radios.indexOf(b);
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); const n = radios[(i + d + radios.length) % radios.length]; apply(n.dataset.themeValue, true); n.focus(); }
+      });
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

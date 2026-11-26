@@ -13,6 +13,14 @@ tableau de bord ; les décisions sont dans [`docs/DECISIONS.md`](../docs/DECISIO
 | `pages-a3-suite.html`  | A3 sur Finances, Marketing (campagnes), Équipe (membres et rôles)                                                |
 | `wallet-pass.html`     | Pass Apple Wallet et Google Wallet aux couleurs de l'organisateur (21 novembre 2026, option B retenue)           |
 
+## Archives
+
+Propositions écartées, gardées pour mémoire : ce ne sont pas des références à suivre.
+
+| Fichier                      | Contenu                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `archives/site-vitrine.html` | Première proposition de refonte du site vitrine (7 novembre 2026), écartée par le porteur ; quelques éléments à reprendre plus tard |
+
 ## Skills de design (Claude Code)
 
 Copiés le 7 novembre 2026 dans [`.claude/skills/`](../.claude/skills/), figés au commit indiqué, avec la licence de chaque auteur : Claude les charge de lui-même dans ce dépôt (par exemple `/impeccable critique`, `/hallmark redesign`). Ce sont des consignes que l'agent suit, au même titre que du code : une mise à jour se recopie depuis la source et se relit avant d'être enregistrée.
