@@ -3,6 +3,20 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 13 décembre 2026 : facture Pro en PDF
+
+Maquette : `UIUX/facture.html`. Le porteur a choisi la variante sobre (feuille blanche, filets fins, la marque
+seulement dans le logo) plutôt que la variante aux formes A3 (filet charbon, total sur charbon, rectangle rose).
+
+- En-tête : « Facture » à gauche, le vrai logo au centre (56 px de haut), le numéro à droite.
+- Pastilles grises « Émetteur », « Client » et « Paiement » ; date d'émission et période sur une ligne.
+- Tableau à filets : la ligne d'abonnement hors TVA, le total hors TVA, la TVA avec sa mention, puis le total en gras.
+  Sans TVA (autoliquidation, hors Union européenne), la ligne et le total seulement, et la mention sous le paiement.
+- Polices de la charte (Poppins), comme les billets ; Helvetica si un caractère du client manque à Poppins.
+- Écart avec l'exemple fourni par le porteur : ni logo du client ni code QR (la facture est déjà payée).
+- Le code (`apps/app/src/server/proInvoices.ts`) reprend les mesures de la maquette, 1 px pour 0,75 point. Les relevés
+  de commissions gardent leur ancienne mise en page.
+
 ## 21 novembre 2026 : pass Wallet aux couleurs de l'organisateur
 
 Maquettes validées par le porteur du projet : `UIUX/wallet-pass.html`. Le pass Apple et le pass Google suivent la règle

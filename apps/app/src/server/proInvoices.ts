@@ -8,11 +8,13 @@ import {
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
 import { formatDate, formatMoney, type Locale, toLocale } from "@evoly/i18n";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { LOGO_PATHS, LOGO_VIEWBOX } from "@evoly/ui";
+import { PDFDocument, type PDFFont, rgb } from "pdf-lib";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { safeError } from "@/lib/redact";
 import { clean, MENTIONS } from "./finances";
+import { embedTicketFonts } from "./pdfFonts";
 import { notifyOwner } from "./subscriptionMail";
 
 /** Client figé sur la facture au jour de l'émission. */
@@ -154,7 +156,12 @@ const LABELS: Record<
     period: string;
     total: string;
     ofVat: string;
-    paid: (date: string, method: string | null) => string;
+    totalExcl: string;
+    payment: string;
+    /** entre les deux dates de la période */
+    to: string;
+    settled: string;
+    paidOn: (date: string, method: string | null) => string;
     methods: Record<string, string>;
   }
 > = {
@@ -176,8 +183,11 @@ const LABELS: Record<
     period: "Période",
     total: "Total TTC",
     ofVat: "dont TVA",
-    paid: (d, m) =>
-      `Facture acquittée : payée le ${d}${m ? ` (${m})` : ""} via Mollie. Rien à payer.`,
+    totalExcl: "Total hors TVA",
+    payment: "Paiement",
+    to: "au",
+    settled: "Facture acquittée : rien à payer.",
+    paidOn: (d, m) => `Payée le ${d}${m ? ` par ${m}` : ""}, via Mollie.`,
     methods: {
       creditcard: "carte bancaire",
       directdebit: "prélèvement SEPA",
@@ -201,8 +211,11 @@ const LABELS: Record<
     period: "Period",
     total: "Total incl. VAT",
     ofVat: "of which VAT",
-    paid: (d, m) =>
-      `Invoice settled: paid on ${d}${m ? ` (${m})` : ""} via Mollie. Nothing to pay.`,
+    totalExcl: "Total excl. VAT",
+    payment: "Payment",
+    to: "to",
+    settled: "Invoice settled: nothing to pay.",
+    paidOn: (d, m) => `Paid on ${d}${m ? ` by ${m}` : ""}, via Mollie.`,
     methods: { creditcard: "card", directdebit: "SEPA Direct Debit" },
   },
   es: {
@@ -223,8 +236,12 @@ const LABELS: Record<
     period: "Periodo",
     total: "Total con IVA",
     ofVat: "de los cuales IVA",
-    paid: (d, m) =>
-      `Factura pagada el ${d}${m ? ` (${m})` : ""} a través de Mollie. No hay nada que pagar.`,
+    totalExcl: "Total sin IVA",
+    payment: "Pago",
+    to: "al",
+    settled: "Factura pagada: no hay nada que pagar.",
+    paidOn: (d, m) =>
+      `Pagada el ${d}${m ? ` con ${m}` : ""}, a través de Mollie.`,
     methods: { creditcard: "tarjeta", directdebit: "adeudo directo SEPA" },
   },
   de: {
@@ -245,8 +262,11 @@ const LABELS: Record<
     period: "Zeitraum",
     total: "Gesamt inkl. USt.",
     ofVat: "davon USt.",
-    paid: (d, m) =>
-      `Rechnung beglichen: bezahlt am ${d}${m ? ` (${m})` : ""} über Mollie. Nichts zu zahlen.`,
+    totalExcl: "Gesamt ohne USt.",
+    payment: "Zahlung",
+    to: "bis",
+    settled: "Rechnung beglichen: nichts zu zahlen.",
+    paidOn: (d, m) => `Bezahlt am ${d}${m ? ` per ${m}` : ""}, über Mollie.`,
     methods: { creditcard: "Karte", directdebit: "SEPA-Lastschrift" },
   },
   it: {
@@ -267,8 +287,11 @@ const LABELS: Record<
     period: "Periodo",
     total: "Totale IVA inclusa",
     ofVat: "di cui IVA",
-    paid: (d, m) =>
-      `Fattura saldata: pagata il ${d}${m ? ` (${m})` : ""} tramite Mollie. Nulla da pagare.`,
+    totalExcl: "Totale IVA esclusa",
+    payment: "Pagamento",
+    to: "al",
+    settled: "Fattura saldata: nulla da pagare.",
+    paidOn: (d, m) => `Pagata il ${d}${m ? ` con ${m}` : ""}, tramite Mollie.`,
     methods: { creditcard: "carta", directdebit: "addebito diretto SEPA" },
   },
   pt: {
@@ -289,8 +312,11 @@ const LABELS: Record<
     period: "Período",
     total: "Total com IVA",
     ofVat: "dos quais IVA",
-    paid: (d, m) =>
-      `Fatura liquidada: paga a ${d}${m ? ` (${m})` : ""} através da Mollie. Nada a pagar.`,
+    totalExcl: "Total sem IVA",
+    payment: "Pagamento",
+    to: "a",
+    settled: "Fatura liquidada: nada a pagar.",
+    paidOn: (d, m) => `Paga a ${d}${m ? ` por ${m}` : ""}, através da Mollie.`,
     methods: { creditcard: "cartão", directdebit: "débito direto SEPA" },
   },
   nl: {
@@ -311,8 +337,11 @@ const LABELS: Record<
     period: "Periode",
     total: "Totaal incl. btw",
     ofVat: "waarvan btw",
-    paid: (d, m) =>
-      `Factuur voldaan: betaald op ${d}${m ? ` (${m})` : ""} via Mollie. Niets te betalen.`,
+    totalExcl: "Totaal excl. btw",
+    payment: "Betaling",
+    to: "tot",
+    settled: "Factuur voldaan: niets te betalen.",
+    paidOn: (d, m) => `Betaald op ${d}${m ? ` met ${m}` : ""}, via Mollie.`,
     methods: { creditcard: "kaart", directdebit: "SEPA-incasso" },
   },
 };
@@ -329,7 +358,19 @@ const BRANDS: Record<string, string> = {
   eps: "EPS",
 };
 
-/** PDF de la facture Pro : émetteur, client figé, ligne d'abonnement et sa période, TVA et mention, paiement reçu. */
+/** Mesures de la maquette UIUX/facture.html, en pixels CSS (feuille A4 de 794 x 1123 px) : 1 px = 0,75 point. */
+const PX = 0.75;
+const SHEET = { width: 595.28, height: 841.89 };
+const LEFT = 64;
+const RIGHT = 730;
+const COLUMN = 421;
+const COLUMN_WIDTH = 309;
+
+/**
+ * PDF de la facture Pro (maquette UIUX/facture.html) : logo, émetteur et client figé, date et période, ligne
+ * d'abonnement hors TVA, TVA et sa mention, total, paiement reçu. Polices de la charte quand elles couvrent tous les
+ * caractères, sinon Helvetica.
+ */
 export async function proInvoicePdf(
   invoiceId: string,
 ): Promise<{ bytes: Uint8Array; number: string }> {
@@ -344,111 +385,239 @@ export async function proInvoicePdf(
   const tz = inv.organization.timezone;
   const L = LABELS[locale];
   const c = inv.customer as unknown as InvoiceCustomer;
-  const money = (v: number) => clean(formatMoney(v, inv.currency, locale));
-  const day = (d: Date) => clean(formatDate(d, tz, locale));
-  const pdf = await PDFDocument.create();
-  pdf.setTitle(clean(`${L.title} ${inv.number}`));
-  pdf.setCreator("Evoly");
-  const page = pdf.addPage([595.28, 841.89]);
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const ink = rgb(0x22 / 255, 0x22 / 255, 0x22 / 255);
-  const grey = rgb(0.4, 0.4, 0.4);
-  const cream = rgb(1, 0.965, 0.941);
-  const text = (
-    s: string,
-    x: number,
-    y: number,
-    size = 10,
-    font = regular,
-    color = ink,
-  ) => page.drawText(clean(s), { x, y, size, font, color });
-  page.drawRectangle({
-    x: 0,
-    y: 761.89,
-    width: 595.28,
-    height: 80,
-    color: ink,
-  });
-  text("evoly", 48, 790, 24, bold, cream);
-  text(L.title, 380, 792, 13, bold, cream);
-  let y = 720;
-  text(L.issuer, 48, y, 9, bold, grey);
-  text(L.client, 320, y, 9, bold, grey);
-  y -= 16;
   const e = env();
-  const issuer = [
-    e.EVOLY_LEGAL_NAME,
-    e.EVOLY_LEGAL_ADDRESS,
-    e.EVOLY_VAT_NUMBER ? `${L.vat} ${e.EVOLY_VAT_NUMBER}` : L.noVat,
-  ];
-  const client = [
-    c.name,
-    [c.address, c.country].filter(Boolean).join(", "),
-    c.vatNumber ? `${L.vat} ${c.vatNumber}` : "",
-  ].filter(Boolean);
-  for (let i = 0; i < Math.max(issuer.length, client.length); i++) {
-    if (issuer[i]) text(issuer[i]!, 48, y, 10);
-    if (client[i]) text(client[i]!, 320, y, 10);
-    y -= 14;
-  }
-  y -= 12;
-  for (const [k, v] of [
-    [L.number, inv.number],
-    [L.date, day(inv.issuedAt)],
-  ] as const) {
-    text(k, 48, y, 10, bold);
-    text(v, 170, y, 10);
-    y -= 15;
-  }
-  y -= 18;
-  page.drawRectangle({ x: 48, y: y - 6, width: 499, height: 22, color: cream });
-  text(L.description, 56, y, 10, bold);
-  text(L.amount, 470, y, 10, bold);
-  y -= 22;
-  text(inv.interval ? L.line[inv.interval] : L.lineOffer, 56, y, 10);
-  text(money(inv.totalMinor), 470, y, 10);
-  y -= 14;
-  text(
-    `${L.period}${locale === "fr" ? " : " : ": "}${day(inv.periodStart)} - ${day(new Date(inv.periodEnd.getTime() - 1))}`,
-    56,
-    y,
-    9,
-    regular,
-    grey,
-  );
-  y -= 24;
-  page.drawLine({
-    start: { x: 48, y: y + 6 },
-    end: { x: 547, y: y + 6 },
-    color: grey,
-    thickness: 0.5,
-  });
-  text(L.total, 380, y - 10, 11, bold);
-  text(money(inv.totalMinor), 470, y - 10, 11, bold);
-  if (inv.vatMinor > 0) {
-    text(`${L.ofVat} (${(inv.vatRateBps ?? 0) / 100} %)`, 380, y - 28, 10);
-    text(money(inv.vatMinor), 470, y - 28, 10);
-  }
+  // espaces fines et insécables des montants et des dates : aucune police embarquée ne les dessine
+  const plain = (s: string) => s.replace(/[   ]/g, " ");
+  const money = (v: number) => plain(formatMoney(v, inv.currency, locale));
+  const day = (d: Date) => plain(formatDate(d, tz, locale));
+  const rate = `${(inv.vatRateBps ?? 0) / 100} %`;
   const mention =
-    MENTIONS[locale][(inv.vatMention as VatMention) ?? "BE_VAT"]?.(
-      `${(inv.vatRateBps ?? 0) / 100} %`,
-    ) ?? "";
-  text(mention, 48, y - 56, 9, regular, grey);
+    MENTIONS[locale][(inv.vatMention as VatMention) ?? "BE_VAT"]?.(rate) ?? "";
   const method = inv.method
     ? (L.methods[inv.method] ?? BRANDS[inv.method] ?? inv.method)
     : null;
-  const paidLine = L.paid(day(inv.payment.paidAt ?? inv.issuedAt), method);
-  let line = "";
-  let fy = 80;
-  for (const w of paidLine.split(" ")) {
-    const nextLine = line ? `${line} ${w}` : w;
-    if (regular.widthOfTextAtSize(clean(nextLine), 9) > 499) {
-      text(line, 48, fy, 9, regular, grey);
-      fy -= 12;
-      line = w;
-    } else line = nextLine;
+  const withVat = inv.vatMinor > 0;
+  const parties = [
+    {
+      x: LEFT,
+      label: L.issuer,
+      name: e.EVOLY_LEGAL_NAME,
+      address: e.EVOLY_LEGAL_ADDRESS,
+      vat: e.EVOLY_VAT_NUMBER ?? null,
+      missing: L.noVat,
+    },
+    {
+      x: COLUMN,
+      label: L.client,
+      name: c.name,
+      address: [c.address, c.country].filter(Boolean).join(", "),
+      vat: c.vatNumber,
+      missing: null,
+    },
+  ];
+  const dates = [
+    { label: L.date, value: day(inv.issuedAt) },
+    {
+      label: L.period,
+      value: `${day(inv.periodStart)} ${L.to} ${day(new Date(inv.periodEnd.getTime() - 1))}`,
+    },
+  ];
+  const rows = [
+    {
+      label: inv.interval ? L.line[inv.interval] : L.lineOffer,
+      amount: money(inv.totalMinor - inv.vatMinor),
+      muted: false,
+    },
+    ...(withVat
+      ? [
+          {
+            label: L.totalExcl,
+            amount: money(inv.totalMinor - inv.vatMinor),
+            muted: true,
+          },
+          { label: mention, amount: money(inv.vatMinor), muted: true },
+        ]
+      : []),
+  ];
+  const total = { label: L.total, amount: money(inv.totalMinor) };
+  const paid = [
+    L.paidOn(day(inv.payment.paidAt ?? inv.issuedAt), method),
+    ...(withVat ? [] : [mention]),
+  ].filter(Boolean);
+  const footer = [e.EVOLY_LEGAL_NAME, e.EVOLY_LEGAL_ADDRESS].join(", ");
+
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(clean(`${L.title} ${inv.number}`));
+  pdf.setCreator("Evoly");
+  const page = pdf.addPage([SHEET.width, SHEET.height]);
+  const fonts = await embedTicketFonts(pdf, {}, [
+    L.title,
+    inv.number,
+    L.vat,
+    L.description,
+    L.amount,
+    L.payment,
+    L.settled,
+    total.label,
+    total.amount,
+    footer,
+    e.NEXT_PUBLIC_BASE_DOMAIN,
+    ...parties.flatMap((p) => [
+      p.label,
+      p.name,
+      p.address,
+      p.vat ?? "",
+      p.missing ?? "",
+    ]),
+    ...dates.flatMap((d) => [d.label, d.value]),
+    ...rows.flatMap((r) => [r.label, r.amount]),
+    ...paid,
+  ]);
+  const shown = (s: string) => (fonts.custom ? s : clean(s));
+  const ink = rgb(0x22 / 255, 0x22 / 255, 0x22 / 255);
+  const grey = rgb(0.4, 0.4, 0.4);
+  const rule = rgb(0xe6 / 255, 0xe6 / 255, 0xe6 / 255);
+  const pill = rgb(0xf3 / 255, 0xf3 / 255, 0xf3 / 255);
+  const width = (s: string, size: number, font: PDFFont) =>
+    font.widthOfTextAtSize(shown(s), size * PX) / PX;
+  /** Texte dont la boîte de ligne (interligne 1,5) commence à `top` : la ligne de base est à 1,1 corps plus bas. */
+  const text = (
+    s: string,
+    x: number,
+    top: number,
+    size: number,
+    o: { bold?: boolean; muted?: boolean; right?: boolean } = {},
+  ) => {
+    const font = o.bold ? fonts.bold : fonts.regular;
+    page.drawText(shown(s), {
+      x: (o.right ? x - width(s, size, font) : x) * PX,
+      y: SHEET.height - (top + 1.1 * size) * PX,
+      size: size * PX,
+      font,
+      color: o.muted ? grey : ink,
+    });
+  };
+  /** Texte coupé aux mots dans `max` pixels ; rend le haut de la ligne suivante. */
+  const wrapped = (
+    s: string,
+    x: number,
+    top: number,
+    size: number,
+    max: number,
+    o: { bold?: boolean; muted?: boolean } = {},
+  ) => {
+    const font = o.bold ? fonts.bold : fonts.regular;
+    let line = "";
+    for (const word of s.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && width(next, size, font) > max) {
+        text(line, x, top, size, o);
+        top += size * 1.5;
+        line = word;
+      } else line = next;
+    }
+    if (line) {
+      text(line, x, top, size, o);
+      top += size * 1.5;
+    }
+    return top;
+  };
+  const hairline = (top: number) =>
+    page.drawLine({
+      start: { x: LEFT * PX, y: SHEET.height - (top + 0.5) * PX },
+      end: { x: RIGHT * PX, y: SHEET.height - (top + 0.5) * PX },
+      color: rule,
+      thickness: PX,
+    });
+  /** Pastille arrondie de 24 px de haut autour d'un libellé. */
+  const badge = (s: string, x: number, top: number) => {
+    const w = width(s, 12, fonts.bold) + 24;
+    page.drawSvgPath(
+      `M 12 0 H ${w - 12} A 12 12 0 0 1 ${w - 12} 24 H 12 A 12 12 0 0 1 12 0 Z`,
+      { x: x * PX, y: SHEET.height - top * PX, scale: PX, color: pill },
+    );
+    text(s, x + 12, top + 3, 12, { bold: true });
+  };
+
+  // en-tête : titre, logo centré (56 px de haut), numéro
+  text(L.title, LEFT, 82.3, 13, { muted: true });
+  text(inv.number, RIGHT, 82.3, 13, { muted: true, right: true });
+  const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(" ").map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const logoScale = 56 / vh;
+  const logoLeft = (LEFT + RIGHT) / 2 - (vw * logoScale) / 2;
+  for (const d of LOGO_PATHS)
+    page.drawSvgPath(d, {
+      x: (logoLeft - vx * logoScale) * PX,
+      y: SHEET.height - (64 - vy * logoScale) * PX,
+      scale: logoScale * PX,
+      color: ink,
+    });
+
+  // émetteur et client
+  let bottom = 0;
+  for (const p of parties) {
+    badge(p.label, p.x, 192);
+    let top = wrapped(p.name, p.x, 234, 16, COLUMN_WIDTH, { bold: true }) + 2;
+    if (p.address)
+      top = wrapped(p.address, p.x, top, 13, COLUMN_WIDTH, { muted: true });
+    if (p.vat) {
+      text(L.vat, p.x, top + 12, 12, { bold: true });
+      text(p.vat, p.x, top + 30, 13, { muted: true });
+      top += 49.5;
+    } else if (p.missing) {
+      text(p.missing, p.x, top + 12, 13, { muted: true });
+      top += 31.5;
+    }
+    bottom = Math.max(bottom, top);
   }
-  if (line) text(line, 48, fy, 9, regular, grey);
+
+  // date d'émission et période
+  let top = bottom + 40;
+  let x = LEFT;
+  for (const d of dates) {
+    text(d.label, x, top, 12, { bold: true });
+    text(d.value, x, top + 18, 13, { muted: true });
+    x +=
+      Math.max(
+        width(d.label, 12, fonts.bold),
+        width(d.value, 13, fonts.regular),
+      ) + 48;
+  }
+
+  // tableau
+  top += 77.5;
+  text(L.description, LEFT, top, 13, { muted: true });
+  text(L.amount, RIGHT, top, 13, { muted: true, right: true });
+  hairline(top + 29);
+  top += 30;
+  for (const r of rows) {
+    text(r.label, LEFT, top + 14, 13, { muted: r.muted });
+    text(r.amount, RIGHT, top + 14, 13, { right: true });
+    hairline(top + 47.5);
+    top += 48.5;
+  }
+  text(total.label, LEFT, top + 18, 16, { bold: true });
+  text(total.amount, RIGHT, top + 18, 16, { bold: true, right: true });
+  top += 56.5;
+
+  // paiement
+  top += 48;
+  badge(L.payment, LEFT, top);
+  text(L.settled, LEFT, top + 40, 13, { bold: true });
+  top += 63.5;
+  for (const line of paid)
+    top = wrapped(line, LEFT, top, 13, RIGHT - LEFT, { muted: true });
+
+  // pied
+  text(footer, LEFT, 1049, 12, { muted: true });
+  text(e.NEXT_PUBLIC_BASE_DOMAIN, RIGHT, 1049, 12, {
+    muted: true,
+    right: true,
+  });
   return { bytes: await pdf.save(), number: inv.number };
 }

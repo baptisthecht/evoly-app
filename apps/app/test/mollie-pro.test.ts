@@ -414,8 +414,12 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
       "Facture",
       invoice.number,
       "Abonnement Evoly Pro, annuel",
+      "Total hors TVA",
+      "244,46",
+      "51,34",
       "295,80",
       "TVA belge 21 % comprise",
+      "Facture acquittée : rien à payer.",
       "prélèvement SEPA",
       "via Mollie",
     ])
