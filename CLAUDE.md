@@ -114,7 +114,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 
 ## État au 13 décembre 2026
 
-- **Nouveau modèle économique** (décidé le 13 décembre 2026, rien de codé) : Evoly gratuit pour l'organisateur, plus
+- **Nouveau modèle économique** (décidé le 13 décembre 2026 ; lot 1 sur 5 codé, sans effet en production) : Evoly gratuit pour l'organisateur, plus
   d'abonnement ni de commission, frais de service de 0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur, jamais
   affichés à l'organisateur ni remboursés. Tout est dans `docs/FRAIS_DE_SERVICE.md` (règles, TVA, points à trancher,
   lots) ; le cahier des charges décrit encore l'ancien modèle et change lot par lot. Le porteur n'a pas de comptable :

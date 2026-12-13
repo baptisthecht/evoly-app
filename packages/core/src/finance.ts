@@ -113,6 +113,11 @@ const EU = new Set([
   "SK",
 ]);
 
+/** Pays de l'Union européenne (code ISO à deux lettres, casse indifférente). */
+export function isEuCountry(country: string): boolean {
+  return EU.has(country.toUpperCase());
+}
+
 export type VatMention = "BE_VAT" | "REVERSE_CHARGE" | "OSS" | "OUTSIDE_EU";
 
 /**

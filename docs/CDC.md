@@ -205,6 +205,13 @@ Exemple : billet à 30 € payé par carte européenne standard, offre Free. Com
 - **RG-FEE-31** : le relevé est téléchargeable en PDF depuis la page Finances et envoyé par e-mail au propriétaire.
 - ⚠ Le traitement de la TVA sur la commission (autoliquidation pour les organisateurs assujettis dans l'Union européenne, TVA belge ou guichet unique OSS pour les autres) est à valider avec l'expert-comptable. La mention appliquée est enregistrée sur chaque relevé.
 
+### 3.6 bis TVA des frais de service (nouveau modèle)
+
+Règles du modèle décidé le 13 décembre 2026, écrites ici lot par lot. Lot 1 : le calcul existe dans `packages/core` (`serviceFees.ts`) ; il s'applique aux commandes à partir du lot 2.
+
+- **RG-FEE-32** : les frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) sont vendus par Evoly, TVA comprise. Evoly vend le billet au nom de l'organisateur : la TVA de ses frais est celle du pays où l'événement a lieu, à son taux normal ; un événement sans pays (en ligne) prend le pays de l'organisation.
+- **RG-FEE-33** : événement en Belgique : TVA belge de 21 %, dans la déclaration belge. Événement dans un autre pays de l'Union : taux normal de ce pays, déclaré par le guichet unique (OSS), dès le premier euro. Pays hors de l'Union : non étudiés, aucune TVA calculée. Le pays et le taux sont figés dans la commande.
+
 ### 3.7 Remboursements et commission
 
 - **RG-FEE-40** : Evoly conserve toujours sa commission sur les billets remboursés, y compris lors d'une annulation d'événement : Mollie ne rend jamais les frais d'application. Les frais de Mollie de la vente d'origine ne sont pas restitués non plus.

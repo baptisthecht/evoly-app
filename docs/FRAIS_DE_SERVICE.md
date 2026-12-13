@@ -214,10 +214,12 @@ Sources : [COM(2012) 763, lieu des prestations](https://taxation-customs.ec.euro
 Un commit par lot, comme pour le passage à Mollie. Chaque lot met à jour le cahier des charges, la traçabilité, les
 7 langues et les tests de ses règles.
 
-1. **Calcul** : grille (0,49 € + 3 %, plafond 1,49 €), frais par billet et par commande, TVA par pays d'événement,
-   figés dans la commande ; migration des conditions des offres.
-2. **Achat** : ligne « Frais de service » et total, paiement Mollie du total, e-mail et page de la commande,
-   remboursement du billet seul, revente.
+1. **Calcul** (fait le 13 décembre 2026) : grille (0,49 € + 3 %, plafond 1,49 €), frais par billet et par commande, TVA
+   par pays d'événement, dans `packages/core/src/serviceFees.ts`. Rien ne l'appelle encore : ce lot ne change rien en
+   production.
+2. **Achat** : grille des offres changée en base et frais figés dans la commande (nouvelles colonnes), ligne « Frais
+   de service » et total, paiement Mollie du total, e-mail et page de la commande, remboursement du billet seul,
+   revente.
 3. **Organisateur** : toutes les fonctions pour tous, page Abonnement et relevés retirés, recettes au prix du billet,
    écran d'un tarif sans estimation, rubrique « Vos frais » retirée.
 4. **Site vitrine et textes légaux** : titre « Billetterie en ligne 100 % gratuite », questions de la FAQ, page des prix,

@@ -1,6 +1,7 @@
 export * from "./errors";
 export * from "./money";
 export * from "./fees";
+export * from "./serviceFees";
 export * from "./bankFees";
 export * from "./tiers";
 export * from "./promo";

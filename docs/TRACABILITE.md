@@ -1,8 +1,8 @@
 # Traçabilité du cahier des charges
 
-État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (388 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus.
+État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (390 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus.
 
-**Bilan** : fait, testé : 223 · fait : 160 · partiel : 3 · hors périmètre : 2.
+**Bilan** : fait, testé : 225 · fait : 160 · partiel : 3 · hors périmètre : 2.
 
 ## Écarts connus
 
@@ -44,6 +44,8 @@
 | RG-ORG-04   |          | - ⚠ organisations supplémentaires du même propriétaire passées en lecture seule (voir RG-ORG-04).                         | fait, testé    | access.test.ts, context.ts, onboarding.ts, plans.ts                                                                                                                                                          |
 | RG-FEE-30   |          | chaque mois, un relevé des commissions est généré par organisation et par devise (`CommissionStatement`) : nombre de bil  | fait, testé    | finance.test.ts, finance.ts, finances.ts, route.ts                                                                                                                                                           |
 | RG-FEE-31   |          | le relevé est téléchargeable en PDF depuis la page Finances et envoyé par e-mail au propriétaire.                         | fait           | route.ts, finances.ts                                                                                                                                                                                        |
+| RG-FEE-32   |          | les frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) sont vendus par Evoly, TVA comprise. Evoly vend le   | fait, testé    | serviceFees.test.ts, serviceFees.ts                                                                                                                                                                          |
+| RG-FEE-33   |          | événement en Belgique : TVA belge de 21 %, dans la déclaration belge. Événement dans un autre pays de l'Union : taux nor  | fait, testé    | serviceFees.test.ts, serviceFees.ts                                                                                                                                                                          |
 | RG-FEE-40   |          | Evoly conserve toujours sa commission sur les billets remboursés, y compris lors d'une annulation d'événement : Mollie n  | fait           | finance.ts, refunds.test.ts, refunds.ts                                                                                                                                                                      |
 | RG-FEE-41   |          | cette règle est écrite dans les conditions d'utilisation des organisateurs et rappelée au moment de rembourser.           | fait           | écrit dans les conditions d'utilisation et rappelé au moment de rembourser                                                                                                                                   |
 | RG-FEE-50   |          | chaque revente est un nouveau paiement sur le compte de l'organisateur. Elle génère une commission calculée comme une ve  | fait, testé    | resale.test.ts, resale.ts                                                                                                                                                                                    |
