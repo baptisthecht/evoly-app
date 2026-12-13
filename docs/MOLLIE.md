@@ -1,5 +1,11 @@
 # Paiements avec Mollie
 
+> **Depuis le 13 décembre 2026** ([`FRAIS_DE_SERVICE.md`](FRAIS_DE_SERVICE.md)) : Evoly ne prend plus de commission à
+> l'organisateur. Les frais d'application portent les frais de service, payés par l'acheteur en plus du prix du billet
+> dans le même paiement. L'offre Pro n'est plus proposée : ce qui la concerne ici (lot 6, offre payante) décrit du code
+> gardé en place et un abonnement qui serait encore en cours. Là où ce document dit « commission », lire « frais de
+> service » pour toute commande réservée depuis cette date.
+
 Evoly encaisse avec **Mollie Connect pour plateformes** :
 
 - chaque organisateur encaisse sur **son propre compte Mollie**, relié à Evoly par OAuth ; Mollie le vérifie et y

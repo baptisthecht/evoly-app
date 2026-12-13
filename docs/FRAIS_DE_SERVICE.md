@@ -1,10 +1,10 @@
 # Evoly gratuit pour l'organisateur, frais de service payés par l'acheteur
 
 Décidé par le porteur le 13 décembre 2026. Ce document remplace le modèle économique de la section 3 de
-[`CDC.md`](CDC.md) (abonnement Pro et commission prise sur les ventes de l'organisateur). **Rien n'est encore codé** :
-il sert de référence au chantier, lot par lot. Chaque lot reporte ses règles dans le cahier des charges et dans
-[`TRACABILITE.md`](TRACABILITE.md) au moment où il les code (le contrôle `pnpm traceability` lie le cahier des charges
-au code : une règle n'y entre que quand elle existe). Maquettes : [`UIUX/frais-de-service.html`](../UIUX/frais-de-service.html).
+[`CDC.md`](CDC.md) (abonnement Pro et commission prise sur les ventes de l'organisateur). **Les lots 1 à 5 sont codés
+(13 décembre 2026), pas encore envoyés ni en production.** Les règles sont reportées dans le cahier des charges et dans
+[`TRACABILITE.md`](TRACABILITE.md) ; ce document garde les décisions, les valeurs codées par défaut à confirmer et les
+limites connues. Maquettes : [`UIUX/frais-de-service.html`](../UIUX/frais-de-service.html).
 
 ## Pourquoi
 
@@ -58,8 +58,8 @@ au code : une règle n'y entre que quand elle existe). Maquettes : [`UIUX/frais-
 
 ## Règles
 
-Les identifiants sont ceux que les règles porteront dans le cahier des charges. « Remplace » : la règle actuelle est
-réécrite ; « supprime » : elle disparaît.
+Les identifiants sont ceux des règles dans le cahier des charges, où elles sont maintenant écrites. « Remplace » : la
+règle de l'ancien modèle a été réécrite ; « supprimée » : elle ne s'applique plus (son identifiant reste cité).
 
 ### Frais de service
 
@@ -69,7 +69,7 @@ réécrite ; « supprime » : elle disparaît.
 - **RG-FEE-03** (inchangée) : un billet gratuit (prix payé égal à 0, code de gratuité compris) n'a aucun frais de
   service.
 - **RG-FEE-04** (remplace) : la grille prise en compte est celle de l'organisation au moment où la commande est
-  réservée (formule gratuite ou offre Partenaire). Elle est figée dans la commande (`Order.feeSnapshot`).
+  réservée (formule gratuite ou offre Partenaire). Elle est figée dans la commande (`Order.serviceFeeSnapshot`).
 - **RG-FEE-05** (remplace) : part fixe, taux et plafond sont définis par devise (`PlanCurrencyTerms`). En euros
   (grille de décembre 2026) : part fixe 0,49 €, taux 3 %, plafond 1,49 €. Offre Partenaire : 0.
 - **RG-FEE-06** (remplace) : les frais de service de la commande sont la somme des frais de ses billets. L'acheteur
@@ -95,11 +95,12 @@ réécrite ; « supprime » : elle disparaît.
 - **RG-FEE-21** (remplace) : les pages de l'organisateur sont au prix du billet : tarifs, commandes, recettes,
   exports et statistiques. Elles n'affichent ni frais de service, ni frais bancaires, ni montant net ; le champ « Vous
   percevez », les prix ronds et l'estimation par tarif sont retirés, comme la rubrique « Vos frais » des réglages des
-  paiements. RG-FEE-12, RG-STAT-03 et RG-TKT-02 (frais réels et net estimé) sont supprimées.
+  paiements. RG-FEE-12 et RG-STAT-03 (frais réels et net estimé) sont supprimées ; RG-TKT-02 est réécrite (l'écran
+  d'un tarif ne demande que le prix).
 - **RG-FEE-22** (remplace) : côté acheteur, le prix affiché d'un tarif est le prix du billet. Dès qu'un billet payant
   est choisi, le récapitulatif montre une ligne « Frais de service » et le total à payer, toujours avant le bouton de
   paiement, avec la mention « non remboursables ». Un réglage de la plateforme permettra d'afficher le prix frais
-  compris dès la liste des tarifs, le jour où il le faudra.
+  compris dès la liste des tarifs, le jour où il le faudra (pas encore codé).
 - **RG-FEE-23** (nouvelle) : l'e-mail de confirmation et la page de la commande de l'acheteur détaillent le prix des
   billets, les frais de service et le total. Les frais y sont présentés comme vendus par Evoly, avec son nom, son
   adresse, son numéro de TVA et la TVA comprise.
@@ -158,32 +159,57 @@ frais de Mollie ; Evoly reçoit 0,79 €, dont 0,14 € de TVA, soit 0,65 € ho
 | 4 Offres et fonctionnalités        | Une seule colonne ; plus de mention « Pro »                                               |
 | 9.6 Tarifs (RG-TKT-02)             | L'écran d'un tarif : un nom et un prix, sans estimation ni « Vous percevez »              |
 | 9.8 Codes promo (RG-PRM-05)        | Code de gratuité : aucun paiement, aucun frais de service                                 |
-| 9.10, 9.11 Page de vente, achat    | Ligne « Frais de service » et total (RG-FEE-22) ; montant minimal d'une commande inchangé |
+| 9.10, 9.11 Page de vente, achat    | Ligne « Frais de service » et total (RG-FEE-22) ; montant minimal comparé au montant payé |
 | 9.12 Après l'achat                 | Détail des frais dans l'e-mail et la page de la commande (RG-FEE-23)                      |
 | 9.13, 9.14 Revente, remboursements | Règles ci-dessus                                                                          |
 | 9.16 Finances                      | Ventes au prix du billet ; ni commission, ni net estimé, ni relevés                       |
 | 9.21 Page Abonnement               | Retirée de la navigation                                                                  |
 | 9.24 Back-office                   | Grille réglable, offre Partenaire, export de TVA (RG-FEE-34)                              |
 | 9.25 Site vitrine, textes légaux   | Titre, page des prix, simulateur, conditions de vente et d'utilisation                    |
-| 9.27 Vente sur place (RG-POS-03)   | À trancher (ci-dessous)                                                                   |
-| 9.29 Options (RG-OPT-06)           | À trancher (ci-dessous)                                                                   |
+| 9.27 Vente sur place (RG-POS-03)   | Codé par défaut, à confirmer (ci-dessous)                                                 |
+| 9.29 Options (RG-OPT-06)           | Codé par défaut, à confirmer (ci-dessous)                                                 |
 | 9.32 Lieux partenaires             | 20 % des frais de service hors TVA au lieu de 20 % de la commission (toujours en pause)   |
 | 10, 11 E-mails, tâches             | Plus d'e-mails d'abonnement ni de relevés ; tâches correspondantes arrêtées               |
 
 ## Points à trancher par le porteur
 
-Chaque point a une proposition par défaut : sans réponse, c'est elle qui sera codée.
+Sans réponse du porteur, la proposition par défaut de chaque point a été codée le 13 décembre 2026. Les six restent à
+confirmer.
 
-1. **Options et consommations** (jetons, vestiaire) : aujourd'hui 2 % sans part fixe. Proposition : 3 % sans part
-   fixe, dans le plafond de 1,49 € par option, payés par l'acheteur.
-2. **Tables et forfaits** (une table de 8 personnes à 200 €) : des frais par table ou par billet ? Proposition : par
-   table (1,49 € pour la table), plus simple à expliquer.
-3. **Vente sur place** : aujourd'hui la commission s'applique aux paiements par carte, pas aux espèces. Proposition :
-   pareil, frais de service ajoutés aux paiements par carte faits sur place, rien sur les espèces.
-4. **Boutique** : aujourd'hui sans commission. Proposition : inchangée, sans frais de service pour l'instant.
-5. **Parrainage** : il offrait des mois de Pro, qui n'ont plus de sens. Proposition : mis en sommeil.
-6. **Très petits billets** : sur un billet à 1 €, les frais font 0,52 €. Proposition : garder la grille, à revoir si
-   des organisateurs s'en plaignent.
+1. **Options et consommations** (jetons, vestiaire) : avant, 2 % sans part fixe. **Codé par défaut, à confirmer** : 3 %
+   sans part fixe, dans le plafond de 1,49 € par option, payés par l'acheteur (RG-OPT-06).
+2. **Tables et forfaits** (une table de 8 personnes à 200 €) : des frais par table ou par billet ? **Codé par défaut, à
+   confirmer** : par table (1,49 € pour la table), plus simple à expliquer.
+3. **Vente sur place** : avant, la commission s'appliquait aux paiements par carte, pas aux espèces. **Codé par défaut,
+   à confirmer** : frais de service ajoutés aux paiements en ligne faits sur place (QR code), rien sur les espèces
+   (RG-POS-03).
+4. **Boutique** : avant, sans commission. **Codé par défaut, à confirmer** : sans frais de service, y compris pour un
+   produit pris en option avec un billet.
+5. **Parrainage** : il offrait des mois de Pro, qui n'ont plus de sens. **Codé par défaut, à confirmer** : mis en
+   sommeil (onglet retiré de la page Abonnement, code gardé).
+6. **Très petits billets** : sur un billet à 1 €, les frais font 0,52 €. **Codé par défaut, à confirmer** : la grille
+   est gardée, à revoir si des organisateurs s'en plaignent.
+
+## Limites connues et points à confirmer
+
+Ce que le code fait aujourd'hui et qui s'écarte d'une règle, ou qui demande une décision ou un geste du porteur.
+
+- **(a) Remboursement intégral automatique** : quand un paiement arrive après l'expiration de la réservation et que
+  l'acheteur ne peut pas être servi (RG-BUY-02), tout ce qu'il a payé lui est rendu, frais de service compris. Mollie
+  prend ce remboursement sur le solde de l'organisateur, alors que les frais sont allés à Evoly : ces frais restent à la
+  charge de l'organisateur. Seule exception à RG-FEE-40 ; à corriger ou à compenser.
+- **(b) Hors Union européenne** (Suisse, Royaume-Uni) : aucune TVA n'est calculée sur les frais de service, et la vente
+  n'est pas bloquée. À étudier avant le premier événement payant dans ces pays.
+- **(c) Événement en ligne** (sans pays) : la TVA des frais est celle du pays de l'organisation (RG-FEE-32).
+- **(d) Offres commerciales** ([`OFFRES.md`](OFFRES.md)) : elles donnent du Pro, qui n'apporte plus rien. À désactiver
+  dans l'administration au déploiement, dont l'offre payante à 1 € (RG-SUB-09).
+- **(e) Abonnement Pro payé en cours** : la tâche horaire le renouvellerait encore. S'il en existe un, le résilier
+  depuis l'administration.
+- **(f) Mention Evoly** : elle reste sur les pages d'une organisation sans marque réglée ; une organisation qui règle
+  sa marque peut la retirer (RG-BRD-03). À confirmer par le porteur.
+- **(g) Montant minimal d'une commande** (minimum de Mollie, RG-BUY-05) : il se compare au montant payé, frais de
+  service compris.
+- **(h) Parrainage entre organisateurs** : en sommeil (onglet retiré, code gardé).
 
 ## TVA : position retenue et limites
 
@@ -196,7 +222,8 @@ Chaque point a une proposition par défaut : sans réponse, c'est elle qui sera 
   du fisc belge. À confirmer par une question écrite au SPF Finances (gratuite).
 - **À faire par le porteur avant le premier événement payant hors de Belgique** : s'inscrire au guichet unique (OSS)
   auprès du SPF Finances.
-- **Pays hors Union européenne** : non étudiés. Aucun événement payant n'y est ouvert avant de l'avoir fait.
+- **Pays hors Union européenne** : non étudiés. Le code n'y calcule aucune TVA et ne bloque pas la vente (limite (b)
+  ci-dessus) : ne pas y ouvrir d'événement payant avant de l'avoir fait.
 
 Sources : [COM(2012) 763, lieu des prestations](https://taxation-customs.ec.europa.eu/document/download/d6017ba2-c89d-4381-a911-d2c5eea8a81a_en?filename=com_2012_763_en.pdf),
 [document de travail 906 du comité de la TVA](https://www.vatupdate.com/wp-content/uploads/2022/05/WP-906-Interaction-between-electronically-supplied-services-and-intermediation-services.pdf),
@@ -211,20 +238,25 @@ Sources : [COM(2012) 763, lieu des prestations](https://taxation-customs.ec.euro
 
 ## Lots
 
-Un commit par lot, comme pour le passage à Mollie. Chaque lot met à jour le cahier des charges, la traçabilité, les
-7 langues et les tests de ses règles.
+Les cinq lots sont codés le 13 décembre 2026, dans un même envoi ; rien n'est encore en production. Cahier des charges,
+traçabilité, 7 langues et tests des règles sont à jour.
 
-1. **Calcul** (fait le 13 décembre 2026) : grille (0,49 € + 3 %, plafond 1,49 €), frais par billet et par commande, TVA
-   par pays d'événement, dans `packages/core/src/serviceFees.ts`. Rien ne l'appelle encore : ce lot ne change rien en
-   production.
-2. **Achat** : grille des offres changée en base et frais figés dans la commande (nouvelles colonnes), ligne « Frais
-   de service » et total, paiement Mollie du total, e-mail et page de la commande, remboursement du billet seul,
-   revente.
-3. **Organisateur** : toutes les fonctions pour tous, page Abonnement et relevés retirés, recettes au prix du billet,
-   écran d'un tarif sans estimation, rubrique « Vos frais » retirée.
-4. **Site vitrine et textes légaux** : titre « Billetterie en ligne 100 % gratuite », questions de la FAQ, page des prix,
-   simulateur, conditions de vente et d'utilisation.
-5. **Administration** : grille réglable, offre Partenaire, export de TVA.
+1. **Calcul** (codé) : grille (0,49 € + 3 %, plafond 1,49 €), frais par billet, par option et par commande, TVA par
+   pays d'événement, déclaration de TVA, dans `packages/core/src/serviceFees.ts`.
+2. **Achat** (codé) : grille des offres en base et frais figés dans la commande (migration
+   `20261213100000_frais_de_service`, seulement des ajouts), ligne « Frais de service » et total, paiement Mollie du
+   total avec les frais en frais d'application, e-mail et page de la commande, remboursement du billet seul, revente.
+   La commission vaut 0 pour toute nouvelle commande ; les anciennes gardent leurs montants.
+3. **Organisateur** (codé) : toutes les fonctions pour tous, plus de limite d'organisations, page Abonnement retirée du
+   menu, anciens relevés seulement, recettes au prix du billet, écran d'un tarif sans estimation, rubrique « Vos
+   frais » retirée, e-mails de retour en Free et de fin de Pro offert arrêtés, part des lieux partenaires sur les
+   frais de service hors TVA.
+4. **Site vitrine et textes légaux** : fait dans le même envoi.
+5. **Administration** (codé) : page `/admin/frais`, réservée aux administrateurs : grille réglable (taux, part fixe et
+   plafond par devise, dans les bornes de `SERVICE_FEE_LIMITS`, appliquée aux offres Free et Pro, journalisée), TVA des
+   frais par trimestre et par pays d'événement avec export CSV (RG-FEE-34). L'offre Partenaire s'attribue toujours
+   depuis la fiche d'une organisation.
 
-Avant la mise en production : suspendre les offres commerciales en cours (Administration › Offres), relire les
-conditions de vente, et s'inscrire au guichet unique si un événement payant est prévu hors de Belgique.
+Au déploiement (étapes dans [`A_FAIRE.md`](A_FAIRE.md)) : désactiver les offres commerciales en cours (Administration ›
+Offres), relire les conditions de vente, et s'inscrire au guichet unique si un événement payant est prévu hors de
+Belgique.

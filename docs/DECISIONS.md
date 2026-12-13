@@ -16,6 +16,21 @@ Maquette : `UIUX/frais-de-service.html` ; règles : `docs/FRAIS_DE_SERVICE.md`.
   que soit le nombre de billets vendus. » Les frais de service et ceux de Mollie sont expliqués dans la FAQ, pas à côté
   du titre.
 
+## 13 décembre 2026 : écarts d'interface du nouveau modèle
+
+Écarts avec les maquettes A3 d'avant, voulus par le nouveau modèle (maquette `UIUX/frais-de-service.html`, règle
+RG-FEE-21) :
+
+- **Carte de l'organisation** (barre latérale) : plus de ligne d'offre. « Offre Free » et « Offre Pro » n'ont plus de
+  sens avec la formule unique ; seule « Offre Partenaire » reste affichée.
+- **Page Finances** : trois indicateurs (ventes, remboursements, total) au lieu de cinq, et un tableau par événement à
+  cinq colonnes (événement, billets, ventes, remboursements, total). Commission, frais bancaires et net sont retirés ;
+  les anciens relevés de commissions ne s'affichent que s'il en existe.
+- **Écran d'un tarif** : un seul champ de prix. Le champ « Vous percevez », les prix arrondis proposés et l'estimation
+  des frais sont retirés.
+- **Page Abonnement** : retirée du menu, sans choix d'offre, comparatif ni onglet de parrainage ; elle reste à son
+  adresse pour un abonnement en cours, les anciennes factures et l'onglet du lieu partenaire.
+
 ## 13 décembre 2026 : facture Pro en PDF
 
 Maquette : `UIUX/facture.html`. Le porteur a choisi la variante sobre (feuille blanche, filets fins, la marque

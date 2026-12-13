@@ -13,7 +13,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 | `docs/TRACABILITE.md`      | État de chaque US et RG ; `pnpm traceability` vérifie qu'elles sont citées          |
 | `docs/A_FAIRE.md`          | Points en attente, par ordre d'urgence, et décisions prises                         |
 | `docs/MOLLIE.md`           | Paiements (Mollie Connect pour plateformes), réponses du support de Mollie          |
-| `docs/OFFRES.md`           | Offres commerciales, dont l'offre payante (RG-SUB-09)                               |
+| `docs/OFFRES.md`           | Offres commerciales (historique : plus proposées depuis le 13 décembre 2026)        |
 | `docs/FRAIS_DE_SERVICE.md` | Nouveau modèle (13 décembre 2026) : gratuit pour l'organisateur, frais à l'acheteur |
 | `docs/DEPLOIEMENT.md`      | Serveur de production et déploiement                                                |
 | `docs/MAINTENANCE.md`      | Dépendances, règle des 14 jours, exceptions                                         |
@@ -114,15 +114,17 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 
 ## État au 13 décembre 2026
 
-- **Nouveau modèle économique** (décidé le 13 décembre 2026 ; lot 1 sur 5 codé, sans effet en production) : Evoly gratuit pour l'organisateur, plus
-  d'abonnement ni de commission, frais de service de 0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur, jamais
-  affichés à l'organisateur ni remboursés. Tout est dans `docs/FRAIS_DE_SERVICE.md` (règles, TVA, points à trancher,
-  lots) ; le cahier des charges décrit encore l'ancien modèle et change lot par lot. Le porteur n'a pas de comptable :
-  Claude cherche et prend position sur la TVA, en disant ce qui reste à confirmer.
+- **Nouveau modèle économique** (décidé et codé le 13 décembre 2026, lots 1 à 5 ; pas encore envoyé ni déployé) :
+  Evoly gratuit pour l'organisateur, formule unique avec toutes les fonctions, plus d'abonnement ni de commission,
+  frais de service de 0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur, jamais affichés à l'organisateur ni
+  remboursés. Règles dans `docs/CDC.md` (section 3) ; décisions, valeurs codées par défaut à confirmer et limites
+  connues dans `docs/FRAIS_DE_SERVICE.md` ; étapes du déploiement dans `docs/A_FAIRE.md`. Grille et TVA des frais :
+  `/admin/frais`. Le porteur n'a pas de comptable : Claude cherche et prend position sur la TVA, en disant ce qui reste
+  à confirmer.
 - **Mollie** : Evoly encaisse avec Mollie Connect pour plateformes (Stripe a refusé Evoly le 18 novembre 2026). Le
   compte Mollie d'Evoly est validé depuis qu'une association a payé l'offre à 1 € (détail dans `docs/MOLLIE.md`).
-- **Offre payante (lot 9, RG-SUB-09)** : 3 mois de Pro pour 1 €, en production ; elle disparaîtra avec le nouveau
-  modèle.
+- **Abonnement Pro et offres commerciales** : plus proposés, code gardé. L'offre payante (3 mois de Pro pour 1 €,
+  RG-SUB-09) et les autres offres sont à désactiver dans `/admin/offres` au déploiement.
 - **Facture Pro en PDF** : nouvelle mise en page (maquette `UIUX/facture.html`).
 - **Offre Partenaire** : un client réel l'a ; ne jamais la faire payer. Elle est gardée dans le nouveau modèle (sans
   frais de service pour ses acheteurs).

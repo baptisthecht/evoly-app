@@ -1,5 +1,10 @@
 # Offres commerciales
 
+> **Historique depuis le 13 décembre 2026.** Avec la formule unique ([`FRAIS_DE_SERVICE.md`](FRAIS_DE_SERVICE.md)),
+> toutes les fonctions sont ouvertes à toutes les organisations : le Pro que donne une offre n'apporte plus rien, et
+> l'abonnement n'est plus proposé. Les offres en cours, dont l'offre payante à 1 €, sont à désactiver dans
+> l'administration au déploiement. Le code décrit ici reste en place.
+
 Gérées depuis l'administration (**Administration › Offres**, `/admin/offres`), sans déploiement : création, modification,
 suspension, statistiques. Une offre donne le Pro pendant une durée à une nouvelle organisation qui remplit ses
 conditions, **une seule fois par organisation**, sans carte bancaire ; l'organisation redevient Free toute seule à la fin

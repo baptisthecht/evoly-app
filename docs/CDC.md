@@ -62,14 +62,16 @@ Ce cahier des charges décrit l'intégralité du produit Evoly côté organisate
 | Design                   | Aucun design system                                                                         | Design system repris de la charte Evoly                                            |
 | Slogan                   | « La billetterie honnête »                                                                  | « Ton prochain souvenir t'attend »                                                 |
 
+Depuis le 13 décembre 2026, la commission, l'abonnement Pro et les fonctions réservées au Pro de la colonne v2 sont remplacés par une formule unique et gratuite, avec des frais de service payés par l'acheteur (section 3).
+
 ### 1.3 Conventions
 
 - **Priorités** : **P0** = indispensable au lancement ; **P1** = dans les mois qui suivent le lancement ; **P2** = plus tard.
 - **Règles de gestion** : numérotées `RG-DOMAINE-NN` (exemple : `RG-PAY-03`). Elles sont normatives.
 - **User stories** : `US-DOMAINE-NN`, au format « En tant que…, je peux… ».
 - **⚠** signale une décision encore à valider. La liste complète est en section 17. En attendant, la valeur indiquée est celle à implémenter.
-- **Vocabulaire** : organisateur (client d'Evoly), participant ou acheteur (achète des billets), tarif (type de billet), palier (prix dynamique d'un tarif), commande, billet, revente, commission (part d'Evoly), frais bancaires (part de Mollie).
-- **Montants** : sauf mention contraire, exprimés en euros, prix tout compris pour l'acheteur.
+- **Vocabulaire** : organisateur (client d'Evoly), participant ou acheteur (achète des billets), tarif (type de billet), palier (prix dynamique d'un tarif), commande, billet, revente, frais de service (part d'Evoly, payée par l'acheteur), frais bancaires (part de Mollie), commission (part d'Evoly dans l'ancien modèle, prise à l'organisateur).
+- **Montants** : sauf mention contraire, exprimés en euros. Le prix d'un billet est celui que l'organisateur a fixé ; l'acheteur paie en plus les frais de service (section 3.2).
 
 ---
 
@@ -82,8 +84,8 @@ Evoly est une billetterie en ligne en libre-service. Un organisateur crée son �
 ### 2.2 Promesse
 
 - Créer un événement en 60 secondes, sans formation.
-- Un achat en un tap pour les participants, au prix affiché, sans frais ajoutés.
-- Une commission simple et plafonnée, des frais bancaires au coût réel, affichés à l'organisateur.
+- Evoly est 100 % gratuit pour l'organisateur : ni abonnement, ni commission, toutes les fonctions.
+- Un achat en un tap pour les participants ; des frais de service plafonnés, annoncés avant le paiement.
 - La revente entre participants par un simple lien, sans messages ni négociation.
 - Des statistiques en direct, du premier billet vendu au dernier scan.
 
@@ -109,171 +111,162 @@ Le produit est conçu pour l'Europe puis le reste du monde. Ordre de déploiemen
 4. Allemagne, Espagne, Italie.
 5. Amérique du Nord et Australie.
 
-Le détail des conditions par pays (devise, part fixe de la commission, moyens de paiement mis en avant, fiscalité) est traité pays par pays avant chaque ouverture.
+Le détail des conditions par pays (devise, part fixe et plafond des frais de service, moyens de paiement mis en avant, fiscalité) est traité pays par pays avant chaque ouverture.
 
 ### 2.6 Positionnement concurrentiel
 
 - **Référence mondiale** : Eventbrite, seul concurrent en libre-service présent presque partout.
 - **Champions locaux** : Weezevent, Billetweb, Yurplan, Shotgun, HelloAsso (France et Belgique), Ticket Tailor (Royaume-Uni), Billetto (pays nordiques), Weeztix (Pays-Bas), Luma (événements communautaires).
-- Evoly ne cherche pas à être la billetterie la moins chère du marché. Elle vise des frais nettement inférieurs à Eventbrite, inférieurs à la moyenne des concurrents, et un meilleur produit.
-- Evoly est « honnête par conception » : prix tout compris affiché dès le départ, frais plafonnés, revente au prix payé, prix dynamiques annoncés à l'avance. La réglementation évolue dans ce sens (affichage du prix total aux États-Unis, interdiction des frais ajoutés en cours d'achat au Royaume-Uni, Digital Fairness Act européen en préparation).
+- Evoly est gratuit pour l'organisateur, qui choisit la billetterie : l'essai ne lui coûte rien. Evoly se rémunère par des frais de service payés par l'acheteur, plafonnés à 1,49 € par billet.
+- Evoly reste « honnête par conception » : frais de service plafonnés, affichés avec le total avant le paiement, revente au prix payé, prix dynamiques annoncés à l'avance. La réglementation évolue vers l'affichage du prix total dès le premier écran (États-Unis, Royaume-Uni, Digital Fairness Act européen en préparation) : le réglage « prix frais compris » de RG-FEE-22 est prévu pour cela.
 
 ---
 
 ## 3. Modèle économique
 
-> **Modèle en cours de remplacement (décision du 13 décembre 2026).** Evoly devient gratuit pour l'organisateur : plus
-> d'abonnement ni de commission, des frais de service payés par l'acheteur. Les règles ci-dessous décrivent ce qui est
-> en production ; les nouvelles règles, les décisions et les lots sont dans
-> [`FRAIS_DE_SERVICE.md`](FRAIS_DE_SERVICE.md) et entrent ici lot par lot.
+> **Modèle du 13 décembre 2026.** Evoly est gratuit pour l'organisateur : ni abonnement ni commission. L'acheteur paie
+> des frais de service en plus du prix du billet. Cette section décrit ce modèle ; ses décisions, ses limites connues
+> et les points à confirmer sont dans [`FRAIS_DE_SERVICE.md`](FRAIS_DE_SERVICE.md). Les commandes réservées avant ce
+> modèle gardent leur commission et leurs relevés.
 
 ### 3.1 Offres
 
-|                              | Free                              | Pro                                                              |
-| ---------------------------- | --------------------------------- | ---------------------------------------------------------------- |
-| Abonnement                   | 0 €, sans carte bancaire          | 29 € par mois, ou 295,80 € par an (soit 24,65 € par mois, −15 %) |
-| Essai                        | -                                 | 14 jours, sans carte bancaire                                    |
-| Billets gratuits             | 0 %, sans limite                  | 0 %, sans limite                                                 |
-| Commission par billet payant | 0,29 € + 2 %, plafonnée à 2,50 €  | 0,29 € + 2 %, plafonnée à 1 €                                    |
-| Frais bancaires              | Au coût réel, prélevés par Mollie | Au coût réel, prélevés par Mollie                                |
+|                             | Formule unique                                                      | Offre Partenaire                        |
+| --------------------------- | ------------------------------------------------------------------- | --------------------------------------- |
+| Prix pour l'organisateur    | 0 €, sans carte bancaire, toutes les fonctions                      | 0 €, attribuée par Evoly                |
+| Billets gratuits            | Sans frais de service, sans limite                                  | Sans frais de service, sans limite      |
+| Frais de service par billet | 0,49 € + 3 % du prix payé, plafonnés à 1,49 €, payés par l'acheteur | Aucun                                   |
+| Frais bancaires             | Ceux de Mollie, prélevés sur le compte Mollie de l'organisateur     | Ceux de Mollie, prélevés sur son compte |
 
-Les paramètres sont stockés en base (`Plan`, `PlanCurrencyTerms`) et modifiables sans redéploiement.
+Les paramètres sont stockés en base (`Plan.serviceFeeRateBps`, `PlanCurrencyTerms.serviceFeeFixedMinor` et `serviceFeeCapMinor`) et réglables sans redéploiement, depuis l'administration (section 9.24). Les offres Free et Pro existent encore en base et portent la même grille ; elles ne se distinguent plus pour l'organisateur (section 3.5).
 
-⚠ Les prix de l'abonnement sont indiqués toutes taxes comprises. Le traitement de la TVA est à valider (section 17).
+### 3.2 Frais de service
 
-### 3.2 Commission Evoly
-
-- **RG-FEE-01** : pour chaque billet payant, commission = arrondi(part fixe + prix payé × taux), plafonnée au plafond de l'offre. Arrondi au centime le plus proche, 0,5 arrondi vers le haut.
-- **RG-FEE-02** : le prix payé est le prix effectif du billet pour l'acheteur, après palier et après code promo.
-- **RG-FEE-03** : un billet gratuit (prix payé égal à 0) ne génère aucune commission, quel que soit le volume.
-- **RG-FEE-04** : l'offre prise en compte est celle de l'organisation au moment où la commande est réservée. Les conditions appliquées sont figées dans la commande (`Order.feeSnapshot`).
-- **RG-FEE-05** : la part fixe et le plafond sont définis par devise (`PlanCurrencyTerms`). En euros (grille d'octobre 2026) : part fixe 0,29 €, plafond 2,50 € (Free) et 1 € (Pro), taux 2 %.
-- **RG-FEE-06** : la commission de la commande est la somme des commissions de ses billets. Elle est transmise à Mollie en frais d'application (`applicationFee`) sur le paiement, et Mollie la verse sur le solde d'Evoly. Sur une très petite commande, elle est ramenée au plafond de Mollie (montant du paiement moins 0,35 € et 6 % de ce montant) ; la commande garde la commission réellement prise.
-- **RG-FEE-07** : il n'existe plus de quota de billets offerts. Aucun compteur mensuel.
+- **RG-FEE-01** : pour chaque billet payant, frais de service = arrondi(part fixe + prix payé × taux), plafonnés. Arrondi au centime le plus proche, 0,5 arrondi vers le haut.
+- **RG-FEE-02** : le prix payé est le prix effectif du billet, après palier et après code promo.
+- **RG-FEE-03** : un billet gratuit (prix payé égal à 0, code de gratuité compris) n'a aucun frais de service.
+- **RG-FEE-04** : la grille prise en compte est celle de l'organisation au moment où la commande est réservée (formule gratuite ou offre Partenaire). Elle est figée dans la commande, avec la TVA appliquée (`Order.serviceFeeSnapshot`). Une grille modifiée en administration, dans les bornes de `SERVICE_FEE_LIMITS`, ne vaut que pour les commandes à venir.
+- **RG-FEE-05** : part fixe, taux et plafond sont définis par devise (`PlanCurrencyTerms`). En euros (grille de décembre 2026) : part fixe 0,49 €, taux 3 %, plafond 1,49 €. Livre sterling : 0,42 £ et 1,27 £ ; franc suisse : les montants de l'euro. Offre Partenaire : 0.
+- **RG-FEE-06** : les frais de service de la commande sont la somme des frais de ses billets et de ses options (RG-OPT-06). L'acheteur paie le prix des billets (`Order.totalMinor`) plus ces frais (`Order.serviceFeeMinor`), en un seul paiement créé sur le compte Mollie de l'organisateur ; les frais sont transmis à Mollie en frais d'application (`applicationFee`), versés sur le solde d'Evoly. Le plafond de Mollie sur les frais d'application reste appliqué (montant du paiement moins 0,35 € et 6 % de ce montant).
+- **RG-FEE-07** : plus aucune commission n'est prélevée à l'organisateur : `Order.applicationFeeMinor` et `unitFeeMinor` valent 0 pour toute nouvelle commande ; une commande réservée avant le 13 décembre 2026 garde ses montants. Il n'existe ni quota de billets offerts ni compteur mensuel.
 
 Exemples (euros) :
 
-| Prix du billet | Commission Free                                          | Commission Pro                                          |
-| -------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| 1,00           | 0,31                                                     | 0,31                                                    |
-| 5,00           | 0,39                                                     | 0,39                                                    |
-| 10,00          | 0,49                                                     | 0,49                                                    |
-| 20,00          | 0,69                                                     | 0,69                                                    |
-| 30,00          | 0,89                                                     | 0,89                                                    |
-| 37,00          | 1,03                                                     | 1,00 (plafond atteint dès 35,25 €, commission arrondie) |
-| 50,00          | 1,29                                                     | 1,00                                                    |
-| 100,00         | 2,29                                                     | 1,00                                                    |
-| 120,00         | 2,50 (plafond atteint dès 110,25 €, commission arrondie) | 1,00                                                    |
+| Prix du billet | Frais de service | Total payé par l'acheteur |
+| -------------- | ---------------- | ------------------------- |
+| 1,00           | 0,52             | 1,52                      |
+| 5,00           | 0,64             | 5,64                      |
+| 10,00          | 0,79             | 10,79                     |
+| 20,00          | 1,09             | 21,09                     |
+| 30,00          | 1,39             | 31,39                     |
+| 33,34 et plus  | 1,49 (plafond)   | prix + 1,49               |
 
 ### 3.3 Frais bancaires
 
 - **RG-FEE-10** : les paiements sont créés sur le compte Mollie de l'organisateur, qui les encaisse. Mollie y prélève ses frais selon sa propre grille, au coût réel. Evoly ne touche aucune marge sur ces frais.
 - **RG-FEE-11** : les frais dépendent du moyen de paiement et du pays du compte Mollie. Repères pour un compte belge (grille Mollie relevée le 18 novembre 2026, celle des estimations d'Evoly) : carte européenne de particulier 1,8 % + 0,25 € ; carte professionnelle européenne 2,9 % + 0,25 € ; carte hors Europe 3,25 % + 0,25 € ; Bancontact 0,39 € ; iDEAL 0,32 €. Un remboursement coûterait 0,25 € (selon des sources tierces, à confirmer avec Mollie).
-- **RG-FEE-12** : les frais réels de chaque paiement sont relevés chez Mollie après le paiement (transactions du solde de l'organisateur) et enregistrés (`Order.paymentFeeMinor`) pour les statistiques et les relevés. Tant qu'ils ne le sont pas, les frais sont estimés d'après la grille de Mollie (RG-FEE-11), et signalés comme tels.
-- **RG-FEE-13** : le prix payé par l'acheteur est le même quel que soit le moyen de paiement. Aucun surcoût selon le moyen de paiement (interdit dans l'Union européenne pour les cartes des particuliers).
+- **RG-FEE-12** (supprimée de l'interface le 13 décembre 2026) : les frais bancaires ne sont plus affichés à l'organisateur ni portés sur un relevé ; ils se lisent chez Mollie. `Order.paymentFeeMinor` et l'estimation d'après la grille de Mollie (RG-FEE-11) ne servent plus qu'aux retenues de RG-REF-10 et de RG-FEE-51.
+- **RG-FEE-13** : le montant payé par l'acheteur, frais de service compris, est le même quel que soit le moyen de paiement. Aucun surcoût selon le moyen de paiement (interdit dans l'Union européenne pour les cartes des particuliers).
 
 ### 3.4 Qui paie
 
-- **RG-FEE-20** : par défaut et sans exception en v2, la commission et les frais bancaires sont inclus dans le prix du billet et déduits des ventes de l'organisateur. L'acheteur paie exactement le prix affiché.
-- **RG-FEE-21** : l'organisateur voit, pour chaque tarif, une estimation de ce qu'il touche par billet (prix − commission − frais d'une carte européenne standard) et, dans ses statistiques, les montants réels.
-- **RG-FEE-22** : la possibilité de faire payer des frais de service à l'acheteur est hors périmètre v2 (P2). Si elle est ajoutée, le prix affiché dès le premier écran devra inclure ces frais, et leur montant devra être identique quel que soit le moyen de paiement.
+- **RG-FEE-20** : les frais de service sont payés par l'acheteur, en plus du prix du billet. Les frais bancaires de Mollie restent à l'organisateur, prélevés par Mollie sur son compte (RG-FEE-10, 11 et 13) ; ils portent sur le montant payé, frais de service compris, soit 1 à 2 centimes de plus par billet payé par carte.
+- **RG-FEE-21** : les pages de l'organisateur sont au prix du billet : tarifs, commandes, recettes, exports et statistiques. Elles n'affichent ni frais de service, ni frais bancaires, ni montant net ; le champ « Vous percevez », les prix ronds et l'estimation par tarif sont retirés, comme la rubrique « Vos frais » des réglages des paiements.
+- **RG-FEE-22** : côté acheteur, le prix affiché d'un tarif est le prix du billet. Dès qu'un billet payant est choisi, le récapitulatif montre une ligne « Frais de service » et le total à payer, toujours avant le bouton de paiement (sélecteur de billets et panier), avec la mention « non remboursables ». Un réglage de la plateforme permettra d'afficher le prix frais compris dès la liste des tarifs, le jour où il le faudra (pas encore codé). L'offre Partenaire n'a aucun frais de service.
+- **RG-FEE-23** : l'e-mail de confirmation et la page de la commande de l'acheteur détaillent le prix des billets, les frais de service et le total. Les frais y sont présentés comme vendus par Evoly, avec son nom, son adresse, son numéro de TVA (`EVOLY_LEGAL_NAME`, `EVOLY_LEGAL_ADDRESS`, `EVOLY_VAT_NUMBER`) et la TVA comprise.
+- **RG-FEE-24** : les frais de service sont expliqués dans la FAQ du site et dans les conditions d'utilisation des organisateurs (site vitrine, section 9.25).
 
-Exemple : billet à 30 € payé par carte européenne standard, offre Free. Commission 0,89 € ; frais de Mollie 0,79 € ; l'organisateur touche 28,32 €. Payé par Bancontact : frais de Mollie 0,39 €, l'organisateur touche 28,72 €.
+Exemple : billet à 10 € pour un événement en Belgique. L'acheteur paie 10,79 € ; l'organisateur reçoit 10 € moins les frais de Mollie ; Evoly reçoit 0,79 €, dont 0,14 € de TVA, soit 0,65 € hors TVA.
 
-### 3.5 Abonnement Pro
+### 3.5 Abonnement Pro (plus proposé)
+
+Formule unique depuis le 13 décembre 2026 : plus d'abonnement Pro, d'essai ni d'offre payante à l'écran. Toutes les fonctions jusque-là réservées au Pro sont ouvertes à toutes les organisations (`getPlans()` donne toutes les fonctions à toutes les offres) : membres et rôles, plusieurs organisations, paliers de prix, marque et domaines personnalisés, e-mails marketing et automatisations, plan de salle, billetterie intégrable, ambassadeurs, options, tables, boutique. Les plafonds existants restent (RG-MKT-07). Le code de l'abonnement (essai, paiement, renouvellement) reste en place sans être proposé, pour une offre payante future : les règles RG-SUB-01 à 06 et 09 décrivent ce code et ne valent que pour un abonnement déjà en cours ; là où elles parlent d'un retour en Free, l'organisation garde toutes les fonctions. L'offre Partenaire reste attribuée par un administrateur : ses acheteurs ne paient aucun frais de service.
 
 - **RG-SUB-01** : l'abonnement Pro est vendu par Evoly sur son propre compte Mollie (pas sur le compte de l'organisateur), avec un client Mollie par organisation, créé au premier paiement. Evoly tient les périodes et prélève chaque renouvellement sur le mandat de l'organisation (paiements récurrents), sans l'API des abonnements de Mollie.
 - **RG-SUB-02** : essai de 14 jours sans carte bancaire, une seule fois par organisation (jamais après un abonnement payé) ; à sa fin, sans abonnement, retour en Free sans rien perdre. S'abonner sans période en cours : la première période (mensuelle ou annuelle) commence tout de suite et se paie sur la page de Mollie (carte, Bancontact…), qui crée le mandat des renouvellements (carte, ou prélèvement SEPA après Bancontact). S'abonner pendant une période en cours (essai, Pro offert, offre de lancement) : rien à payer avant sa fin ; la page de Mollie demande seulement un paiement de vérification de 0,02 €, remboursé aussitôt et jamais facturé, qui enregistre le moyen de paiement ; le premier prélèvement a lieu à la fin de la période, comme un renouvellement, annoncé par un e-mail de confirmation puis un rappel 7 jours avant. Payée après la fin de la période, la vérification déclenche le premier prélèvement tout de suite.
-- **RG-SUB-03** : un e-mail prévient le propriétaire 3 jours avant la fin d'un essai ou d'un Pro offert sans abonnement, avec l'invitation à s'abonner.
+- **RG-SUB-03** : un e-mail prévient le propriétaire 3 jours avant la fin d'un essai, avec l'invitation à s'abonner. Depuis le 13 décembre 2026, le préavis de fin d'un Pro offert par Evoly n'est plus envoyé (tâche arrêtée) : cette fin ne retire plus rien.
 - **RG-SUB-04** : résiliation possible à tout moment depuis l'espace de facturation : plus aucun prélèvement. Elle prend effet à la fin de la période payée, sans remboursement au prorata ; l'organisation repasse alors en Free. L'abonnement peut être repris d'ici là, sans paiement.
 - **RG-SUB-05** : passage du mensuel à l'annuel (ou l'inverse) possible à tout moment : il prend effet au prochain renouvellement, sans prorata ; revenir au choix en cours annule le changement. Un rappel part 7 jours avant le prélèvement d'un renouvellement annuel ou d'un changement de périodicité ; la facture de chaque paiement annonce la date et le montant du suivant.
 - **RG-SUB-06** : renouvellement prélevé au plus tôt la veille de l'échéance. Paiement échoué : abonnement impayé, e-mail d'alerte à chaque échec, bandeau dans l'app ; Evoly retente le prélèvement 3 jours puis 6 jours après le premier échec, et l'organisateur peut régler la période impayée sur la page de Mollie, avec un nouveau moyen de paiement. Un paiement contesté auprès de la banque rend sa période de nouveau due. Au-delà de 7 jours d'impayé, l'abonnement prend fin : rétrogradation automatique en Free.
-- **RG-SUB-07** : le passage en Pro prend effet immédiatement pour les nouvelles commandes (plafond à 1 €). Les commandes déjà réservées gardent leurs conditions.
-- **RG-SUB-08** : effets de la rétrogradation en Free (aucune donnée n'est supprimée) :
-  - plafond de commission à 2,50 € pour les nouvelles commandes ;
-  - domaines personnalisés désactivés (réactivés sans reconfiguration en cas de retour en Pro) ; sous-domaines d'événement redirigés vers le sous-domaine de l'organisation ;
-  - marque masquée (thème Evoly), réglages conservés ;
-  - automatisations d'e-mails arrêtées, campagnes programmées annulées avec notification ;
-  - ⚠ paliers de prix des événements déjà publiés maintenus jusqu'à la fin de ces événements, sans création ni modification ;
-  - ⚠ membres autres que le propriétaire suspendus (ils gardent leur compte mais n'accèdent plus à l'organisation), rôles personnalisés conservés ;
-  - ⚠ organisations supplémentaires du même propriétaire passées en lecture seule (voir RG-ORG-04).
-- **RG-SUB-09** : offre payante (docs/OFFRES.md) : une offre commerciale peut avoir un prix, payé une fois sur la page de Mollie, sans mandat. L'organisation qui la reçoit naît en Free avec l'offre en attente, qui remplace l'essai (RG-SUB-02) tant qu'elle court ; payée, elle ouvre le Pro jusqu'à la fin de l'offre, avec une facture, puis l'organisation redevient Free sans aucun prélèvement (avertissement de RG-SUB-03). Offre épuisée, retirée ou déjà accordée au moment du paiement : paiement remboursé, une seule fois. L'offre Partenaire n'est jamais concernée. Décidé le 23 novembre 2026 : Pro offert aux associations, 3 mois de Pro pour 1 € aux autres organisations (le premier paiement d'un client sur le compte Mollie d'Evoly lance la vérification de ce compte par Mollie).
+- **RG-SUB-07** (supprimée le 13 décembre 2026) : le passage en Pro ne change plus rien aux nouvelles commandes ; la grille des frais de service est la même pour les offres Free et Pro (RG-FEE-05).
+- **RG-SUB-08** (supprimée le 13 décembre 2026) : le retour en Free ne retire plus aucune fonction : ni domaines désactivés, ni marque masquée, ni automatisations arrêtées, ni membres suspendus, ni organisation en lecture seule. L'e-mail de retour en Free n'est plus envoyé.
+- **RG-SUB-09** (plus proposée depuis le 13 décembre 2026 : le Pro qu'elle ouvre n'apporte plus rien, et les offres commerciales sont à désactiver dans l'administration au déploiement) : offre payante (docs/OFFRES.md) : une offre commerciale peut avoir un prix, payé une fois sur la page de Mollie, sans mandat. L'organisation qui la reçoit naît en Free avec l'offre en attente, qui remplace l'essai (RG-SUB-02) tant qu'elle court ; payée, elle ouvre le Pro jusqu'à la fin de l'offre, avec une facture, puis l'organisation redevient Free sans aucun prélèvement (avertissement de RG-SUB-03). Offre épuisée, retirée ou déjà accordée au moment du paiement : paiement remboursé, une seule fois. L'offre Partenaire n'est jamais concernée. Décidé le 23 novembre 2026 : Pro offert aux associations, 3 mois de Pro pour 1 € aux autres organisations (le premier paiement d'un client sur le compte Mollie d'Evoly lance la vérification de ce compte par Mollie).
 
-### 3.6 Facturation de la commission
+### 3.6 Facturation de la commission (anciens relevés)
 
-- **RG-FEE-30** : chaque mois, un relevé des commissions est généré par organisation et par devise (`CommissionStatement`) : nombre de billets, commissions, commissions remboursées, TVA, total. Il vaut facture et porte un numéro séquentiel.
-- **RG-FEE-31** : le relevé est téléchargeable en PDF depuis la page Finances et envoyé par e-mail au propriétaire.
-- ⚠ Le traitement de la TVA sur la commission (autoliquidation pour les organisateurs assujettis dans l'Union européenne, TVA belge ou guichet unique OSS pour les autres) est à valider avec l'expert-comptable. La mention appliquée est enregistrée sur chaque relevé.
+- **RG-FEE-30** (historique depuis le 13 décembre 2026) : plus de relevé de commissions pour les nouvelles commandes, qui n'ont plus de commission. Pour les commandes d'avant, un relevé par mois, par organisation et par devise (`CommissionStatement`) vaut facture et porte un numéro séquentiel ; la tâche mensuelle émet encore ceux des mois qui portent une commission, puis n'a plus rien à émettre.
+- **RG-FEE-31** (historique depuis le 13 décembre 2026) : la page Finances ne liste plus que les anciens relevés (mois clos portant une commission), téléchargeables en PDF.
+- La mention de TVA appliquée à la commission reste enregistrée sur chaque ancien relevé.
 
-### 3.6 bis TVA des frais de service (nouveau modèle)
-
-Règles du modèle décidé le 13 décembre 2026, écrites ici lot par lot. Lot 1 : le calcul existe dans `packages/core` (`serviceFees.ts`) ; il s'applique aux commandes à partir du lot 2.
+### 3.6 bis TVA des frais de service
 
 - **RG-FEE-32** : les frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) sont vendus par Evoly, TVA comprise. Evoly vend le billet au nom de l'organisateur : la TVA de ses frais est celle du pays où l'événement a lieu, à son taux normal ; un événement sans pays (en ligne) prend le pays de l'organisation.
-- **RG-FEE-33** : événement en Belgique : TVA belge de 21 %, dans la déclaration belge. Événement dans un autre pays de l'Union : taux normal de ce pays, déclaré par le guichet unique (OSS), dès le premier euro. Pays hors de l'Union : non étudiés, aucune TVA calculée. Le pays et le taux sont figés dans la commande.
+- **RG-FEE-33** : événement en Belgique : TVA belge de 21 %, dans la déclaration belge. Événement dans un autre pays de l'Union : taux normal de ce pays, déclaré par le guichet unique (OSS), dès le premier euro. Pays hors de l'Union : non étudiés, aucune TVA calculée. Le pays et le taux sont figés dans la commande (`Order.serviceFeeVatCountry`, `serviceFeeVatBps`).
+- **RG-FEE-34** : l'administration exporte, par trimestre, les frais de service par pays d'événement : montant TTC, TVA, hors TVA, frais restés acquis sur des billets remboursés (`/admin/frais`, export CSV, section 9.24).
 
-### 3.7 Remboursements et commission
+### 3.7 Remboursements et frais de service
 
-- **RG-FEE-40** : Evoly conserve toujours sa commission sur les billets remboursés, y compris lors d'une annulation d'événement : Mollie ne rend jamais les frais d'application. Les frais de Mollie de la vente d'origine ne sont pas restitués non plus.
-- **RG-FEE-41** : cette règle est écrite dans les conditions d'utilisation des organisateurs et rappelée au moment de rembourser.
+- **RG-FEE-40** : un remboursement rend le prix du billet, jamais les frais de service, y compris quand l'événement est annulé. Les frais bancaires de la vente d'origine ne sont pas rendus à l'organisateur. Seule exception : le remboursement automatique d'un paiement arrivé trop tard (RG-BUY-02), où aucun billet n'a été remis, rend tout ce qui a été payé, frais de service compris.
+- **RG-FEE-41** : c'est écrit dans les conditions de vente, rappelé à l'acheteur avant le paiement (RG-FEE-22) et à l'organisateur au moment de rembourser.
 
 ### 3.8 Revente
 
-- **RG-FEE-50** : chaque revente est un nouveau paiement sur le compte de l'organisateur. Elle génère une commission calculée comme une vente (RG-FEE-01) sur le prix de revente, et ses propres frais bancaires.
-- **RG-FEE-51** : ces frais sont supportés par le vendeur : ils sont déduits du montant qui lui est rendu. L'organisateur reste neutre et l'acheteur paie exactement le prix affiché de la revente.
-- **RG-FEE-52** : la commission et les frais bancaires de la vente d'origine ne sont pas restitués.
+- **RG-FEE-50** : chaque revente est un nouveau paiement sur le compte de l'organisateur. Le nouvel acheteur paie le prix de revente plus les frais de service, calculés comme pour un achat (RG-FEE-01).
+- **RG-FEE-51** : le vendeur ne paie aucun frais à Evoly. Les frais bancaires de la revente (paiement de l'acheteur, estimés sur le prix et les frais de service, et remboursement du vendeur chez Mollie) restent déduits du montant qui lui est rendu : l'organisateur reste neutre.
+- **RG-FEE-52** : les frais de service de l'achat d'origine ne sont pas rendus au vendeur.
 
-Exemple : billet acheté 30 €, revendu 30 € et payé par carte européenne standard, offre Free. Commission de revente 0,89 € ; frais de Mollie du paiement de l'acheteur 0,79 € ; le vendeur récupère 28,32 €, moins les frais du remboursement chez Mollie quand il avait payé en ligne (0,25 €, à confirmer avec Mollie), soit 28,07 € ; l'organisateur n'y gagne ni n'y perd.
+Exemple : billet acheté 30 €, revendu 30 € et payé par carte européenne standard. L'acheteur paie 31,39 € (1,39 € de frais de service) ; frais de Mollie de ce paiement 0,82 € ; le vendeur récupère 29,18 €, moins les frais du remboursement chez Mollie quand il avait payé en ligne (0,25 €, à confirmer avec Mollie), soit 28,93 € ; l'organisateur n'y gagne ni n'y perd.
 
 ### 3.9 Cohérence avec le site
 
-Le simulateur du site compare les frais d'Evoly (commission + frais d'une carte européenne standard, un billet par commande) à la moyenne de 9 billetteries en libre-service. Les constantes du simulateur doivent rester alignées sur `PlanCurrencyTerms`. Toute modification de prix est reportée dans le site le même jour.
+Le site annonce la gratuité pour l'organisateur et la grille des frais de service. Ses montants doivent rester alignés sur `PlanCurrencyTerms` : toute modification de la grille est reportée dans le site le même jour.
 
 ---
 
 ## 4. Offres et fonctionnalités
 
-| Fonctionnalité                                                        | Free      | Pro | Priorité |
-| --------------------------------------------------------------------- | --------- | --- | -------- |
-| Événements et tarifs illimités                                        | Oui       | Oui | P0       |
-| Billets gratuits à 0 %, sans limite                                   | Oui       | Oui | P0       |
-| Commission plafonnée                                                  | 2,50 €    | 1 € | P0       |
-| Frais bancaires au coût réel                                          | Oui       | Oui | P0       |
-| Paiement Apple Pay, Google Pay, cartes et moyens locaux               | Oui       | Oui | P0       |
-| Page de vente sur `mon-asso.evoly.me`                                 | Oui       | Oui | P0       |
-| Revente entre participants par lien                                   | Oui       | Oui | P0       |
-| Section Revente sur la page de vente                                  | Oui       | Oui | P0       |
-| Statistiques en direct                                                | Oui       | Oui | P0       |
-| Scanner, liens bénévoles sans compte, mode hors ligne                 | Oui       | Oui | P0       |
-| E-mails transactionnels                                               | Oui       | Oui | P0       |
-| Codes promo                                                           | Oui       | Oui | P0       |
-| Questions à l'achat, billets nominatifs                               | Oui       | Oui | P0       |
-| Remboursements et politique par événement                             | Oui       | Oui | P0       |
-| Relevés et factures de commission                                     | Oui       | Oui | P0       |
-| Billets offerts                                                       | Oui       | Oui | P1       |
-| Apple Wallet et Google Wallet                                         | Oui       | Oui | P1       |
-| Prix dynamiques (paliers par date ou quantité)                        | -         | Oui | P0       |
-| Rappels automatiques J-7, J-1, jour J                                 | -         | Oui | P0       |
-| E-mail après l'événement, campagnes ciblées, statistiques d'ouverture | -         | Oui | P0       |
-| Couleurs et logo                                                      | -         | Oui | P0       |
-| Aucune mention d'Evoly                                                | -         | Oui | P0       |
-| Domaine personnalisé avec SSL                                         | -         | Oui | P0       |
-| Sous-domaine dédié par événement                                      | -         | Oui | P1       |
-| Membres, rôles système et rôles personnalisés                         | -         | Oui | P0       |
-| Plusieurs organisations sur un compte                                 | Une seule | Oui | P0       |
-| Plan de salle et placement numéroté                                   | -         | Oui | P2 ⚠     |
-| Parrainage                                                            | Oui       | Oui | P2       |
-| Espace participant avec compte                                        | Oui       | Oui | P2       |
-| Billetterie intégrable au site de l'organisateur                      | Non       | Oui | P1       |
-| Vente sur place : paiement par QR code et espèces                     | Oui       | Oui | P1       |
-| Vente sur place : sans contact sur le téléphone de l'équipe           | Non       | Oui | P1       |
-| Ambassadeurs et classement des ventes                                 | Non       | Oui | P1       |
-| Options et consommations prépayées                                    | Non       | Oui | P1       |
-| Liste d'attente                                                       | Oui       | Oui | P1       |
-| Tables et forfaits                                                    | Non       | Oui | P1       |
-| Boutique en ligne sans commission (produits, stock, retrait, envoi)   | Non       | Oui | P1       |
+Une seule formule depuis le 13 décembre 2026 : toutes les fonctions sont ouvertes à toutes les organisations. Les mentions « Pro » ou « Free » qui restent ailleurs dans ce document désignent d'anciennes limites d'offre, qui ne s'appliquent plus.
 
-Le contrôle d'accès aux fonctionnalités passe par une fonction unique `hasFeature(organisation, fonctionnalité)` qui lit `Plan.features` et l'état de l'abonnement (voir section 6.4).
+| Fonctionnalité                                                            | Priorité |
+| ------------------------------------------------------------------------- | -------- |
+| Événements et tarifs illimités                                            | P0       |
+| Billets gratuits sans frais de service, sans limite                       | P0       |
+| Frais de service payés par l'acheteur, plafonnés à 1,49 € par billet      | P0       |
+| Frais bancaires de Mollie sur le compte de l'organisateur                 | P0       |
+| Paiement Apple Pay, Google Pay, cartes et moyens locaux                   | P0       |
+| Page de vente sur `mon-asso.evoly.me`                                     | P0       |
+| Revente entre participants par lien                                       | P0       |
+| Section Revente sur la page de vente                                      | P0       |
+| Statistiques en direct                                                    | P0       |
+| Scanner, liens bénévoles sans compte, mode hors ligne                     | P0       |
+| E-mails transactionnels                                                   | P0       |
+| Codes promo                                                               | P0       |
+| Questions à l'achat, billets nominatifs                                   | P0       |
+| Remboursements et politique par événement                                 | P0       |
+| Billets offerts                                                           | P1       |
+| Apple Wallet et Google Wallet                                             | P1       |
+| Prix dynamiques (paliers par date ou quantité)                            | P0       |
+| Rappels automatiques J-7, J-1, jour J                                     | P0       |
+| E-mail après l'événement, campagnes ciblées, statistiques d'ouverture     | P0       |
+| Couleurs et logo                                                          | P0       |
+| Mention d'Evoly retirable une fois la marque réglée (RG-BRD-03)           | P0       |
+| Domaine personnalisé avec SSL                                             | P0       |
+| Sous-domaine dédié par événement                                          | P1       |
+| Membres, rôles système et rôles personnalisés                             | P0       |
+| Plusieurs organisations sur un compte                                     | P0       |
+| Plan de salle et placement numéroté                                       | P2 ⚠     |
+| Parrainage (en sommeil, section 9.22)                                     | P2       |
+| Espace participant avec compte                                            | P2       |
+| Billetterie intégrable au site de l'organisateur                          | P1       |
+| Vente sur place : paiement par QR code et espèces                         | P1       |
+| Vente sur place : sans contact sur le téléphone de l'équipe               | P1       |
+| Ambassadeurs et classement des ventes                                     | P1       |
+| Options et consommations prépayées                                        | P1       |
+| Liste d'attente                                                           | P1       |
+| Tables et forfaits                                                        | P1       |
+| Boutique en ligne sans frais de service (produits, stock, retrait, envoi) | P1       |
+
+Le contrôle d'accès aux fonctionnalités passe toujours par la fonction unique `hasFeature(organisation, fonctionnalité)` (voir section 6.4) ; `getPlans()` lui donne maintenant toutes les fonctions, quelle que soit l'offre.
 
 ---
 
@@ -282,10 +275,10 @@ Le contrôle d'accès aux fonctionnalités passe par une fonction unique `hasFea
 ### 5.1 P0 - lancement
 
 - Comptes (e-mail et mot de passe, Google, Apple), vérification d'e-mail, réinitialisation, onboarding.
-- Organisations, sous-domaine Evoly, membres et rôles (Pro), plusieurs organisations (Pro).
+- Organisations, sous-domaine Evoly, membres et rôles, plusieurs organisations.
 - Compte Mollie de l'organisateur (liaison par OAuth, états, lien vers son tableau de bord Mollie).
 - Événements : assistant en 3 étapes avec sauvegarde automatique, gestion, publication, annulation, duplication.
-- Tarifs, prix dynamiques (Pro), questions à l'achat, billets nominatifs, codes promo.
+- Tarifs, prix dynamiques, questions à l'achat, billets nominatifs, codes promo.
 - Page de vente publique, section Revente, page d'organisation.
 - Achat avec réservation temporaire du stock, paiement sur la page de paiement de Mollie, commandes gratuites.
 - Confirmation, e-mail avec billets, PDF, lien magique, « retrouver mes billets ».
@@ -293,8 +286,8 @@ Le contrôle d'accès aux fonctionnalités passe par une fonction unique `hasFea
 - Remboursements (demande, validation, traitement), annulation d'événement avec remboursements automatiques.
 - Scanner (repris de la v1 et corrigé) : liens bénévoles, connexion membre, mode hors ligne, statistiques.
 - Statistiques en direct (organisation et événement), exports CSV.
-- Finances : ventes, commissions, frais de Mollie, net, versements de Mollie, relevés mensuels.
-- Pro : abonnement, essai, marque, domaine personnalisé, rappels, e-mail après l'événement, campagnes.
+- Finances : ventes, remboursements, total, versements de Mollie, anciens relevés.
+- Marque, domaine personnalisé, rappels, e-mail après l'événement, campagnes.
 - Notifications dans l'app et par e-mail.
 - Français et anglais, euros.
 - Pages légales, bandeau cookies, conformité RGPD.
@@ -303,7 +296,7 @@ Le contrôle d'accès aux fonctionnalités passe par une fonction unique `hasFea
 
 - Apple Wallet et Google Wallet.
 - Billets offerts par l'organisateur.
-- Sous-domaines d'événement (Pro).
+- Sous-domaines d'événement.
 - Back-office Evoly.
 - Double authentification pour les propriétaires et administrateurs.
 - Import de contacts, préférences de notification par membre.
@@ -320,7 +313,7 @@ Le contrôle d'accès aux fonctionnalités passe par une fonction unique `hasFea
 - Événements récurrents et sessions multiples, liste d'attente.
 - Vente sur place (terminal ou Tap to Pay), widget intégrable, API publique et webhooks pour les organisateurs.
 - Traductions des contenus d'événement, allemand et espagnol.
-- Frais de service facultatifs à la charge de l'acheteur (RG-FEE-22).
+- Affichage du prix frais compris dès la liste des tarifs (réglage de RG-FEE-22).
 - Domaine d'envoi d'e-mails personnalisé.
 
 ### 5.4 Hors périmètre
@@ -406,11 +399,11 @@ evoly/
 ### 6.6 Paiements
 
 - **RG-PAY-01** : chaque organisateur a son propre compte Mollie, qu'il crée ou relie depuis Evoly par une autorisation OAuth (Mollie Connect pour plateformes). Mollie le vérifie et lui facture directement ses frais ; Evoly ne paie pas les frais de traitement de ce compte. À la liaison, Evoly crée le profil de site de l'organisateur (sa page publique) et y demande les cartes, Bancontact et Apple Pay. Le compte est prêt à encaisser quand il est relié, que Mollie a accepté l'inscription et vérifié le profil, et qu'au moins un moyen de paiement est actif (en mode test, dès qu'un moyen de paiement est actif). Mollie n'envoyant pas d'événement pour l'inscription, Evoly relit l'état du compte chaque heure tant qu'il n'est pas prêt (une fois par jour ensuite) et à l'ouverture de la page Paiements des Paramètres ; une autorisation retirée chez Mollie rend le compte à relier, et l'organisateur en est prévenu.
-- **RG-PAY-02** : les paiements de billets sont créés sur le compte Mollie de l'organisateur (son profil de site), avec la commission Evoly en frais d'application (`applicationFee`, RG-FEE-06). L'organisateur est le vendeur des billets.
+- **RG-PAY-02** : les paiements de billets sont créés sur le compte Mollie de l'organisateur (son profil de site), du prix des billets plus les frais de service, avec ces frais en frais d'application pour Evoly (`applicationFee`, RG-FEE-06). L'organisateur est le vendeur des billets ; Evoly est le vendeur des frais de service (RG-FEE-32).
 - **RG-PAY-03** : l'acheteur paie sur la page de paiement de Mollie (redirection), qui propose les moyens de paiement actifs sur le profil de l'organisateur et gère l'authentification forte ; il revient ensuite sur la page de ses billets, sur le site qu'il visitait.
 - **RG-PAY-04** : les virements vers la banque de l'organisateur sont faits par Mollie (règlements), selon les réglages de son compte Mollie. Evoly affiche le solde et les derniers versements en lecture, sans jamais les déclencher.
 - **RG-PAY-05** : les remboursements sont pris sur le solde Mollie de l'organisateur ; les rétrofacturations (contestations) arrivent sur son compte Mollie, où il y répond. Evoly les apprend par le webhook du paiement et les affiche.
-- **RG-PAY-06** : l'abonnement Pro est encaissé sur le compte Mollie d'Evoly : premier paiement sur la page de Mollie, renouvellements prélevés par Evoly sur le mandat ; changement de périodicité, de moyen de paiement, résiliation et factures se gèrent dans Evoly (RG-SUB-01 à 06).
+- **RG-PAY-06** : l'abonnement Pro (plus proposé, section 3.5) est encaissé sur le compte Mollie d'Evoly : premier paiement sur la page de Mollie, renouvellements prélevés par Evoly sur le mandat ; changement de périodicité, de moyen de paiement, résiliation et factures se gèrent dans Evoly (RG-SUB-01 à 06).
 - **RG-PAY-07** : Mollie appelle trois points d'entrée, dont l'adresse est donnée à chaque paiement (rien à configurer chez Mollie) : un pour les paiements des billets et un pour ceux de la boutique (comptes des organisateurs), un pour ceux de l'offre Pro (compte d'Evoly). Ils ne reçoivent que l'identifiant du paiement, toujours relu chez Mollie avant tout changement (section 12).
 
 ### 6.7 Tâches de fond
@@ -696,14 +689,14 @@ REQUESTED → REJECTED
 **User stories**
 
 - US-ORG-01 : en tant que propriétaire, je modifie les informations de mon organisation.
-- US-ORG-02 (Pro) : en tant qu'administrateur, j'invite des membres par e-mail avec un rôle.
-- US-ORG-03 (Pro) : en tant qu'administrateur, je crée des rôles personnalisés en cochant des permissions.
-- US-ORG-04 (Pro) : en tant qu'utilisateur, j'appartiens à plusieurs organisations et je passe de l'une à l'autre.
+- US-ORG-02 : en tant qu'administrateur, j'invite des membres par e-mail avec un rôle.
+- US-ORG-03 : en tant qu'administrateur, je crée des rôles personnalisés en cochant des permissions.
+- US-ORG-04 : en tant qu'utilisateur, j'appartiens à plusieurs organisations et je passe de l'une à l'autre.
 - US-ORG-05 : en tant que propriétaire, je transfère la propriété ou je supprime l'organisation.
 
-**Page Paramètres** : nom, raison sociale, description, e-mail de contact (affiché aux participants), téléphone, site, pays, devise (non modifiable après la première vente), langue, fuseau horaire, adresse et numéro de TVA (pour les relevés), adresse de la page.
+**Page Paramètres** : nom, raison sociale, description, e-mail de contact (affiché aux participants), téléphone, site, pays, devise (non modifiable après la première vente), langue, fuseau horaire, adresse et numéro de TVA (pour les documents émis à son nom), adresse de la page.
 
-**Page Membres et rôles (Pro)**
+**Page Membres et rôles**
 
 - Onglet Membres : nom, e-mail, rôle, date d'arrivée, statut ; changer le rôle, retirer. Invitations en attente : renvoyer, révoquer.
 - Onglet Rôles : rôles système en lecture seule (annexe B) ; rôles personnalisés à créer, modifier, supprimer.
@@ -713,8 +706,8 @@ REQUESTED → REJECTED
 - RG-ORG-01 : une organisation a toujours exactement un propriétaire. Le propriétaire ne peut pas quitter l'organisation sans avoir transféré la propriété.
 - RG-ORG-02 : invitation valable 48 heures, à usage unique. Sans compte, l'invité s'inscrit puis rejoint automatiquement ; avec un compte, il accepte depuis une page dédiée. L'adresse du compte doit correspondre à celle de l'invitation.
 - RG-ORG-03 : un rôle personnalisé ne peut pas être supprimé tant qu'un membre l'utilise.
-- RG-ORG-04 : ⚠ un compte peut posséder une seule organisation en Free. Toute organisation supplémentaire doit être en Pro (essai compris). Si une organisation supplémentaire repasse en Free, elle passe en lecture seule (aucune création ni publication) jusqu'à son retour en Pro. Rejoindre l'organisation d'un tiers comme membre reste possible sans limite.
-- RG-ORG-05 : en Free, l'organisation n'a que son propriétaire. Les bénévoles scannent via des liens sans compte (section 9.17).
+- RG-ORG-04 (supprimée le 13 décembre 2026) : un compte crée autant d'organisations qu'il veut, et aucune ne passe en lecture seule à cause de son offre.
+- RG-ORG-05 (supprimée le 13 décembre 2026) : toute organisation peut avoir des membres. Les bénévoles peuvent toujours scanner via des liens sans compte (section 9.17).
 - RG-ORG-06 : suppression de l'organisation : réservée au propriétaire, double confirmation, impossible tant qu'un événement a des ventes à venir ou qu'un abonnement Pro est actif. Données anonymisées selon la section 7.7.
 - RG-ORG-07 : les permissions sont vérifiées côté serveur à chaque action. Les éléments d'interface non autorisés sont masqués, mais le masquage n'est jamais la seule protection.
 - RG-ORG-08 : changement d'adresse de page : l'ancien sous-domaine redirige pendant 6 mois (`HostRedirect`), puis il est libéré.
@@ -726,7 +719,7 @@ REQUESTED → REJECTED
 - US-STAT-01 : en tant qu'organisateur, je vois mes ventes, ma recette et mon remplissage en temps réel.
 - US-STAT-02 : en tant qu'organisateur, je suis le jour J les entrées scannées en direct.
 - US-STAT-03 : en tant qu'organisateur, j'exporte mes commandes et mes participants.
-- US-STAT-04 (Pro) : en tant que membre, j'accède aux chiffres selon mon rôle.
+- US-STAT-04 : en tant que membre, j'accède aux chiffres selon mon rôle.
 
 **Navigation (barre latérale)**
 
@@ -736,12 +729,11 @@ Accueil
 Événements
 Commandes
 Revente
-Contacts et e-mails   (Pro)
+Contacts et e-mails
 Finances
 ────────────
-Membres et rôles      (Pro)
+Membres et rôles
 Marque et domaines
-Abonnement
 Paramètres
 ────────────
 [Compte, langue, déconnexion]
@@ -765,7 +757,7 @@ Paramètres
 
 - RG-STAT-01 : mise à jour en moins de 5 secondes (RG-RT-01).
 - RG-STAT-02 : événements en brouillon exclus des chiffres de l'organisation.
-- RG-STAT-03 : le net définitif utilise les frais réels relevés chez Mollie (RG-FEE-12) ; tant qu'ils ne sont pas connus, le net affiché est une estimation signalée comme telle.
+- RG-STAT-03 (supprimée le 13 décembre 2026) : la page Finances n'affiche plus de montant net ni de frais (RG-FEE-21) ; il n'y a plus de net estimé à signaler.
 - RG-STAT-04 : exports CSV des commandes, des billets et des participants (réponses aux questions comprises), réservés à la permission `CONTACTS_EXPORT`. Chaque export est journalisé.
 - RG-STAT-05 : les chiffres respectent les permissions : sans `FINANCE_VIEW`, les montants sont masqués.
 
@@ -824,23 +816,23 @@ Paramètres
 **User stories**
 
 - US-TKT-01 (P0) : en tant qu'organisateur, je crée plusieurs tarifs par événement.
-- US-TKT-02 (P0) : en tant qu'organisateur, je vois ce que je toucherai par billet.
-- US-TKT-03 (P0, Pro) : en tant qu'organisateur, je programme des paliers de prix par date ou par quantité.
-- US-TKT-04 (P1, Pro) : en tant qu'acheteur, je vois le prochain palier et sa date.
+- US-TKT-02 (retirée le 13 décembre 2026) : l'organisateur ne voit plus d'estimation de ce qu'il touche par billet ; un billet à 10 € est une vente de 10 € (RG-FEE-21).
+- US-TKT-03 (P0) : en tant qu'organisateur, je programme des paliers de prix par date ou par quantité.
+- US-TKT-04 (P1) : en tant qu'acheteur, je vois le prochain palier et sa date.
 
-**Tarif** : nom, description, prix tout compris (0 = gratuit), quantité (vide = illimitée dans la jauge), dates de vente, minimum et maximum par commande, visibilité (visible, masqué, réservé aux codes), nominatif, revente autorisée, taux de TVA de l'organisateur (pour les reçus, P1).
+**Tarif** : nom, description, prix du billet (0 = gratuit), quantité (vide = illimitée dans la jauge), dates de vente, minimum et maximum par commande, visibilité (visible, masqué, réservé aux codes), nominatif, revente autorisée, taux de TVA de l'organisateur (pour les reçus, P1).
 
-**Palier (Pro)** : nom (« Prévente », « Normal », « Jour J »), prix, période (début, fin) et/ou quota (les N premiers billets), ordre.
+**Palier** : nom (« Prévente », « Normal », « Jour J »), prix, période (début, fin) et/ou quota (les N premiers billets), ordre.
 
 **Règles**
 
 - RG-TKT-01 : le prix minimum d'un billet payant est de 1,00 € ⚠ (ou l'équivalent dans la devise).
-- RG-TKT-02 : l'écran d'un tarif affiche en direct la commission et les frais bancaires estimés, et le montant touché par billet (RG-FEE-21).
+- RG-TKT-02 : l'écran d'un tarif demande le prix du billet, dans un seul champ : ni commission, ni frais bancaires, ni montant perçu, ni prix arrondi proposé (RG-FEE-21).
 - RG-TKT-03 : disponibilité d'un tarif = min(quantité du tarif − vendus − réservés, jauge de l'événement − vendus − réservés sur tous les tarifs).
 - RG-TKT-04 : ordre d'affichage modifiable par glisser-déposer.
 - RG-TKT-05 : après la première vente, le prix de base d'un tarif est figé ; la quantité peut être augmentée ou réduite jusqu'au nombre déjà vendu.
 - RG-TKT-06 : un tarif avec des ventes ne peut pas être supprimé, seulement masqué ou archivé. Les billets vendus restent valides.
-- RG-TKT-07 : prix effectif (Pro) : le premier palier, dans l'ordre, dont la période est en cours et dont le quota n'est pas atteint. Sans palier applicable, le prix de base.
+- RG-TKT-07 : prix effectif : le premier palier, dans l'ordre, dont la période est en cours et dont le quota n'est pas atteint. Sans palier applicable, le prix de base.
 - RG-TKT-08 : le prix effectif est calculé au moment de la réservation et reste garanti pendant toute sa durée (RG-LEG-04).
 - RG-TKT-09 : le prix d'un palier ayant déjà des ventes est figé ; ses dates et quotas futurs restent modifiables. Un palier à venir est entièrement modifiable.
 - RG-TKT-10 : l'interface signale les trous de calendrier (période sans palier) et les chevauchements.
@@ -862,7 +854,7 @@ Paramètres
 - RG-PRM-02 : la remise s'applique au prix effectif (palier compris). Le prix après remise ne peut pas être négatif.
 - RG-PRM-03 : le compteur d'utilisations est incrémenté au paiement, dans la même transaction que la validation de la commande, sans dépasser la limite.
 - RG-PRM-04 : un code déjà utilisé ne peut pas être supprimé, seulement désactivé.
-- RG-PRM-05 : un code de gratuité rend la commande gratuite : aucun paiement, aucune commission.
+- RG-PRM-05 : un code de gratuité rend la commande gratuite : aucun paiement, aucun frais de service.
 
 ### 9.9 Plan de salle (P2, Pro ⚠)
 
@@ -921,19 +913,19 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 
 **Déroulé**
 
-1. L'acheteur choisit ses quantités (et son siège en P2) et saisit un éventuel code promo.
+1. L'acheteur choisit ses quantités (et son siège en P2) et saisit un éventuel code promo. Dès qu'un billet payant est choisi, la ligne « Frais de service » et le total à payer s'affichent (RG-FEE-22).
 2. « Continuer » crée la réservation : commande `PENDING`, quantités réservées, prix figés, compte à rebours de 10 minutes affiché.
 3. Formulaire sur la même page : prénom, nom, e-mail (avec détection des fautes courantes de domaine), téléphone si l'organisateur l'exige ⚠ (`Event.requireBuyerPhone`), titulaires des billets nominatifs, questions, case non cochée « Recevoir les actualités de [organisation] », mention d'acceptation des conditions.
-4. Paiement sur la page de paiement de Mollie : le paiement est créé sur le compte Mollie de l'organisateur, avec la commission en frais d'application ; la réservation est prolongée à 15 minutes, durée d'un paiement par carte chez Mollie. Un paiement encore ouvert est repris ; annulé, expiré ou refusé, un nouveau est créé.
+4. Paiement sur la page de paiement de Mollie : le paiement, du prix des billets plus les frais de service, est créé sur le compte Mollie de l'organisateur, avec les frais de service en frais d'application ; la réservation est prolongée à 15 minutes, durée d'un paiement par carte chez Mollie. Un paiement encore ouvert est repris ; annulé, expiré ou refusé, un nouveau est créé.
 5. Retour sur la page des billets du site visité : le paiement est relu chez Mollie, et la commande passe `PAID` dès qu'il est payé, au retour de l'acheteur ou à réception du webhook.
 
 **Règles**
 
 - RG-BUY-01 : la réservation est atomique : elle vérifie et incrémente les quantités réservées du tarif, du palier et de la jauge dans une seule transaction avec condition, pour rendre la survente impossible.
 - RG-BUY-02 : à expiration, les quantités sont libérées et la commande passe `EXPIRED` (tâche toutes les minutes, et vérification à chaque lecture). Si un paiement arrive après l'expiration et que les places sont toujours disponibles, la commande est honorée ; sinon, le paiement est remboursé intégralement chez Mollie et l'acheteur est prévenu.
-- RG-BUY-03 : les montants, remises et commissions sont calculés côté serveur par `packages/core` (RG-ARC-02, RG-ARC-04).
+- RG-BUY-03 : les montants, remises et frais de service sont calculés côté serveur par `packages/core` (RG-ARC-02, RG-ARC-04).
 - RG-BUY-04 : commande gratuite (tous les prix à 0 ou code de gratuité) : aucun paiement, validation immédiate, mêmes contrôles de disponibilité et de code promo.
-- RG-BUY-05 : total minimum d'une commande payante, par devise (0,50 € en euros) : les frais du paiement et la commission doivent y tenir (`MINIMUM_CHARGE`).
+- RG-BUY-05 : montant minimum d'une commande payante, par devise (0,50 € en euros, `MINIMUM_CHARGE`) : il se compare au montant à payer, frais de service compris.
 - RG-BUY-06 : paiement refusé, abandonné ou expiré chez Mollie : au retour, la page des billets le dit clairement et propose de réessayer tant que la réservation tient. Authentification forte (3-D Secure) gérée par la page de paiement de Mollie.
 - RG-BUY-07 : validation de la commande quand le paiement, relu chez Mollie (retour de l'acheteur ou webhook), est payé, du montant et dans la devise de la commande ; une seule fois (RG-ARC-05) : statut `PAID`, quantités réservées converties en vendues, billets créés avec leurs codes, moyen de paiement et empreinte de la carte enregistrés, contact mis à jour, compteur du code promo incrémenté, e-mail de confirmation mis en file, notification, statistiques.
 - RG-BUY-08 : au retour de Mollie, la page des billets relit le paiement ; tant qu'il n'est pas confirmé, elle affiche « Paiement en cours de confirmation » et se rafraîchit d'elle-même.
@@ -949,9 +941,9 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - US-POST-02 : en tant qu'acheteur, je retrouve mes billets avec mon adresse e-mail si j'ai perdu l'e-mail.
 - US-POST-03 (P1) : en tant qu'acheteur, j'ajoute mes billets à Apple Wallet ou Google Wallet.
 
-**Page de confirmation** : récapitulatif (événement, date, lieu, billets, total), accès aux billets, ajout au calendrier (fichier ICS), partage, bouton wallet (P1).
+**Page de confirmation** : récapitulatif (événement, date, lieu, billets, frais de service, total, RG-FEE-23), accès aux billets, ajout au calendrier (fichier ICS), partage, bouton wallet (P1).
 
-**E-mail de confirmation** : récapitulatif, lien magique vers les billets, PDF joint (un fichier pour la commande, une page par billet), fichier ICS, informations pratiques, lien en ligne pour les événements en ligne.
+**E-mail de confirmation** : récapitulatif (billets, frais de service et leur vendeur, total, RG-FEE-23), lien magique vers les billets, PDF joint (un fichier pour la commande, une page par billet), fichier ICS, informations pratiques, lien en ligne pour les événements en ligne.
 
 **Page des billets** (lien magique) : un QR code par billet avec son code court et son titulaire, bouton de mise en revente, demande de remboursement (selon la politique), modification des titulaires, téléchargement du PDF, ajout au wallet (P1), informations de l'événement.
 
@@ -979,16 +971,16 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 **Mise en revente** (depuis la page des billets)
 
 1. Le participant choisit le billet et le prix, proposé par défaut au prix qu'il a payé et jamais au-dessus.
-2. Evoly affiche le montant qu'il récupérera (prix moins la commission et les frais bancaires de la revente, RG-FEE-51).
+2. Evoly affiche le montant qu'il récupérera (prix moins les frais bancaires de la revente, RG-FEE-51 ; plus aucune commission).
 3. Le lien est créé (`evoly.me/r/[code]`), prêt à être copié ou partagé. L'annonce apparaît aussi dans la section Revente de la page de vente.
 
 **Achat d'une place en revente**
 
 1. L'acheteur ouvre le lien ou choisit une place dans la section Revente.
 2. L'annonce est réservée 10 minutes (`RESERVED`) ; les autres visiteurs la voient indisponible.
-3. L'acheteur paie comme pour un achat classique, sur la page de paiement de Mollie (au départ vers Mollie, la réservation de l'annonce est prolongée à 15 minutes) ; le paiement est créé sur le compte Mollie de l'organisateur, avec la commission de revente en frais d'application.
+3. L'acheteur paie comme pour un achat classique, sur la page de paiement de Mollie (au départ vers Mollie, la réservation de l'annonce est prolongée à 15 minutes) ; il paie le prix de revente plus les frais de service (RG-FEE-50) ; le paiement est créé sur le compte Mollie de l'organisateur, avec ces frais en frais d'application.
 4. À la confirmation du paiement, dans une seule transaction : l'ancien billet passe `VOID` (motif `RESOLD`), une commande `RESALE` est créée pour l'acheteur avec un nouveau billet et un nouveau code, l'annonce passe `SOLD`.
-5. Le remboursement partiel du vendeur est fait sur le paiement Mollie de sa commande d'origine, du montant calculé en 2 de la mise en revente : prix moins la commission de revente, les frais du paiement de l'acheteur (réels, ou estimés d'après la grille de Mollie) et les frais du remboursement chez Mollie (RG-FEE-51).
+5. Le remboursement partiel du vendeur est fait sur le paiement Mollie de sa commande d'origine, du montant calculé en 2 de la mise en revente : prix moins les frais du paiement de l'acheteur (réels, ou estimés d'après la grille de Mollie sur le prix et les frais de service) et les frais du remboursement chez Mollie (RG-FEE-51).
 6. E-mails : billets à l'acheteur, confirmation et montant remboursé au vendeur. Notification `RESALE_SOLD` à l'organisateur.
 
 **Règles**
@@ -1004,7 +996,7 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - RG-RSL-09 : l'organisateur peut désactiver la revente d'un événement ou d'un tarif : les annonces ouvertes sont retirées et les vendeurs prévenus. Il peut aussi retirer une annonce précise.
 - RG-RSL-10 : pour un tarif nominatif, le nouveau billet porte le nom de l'acheteur.
 - RG-RSL-11 : un billet acheté en revente peut être revendu à son tour, dans les mêmes conditions (valeur faciale = prix payé en revente).
-- RG-RSL-12 : l'organisateur ne gagne ni ne perd rien sur une revente (RG-FEE-51 à 52). Les montants sont calculés par `packages/core` (annexe C).
+- RG-RSL-12 : l'organisateur ne gagne ni ne perd rien sur une revente (RG-FEE-51 à 52) ; Evoly ne prend rien au vendeur. Les montants sont calculés par `packages/core` (annexe C).
 
 ### 9.14 Remboursements et annulation (P0)
 
@@ -1022,38 +1014,38 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - RG-REF-02 : un remboursement porte sur des billets précis ; le montant est le prix payé pour ces billets.
 - RG-REF-03 : les billets concernés passent `REFUNDED` dès l'envoi du remboursement à Mollie, pour qu'ils ne puissent plus être utilisés. L'état du remboursement suit ensuite le webhook du paiement. En cas d'échec chez Mollie, l'organisateur est alerté et peut relancer.
 - RG-REF-04 : un billet scanné ne peut être remboursé que par l'organisateur.
-- RG-REF-05 : commission Evoly et frais de Mollie non restitués (RG-FEE-40), mention faite avant validation.
+- RG-REF-05 : frais de service et frais de Mollie non restitués (RG-FEE-40), mention faite avant validation.
 - RG-REF-06 : les remboursements sont pris sur le solde Mollie de l'organisateur. Si le solde est insuffisant, Mollie met le remboursement en attente, et il reste « en cours » dans Evoly jusqu'à ce que Mollie l'effectue ; un refus de Mollie s'affiche en échec, que l'organisateur peut relancer.
-- RG-REF-07 : annulation d'un événement : double confirmation avec un motif ; puis, automatiquement, toutes les commandes payées sont remboursées intégralement, les annonces de revente sont retirées, les campagnes et automatisations sont annulées, un e-mail est envoyé à tous les acheteurs, et la page affiche l'annulation.
+- RG-REF-07 : annulation d'un événement : double confirmation avec un motif ; puis, automatiquement, toutes les commandes payées sont remboursées du prix de leurs billets (les frais de service restent acquis, RG-FEE-40), les annonces de revente sont retirées, les campagnes et automatisations sont annulées, un e-mail est envoyé à tous les acheteurs, et la page affiche l'annulation.
 - RG-REF-08 : chaque remboursement est journalisé (`AuditLog`) avec son auteur.
 - RG-REF-09 : remboursement à coût neutre (décidé le 16 novembre 2026) : réglage par événement, « Remboursement intégral » (par défaut, comportement d'origine) ou « Remboursement moins les frais », avec une valeur par défaut au niveau de l'organisation (Paramètres, Paiements), reprise à la création de l'événement. Le réglage est figé sur la commande à la réservation : la règle affichée avant l'achat est celle qui s'applique. Il ne vaut que pour un remboursement demandé par l'acheteur pour son propre motif (demande, politique de l'événement) ; toujours 100 % : annulation de l'événement, changement de date ou de lieu, remboursement ou annulation à l'initiative de l'organisateur.
-- RG-REF-10 : en mode « moins les frais », l'acheteur récupère le prix payé moins les frais de paiement (réels, ou estimés d'après la grille de Mollie tant qu'ils ne sont pas relevés) et la commission d'Evoly, au prorata en cas de remboursement partiel ; le total retenu sur une commande ne dépasse jamais ces frais. Evoly garde sa commission (RG-FEE-40, comme en mode intégral). Commande gratuite : rien à retenir. Les frais retenus sont notés sur le remboursement et affichés à l'organisateur.
+- RG-REF-10 : en mode « moins les frais », l'acheteur récupère le prix du billet moins les frais de paiement de Mollie (réels, ou estimés d'après la grille de Mollie sur le montant payé, frais de service compris), au prorata en cas de remboursement partiel ; le total retenu sur une commande ne dépasse jamais ces frais. Il n'y a plus de commission à déduire ; les frais de service ne sont jamais rendus (RG-FEE-40, comme en mode intégral). Commande gratuite : rien à retenir. Les frais retenus sont notés sur le remboursement et affichés à l'organisateur.
 - RG-REF-11 : transparence : la règle est affichée avant l'achat (page de l'événement, tunnel d'achat), rappelée dans l'e-mail de confirmation, et la demande de remboursement montre le montant exact rendu (et les frais retenus).
 
 ### 9.15 Commandes et billets offerts
 
 - US-ORD-01 (P0) : en tant qu'organisateur, je recherche une commande par nom, e-mail, référence ou code de billet, et je filtre par statut et par tarif.
 - US-ORD-02 (P0) : en tant qu'organisateur, je renvoie les billets d'une commande, je corrige l'e-mail de l'acheteur et les noms des titulaires.
-- US-ORD-03 (P1) : en tant qu'organisateur, j'envoie des billets offerts à une liste d'adresses (commande `COMPLIMENTARY`, sans paiement ni commission, décomptée de la jauge).
-- RG-ORD-01 : détail d'une commande : acheteur, billets, statuts, scans, réponses aux questions, paiement (moyen, montant, frais, net), remboursements, reventes, historique des e-mails envoyés.
+- US-ORD-03 (P1) : en tant qu'organisateur, j'envoie des billets offerts à une liste d'adresses (commande `COMPLIMENTARY`, sans paiement ni frais de service, décomptée de la jauge).
+- RG-ORD-01 : détail d'une commande : acheteur, billets, statuts, scans, réponses aux questions, paiement (moyen, montant au prix des billets), remboursements, reventes, historique des e-mails envoyés.
 - RG-ORD-02 : correction de l'e-mail : nouveau lien magique envoyé à la nouvelle adresse, l'ancien lien est invalidé.
 
 ### 9.16 Finances (P0)
 
 **User stories**
 
-- US-FIN-01 : en tant qu'organisateur, je vois mes ventes, les commissions Evoly, les frais bancaires et ce que je touche, par période et par événement.
+- US-FIN-01 : en tant qu'organisateur, je vois mes ventes, mes remboursements et leur total, par période et par événement.
 - US-FIN-02 : en tant qu'organisateur, je vois mes versements Mollie et j'accède à mon tableau de bord Mollie.
-- US-FIN-03 : en tant qu'organisateur, je télécharge mes relevés mensuels de commissions.
+- US-FIN-03 : en tant qu'organisateur, je télécharge mes anciens relevés de commissions (ventes d'avant le 13 décembre 2026).
 
 **Page Finances**
 
 - Filtres : période, événement, devise.
-- Totaux : ventes brutes, remboursements, commissions Evoly, frais bancaires, net.
-- Tableau par événement.
+- Totaux : ventes, remboursements, total (ventes moins remboursements), au prix des billets ; ni commission, ni frais bancaires, ni net (RG-FEE-21).
+- Tableau par événement : événement, billets, ventes, remboursements, total.
 - Solde Mollie disponible et en attente, dix derniers versements (lus via l'API Mollie), lien vers le tableau de bord de Mollie. Mollie indisponible ou compte à relier : la page le dit, sans rien inventer.
-- Relevés mensuels : liste, PDF, statut.
-- Exports CSV (détail par commande et par billet).
+- Anciens relevés de commissions : seuls les mois clos qui portent une commission restent listés, avec leur PDF (RG-FEE-31).
+- Exports CSV (détail par commande et par billet), sans colonne de commission, de frais bancaires ni de net.
 
 **Règles**
 
@@ -1070,7 +1062,7 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - US-SCN-03 : en tant que bénévole, je saisis un code court, je cherche un participant par nom ou e-mail, et je coche dans la liste.
 - US-SCN-04 : en tant que bénévole, je continue à scanner sans réseau.
 - US-SCN-05 : en tant qu'organisateur, je suis les entrées en direct et je révoque un lien à tout moment.
-- US-SCN-06 : en tant que membre avec la permission `CHECKIN_SCAN` (le propriétaire en Free, tout membre autorisé en Pro), je me connecte au scanner avec mon compte.
+- US-SCN-06 : en tant que membre avec la permission `CHECKIN_SCAN` (tout membre autorisé), je me connecte au scanner avec mon compte.
 
 **Accès**
 
@@ -1149,11 +1141,11 @@ Retour automatique au scan après 1,5 seconde.
 
 **User stories**
 
-- US-BRD-01 (P0, Pro) : en tant qu'organisateur Pro, je mets mes couleurs et mon logo sur ma page de vente, mes e-mails et mes billets.
-- US-BRD-02 (P0, Pro) : en tant qu'organisateur Pro, je retire toute mention d'Evoly.
+- US-BRD-01 (P0) : en tant qu'organisateur, je mets mes couleurs et mon logo sur ma page de vente, mes e-mails et mes billets.
+- US-BRD-02 (P0) : en tant qu'organisateur, je retire la mention d'Evoly une fois ma marque réglée.
 - US-BRD-03 (P0) : en tant qu'organisateur, ma page est sur `mon-asso.evoly.me`.
-- US-BRD-04 (P0, Pro) : en tant qu'organisateur Pro, je connecte mon propre domaine, avec SSL automatique.
-- US-BRD-05 (P1, Pro) : en tant qu'organisateur Pro, je donne un sous-domaine dédié à un événement.
+- US-BRD-04 (P0) : en tant qu'organisateur, je connecte mon propre domaine, avec SSL automatique.
+- US-BRD-05 (P1) : en tant qu'organisateur, je donne un sous-domaine dédié à un événement.
 
 **Configurateur de marque**
 
@@ -1162,7 +1154,7 @@ Retour automatique au scan après 1,5 seconde.
 - Aperçu réaliste de la page de vente, mis à jour en direct.
 - RG-BRD-01 : le contraste est contrôlé ; la couleur du texte sur chaque couleur est choisie automatiquement (charbon ou blanc).
 - RG-BRD-02 : la marque s'applique aux pages publiques (organisation, événement, achat, confirmation, billets, revente), aux e-mails, aux PDF et aux passes wallet. Le scanner reste aux couleurs d'Evoly.
-- RG-BRD-03 : en Free, thème Evoly et mention « Billetterie propulsée par Evoly ».
+- RG-BRD-03 : la marque est ouverte à toutes les organisations. Tant qu'aucune marque n'est réglée, thème Evoly et mention « Billetterie propulsée par Evoly » ; une organisation qui règle sa marque peut retirer la mention.
 
 **Sous-domaines**
 
@@ -1191,15 +1183,14 @@ Retour automatique au scan après 1,5 seconde.
 
 ### 9.21 Page Abonnement (P0)
 
-- Offre actuelle et statut (Free, essai, actif, impayé), date de renouvellement ou de fin d'essai, montant.
-- Free : bouton « Essayer Pro 14 jours » (sans carte bancaire, une fois par organisation), ou abonnement tout de suite, mensuel ou annuel, payé sur la page de Mollie.
-- Essai ou Pro offert : s'abonner sans rien payer avant la fin de la période en cours (vérification de 0,02 € remboursée, RG-SUB-02).
-- Pro : changer de périodicité (au prochain renouvellement), changer de moyen de paiement (carte enregistrée sur la page de Mollie, sans paiement), télécharger les factures émises par Evoly, résilier (effet en fin de période) ou reprendre avant l'échéance, régler une période impayée sur la page de Mollie. Tout se fait dans Evoly.
-- Rappel de ce que la rétrogradation change (RG-SUB-08) avant toute résiliation.
+- Retirée de la navigation le 13 décembre 2026 (formule unique, section 3.5) ; elle reste ouverte à son adresse.
+- Elle ne propose plus rien à acheter : ni essai, ni abonnement, ni offre payante, ni comparatif des offres, ni onglet de parrainage.
+- Elle sert encore à un abonnement Pro en cours (périodicité, moyen de paiement, résiliation ou reprise, période impayée, RG-SUB-04 à 06), aux anciennes factures émises par Evoly et à l'onglet du lieu partenaire (section 9.32).
+- La carte de l'organisation n'affiche plus « Offre Free » ni « Offre Pro » ; seule « Offre Partenaire » reste.
 
 ### 9.22 Parrainage (P2)
 
-- Chaque organisation a un lien de parrainage. ⚠ Récompense proposée : un mois de Pro offert au parrain quand l'organisation parrainée réalise sa première vente payante.
+- En sommeil depuis le 13 décembre 2026 : la récompense (un mois de Pro offert au parrain à la première vente payante de l'organisation parrainée) n'a plus de sens avec la formule unique. L'onglet est retiré de la page Abonnement ; le code est gardé.
 - RG-PAR-01 : la récompense n'est attribuée que par le serveur, une seule fois par organisation parrainée, jamais pour une organisation du même propriétaire.
 
 ### 9.23 Espace participant (P2)
@@ -1214,6 +1205,8 @@ Retour automatique au scan après 1,5 seconde.
 - Actions (ADMIN) : suspendre ou réactiver une organisation, prolonger un essai, attribuer une offre, renvoyer des e-mails, traiter une revente en échec, activer une fonctionnalité (`FeatureFlag`).
 - Consultation en lecture seule de l'app d'un organisateur, journalisée.
 - Tableau de bord : volume de ventes, commissions, organisations actives, abonnements, taux de litiges et de remboursements.
+- Frais de service (`/admin/frais`, ADMIN) : grille réglable sans redéploiement (taux commun, part fixe et plafond par devise, dans les bornes de `SERVICE_FEE_LIMITS`), appliquée aux offres Free et Pro et journalisée ; l'offre Partenaire reste sans frais et s'attribue depuis la fiche d'une organisation (RG-FEE-04).
+- TVA des frais de service par trimestre et par pays d'événement, avec export CSV (`/admin/frais/export?trimestre=2026-T4`, RG-FEE-34).
 - Signaux de risque : nouvelle organisation avec un événement à prix élevé, taux de litiges anormal, nombreux remboursements.
 - RG-ADM-01 : accès complet à la base (pgAdmin, `app.<domaine>/pgadmin`) réservé aux administrateurs de la plateforme : Caddy vérifie d'abord auprès de l'app la session administrateur et la double authentification, puis vient la connexion pgAdmin ; pgAdmin n'est jamais exposé directement.
 - RG-ADM-02 : le back-office n'écrase jamais un abonnement payé par Mollie en cours : attribuer une offre exige d'en demander explicitement la résiliation (Evoly cesse alors de prélever) ; prolonger l'essai d'un abonné Mollie recule d'autant son prochain prélèvement, sans arrêter l'abonnement ; une erreur s'affiche en clair sur la fiche, jamais la page d'erreur.
@@ -1223,14 +1216,15 @@ Retour automatique au scan après 1,5 seconde.
 **Site vitrine** (`apps/web`, déjà refait)
 
 - Liens d'inscription et de connexion vers `app.evoly.me/register`, `app.evoly.me/register?plan=pro` et `app.evoly.me/login`.
+- Nouveau modèle (13 décembre 2026) : titre « Billetterie en ligne 100 % gratuite », FAQ, page des prix, simulateur, conditions de vente et d'utilisation (RG-FEE-24) ; fait dans le même envoi que l'application.
 - Constantes de prix et données du simulateur alignées sur la base (section 3.9), avec la date de relevé des tarifs concurrents.
 - Version anglaise au lancement ⚠.
 - Réponses de la FAQ à valider (section 17).
 
 **Documents légaux à rédiger (P0)**
 
-- Conditions d'utilisation des organisateurs : commission, frais bancaires, facturation, revente, remboursements, contenus interdits, suspension, responsabilités.
-- Conditions de vente des participants : l'organisateur est le vendeur, Evoly est l'intermédiaire technique ; revente ; remboursements ; données.
+- Conditions d'utilisation des organisateurs : gratuité du service, frais de service payés par l'acheteur, frais bancaires, revente, remboursements, contenus interdits, suspension, responsabilités.
+- Conditions de vente des participants : l'organisateur est le vendeur des billets, Evoly est l'intermédiaire technique et le vendeur des frais de service, non remboursables (RG-FEE-41) ; revente ; remboursements ; données.
 - Accord de sous-traitance des données (annexé aux conditions des organisateurs).
 - Politique de confidentialité, liste des sous-traitants.
 - Politique cookies.
@@ -1260,7 +1254,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 - RG-EMB-02 : le cadre affiche l'événement et ses tarifs ; l'achat s'ouvre dans une fenêtre de paiement posée sur le site de l'organisateur (page de vente habituelle, au premier plan). Aucun cookie tiers n'est nécessaire. _Décidé le 12 octobre 2026 : les banques (Bancontact, iDEAL/Wero) refusent presque toutes d'être affichées dans un cadre ; un paiement dans le cadre aurait échoué._
 - RG-EMB-03 : tous les moyens de paiement fonctionnent dans la fenêtre de paiement (cartes, Bancontact, Wero, Apple Pay, Google Pay). Si le navigateur bloque la fenêtre, la page de vente s'ouvre à la place.
 - RG-EMB-04 : la langue suit celle de la page qui accueille le cadre, ou le réglage du code, parmi les 7 langues.
-- RG-EMB-05 : réservé à l'offre Pro ; le cadre est aux couleurs de l'organisateur, sans mention d'Evoly.
+- RG-EMB-05 : ouvert à toutes les organisations depuis le 13 décembre 2026 ; le cadre est aux couleurs de l'organisateur, sans mention d'Evoly.
 - RG-EMB-06 : les règles d'achat sont celles de la page de vente : réservation, protection anti-robots, prévente, codes promo, revente, liste d'attente.
 - RG-EMB-07 : la page qui accueille le cadre ne reçoit que des événements sans donnée personnelle (ouverture ; commande terminée avec le nombre de billets et le montant), jamais l'e-mail de l'acheteur.
 
@@ -1288,7 +1282,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 
 - RG-POS-01 : la vente sur place puise dans le même stock que la vente en ligne, dans la même transaction : aucune survente (section 8.5).
 - RG-POS-02 : réservée aux membres qui ont la permission « Vendre sur place » (annexe B).
-- RG-POS-03 : commission identique à la vente en ligne (section 6) ; frais bancaires de Mollie au coût réel, selon le mode de paiement ; aucune commission sur les ventes en espèces.
+- RG-POS-03 : frais de service identiques à la vente en ligne pour un paiement en ligne fait sur place (QR code, sans contact), payés par le client ; frais bancaires de Mollie à l'organisateur, selon le mode de paiement ; aucun frais de service sur les ventes en espèces.
 - RG-POS-04 : un billet vendu sur place est marqué entré au moment de la vente, sauf si l'équipe choisit de l'envoyer au client pour plus tard.
 - RG-POS-05 : l'e-mail du client est facultatif ; s'il est donné, le billet et le reçu lui sont envoyés.
 - RG-POS-06 : un encaissement par carte ou par QR code exige le réseau ; le scan des billets reste possible hors ligne.
@@ -1316,7 +1310,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 - RG-AMB-03 : une commande compte pour un seul ambassadeur ; remboursements et annulations sont retirés du classement.
 - RG-AMB-04 : l'ambassadeur suit ses ventes par un lien privé, sans compte ; il ne voit jamais les données des acheteurs.
 - RG-AMB-05 : classement par nombre de billets et par montant, par événement ou sur toute l'organisation ; objectif et récompense affichés si l'organisateur les renseigne, la récompense restant remise par l'organisateur.
-- RG-AMB-06 : réservé à l'offre Pro, sans limite d'ambassadeurs.
+- RG-AMB-06 (supprimée le 13 décembre 2026) : les ambassadeurs sont ouverts à toutes les organisations, sans limite de nombre.
 - RG-AMB-07 : données de l'ambassadeur limitées à son nom et, s'il le souhaite, à son e-mail ; supprimées selon les durées de conservation (section 13).
 
 **Critères d'acceptation**
@@ -1340,10 +1334,10 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 - RG-OPT-03 : les options achetées sont rattachées au billet et à son QR code ; un QR code de retrait est émis pour des options achetées sans billet (vestiaire seul, par exemple). _Décidé le 18 octobre 2026 : une case « vendable sans billet » sur chaque option, décochée par défaut ; ces options se vendent aussi sur place, depuis l'onglet Vente du scanner ; en ligne, jusqu'au début de l'événement, comme les autres options._
 - RG-OPT-04 : retrait par le scanner, en mode « Bar et options » : le scan affiche les options restantes, l'équipe retire la quantité servie ; chaque retrait est journalisé (appareil, membre, heure).
 - RG-OPT-05 : retrait possible hors ligne ; à la reconnexion, un retrait en double est signalé à l'organisateur, comme pour le scan des billets. Le téléphone garde les options de chaque commande dans sa liste ; les retraits faits sans réseau sont rejoués dans l'ordre où ils ont eu lieu, chacun dans la limite de ce qui reste (ni retiré, ni remboursé) ; le surplus est refusé, signalé au barman et listé dans les entrées (« Retraits en double »).
-- RG-OPT-06 : commission sur les options : 2 % du prix, sans part fixe, avec le même plafond que les billets (validé le 16 octobre 2026).
-- RG-OPT-07 : les options non retirées sont remboursables jusqu'au début de l'événement ; après, elles ne le sont plus, sauf réglage contraire de l'organisateur. _Décidé le 16 octobre 2026 : annulation de l'événement, remboursement intégral, options comprises ; quand tous les billets d'une commande sont remboursés (par l'organisateur, sur demande de l'acheteur ou par annulation), les options non retirées le sont avec eux ; l'organisateur peut rembourser des options seules, à la quantité près, jusqu'au début de l'événement, ou après si le réglage « options remboursables après le début » (désactivé par défaut) le permet ; une option servie au bar n'est jamais remboursée et une option remboursée ne peut plus être retirée ; la commission d'Evoly n'est pas rendue, comme pour les billets._
+- RG-OPT-06 : frais de service sur les options : le taux des billets (3 %), sans part fixe, avec le même plafond (1,49 € par option), payés par l'acheteur ; un produit de la boutique pris en option n'a aucun frais de service. Plus aucune commission (les 2 % validés le 16 octobre 2026 sont remplacés ; valeur par défaut du 13 décembre 2026, à confirmer par le porteur).
+- RG-OPT-07 : les options non retirées sont remboursables jusqu'au début de l'événement ; après, elles ne le sont plus, sauf réglage contraire de l'organisateur. _Décidé le 16 octobre 2026 : annulation de l'événement, remboursement intégral, options comprises ; quand tous les billets d'une commande sont remboursés (par l'organisateur, sur demande de l'acheteur ou par annulation), les options non retirées le sont avec eux ; l'organisateur peut rembourser des options seules, à la quantité près, jusqu'au début de l'événement, ou après si le réglage « options remboursables après le début » (désactivé par défaut) le permet ; une option servie au bar n'est jamais remboursée et une option remboursée ne peut plus être retirée ; les frais de service ne sont pas rendus, comme pour les billets._
 - RG-OPT-08 : options et retraits apparaissent dans les statistiques, les exports et les relevés.
-- RG-OPT-09 : réservé à l'offre Pro ; les options déjà vendues restent retirables si l'organisation repasse en Free.
+- RG-OPT-09 (supprimée le 13 décembre 2026) : les options sont ouvertes à toutes les organisations.
 
 **Critères d'acceptation**
 
@@ -1382,12 +1376,12 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 
 **Règles de gestion**
 
-- RG-TAB-01 : une table est un tarif qui donne plusieurs billets par achat (une table de N personnes), au prix du forfait ; le stock compte les tables ; chaque table vendue reçoit un nom (liste de l'organisateur, sinon « Table 1 », « Table 2 »…), inscrit sur chacun de ses billets et affiché au scan. La valeur faciale et la commission sont calculées par personne. _Premier livrable (12 octobre 2026) ; le choix d'une table dessinée sur le plan de salle viendra ensuite._
+- RG-TAB-01 : une table est un tarif qui donne plusieurs billets par achat (une table de N personnes), au prix du forfait ; le stock compte les tables ; chaque table vendue reçoit un nom (liste de l'organisateur, sinon « Table 1 », « Table 2 »…), inscrit sur chacun de ses billets et affiché au scan. La valeur faciale est calculée par personne ; les frais de service comptent la table comme un seul billet (1,49 € au plus par table ; valeur par défaut du 13 décembre 2026, à confirmer par le porteur). _Premier livrable (12 octobre 2026) ; le choix d'une table dessinée sur le plan de salle viendra ensuite._
 - RG-TAB-02 : le forfait donne un nombre de billets (les places de la table) et, s'il y a lieu, des options comprises (section 9.29), retirées au bar.
 - RG-TAB-03 : le client reçoit tous les billets ; il peut les nommer ou les transférer à ses invités ; chaque billet indique la table.
 - RG-TAB-04 : la table est réservée pendant le paiement, comme un billet (section 8.5) : aucune double vente.
 - RG-TAB-05 : réservation sur demande (validée par l'organisateur) et acompte : hors du premier livrable, à valider en section 17.
-- RG-TAB-06 : réservé à l'offre Pro, comme le plan de salle.
+- RG-TAB-06 (supprimée le 13 décembre 2026) : les tables et forfaits sont ouverts à toutes les organisations.
 
 **Critères d'acceptation**
 
@@ -1395,7 +1389,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 
 ### 9.32 Lieux partenaires (P2, à développer)
 
-Beaucoup de lieux (salles de fêtes, salles de concert, clubs) accueillent des organisateurs extérieurs qui louent la salle et vendent leurs propres billets. En recommandant Evoly à ces organisateurs, le lieu devient prescripteur, et reçoit en échange une part de la commission d'Evoly sur leurs ventes. Annoncé dans la prospection du 13 octobre 2026 comme une proposition de partenariat à discuter, sans promesse de fonction ; développement prévu plus tard.
+Beaucoup de lieux (salles de fêtes, salles de concert, clubs) accueillent des organisateurs extérieurs qui louent la salle et vendent leurs propres billets. En recommandant Evoly à ces organisateurs, le lieu devient prescripteur, et reçoit en échange une part des frais de service d'Evoly sur leurs ventes (de sa commission avant le 13 décembre 2026). Annoncé dans la prospection du 13 octobre 2026 comme une proposition de partenariat à discuter, sans promesse de fonction ; développement prévu plus tard.
 
 **User stories**
 
@@ -1407,7 +1401,7 @@ Beaucoup de lieux (salles de fêtes, salles de concert, clubs) accueillent des o
 
 - RG-LIEU-01 : un lieu partenaire est une organisation Evoly qui a activé le programme ; elle reçoit un lien et un code partenaire uniques.
 - RG-LIEU-02 : un organisateur est rattaché à un lieu en s'inscrivant par son lien (parrainage, section 9.22), ou en choisissant le lieu à la création d'un événement, selon la base retenue (section 17) ; les ventes antérieures au rattachement ne rapportent rien au lieu.
-- RG-LIEU-03 : le lieu reçoit 20 % de la commission d'Evoly sur les ventes des événements organisés dans sa salle, sans limite de durée ; jamais un surcoût pour l'organisateur ni pour l'acheteur (décision n° 21, section 17).
+- RG-LIEU-03 : le lieu reçoit 20 % des frais de service d'Evoly, hors TVA, sur les ventes des événements organisés dans sa salle (20 % de la commission pour une commande d'avant le 13 décembre 2026), sans limite de durée ; jamais un surcoût pour l'organisateur ni pour l'acheteur (décision n° 21, section 17).
 - RG-LIEU-04 : remboursements et annulations sont déduits de la part du lieu, comme de la commission d'Evoly.
 - RG-LIEU-05 : le lieu ne voit que des totaux (nombre de billets, part due), jamais les acheteurs ni le détail des ventes d'un organisateur ; l'organisateur est informé de son rattachement et de ce que le lieu voit.
 - RG-LIEU-06 : la part est versée chaque mois au lieu, avec un relevé ; le lieu règle son seuil de versement (activable, montant au choix, 20 € par défaut) : en dessous, la part est reportée au mois suivant ; un bouton « Verser maintenant » verse le solde dès 1 €, une fois par jour au plus. ⚠ Reversements en pause (décision du 18 novembre 2026), en attendant la réponse de Mollie sur les transferts entre comptes Connect (à faire activer par Mollie, avec l'accord de chaque lieu, 1 000 € par mois au plus ; autre voie : un virement bancaire par Evoly) : rien n'est versé, ni chaque mois ni à la demande (bouton « Verser maintenant » retiré d'ici là) ; la part reste due au lieu et s'affiche comme reversement à venir.
@@ -1427,7 +1421,7 @@ Beaucoup d'organisateurs posent des chaises non numérotées. Evoly vend pourtan
 
 **Règles de gestion**
 
-- RG-ETIQ-01 : réservé à l'offre Pro (comme le plan de salle) ; généré à partir du plan de l'événement, sans ressaisie : rangs et places de rangées, places des tables (« Table 12 · Place 3 »), zones debout en panneaux de zone seulement.
+- RG-ETIQ-01 : ouvert à toutes les organisations depuis le 13 décembre 2026 ; généré à partir du plan de l'événement, sans ressaisie : rangs et places de rangées, places des tables (« Table 12 · Place 3 »), zones debout en panneaux de zone seulement.
 - RG-ETIQ-02 : formats : planches d'autocollants de 24 (3 × 8, 70 × 37 mm), 21 (3 × 7, 63,5 × 38,1 mm) et 8 (2 × 4, 105 × 74 mm) étiquettes, grille personnalisée (lignes, colonnes, marges, espacement), papier normal avec traits de coupe ; page test d'alignement ; impression à 100 %, sans ajustement à la page, rappelée à l'écran et dans le guide.
 - RG-ETIQ-03 : contenu : rang et place en très grand, lisibles dans une salle sombre ; nom du bloc ; logo et couleurs de l'organisation (marque blanche) ; icône des places pour personne à mobilité réduite ; places bloquées marquées « Réservé ». Le nom de l'événement est une option désactivée par défaut, pour que les étiquettes servent d'un événement à l'autre ; cochée, elle avertit que les étiquettes ne seront pas réutilisables.
 - RG-ETIQ-04 : modèles au choix, avec un aperçu avant le téléchargement : Classique, Contraste (noir sur blanc), Couleur de zone (bandeau à la couleur de la catégorie), Économe (sans aplat, lisible en noir et blanc).
@@ -1455,7 +1449,7 @@ Décidé le 16 novembre 2026. Un organisateur empêche une personne malveillante
 
 ### 9.35 Boutique (P1, Pro)
 
-Décidé le 16 novembre 2026. Evoly devient billetterie et boutique en ligne : un établissement vend ses produits (merchandising, objets) seuls, depuis la page de son organisation, et en option avec chaque billet. Aucune commission Evoly sur les produits : seuls les frais de paiement s'appliquent. Livrée en quatre sous-lots : catalogue et écrans d'administration (3a), boutique publique avec retrait en main propre (3b), produits en option des événements (3c), livraison avec suivi (3d).
+Décidé le 16 novembre 2026. Evoly devient billetterie et boutique en ligne : un établissement vend ses produits (merchandising, objets) seuls, depuis la page de son organisation, et en option avec chaque billet. Aucun frais de service ni commission d'Evoly sur les produits : seuls les frais de paiement de Mollie s'appliquent. Livrée en quatre sous-lots : catalogue et écrans d'administration (3a), boutique publique avec retrait en main propre (3b), produits en option des événements (3c), livraison avec suivi (3d).
 
 Modèle : produits de l'organisation (`Product`), photos (`ProductImage`), options libres (`ProductOptionGroup`, `ProductOptionValue`) et variantes (`ProductVariant`, une par combinaison de valeurs, avec son stock et son supplément) ; lieux de retrait (`PickupPoint`) et modes de livraison (`ShippingMethod`). Les commandes de la boutique sont séparées des commandes de billets, qui exigent toutes un événement.
 
@@ -1472,7 +1466,7 @@ Modèle : produits de l'organisation (`Product`), photos (`ProductImage`), optio
 
 **Règles de gestion**
 
-- RG-SHOP-01 : réservée aux offres Pro et Partenaire (fonctionnalité `SHOP`) ; en offre gratuite, l'entrée « Boutique » de la barre latérale porte la pastille Pro et la page montre l'encart Pro. Droit « Gérer la boutique » (`SHOP_MANAGE`) : propriétaire, administrateur, gestion des événements (annexe B).
+- RG-SHOP-01 : ouverte à toutes les organisations depuis le 13 décembre 2026 (fonctionnalité `SHOP`, donnée à toutes les offres). Avant cette date, elle était réservée aux offres Pro et Partenaire ; en offre gratuite, l'entrée « Boutique » de la barre latérale porte la pastille Pro et la page montre l'encart Pro. Droit « Gérer la boutique » (`SHOP_MANAGE`) : propriétaire, administrateur, gestion des événements (annexe B).
 - RG-SHOP-02 : prix toutes taxes comprises, 1,00 au moins dans la devise de l'organisation ; taux de TVA propre au produit, de 0 à 30 % (deux décimales au plus), proposé d'après le pays de l'organisation, détaillé sur les reçus.
 - RG-SHOP-03 : 3 options au plus par produit, 20 valeurs par option, 100 combinaisons au plus ; noms uniques, casse ignorée. Chaque combinaison est une variante ; une combinaison qui existait garde son stock et son supplément ; une combinaison disparue est supprimée, ou mise de côté si elle a déjà été vendue ou réservée (ses commandes la gardent). Sans option : une variante unique.
 - RG-SHOP-04 : le stock d'une variante compte les unités disponibles (vide : illimité) ; il diminue à chaque vente, ne descend jamais sous zéro ni sous les paniers en cours de paiement (réservation atomique, contraintes de la base). Le supplément de prix est positif ou nul.
@@ -1534,6 +1528,8 @@ Tous les e-mails sont traduits, journalisés (`EmailMessage`) et envoyés par la
 | `automation.last_tickets`                | Contacts consentants            | Moins de 10 % de la jauge (Pro)                        | M    |
 | `campaign`                               | Segment choisi                  | Campagne (Pro)                                         | M    |
 
+Depuis le 13 décembre 2026, l'e-mail de retour en Free et le préavis de fin d'un Pro offert ne sont plus envoyés ; les e-mails d'abonnement ne concernent plus qu'un abonnement Pro déjà en cours, et `statement.issued` les seuls relevés des commandes d'avant. L'e-mail de confirmation détaille les frais de service (RG-FEE-23).
+
 Les factures de l'abonnement Pro sont émises par Evoly à chaque paiement reçu : numéro de la série sans trou des relevés de commissions, TVA comme pour la commission (RG-FEE-30), PDF dans la langue de l'organisation, joint à l'e-mail et téléchargeable depuis la page Abonnement.
 
 ---
@@ -1559,6 +1555,8 @@ Les factures de l'abonnement Pro sont émises par Evoly à chaque paiement reçu
 | Expirer invitations et jetons     | Toutes les heures     | Invitations, liens de réinitialisation, jetons                               |
 | Nettoyer les redirections         | Quotidienne           | `HostRedirect` expirées                                                      |
 | Conservation des données          | Mensuelle             | Anonymisation au-delà des durées légales                                     |
+
+Depuis le 13 décembre 2026 : la tâche des relevés n'émet plus que ceux des commandes d'avant le changement, puis n'a plus rien à émettre ; le retour en Free ne déclenche plus d'e-mail et le préavis de fin d'un Pro offert est arrêté ; le prélèvement de l'offre Pro tourne encore pour un abonnement en cours.
 
 ---
 
@@ -1751,8 +1749,9 @@ Tant qu'une décision n'est pas prise, la valeur par défaut indiquée est celle
 
 ---
 
-- **Commission sur les options et consommations** (RG-OPT-06) : proposition 2 % du prix sans part fixe, avec le plafond des billets ; la formule des billets (0,29 € + 2 %) pèserait trop sur un jeton à 2 €.
-- **Répartition Free et Pro des nouvelles fonctions** (section 4) : décidé le 11 octobre 2026 : billetterie intégrable, ambassadeurs, options et consommations, tables et forfaits et paiement sans contact réservés à Pro ; liste d'attente et vente sur place par QR code ou en espèces dans les deux offres.
+- **Nouveau modèle économique** (13 décembre 2026, section 3) : les lignes 2 à 6, 11 et 13 du tableau sont remplacées : frais de service payés par l'acheteur et jamais remboursés, formule unique sans limite d'organisations ni de membres, parrainage en sommeil ; la part des lieux partenaires (ligne 21) porte sur les frais de service hors TVA. Les points encore à confirmer par le porteur sont dans `docs/FRAIS_DE_SERVICE.md`.
+- **Frais de service sur les options et consommations** (RG-OPT-06) : 3 % du prix sans part fixe, avec le plafond des billets ; la part fixe des billets pèserait trop sur un jeton à 2 €.
+- **Répartition Free et Pro des nouvelles fonctions** (section 4, sans objet depuis la formule unique) : décidé le 11 octobre 2026 : billetterie intégrable, ambassadeurs, options et consommations, tables et forfaits et paiement sans contact réservés à Pro ; liste d'attente et vente sur place par QR code ou en espèces dans les deux offres.
 - **Délai réservé de la liste d'attente** (RG-ATT-03) : proposition 30 minutes, réglable par l'organisateur.
 - **Application mobile native** (section 9.27) : nécessaire au paiement sans contact ; demande de l'autorisation « Tap to Pay on iPhone » à Apple à déposer tôt ⚠.
 - **Tables sur demande et acompte** (RG-TAB-05) : à prévoir après le premier livrable si les clubs le demandent.
@@ -1767,7 +1766,8 @@ Tant qu'une décision n'est pas prise, la valeur par défaut indiquée est celle
 - **Jauge** : nombre maximum de billets d'un événement, tous tarifs confondus.
 - **Réservation** : blocage temporaire des places pendant le paiement.
 - **Valeur faciale** : prix réellement payé pour un billet ; plafond de sa revente.
-- **Commission** : part d'Evoly, perçue en frais d'application Mollie (`applicationFee`).
+- **Frais de service** : part d'Evoly, payée par l'acheteur en plus du prix du billet, perçue en frais d'application Mollie (`applicationFee`).
+- **Commission** : part d'Evoly dans l'ancien modèle, prise à l'organisateur ; nulle pour toute commande depuis le 13 décembre 2026.
 - **Frais bancaires** : frais de Mollie, prélevés sur le compte de l'organisateur.
 - **Compte Mollie de l'organisateur** : son compte de paiement chez Mollie, relié à Evoly par OAuth (Mollie Connect pour plateformes) ; les paiements de ses billets y sont créés et encaissés.
 - **Mandat** : autorisation de prélèvement enregistrée chez Mollie par le premier paiement de l'offre Pro, ou par la vérification de 0,02 € (carte, ou prélèvement SEPA après Bancontact) ; Evoly y prélève les renouvellements.
@@ -1819,8 +1819,8 @@ Toutes les fonctions vivent dans `packages/core`. Montants en unités mineures (
 // Arrondi au plus proche, 0,5 vers le haut
 const round = (x: number) => Math.floor(x + 0.5);
 
-// RG-FEE-01 à 03
-function commission(
+// RG-FEE-01 à 03 : frais de service d'un billet, payés par l'acheteur en plus du prix
+function serviceFee(
   priceMinor: number,
   terms: { fixed: number; rateBps: number; cap: number },
 ): number {
@@ -1829,6 +1829,15 @@ function commission(
     terms.cap,
     round(terms.fixed + (priceMinor * terms.rateBps) / 10_000),
   );
+}
+
+// RG-OPT-06 : frais de service d'une option, sans part fixe
+function optionServiceFee(
+  priceMinor: number,
+  terms: { rateBps: number; cap: number },
+): number {
+  if (priceMinor <= 0) return 0;
+  return Math.min(terms.cap, round((priceMinor * terms.rateBps) / 10_000));
 }
 
 // RG-TKT-07 : prix effectif d'un tarif à un instant donné
@@ -1860,42 +1869,38 @@ function discounted(priceMinor: number, promo): number {
   return Math.max(0, priceMinor - promo.amountOffMinor);
 }
 
-// RG-FEE-51 : montant rendu au vendeur (frais supportés par le vendeur). Les frais bancaires de la revente sont ceux
-// du paiement de l'acheteur (réels, ou estimés d'après la grille de Mollie), plus ceux du remboursement chez Mollie
-// quand le vendeur avait payé en ligne.
+// RG-FEE-51 : montant rendu au vendeur. Evoly ne lui prend rien ; les frais bancaires de la revente sont ceux du
+// paiement de l'acheteur (réels, ou estimés d'après la grille de Mollie sur le prix et les frais de service), plus ceux
+// du remboursement chez Mollie quand le vendeur avait payé en ligne.
 function sellerRefund(
   resalePriceMinor: number,
-  resaleCommissionMinor: number,
   resaleBankFeeMinor: number,
 ): number {
-  return Math.max(
-    0,
-    resalePriceMinor - resaleCommissionMinor - resaleBankFeeMinor,
-  );
+  return Math.max(0, resalePriceMinor - resaleBankFeeMinor);
 }
 ```
 
 **Cas de test attendus** (euros, conditions EUR)
 
-| Cas                                                                        | Entrée                  | Résultat attendu        |
-| -------------------------------------------------------------------------- | ----------------------- | ----------------------- |
-| Commission Free                                                            | 3 000                   | 89                      |
-| Commission Free, arrondi                                                   | 1 525                   | 60 (29 + 30,5)          |
-| Commission Free, plafond                                                   | 12 000                  | 250                     |
-| Commission Pro, plafond                                                    | 3 700                   | 100                     |
-| Commission Pro, sous le plafond                                            | 3 524                   | 99                      |
-| Billet gratuit                                                             | 0                       | 0                       |
-| Remise 50 % sur 3 000, commission Free                                     | 1 500                   | commission 59 (29 + 30) |
-| Remise fixe 500 sur 400                                                    | 400                     | prix 0, commission 0    |
-| Paliers : prévente (quota 100, 100 vendus), normal (jusqu'au 1er novembre) | le 20 octobre           | prix du palier normal   |
-| Paliers : aucun palier applicable                                          | après le dernier palier | prix de base            |
-| Frais estimés, carte européenne standard (1,8 % + 25)                      | 3 000                   | 79                      |
-| Frais estimés, Bancontact                                                  | 3 000                   | 39                      |
-| Revente 3 000, carte standard (frais 79), Free                             | commission 89           | vendeur 2 832           |
-| Frais d'une revente 2 000 par carte, vendeur ayant payé en ligne           | 61 + 25 (remboursement) | frais 86                |
-| Organisateur, billet 3 000, carte standard, Free                           | commission 89, frais 79 | net 2 832               |
-| Organisateur, billet 3 000, Bancontact, Free                               | commission 89, frais 39 | net 2 872               |
-| Aide au prix : 2 000 voulus, carte standard, Free                          | commission 72, frais 63 | prix 2 135              |
+| Cas                                                                        | Entrée                        | Résultat attendu              |
+| -------------------------------------------------------------------------- | ----------------------------- | ----------------------------- |
+| Frais de service                                                           | 1 000                         | 79                            |
+| Frais de service                                                           | 3 000                         | 139                           |
+| Frais de service, arrondi                                                  | 50                            | 51 (49 + 1,5)                 |
+| Frais de service, plafond atteint                                          | 3 334                         | 149                           |
+| Frais de service, plafond                                                  | 10 000                        | 149                           |
+| Frais de service, offre Partenaire                                         | 1 000                         | 0                             |
+| Billet gratuit                                                             | 0                             | 0                             |
+| Remise 50 % sur 3 000                                                      | 1 500                         | frais de service 94 (49 + 45) |
+| Remise fixe 500 sur 400                                                    | 400                           | prix 0, frais de service 0    |
+| Option à 200                                                               | 200                           | frais de service 6            |
+| Option, plafond                                                            | 10 000                        | 149                           |
+| TVA comprise dans 79 de frais, événement en Belgique (21 %)                | 79                            | TVA 14, hors TVA 65           |
+| Paliers : prévente (quota 100, 100 vendus), normal (jusqu'au 1er novembre) | le 20 octobre                 | prix du palier normal         |
+| Paliers : aucun palier applicable                                          | après le dernier palier       | prix de base                  |
+| Frais estimés, carte européenne standard (1,8 % + 25)                      | 3 000                         | 79                            |
+| Frais estimés, Bancontact                                                  | 3 000                         | 39                            |
+| Revente 2 000 par carte, vendeur ayant payé en ligne                       | acheteur 2 109, frais 63 + 25 | vendeur 1 912                 |
 
 ---
 
@@ -1923,14 +1928,14 @@ function sellerRefund(
 | Fonctionnalité v1                                         | v2                                             |
 | --------------------------------------------------------- | ---------------------------------------------- |
 | Quota mensuel de billets offerts, remise à zéro mensuelle | Supprimé                                       |
-| Commission à 5 % ou 2,5 %                                 | Remplacée (section 3.2)                        |
+| Commission à 5 % ou 2,5 %                                 | Supprimée (frais de service, section 3.2)      |
 | Réserve de 20 % pendant 30 jours                          | Supprimée (réserve éventuelle chez Mollie)     |
 | Solde interne et virements manuels                        | Supprimés (versements de Mollie)               |
-| Commission affichée à l'acheteur                          | Supprimée (prix tout compris)                  |
+| Commission affichée à l'acheteur                          | Remplacée par les frais de service (3.2)       |
 | Revente plafonnée à 2 fois le prix                        | Remplacée par le plafond à la valeur faciale   |
 | Revente payée à l'organisateur                            | Remplacée par le remboursement du vendeur      |
 | Onboarding en 3 étapes                                    | Conservé, modifié (section 9.2)                |
-| Rôles système et personnalisés                            | Conservés, réservés au Pro, permissions revues |
+| Rôles système et personnalisés                            | Conservés, ouverts à tous, permissions revues  |
 | Assistant de création en 3 étapes, sauvegarde automatique | Conservé                                       |
 | Placement libre et plan de salle                          | Placement libre conservé ; plan de salle en P2 |
 | Codes promo                                               | Conservés, corrigés                            |

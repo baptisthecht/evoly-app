@@ -12,16 +12,39 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 ## Evoly gratuit, frais de service payés par l'acheteur
 
 Décidé le 13 décembre 2026 : plus d'abonnement ni de commission, une seule formule gratuite, des frais de service de
-0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur. Règles, décisions, TVA et lots : `docs/FRAIS_DE_SERVICE.md` ;
-maquettes : `UIUX/frais-de-service.html`.
+0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur. Les lots 1 à 5 sont codés le 13 décembre 2026 (calcul, achat,
+organisateur, site vitrine et textes légaux, administration), pas encore envoyés ni déployés. Règles : `docs/CDC.md`
+(section 3) ; décisions, valeurs par défaut et limites connues : `docs/FRAIS_DE_SERVICE.md`.
 
-- À faire par le porteur : répondre aux six points à trancher du document (options, tables, vente sur place,
-  boutique, parrainage, très petits billets), sinon les propositions par défaut seront codées ; valider les maquettes.
-- À faire par le porteur avant le premier événement payant hors de Belgique : inscription au guichet unique de TVA
-  (OSS) auprès du SPF Finances ; question écrite au SPF Finances pour confirmer la TVA des frais de service.
-- Lot 1 (calcul des frais et de leur TVA, `packages/core/src/serviceFees.ts`) : fait le 13 décembre 2026, sans effet
-  en production. Lots 2 à 5 (achat, organisateur, site et textes légaux, administration) : à faire.
-- À la mise en production : suspendre les offres commerciales en cours (Administration › Offres).
+1. **Envoyer et déployer.** Envoi sur main (garde d'envoi), puis, par le porteur, sur le serveur, dans `/opt/evoly` :
+   - `ops/backup.sh` (sauvegarde avant la migration `20261213100000_frais_de_service`, qui n'ajoute que des colonnes) ;
+   - `ops/deploy.sh` ;
+   - dans `/admin/offres`, désactiver les offres commerciales en cours, dont l'offre payante à 1 € : elles donnent du
+     Pro, qui n'apporte plus rien ;
+   - ouvrir `/admin/frais` et vérifier la grille (3 %, 0,49 € et 1,49 € en euros) ;
+   - s'il existe un abonnement Pro payé en cours, le résilier depuis la fiche de l'organisation, sinon la tâche
+     horaire le renouvellerait ;
+   - faire un achat réel de bout en bout : ligne « Frais de service » et total avant le paiement, montant chez Mollie,
+     frais reçus sur le solde d'Evoly, e-mail de confirmation et page de la commande avec le détail des frais.
+2. **`.env` du serveur** : renseigner `EVOLY_LEGAL_NAME`, `EVOLY_LEGAL_ADDRESS` et `EVOLY_VAT_NUMBER`. Ils nomment
+   Evoly comme vendeur des frais de service dans l'e-mail de confirmation et sur la page de la commande (RG-FEE-23) ;
+   sans numéro de TVA, le détail remis à l'acheteur n'en porte pas. Vérification sans rien dévoiler : la commande
+   `awk` de `CLAUDE.md`.
+3. **TVA** : faire vérifier par un professionnel la position retenue (TVA du pays de l'événement, guichet unique OSS)
+   avant la première déclaration ; s'inscrire au guichet unique auprès du SPF Finances avant le premier événement
+   payant hors de Belgique ; question écrite au SPF Finances. La déclaration se prépare avec l'export de
+   `/admin/frais` (RG-FEE-34).
+4. **À confirmer par le porteur** (détail dans `docs/FRAIS_DE_SERVICE.md`, « Limites connues et points à confirmer ») :
+   - les six valeurs codées par défaut : options à 3 % sans part fixe, frais par table, vente sur place (rien en
+     espèces), boutique sans frais, parrainage en sommeil, grille gardée pour les très petits billets ;
+   - la mention Evoly, qu'une organisation peut retirer une fois sa marque réglée ;
+   - valider à l'écran les pages refaites d'après `UIUX/frais-de-service.html`.
+5. **À corriger ou à étudier ensuite** :
+   - le remboursement intégral automatique (paiement arrivé après l'expiration de la réservation) rend aussi les frais
+     de service, pris par Mollie sur le solde de l'organisateur ;
+   - pays hors Union européenne (Suisse, Royaume-Uni) : aucune TVA calculée et vente non bloquée ;
+   - événement en ligne : TVA du pays de l'organisation, à confirmer avec la position sur la TVA ;
+   - réglage « prix frais compris dès la liste des tarifs » (RG-FEE-22), pas encore codé.
 
 ## Passage à Mollie
 
