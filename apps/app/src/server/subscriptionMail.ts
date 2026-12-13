@@ -50,7 +50,8 @@ export async function notifyOwner(
     kind,
     locale,
     organizationName: org.name,
-    firstName: who.name.split(" ")[0] ?? who.name,
+    // nom entier du compte : un propriétaire peut s'appeler « Groupe de rock », pas seulement « Prénom Nom »
+    firstName: who.name.trim(),
     url: billingUrl(org.slug),
     vars: extra.vars?.({ locale, timezone: org.timezone }),
   });

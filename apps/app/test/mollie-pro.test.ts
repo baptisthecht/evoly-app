@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,7 +93,11 @@ function pdfText(bytes: Uint8Array) {
 async function organizer() {
   const id = rid();
   const user = await db.user.create({
-    data: { name: "Nora", email: `nora.${id}@exemple.be`, emailVerified: true },
+    data: {
+      name: "Groupe de rock",
+      email: `nora.${id}@exemple.be`,
+      emailVerified: true,
+    },
   });
   const org = await createOrganization(user.id, {
     name: `Cercle ${id}`,
@@ -393,6 +397,18 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
       where: { organizationId: o.org.id, template: "subscription.invoice" },
     });
     expect(mail.subject).toContain(invoice.number);
+    // le bonjour reprend le nom entier du compte, pas son premier mot
+    const outbox = process.env.EMAIL_OUTBOX_DIR!;
+    const sent = readdirSync(outbox).find(
+      (f) => f.includes(mail.id) && f.endsWith(".json"),
+    );
+    expect(
+      (
+        JSON.parse(readFileSync(join(outbox, sent!), "utf8")) as {
+          text: string;
+        }
+      ).text,
+    ).toContain("Bonjour Groupe de rock,");
     const text = pdfText((await proInvoicePdf(invoice.id)).bytes);
     for (const part of [
       "Facture",
