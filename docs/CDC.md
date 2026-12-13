@@ -122,6 +122,11 @@ Le détail des conditions par pays (devise, part fixe de la commission, moyens d
 
 ## 3. Modèle économique
 
+> **Modèle en cours de remplacement (décision du 13 décembre 2026).** Evoly devient gratuit pour l'organisateur : plus
+> d'abonnement ni de commission, des frais de service payés par l'acheteur. Les règles ci-dessous décrivent ce qui est
+> en production ; les nouvelles règles, les décisions et les lots sont dans
+> [`FRAIS_DE_SERVICE.md`](FRAIS_DE_SERVICE.md) et entrent ici lot par lot.
+
 ### 3.1 Offres
 
 |                              | Free                              | Pro                                                              |

@@ -9,6 +9,19 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   de l'annonce (remplacer les titres classés « Faible ») ; le 31 mars 2027, fin de l'offre de lancement : retirer le
   titre « 3 mois de Pro offerts ».
 
+## Evoly gratuit, frais de service payés par l'acheteur
+
+Décidé le 13 décembre 2026 : plus d'abonnement ni de commission, une seule formule gratuite, des frais de service de
+0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur. Règles, décisions, TVA et lots : `docs/FRAIS_DE_SERVICE.md` ;
+maquettes : `UIUX/frais-de-service.html`. Rien n'est codé.
+
+- À faire par le porteur : répondre aux six points à trancher du document (options, tables, vente sur place,
+  boutique, parrainage, très petits billets), sinon les propositions par défaut seront codées ; valider les maquettes.
+- À faire par le porteur avant le premier événement payant hors de Belgique : inscription au guichet unique de TVA
+  (OSS) auprès du SPF Finances ; question écrite au SPF Finances pour confirmer la TVA des frais de service.
+- Lots 1 à 5 (calcul, achat, organisateur, site et textes légaux, administration) : à faire.
+- À la mise en production : suspendre les offres commerciales en cours (Administration › Offres).
+
 ## Passage à Mollie
 
 Depuis le 18 novembre 2026, Evoly encaisse avec Mollie Connect pour plateformes. Règles, historique et points à

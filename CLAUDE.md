@@ -7,18 +7,19 @@ moment. Le dépôt GitHub est public : rien de confidentiel ici (ni secret, ni a
 Evoly est une billetterie en ligne en libre-service (monorepo : `apps/app` l'application Next.js, `apps/web` le site
 vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n` les 7 langues). Les références :
 
-| Document              | Contenu                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `docs/CDC.md`         | Cahier des charges : récits (US) et règles de gestion (RG)                          |
-| `docs/TRACABILITE.md` | État de chaque US et RG ; `pnpm traceability` vérifie qu'elles sont citées          |
-| `docs/A_FAIRE.md`     | Points en attente, par ordre d'urgence, et décisions prises                         |
-| `docs/MOLLIE.md`      | Paiements (Mollie Connect pour plateformes), réponses du support de Mollie          |
-| `docs/OFFRES.md`      | Offres commerciales, dont l'offre payante (RG-SUB-09)                               |
-| `docs/DEPLOIEMENT.md` | Serveur de production et déploiement                                                |
-| `docs/MAINTENANCE.md` | Dépendances, règle des 14 jours, exceptions                                         |
-| `docs/INTERFACE.md`   | Consignes d'interface                                                               |
-| `docs/DECISIONS.md`   | Décisions de design du porteur                                                      |
-| `UIUX/README.md`      | Maquettes de référence (refonte A3), skills de design de `.claude/skills`, archives |
+| Document                   | Contenu                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `docs/CDC.md`              | Cahier des charges : récits (US) et règles de gestion (RG)                          |
+| `docs/TRACABILITE.md`      | État de chaque US et RG ; `pnpm traceability` vérifie qu'elles sont citées          |
+| `docs/A_FAIRE.md`          | Points en attente, par ordre d'urgence, et décisions prises                         |
+| `docs/MOLLIE.md`           | Paiements (Mollie Connect pour plateformes), réponses du support de Mollie          |
+| `docs/OFFRES.md`           | Offres commerciales, dont l'offre payante (RG-SUB-09)                               |
+| `docs/FRAIS_DE_SERVICE.md` | Nouveau modèle (13 décembre 2026) : gratuit pour l'organisateur, frais à l'acheteur |
+| `docs/DEPLOIEMENT.md`      | Serveur de production et déploiement                                                |
+| `docs/MAINTENANCE.md`      | Dépendances, règle des 14 jours, exceptions                                         |
+| `docs/INTERFACE.md`        | Consignes d'interface                                                               |
+| `docs/DECISIONS.md`        | Décisions de design du porteur                                                      |
+| `UIUX/README.md`           | Maquettes de référence (refonte A3), skills de design de `.claude/skills`, archives |
 
 ## Travailler avec le porteur
 
@@ -111,17 +112,20 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Vérifications de l'extérieur après un déploiement : `https://app.evoly.me/api/health`, les pages, l'en-tête CSP, une
   tâche planifiée qui répond 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400).
 
-## État au 26 novembre 2026
+## État au 13 décembre 2026
 
+- **Nouveau modèle économique** (décidé le 13 décembre 2026, rien de codé) : Evoly gratuit pour l'organisateur, plus
+  d'abonnement ni de commission, frais de service de 0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur, jamais
+  affichés à l'organisateur ni remboursés. Tout est dans `docs/FRAIS_DE_SERVICE.md` (règles, TVA, points à trancher,
+  lots) ; le cahier des charges décrit encore l'ancien modèle et change lot par lot. Le porteur n'a pas de comptable :
+  Claude cherche et prend position sur la TVA, en disant ce qui reste à confirmer.
 - **Mollie** : Evoly encaisse avec Mollie Connect pour plateformes (Stripe a refusé Evoly le 18 novembre 2026). Le
-  compte Mollie d'Evoly est en revue : l'examen attend le premier paiement d'un client sur ce compte, qui doit y rester ;
-  les organisateurs reliés encaissent déjà pendant ce temps ; les virements des commissions attendent la fin de
-  l'examen (détail dans `docs/MOLLIE.md`). Variables Mollie de production posées le 23 novembre ; un paiement réel a été
-  ouvert puis abandonné, sans erreur.
-- **Offre payante (lot 9, RG-SUB-09)** : le Pro offert reste aux associations, les autres organisations ont 3 mois de
-  Pro pour 1 €, payé une fois. Après son déploiement : réglages dans Administration › Offres (`docs/A_FAIRE.md`).
-  Le premier client qui paie ce 1 € lance l'examen du compte Mollie d'Evoly.
-- **Offre Partenaire** : un client réel l'a ; ne jamais la modifier ni la faire payer.
+  compte Mollie d'Evoly est validé depuis qu'une association a payé l'offre à 1 € (détail dans `docs/MOLLIE.md`).
+- **Offre payante (lot 9, RG-SUB-09)** : 3 mois de Pro pour 1 €, en production ; elle disparaîtra avec le nouveau
+  modèle.
+- **Facture Pro en PDF** : nouvelle mise en page (maquette `UIUX/facture.html`).
+- **Offre Partenaire** : un client réel l'a ; ne jamais la faire payer. Elle est gardée dans le nouveau modèle (sans
+  frais de service pour ses acheteurs).
 - **Pass Wallet** aux couleurs de l'organisateur : sur main, pas encore vérifié sur un vrai téléphone.
 - **Prospection** : plan des 100 premiers clients, messages et fiche Explee dans `marketing/` (hors dépôt). Le
   démarchage attend le premier vrai paiement d'un organisateur ; cible : cercles et associations étudiantes de Belgique

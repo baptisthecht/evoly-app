@@ -3,6 +3,19 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 13 décembre 2026 : frais de service à l'acheteur
+
+Maquette : `UIUX/frais-de-service.html` ; règles : `docs/FRAIS_DE_SERVICE.md`.
+
+- Le prix d'un tarif reste affiché tel que l'organisateur l'a fixé. Les frais de service ne sont jamais fondus dans
+  ce prix : une ligne « Frais de service » et le total apparaissent dans le récapitulatif dès qu'un billet payant est
+  choisi, avant le bouton de paiement.
+- Les pages de l'organisateur sont au prix du billet : ni frais de service, ni commission, ni frais bancaires, ni
+  montant « perçu ». Rien à l'inscription ; l'explication des frais est dans la FAQ du site.
+- Titre du site : « Billetterie en ligne 100 % gratuite », puis « Evoly ne facture ni abonnement ni commission, quel
+  que soit le nombre de billets vendus. » Les frais de service et ceux de Mollie sont expliqués dans la FAQ, pas à côté
+  du titre.
+
 ## 13 décembre 2026 : facture Pro en PDF
 
 Maquette : `UIUX/facture.html`. Le porteur a choisi la variante sobre (feuille blanche, filets fins, la marque
