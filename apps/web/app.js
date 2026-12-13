@@ -264,21 +264,27 @@
   /* ---------- curseurs : remplissage ---------- */
   const fill = (r) => r.style.setProperty('--f', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
 
-  /* ---------- calculateur : ce que l'organisateur touche en Free et en Pro (commission hors frais de paiement) ---------- */
+  /* ---------- calculateur : ce qu'Evoly facture à l'organisateur (0 €) face aux frais de 9 autres billetteries ---------- */
   const cN = $('#calc-n'), cP = $('#calc-p');
   if (cN && cP) {
-    const outN = $('#calc-n-out'), outP = $('#calc-p-out'), gross = $('#calc-gross'), net = $('#calc-net'), planEl = $('#calc-plan'), more = $('#calc-more'), live = $('#calc-live');
-    const stubs = { free: $('[data-k="free"]'), pro: $('[data-k="pro"]') };
-    const commProEl = $('#calc-comm-pro');
-    const SUB = 29;
-    // grille d'octobre 2026 : 0,29 € + 2 % par billet payant, plafonnée à 2,50 € (Free) et 1 € (Pro), arrondie au centime
-    const comm = (p, cap) => Math.min(cap, Math.round((0.29 + 0.02 * p) * 100) / 100);
+    const outN = $('#calc-n-out'), outP = $('#calc-p-out'), gross = $('#calc-gross'), more = $('#calc-more'), live = $('#calc-live'), rangeEl = $('#calc-range');
+    const avgEl = $('[data-k="avg"]'), evolyEl = $('[data-k="evoly"]');
+    // frais par billet des autres billetteries (tarifs publics, septembre 2026)
+    const RIVALS = [
+      (p) => 0.29 + 0.010 * p,             // Billetweb
+      (p) => 0.39 + 0.010 * p,             // Yurplan
+      (p) => (p <= 40 ? 0.99 : 0.025 * p), // Weezevent
+      (p) => 0.60 + 0.020 * p,             // PassPass
+      (p) => 0.49 + 0.035 * p,             // Eventbrite Essentials (France)
+      (p) => 0.95 + 0.015 * p,             // Ticket Tailor + Stripe
+      (p) => 1.00 + 0.018 * p,             // Weeztix
+      (p) => 0.90 + 0.039 * p,             // Billetto
+      (p) => 0.25 + 0.065 * p              // Luma + Stripe
+    ];
     const compute = () => {
-      const n = +cN.value, p = +cP.value, g = n * p;
-      const commFree = Math.round(n * comm(p, 2.5) * 100) / 100, commPro = Math.round(n * comm(p, 1) * 100) / 100;
-      const pro = commPro + SUB, best = pro < commFree ? 'pro' : 'free';
-      const gain = comm(p, 2.5) - comm(p, 1); // économie par billet en Pro
-      return { n, p, g, commFree, commPro, pro, best, net: g - Math.min(commFree, pro), save: commFree - pro, from: gain > 0 ? Math.ceil(SUB / gain) : 0 };
+      const n = +cN.value, p = +cP.value;
+      const per = RIVALS.map((f) => f(p));
+      return { n, p, g: n * p, avg: Math.round((n * per.reduce((a, b) => a + b, 0)) / per.length), min: Math.min(...per), max: Math.max(...per) };
     };
     const shown = {};
     const put = (key, el, val, now, write) => {
@@ -287,30 +293,21 @@
       if (shown[key] === undefined) shown[key] = val;
       G.to(shown, { [key]: val, duration: .5, ease: 'power3.out', overwrite: 'auto', onUpdate: () => w(shown[key]) });
     };
-    const advice = (r) => r.best === 'pro' ? T('calcProSaves', { x: eur0(r.save) }, 'Le Pro vous fait économiser {x} à ce volume.')
-      : r.from > 0 ? T('calcProFrom', { n: nf0.format(r.from) }, 'Le Pro devient rentable dès {n} billets à ce prix.')
-      : T('calcFreeBest', {}, 'À ce prix, l’offre Free est la plus avantageuse.');
+    const writeMore = (v) => { more.textContent = T('calcDiff', { x: eur0(v) }, 'Soit {x} de moins que la moyenne des neuf autres billetteries.'); };
+    evolyEl.style.setProperty('--w', '2%');
     const render = (now) => {
       const r = compute();
       outN.textContent = nf0.format(r.n);
       outP.textContent = eur0(r.p);
       fill(cN); fill(cP);
       put('g', gross, r.g, now);
-      put('net', net, r.net, now);
-      put('free', $('.stub__amt b', stubs.free), r.commFree, now);
-      put('pro', $('.stub__amt b', stubs.pro), r.pro, now);
-      put('cp', commProEl, r.commPro, now);
-      more.textContent = advice(r);
-      planEl.textContent = r.best === 'pro' ? 'Pro' : 'Free';
-      stubs.free.classList.toggle('is-best', r.best === 'free');
-      stubs.pro.classList.toggle('is-best', r.best === 'pro');
-      const max = Math.max(1, r.commFree, r.pro);
-      stubs.free.style.setProperty('--w', Math.max(2, (r.commFree / max) * 100) + '%');
-      stubs.pro.style.setProperty('--w', Math.max(2, (r.pro / max) * 100) + '%');
+      put('avg', $('.stub__amt b', avgEl), r.avg, now);
+      put('diff', more, r.avg, now, writeMore);
+      rangeEl.textContent = T('calcRange', { min: eur(r.min), max: eur(r.max) }, 'de {min} à {max} par billet selon la billetterie');
     };
     const announce = () => {
       const r = compute();
-      live.textContent = T('calcLive', { n: nf0.format(r.n), p: eur0(r.p), free: eur0(r.commFree), pro: eur0(r.pro), net: eur0(r.net) }, 'Pour {n} billets à {p} : {free} de commission avec Evoly Free, {pro} avec Evoly Pro abonnement compris. Vous percevez {net}.');
+      live.textContent = T('calcLive', { n: nf0.format(r.n), p: eur0(r.p), zero: eur0(0), avg: eur0(r.avg) }, 'Pour {n} billets à {p} : {zero} facturé par Evoly, {avg} de frais en moyenne chez les neuf autres billetteries.');
     };
     [cN, cP].forEach((i) => { i.addEventListener('input', () => render(false)); i.addEventListener('change', announce); });
     render(true);
@@ -424,22 +421,6 @@
         { x: (i) => (i - mid) * spread(), y: (i) => Math.abs(i - mid) * 14, rotation: (i) => (i - mid) * 10, ease: 'none',
           scrollTrigger: { trigger: '.dyn .stack', start: 'top 90%', end: 'center 50%', scrub: .8, invalidateOnRefresh: true } });
     }
-  }
-
-  /* ---------- offres : mensuel / annuel ---------- */
-  const bills = $$('.bill button');
-  if (bills.length) {
-    const pp = $('.pro-price'), pb = $('.pro-billed');
-    const sp = { v: 29 };
-    bills.forEach((b) => b.addEventListener('click', () => {
-      const year = b.dataset.bill === 'year';
-      if (b.getAttribute('aria-pressed') === 'true') return;
-      bills.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      pb.textContent = year ? T('yearly', {}, 'Soit 295,80\u202f€ facturés une fois par an') : T('monthly', {}, 'Facturé chaque mois');
-      const to = year ? 24.65 : 29;
-      if (anim) G.to(sp, { v: to, duration: .6, ease: 'power3.out', overwrite: true, onUpdate: () => { pp.textContent = eur(sp.v); }, onComplete: () => { pp.textContent = eur(to); } });
-      else pp.textContent = eur(to);
-    }));
   }
 
   /* ---------- questions : accordéon ---------- */

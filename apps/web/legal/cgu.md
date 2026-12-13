@@ -4,46 +4,37 @@ Les présentes conditions régissent l'utilisation de la plateforme de billetter
 
 ## 2. Compte et organisation
 
-L'Organisateur crée un compte personnel, confirme son adresse e-mail et crée une organisation. Il garantit l'exactitude des informations fournies (raison sociale, adresse, numéro de TVA). Une organisation a toujours un seul propriétaire, qui peut inviter des membres et leur attribuer des rôles dans l'offre Pro. L'Organisateur reste responsable des actions réalisées par ses membres.
+L'Organisateur crée un compte personnel, confirme son adresse e-mail et crée une organisation. Il garantit l'exactitude des informations fournies (raison sociale, adresse, numéro de TVA). Une organisation a toujours un seul propriétaire, qui peut inviter des membres et leur attribuer des rôles. L'Organisateur reste responsable des actions réalisées par ses membres.
 
-## 3. Offres
+## 3. Offre
 
-- **Free** : 0 €, sans carte bancaire.
-- **Pro** : 29 € par mois ou 295,80 € par an, toutes taxes comprises, avec un essai gratuit de 14 jours, sans carte bancaire, une fois par organisation.
+Evoly est proposé aux organisateurs en une seule formule, gratuite, qui comprend toutes les fonctionnalités : Evoly ne facture à l'Organisateur ni abonnement ni commission, et aucune carte bancaire n'est demandée. Evoly peut faire évoluer son offre en prévenant l'Organisateur au moins 30 jours à l'avance.
 
-Le détail des fonctionnalités de chaque offre figure sur la page Abonnement de l'app. Evoly peut faire évoluer ses offres en prévenant l'Organisateur au moins 30 jours à l'avance.
+## 4. Frais de service
 
-## 4. Commission Evoly
-
-Pour chaque billet payant vendu, Evoly perçoit une commission de 0,29 € plus 2 % du prix du billet, plafonnée à 2,50 € par billet en Free et à 1 € en Pro, hors frais de paiement. Les billets gratuits ne génèrent aucune commission. La commission est prélevée automatiquement sur chaque paiement. Les conditions de l'offre en vigueur au moment de la réservation s'appliquent à la commande.
+Evoly se rémunère par des frais de service, payés par l'acheteur en plus du prix du billet, au moment du paiement. En euros, ils s'élèvent à 0,49 € plus 3 % du prix payé pour chaque billet payant, plafonnés à 1,49 € par billet, TVA comprise. Les billets gratuits n'en génèrent aucun. Les frais de service sont vendus par Evoly à l'acheteur et affichés avec le total avant le paiement ; Evoly les perçoit sur chaque paiement, sans qu'ils soient déduits des ventes de l'Organisateur. La grille en vigueur au moment de la réservation s'applique à la commande.
 
 ## 5. Paiements et frais bancaires
 
-Les paiements des participants sont encaissés directement sur le compte Mollie de l'Organisateur, qu'il crée ou relie depuis Evoly ; les participants paient sur la page de paiement sécurisée de Mollie. Evoly n'encaisse ni ne détient les fonds des ventes : ils sont crédités sur le solde Mollie de l'Organisateur, puis versés par Mollie sur son compte bancaire. Les frais bancaires sont ceux de Mollie : ils dépendent du moyen de paiement, sont facturés au coût réel, selon la grille de Mollie, et déduits des ventes de l'Organisateur ; Evoly ne prend aucune marge sur ces frais. Les remboursements sont effectués depuis le solde Mollie de l'Organisateur. L'Organisateur accepte les conditions d'utilisation de Mollie et reste seul responsable de son compte Mollie (vérifications d'identité, litiges, virements).
+Les paiements des participants sont encaissés directement sur le compte Mollie de l'Organisateur, qu'il crée ou relie depuis Evoly ; les participants paient sur la page de paiement sécurisée de Mollie. Evoly n'encaisse ni ne détient les fonds des ventes : ils sont crédités sur le solde Mollie de l'Organisateur, puis versés par Mollie sur son compte bancaire. Les frais bancaires sont ceux de Mollie : ils dépendent du moyen de paiement, sont facturés au coût réel, selon la grille de Mollie, et déduits des ventes de l'Organisateur ; ils portent sur le montant payé par l'acheteur, frais de service compris. Evoly ne perçoit aucune marge sur ces frais. Les remboursements sont effectués depuis le solde Mollie de l'Organisateur. L'Organisateur accepte les conditions d'utilisation de Mollie et reste seul responsable de son compte Mollie (vérifications d'identité, litiges, virements).
 
 Les services de paiement sont fournis par Mollie B.V., Keizersgracht 126, 1015 CW Amsterdam, Pays-Bas (KvK 30204462), établissement de monnaie électronique et de paiement agréé et contrôlé par De Nederlandsche Bank (numéro F0038).
 
 ## 6. Facturation
 
-Evoly émet chaque mois, par organisation et par devise, un relevé des commissions qui vaut facture. Il est disponible dans la page Finances et envoyé par e-mail au propriétaire. Les commissions sont facturées selon le régime de TVA applicable à Evoly.
+Evoly ne facture rien à l'Organisateur et n'émet plus de relevé mensuel de commissions. Les relevés déjà émis restent disponibles dans la page Finances. Les frais de service sont facturés par Evoly à l'acheteur, TVA comprise.
 
 ## 7. Abonnement Pro
 
-- L'essai gratuit de 14 jours est accordé une fois par organisation, sans carte bancaire. À la fin de l'essai, l'Organisateur s'abonne pour garder l'offre Pro ; à défaut, l'organisation repasse en Free, sans rien perdre.
-- L'abonnement, mensuel ou annuel, se paie sur la page de paiement sécurisée de Mollie, par carte bancaire ou Bancontact. Il se renouvelle ensuite automatiquement : par carte, ou par prélèvement SEPA après un paiement par Bancontact.
-- Lorsque l'Organisateur s'abonne pendant une période en cours (essai, période d'offre Pro gratuite, offre de lancement), rien n'est prélevé avant la fin de cette période, hormis un paiement de vérification de 0,02 €, remboursé aussitôt ; le premier prélèvement a lieu à la fin de la période en cours.
-- Le passage du mensuel à l'annuel, ou de l'annuel au mensuel, s'applique au renouvellement suivant, sans prorata.
-- L'abonnement est résiliable à tout moment depuis la page Abonnement ; la résiliation prend effet à la fin de la période payée, sans remboursement au prorata.
-- En cas d'impayé, l'organisation reste en Pro pendant 7 jours, puis repasse en Free.
-- Au retour en Free, aucune donnée n'est supprimée ; certaines fonctionnalités sont désactivées jusqu'au retour en Pro.
+L'abonnement Pro n'est plus proposé. Les abonnements en cours restent régis par les conditions acceptées lors de leur souscription.
 
 ## 8. Remboursements et annulations
 
-L'Organisateur choisit la politique de remboursement de chaque événement et l'affiche aux participants. Lorsqu'un billet est remboursé, le participant récupère le montant de son achat ; la commission Evoly et les frais bancaires de la vente initiale ne sont pas restitués à l'Organisateur. En cas d'annulation d'un événement, toutes les commandes payées sont remboursées intégralement. En cas de changement de date ou de lieu, les participants peuvent demander un remboursement pendant 14 jours.
+L'Organisateur choisit la politique de remboursement de chaque événement et l'affiche aux participants. Lorsqu'un billet est remboursé, le participant récupère le prix du billet ; les frais de service ne sont pas remboursés, sauf décision d'Evoly, et les frais bancaires de la vente initiale ne sont pas restitués à l'Organisateur. En cas d'annulation d'un événement, le prix des billets de toutes les commandes payées est remboursé. En cas de changement de date ou de lieu, les participants peuvent demander un remboursement pendant 14 jours.
 
 ## 9. Revente entre participants
 
-Lorsque l'Organisateur l'active, les participants peuvent revendre leurs billets sur la plateforme, à un prix qui ne peut pas dépasser le prix d'achat. La commission et les frais bancaires de la revente sont déduits du montant remboursé au vendeur. Le billet revendu est désactivé et un nouveau billet est émis pour l'acheteur.
+Lorsque l'Organisateur l'active, les participants peuvent revendre leurs billets sur la plateforme, à un prix qui ne peut pas dépasser le prix d'achat. Le nouvel acheteur paie le prix de revente et les frais de service, calculés comme pour un achat. Le vendeur ne paie aucun frais à Evoly ; les frais bancaires de la revente sont déduits du montant qui lui est remboursé, et les frais de service de son achat d'origine ne lui sont pas rendus. Le billet revendu est désactivé et un nouveau billet est émis pour l'acheteur.
 
 ## 10. Obligations de l'Organisateur
 
@@ -55,7 +46,7 @@ Evoly peut suspendre une organisation, après avertissement lorsque c'est possib
 
 ## 12. Responsabilité
 
-Evoly fournit un outil technique et met en œuvre les moyens raisonnables pour en assurer la disponibilité et la sécurité. Evoly n'est pas partie aux contrats conclus entre l'Organisateur et les participants. Sauf faute lourde ou intentionnelle, la responsabilité d'Evoly est limitée au montant des commissions et abonnements payés par l'Organisateur au cours des douze derniers mois.
+Evoly fournit un outil technique et met en œuvre les moyens raisonnables pour en assurer la disponibilité et la sécurité. Evoly n'est pas partie aux contrats conclus entre l'Organisateur et les participants. Sauf faute lourde ou intentionnelle, la responsabilité d'Evoly est limitée au montant des frais de service perçus par Evoly sur les ventes de l'Organisateur, et des abonnements payés par celui-ci, au cours des douze derniers mois.
 
 ## 13. Données personnelles
 

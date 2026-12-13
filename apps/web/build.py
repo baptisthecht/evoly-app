@@ -10,10 +10,8 @@ YEAR = __import__('datetime').date.today().year  # année du pied de page, mise 
 exec(open(os.path.join(HERE, 'paths.py'), encoding='utf-8').read())  # E, V, L, Y, OLOGO, LIVE, O
 TEST = '--test' in sys.argv
 
-# boutons d'inscription : la création rapide (compte, organisation et premier événement d'un coup) ; le Pro garde
-# l'inscription classique, qui propose le passage au Pro (cookie evoly_plan)
+# boutons d'inscription : la création rapide (compte, organisation et premier événement d'un coup)
 REGISTER = 'https://app.evoly.me/start'
-REGISTER_PRO = 'https://app.evoly.me/register?plan=pro'
 LOGIN = 'https://app.evoly.me/login'
 EXT = 'target="_blank" rel="noopener"'
 
@@ -232,15 +230,13 @@ TIERS_HTML = '\n'.join(tiers_html)
 YES = f'<span class="yes">{CHECK}<span class="vh">Oui</span></span>'
 NO = '<span class="no"><span aria-hidden="true">-</span><span class="vh">Non</span></span>'
 ROWS = [
-    ('Commission plafonnée, même sur les billets chers', '2,50 € maximum', '1 € maximum', 'Rare'),
-    ('Revente intégrée, sans passer par un site tiers', YES, YES, 'Rare'),
-    ('Aucun frais ajouté à l’acheteur', YES, YES, 'Une partie'),
-    ('Billets gratuits sans commission ni limite', YES, YES, 'Fréquent'),
-    ('E-mails automatiques et campagnes intégrés', NO, YES, 'Fréquent'),
+    ('Revente intégrée, sans passer par un site tiers', YES, 'Rare'),
+    ('Billets gratuits sans frais ni limite', YES, 'Fréquent'),
+    ('E-mails automatiques et campagnes intégrés', YES, 'Fréquent'),
 ]
-TROWS = ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td class="p">{c}</td><td class="eb">{d}</td></tr>' for a, b, c, d in ROWS)
+TROWS = ''.join(f'<tr><th scope="row">{a}</th><td class="p">{b}</td><td class="eb">{c}</td></tr>' for a, b, c in ROWS)
 
-# ------------------------------------------------------------------ offres
+# ------------------------------------------------------------------ formule unique
 def plan_items(items):
     out = []
     for it in items:
@@ -250,22 +246,23 @@ def plan_items(items):
     return ''.join(out)
 
 
-FREE_LIST = plan_items(['0,29 € + 2 % par billet payant, 2,50 € maximum', '0 % sur les billets gratuits, sans limite', 'Frais inclus dans votre prix : rien n’est ajouté à l’acheteur', ('Revente sécurisée entre participants', True), 'Check-in QR inclus'])
-PRO_LIST = plan_items(['Tout le contenu de l’offre Free', 'Commission plafonnée à 1 € par billet', ('Prix dynamiques', True), ('Plan de salle et placement numéroté', True), ('Prévente privée par codes', True), 'E-mail marketing et automatisations', 'Vos couleurs et votre logo, sans mention d’Evoly', 'Votre propre domaine et un sous-domaine par événement', 'Plusieurs organisations et rôles d’équipe'])
+PLAN_LIST = plan_items(['Billets payants et gratuits, sans limite de nombre', ('Revente sécurisée entre participants', True), 'Check-in QR inclus', ('Prix dynamiques', True), ('Plan de salle et placement numéroté', True), ('Prévente privée par codes', True), 'E-mail marketing et automatisations', 'Vos couleurs et votre logo, sans mention d’Evoly', 'Votre propre domaine et un sous-domaine par événement', 'Plusieurs organisations et rôles d’équipe', 'Billetterie intégrable à votre site', 'Ambassadeurs, options et tables', 'Boutique en ligne'])
 
 # ------------------------------------------------------------------ FAQ (brouillon à valider)
+from pages import FAQ_REVENUE, FAQ_PAYMENT   # les deux questions sur les frais, partagées avec les pages
 FAQ = [
-    ('Comment fonctionne la commission ?', 'Evoly prélève 0,29 € + 2 % par billet payant, plafonnée à 2,50 € par billet en Free et à 1 € en Pro. Les frais de paiement de Mollie, qui dépendent du moyen de paiement, s’ajoutent au coût réel et sans marge. Tout est déduit automatiquement de vos ventes : vos participants ne paient aucun frais en plus. Les billets gratuits restent à 0 %.'),
-    ('Comment fonctionne la revente de billets ?', 'Un participant qui ne peut plus venir génère un lien de revente et le partage où il le souhaite. Sa place apparaît aussi dans la section « Revente » de votre page de vente. Dès que le premier acheteur a payé, l’ancien billet est désactivé et le nouveau lui est envoyé par e-mail. La revente est incluse dans toutes les offres.'),
+    FAQ_REVENUE,
+    FAQ_PAYMENT,
+    ('Comment fonctionne la revente de billets ?', 'Un participant qui ne peut plus venir génère un lien de revente et le partage où il le souhaite. Sa place apparaît aussi dans la section « Revente » de votre page de vente. Dès que le premier acheteur a payé, l’ancien billet est désactivé et le nouveau lui est envoyé par e-mail.'),
     ('Quand est-ce que je reçois mon argent ?', 'Les paiements passent par Mollie. Les recettes de vos ventes arrivent sur votre propre compte Mollie, que vous créez ou reliez depuis Evoly, puis Mollie les verse sur votre compte bancaire, selon son calendrier de versement.'),
-    ('Comment fonctionne le check-in QR ?', 'Chaque billet porte un QR code. Le jour J, vous scannez les entrées avec le scanner intégré, installable sur mobile, qui vibre à chaque scan. Vos bénévoles reçoivent un lien temporaire et scannent sans créer de compte. La saisie manuelle des codes et les statistiques sont incluses.'),
-    ('Que se passe-t-il si j’annule un événement ?', 'Vous annulez depuis votre espace et vos participants sont prévenus par e-mail. Les billets payés sont remboursés depuis votre solde Mollie.'),
-    ('Quelle différence avec HelloAsso ?', 'HelloAsso est réservé aux associations et se finance grâce à une contribution volontaire proposée à vos participants au moment du paiement. Evoly s’adresse à tous les organisateurs, partout, avec une commission simple, plafonnée et incluse dans le prix.'),
+    ('Comment fonctionne le check-in QR ?', 'Chaque billet porte un QR code. Le jour J, vous scannez les entrées avec le scanner intégré, installable sur mobile, qui vibre à chaque scan. Vos bénévoles reçoivent un lien temporaire et scannent sans créer de compte. La saisie manuelle des codes et les statistiques sont incluses.'),
+    ('Que se passe-t-il si j’annule un événement ?', 'Vous annulez depuis votre espace et vos participants sont prévenus par e-mail. Le prix des billets payés est remboursé depuis votre solde Mollie ; les frais de service ne sont pas remboursés.'),
+    ('Quelle différence avec HelloAsso ?', 'HelloAsso est réservé aux associations et se finance grâce à une contribution volontaire proposée à vos participants au moment du paiement. Evoly s’adresse à tous les organisateurs et se rémunère par des frais de service appliqués aux acheteurs lors du paiement, plafonnés à 1,49 € par billet.'),
 ]
 FAQ_HTML = ''.join(f'<details class="qa"><summary><span>{q}</span><span class="qa__plus" aria-hidden="true">{icon("i-plus", 24, 24)}</span></summary><div class="qa__a"><p>{a}</p></div></details>' for q, a in FAQ)
 
 # ------------------------------------------------------------------ divers
-BAND_ITEMS = ['EN 7 LANGUES, PARTOUT EN EUROPE.', 'EN LIGNE EN QUELQUES MINUTES.', 'APPLE PAY ET GOOGLE PAY.', 'REVENTE ENTRE PARTICIPANTS.', 'COMMISSION PLAFONNÉE.', 'STATISTIQUES EN DIRECT.', '0 % SUR LES BILLETS GRATUITS.']
+BAND_ITEMS = ['EN 7 LANGUES, PARTOUT EN EUROPE.', 'EN LIGNE EN QUELQUES MINUTES.', 'APPLE PAY ET GOOGLE PAY.', 'REVENTE ENTRE PARTICIPANTS.', 'NI ABONNEMENT NI COMMISSION.', 'STATISTIQUES EN DIRECT.', 'TOUTES LES FONCTIONS INCLUSES.']
 
 PMS = [('Apple Pay', 'i-phone', '', -3), ('Google Pay', 'i-phone', '', 2), ('Visa', 'i-card', '', -2), ('Mastercard', 'i-card', '', 3),
        ('American Express', 'i-card', '', -1), ('PayPal', 'i-phone', '', 2), ('Klarna', 'i-clock', '', -3), ('Bancontact', 'i-card', '', 1),
@@ -330,15 +327,15 @@ BODY = f'''
     </div>
     <div class="hero__inner">
       <h1 class="display hero__title" id="hero-title">
-        <span class="hero__kicker">Evoly, la billetterie en ligne</span>
-        <span class="line"><span>votre prochain</span></span>
-        <span class="line line--script"><span>événement<span class="script hl">commence ici<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C52 3 128 4 196 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>.</span></span>
+        <span class="hero__kicker">Evoly</span>
+        <span class="line"><span>Billetterie</span></span>
+        <span class="line line--script"><span>en ligne<span class="script hl">100 % gratuite<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C52 3 128 4 196 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></span></span>
       </h1>
       <div class="hero__copy">
-        <p class="lede hero__lede">Créez votre événement en quelques minutes. Vos participants paient avec Apple Pay, Google Pay ou leur carte bancaire, sans frais supplémentaires.</p>
-        <div class="hero__ctas"><a class="btn btn--pink" href="{REGISTER}" {EXT}>Créer mon premier événement</a><a class="link" href="#economies">Calculer ce que je perçois</a></div>
+        <p class="lede hero__lede">Evoly ne facture ni abonnement ni commission, quel que soit le nombre de billets vendus.</p>
+        <div class="hero__ctas"><a class="btn btn--pink" href="{REGISTER}" {EXT}>Créer ma billetterie</a></div>
         <ul class="trust" aria-label="Garanties">
-          <li>{CHECK}Paiement sécurisé par Mollie</li><li>{CHECK}Données hébergées en UE</li><li>{CHECK}Conforme au RGPD</li><li>{CHECK}Gratuit, sans engagement</li>
+          <li>{CHECK}Données hébergées en UE</li><li>{CHECK}Conforme au RGPD</li>
         </ul>
       </div>
       <div class="hero__visual">
@@ -372,8 +369,8 @@ BODY = f'''
 
   <section class="calc" id="economies" aria-labelledby="calc-title">
     <div class="calc__head">
-      <h2 class="h2" id="calc-title">calculez ce que vous <span class="script">percevez</span>.</h2>
-      <p class="lede">Ce que vous percevez avec Evoly, commission déduite, en Free et en Pro.</p>
+      <h2 class="h2" id="calc-title">comparez les frais de <span class="script">billetterie</span>.</h2>
+      <p class="lede">Ce que vous facturent Evoly et neuf autres billetteries, pour le même nombre de billets au même prix.</p>
     </div>
     <div class="calc__body">
       <div class="ctrl">
@@ -381,16 +378,16 @@ BODY = f'''
         <div class="ctrl__row"><label for="calc-p"><span>Prix du billet</span><output id="calc-p-out" for="calc-p">30 €</output></label><input class="range" id="calc-p" type="range" min="1" max="150" step="1" value="30"></div>
         <div class="ctrl__sum">
           <div><span>Chiffre d’affaires</span><b id="calc-gross">6 000 €</b></div>
-          <div class="ctrl__net"><span>Vous percevez avec Evoly <em id="calc-plan">Free</em></span><b id="calc-net">5 740 €</b></div>
-          <p class="ctrl__more" id="calc-more">À ce prix, l’offre Free est la plus avantageuse.</p>
+          <div class="ctrl__net"><span>Facturé par Evoly</span><b id="calc-evoly">0 €</b></div>
+          <p class="ctrl__more" id="calc-more">Soit 272 € de moins que la moyenne des neuf autres billetteries.</p>
         </div>
       </div>
       <div class="res">
-        <div class="stub stub--free is-best" data-k="free"><span class="stub__best">meilleur choix</span><p class="stub__name">Evoly Free</p><p class="stub__rule">0,29 € + 2 % par billet, 2,50 € maximum</p><p class="stub__amt"><b>178 €</b><span>de commission</span></p><div class="stub__bar" aria-hidden="true"><i></i></div></div>
-        <div class="stub stub--pro" data-k="pro"><span class="stub__best">meilleur choix</span><p class="stub__name">Evoly Pro</p><p class="stub__rule">0,29 € + 2 % par billet, 1 € maximum, plus 29 € d’abonnement</p><p class="stub__amt"><b>207 €</b><span>de commission et d’abonnement</span></p><p class="stub__split">dont <b id="calc-comm-pro">178 €</b> de commission et 29 € d’abonnement</p><div class="stub__bar" aria-hidden="true"><i></i></div></div>
+        <div class="stub stub--avg" data-k="avg"><p class="stub__name">Moyenne des concurrents</p><p class="stub__rule" id="calc-range">de 0,59 € à 2,20 € par billet selon la billetterie</p><p class="stub__amt"><b>272 €</b><span>de frais</span></p><div class="stub__bar" aria-hidden="true"><i></i></div></div>
+        <div class="stub stub--evoly" data-k="evoly"><p class="stub__name">Evoly</p><p class="stub__rule">Ni abonnement ni commission</p><p class="stub__amt"><b>0 €</b><span>de frais</span></p><div class="stub__bar" aria-hidden="true"><i></i></div></div>
       </div>
     </div>
-    <p class="calc__note">Commission Evoly hors frais de paiement : les frais de Mollie s’appliquent au coût réel, selon le moyen de paiement, sans marge d’Evoly. Abonnement Pro compté pour un mois. Vos participants ne paient jamais de frais en plus.</p>
+    <p class="calc__note">Moyenne de 9 billetteries en libre-service : Billetweb, Yurplan, Weezevent, PassPass, Eventbrite (formule Essentials, France), Ticket Tailor, Weeztix, Billetto et Luma. Tarifs publics relevés en septembre 2026, pour un billet par commande ; les frais de Stripe (1,5 % + 0,25 € par paiement) sont ajoutés pour Ticket Tailor et Luma. Certaines de ces billetteries permettent de reporter leurs frais sur l’acheteur. Avec Evoly, les frais de paiement de Mollie restent à votre charge et ne sont pas comptés ici : voir les <a href="#faq">questions fréquentes</a>.</p>
     <p class="vh" id="calc-live" aria-live="polite"></p>
   </section>
 
@@ -451,7 +448,7 @@ BODY = f'''
   <section class="panel panel--dark events resale" id="revente" aria-labelledby="rs-title">
     <div class="events__head">
       <h2 class="h2" id="rs-title">la revente<span class="script">simplifiée</span>.</h2>
-      <div class="events__side"><p class="lede">Un participant ne peut plus venir ? Il partage un lien de revente. Le premier acheteur obtient la place : l’ancien billet est désactivé et le nouveau est envoyé automatiquement par e-mail. La revente est incluse dans toutes les offres.</p></div>
+      <div class="events__side"><p class="lede">Un participant ne peut plus venir ? Il partage un lien de revente. Le premier acheteur obtient la place : l’ancien billet est désactivé et le nouveau est envoyé automatiquement par e-mail.</p></div>
     </div>
     <ol class="rsteps">
       <li class="rstep"><span class="rstep__n">1</span><h3>Un simple lien</h3><p>Le participant génère un lien de revente pour son billet.</p></li>
@@ -497,8 +494,8 @@ BODY = f'''
   </section>
 
   <section class="pro" id="pro" aria-labelledby="pro-title">
-    <h2 class="h2" id="pro-title">allez plus loin avec <span class="script">Pro</span>.</h2>
-    <p class="lede">Trois outils de l’offre Pro, à essayer gratuitement pendant 14 jours.</p>
+    <h2 class="h2" id="pro-title">allez plus <span class="script">loin</span>.</h2>
+    <p class="lede">Trois outils inclus, comme toutes les fonctions.</p>
     <ul class="pro__grid" role="list">
       <li class="pro__card"><h3 class="h3 pro__t">Prix dynamiques</h3><p>Prévente, tarif normal, puis tarif du jour J : le prix de vos billets évolue automatiquement selon la date d’achat ou le nombre de places vendues.</p></li>
       <li class="pro__card"><h3 class="h3 pro__t">Votre marque, partout.</h3><p>Une billetterie à vos couleurs et des e-mails envoyés automatiquement : vos participants gardent le lien avec vous et reviennent à vos prochains événements.</p></li>
@@ -508,7 +505,6 @@ BODY = f'''
 
   <section class="hub" id="billetteries" aria-labelledby="hub-title">
     <div class="hub__text">
-      <p class="hub__badge">Inclus dans l’offre Pro</p>
       <h2 class="h2" id="hub-title">vous vendez sur plusieurs billetteries&#160;? Evoly <span class="script">centralise</span> tout.</h2>
       <p class="lede">Fnac, Ticketmaster, BilletReduc : tout au même endroit, de la jauge jusqu’à la porte.</p>
       <ul class="hub__tags" role="list"><li>Une jauge</li><li>Une liste</li><li>Un scanner</li><li>Un bilan</li></ul>
@@ -534,7 +530,7 @@ BODY = f'''
 
   <section class="field" id="terrain" aria-labelledby="field-title">
     <h2 class="h2" id="field-title">conçue pour le <span class="script">terrain</span>.</h2>
-    <p class="lede">Les détails qui comptent le jour de l’événement, inclus dans toutes les offres, y compris l’offre gratuite.</p>
+    <p class="lede">Les détails qui comptent le jour de l’événement.</p>
     <ul class="field__grid" role="list">
       <li class="field__card field__card--big">{icon('i-o', 100, 100)}<h3 class="h3 field__t">Un scanner qui fonctionne sans réseau</h3><p>Dans une cave ou en plein champ, le scanner continue de contrôler les billets. Les entrées se synchronisent dès que le réseau revient.</p></li>
       <li class="field__card field__card--wide"><h3 class="h3 field__t">Contrôler sans valider</h3><p>Le mode vérification contrôle un billet sans le valider, par exemple à l’entrée du site : il reste valable pour l’entrée de la salle.</p></li>
@@ -553,9 +549,9 @@ BODY = f'''
     </div>
     <div class="cmp__wrap">
       <table>
-        <caption class="vh">Comparaison entre Evoly Free, Evoly Pro et 9 billetteries concurrentes</caption>
-        <colgroup><col class="c-label"><col><col><col></colgroup>
-        <thead><tr><th scope="col"><span class="vh">Critère</span></th><th scope="col">Evoly Free</th><th scope="col" class="p">Evoly Pro</th><th scope="col" class="eb">Concurrents</th></tr></thead>
+        <caption class="vh">Comparaison entre Evoly et 9 billetteries concurrentes</caption>
+        <colgroup><col class="c-label"><col><col></colgroup>
+        <thead><tr><th scope="col"><span class="vh">Critère</span></th><th scope="col" class="p">Evoly</th><th scope="col" class="eb">Concurrents</th></tr></thead>
         <tbody>{TROWS}</tbody>
       </table>
       <p class="cmp__note">Concurrents : Billetweb, Yurplan, Weezevent, PassPass, Eventbrite, Ticket Tailor, Weeztix, Billetto et Luma. « Rare » : 1 ou 2 sur 9. « Une partie » : 3 à 5. « Fréquent » : 6 à 8. Tarifs et fonctionnalités publics relevés en septembre 2026, revente et e-mails via un outil externe non comptés.</p>
@@ -564,29 +560,20 @@ BODY = f'''
 
   <section class="panel panel--soft-b pricing" id="tarifs" aria-labelledby="pr-title">
     <div class="pricing__head">
-      <h2 class="h2" id="pr-title">une tarification<span class="script">transparente</span>.</h2>
+      <h2 class="h2" id="pr-title">une seule <span class="script">formule</span>.</h2>
       <div class="pricing__side">
-        <p class="lede">Une commission simple : 0,29 € + 2 % par billet payant, plafonnée à 2,50 € en Free et à 1 € en Pro.</p>
-      <p class="launch-offer" data-evoly-offer hidden style="margin:12px auto 0;max-width:640px;padding:12px 16px;border-radius:14px;background:#FFE3F4;color:#222;font-weight:600;text-align:center"></p>
-        <div class="bill" role="group" aria-label="Facturation"><button type="button" data-bill="month" aria-pressed="true">Mensuel</button><button type="button" data-bill="year" aria-pressed="false">Annuel<span class="off">−15 %</span></button></div>
+        <p class="lede">Evoly est gratuit pour l’organisateur, avec toutes les fonctions.</p>
       </div>
     </div>
-    <div class="plans">
-      <article class="plan plan--free" aria-labelledby="plan-free">
-        <div class="plan__main"><h3 class="plan__name" id="plan-free">Free</h3><p class="plan__price"><b>0 €</b><span>par mois</span></p><p class="plan__billed">Sans carte bancaire</p><p class="plan__sub">Gratuit et sans engagement</p></div>
+    <div class="plans" style="grid-template-columns:minmax(0,1fr);max-width:560px">
+      <article class="plan plan--pro" aria-labelledby="plan-evoly">
+        <div class="plan__main"><h3 class="plan__name" id="plan-evoly">Evoly</h3><p class="plan__price"><b>0 €</b><span>pour l’organisateur</span></p><p class="plan__billed">Sans carte bancaire</p><p class="plan__sub">Ni abonnement ni commission</p></div>
         <div class="tcard__perf" aria-hidden="true"><i></i></div>
-        <ul class="plan__list">{FREE_LIST}</ul>
-        <a class="btn plan__cta" href="{REGISTER}" {EXT}>Commencer gratuitement</a>
-      </article>
-      <article class="plan plan--pro" aria-labelledby="plan-pro">
-        <span class="plan__badge">Le plus complet</span>
-        <div class="plan__main"><h3 class="plan__name" id="plan-pro">Pro</h3><p class="plan__price"><b class="pro-price">29 €</b><span>par mois</span></p><p class="plan__billed pro-billed">Facturé chaque mois</p><p class="plan__sub">Essai gratuit de 14 jours, sans carte bancaire</p></div>
-        <div class="tcard__perf" aria-hidden="true"><i></i></div>
-        <ul class="plan__list">{PRO_LIST}</ul>
-        <a class="btn plan__cta" href="{REGISTER_PRO}" {EXT}>Essayer Pro 14 jours</a>
+        <ul class="plan__list">{PLAN_LIST}</ul>
+        <a class="btn plan__cta" href="{REGISTER}" {EXT}>Créer ma billetterie</a>
       </article>
     </div>
-    <p class="pricing__note">Commission hors frais de paiement. Les frais de Mollie s’appliquent au coût réel, selon le moyen de paiement, sans marge d’Evoly. Tout est déduit automatiquement de vos ventes : vos participants ne paient rien de plus.</p>
+    <p class="pricing__note">La rémunération d’Evoly et les frais de paiement sont détaillés dans les <a href="#faq">questions fréquentes</a>.</p>
     <div class="waves" aria-hidden="true"></div>
   </section>
 
@@ -610,7 +597,6 @@ BODY = f'''
       <p class="lede">Créez votre compte gratuitement, sans carte bancaire. Votre premier événement peut être en ligne en quelques minutes.</p>
       <div class="final__ctas">
         <a class="btn btn--pink" href="{REGISTER}" {EXT}>Créer mon premier événement</a>
-        <a class="btn btn--line" href="{REGISTER_PRO}" {EXT}>Essayer Pro 14 jours</a>
       </div>
     </div>
     <div class="final__wrap"><div class="final__logo">{FINAL_LOGO}</div></div>
@@ -705,9 +691,9 @@ else:
 # ------------------------------------------------------------------ référencement (titre, aperçus de liens, données structurées)
 import json as _json, re as _re
 SITE = 'https://evoly.me'
-SEO_TITLE = 'Evoly - Billetterie en ligne pour vos événements'
+SEO_TITLE = 'Evoly - Billetterie en ligne 100 % gratuite'
 OG_VERSION = '3'  # à incrémenter quand les images d'aperçu changent (caches de Facebook, WhatsApp, LinkedIn)
-SEO_DESC = 'Créez votre billetterie en ligne en quelques minutes : commission plafonnée, 0 % sur les billets gratuits, revente intégrée et contrôle des entrées par QR code.'
+SEO_DESC = 'Evoly ne facture ni abonnement ni commission, quel que soit le nombre de billets vendus. Billetterie en ligne avec revente intégrée et contrôle des entrées par QR code.'
 _strip = lambda t: _re.sub(r'<[^>]+>', '', t).replace('\u202f', ' ').strip()
 LD = {
   '@context': 'https://schema.org',
@@ -716,8 +702,7 @@ LD = {
     {'@type': 'WebSite', '@id': f'{SITE}/#site', 'name': 'Evoly', 'alternateName': 'Evoly Billetterie', 'url': f'{SITE}/', 'inLanguage': 'fr', 'publisher': {'@id': f'{SITE}/#organisation'}},
     {'@type': 'SoftwareApplication', 'name': 'Evoly', 'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Web, iOS, Android', 'url': 'https://app.evoly.me/register', 'description': SEO_DESC, 'publisher': {'@id': f'{SITE}/#organisation'},
      'offers': [
-       {'@type': 'Offer', 'name': 'Free', 'price': '0', 'priceCurrency': 'EUR', 'description': 'Billets gratuits sans commission ; billets payants : 0,29 € + 2 %, plafonnée à 2,50 € par billet, hors frais de paiement.'},
-       {'@type': 'Offer', 'name': 'Pro', 'price': '29', 'priceCurrency': 'EUR', 'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': '29', 'priceCurrency': 'EUR', 'billingDuration': 'P1M', 'unitText': 'mois'}, 'description': 'Commission plafonnée à 1 € par billet, hors frais de paiement ; marque, domaine personnalisé, plan de salle, équipe.'},
+       {'@type': 'Offer', 'name': 'Evoly', 'price': '0', 'priceCurrency': 'EUR', 'description': 'Gratuit pour l’organisateur, sans abonnement ni commission. Frais de service payés par l’acheteur : 0,49 € + 3 % par billet payant, plafonnés à 1,49 € ; aucun frais sur les billets gratuits.'},
      ]},
     {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': _strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': _strip(a)}} for q, a in FAQ]},
   ],

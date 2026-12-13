@@ -27,15 +27,17 @@ Polices : Archivo Black, Archivo 300/700, Poppins 400/500/600, Yellowtail.
 - Textes et sections : `BODY` dans `build.py`.
 - FAQ : liste `FAQ`.
 - Tableau « ce qu'on fait de plus » : liste `ROWS`.
-- Offres : `FREE_LIST` et `PRO_LIST`.
+- Formule unique (gratuite, toutes les fonctions) : `PLAN_LIST`.
+- Les deux questions sur les frais (accueil et pages) : `FAQ_REVENUE` et `FAQ_PAYMENT` dans `pages.py`.
 - Moyens de paiement affichés : `PMS`.
 - Maquette des e-mails automatiques : `MAILS`.
-- Liens vers l'app : `REGISTER`, `REGISTER_PRO` et `LOGIN`, en haut de `build.py`.
+- Liens vers l'app : `REGISTER` et `LOGIN`, en haut de `build.py`.
 - Simulateur : bloc « calculateur » dans `app.js`.
-  - Commission : 0,15 € + 1,5 % par billet, plafonnée à 1 € en Free et 0,70 € en Pro.
-  - Abonnement Pro : 29 € par mois.
-  - Frais bancaires : ceux de Mollie, non comptés par le simulateur (commission seule) ; grille de référence de l'app, `MOLLIE_REFERENCE_EUR` dans `packages/core/src/bankFees.ts` (carte européenne : 1,8 % + 0,25 €).
+  - Evoly : 0 € facturé à l'organisateur (ni abonnement ni commission, `docs/FRAIS_DE_SERVICE.md`). Les frais de service payés par l'acheteur (0,49 € + 3 %, plafond 1,49 €) n'y figurent pas : ils ne s'expliquent que dans la FAQ et les conditions.
+  - Frais bancaires : ceux de Mollie, à la charge de l'organisateur, non comptés par le simulateur (la note sous le simulateur le dit).
   - Tarifs des 9 concurrents : liste `RIVALS`, relevés en septembre 2026.
+- Pages de comparaison et de fonctions : `pages.py` (`EVOLY_FEE`, `SERVICE_FEE`, `MOLLIE_FEE`, `PASSED_ON`).
+- Textes légaux : `legal/*.md`, version affichée dans `legal.py` (`VERSIONS`).
 
 Au build, la typographie française est ajoutée automatiquement : espaces insécables avant ?, !, :, % et €, et pas de coupure dans « e-mail », « J-7 » ou les formules de prix.
 
@@ -47,6 +49,9 @@ Au build, la typographie française est ajoutée automatiquement : espaces insé
 
 ## Points à valider
 
-- Les réponses de la FAQ : versements, fin de l'essai Pro, résiliation, domaine personnalisé, annulation d'un événement, comparaison avec HelloAsso.
-- Qui paie les frais sur une revente : le vendeur ou l'acheteur.
+- Les réponses de la FAQ : versements, annulation d'un événement, comparaison avec HelloAsso.
+- Pages de comparaison : si Weezevent et Billetweb laissent bien l'organisateur reporter leur commission sur l'acheteur (`PASSED_ON` dans `pages.py`), et la note du simulateur (frais de paiement comptés chez les concurrents, pas chez Evoly).
+- La démonstration d'achat du haut de page affiche un total sans ligne « Frais de service ».
+- Les images d'aperçu (`static/og*.png`) portent encore l'ancienne phrase de l'accueil : les refaire avec `tools/og.mjs`, puis augmenter `OG_VERSION`.
+- Les textes légaux du 13 décembre 2026 (`legal/cgu.md`, `legal/conditions-de-vente.md`) : à relire avant la mise en production.
 - Les moyens de paiement réellement activés dans Mollie : Evoly demande les cartes, Bancontact et Apple Pay sur le profil Mollie de chaque organisateur, alors que la page cite aussi Google Pay, PayPal, Klarna, TWINT, etc.

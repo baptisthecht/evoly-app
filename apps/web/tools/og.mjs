@@ -19,7 +19,7 @@ const paths = Object.fromEntries(
 );
 const src = JSON.parse(readFileSync(join(WEB, "i18n/source.json"), "utf8"));
 const hash = (fr) => Object.keys(src).find((h) => src[h] === fr);
-const PHRASE = ["votre prochain", "événement", "commence ici"].map(hash);
+const PHRASE = ["Billetterie", "en ligne", "100 % gratuite"].map(hash);
 const LANGS = ["fr", "en", "nl", "de", "es", "it", "pt"];
 const words = (lang) => {
   if (lang === "fr") return PHRASE.map((h) => src[h]);

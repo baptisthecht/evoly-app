@@ -57,16 +57,25 @@ TILES = [
     ('7 langues', 'Une billetterie en 7 langues : chaque acheteur achète et reçoit ses billets dans sa langue.'),
     ('Et aussi', 'Les prix dynamiques, le plan de salle, les ambassadeurs, et les options comme le vestiaire ou les jetons boissons.'),
 ]
-EVOLY_FEE = '0,29 € + 2 %, plafonnée à 2,50 € en Free ou 1 € en Pro'
-MOLLIE_FEE = 'Frais de Mollie au coût réel, selon le moyen de paiement, en plus de la commission'
-FAQ_SUB = ('Evoly impose-t-il un abonnement ?', 'Non : l’offre Free est sans abonnement ni engagement. L’offre Pro plafonne la commission à 1 € par billet et ajoute des fonctions avancées, avec 14 jours d’essai gratuit, sans carte bancaire. À la fin de l’essai, abonnez-vous au mois ou à l’année pour garder Pro, par carte ou Bancontact sur la page sécurisée de Mollie ; sinon, vous repassez en Free sans rien perdre. L’abonnement est résiliable à tout moment, avec effet à la fin de la période payée.')
+# modèle de décembre 2026 (docs/FRAIS_DE_SERVICE.md) : gratuit pour l'organisateur, frais de service payés par l'acheteur
+EVOLY_FEE = '0 € pour l’organisateur'
+SERVICE_FEE = '0,49 € + 3 %, plafonnés à 1,49 € par billet'
+MOLLIE_FEE = 'Frais de Mollie, selon sa grille tarifaire, à la charge de l’organisateur'
+# les deux questions sur les frais, les mêmes sur l'accueil (build.py) et sur les pages
+FAQ_REVENUE = ('Comment se rémunère Evoly ?', 'Evoly est gratuit pour les organisateurs. Des frais de service sont appliqués aux acheteurs lors du paiement : 0,49 € + 3 % par billet payant, plafonnés à 1,49 €. Les billets gratuits en sont exemptés.')
+FAQ_PAYMENT = ('Y a-t-il des frais de paiement ?', 'Les paiements sont encaissés sur votre compte Mollie. Mollie applique ses propres frais de transaction, selon sa grille tarifaire.')
+FAQ_SUB = ('Evoly impose-t-il un abonnement ?', 'Non. Evoly ne facture ni abonnement ni commission aux organisateurs.')
+# Weezevent : option « Ajouter des frais » d'un tarif (aide « Gérer les frais sur mes tarifs », lue le 13 décembre 2026).
+# Billetweb : page des tarifs illisible ce jour-là, rien d'affirmé.
+PASSED_ON = 'Des frais, si l’organisateur en ajoute à ses tarifs'
+NOT_STATED = 'Non précisé dans ses tarifs publics'
 CMP_LINKS = [('eventbrite', 'Evoly ou Eventbrite'), ('weezevent', 'Evoly ou Weezevent'), ('billetweb', 'Evoly ou Billetweb')]
 
 def _duel(other):
     name, chip, big, sub, small = other
     return ('<div class="cmp-duel">'
             '<div class="cmp-card cmp-card--evoly"><div class="cmp-card__head"><span class="cmp-card__name">Evoly</span><span class="cmp-chip">Revente incluse</span></div>'
-            '<span class="cmp-card__big">0,29 € + 2 %</span><span>plafonnée à 1 € par billet en Pro, 2,50 € en Free</span><span class="cmp-card__small">Frais de Mollie au coût réel, en plus</span></div>'
+            '<span class="cmp-card__big">0 €</span><span>pour l’organisateur, sans abonnement ni commission</span><span class="cmp-card__small">Frais de service payés par l’acheteur, frais de paiement de Mollie à la charge de l’organisateur</span></div>'
             '<span class="cmp-vs" aria-hidden="true">VS</span>'
             f'<div class="cmp-card cmp-card--other"><div class="cmp-card__head"><span class="cmp-card__name">{name}</span><span class="cmp-chip">{chip}</span></div>'
             f'<span class="cmp-card__big">{big}</span><span>{sub}</span><span class="cmp-card__small">{small}</span></div></div>')
@@ -85,27 +94,26 @@ def _calculator():
     ticks_x = ''.join(f'<text x="{48 + v * 2.5:g}" y="232" text-anchor="middle" data-x="{v}">{v} €</text>' for v in (0, 50, 100, 150, 200))
     ticks_y = ''.join(f'<text x="40" y="{210 - v * 15 + 4:g}" text-anchor="end" data-y="{v}">{v} €</text>' for v in (0, 4, 8, 12))
     grid = ''.join(f'<line x1="48" y1="{210 - v * 15:g}" x2="548" y2="{210 - v * 15:g}" class="cmp-chart__grid"/>' for v in (4, 8, 12))
-    return ('<section class="cmp-sec" aria-labelledby="cmp-calc-t"><h2 id="cmp-calc-t" class="cmp-h2">Combien économisez-vous ?</h2>'
-            '<p class="cmp-lede">Frais de plateforme par billet, hors frais de paiement des deux côtés : Mollie au coût réel chez Evoly, frais de traitement chez Eventbrite.</p>'
+    return ('<section class="cmp-sec" aria-labelledby="cmp-calc-t"><h2 id="cmp-calc-t" class="cmp-h2">Les frais par billet, comparés</h2>'
+            '<p class="cmp-lede">Frais de plateforme par billet, hors frais de paiement des deux côtés. Chez Evoly, ils sont payés par l’acheteur. Chez Eventbrite, ils sont payés par l’acheteur ou pris en charge par l’organisateur, selon le réglage du billet.</p>'
             '<div class="cmp-calc" data-cmp-calc><div class="cmp-calc__panel">'
             '<div><div class="cmp-calc__row"><label for="cmp-prix">Prix du billet</label><strong class="cmp-calc__price" data-out="price">30 €</strong></div>'
             '<input id="cmp-prix" type="range" min="5" max="200" step="1" value="30" data-in="price"></div>'
             '<div class="cmp-calc__row"><label for="cmp-billets">Billets vendus par an</label><input id="cmp-billets" type="number" min="0" max="100000" step="10" value="300" inputmode="numeric" data-in="tickets"></div>'
-            '<div class="cmp-calc__field"><span id="cmp-offre">Offre Evoly</span><div class="cmp-seg" role="group" aria-labelledby="cmp-offre"><button type="button" data-set="plan:free" aria-pressed="false">Free</button><button type="button" data-set="plan:pro" aria-pressed="true">Pro</button></div></div>'
             '<div class="cmp-calc__field"><span id="cmp-eb">Offre Eventbrite</span><div class="cmp-seg" role="group" aria-labelledby="cmp-eb"><button type="button" data-set="tier:a" aria-pressed="true">Essentials</button><button type="button" data-set="tier:b" aria-pressed="false">Professional</button></div></div>'
-            '<div class="cmp-result" aria-live="polite"><div class="cmp-calc__row"><span>Evoly, par billet</span><strong data-out="evoly">0,89 €</strong></div>'
+            '<div class="cmp-result" aria-live="polite"><div class="cmp-calc__row"><span>Evoly, par billet</span><strong data-out="evoly">1,39 €</strong></div>'
             '<div class="cmp-calc__row"><span>Eventbrite, par billet</span><strong data-out="eb">1,54 €</strong></div>'
-            '<div class="cmp-gain"><span class="cmp-gain__label">Vous économisez</span><span class="cmp-gain__big"><span data-out="gain">195 €</span> <small>par an</small></span>'
-            '<span class="cmp-gain__label">soit <span data-out="per">0,65 €</span> de moins par billet</span></div></div></div>'
+            '<div class="cmp-gain"><span class="cmp-gain__label">Écart de frais</span><span class="cmp-gain__big"><span data-out="gain">45 €</span> <small>par an</small></span>'
+            '<span class="cmp-gain__label">soit <span data-out="per">0,15 €</span> de moins par billet avec Evoly</span></div></div></div>'
             '<div class="cmp-calc__panel"><h3 class="cmp-calc__h">Frais par billet, selon son prix</h3>'
-            '<svg class="cmp-chart" viewBox="0 0 640 250" role="img" aria-label="Frais de plateforme par billet selon son prix, de 5 à 200 € : la commission d’Evoly est plafonnée, celle d’Eventbrite augmente avec le prix.">'
+            '<svg class="cmp-chart" viewBox="0 0 640 250" role="img" aria-label="Frais de plateforme par billet selon son prix, de 5 à 200 € : les frais de service d’Evoly sont plafonnés à 1,49 €, ceux d’Eventbrite augmentent avec le prix.">'
             '<line x1="48" y1="210" x2="548" y2="210" class="cmp-chart__axis"/>' + grid + ticks_y + ticks_x +
             '<line x1="123" y1="24" x2="123" y2="210" class="cmp-chart__mark" data-mark/>'
-            '<polyline class="cmp-chart__eb" data-line="eb" points=""/><polyline class="cmp-chart__free" data-line="free" points=""/><polyline class="cmp-chart__pro" data-line="pro" points=""/>'
-            '<circle class="cmp-chart__dot-eb" r="7" cx="123" cy="187" data-dot="eb"/><circle class="cmp-chart__dot" r="7" cx="123" cy="197" data-dot="evoly"/>'
+            '<polyline class="cmp-chart__eb" data-line="eb" points=""/><polyline class="cmp-chart__pro" data-line="evoly" points=""/>'
+            '<circle class="cmp-chart__dot-eb" r="7" cx="123" cy="187" data-dot="eb"/><circle class="cmp-chart__dot" r="7" cx="123" cy="189" data-dot="evoly"/>'
             '<text x="556" y="102" class="cmp-chart__label cmp-chart__label--eb" data-label="eb"><tspan data-eb-name="a">Eventbrite Essentials</tspan><tspan data-eb-name="b" style="display:none">Eventbrite Professional</tspan></text>'
-            '<text x="556" y="176" class="cmp-chart__label">Evoly Free</text><text x="556" y="199" class="cmp-chart__label">Evoly Pro</text></svg>'
-            '<p class="cmp-note">Le repère rose suit le prix choisi : au-delà de quelques euros, la commission d’Evoly cesse de grimper, elle est plafonnée.</p></div></div></section>'
+            '<text x="556" y="192" class="cmp-chart__label">Evoly</text></svg>'
+            '<p class="cmp-note">Le repère rose suit le prix choisi. À partir de 33,34 €, les frais de service d’Evoly restent à 1,49 € par billet.</p></div></div></section>'
             + CALC_JS)
 
 CALC_JS = """<script>(() => {
@@ -115,18 +123,17 @@ CALC_JS = """<script>(() => {
   const money = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money0 = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const $ = (q) => root.querySelector(q);
-  const st = { price: 30, tickets: 300, plan: 'pro', tier: 'a' };
+  const st = { price: 30, tickets: 300, tier: 'a' };
   const r2 = (v) => Math.round(v * 100) / 100;
-  const com = (p, cap) => Math.min(r2(0.29 + 0.02 * p), cap); // grille Evoly : 0,29 € + 2 %, plafonnée à 2,50 € (Free) ou 1 € (Pro)
+  const fee = (p) => Math.min(r2(0.49 + 0.03 * p), 1.49); // frais de service d'Evoly, payés par l'acheteur : 0,49 € + 3 %, plafonnés à 1,49 €
   const eb = (p, t) => (t === 'a' ? r2(0.035 * p + 0.49) : r2(0.055 * p + 0.99)); // grille Eventbrite France, relevée le 18 octobre 2026
   const X = (p) => 48 + p * 2.5, Y = (f) => 210 - f * 15;
   const pts = (fn) => { const a = []; for (let p = 0; p <= 200; p += 5) a.push(X(p).toFixed(1) + ',' + Y(fn(p)).toFixed(1)); return a.join(' '); };
-  $('[data-line="free"]').setAttribute('points', pts((p) => com(p, 2.5)));
-  $('[data-line="pro"]').setAttribute('points', pts((p) => com(p, 1)));
+  $('[data-line="evoly"]').setAttribute('points', pts(fee));
   root.querySelectorAll('[data-x]').forEach((t) => { t.textContent = money0.format(+t.dataset.x); });
   root.querySelectorAll('[data-y]').forEach((t) => { t.textContent = money0.format(+t.dataset.y); });
   const up = () => {
-    const ev = com(st.price, st.plan === 'pro' ? 1 : 2.5), ebf = eb(st.price, st.tier), diff = Math.max(0, r2(ebf - ev)), mx = X(st.price).toFixed(1);
+    const ev = fee(st.price), ebf = eb(st.price, st.tier), diff = Math.max(0, r2(ebf - ev)), mx = X(st.price).toFixed(1);
     $('[data-out="price"]').textContent = money0.format(st.price);
     $('[data-out="evoly"]').textContent = money.format(ev);
     $('[data-out="eb"]').textContent = money.format(ebf);
@@ -154,7 +161,7 @@ def comparison(key, name, other, cards, groups, note, when, lede, faq_switch, ca
         'title': f'Evoly ou {name} : comparatif des tarifs et des fonctions - Evoly',
         'desc': f'Evoly ou {name} ? Tarifs publics, revente, contrôle des entrées, paiement en un geste : ce qui change pour vous et pour vos participants.',
         'crumb': f'Evoly ou {name}',
-        'faq': [faq_switch, FAQ_SUB],
+        'faq': [faq_switch, FAQ_SUB, FAQ_REVENUE, FAQ_PAYMENT],
         'main': lambda p: (
             '<div class="cmp">'
             '<section class="cmp-hero" aria-labelledby="cmp-t"><div class="cmp-hero__text"><p class="cmp-kicker">Comparer</p>'
@@ -179,20 +186,20 @@ def _switch(de, name):
 CMP_PAGES = {
     'weezevent': comparison('weezevent', 'Weezevent', ('Weezevent', 'Revente sur mesure', '2,5 %', 'par billet, minimum 0,99 €', 'Frais bancaires inclus'),
         [('La revente est incluse', 'Vos participants revendent leur place en un lien, jamais au-dessus du prix d’achat. Chez Weezevent, la revente sécurisée fait partie des services sur mesure.', ICO_RESALE), CARD_PAY, CARD_SCAN],
-        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, '2,5 %, minimum 0,99 €'), ('Frais de paiement', MOLLIE_FEE, 'Inclus'), ('Billets gratuits', '0 €', 'Gratuits'), ('Versement des recettes', 'Sur votre compte Mollie, au fil des ventes', 'Tous les 15 jours')]),
+        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, '2,5 %, minimum 0,99 €'), ('Frais payés par l’acheteur', SERVICE_FEE, PASSED_ON), ('Frais de paiement', MOLLIE_FEE, 'Inclus'), ('Billets gratuits', '0 €', 'Gratuits'), ('Versement des recettes', 'Sur votre compte Mollie, au fil des ventes', 'Tous les 15 jours')]),
          ('Revente', [('Revente sécurisée', f'<span class="cmp-ok">{ICO_OK}Incluse</span>', 'Parmi les services sur mesure')])],
         'Tarifs publics relevés sur weezevent.com le 18 octobre 2026, pour une vente en ligne en euros.',
-        'Si vous vendez surtout des billets à petit prix, la commission de Weezevent, frais bancaires compris, revient souvent moins cher. Pour un festival qui veut le paiement sans espèces sur place, Weezevent propose aussi une solution complète. Evoly fait la différence sur tout ce qui est inclus d’office, sans service sur mesure à demander.',
+        'Si vous tenez à ce que vos acheteurs ne paient aucun frais en plus du prix du billet, Weezevent permet de prendre la commission à votre charge, frais bancaires compris. Pour un festival qui veut le paiement sans espèces sur place, Weezevent propose aussi une solution complète. Evoly fait la différence sur tout ce qui est inclus d’office, sans service sur mesure à demander.',
         'Deux billetteries en ligne sans abonnement obligatoire. Voici ce qui les distingue, tarifs publics à l’appui.', _switch('de ', 'Weezevent')),
     'billetweb': comparison('billetweb', 'Billetweb', ('Billetweb', 'Commission la plus basse', '0,29 € + 1 %', 'par billet acheté', 'Annoncés comme tout compris'),
         [CARD_RESALE, CARD_PAY, CARD_SCAN],
-        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, '0,29 € + 1 %'), ('Frais de paiement', MOLLIE_FEE, 'Annoncés comme compris : « et c’est tout »'), ('Billets gratuits', '0 €', 'Gratuits')])],
+        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, '0,29 € + 1 %'), ('Frais payés par l’acheteur', SERVICE_FEE, NOT_STATED), ('Frais de paiement', MOLLIE_FEE, 'Annoncés comme compris : « et c’est tout »'), ('Billets gratuits', '0 €', 'Gratuits')])],
         'Tarif public relevé sur billetweb.fr le 18 octobre 2026.',
-        'Si votre priorité absolue est la commission la plus basse, Billetweb est très compétitif. Evoly s’adresse aux organisateurs qui veulent une billetterie moderne, avec la revente, la liste d’attente, le paiement en un geste et le contrôle des entrées hors ligne inclus d’office.',
+        'Si vous préférez prendre les frais à votre charge pour que vos acheteurs paient le prix exact du billet, la commission de Billetweb est parmi les plus basses. Evoly s’adresse aux organisateurs qui veulent une billetterie moderne, avec la revente, la liste d’attente, le paiement en un geste et le contrôle des entrées hors ligne inclus d’office.',
         'Deux billetteries en ligne sans abonnement obligatoire. Voici ce qui les distingue, tarifs publics à l’appui.', _switch('de ', 'Billetweb')),
     'eventbrite': comparison('eventbrite', 'Eventbrite', ('Eventbrite', 'Place de marché connue', '3,5 % + 0,49 €', 'par billet en Essentials, 5,5 % + 0,99 € en Professional', 'Frais de traitement des paiements possibles en plus'),
-        [('Une commission plafonnée', 'Une commission plafonnée : 2,50 € maximum par billet en Free, 1 € en Pro. Chez Eventbrite, les frais suivent le prix du billet.', ICO_CAP), CARD_RESALE, CARD_SCAN],
-        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, 'Essentials : 3,5 % + 0,49 € · Professional : 5,5 % + 0,99 €'), ('Billet à 20 €', '0,69 €', '1,19 € à 2,09 €'), ('Billet à 50 €', '1 € en Pro, 1,29 € en Free', '2,24 € à 3,74 €'), ('Billet à 100 €', '1 € en Pro, 2,29 € en Free', '3,99 € à 6,49 €'), ('Frais de paiement', MOLLIE_FEE, 'Frais de traitement des paiements possibles en plus')])],
+        [('Gratuit pour l’organisateur', 'Evoly ne facture ni abonnement ni commission à l’organisateur. Les frais de service, payés par l’acheteur, sont plafonnés à 1,49 € par billet ; chez Eventbrite, les frais suivent le prix du billet.', ICO_CAP), CARD_RESALE, CARD_SCAN],
+        [('Tarifs publics', [('Commission par billet', EVOLY_FEE, 'Essentials : 3,5 % + 0,49 € · Professional : 5,5 % + 0,99 €'), ('Frais payés par l’acheteur', SERVICE_FEE, 'Les frais ci-dessus, sauf si l’organisateur les prend à sa charge'), ('Frais sur un billet à 20 €', '1,09 €, payés par l’acheteur', '1,19 € à 2,09 €'), ('Frais sur un billet à 50 €', '1,49 €, payés par l’acheteur', '2,24 € à 3,74 €'), ('Frais sur un billet à 100 €', '1,49 €, payés par l’acheteur', '3,99 € à 6,49 €'), ('Frais de paiement', MOLLIE_FEE, 'Frais de traitement des paiements possibles en plus')])],
         'Grille publique d’Eventbrite pour la France (offres Essentials et Professional), relevée sur eventbrite.fr le 18 octobre 2026. Frais de plateforme seuls, hors frais de paiement des deux côtés : <a href="https://www.eventbrite.fr/organizer/compare-packages/" target="_blank" rel="noopener nofollow">voir la grille d’Eventbrite</a>.',
         'Eventbrite est une place de marché très connue, où un large public découvre des événements. Si votre priorité est d’être trouvé par des gens qui ne vous connaissent pas encore, c’est un vrai atout. Si vous vendez surtout à votre propre public, vos frais et votre marque comptent davantage.',
         'Deux billetteries en libre-service, deux façons de facturer. Voici les différences, chiffres à l’appui.', _switch('d’', 'Eventbrite'), calculator=True),
@@ -205,7 +212,7 @@ PAGES = {
         'crumb': 'Ouverture des ventes',
         'faq': [
             ('Que voient les visiteurs avant la publication ?', 'Au choix : rien, ils sont redirigés vers la page de votre organisation, ou une page d’annonce floutée avec votre texte et un décompte. Le titre, la description et l’affiche ne sont jamais révélés.'),
-            ('La prévente privée est-elle incluse dans l’offre gratuite ?', 'Non, elle fait partie de l’offre Pro, que vous pouvez essayer gratuitement pendant 14 jours, sans carte bancaire. La publication programmée, le décompte et « Prévenez-moi » sont inclus dans toutes les offres.'),
+            ('La prévente privée est-elle incluse ?', 'Oui, comme toutes les fonctions.'),
             ('Comment les acheteurs utilisent-ils un code de prévente ?', 'Ils le saisissent sur la page de l’événement, ou cliquent sur le lien personnel que vous leur envoyez : l’achat s’ouvre aussitôt, même si l’événement n’est pas encore public.'),
         ],
         'main_class': 'page spaced',
@@ -223,7 +230,7 @@ PAGES = {
         'desc': 'Prévente, tarif normal, tarif du jour J : faites évoluer automatiquement le prix de vos billets selon la date d’achat ou le nombre de places vendues.',
         'crumb': 'Prix dynamiques',
         'faq': [
-            ('Les prix dynamiques sont-ils inclus dans l’offre gratuite ?', 'Non, ils font partie de l’offre Pro, que vous pouvez essayer gratuitement pendant 14 jours, sans carte bancaire.'),
+            ('Les prix dynamiques sont-ils inclus ?', 'Oui, comme toutes les fonctions.'),
             ('Quel prix paie un participant ?', 'Celui du palier en vigueur au moment de sa commande : la page de vente affiche toujours le prix actuel.'),
         ],
         'main_class': 'page spaced',
@@ -241,8 +248,8 @@ PAGES = {
         'desc': 'Vos couleurs, votre logo et votre domaine sur votre billetterie, des e-mails envoyés automatiquement à vos participants, sans mention d’Evoly.',
         'crumb': 'Votre marque',
         'faq': [
-            ('Puis-je retirer la mention d’Evoly de ma billetterie ?', 'Oui, avec l’offre Pro : votre page de vente n’affiche que vos couleurs et votre logo.'),
-            ('Puis-je utiliser mon propre nom de domaine ?', 'Oui, avec l’offre Pro. Le certificat SSL est installé automatiquement.'),
+            ('Puis-je retirer la mention d’Evoly de ma billetterie ?', 'Oui : votre page de vente n’affiche que vos couleurs et votre logo.'),
+            ('Puis-je utiliser mon propre nom de domaine ?', 'Oui. Le certificat SSL est installé automatiquement.'),
         ],
         'main_class': 'page spaced',
         'raw': lambda: {'demo': refonte.partial('votre-marque'), 'final': refonte.FINAL_HTML},
@@ -264,7 +271,7 @@ PAGES = {
             ('Puis-je changer la place d’un participant ?', 'Oui, dans la même catégorie : l’ancienne place est libérée et le participant reçoit un e-mail avec sa nouvelle place.'),
         ],
         'main': lambda p: (
-            hero('le plan de salle, <span class="script">enfin simple</span>.', 'Théâtre, gala, conférence ou stade : dessinez votre salle en quelques minutes, vendez des places numérotées et laissez Evoly choisir les meilleures pour vos participants.', 'Créer mon plan de salle', 'Inclus dans l’offre Pro, avec 14 jours d’essai gratuit.')
+            hero('le plan de salle, <span class="script">enfin simple</span>.', 'Théâtre, gala, conférence ou stade : dessinez votre salle en quelques minutes, vendez des places numérotées et laissez Evoly choisir les meilleures pour vos participants.', 'Créer mon plan de salle')
             + block('Pour vous, l’organisateur', items([
                 'Dix modèles prêts à l’emploi : théâtre, salle, gala, fosse, église, cabaret, conférence, aréna, stade et plan vierge.',
                 'Un éditeur visuel : rangs droits ou en arc, tables rondes ou rectangulaires, zones debout, scène et repères.',
@@ -282,44 +289,43 @@ PAGES = {
             ]), dark=True)
             + block('Vos ventes, place par place', '<p class="pg__p">Une carte de chaleur montre les places qui partent en premier et celles qui restent, pour ajuster vos catégories et vos prix d’un événement à l’autre.</p>')
             + block('Questions fréquentes', faq(p['faq']))
-            + cta('Votre salle, en ligne aujourd’hui.', 'Le plan de salle est inclus dans l’offre Pro, à 29 € par mois.', 'Essayer le Pro 14 jours')
+            + cta('Votre salle, en ligne aujourd’hui.', 'Le plan de salle est inclus, comme toutes les fonctions.', 'Créer mon plan de salle')
         ),
     },
     'associations': {
         'title': 'Billetterie en ligne pour associations, sans abonnement - Evoly',
-        'desc': 'Billetterie en ligne pour associations et clubs : 0 % sur les billets gratuits, aucun don suggéré aux participants et une commission plafonnée.',
+        'desc': 'Billetterie en ligne pour associations et clubs : gratuite pour l’organisateur, sans abonnement ni commission, et sans don suggéré aux participants.',
         'crumb': 'Associations',
         'faq': [
-            ('Faut-il être une association pour utiliser Evoly ?', 'Non : Evoly s’adresse à tous les organisateurs. Les associations y trouvent une offre sans abonnement et sans commission sur les billets gratuits.'),
+            ('Faut-il être une association pour utiliser Evoly ?', 'Non : Evoly s’adresse à tous les organisateurs. Les associations y trouvent une billetterie sans abonnement ni commission.'),
+            FAQ_REVENUE,
+            FAQ_PAYMENT,
             ('Comment l’argent arrive-t-il sur le compte de l’association ?', 'Les paiements passent par Mollie : les recettes sont versées sur le compte bancaire de l’association, via son propre compte Mollie.'),
         ],
         'main': lambda p: (
             hero('la billetterie des <span class="script">associations</span>.', 'Soirée, gala, tournoi ou spectacle de fin d’année : créez votre billetterie en quelques minutes, sans abonnement et sans carte bancaire.', 'Créer la billetterie de mon association')
             + block('Pensée pour les associations', items([
-                '0 % de commission sur les billets gratuits, toujours, et sans limite.',
-                'Aucun pourboire ni don pré-coché : vos participants paient exactement le prix du billet.',
-                'Vous indiquez le montant que vous souhaitez percevoir : le prix de vente est calculé automatiquement.',
+                'Evoly ne facture ni abonnement ni commission à votre association.',
+                'Aucun frais sur les billets gratuits, sans limite de nombre.',
+                'Aucun pourboire ni don pré-coché au moment du paiement.',
                 'Vos bénévoles scannent les entrées depuis leur téléphone, avec un simple lien, sans créer de compte.',
                 'Un participant empêché peut revendre sa place en partageant un lien : vous n’avez plus de remboursements à gérer.',
                 'Codes promo pour vos membres, questions personnalisées à l’inscription et statistiques en direct.',
             ]))
-            + block('Quels sont les frais ?', '<div class="pg__table" role="region" aria-label="Commission Evoly selon le prix du billet" tabindex="0"><table><thead><tr><th scope="col">Prix du billet</th><th scope="col">Commission Evoly</th></tr></thead><tbody>'
-                    '<tr><td>Billet gratuit</td><td>0 €</td></tr><tr><td>5 €</td><td>0,39 €</td></tr><tr><td>10 €</td><td>0,49 €</td></tr><tr><td>20 €</td><td>0,69 €</td></tr></tbody></table></div>'
-                    '<p class="pg__note">Offre Free, sans abonnement. Commission hors frais de paiement : les frais de Mollie s’appliquent au coût réel, selon le moyen de paiement, sans marge d’Evoly.</p>', dark=True)
             + block('Questions fréquentes', faq(p['faq']))
             + cta('Mettez votre prochain événement en ligne en quelques minutes.', 'Gratuit, sans engagement et sans carte bancaire.', 'Commencer gratuitement')
         ),
     },
     'about': {
         'title': 'Qui sommes-nous - Evoly',
-        'desc': 'Evoly est une billetterie en ligne européenne et indépendante, éditée par Evoly Solutions : commission plafonnée, sans frais ajoutés pour les participants.',
+        'desc': 'Evoly est une billetterie en ligne européenne et indépendante, éditée par Evoly Solutions et gratuite pour les organisateurs.',
         'crumb': 'Qui sommes-nous',
         'faq': [],
         'main': lambda p: (
             hero('qui <span class="script">sommes-nous ?</span>', 'Evoly est une billetterie en ligne européenne et indépendante, conçue pour les organisateurs d’événements.', 'Créer mon premier événement')
-            + block('Notre conviction', '<p class="pg__p">Vendre des billets ne devrait réserver aucune mauvaise surprise, ni à l’organisateur ni au public. Evoly applique une commission claire et plafonnée, n’ajoute aucun frais au prix des billets et propose des outils complets, du paiement mobile au plan de salle.</p>')
+            + block('Notre conviction', '<p class="pg__p">Vendre des billets ne devrait réserver aucune mauvaise surprise, ni à l’organisateur ni au public. Evoly ne facture ni abonnement ni commission à l’organisateur, affiche à l’acheteur le total à payer avant le paiement et propose des outils complets, du paiement mobile au plan de salle.</p>')
             + block('Nos principes', items([
-                'Transparence : une commission claire et plafonnée, connue d’avance.',
+                'Transparence : des frais de service plafonnés, affichés à l’acheteur avant le paiement.',
                 'Simplicité : votre événement en ligne en quelques minutes, sans formation.',
                 'Respect des données : hébergement dans l’Union européenne, conformément au RGPD.',
                 'Disponibilité : pour toute question, écrivez-nous à hello@evoly.me.',

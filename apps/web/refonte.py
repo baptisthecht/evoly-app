@@ -1,4 +1,4 @@
-"""Refonte de l'accueil (étiquettes des sections, bento, offre Pro, fin de page) et contenu des pages Prix dynamiques et Votre marque.
+"""Refonte de l'accueil (étiquettes des sections, bento, trois outils, fin de page) et contenu des pages Prix dynamiques et Votre marque.
 La transformation s'applique à l'accueil français généré, avant la traduction ; les textes ajoutés sont traduits comme les autres."""
 import os, re
 
@@ -42,15 +42,15 @@ def transform_home(home):
            '<span class="v4-seats">' + ''.join('<i class="on"></i>' if k in (12, 13, 14, 21, 22, 23) else '<i></i>' for k in range(36)) + '</span>']
     HREF = ['/prix-dynamiques/', '/votre-marque/', '/plan-de-salle/']
     CARTES = ''.join(f'<li class="v4-reveal"><a class="v4-pc" href="{HREF[k]}"><span class="v4-pc__vis" aria-hidden="true">{VIS[k]}</span><h3 class="v4-pc__t">{t}</h3><p>{d}</p><span class="v4-pc__go" aria-hidden="true">{ARROW}</span></a></li>' for k, (t, d) in enumerate(pc))
-    seg = head.replace('<section class="pro"', '<section class="pro v4-pro"', 1).replace('<h2', '<h2 data-eyebrow="Offre Pro"', 1) + '<div class="v4-pro__stage">' + draw("v4-pro__line", "0 0 1200 300", "M-10 230 C 160 300, 260 40, 470 110 S 760 290, 930 170 S 1120 30, 1210 70", 6) + f'<ul class="v4-pro__grid" role="list">{CARTES}</ul></div></section>'
+    seg = head.replace('<section class="pro"', '<section class="pro v4-pro"', 1).replace('<h2', '<h2 data-eyebrow="Inclus"', 1) + '<div class="v4-pro__stage">' + draw("v4-pro__line", "0 0 1200 300", "M-10 230 C 160 300, 260 40, 470 110 S 760 290, 930 170 S 1120 30, 1210 70", 6) + f'<ul class="v4-pro__grid" role="list">{CARTES}</ul></div></section>'
     h = h[:a] + seg + h[b:]
     m = re.search(r'<section class="panel panel--dark final".*?</section>', h, re.S); fin = m.group(0)
     liens = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>([^<]+)</a>', fin)
-    reg = next(u for u, t in liens if 'premier' in t); pro = next(u for u, t in liens if 'Pro' in t)
+    reg = next(u for u, t in liens if 'premier' in t)
     FINAL = fin
     FINAL = re.sub(r'\s*<div class="bigo bigo--c">.*?</div>(?=\s*<div class="bigo bigo--d">)', '', FINAL, count=1, flags=re.S)
     FINAL = re.sub(r'\s*<div class="final__wrap">.*?</div></div>', '', FINAL, count=1, flags=re.S)
-    FINAL = re.sub(r'<div class="final__ctas">.*?</div>', f'<div class="final__ctas v4-final__ctas"><a class="v4-cta" href="{reg}" target="_blank" rel="noopener"><span class="v4-cta__pill">Créer mon premier événement</span><span class="v4-cta__round" aria-hidden="true">{ARROW}</span></a><a class="v4-link" href="{pro}" target="_blank" rel="noopener">Essayer Pro 14 jours</a></div>', FINAL, count=1, flags=re.S)
+    FINAL = re.sub(r'<div class="final__ctas">.*?</div>', f'<div class="final__ctas v4-final__ctas"><a class="v4-cta" href="{reg}" target="_blank" rel="noopener"><span class="v4-cta__pill">Créer mon premier événement</span><span class="v4-cta__round" aria-hidden="true">{ARROW}</span></a></div>', FINAL, count=1, flags=re.S)
     FINAL = FINAL.replace('aria-labelledby="final-title">', 'aria-labelledby="final-title">' + draw("v4-final__line", "0 0 1000 200", "M-10 150 C 120 170, 250 165, 290 110 C 320 65, 250 30, 205 52 C 160 75, 215 122, 330 122 C 560 122, 850 90, 1010 12", 7), 1)
     assert 'v4-cta' in FINAL and 'bigo--d' in FINAL and 'bigo--c' not in FINAL and 'final__logo' not in FINAL
     h = h.replace(fin, FINAL, 1)
@@ -62,7 +62,7 @@ def partial(name):
     return open(os.path.join(HERE, 'partials', name + '.html'), encoding='utf-8').read()
 
 
-def page_hero(h1, lede, eyebrow='Offre Pro'):
+def page_hero(h1, lede, eyebrow='Inclus'):
     return f'<section class="v4-phero"><p class="v4-eyebrow">{eyebrow}</p><h1>{h1}</h1><p class="lede">{lede}</p></section>'
 
 
@@ -72,18 +72,18 @@ def page_steps(steps):
 
 
 def launch_bento():
-    """Page « Ouverture des ventes » : publication programmée, « Prévenez-moi », prévente privée (Pro) et lien d'aperçu."""
+    """Page « Ouverture des ventes » : publication programmée, « Prévenez-moi », prévente privée et lien d'aperçu."""
     return (
         '<section class="field lx" aria-labelledby="lx-title">'
         '<h2 class="h2" id="lx-title" data-eyebrow="Le lancement">un lancement <span class="script">réussi</span>.</h2>'
-        '<p class="lede">Annoncez votre événement, faites monter l’attente et ouvrez les ventes à la seconde près. La publication programmée, le décompte et « Prévenez-moi » sont inclus dans toutes les offres.</p>'
+        '<p class="lede">Annoncez votre événement, faites monter l’attente et ouvrez les ventes à la seconde près.</p>'
         '<ul class="field__grid" role="list">'
         '<li class="field__card field__card--big"><div class="lx-cd" aria-hidden="true"><span><b>03</b>jours</span><span><b>12</b>heures</span><span><b>45</b>minutes</span></div>'
         '<h3 class="h3 field__t">Publication programmée</h3><p>Choisissez la date et l’heure : votre événement devient public à la seconde près. Avant, il reste invisible, ou s’annonce par une page floutée avec votre texte et un décompte.</p></li>'
         '<li class="field__card v4-b v4-b--lilas"><div class="lx-input" aria-hidden="true"><span>lea@exemple.be</span><b>M’avertir</b></div>'
         '<h3 class="h3 field__t">Prévenez-moi</h3><p>Les visiteurs laissent leur e-mail et reçoivent un message dès l’ouverture des ventes. Ils peuvent aussi l’ajouter à leur agenda.</p></li>'
         '<li class="field__card v4-b v4-b--rose"><p class="lx-code" aria-hidden="true">MEMBRES2026</p>'
-        '<h3 class="h3 field__t">Prévente privée <span class="lx-pro">Pro</span></h3><p>Des codes qui ouvrent l’achat avant tout le monde, pour vos adhérents ou la presse : à usage unique, partagés ou à usages multiples.</p></li>'
+        '<h3 class="h3 field__t">Prévente privée</h3><p>Des codes qui ouvrent l’achat avant tout le monde, pour vos adhérents ou la presse : à usage unique, partagés ou à usages multiples.</p></li>'
         '<li class="field__card field__card--wide v4-b v4-b--paper"><h3 class="h3 field__t">Lien d’aperçu</h3><p>Montrez la page complète à votre équipe, aux artistes ou à la presse avant sa publication, sans qu’on puisse acheter.</p></li>'
         '</ul></section>'
     )
