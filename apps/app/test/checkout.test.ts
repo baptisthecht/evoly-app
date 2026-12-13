@@ -110,7 +110,7 @@ describe("réservation atomique (RG-BUY-01)", () => {
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(5);
   });
 
-  it("prix et commission calculés côté serveur", async () => {
+  it("prix et frais de service calculés côté serveur, en plus du prix, sans commission (RG-FEE-01, RG-FEE-06)", async () => {
     const { event, types } = await setup({
       quantities: [100],
       priceMinor: 2400,
@@ -122,9 +122,40 @@ describe("réservation atomique (RG-BUY-01)", () => {
     });
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
+      include: { items: true },
     });
-    expect(order.totalMinor).toBe(4800);
-    expect(order.applicationFeeMinor).toBe(154); // 2 × (0,29 € + 2 % de 24 €) en Free
+    expect(order.totalMinor).toBe(4800); // le prix des billets, sans les frais de service
+    expect(order.serviceFeeMinor).toBe(242); // 2 × (0,49 € + 3 % de 24 €) = 2 × 1,21 €
+    expect(order.applicationFeeMinor).toBe(0); // plus aucune commission prise à l'organisateur
+    expect(order.items).toEqual([
+      expect.objectContaining({
+        quantity: 2,
+        unitPriceMinor: 2400,
+        unitServiceFeeMinor: 121,
+        unitFeeMinor: 0,
+      }),
+    ]);
+    // TVA du pays de l'événement et grille figées dans la commande (RG-FEE-04, RG-FEE-33)
+    expect(order).toMatchObject({
+      serviceFeeVatBps: 2100,
+      serviceFeeVatCountry: "BE",
+      serviceFeeSnapshot: {
+        planId: "free",
+        currency: "EUR",
+        fixedMinor: 49,
+        rateBps: 300,
+        capMinor: 149,
+        vatCountry: "BE",
+        vatRateBps: 2100,
+        vatMention: "BE_VAT",
+      },
+    });
+    // ce que l'acheteur paie : billets et frais de service
+    expect(r).toMatchObject({
+      totalMinor: 4800,
+      serviceFeeMinor: 242,
+      payableMinor: 5042,
+    });
     expect(r.token).toBe(orderAccessToken(r.orderId, 1));
   });
 });
@@ -236,7 +267,7 @@ describe("validation de commande (RG-BUY-07)", () => {
 });
 
 import { PDFDocument } from "pdf-lib";
-import { ticketCommission } from "@evoly/core";
+import { ticketCommission, ticketServiceFee } from "@evoly/core";
 import { PromoRejected, updateTicketHolder } from "@/server/checkout";
 import { ticketsPdfFor } from "@/server/orders";
 import { getPlans } from "@/server/plans";
@@ -317,7 +348,7 @@ const promo = (
   });
 
 describe("codes promo (RG-PRM-01 à 05)", () => {
-  it("pourcentage : remise sur le prix, commission calculée sur le prix remisé", async () => {
+  it("pourcentage : remise sur le prix, frais de service calculés sur le prix remisé (RG-FEE-01)", async () => {
     const { event, types } = await setupWith([{ priceMinor: 2400 }]);
     const p = await promo(event.id, {
       code: "DIX",
@@ -333,18 +364,22 @@ describe("codes promo (RG-PRM-01 à 05)", () => {
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
     });
-    const terms = (await getPlans()).free.terms.EUR!;
+    const plans = await getPlans();
     expect(order).toMatchObject({
       subtotalMinor: 4800,
       discountMinor: 480,
       totalMinor: 4320,
       promoCodeId: p.id,
     });
-    expect(order.applicationFeeMinor).toBe(2 * ticketCommission(2160, terms));
+    // 0,49 € + 3 % de 21,60 € = 1,14 € par billet, sur le prix payé après le code promo
+    expect(ticketServiceFee(2160, plans.free.serviceTerms.EUR!)).toBe(114);
+    expect(order.serviceFeeMinor).toBe(228);
+    expect(ticketCommission(2160, plans.free.terms.EUR!)).toBe(0);
+    expect(order.applicationFeeMinor).toBe(0);
     expect(r.lines[0]!.unitPriceMinor).toBe(2160);
   });
 
-  it("gratuité : commande gratuite sans commission, compteur incrémenté au paiement, puis épuisé", async () => {
+  it("gratuité : commande gratuite sans frais de service ni commission, compteur incrémenté au paiement, puis épuisé", async () => {
     const { event, types } = await setupWith([{ priceMinor: 4500 }]);
     const p = await promo(event.id, {
       code: "INVITE",
@@ -359,9 +394,8 @@ describe("codes promo (RG-PRM-01 à 05)", () => {
     });
     expect(r).toMatchObject({ isFree: true, totalMinor: 0 });
     expect(
-      (await db.order.findUniqueOrThrow({ where: { id: r.orderId } }))
-        .applicationFeeMinor,
-    ).toBe(0);
+      await db.order.findUniqueOrThrow({ where: { id: r.orderId } }),
+    ).toMatchObject({ applicationFeeMinor: 0, serviceFeeMinor: 0 }); // billet gratuit : aucun frais (RG-FEE-03)
     expect(
       await submitBuyer(r.token, buyer(`invite.${rid()}@exemple.be`)),
     ).toEqual({ kind: "PAID" });

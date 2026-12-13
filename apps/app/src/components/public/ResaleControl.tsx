@@ -4,6 +4,7 @@ import {
   resaleBankFee,
   parseMajorToMinor,
   resaleAmounts,
+  ticketServiceFee,
   type FeeTerms,
 } from "@evoly/core";
 import { formatMoney, type Locale } from "@evoly/i18n";
@@ -25,6 +26,7 @@ export function ResaleControl({
   currency,
   faceValueMinor,
   terms,
+  serviceTerms,
   sellerPaidOnline = false,
   listing,
   canResell,
@@ -34,6 +36,8 @@ export function ResaleControl({
   currency: string;
   faceValueMinor: number;
   terms: FeeTerms;
+  /** Frais de service du futur acheteur : les frais bancaires déduits portent sur le prix et ces frais. */
+  serviceTerms: FeeTerms;
   /** Billet payé en ligne (Mollie) : le remboursement qui rend son argent au vendeur a des frais (RG-FEE-51). */
   sellerPaidOnline?: boolean;
   listing: {
@@ -118,7 +122,16 @@ export function ResaleControl({
   const minor = parseMajorToMinor(price);
   const amounts =
     minor != null && minor <= faceValueMinor
-      ? resaleAmounts(minor, terms, resaleBankFee(minor, sellerPaidOnline))
+      ? resaleAmounts(
+          minor,
+          terms,
+          minor > 0
+            ? resaleBankFee(
+                minor + ticketServiceFee(minor, serviceTerms),
+                sellerPaidOnline,
+              )
+            : 0,
+        )
       : null;
   return (
     <div className="grid w-full min-w-0 gap-3 rounded-md bg-surface-sunken p-3 text-left text-sm">
@@ -142,10 +155,7 @@ export function ResaleControl({
       </p>
       {amounts && minor! > 0 ? (
         <p className="text-xs text-ink-muted">
-          {t("feesExplained", {
-            commission: money(amounts.commissionMinor),
-            bank: money(amounts.bankFeeMinor),
-          })}
+          {t("feesExplained", { bank: money(amounts.bankFeeMinor) })}
         </p>
       ) : null}
       {error ? (

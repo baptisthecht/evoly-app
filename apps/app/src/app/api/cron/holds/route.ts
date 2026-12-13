@@ -1,7 +1,6 @@
 import { env } from "@/lib/env";
 import { releaseExpiredHolds } from "@/server/checkout";
 import { expireResaleListings } from "@/server/resale";
-import { applyTimedDowngrades } from "@/server/billing";
 import { dispatchWaitlist } from "@/server/waitlist";
 import { releaseExpiredShopHolds } from "@/server/shopCheckout";
 
@@ -19,6 +18,6 @@ export async function GET(req: Request) {
     shopReleased: await releaseExpiredShopHolds(), // boutique : produits retenus libérés (RG-SHOP-07)
     waitlist: await dispatchWaitlist(), // section 9.30 : places libérées proposées aux inscrits
     expiredListings: await expireResaleListings(),
-    downgraded: await applyTimedDowngrades(),
+    // formule unique (docs/FRAIS_DE_SERVICE.md) : plus d'e-mail de retour en Free, il ne retire plus aucune fonction
   });
 }

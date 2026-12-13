@@ -81,7 +81,7 @@ const doc = {
 };
 
 describe("rappels avant l'événement", () => {
-  it("trois rappels créés et activés par défaut, sans doublon ; offre gratuite refusée ; autre organisateur introuvable ; désactivation inscrite", async () => {
+  it("trois rappels créés et activés par défaut, sans doublon ; ouverts à une organisation sans abonnement ; autre organisateur introuvable ; désactivation inscrite", async () => {
     const { ctx, org, event } = await setup();
     const first = await eventReminders(event.id);
     // dans l'ordre de déclaration : une semaine, la veille, le jour même
@@ -91,10 +91,19 @@ describe("rappels avant l'événement", () => {
       ["REMINDER_J0", true],
     ]);
     expect(await eventReminders(event.id)).toHaveLength(3);
+    // formule unique : une organisation sans abonnement règle aussi ses rappels
     const free = await setup({ pro: false });
-    await expect(
-      setReminderEnabled(free.ctx, free.event.id, "REMINDER_J1", false),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
+    await eventReminders(free.event.id);
+    await setReminderEnabled(free.ctx, free.event.id, "REMINDER_J1", false);
+    expect(
+      (
+        await db.emailAutomation.findUniqueOrThrow({
+          where: {
+            eventId_type: { eventId: free.event.id, type: "REMINDER_J1" },
+          },
+        })
+      ).enabled,
+    ).toBe(false);
     const other = await setup();
     await expect(
       setReminderEnabled(ctx, other.event.id, "REMINDER_J1", false),
@@ -116,7 +125,7 @@ describe("rappels avant l'événement", () => {
 });
 
 describe("e-mails marketing automatiques", () => {
-  it("créés désactivés avec un sujet par défaut ; offre gratuite ou contenu vide refusés ; enregistrés avec le sujet nettoyé", async () => {
+  it("créés désactivés avec un sujet par défaut ; ouverts à une organisation sans abonnement ; contenu vide refusé ; enregistrés avec le sujet nettoyé", async () => {
     const { ctx, org, event } = await setup();
     const list = await eventMarketingAutomations(event.id);
     expect(list.length).toBeGreaterThan(0);
@@ -124,14 +133,19 @@ describe("e-mails marketing automatiques", () => {
       true,
     );
     const type = list[0]!.type as never;
+    // formule unique : une organisation sans abonnement enregistre aussi ses e-mails automatiques
     const free = await setup({ pro: false });
-    await expect(
-      saveMarketingAutomation(free.ctx, free.event.id, type, {
-        enabled: true,
-        subject: "Merci",
-        content: doc,
+    await eventMarketingAutomations(free.event.id);
+    await saveMarketingAutomation(free.ctx, free.event.id, type, {
+      enabled: true,
+      subject: "Merci",
+      content: doc,
+    });
+    expect(
+      await db.emailAutomation.findUniqueOrThrow({
+        where: { eventId_type: { eventId: free.event.id, type } },
       }),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
+    ).toMatchObject({ enabled: true, subject: "Merci" });
     await expect(
       saveMarketingAutomation(ctx, event.id, type, {
         enabled: true,

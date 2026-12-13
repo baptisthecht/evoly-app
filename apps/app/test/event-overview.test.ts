@@ -90,7 +90,7 @@ async function eventWithOrders() {
 }
 
 describe("vue d'ensemble d'un événement : chiffres", () => {
-  it("recette nette (montant net, sinon total), semaine, commandes, panier moyen ; capacité vide si un tarif est illimité", async () => {
+  it("recette au prix des billets, même pour une ancienne commande qui porte un net (RG-FEE-21), semaine, commandes, panier moyen ; capacité vide si un tarif est illimité", async () => {
     const e = await eventWithOrders();
     const o = await eventOverview(e.id, "Europe/Brussels", "14");
     expect([
@@ -100,7 +100,7 @@ describe("vue d'ensemble d'un événement : chiffres", () => {
       o.averageBasketMinor,
       o.ticketsSold,
       o.capacity,
-    ]).toEqual([4800, 1800, 2, 2500, 5, null]);
+    ]).toEqual([5000, 2000, 2, 2500, 5, null]);
   });
 
   it("ventes par jour dans le fuseau de l'événement : 7, 14 jours, ou depuis la première vente", async () => {

@@ -8,7 +8,7 @@ import {
   sql,
 } from "./helpers";
 
-test("finances : totaux, exports CSV et relevé mensuel en PDF", async ({
+test("finances : ventes, remboursements et total, exports CSV sans commission ni frais, anciens relevés de commissions en PDF (RG-FEE-21)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
@@ -20,10 +20,10 @@ test("finances : totaux, exports CSV et relevé mensuel en PDF", async ({
     2,
     `lea.${id}@exemple.be`,
   );
-  // commande payée simulée : 48 € dont 1,02 € de commission et 0,97 € de frais de paiement réels, payée le mois dernier
+  // commande payée simulée : 48 €, payée le mois dernier, avec 0,97 € de frais de paiement réels (jamais affichés)
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(
-    `update "Order" set "totalMinor" = 4800, "subtotalMinor" = 4800, "applicationFeeMinor" = 102, "paymentFeeMinor" = 97, "netMinor" = 4601, "paidAt" = date_trunc('month', now()) - interval '3 days' where "organizationId" = '${orgId}'`,
+    `update "Order" set "totalMinor" = 4800, "subtotalMinor" = 4800, "applicationFeeMinor" = 0, "paymentFeeMinor" = 97, "netMinor" = 4703, "paidAt" = date_trunc('month', now()) - interval '3 days' where "organizationId" = '${orgId}'`,
   );
   const reference = sql(
     `select reference from "Order" where "organizationId" = '${orgId}'`,
@@ -42,9 +42,27 @@ test("finances : totaux, exports CSV et relevé mensuel en PDF", async ({
   await page.goto(appUrl(`/o/${slug}/finances?period=ALL`));
   await expect(page.getByRole("heading", { name: "Finances" })).toBeVisible();
   const cards = page.getByRole("region", { name: "Totaux de la période" });
-  await expect(cards).toContainText("48,00");
-  await expect(cards).toContainText("1,02");
-  await expect(cards).toContainText("46,01");
+  // trois indicateurs au prix des billets : ventes, remboursements, total ; ni commission, ni frais bancaires, ni net
+  await expect(cards).toContainText(/Ventes\s*48,00/);
+  await expect(cards).toContainText(/Remboursements\s*0,00/);
+  await expect(cards).toContainText(/Total\s*48,00/);
+  await expect(cards).not.toContainText(/Commission|Frais bancaires|Net/);
+  await expect(cards).not.toContainText("47,03");
+  const byEvent = page.getByRole("table", { name: "Recettes par événement" });
+  await expect(byEvent.locator("thead th")).toHaveText([
+    "Événement",
+    "Billets",
+    "Ventes",
+    "Remboursements",
+    "Total",
+  ]);
+  // sans commission passée, pas de section des relevés
+  await expect(
+    page.getByRole("heading", { name: /relevés de commissions/i }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Télécharger le relevé" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: new RegExp(`Bal ${id}`) }),
   ).toBeVisible();
@@ -55,7 +73,10 @@ test("finances : totaux, exports CSV et relevé mensuel en PDF", async ({
   expect(csv.headers()["content-type"]).toContain("text/csv");
   const commandes = await csv.text();
   expect(commandes).toContain(`${reference};`);
-  expect(commandes.split("\r\n")[0]).toMatch(/;Options;Montant des options$/); // colonnes ajoutées en fin de ligne
+  const colonnes = commandes.split("\r\n")[0]!;
+  expect(colonnes).toMatch(/;Options;Montant des options$/); // colonnes ajoutées en fin de ligne
+  expect(colonnes).not.toMatch(/Commission|Frais bancaires|Net/);
+  expect(commandes).toContain(";48,00;0,00;EUR;");
   expect(commandes).toMatch(/;2 × Jeton boisson;6,00\r\n/);
 
   // section « Options et consommations » et export des options (RG-OPT-08)
@@ -75,7 +96,22 @@ test("finances : totaux, exports CSV et relevé mensuel en PDF", async ({
     .split("\r\n");
   expect(lignes).toHaveLength(2);
   expect(lignes[1]).toContain(`${reference};`);
-  expect(lignes[1]).toMatch(/;Jeton boisson;2;3,00;6,00;0,12;1;EUR;PAID$/);
+  expect(lignes[0]).not.toMatch(/Commission/);
+  expect(lignes[1]).toMatch(/;Jeton boisson;2;3,00;6,00;1;EUR;PAID$/);
+
+  // commande d'avant le 13 décembre 2026, avec 1,02 € de commission : la section « Anciens relevés de commissions »
+  // apparaît, le relevé du mois reste téléchargeable
+  sql(
+    `update "Order" set "applicationFeeMinor" = 102, "netMinor" = 4601 where id = '${orderId}'`,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Anciens relevés de commissions" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Evoly ne prélève plus de commission.", { exact: false }),
+  ).toBeVisible();
+  await expect(cards).toContainText(/Total\s*48,00/); // toujours sans commission dans les totaux
 
   await page
     .getByRole("link", { name: "Télécharger le relevé" })

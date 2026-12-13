@@ -57,13 +57,16 @@ describe("image d'aperçu : marque et mention Evoly selon l'offre effective (RG-
     expect((await hasFeatureForOrg(o.id, false)).hidePowered).toBe(false);
   });
 
-  it("en Free, et à la fin d'une offre attribuée par Evoly : ni marque ni retrait de la mention", async () => {
+  it("en Free, et à la fin d'une offre attribuée par Evoly : comme en Pro, marque appliquée et mention retirée sur demande", async () => {
     const free = (await getPlans()).free.features;
     const expected = {
       branded: hasFeature(free, "BRANDING"),
-      hidePowered: false,
+      hidePowered: hasFeature(free, "REMOVE_EVOLY_BRANDING"),
     };
-    expect(await hasFeatureForOrg((await org()).id, true)).toEqual(expected);
+    expect(expected).toEqual({ branded: true, hidePowered: true });
+    const sans = await org();
+    expect(await hasFeatureForOrg(sans.id, true)).toEqual(expected);
+    expect((await hasFeatureForOrg(sans.id, false)).hidePowered).toBe(false);
     const ended = await org({
       status: "ACTIVE",
       currentPeriodEnd: new Date(Date.now() - day),

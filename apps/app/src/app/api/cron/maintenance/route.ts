@@ -1,5 +1,4 @@
 import { env } from "@/lib/env";
-import { notifyGrantedProEnding } from "@/server/billing";
 import { aggregateDailyStats, purgeExpiredTokens } from "@/server/maintenance";
 import { syncMollieAccounts } from "@/server/mollieConnect";
 import { notifyFailedSettlements } from "@/server/mollieFinances";
@@ -20,7 +19,7 @@ export async function GET(req: Request) {
   return Response.json({
     purged: await purgeExpiredTokens(),
     dailyStats: await aggregateDailyStats(),
-    grantedProEnding: await notifyGrantedProEnding(),
+    // formule unique (docs/FRAIS_DE_SERVICE.md) : plus de préavis de fin d'une offre Pro attribuée par Evoly
     mollieAccounts: await syncMollieAccounts(),
     mollieFailedSettlements: await notifyFailedSettlements(),
     proBilling: await runProBilling(),

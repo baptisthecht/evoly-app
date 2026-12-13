@@ -1,4 +1,4 @@
-import { EUR_TERMS } from "@evoly/core";
+import { PLAN_FEATURES, SERVICE_FEE_EUR_TERMS } from "@evoly/core";
 import { describe, expect, it, vi } from "vitest";
 
 const store = vi.hoisted(() => ({
@@ -8,15 +8,29 @@ const store = vi.hoisted(() => ({
       id: "free",
       features: ["RESALE"],
       feeRateBps: 200,
+      serviceFeeRateBps: 300,
       currencyTerms: [
-        { currency: "EUR", feeFixedMinor: 29, feeCapMinor: 250 },
-        { currency: "CHF", feeFixedMinor: 30, feeCapMinor: 270 },
+        {
+          currency: "EUR",
+          feeFixedMinor: 29,
+          feeCapMinor: 250,
+          serviceFeeFixedMinor: 49,
+          serviceFeeCapMinor: 149,
+        },
+        {
+          currency: "CHF",
+          feeFixedMinor: 30,
+          feeCapMinor: 270,
+          serviceFeeFixedMinor: 50,
+          serviceFeeCapMinor: 150,
+        },
       ],
     },
     {
       id: "pro",
       features: ["RESALE", "TEAM_MEMBERS"],
       feeRateBps: 200,
+      serviceFeeRateBps: 300,
       currencyTerms: [],
     },
   ],
@@ -27,26 +41,42 @@ vi.mock("@/lib/db", () => ({
 const { getPlans } = await import("@/server/plans");
 
 describe("offres lues en base (côté serveur)", () => {
-  it("grilles par devise, grille par défaut quand une devise manque, Partenaire sans ligne en base : fonctions du Pro", async () => {
+  it("toutes les fonctions pour chaque offre ; commission nulle ; frais de service par devise, grille par défaut quand une devise manque, Partenaire sans ligne en base", async () => {
     const plans = await getPlans();
-    expect(plans.free.features).toEqual(["RESALE"]);
+    // formule unique : les fonctions écrites en base ne restreignent plus rien
+    for (const id of ["free", "pro", "partner"] as const)
+      expect(plans[id].features).toEqual([...PLAN_FEATURES]);
+    // la commission d'avant (0,29 € + 2 %) n'est plus appliquée, quelle que soit la ligne en base
     expect(plans.free.terms.EUR).toEqual({
       planId: "free",
       currency: "EUR",
-      fixedMinor: 29,
-      rateBps: 200,
-      capMinor: 250,
+      fixedMinor: 0,
+      rateBps: 0,
+      capMinor: 0,
     });
-    expect(plans.free.terms.CHF).toEqual({
+    expect(plans.free.serviceTerms.EUR).toEqual({
+      planId: "free",
+      currency: "EUR",
+      fixedMinor: 49,
+      rateBps: 300,
+      capMinor: 149,
+    });
+    expect(plans.free.serviceTerms.CHF).toEqual({
       planId: "free",
       currency: "CHF",
-      fixedMinor: 30,
-      rateBps: 200,
-      capMinor: 270,
+      fixedMinor: 50,
+      rateBps: 300,
+      capMinor: 150,
     });
-    expect(plans.pro.terms.EUR).toEqual(EUR_TERMS.pro);
-    expect(plans.partner.features).toEqual(["RESALE", "TEAM_MEMBERS"]);
-    expect(plans.partner.terms.EUR).toEqual(EUR_TERMS.partner);
+    expect(plans.pro.serviceTerms.EUR).toEqual({
+      ...SERVICE_FEE_EUR_TERMS.free,
+      planId: "pro",
+    });
+    expect(plans.partner.serviceTerms.EUR).toMatchObject({
+      fixedMinor: 0,
+      rateBps: 0,
+      capMinor: 0,
+    });
   });
 
   it("gardées une minute en mémoire : aucune requête dans l'intervalle, relues ensuite", async () => {

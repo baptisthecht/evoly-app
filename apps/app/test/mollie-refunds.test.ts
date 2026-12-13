@@ -75,7 +75,10 @@ const tokens = {
   scope: "payments.read payments.write refunds.read refunds.write",
 };
 
-/** Organisation au compte Mollie prêt, et deux billets à 20 € payés par Mollie (paiement relu, simulé). */
+/**
+ * Organisation au compte Mollie prêt, et deux billets à 20 € payés par Mollie (paiement relu, simulé) : 40 € de billets
+ * plus 2,18 € de frais de service, soit 42,18 € payés.
+ */
 async function setup() {
   const id = rid();
   const org = await db.organization.create({
@@ -146,9 +149,16 @@ async function setup() {
     },
   });
   expect(
+    await db.order.findUniqueOrThrow({ where: { id: r.orderId } }),
+  ).toMatchObject({
+    totalMinor: 4000,
+    serviceFeeMinor: 218,
+    applicationFeeMinor: 0,
+  });
+  expect(
     await finalizeOrder(r.orderId, {
       molliePaymentId,
-      amountMinor: 4000,
+      amountMinor: 4218,
       currency: "EUR",
       paymentMethodType: "creditcard",
     }),
@@ -171,7 +181,7 @@ async function setup() {
 }
 
 describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
-  it("remboursement par l'organisateur : sur le paiement Mollie de la commande, montant du billet, commission non rendue ; état suivi par le webhook", async () => {
+  it("remboursement par l'organisateur : sur le paiement Mollie de la commande, prix du billet, frais de service non rendus (RG-FEE-40) ; état suivi par le webhook", async () => {
     const s = await setup();
     mollie({
       method: "POST",
@@ -201,7 +211,11 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
     });
     expect(
       await db.order.findUniqueOrThrow({ where: { id: s.orderId } }),
-    ).toMatchObject({ status: "PARTIALLY_REFUNDED", refundedMinor: 2000 });
+    ).toMatchObject({
+      status: "PARTIALLY_REFUNDED",
+      refundedMinor: 2000,
+      serviceFeeMinor: 218,
+    });
     // Mollie appelle le webhook du paiement : remboursement relu, effectué
     vi.unstubAllGlobals();
     mollie(
@@ -211,7 +225,7 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
         body: {
           id: s.molliePaymentId,
           status: "paid",
-          amount: { currency: "EUR", value: "40.00" },
+          amount: { currency: "EUR", value: "42.18" },
           _links: {},
         },
       },
@@ -269,7 +283,7 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
         body: {
           id: s.molliePaymentId,
           status: "paid",
-          amount: { currency: "EUR", value: "40.00" },
+          amount: { currency: "EUR", value: "42.18" },
           _links: {},
         },
       },
@@ -338,7 +352,7 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
     ).toBe(1);
   });
 
-  it("revente : le vendeur qui avait payé par Mollie est remboursé sur son paiement, moins la commission et les frais du paiement de l'acheteur et du remboursement", async () => {
+  it("revente : l'acheteur paie le prix plus les frais de service, versés à Evoly ; le vendeur qui avait payé par Mollie est remboursé sur son paiement, sans commission, moins les frais du paiement de l'acheteur et du remboursement (RG-FEE-50, RG-FEE-51)", async () => {
     const s = await setup();
     const listing = await createListing(s.token, s.tickets[0]!.id, "20");
     const r = await reserveResale(listing.linkCode, "fr");
@@ -366,6 +380,14 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
         { returnUrl: `https://club.evoly.me/billets/${r.token}` },
       ),
     ).toMatchObject({ kind: "REDIRECT" });
+    // paiement créé chez Mollie : 20 € de revente plus 1,09 € de frais de service, qui reviennent à Evoly
+    const created = calls.find(
+      (c) => c.method === "POST" && c.url.pathname === "/v2/payments",
+    )!;
+    expect(JSON.parse(created.body)).toMatchObject({
+      amount: { currency: "EUR", value: "21.09" },
+      applicationFee: { amount: { currency: "EUR", value: "1.09" } },
+    });
     vi.unstubAllGlobals();
     calls.length = 0;
     mollie(
@@ -375,7 +397,7 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
         body: {
           id: buyerPayment,
           status: "paid",
-          amount: { currency: "EUR", value: "20.00" },
+          amount: { currency: "EUR", value: "21.09" },
           method: "bancontact",
           details: null,
           _links: {},
@@ -392,7 +414,12 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
     const buyerOrder = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
     });
-    expect(buyerOrder.status).toBe("PAID");
+    expect(buyerOrder).toMatchObject({
+      status: "PAID",
+      totalMinor: 2000,
+      serviceFeeMinor: 109,
+      applicationFeeMinor: 0,
+    });
     const sellerRefund = calls.find((c) =>
       c.url.pathname.endsWith("/refunds"),
     )!;
@@ -403,8 +430,11 @@ describe("remboursements par Mollie (docs/MOLLIE.md, lot 4)", () => {
           terms: Parameters<typeof resaleAmounts>[1];
         }
       ).terms,
-      estimateBankFee(2000, "card_eea_standard") + MOLLIE_REFUND_FEE_MINOR,
+      // frais bancaires estimés sur les 21,09 € payés par l'acheteur, plus ceux du remboursement du vendeur
+      estimateBankFee(2109, "card_eea_standard") + MOLLIE_REFUND_FEE_MINOR,
     ).sellerRefundMinor;
+    // 20 € moins 0,63 € de frais de paiement et 0,25 € de frais de remboursement ; aucune commission (RG-FEE-51)
+    expect(expected).toBe(1912);
     const value = `${Math.floor(expected / 100)}.${String(expected % 100).padStart(2, "0")}`;
     expect(JSON.parse(sellerRefund.body)).toMatchObject({
       amount: { currency: "EUR", value },

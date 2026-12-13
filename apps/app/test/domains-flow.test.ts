@@ -55,12 +55,9 @@ async function setup(plan: "free" | "pro") {
 }
 
 describe("domaines personnalisés (section 9.19)", () => {
-  it("refus : offre gratuite, domaine invalide, domaine d'Evoly, domaine déjà pris", async () => {
-    const free = await setup("free");
-    await expect(
-      addCustomDomain(free.ctx, "billets.monclub.be", "ORGANIZATION"),
-    ).rejects.toMatchObject({ code: "PRO_REQUIRED" });
-    const s = await setup("pro");
+  it("ouverts à une organisation sans abonnement ; refus : domaine invalide, domaine d'Evoly, domaine déjà pris", async () => {
+    // formule unique : l'ajout et les refus valent pour une organisation sans abonnement
+    const s = await setup("free");
     await expect(
       addCustomDomain(s.ctx, "pas un domaine", "ORGANIZATION"),
     ).rejects.toMatchObject({ code: "DOMAIN_INVALID" });

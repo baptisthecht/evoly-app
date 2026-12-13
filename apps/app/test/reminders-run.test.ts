@@ -106,12 +106,14 @@ describe("tâche des rappels", () => {
     expect(await reminders(orders.map((o) => o.id))).toHaveLength(first.length);
   });
 
-  it("événement annulé ou organisation en offre gratuite : aucun rappel", async () => {
+  it("événement annulé : aucun rappel ; organisation en offre gratuite : rappels envoyés", async () => {
     const cancelled = await event({ status: "CANCELLED" });
     const free = await event({ pro: false });
     await runDueReminders(base);
-    expect(
-      await reminders([...cancelled.orders, ...free.orders].map((o) => o.id)),
-    ).toHaveLength(0);
+    expect(await reminders(cancelled.orders.map((o) => o.id))).toHaveLength(0);
+    const sent = await reminders(free.orders.map((o) => o.id));
+    expect(new Set(sent.map((m) => m.orderId))).toEqual(
+      new Set(free.orders.map((o) => o.id)),
+    );
   });
 });

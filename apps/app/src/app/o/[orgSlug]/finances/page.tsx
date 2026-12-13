@@ -60,6 +60,10 @@ export default async function FinancesPage({
   const locale = (await getLocale()) as Locale;
   const money = (v: number, c = overview.currency) => formatMoney(v, c, locale);
   const tot = overview.totals;
+  // Evoly est gratuit pour l'organisateur (RG-FEE-21) : la page compte les ventes au prix des billets, sans commission,
+  // frais bancaires ni montant net ; les frais de Mollie se lisent chez Mollie
+  const salesMinor = tot.grossMinor - tot.refundedMinor;
+  const legacyStatements = months.filter((m) => !m.open && m.feesMinor > 0);
   const query = new URLSearchParams({
     period,
     ...(eventId ? { event: eventId } : {}),
@@ -71,8 +75,8 @@ export default async function FinancesPage({
       timeZone: "UTC",
     }).format(new Date(`${p}-15T12:00:00Z`));
   const growth =
-    overview.previousNetMinor != null
-      ? growthPct(tot.netMinor, overview.previousNetMinor)
+    overview.previousSalesMinor != null
+      ? growthPct(salesMinor, overview.previousSalesMinor)
       : null;
   const pct = new Intl.NumberFormat(locale, {
     style: "percent",
@@ -100,7 +104,7 @@ export default async function FinancesPage({
         </Link>
       ) : null}
 
-      {/* les totaux comme un calcul : cinq indicateurs, les retraits en rouge doux avec un vrai signe moins, le net en vert */}
+      {/* les totaux comme un calcul : ventes, remboursements en rouge doux avec un vrai signe moins, total en vert */}
       <StatRow label={t("totals")} compact>
         <StatCell>
           <Stat
@@ -119,24 +123,8 @@ export default async function FinancesPage({
         </StatCell>
         <StatCell>
           <Stat
-            label={t("card_commission")}
-            value={minus(tot.commissionMinor)}
-            valueTone={tot.commissionMinor ? "minus" : undefined}
-            sub={t("notReturned")}
-          />
-        </StatCell>
-        <StatCell>
-          <Stat
-            label={t("card_bankFees")}
-            value={minus(tot.bankFeeMinor)}
-            valueTone={tot.bankFeeMinor ? "minus" : undefined}
-            sub={tot.bankFeeEstimated ? t("partlyEstimated") : null}
-          />
-        </StatCell>
-        <StatCell>
-          <Stat
             label={t("card_net")}
-            value={money(tot.netMinor)}
+            value={money(salesMinor)}
             valueTone="success"
             sub={
               growth != null
@@ -196,8 +184,6 @@ export default async function FinancesPage({
               tickets: t("colTickets"),
               gross: t("colGross"),
               refunded: t("colRefunded"),
-              commission: t("colCommission"),
-              bankFees: t("colBankFees"),
               net: t("colNet"),
             }}
             rows={overview.byEvent.map((r) => ({
@@ -215,11 +201,7 @@ export default async function FinancesPage({
               gross: money(r.grossMinor),
               refunded: money(r.refundedMinor),
               refundedMinor: r.refundedMinor,
-              commission: money(r.commissionMinor),
-              commissionMinor: r.commissionMinor,
-              bankFees: money(r.bankFeeMinor),
-              bankFeeMinor: r.bankFeeMinor,
-              net: money(r.netMinor),
+              net: money(r.grossMinor - r.refundedMinor),
               href: `/o/${orgSlug}/events/${r.eventId}`,
             }))}
             total={{
@@ -228,17 +210,10 @@ export default async function FinancesPage({
               gross: money(tot.grossMinor),
               refunded: money(tot.refundedMinor),
               refundedMinor: tot.refundedMinor,
-              commission: money(tot.commissionMinor),
-              commissionMinor: tot.commissionMinor,
-              bankFees: money(tot.bankFeeMinor),
-              bankFeeMinor: tot.bankFeeMinor,
-              net: money(tot.netMinor),
+              net: money(salesMinor),
             }}
           />
         )}
-        <p className="mt-2.5 text-[12.5px] text-ink-muted">
-          {t("footnoteMollie")}
-        </p>
       </section>
 
       {/* hors maquette, dans le même style : les options vendues, le compte Mollie, les relevés, les litiges */}
@@ -262,7 +237,6 @@ export default async function FinancesPage({
                     ["optionSold", "text-right"],
                     ["optionRedeemed", "text-right"],
                     ["optionAmount", "text-right"],
-                    ["optionFee", "text-right"],
                   ].map(([k, align]) => (
                     <th
                       key={k}
@@ -285,13 +259,6 @@ export default async function FinancesPage({
                     <td className="text-right">{r.sold}</td>
                     <td className="text-right">{r.redeemed}</td>
                     <td className="text-right">{money(r.amountMinor)}</td>
-                    <td className="text-right">
-                      {r.feeMinor ? (
-                        <span className="text-minus">{minus(r.feeMinor)}</span>
-                      ) : (
-                        <span className="text-ink-faint">-</span>
-                      )}
-                    </td>
                   </tr>
                 ))}
                 <tr className="font-semibold [&>td]:border-t-[1.5px] [&>td]:border-b-0 [&>td]:border-t-ink-strong">
@@ -303,15 +270,6 @@ export default async function FinancesPage({
                   <td className="text-right">
                     {money(overview.options.totals.amountMinor)}
                   </td>
-                  <td className="text-right">
-                    {overview.options.totals.feeMinor ? (
-                      <span className="text-minus">
-                        {minus(overview.options.totals.feeMinor)}
-                      </span>
-                    ) : (
-                      <span className="text-ink-faint">-</span>
-                    )}
-                  </td>
                 </tr>
               </tbody>
             </table>
@@ -322,7 +280,13 @@ export default async function FinancesPage({
         </section>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-9">
+      <div
+        className={
+          legacyStatements.length
+            ? "grid gap-8 lg:grid-cols-2 lg:gap-9"
+            : "grid gap-8"
+        }
+      >
         <section aria-labelledby="mollie-title" className="min-w-0">
           <SectionTitle id="mollie-title" title={t("mollieTitle")} />
           {pay.connected && pay.balance ? (
@@ -379,15 +343,11 @@ export default async function FinancesPage({
           </p>
         </section>
 
-        <section aria-labelledby="statements-title" className="min-w-0">
-          <SectionTitle id="statements-title" title={t("statementsTitle")} />
-          {months.length === 0 ? (
-            <p className="border-b border-line py-[9px] text-ink-muted">
-              {t("noStatements")}
-            </p>
-          ) : (
+        {legacyStatements.length ? (
+          <section aria-labelledby="statements-title" className="min-w-0">
+            <SectionTitle id="statements-title" title={t("statementsTitle")} />
             <ul role="list">
-              {months.slice(0, 12).map((m) => (
+              {legacyStatements.slice(0, 24).map((m) => (
                 <li
                   key={`${m.period}-${m.currency}`}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-[9px]"
@@ -400,26 +360,22 @@ export default async function FinancesPage({
                       {money(m.feesMinor, m.currency)}
                     </small>
                   </span>
-                  {m.open ? (
-                    <Badge>{t("statementOpen")}</Badge>
-                  ) : (
-                    <a
-                      href={`/o/${orgSlug}/finances/statements/${m.period}`}
-                      className="text-[13px] font-medium underline underline-offset-[3px]"
-                    >
-                      {m.statement
-                        ? t("statementDownload", { number: m.statement.number })
-                        : t("statementIssue")}
-                    </a>
-                  )}
+                  <a
+                    href={`/o/${orgSlug}/finances/statements/${m.period}`}
+                    className="text-[13px] font-medium underline underline-offset-[3px]"
+                  >
+                    {m.statement
+                      ? t("statementDownload", { number: m.statement.number })
+                      : t("statementIssue")}
+                  </a>
                 </li>
               ))}
             </ul>
-          )}
-          <p className="mt-2.5 text-[12.5px] text-ink-muted">
-            {t("statementsIntro")}
-          </p>
-        </section>
+            <p className="mt-2.5 text-[12.5px] text-ink-muted">
+              {t("statementsIntro")}
+            </p>
+          </section>
+        ) : null}
       </div>
 
       {pay.connected && pay.disputes.length > 0 ? (

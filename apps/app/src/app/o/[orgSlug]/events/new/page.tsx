@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireOrgContext } from "@/server/context";
-import { getPlans } from "@/server/plans";
 import { NewEventForm } from "./NewEventForm";
 import { partnerVenueFor } from "@/server/events";
 
@@ -20,10 +19,6 @@ export default async function NewEventPage({
 }) {
   const { orgSlug } = await params;
   const ctx = await requireOrgContext(orgSlug);
-  const plans = await getPlans();
-  const terms =
-    plans[ctx.plan].terms[ctx.organization.currency] ??
-    plans[ctx.plan].terms.EUR!; // aide au prix du premier tarif
   if (!can(ctx.membership, "EVENTS_CREATE") || ctx.readOnly) notFound();
   const t = await getTranslations("events");
   // proposition : dans trois semaines, à 20 h, dans le fuseau de l'organisation
@@ -45,7 +40,6 @@ export default async function NewEventPage({
       <NewEventForm
         orgSlug={orgSlug}
         venue={await partnerVenueFor(ctx.organization.id)}
-        terms={terms}
         timezone={ctx.organization.timezone}
         country={ctx.organization.country}
         defaultStart={defaultStart}

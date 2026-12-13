@@ -12,9 +12,7 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
   const { id, slug } = await organizer(page);
   const eventUrl = await publishedFreeEvent(page, slug, `Soirée ${id}`, 20);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
-  sql(
-    `insert into "Subscription" (id, "organizationId", "planId", status, "currentPeriodEnd", "updatedAt") values ('s_${orgId}', '${orgId}', 'pro', 'ACTIVE', now() + interval '30 days', now()) on conflict ("organizationId") do update set "planId" = 'pro', status = 'ACTIVE', "currentPeriodEnd" = now() + interval '30 days'`,
-  );
+  // formule unique (docs/FRAIS_DE_SERVICE.md) : marque et domaines sont ouverts à toute organisation, sans offre Pro
 
   // US-BRD-01 : logo et couleurs, mention Evoly retirée (US-BRD-02)
   await page.goto(appUrl(`/o/${slug}/brand`));
@@ -93,19 +91,21 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
     `http://billetterie-${id}.test:3001/soiree-${id}`,
   );
 
-  // RG-CDM-04 et RG-DOM-05 : en Free, domaine désactivé, page d'erreur avec lien vers l'adresse par défaut
+  // RG-CDM-04 et RG-DOM-05 : avant le 13 décembre 2026, un retour en Free désactivait le domaine et le sous-domaine
+  // de l'événement. Formule unique : un ancien abonnement Pro terminé ne retire plus rien
   sql(
-    `update "Subscription" set status = 'CANCELED', "currentPeriodEnd" = now() - interval '1 day' where "organizationId" = '${orgId}'`,
+    `insert into "Subscription" (id, "organizationId", "planId", status, "currentPeriodEnd", "updatedAt") values ('s_${orgId}', '${orgId}', 'pro', 'CANCELED', now() - interval '1 day', now()) on conflict ("organizationId") do update set "planId" = 'pro', status = 'CANCELED', "currentPeriodEnd" = now() - interval '1 day'`,
   );
   await page.goto(`http://billetterie-${id}.test:3001/`);
   await expect(
     page.getByRole("heading", { name: "Cette adresse n’est pas active" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
-    page.getByRole("link", {
-      name: "Aller à la billetterie de l’organisation",
-    }),
-  ).toHaveAttribute("href", siteUrl(`neuf-${id}`));
+    page.getByRole("heading", { name: `Soirée ${id}` }),
+  ).toBeVisible();
   await page.goto(siteUrl(`soir-${id}`));
-  await expect(page).toHaveURL(siteUrl(`neuf-${id}`, `/soiree-${id}`));
+  await expect(page).toHaveURL(new RegExp(`^http://soir-${id}\\.`));
+  await expect(
+    page.getByRole("heading", { name: `Soirée ${id}` }),
+  ).toBeVisible();
 });

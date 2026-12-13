@@ -126,14 +126,14 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
   it("marque ou style de l'événement modifiés : empreinte changée, les passes déjà ajoutés prennent la nouvelle identité", async () => {
     const { event, ticket } = await billet();
     const t0 = (await walletTicketById(ticket.id))!;
-    expect(t0.brand).toMatchObject({ evolyLogo: true, background: "#222222" });
-    await db.subscription.create({
-      data: {
-        organizationId: event.organizationId,
-        planId: "pro",
-        status: "ACTIVE",
-      },
+    // sans réglage de marque : nom de l'organisation en texte, couleurs par défaut
+    expect(t0.brand).toMatchObject({
+      logoUrl: null,
+      evolyLogo: false,
+      background: "#222222",
     });
+    expect(t0.brand.logoText).toBe(t0.brand.name);
+    // la marque s'applique sans abonnement Pro (formule unique)
     await db.organizationBrand.create({
       data: {
         organizationId: event.organizationId,

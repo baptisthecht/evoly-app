@@ -154,17 +154,6 @@ export default async function PaymentsPage({
             readOnly={!manage}
           />
         </SettingsRow>
-        <SettingsRow title={t("feesTitle")}>
-          <p className="text-ink-body">
-            {t(
-              ctx.plan === "partner"
-                ? "feesBodyPartner"
-                : ctx.plan === "pro"
-                  ? "feesBodyPro"
-                  : "feesBodyFree",
-            )}
-          </p>
-        </SettingsRow>
       </div>
     </div>
   );

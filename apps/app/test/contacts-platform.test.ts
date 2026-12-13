@@ -101,14 +101,21 @@ describe("fichier de contacts", () => {
 });
 
 describe("import de contacts", () => {
-  it("offre gratuite refusée ; consentement non certifié refusé", async () => {
-    const free = await setup({ pro: false });
-    await expect(
-      importContacts(free.ctx, "lea@exemple.be", true),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    const { ctx } = await setup();
+  it("ouvert à une organisation sans abonnement ; consentement non certifié refusé", async () => {
+    // formule unique : le refus et l'import valent pour une organisation sans abonnement
+    const { ctx, org } = await setup({ pro: false });
     await expect(importContacts(ctx, "lea@exemple.be", false)).rejects.toEqual(
       refused("IMPORT_CONSENT_REQUIRED"),
+    );
+    expect(await db.contact.count({ where: { organizationId: org.id } })).toBe(
+      0,
+    );
+    expect(await importContacts(ctx, "lea@exemple.be", true)).toMatchObject({
+      created: 1,
+      updated: 0,
+    });
+    expect(await db.contact.count({ where: { organizationId: org.id } })).toBe(
+      1,
     );
   });
 

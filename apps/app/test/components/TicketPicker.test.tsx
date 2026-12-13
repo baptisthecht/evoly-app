@@ -377,3 +377,150 @@ describe("limites d'achat : le « + » grisé à la bonne limite", () => {
     ]).toEqual(["30", true]);
   });
 });
+
+describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE-22, RG-OPT-06)", () => {
+  // grille de référence en euros : 0,49 € + 3 % du prix payé, plafond 1,49 € par billet
+  const grid = { fixedMinor: 49, rateBps: 300, capMinor: 149 };
+  const line = (label: string) => {
+    const el = screen.queryByText(label, { selector: "li > span" });
+    return el ? norm(el.parentElement!.textContent!) : null;
+  };
+  const total = () =>
+    norm(
+      screen.getByText(p.total!, { selector: "div > span" }).parentElement!
+        .textContent!,
+    );
+  const option = (name: string) =>
+    screen.getByRole("button", {
+      name: p.optionMore!.replace("{name}", name),
+    });
+
+  it("un billet à 10 € : ligne « Billets », 0,79 € de frais de service, total frais compris", () => {
+    draw({ serviceFee: grid });
+    // rien de choisi : aucun frais annoncé
+    expect(line(c.serviceFee!)).toBeNull();
+    expect(total()).toBe(`${p.total}-`);
+    click(more("Tarif A"));
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}10 €`);
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,79 €`);
+    expect(total()).toBe(`${p.total}10,79 €`);
+    // retiré : les frais disparaissent avec le billet
+    click(less("Tarif A"));
+    expect(line(c.serviceFee!)).toBeNull();
+    expect(line(c.ticketsSubtotal!)).toBeNull();
+  });
+
+  it("billet cher : frais plafonnés à 1,49 € par billet, comptés pour chaque billet", () => {
+    draw({ tickets: [tk("A", { priceMinor: 5_000 })], serviceFee: grid });
+    click(more("Tarif A"));
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}1,49 €`);
+    expect(total()).toBe(`${p.total}51,49 €`);
+    click(more("Tarif A"));
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}100 €`);
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}2,98 €`);
+    expect(total()).toBe(`${p.total}102,98 €`);
+  });
+
+  it("organisation sans frais de service : aucune ligne de frais, le total est celui des billets", () => {
+    draw({ serviceFee: null });
+    click(more("Tarif A"));
+    expect(line(c.serviceFee!)).toBeNull();
+    expect(line(c.ticketsSubtotal!)).toBeNull();
+    expect(total()).toBe(`${p.total}10 €`);
+  });
+
+  it("sélection gratuite : aucun frais ; un billet payant ajouté, seul lui en porte", () => {
+    draw({
+      tickets: [tk("A", { priceMinor: 0 }), tk("B")],
+      serviceFee: grid,
+    });
+    click(more("Tarif A"), 2);
+    expect(line(c.serviceFee!)).toBeNull();
+    expect(line(c.ticketsSubtotal!)).toBeNull();
+    expect(total()).toBe(`${p.total}${p.free}`);
+    click(more("Tarif B"));
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,79 €`);
+    expect(total()).toBe(`${p.total}10,79 €`);
+  });
+
+  it("code promo : les frais portent sur le prix payé après réduction", async () => {
+    actions.previewPromoAction.mockResolvedValue({
+      ok: true,
+      data: {
+        code: "MOINS10",
+        discountType: "PERCENT" as const,
+        percentOffBps: 1_000,
+        amountOffMinor: null,
+        ticketTypeIds: [],
+        unlocked: [],
+      },
+    });
+    draw({ serviceFee: grid });
+    click(more("Tarif A"));
+    fireEvent.click(screen.getByRole("button", { name: c.promoToggle }));
+    fireEvent.change(screen.getByLabelText(c.promoLabel!), {
+      target: { value: "MOINS10" },
+    });
+    await act(
+      async () =>
+        void fireEvent.click(
+          screen.getByRole("button", { name: c.promoApply }),
+        ),
+    );
+    // 9 € payés : 0,49 € + 3 % de 9 € = 0,76 €
+    await waitFor(() =>
+      expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,76 €`),
+    );
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}9 €`);
+    expect(total()).toBe(`${p.total}9,76 €`);
+  });
+
+  it("options : « Sous-total » à la place de « Billets », 3 % sans part fixe ; produit de la boutique sans frais", () => {
+    draw({
+      serviceFee: grid,
+      options: [
+        {
+          id: "o1",
+          name: "Boisson",
+          description: null,
+          priceMinor: 300,
+          maxPerOrder: 4,
+          left: null,
+          standalone: true,
+        },
+        {
+          id: "o2",
+          name: "Affiche",
+          description: null,
+          priceMinor: 1_000,
+          maxPerOrder: 4,
+          left: null,
+          standalone: true,
+          noServiceFee: true,
+        },
+      ],
+    });
+    // produit de la boutique seul : rien à ajouter au prix
+    click(option("Affiche"));
+    expect(line(c.serviceFee!)).toBeNull();
+    expect(total()).toBe(`${p.total}10 €`);
+    // une boisson à 3 € : 3 %, soit 0,09 €
+    click(option("Boisson"));
+    expect(line(c.subtotal!)).toBe(`${c.subtotal}13 €`);
+    expect(line(c.ticketsSubtotal!)).toBeNull();
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,09 €`);
+    expect(total()).toBe(`${p.total}13,09 €`);
+    // avec un billet à 10 € : 0,79 € + 0,09 €
+    click(more("Tarif A"));
+    expect(line(c.subtotal!)).toBe(`${c.subtotal}23 €`);
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,88 €`);
+    expect(total()).toBe(`${p.total}23,88 €`);
+  });
+
+  it("aperçu avant publication : les frais sont annoncés comme à l'acheteur", () => {
+    draw({ state: "PREVIEW", serviceFee: grid });
+    click(more("Tarif A"));
+    expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,79 €`);
+    expect(total()).toBe(`${p.total}10,79 €`);
+  });
+});

@@ -163,15 +163,16 @@ enum PlanFeature {
 }
 
 model Plan {
-  id         String        @id // "free", "pro"
-  name       String
-  feeRateBps Int // part variable de la commission : 150 = 1,5 %
-  trialDays  Int           @default(0) // 14 pour Pro
-  features   PlanFeature[]
-  isPublic   Boolean       @default(true)
-  sortOrder  Int           @default(0)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id                String        @id // "free", "pro"
+  name              String
+  feeRateBps        Int // part variable de la commission : 150 = 1,5 % (ancien modèle, plus appliquée aux nouvelles commandes)
+  serviceFeeRateBps Int           @default(300) // part variable des frais de service payés par l'acheteur : 300 = 3 % (docs/FRAIS_DE_SERVICE.md)
+  trialDays         Int           @default(0) // 14 pour Pro
+  features          PlanFeature[]
+  isPublic          Boolean       @default(true)
+  sortOrder         Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   currencyTerms PlanCurrencyTerms[]
   subscriptions Subscription[]
@@ -180,14 +181,16 @@ model Plan {
 // Conditions d'une offre dans une devise donnée.
 // EUR : Free = 15 / 100 / 0 / 0 ; Pro = 15 / 70 / 2900 / 29580.
 model PlanCurrencyTerms {
-  id                String  @id @default(cuid())
-  planId            String
-  currency          String  @db.Char(3)
-  feeFixedMinor     Int // part fixe de la commission par billet payant : 29 = 0,29 €
-  feeCapMinor       Int // plafond de la commission par billet : 250 (Free), 100 (Pro), en euros
-  monthlyPriceMinor Int // prix de l'abonnement mensuel
-  yearlyPriceMinor  Int // prix de l'abonnement annuel (−15 %)
-  pricesIncludeTax  Boolean @default(true) // ⚠ à valider avec le comptable
+  id                   String  @id @default(cuid())
+  planId               String
+  currency             String  @db.Char(3)
+  feeFixedMinor        Int // part fixe de la commission par billet payant : 29 = 0,29 €
+  feeCapMinor          Int // plafond de la commission par billet : 250 (Free), 100 (Pro), en euros
+  serviceFeeFixedMinor Int     @default(49) // part fixe des frais de service par billet payant : 49 = 0,49 €
+  serviceFeeCapMinor   Int     @default(149) // plafond des frais de service par billet : 149 = 1,49 €
+  monthlyPriceMinor    Int // prix de l'abonnement mensuel
+  yearlyPriceMinor     Int // prix de l'abonnement annuel (−15 %)
+  pricesIncludeTax     Boolean @default(true) // ⚠ à valider avec le comptable
 
   plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
 
@@ -1143,7 +1146,11 @@ model Order {
   subtotalMinor         Int // somme des prix unitaires avant réduction
   discountMinor         Int              @default(0)
   totalMinor            Int // payé par l'acheteur, frais inclus
-  applicationFeeMinor   Int              @default(0) // commission Evoly
+  applicationFeeMinor   Int              @default(0) // commission Evoly (ancien modèle : 0 depuis les frais de service)
+  serviceFeeMinor       Int              @default(0) // frais de service payés par l'acheteur en plus de totalMinor, TVA comprise (RG-FEE-06)
+  serviceFeeVatBps      Int              @default(0) // taux de TVA des frais de service, figé à la réservation (RG-FEE-33)
+  serviceFeeVatCountry  String?          @db.Char(2) // pays dont la TVA s'applique aux frais de service : celui de l'événement
+  serviceFeeSnapshot    Json? // grille et TVA des frais de service appliquées (RG-FEE-04)
   paymentFeeMinor       Int? // frais de paiement réels, connus après paiement
   netMinor              Int? // totalMinor − commission − frais de paiement
   refundedMinor         Int              @default(0)
@@ -1199,17 +1206,18 @@ model Order {
 }
 
 model OrderItem {
-  id                String   @id @default(cuid())
-  orderId           String
-  ticketTypeId      String
-  priceTierId       String?
-  quantity          Int
-  unitPriceMinor    Int // prix au moment de la réservation (palier compris)
-  unitDiscountMinor Int      @default(0)
-  unitFeeMinor      Int      @default(0) // commission par billet
-  holders           Json? // billets nominatifs : [{ firstName, lastName }] saisis avant le paiement (RG-QST-01)
-  seatIds           String[] // P2 : sièges retenus
-  createdAt         DateTime @default(now())
+  id                  String   @id @default(cuid())
+  orderId             String
+  ticketTypeId        String
+  priceTierId         String?
+  quantity            Int
+  unitPriceMinor      Int // prix au moment de la réservation (palier compris)
+  unitDiscountMinor   Int      @default(0)
+  unitFeeMinor        Int      @default(0) // commission par billet
+  unitServiceFeeMinor Int      @default(0) // frais de service par billet, payés par l'acheteur
+  holders             Json? // billets nominatifs : [{ firstName, lastName }] saisis avant le paiement (RG-QST-01)
+  seatIds             String[] // P2 : sièges retenus
+  createdAt           DateTime @default(now())
 
   order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   ticketType TicketType @relation(fields: [ticketTypeId], references: [id])
@@ -2143,23 +2151,24 @@ model EventOption {
 
 /// Option achetée dans une commande : prix et commission figés à l'achat, quantité déjà retirée au bar
 model OrderOption {
-  id               String                     @id @default(cuid())
-  orderId          String
-  optionId         String
-  quantity         Int
-  unitPriceMinor   Int
-  unitFeeMinor     Int                        @default(0)
-  redeemed         Int                        @default(0)
-  refunded         Int                        @default(0) // quantité remboursée (RG-OPT-07)
-  productVariantId String? // produit de la boutique : la variante choisie, sur le stock partagé
-  variantLabel     String? // « M · Noir », figé à l'achat
-  createdAt        DateTime                   @default(now())
-  order            Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  option           EventOption                @relation(fields: [optionId], references: [id])
-  productVariant   ProductVariant?            @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
-  redemptions      OptionRedemption[]
-  refundItems      RefundOptionItem[]
-  conflicts        OptionRedemptionConflict[]
+  id                  String                     @id @default(cuid())
+  orderId             String
+  optionId            String
+  quantity            Int
+  unitPriceMinor      Int
+  unitFeeMinor        Int                        @default(0)
+  unitServiceFeeMinor Int                        @default(0) // frais de service par option, payés par l'acheteur
+  redeemed            Int                        @default(0)
+  refunded            Int                        @default(0) // quantité remboursée (RG-OPT-07)
+  productVariantId    String? // produit de la boutique : la variante choisie, sur le stock partagé
+  variantLabel        String? // « M · Noir », figé à l'achat
+  createdAt           DateTime                   @default(now())
+  order               Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  option              EventOption                @relation(fields: [optionId], references: [id])
+  productVariant      ProductVariant?            @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  redemptions         OptionRedemption[]
+  refundItems         RefundOptionItem[]
+  conflicts           OptionRedemptionConflict[]
 
   @@index([orderId])
   @@index([optionId])

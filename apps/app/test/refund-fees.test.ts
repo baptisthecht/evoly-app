@@ -13,8 +13,9 @@ import { saveMollieAuthorization } from "@/server/mollieAccounts";
 import { setRefundFeeDefault } from "@/server/organization";
 import { cancelEvent, refundTickets, requestRefund } from "@/server/refunds";
 
-// remboursement à coût neutre (RG-REF-09 à RG-REF-11) : intégral, ou moins les frais de paiement et la commission,
-// seulement quand l'acheteur demande pour son propre motif ; figé sur la commande à la réservation
+// remboursement à coût neutre (RG-REF-09 à RG-REF-11) : intégral, ou moins les frais de paiement de Mollie (plus de
+// commission depuis les frais de service), seulement quand l'acheteur demande pour son propre motif ; figé sur la
+// commande à la réservation. Les frais de service payés en plus par l'acheteur ne sont jamais rendus (RG-FEE-40).
 
 const rid = () => Math.random().toString(36).slice(2, 10);
 
@@ -149,7 +150,10 @@ async function setup(mode: Mode, opts: { quantity?: number } = {}) {
   return { id, org, ctx, event, ticketTypeId: event.ticketTypes[0]!.id };
 }
 
-/** Achat payé par Mollie (paiement relu, simulé), frais de paiement réels relevés : 0,80 €. */
+/**
+ * Achat payé par Mollie (paiement relu, simulé), frais de paiement réels relevés : 0,80 €. L'acheteur paie le prix des
+ * billets plus les frais de service (1,09 € par billet à 20 €) ; aucune commission n'est prise à l'organisateur.
+ */
 async function buy(
   s: Awaited<ReturnType<typeof setup>>,
   quantity = 2,
@@ -168,10 +172,18 @@ async function buy(
       buyerEmail: `lea.${s.id}@exemple.be`,
     },
   });
+  const reserved = await db.order.findUniqueOrThrow({
+    where: { id: r.orderId },
+  });
+  expect(reserved).toMatchObject({
+    totalMinor: 2_000 * quantity,
+    serviceFeeMinor: 109 * quantity,
+    applicationFeeMinor: 0,
+  });
   expect(
     await finalizeOrder(r.orderId, {
       molliePaymentId: `tr_${rid()}`,
-      amountMinor: r.totalMinor,
+      amountMinor: reserved.totalMinor + reserved.serviceFeeMinor,
       currency: "EUR",
       paymentMethodType: "creditcard",
     }),
@@ -188,7 +200,8 @@ async function buy(
     r,
     order,
     tickets,
-    fees: order.applicationFeeMinor + (paymentFeeMinor ?? 0),
+    // frais retenus en mode « moins les frais » : les seuls frais de paiement, la commission vaut 0
+    fees: paymentFeeMinor ?? 0,
   };
 }
 
@@ -199,7 +212,7 @@ const refundOf = (orderId: string) =>
   });
 
 describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
-  it("intégral : l'acheteur récupère 100 %, Evoly garde sa commission (comportement d'avant)", async () => {
+  it("intégral : l'acheteur récupère 100 % du prix des billets, jamais les frais de service (RG-FEE-40)", async () => {
     const s = await setup("FULL");
     const b = await buy(s);
     await requestRefund(
@@ -212,7 +225,7 @@ describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
       feesWithheldMinor: 0,
       status: "SUCCEEDED",
     });
-    // sur le paiement Mollie de la commande ; rien d'autre n'est demandé : Mollie ne rend jamais la commission d'Evoly
+    // sur le paiement Mollie de la commande (42,18 € payés) : le prix des billets, sans les 2,18 € de frais de service
     expect(fake.refunds).toEqual([
       {
         paymentId: b.order.molliePaymentId,
@@ -224,12 +237,20 @@ describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
         },
       },
     ]);
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: b.order.id } }),
+    ).toMatchObject({
+      refundedMinor: 4_000,
+      serviceFeeMinor: 218,
+      status: "REFUNDED",
+    });
   });
 
-  it("moins les frais, commande entière : prix payé moins les frais de paiement et la commission", async () => {
+  it("moins les frais, commande entière : prix des billets moins les frais de paiement, sans commission ni frais de service", async () => {
     const s = await setup("MINUS_FEES");
     const b = await buy(s);
-    expect(b.order.applicationFeeMinor).toBeGreaterThan(0);
+    expect(b.order.applicationFeeMinor).toBe(0);
+    expect(b.fees).toBe(80);
     await requestRefund(
       b.r.token,
       b.tickets.map((t) => t.id),
@@ -240,7 +261,7 @@ describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
       feesWithheldMinor: b.fees,
     });
     expect(fake.refunds).toEqual([
-      expect.objectContaining({ amountMinor: 4_000 - b.fees }), // Evoly garde sa commission
+      expect.objectContaining({ amountMinor: 3_920 }), // 40 € de billets moins 0,80 € de frais de paiement
     ]);
     // coût neutre pour l'organisateur : remboursé exactement ce qu'il a touché ; commande remboursée en entier
     expect(
@@ -258,6 +279,8 @@ describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
     await requestRefund(b.r.token, [b.tickets[1]!.id], null);
     const second = await refundOf(b.order.id);
     expect(first.feesWithheldMinor + second.feesWithheldMinor).toBe(b.fees);
+    // les deux remboursements rendent le prix des billets moins les frais de paiement, jamais les frais de service
+    expect(first.amountMinor + second.amountMinor).toBe(4_000 - 80);
     expect(fake.refunds.map((r) => r.amountMinor)).toEqual([
       first.amountMinor,
       second.amountMinor,
@@ -273,9 +296,11 @@ describe("remboursement demandé par l'acheteur (RG-REF-09, RG-REF-10)", () => {
       null,
     );
     const refund = await refundOf(b.order.id);
+    // estimation sur le montant payé, frais de service compris (carte européenne : 0,25 € + 1,8 %), sans commission
     expect(refund.feesWithheldMinor).toBe(
-      b.order.applicationFeeMinor + estimateBankFee(4_000),
+      estimateBankFee(4_000 + 218, "card_eea_standard"),
     );
+    expect(refund.feesWithheldMinor).toBe(101);
     expect(refund.amountMinor + refund.feesWithheldMinor).toBe(4_000);
   });
 
@@ -416,7 +441,7 @@ describe("e-mail de confirmation : la règle rappelée (RG-REF-11)", () => {
       refund: { policy: "ALWAYS", deadline: null, feeMode: "FULL" },
     });
     expect(full.text).toContain(
-      "Refunds : Refundable until the event starts. The price paid is refunded in full.",
+      "Refunds : Refundable until the event starts. The ticket price is refunded in full.",
     );
     const none = orderConfirmationEmail({
       ...base,

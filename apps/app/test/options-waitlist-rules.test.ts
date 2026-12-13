@@ -89,11 +89,11 @@ const buyer = (email: string) => ({
 });
 
 describe("options : création et modification", () => {
-  it("offre gratuite : indisponible ; nom, prix, stock ou maximum invalides refusés ; option inconnue introuvable", async () => {
+  it("offre gratuite : options ouvertes ; nom, prix, stock ou maximum invalides refusés ; option inconnue introuvable", async () => {
     const free = await setup({ pro: false });
-    await expect(
-      createOption(free.ctx, free.event.id, option()),
-    ).rejects.toEqual(refused("FEATURE_UNAVAILABLE"));
+    expect(await createOption(free.ctx, free.event.id, option())).toMatchObject(
+      { name: "Boisson", eventId: free.event.id },
+    );
     const { ctx, event } = await setup();
     await expect(
       createOption(ctx, event.id, option({ name: "   " })),

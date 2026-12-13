@@ -48,6 +48,8 @@ export default async function PayPage({
                 expiresAt: r.expiresAt.toISOString(),
                 currency: r.currency,
                 totalMinor: r.totalMinor,
+                serviceFeeMinor: r.serviceFeeMinor,
+                payableMinor: r.payableMinor,
                 isFree: r.isFree,
                 discountMinor: r.discountMinor,
                 promoCode: r.promoCode,

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ticketCommission } from "@evoly/core";
 import { db } from "@/lib/db";
 import {
   cancelReservation,
@@ -10,7 +9,6 @@ import {
 } from "@/server/checkout";
 import { saveMollieAuthorization } from "@/server/mollieAccounts";
 import { afterOrderPaid } from "@/server/orders";
-import { getPlans } from "@/server/plans";
 import {
   cancelListingsForEvent,
   createListing,
@@ -30,7 +28,10 @@ const buyerB = (id: string) => ({
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** Événement publié et un billet acheté par Léa : gratuit (priceMinor 0) ou payé par Mollie (paiement relu, simulé). */
+/**
+ * Événement publié et un billet acheté par Léa : gratuit (priceMinor 0) ou payé par Mollie (paiement relu, simulé), au
+ * prix du billet plus les frais de service.
+ */
 async function setup(priceMinor: number, opts: { nominative?: boolean } = {}) {
   const id = rid();
   const org = await db.organization.create({
@@ -116,10 +117,14 @@ async function setup(priceMinor: number, opts: { nominative?: boolean } = {}) {
         buyerEmail: `lea.${id}@exemple.be`,
       },
     });
+    const reserved = await db.order.findUniqueOrThrow({
+      where: { id: r.orderId },
+    });
+    expect(reserved.applicationFeeMinor).toBe(0);
     expect(
       await finalizeOrder(r.orderId, {
         molliePaymentId: `tr_${id}`,
-        amountMinor: priceMinor,
+        amountMinor: reserved.totalMinor + reserved.serviceFeeMinor,
         currency: "EUR",
         paymentMethodType: "creditcard",
       }),
@@ -173,7 +178,12 @@ describe("achat d'une place en revente (section 9.13)", () => {
     const s = await setup(0, { nominative: true });
     const listing = await createListing(s.sellerToken, s.ticket.id, "0");
     const r = await reserveResale(listing.linkCode, "fr");
-    expect(r).toMatchObject({ isFree: true, totalMinor: 0 });
+    expect(r).toMatchObject({
+      isFree: true,
+      totalMinor: 0,
+      serviceFeeMinor: 0,
+      payableMinor: 0,
+    });
     expect(r.lines[0]!.nominative).toBe(false);
     expect(await submitBuyer(r.token, buyerB(s.id))).toEqual({ kind: "PAID" });
     const old = await db.ticket.findUniqueOrThrow({
@@ -250,8 +260,12 @@ describe("achat d'une place en revente (section 9.13)", () => {
     ).toBe("CANCELLED");
   });
 
-  it("revente payante : commission sur le prix de revente ; remboursement du vendeur refusé par Mollie, l'annonce passe FAILED et l'acheteur garde son billet (RG-RSL-06)", async () => {
+  it("revente payante : frais de service sur le prix de revente, aucune commission (RG-FEE-50) ; remboursement du vendeur refusé par Mollie, l'annonce passe FAILED et l'acheteur garde son billet (RG-RSL-06)", async () => {
     const s = await setup(2400);
+    // achat d'origine : 24 € plus 1,21 € de frais de service
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: s.sellerOrderId } }),
+    ).toMatchObject({ totalMinor: 2400, serviceFeeMinor: 121 });
     // Mollie refuse le remboursement partiel du paiement du vendeur (solde de l'organisateur insuffisant)
     const calls: string[] = [];
     vi.stubGlobal(
@@ -270,17 +284,25 @@ describe("achat d'une place en revente (section 9.13)", () => {
     );
     const listing = await createListing(s.sellerToken, s.ticket.id, "20");
     const r = await reserveResale(listing.linkCode, "fr");
+    // le nouvel acheteur paie le prix de revente plus les frais de service (0,49 € + 3 % de 20 €), comme pour un achat
+    expect(r).toMatchObject({
+      totalMinor: 2000,
+      serviceFeeMinor: 109,
+      payableMinor: 2109,
+    });
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
+      include: { items: true },
     });
     expect(order).toMatchObject({
       source: "RESALE",
       totalMinor: 2000,
-      applicationFeeMinor: ticketCommission(
-        2000,
-        (await getPlans()).free.terms.EUR!,
-      ),
+      serviceFeeMinor: 109,
+      applicationFeeMinor: 0,
     });
+    expect(order.items).toMatchObject([
+      { unitPriceMinor: 2000, unitFeeMinor: 0, unitServiceFeeMinor: 109 },
+    ]);
     await db.order.update({
       where: { id: r.orderId },
       data: {
@@ -289,10 +311,19 @@ describe("achat d'une place en revente (section 9.13)", () => {
         buyerEmail: `tom.${s.id}@exemple.be`,
       },
     });
+    // payer le seul prix de revente ne suffit pas : le montant reçu doit comprendre les frais de service
+    await expect(
+      finalizeOrder(r.orderId, {
+        molliePaymentId: `tr_b${s.id}`,
+        amountMinor: 2000,
+        currency: "EUR",
+        paymentMethodType: "creditcard",
+      }),
+    ).rejects.toThrow("PAYMENT_AMOUNT_MISMATCH");
     expect(
       await finalizeOrder(r.orderId, {
         molliePaymentId: `tr_b${s.id}`,
-        amountMinor: 2000,
+        amountMinor: 2109,
         currency: "EUR",
         paymentMethodType: "creditcard",
       }),

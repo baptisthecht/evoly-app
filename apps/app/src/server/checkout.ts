@@ -51,7 +51,13 @@ import { checkBuyerLimits } from "./buyerLimits";
 import { audit } from "./audit";
 import { BUYER_BLOCKED, isBlocked, isCardBlocked } from "./blockedBuyers";
 import { presaleCodeFor } from "./presale";
-import { hasFeature, ticketCommission } from "@evoly/core";
+import {
+  hasFeature,
+  optionServiceFee,
+  orderServiceFees,
+  serviceFeeVat,
+  vatIncluded,
+} from "@evoly/core";
 import { latePaymentRefundEmail } from "./email/templates";
 import { emailBrandFor } from "./email/brand";
 import { sendEmail } from "./email/send";
@@ -70,8 +76,8 @@ import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
 
 type Tx = Prisma.TransactionClient;
 
-/** Version des conditions de vente acceptées par l'acheteur (paiement par Mollie, produits de la boutique : novembre 2026). */
-export const BUYER_TERMS_VERSION = "2026-11";
+/** Version des conditions de vente acceptées par l'acheteur (frais de service payés à Evoly : décembre 2026). */
+export const BUYER_TERMS_VERSION = "2026-12";
 export const ID_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
 const TX_OPTIONS = { timeout: 15_000, maxWait: 10_000 } as const;
 
@@ -183,7 +189,12 @@ export interface Reservation {
   reference: string;
   expiresAt: Date;
   currency: string;
+  /** Prix des billets et des options, après code promo. */
   totalMinor: number;
+  /** Frais de service payés par l'acheteur en plus du total (RG-FEE-22). */
+  serviceFeeMinor: number;
+  /** Montant à payer : total + frais de service. */
+  payableMinor: number;
   isFree: boolean;
   discountMinor: number;
   promoCode: string | null;
@@ -254,7 +265,10 @@ export async function reserveOrder(
         include: {
           ticketTypes: { include: { priceTiers: true } },
           organization: {
-            select: { subscription: { select: PLAN_SUBSCRIPTION_SELECT } },
+            select: {
+              country: true,
+              subscription: { select: PLAN_SUBSCRIPTION_SELECT },
+            },
           },
         },
       });
@@ -413,21 +427,18 @@ export async function reserveOrder(
       const terms = plan.terms[event.currency];
       if (!terms) throw new CoreError("CURRENCY_NOT_SUPPORTED");
       const priced = priceOrder(types, input.lines, terms, now, { promo });
-      // section 9.31 : forfait table, commission calculée par personne (part du prix de la table), comme pour des billets séparés
-      for (const l of priced.lines) {
-        const size =
-          event.ticketTypes.find((t) => t.id === l.ticketTypeId)?.groupSize ??
-          1;
-        if (size <= 1) continue;
-        const fee =
-          size *
-          ticketCommission(
-            Math.round((l.unitPriceMinor - (l.unitDiscountMinor ?? 0)) / size),
-            terms,
-          );
-        priced.applicationFeeMinor += (fee - l.unitFeeMinor) * l.quantity;
-        l.unitFeeMinor = fee;
-      }
+      // frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) : par billet, un forfait table comptant pour un
+      // billet ; TVA du pays de l'événement, figée dans la commande (RG-FEE-04, RG-FEE-33)
+      const serviceTerms = plan.serviceTerms[event.currency];
+      if (!serviceTerms) throw new CoreError("CURRENCY_NOT_SUPPORTED");
+      const fees = orderServiceFees(
+        priced.lines,
+        serviceTerms,
+        serviceFeeVat({
+          eventCountry: event.country,
+          organizationCountry: event.organization.country,
+        }),
+      );
       const included = await tx.includedOption.findMany({
         where: {
           ticketTypeId: { in: priced.lines.map((l) => l.ticketTypeId) },
@@ -458,9 +469,18 @@ export async function reserveOrder(
             optionsOnly,
           )
         : NO_OPTIONS;
+      // options : 3 % sans part fixe (RG-OPT-06) ; un produit de la boutique n'a aucun frais de service
+      const optionFees = opts.lines.map((l) =>
+        l.productVariantId
+          ? 0
+          : optionServiceFee(l.unitPriceMinor, serviceTerms),
+      );
+      const serviceFeeMinor =
+        fees.serviceFeeMinor +
+        opts.lines.reduce((t, l, i) => t + optionFees[i]! * l.quantity, 0);
       if (
         !meetsMinimumCharge(
-          priced.totalMinor + opts.subtotalMinor,
+          priced.totalMinor + opts.subtotalMinor + serviceFeeMinor,
           event.currency,
         )
       )
@@ -533,6 +553,10 @@ export async function reserveOrder(
           discountMinor: priced.discountMinor,
           totalMinor: priced.totalMinor + opts.subtotalMinor,
           applicationFeeMinor: priced.applicationFeeMinor + opts.feeMinor,
+          serviceFeeMinor,
+          serviceFeeVatBps: fees.snapshot.vatRateBps,
+          serviceFeeVatCountry: fees.snapshot.vatCountry,
+          serviceFeeSnapshot: fees.snapshot as unknown as Prisma.InputJsonValue,
           promoCodeId: promo?.id ?? null,
           presaleCodeId: presale?.id ?? null,
           feeSnapshot: priced.feeSnapshot as unknown as Prisma.InputJsonValue,
@@ -542,11 +566,12 @@ export async function reserveOrder(
           accessTokenHash,
           options: {
             create: [
-              ...opts.lines.map((l) => ({
+              ...opts.lines.map((l, i) => ({
                 optionId: l.optionId,
                 quantity: l.quantity,
                 unitPriceMinor: l.unitPriceMinor,
                 unitFeeMinor: l.unitFeeMinor,
+                unitServiceFeeMinor: optionFees[i]!,
                 // produit de la boutique : la variante retenue (RG-SHOP-13)
                 productVariantId: l.productVariantId ?? null,
                 variantLabel: l.variantLabel ?? null,
@@ -560,13 +585,14 @@ export async function reserveOrder(
             ],
           },
           items: {
-            create: priced.lines.map((l) => ({
+            create: priced.lines.map((l, i) => ({
               ticketTypeId: l.ticketTypeId,
               priceTierId: l.tierId,
               quantity: l.quantity,
               unitPriceMinor: l.unitPriceMinor,
               unitDiscountMinor: l.unitDiscountMinor,
               unitFeeMinor: l.unitFeeMinor,
+              unitServiceFeeMinor: fees.lines[i]!.unitFeeMinor,
             })),
           },
         },
@@ -604,6 +630,8 @@ export async function reserveOrder(
     expiresAt: order.holdExpiresAt!,
     currency: order.currency,
     totalMinor: order.totalMinor,
+    serviceFeeMinor: order.serviceFeeMinor,
+    payableMinor: order.totalMinor + order.serviceFeeMinor,
     isFree: order.totalMinor === 0,
     discountMinor: order.discountMinor,
     promoCode: input.promoCode ? normalizePromoCode(input.promoCode) : null,
@@ -682,6 +710,8 @@ export async function reservationByToken(
     expiresAt: order.holdExpiresAt,
     currency: order.currency,
     totalMinor: order.totalMinor,
+    serviceFeeMinor: order.serviceFeeMinor,
+    payableMinor: order.totalMinor + order.serviceFeeMinor,
     isFree: order.totalMinor === 0,
     discountMinor: order.discountMinor,
     promoCode: null,
@@ -1104,7 +1134,7 @@ export async function finalizeOrder(
         return "IGNORED" as const;
       if (
         payment &&
-        (payment.amountMinor !== order.totalMinor ||
+        (payment.amountMinor !== order.totalMinor + order.serviceFeeMinor ||
           payment.currency.toUpperCase() !== order.currency)
       )
         throw new CoreError("PAYMENT_AMOUNT_MISMATCH");
@@ -1324,8 +1354,17 @@ export async function finalizeOrder(
           ...(venue?.active
             ? {
                 venuePartnerId: venue.id,
+                // part du lieu : sur les frais de service hors TVA (docs/FRAIS_DE_SERVICE.md) ; une commande d'avant ce
+                // modèle garde sa commission comme base
                 venueShareMinor: Math.floor(
-                  (order.applicationFeeMinor * venue.shareBps) / 10_000,
+                  ((order.applicationFeeMinor +
+                    order.serviceFeeMinor -
+                    vatIncluded(
+                      order.serviceFeeMinor,
+                      order.serviceFeeVatBps,
+                    )) *
+                    venue.shareBps) /
+                    10_000,
                 ),
               }
             : {}),
@@ -1370,6 +1409,7 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
       molliePaymentId: true,
       organizationId: true,
       totalMinor: true,
+      serviceFeeMinor: true,
       currency: true,
       buyerEmail: true,
       buyerLocale: true,
@@ -1390,7 +1430,11 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
     locale,
     organizationName: order.organization.name,
     eventTitle: order.event.title,
-    amount: formatMoney(order.totalMinor, order.currency, locale),
+    amount: formatMoney(
+      order.totalMinor + order.serviceFeeMinor,
+      order.currency,
+      locale,
+    ),
   });
   await sendEmail({
     to: order.buyerEmail,

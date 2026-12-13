@@ -1,4 +1,4 @@
-import { isReadOnlyOrganization, PERMISSIONS } from "@evoly/core";
+import { PERMISSIONS } from "@evoly/core";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { findOrgContext } from "@/server/context";
@@ -76,7 +76,8 @@ describe("accès à une organisation (RG-ARC-07, RG-SUB-08)", () => {
     expect(await findOrgContext(v.id, closed.slug)).toBeNull();
   });
 
-  it("en Free, seul le propriétaire entre ; l'administrateur est tenu dehors sans perdre son rôle", async () => {
+  it("sans abonnement, le propriétaire et l'administrateur entrent, chacun avec son rôle", async () => {
+    // formule unique : les membres ne sont plus réservés au Pro
     const o = await org();
     const [own, adm] = [await user(), await user()];
     await join(o.id, own.id, "OWNER");
@@ -86,7 +87,16 @@ describe("accès à une organisation (RG-ARC-07, RG-SUB-08)", () => {
       readOnly: false,
       membership: { systemRole: "OWNER" },
     });
-    expect(await findOrgContext(adm.id, o.slug)).toBeNull();
+    const role = await admin();
+    expect(await findOrgContext(adm.id, o.slug)).toMatchObject({
+      plan: "free",
+      readOnly: false,
+      membership: {
+        systemRole: "ADMIN",
+        permissions: role.permissions,
+        roleName: role.name,
+      },
+    });
     expect(
       await db.organizationMember.count({
         where: { organizationId: o.id, userId: adm.id, status: "ACTIVE" },
@@ -110,25 +120,21 @@ describe("accès à une organisation (RG-ARC-07, RG-SUB-08)", () => {
     });
   });
 
-  it("seconde organisation gratuite d'un même propriétaire : lecture seule ; la première reste modifiable", async () => {
+  it("seconde organisation sans abonnement d'un même propriétaire : modifiable, comme la première", async () => {
+    // formule unique : plus de limite au nombre d'organisations, donc plus de lecture seule
     const own = await user();
     const first = await org({ createdAt: new Date(Date.now() - 86_400_000) });
     const second = await org();
     await join(first.id, own.id, "OWNER");
     await join(second.id, own.id, "OWNER");
-    expect((await findOrgContext(own.id, first.slug))!.readOnly).toBe(
-      isReadOnlyOrganization({
-        plan: "free",
-        isOwnersFirstFreeOrganization: true,
-      }),
-    );
-    expect((await findOrgContext(own.id, second.slug))!.readOnly).toBe(
-      isReadOnlyOrganization({
-        plan: "free",
-        isOwnersFirstFreeOrganization: false,
-      }),
-    );
-    expect((await findOrgContext(own.id, first.slug))!.readOnly).toBe(false);
+    expect(await findOrgContext(own.id, first.slug)).toMatchObject({
+      plan: "free",
+      readOnly: false,
+    });
+    expect(await findOrgContext(own.id, second.slug)).toMatchObject({
+      plan: "free",
+      readOnly: false,
+    });
   });
 
   it("suspendue par Evoly : lecture seule, et signalée comme suspendue", async () => {

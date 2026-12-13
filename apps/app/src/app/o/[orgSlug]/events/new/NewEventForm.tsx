@@ -1,7 +1,6 @@
 "use client";
 
 import { SettingsRow } from "@/components/ui/Controls";
-import type { FeeTerms } from "@evoly/core";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -24,7 +23,6 @@ export function NewEventForm({
   country,
   defaultStart,
   currencySymbol,
-  terms,
   venue,
 }: {
   orgSlug: string;
@@ -32,7 +30,6 @@ export function NewEventForm({
   country: string;
   defaultStart: string;
   currencySymbol: string;
-  terms: FeeTerms;
   venue?: PartnerVenueOption | null;
 }) {
   const [price, setPrice] = useState("0");
@@ -107,7 +104,6 @@ export function NewEventForm({
           error={error("ticketPrice")}
           price={price}
           onPrice={setPrice}
-          terms={terms}
         />
       </SettingsRow>
       <div className="pt-5 lg:pl-[282px]">

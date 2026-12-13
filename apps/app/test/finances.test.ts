@@ -14,7 +14,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const TZ = "Europe/Brussels";
 
 /** Organisation belge, propriétaire, événement payant et deux commandes payées (paiement simulé). */
-async function setup() {
+async function setup(legacyFeeMinor = 0) {
   const id = rid();
   const user = await db.user.create({
     data: {
@@ -86,12 +86,18 @@ async function setup() {
     });
     await finalizeOrder(r.orderId, {
       molliePaymentId: `tr_${id}${qty}`,
-      amountMinor: 2400 * qty,
+      amountMinor: r.payableMinor, // prix des billets et frais de service de l'acheteur
       currency: "EUR",
       paymentMethodType: "creditcard",
     });
     orders.push(r.orderId);
   }
+  // commandes d'avant le 13 décembre 2026 : elles portaient une commission d'Evoly, que les relevés facturent encore
+  if (legacyFeeMinor)
+    await db.order.updateMany({
+      where: { id: { in: orders } },
+      data: { applicationFeeMinor: legacyFeeMinor },
+    });
   // la seconde commande date du mois précédent
   const local = utcToZonedLocal(new Date(), TZ);
   const lastMonth = new Date(
@@ -111,29 +117,32 @@ async function setup() {
 }
 
 describe("finances (section 9.16)", () => {
-  it("totaux sur toute la période : brut, commissions, frais estimés, net", async () => {
+  it("totaux sur toute la période : ventes au prix des billets, sans commission ni frais de service (RG-FEE-21)", async () => {
     const s = await setup();
     const o = await financeOverview(s.ctx, { period: "ALL" });
     const fees = await db.order.findMany({
       where: { id: { in: s.orders } },
-      select: { applicationFeeMinor: true },
+      select: { applicationFeeMinor: true, serviceFeeMinor: true },
     });
+    // les frais de service payés par l'acheteur (1,21 € par billet à 24 €) ne sont pas des ventes de l'organisateur
+    expect(fees.map((f) => f.serviceFeeMinor).sort()).toEqual([121, 242]);
     expect(o.totals).toMatchObject({
       orders: 2,
       tickets: 3,
       grossMinor: 7200,
       refundedMinor: 0,
-      commissionMinor: fees.reduce((n, f) => n + f.applicationFeeMinor, 0),
+      commissionMinor: 0,
       bankFeeEstimated: true,
     });
+    expect(o.previousSalesMinor).toBeNull();
     expect(o.byEvent).toHaveLength(1);
     expect(
       (await financeOverview(s.ctx, { period: "THIS_MONTH" })).totals.orders,
     ).toBe(1);
   });
 
-  it("relevé mensuel : mois en cours refusé, émis une fois, TVA belge, numéro séquentiel, PDF envoyé au propriétaire", async () => {
-    const s = await setup();
+  it("relevé mensuel des commandes d'avant le nouveau modèle : mois en cours refusé, émis une fois, TVA belge, numéro séquentiel, PDF envoyé au propriétaire ; rien à relever sans commission", async () => {
+    const s = await setup(77);
     await expect(issueStatement(s.org.id, s.current, "EUR")).rejects.toThrow(
       "STATEMENT_PERIOD_OPEN",
     );
@@ -152,7 +161,7 @@ describe("finances (section 9.16)", () => {
     });
     expect(st.number).toMatch(/^EVO-\d{4}-\d{6}$/);
     expect((await issueStatement(s.org.id, s.period, "EUR")).id).toBe(st.id);
-    const other = await setup();
+    const other = await setup(77);
     const st2 = await issueStatement(other.org.id, other.period, "EUR");
     expect(Number(st2.number.slice(-6))).toBeGreaterThan(
       Number(st.number.slice(-6)),
@@ -168,6 +177,11 @@ describe("finances (section 9.16)", () => {
     await expect(issueStatement(s.org.id, empty, "EUR")).rejects.toThrow(
       "STATEMENT_EMPTY",
     );
+    // nouveau modèle : des ventes sans commission ne donnent aucun relevé
+    const sans = await setup();
+    await expect(
+      issueStatement(sans.org.id, sans.period, "EUR"),
+    ).rejects.toThrow("STATEMENT_EMPTY");
   });
 
   it("export CSV des commandes : séparateur point-virgule, virgule décimale", async () => {
@@ -178,6 +192,8 @@ describe("finances (section 9.16)", () => {
     ).reference;
     expect(csv.startsWith("\ufeffRéférence;Date;Événement")).toBe(true);
     expect(csv).toContain(`${reference};`);
-    expect(csv).toContain(";48,00;0,00;");
+    expect(csv).toContain(";48,00;0,00;EUR;");
+    expect(csv).not.toContain("Commission");
+    expect(csv).not.toContain("Net");
   });
 });

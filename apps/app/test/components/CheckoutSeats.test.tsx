@@ -31,6 +31,8 @@ const reservation = (over: Partial<ReservationView> = {}): ReservationView => ({
   expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
   currency: "EUR",
   totalMinor: 0,
+  serviceFeeMinor: 0,
+  payableMinor: 0,
   isFree: true,
   discountMinor: 0,
   promoCode: null,

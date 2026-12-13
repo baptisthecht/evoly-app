@@ -260,7 +260,6 @@ export async function SectionHeader({
           tabsLabel={s("tabs")}
           tabs={tabs([
             [s("tab_offer"), `${base}/billing`],
-            [s("tab_referral"), `${base}/billing?tab=referral`],
             [s("tab_venue"), `${base}/billing?tab=venue`],
           ])}
         />

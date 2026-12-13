@@ -311,7 +311,7 @@ describe("import des billets d'un réseau : colonnes confirmées", () => {
     ]).toEqual([true, "ATTESTATION", true, MARKETING_ATTESTATION]);
   });
 
-  it("code déjà utilisé par un autre réseau : ignoré ; dépassement de contingent : signalé sans bloquer ; Pro exigé", async () => {
+  it("code déjà utilisé par un autre réseau : ignoré ; dépassement de contingent : signalé sans bloquer ; import ouvert à toutes les organisations", async () => {
     const { ctx, eventId, tm } = await setup();
     const fnac = await createDistributor(ctx, { kind: "FRANCE_BILLET" });
     const ticketTypeId = (
@@ -346,16 +346,18 @@ describe("import des billets d'un réseau : colonnes confirmées", () => {
         { ticketType: "Plein tarif", allocated: 1, imported: 2 },
       ],
     });
+    // une organisation en Free crée son réseau et importe ses billets
     const free = await setup({ pro: false });
-    await expect(
-      importExternalTickets(
+    const reseau = await createDistributor(free.ctx, { kind: "TICKETMASTER" });
+    expect(
+      await importExternalTickets(
         free.ctx,
         free.eventId,
-        "x",
+        reseau.id,
         csv(one),
         confirmed(one),
       ),
-    ).rejects.toMatchObject({ code: "PRO_REQUIRED" });
+    ).toMatchObject({ created: 1, ignored: [] });
   });
 
   it("places numérotées : place reliée et retirée de la vente en ligne ; déjà vendue par Evoly : double vente signalée ; inconnue : comptée", async () => {

@@ -66,7 +66,7 @@ async function publicOrg(where: { subdomain: string } | { id: string }) {
   // RG-BRD-03 : en Free, thème Evoly et mention ; en Pro, la mention peut être retirée (US-BRD-02)
   const hide =
     hasFeature(features, "REMOVE_EVOLY_BRANDING") &&
-    (org.brand?.hideEvolyBranding ?? true);
+    (org.brand?.hideEvolyBranding ?? false); // sans marque réglée, la mention Evoly reste (formule unique);
   return {
     ...org,
     plan,

@@ -95,13 +95,8 @@ export const NAV: readonly NavItem[] = [
     group: "org",
     icon: "users",
   },
-  {
-    key: "billing",
-    href: "/billing",
-    anyOf: ["BILLING_MANAGE"],
-    group: "org",
-    icon: "card",
-  },
+  // page Abonnement (section 9.21) : retirée de la navigation depuis la formule unique (docs/FRAIS_DE_SERVICE.md) ;
+  // elle reste ouverte à son adresse pour les anciennes factures et le programme des lieux partenaires
   {
     key: "settings",
     href: "/settings",

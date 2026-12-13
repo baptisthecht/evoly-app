@@ -628,7 +628,7 @@ describe("billetterie et finances", () => {
     ).toBeTruthy();
   });
 
-  it("finances : déductions en rouge doux, net en vert, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {
+  it("finances : remboursements en rouge doux, net en vert, ni commission ni frais bancaires, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {
     draw(
       <>
         <FinanceEventsTable
@@ -644,11 +644,7 @@ describe("billetterie et finances", () => {
               gross: "250 €",
               refunded: "25 €",
               refundedMinor: 2500,
-              commission: "0 €",
-              commissionMinor: 0,
-              bankFees: "3 €",
-              bankFeeMinor: 300,
-              net: "222 €",
+              net: "225 €",
               href: "/o/club/events/e1",
             },
           ]}
@@ -658,11 +654,7 @@ describe("billetterie et finances", () => {
             gross: "250 €",
             refunded: "25 €",
             refundedMinor: 2500,
-            commission: "0 €",
-            commissionMinor: 0,
-            bankFees: "3 €",
-            bankFeeMinor: 300,
-            net: "222 €",
+            net: "225 €",
           }}
           labels={{
             caption: "Par événement",
@@ -670,8 +662,6 @@ describe("billetterie et finances", () => {
             tickets: "Billets",
             gross: "Ventes brutes",
             refunded: "Remboursements",
-            commission: "Commissions",
-            bankFees: "Frais bancaires",
             net: "Net",
           }}
           locale="fr"
@@ -683,7 +673,19 @@ describe("billetterie et finances", () => {
     );
     const row = within(table()).getAllByRole("row")[1]!;
     expect(row.textContent).toContain("−25 €");
-    expect(row.querySelector(".text-success")!.textContent).toBe("222 €");
+    expect(row.querySelector(".text-success")!.textContent).toBe("225 €");
+    // Evoly gratuit pour l'organisateur : billets, ventes brutes, remboursements et net, rien d'autre
+    expect(
+      within(table())
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toEqual([
+      "Événement",
+      "Billets",
+      "Ventes brutes",
+      "Remboursements",
+      "Net",
+    ]);
     // refonte A3 (maquette « Finances ») : la feuille du calendrier, le titre et l'état, en lien vers l'événement
     expect(
       within(row).getByRole("link", { name: /Gala/ }).getAttribute("href"),

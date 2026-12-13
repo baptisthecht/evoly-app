@@ -158,17 +158,9 @@ describe("campagnes (US-MKT-03, RG-MKT-01 à 07)", () => {
     ).toEqual([s.b.email]);
   });
 
-  it("réservé au Pro ; contenu vérifié ; jamais sans destinataire ; délais de programmation", async () => {
-    const free = await setup("free");
-    await expect(
-      saveCampaign(free.ctx, {
-        name: "Test",
-        subject: "Test",
-        content: blocksToEmailDoc(BLOCKS),
-        segment: { kind: "ALL_CONSENTING" },
-      }),
-    ).rejects.toThrow("PRO_REQUIRED");
-    const s = await setup();
+  it("ouvertes à une organisation sans abonnement ; contenu vérifié ; jamais sans destinataire ; délais de programmation", async () => {
+    // formule unique : les refus et la programmation valent pour une organisation sans abonnement
+    const s = await setup("free");
     await expect(
       saveCampaign(s.ctx, {
         name: "Test",

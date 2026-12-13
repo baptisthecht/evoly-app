@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import { appUrl, organizer, sql, uid } from "./helpers";
 
-// écrans Pro qu'aucun parcours n'ouvrait encore : prévente, protection anti-robots, ambassadeurs
+// écrans autrefois réservés au Pro (ouverts à tous depuis la formule unique, docs/FRAIS_DE_SERVICE.md) qu'aucun
+// parcours n'ouvrait encore : prévente, protection anti-robots, ambassadeurs
 const fr = JSON.parse(
   readFileSync("../../packages/i18n/messages/fr.json", "utf8"),
 ) as Record<string, Record<string, string>>;
@@ -20,7 +21,7 @@ test.beforeEach(({}, testInfo) =>
   ),
 );
 
-/** Organisation Pro (offre active 30 jours) avec un brouillon d'événement ; renvoie l'adresse de l'événement. */
+/** Organisation avec un brouillon d'événement (l'ancienne offre Pro posée en base n'ouvre plus rien de plus) ; renvoie l'adresse de l'événement. */
 async function proDraft(page: import("@playwright/test").Page) {
   const { slug } = await organizer(page);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
@@ -39,7 +40,7 @@ async function proDraft(page: import("@playwright/test").Page) {
   return page.url();
 }
 
-test("prévente (Pro) : codes créés, nombre annoncé, puis listés", async ({
+test("prévente : codes créés, nombre annoncé, puis listés", async ({
   page,
 }) => {
   const eventUrl = await proDraft(page);
@@ -50,7 +51,7 @@ test("prévente (Pro) : codes créés, nombre annoncé, puis listés", async ({
   await expect(page.getByText(pre.none!)).toHaveCount(0);
 });
 
-test("protection anti-robots (Pro) : activée, et toujours active après le rechargement", async ({
+test("protection anti-robots : activée, et toujours active après le rechargement", async ({
   page,
 }) => {
   const eventUrl = await proDraft(page);
@@ -66,7 +67,7 @@ test("protection anti-robots (Pro) : activée, et toujours active après le rech
   ).toBeChecked();
 });
 
-test("ambassadeurs (Pro) : un ambassadeur est ajouté puis listé", async ({
+test("ambassadeurs : un ambassadeur est ajouté puis listé", async ({
   page,
 }) => {
   const eventUrl = await proDraft(page);
@@ -89,7 +90,7 @@ test("intégration sur un site : un site est déclaré, listé, puis retiré", a
   await expect(page.getByText("https://monclub.be")).toHaveCount(0);
 });
 
-test("plan de salle (Pro) : un modèle est proposé, et « Théâtre » crée des places", async ({
+test("plan de salle : un modèle est proposé, et « Théâtre » crée des places", async ({
   page,
 }) => {
   const eventUrl = await proDraft(page);
@@ -104,7 +105,7 @@ test("plan de salle (Pro) : un modèle est proposé, et « Théâtre » crée de
   });
 });
 
-test("tables (Pro) : un tarif devient une table de 6 personnes, enregistrement confirmé", async ({
+test("tables : un tarif devient une table de 6 personnes, enregistrement confirmé", async ({
   page,
 }) => {
   const eventUrl = await proDraft(page);

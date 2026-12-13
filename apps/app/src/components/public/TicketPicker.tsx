@@ -3,7 +3,12 @@
 import type { PublicSeatMap } from "@/server/seating";
 
 import { formatMoney, type Locale } from "@evoly/i18n";
-import { availabilityDisplay, unitDiscount } from "@evoly/core";
+import {
+  availabilityDisplay,
+  optionServiceFee,
+  ticketServiceFee,
+  unitDiscount,
+} from "@evoly/core";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -37,7 +42,10 @@ export interface PickerTicket {
   onSale: boolean;
 }
 
-/** Choix des billets (US-PUB-02). Les prix affichés sont les prix finaux (RG-PUB-03). */
+/**
+ * Choix des billets (US-PUB-02). Le prix d'un tarif est celui du billet ; dès qu'un billet payant est choisi, les frais
+ * de service et le total à payer s'affichent avant « Continuer » (RG-FEE-22).
+ */
 export function TicketPicker({
   tickets: baseTickets,
   currency,
@@ -48,6 +56,7 @@ export function TicketPicker({
   seatMap = null,
   options = [],
   waitlistOffer = null,
+  serviceFee = null,
 }: {
   tickets: PickerTicket[];
   currency: string;
@@ -68,7 +77,11 @@ export function TicketPicker({
     maxPerOrder: number;
     left: number | null;
     standalone?: boolean;
+    /** produit de la boutique : sans frais de service */
+    noServiceFee?: boolean;
   }>;
+  /** Grille des frais de service de l'organisation dans la devise de l'événement (null : aucun frais). */
+  serviceFee?: { fixedMinor: number; rateBps: number; capMinor: number } | null;
   waitlistOffer?: {
     token: string;
     ticketTypeId: string;
@@ -156,6 +169,24 @@ export function TicketPicker({
   const total =
     tickets.reduce((n, tt) => n + (qty[tt.id] ?? 0) * discounted(tt), 0) +
     options.reduce((n, o) => n + (optQty[o.id] ?? 0) * o.priceMinor, 0);
+  // frais de service annoncés avant la réservation, calculés comme le serveur les calculera (RG-FEE-01, RG-OPT-06)
+  const feeTerms = serviceFee ? { planId: "", currency, ...serviceFee } : null;
+  const fees = feeTerms
+    ? tickets.reduce(
+        (n, tt) =>
+          n + (qty[tt.id] ?? 0) * ticketServiceFee(discounted(tt), feeTerms),
+        0,
+      ) +
+      options.reduce(
+        (n, o) =>
+          n +
+          (o.noServiceFee
+            ? 0
+            : (optQty[o.id] ?? 0) * optionServiceFee(o.priceMinor, feeTerms)),
+        0,
+      )
+    : 0;
+  const hasOptions = options.some((o) => (optQty[o.id] ?? 0) > 0);
   const setOpt = (o: (typeof options)[number], next: number) =>
     setOptQty((q) => ({
       ...q,
@@ -550,10 +581,26 @@ export function TicketPicker({
       ) : null}
       {allSoldOut && !promo ? null : state === "OPEN" || state === "PREVIEW" ? (
         <div className="grid gap-3 border-t border-line pt-4">
+          {canBuy && fees > 0 ? (
+            <ul className="grid gap-2">
+              <li className="flex items-baseline justify-between gap-3 text-sm">
+                <span>{tc(hasOptions ? "subtotal" : "ticketsSubtotal")}</span>
+                <span className="font-semibold tabular-nums">
+                  {money(total)}
+                </span>
+              </li>
+              <li className="flex items-baseline justify-between gap-3 text-sm text-ink-muted">
+                <span>{tc("serviceFee")}</span>
+                <span className="font-semibold tabular-nums">
+                  {money(fees)}
+                </span>
+              </li>
+            </ul>
+          ) : null}
           <div className="flex items-baseline justify-between">
             <span className="font-semibold">{t("total")}</span>
             <span className="font-display text-2xl tracking-[-0.03em] tabular-nums">
-              {!canBuy ? "-" : money(total)}
+              {!canBuy ? "-" : money(total + fees)}
             </span>
           </div>
           {error ? (

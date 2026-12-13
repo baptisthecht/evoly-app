@@ -231,7 +231,7 @@ describe("kit d'installation de salle (section 9.33)", () => {
     ).toBe(1);
   });
 
-  it("options lues dans l'adresse ; grille impossible refusée ; réservé au Pro (RG-ETIQ-01, RG-ETIQ-02, RG-ETIQ-03)", async () => {
+  it("options lues dans l'adresse ; grille impossible refusée ; ouvert à toutes les organisations (RG-ETIQ-01, RG-ETIQ-02, RG-ETIQ-03)", async () => {
     const o = opts(
       "format=personnalise&colonnes=2&lignes=4&margeHaut=10&margeGauche=10&espaceX=4&espaceY=2&modele=inconnu&evenement=1&zones=rectangle",
     );
@@ -252,9 +252,12 @@ describe("kit d'installation de salle (section 9.33)", () => {
       "LABEL_GRID_INVALID",
     );
     const free = await setup(false);
-    for (const f of [kitPreview, seatLabelsPdf, seatGuidePdf, seatTestPagePdf])
-      await expect(f(free.ctx, free.event.id, opts())).rejects.toMatchObject({
-        code: "FEATURE_UNAVAILABLE",
-      });
+    expect((await kitPreview(free.ctx, free.event.id, opts())).event.id).toBe(
+      free.event.id,
+    );
+    for (const f of [seatLabelsPdf, seatGuidePdf, seatTestPagePdf])
+      expect(
+        await pages(await f(free.ctx, free.event.id, opts())),
+      ).toBeGreaterThan(0);
   });
 });

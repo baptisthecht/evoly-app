@@ -28,7 +28,8 @@ vi.mock("@/components/public/SeatMapPicker", () => ({
 
 const c = (fr as unknown as Record<string, Record<string, string>>).checkout!;
 const molliePage = "https://www.mollie.com/checkout/select-method/abc";
-// organisateur dont le compte Mollie est prêt : paiement sur la page de Mollie
+// organisateur dont le compte Mollie est prêt : paiement sur la page de Mollie ; 25 € de billet et 1,24 € de frais de
+// service (0,49 € + 3 %), soit 26,24 € à payer (RG-FEE-22)
 const reservation: ReservationView = {
   options: [],
   token: "jeton",
@@ -36,6 +37,8 @@ const reservation: ReservationView = {
   expiresAt: new Date(Date.now() + 600_000).toISOString(),
   currency: "EUR",
   totalMinor: 2_500,
+  serviceFeeMinor: 124,
+  payableMinor: 2_624,
   isFree: false,
   discountMinor: 0,
   promoCode: null,
@@ -129,6 +132,8 @@ describe("paiement par Mollie (RG-BUY-04 à 06, docs/MOLLIE.md)", () => {
     draw({
       ...reservation,
       totalMinor: 0,
+      serviceFeeMinor: 0,
+      payableMinor: 0,
       isFree: true,
       discountMinor: 2_500,
       promoCode: "OFFERT",
@@ -146,7 +151,7 @@ describe("paiement par Mollie (RG-BUY-04 à 06, docs/MOLLIE.md)", () => {
     expect(completed).toHaveBeenCalledWith(1, 0, "EUR");
   });
 
-  it("déjà payée chez Mollie (paiement terminé entre-temps) : pas de second paiement, les billets", async () => {
+  it("déjà payée chez Mollie (paiement terminé entre-temps) : pas de second paiement, les billets ; la commande terminée est annoncée au montant payé, frais de service compris", async () => {
     actions.submitBuyerAction.mockResolvedValue({
       ok: true,
       data: { kind: "PAID" },
@@ -156,7 +161,7 @@ describe("paiement par Mollie (RG-BUY-04 à 06, docs/MOLLIE.md)", () => {
     await pay();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/billets/jeton"));
     expect(assign).toHaveBeenCalledTimes(1);
-    expect(completed).toHaveBeenCalledWith(1, 2_500, "EUR");
+    expect(completed).toHaveBeenCalledWith(1, 2_624, "EUR");
   });
 
   it("coordonnées refusées : le motif s'affiche, l'acheteur reste sur le panier et peut réessayer", async () => {

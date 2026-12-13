@@ -28,6 +28,8 @@ const reservation = (over: Partial<ReservationView> = {}): ReservationView => ({
   expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
   currency: "EUR",
   totalMinor: 0,
+  serviceFeeMinor: 0,
+  payableMinor: 0,
   isFree: true,
   discountMinor: 0,
   promoCode: null,
@@ -179,6 +181,7 @@ describe("panier (paiement et commande gratuite)", () => {
       reservation({
         isFree: false,
         totalMinor: 2_500,
+        payableMinor: 2_500,
         lines: [
           {
             orderItemId: "i1",
@@ -378,5 +381,90 @@ describe("panier : questions, titulaires, adresse, options", () => {
     );
     await waitFor(() => expect(onCancel).toHaveBeenCalled());
     expect(actions.cancelReservationAction).toHaveBeenCalledWith("jeton-123");
+  });
+});
+
+describe("panier : frais de service payés par l'acheteur (RG-FEE-22)", () => {
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+  // un billet à 10 € : 0,49 € + 3 %, soit 0,79 € de frais et 10,79 € à payer sur la page de Mollie
+  const paid = (over: Partial<ReservationView> = {}) =>
+    reservation({
+      isFree: false,
+      mollie: true,
+      totalMinor: 1_000,
+      serviceFeeMinor: 79,
+      payableMinor: 1_079,
+      lines: [
+        {
+          orderItemId: "i1",
+          ticketTypeId: "t1",
+          name: "Fosse",
+          tierName: null,
+          quantity: 1,
+          unitPriceMinor: 1_000,
+          nominative: false,
+        },
+      ],
+      ...over,
+    });
+  const feeLine = () => {
+    const el = screen.queryByText(fr.checkout.serviceFee, {
+      selector: "li > span",
+    });
+    return el ? norm(el.parentElement!.textContent!) : null;
+  };
+  const totalLine = () =>
+    norm(
+      screen.getByText(fr.public.total, { selector: "li > span" })
+        .parentElement!.textContent!,
+    );
+  const payButton = () =>
+    screen.getByRole("button", {
+      name: (n) => n.startsWith(fr.checkout.pay.split("{")[0]!.trim()),
+    });
+
+  it("récapitulatif : ligne « Frais de service », total frais compris, mention « non remboursables »", () => {
+    draw(paid());
+    expect(feeLine()).toBe(`${fr.checkout.serviceFee}0,79 €`);
+    expect(totalLine()).toBe(`${fr.public.total}10,79 €`);
+    expect(screen.getByText(fr.checkout.serviceFeeNotRefundable)).toBeTruthy();
+    expect(fr.checkout.serviceFeeNotRefundable).toContain("pas remboursables");
+  });
+
+  it("bouton de paiement au montant frais compris ; la commande terminée est annoncée à ce montant", async () => {
+    actions.submitBuyerAction.mockResolvedValue({
+      ok: true,
+      data: { kind: "PAID" },
+    });
+    draw(paid());
+    expect(norm(payButton().textContent!)).toBe(
+      norm(fr.checkout.pay.replace("{amount}", "10,79 €")),
+    );
+    const user = userEvent.setup();
+    await fill(user);
+    await user.click(payButton());
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith("/billets/jeton-123"),
+    );
+    expect(completed).toHaveBeenCalledWith(1, 1_079, "EUR");
+  });
+
+  it("sans frais de service (offre Partenaire) : ni ligne ni mention, le bouton reprend le total des billets", () => {
+    draw(paid({ serviceFeeMinor: 0, payableMinor: 1_000 }));
+    expect(feeLine()).toBeNull();
+    expect(screen.queryByText(fr.checkout.serviceFeeNotRefundable)).toBeNull();
+    expect(totalLine()).toBe(`${fr.public.total}10 €`);
+    expect(norm(payButton().textContent!)).toBe(
+      norm(fr.checkout.pay.replace("{amount}", "10 €")),
+    );
+  });
+
+  it("commande gratuite : aucun frais, ni ligne ni mention, confirmation sans paiement", () => {
+    draw(reservation());
+    expect(feeLine()).toBeNull();
+    expect(screen.queryByText(fr.checkout.serviceFeeNotRefundable)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: fr.checkout.confirmFree }),
+    ).toBeTruthy();
   });
 });

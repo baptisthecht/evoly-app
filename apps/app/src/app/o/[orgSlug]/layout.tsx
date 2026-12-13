@@ -44,18 +44,12 @@ export default async function OrgLayout({
   // carte de l'organisation : son offre ; Pro attribué par Evoly (offre, parrainage) : jusqu'à quand, en vert
   const nav = await getTranslations("nav");
   const current = sub ? effectivePlan(sub, new Date()) : "free";
-  // carte de l'organisation : son offre (« Offre Pro », « Offre Free », comme sur les maquettes), avec le logo de la marque s'il existe ;
-  // offre Partenaire attribuée par Evoly : « Offre Partenaire » (avant le 17 novembre 2026 : « Offre Free », tout ce qui n'était pas Pro)
-  const plan = {
-    text: nav(
-      current === "partner"
-        ? "planPartner"
-        : current === "pro"
-          ? "planPro"
-          : "planFree",
-    ),
-    offered: false,
-  };
+  // carte de l'organisation : formule unique (docs/FRAIS_DE_SERVICE.md), plus de « Offre Free » ni « Offre Pro » sous le
+  // nom ; seule l'offre Partenaire, attribuée par Evoly, reste nommée
+  const plan =
+    current === "partner"
+      ? { text: nav("planPartner"), offered: false }
+      : undefined;
   const logo =
     (
       await db.organizationBrand.findUnique({

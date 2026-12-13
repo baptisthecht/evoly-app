@@ -1,11 +1,4 @@
 import {
-  EUR_TERMS,
-  grossForNet,
-  netForGross,
-  roundedPriceOptions,
-} from "@evoly/core";
-import { formatMoney } from "@evoly/i18n";
-import {
   act,
   fireEvent,
   render,
@@ -24,12 +17,7 @@ vi.mock("@/app/o/[orgSlug]/billing/actions", () => actions);
 const all = fr as unknown as Record<string, Record<string, string>>;
 const tk = all.tickets!;
 const b = all.billing!;
-const terms = EUR_TERMS.free;
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-const input = (minor: number) => {
-  const s = (minor / 100).toFixed(2);
-  return (s.endsWith(".00") ? s.slice(0, -3) : s).replace(".", ",");
-};
 beforeEach(() => {
   for (const f of Object.values(actions)) {
     f.mockReset();
@@ -41,9 +29,15 @@ beforeEach(() => {
 function Harness({
   initial = "",
   locked = false,
+  compact = false,
+  hint,
+  error,
 }: {
   initial?: string;
   locked?: boolean;
+  compact?: boolean;
+  hint?: string;
+  error?: string | null;
 }) {
   const [price, setPrice] = useState(initial);
   return (
@@ -51,11 +45,13 @@ function Harness({
       <PriceFields
         id="prix"
         name="price"
-        label="Prix payé"
+        label="Prix du billet"
+        hint={hint}
+        error={error}
         price={price}
         onPrice={setPrice}
-        terms={terms}
         locked={locked}
+        compact={compact}
       />
     </form>
   );
@@ -66,38 +62,29 @@ const draw = (props: Parameters<typeof Harness>[0] = {}) =>
       <Harness {...props} />
     </Fr>,
   );
-const net = () => document.getElementById("prix-net") as HTMLInputElement;
-const gross = () => document.getElementById("prix") as HTMLInputElement;
+const price = () => screen.getByLabelText("Prix du billet") as HTMLInputElement;
 
-describe("prix d'un tarif : ce que touche l'organisateur et ce que paie le participant", () => {
-  it("prix saisi : le montant touché est calculé par la règle de commission", () => {
-    draw({ initial: "25" });
-    expect(net().value).toBe(input(netForGross(2_500, terms)));
+describe("prix d'un tarif : le prix du billet, seul champ (RG-FEE-21)", () => {
+  it("un seul champ : ni montant perçu, ni commission, ni estimation de frais, ni prix arrondi proposé", () => {
+    const { container } = draw({ initial: "21,37" });
+    expect(screen.getAllByRole("textbox")).toEqual([price()]);
+    expect(price().value).toBe("21,37");
+    expect(document.getElementById("prix-net")).toBeNull();
+    expect(screen.queryByLabelText(tk.youGet!)).toBeNull();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    // aucun montant calculé à côté du champ : seulement son libellé
+    expect(norm(container.textContent!)).toBe("Prix du billet");
   });
 
-  it("montant à toucher saisi : le prix payé est recalculé, plafond de commission compris", () => {
+  it("prix saisi : gardé tel quel par le formulaire parent, sans recalcul", () => {
     draw();
-    fireEvent.change(net(), { target: { value: "20" } });
-    expect(gross().value).toBe(input(grossForNet(2_000, terms)));
-    expect(net().value).toBe("20"); // la saisie de l'organisateur reste telle quelle
+    fireEvent.change(price(), { target: { value: "20" } });
+    expect(price().value).toBe("20");
+    fireEvent.change(price(), { target: { value: "21,37" } });
+    expect(price().value).toBe("21,37");
   });
 
-  it("prix arrondi proposé : choisi d'un clic", () => {
-    draw({ initial: "21,37" });
-    const options = roundedPriceOptions(2_137);
-    expect(options.length).toBeGreaterThan(0);
-    const first = formatMoney(options[0]!, "EUR", "fr", {
-      trimZeroCents: true,
-    });
-    fireEvent.click(
-      screen
-        .getAllByRole("button")
-        .find((x) => norm(x.textContent!).includes(norm(first)))!,
-    );
-    expect(gross().value).toBe(input(options[0]!));
-  });
-
-  it("seul le prix payé porte un nom : c'est lui qui part au serveur", () => {
+  it("le prix du billet porte un nom : c'est lui qui part au serveur", () => {
     draw({ initial: "25" });
     const data = new FormData(
       screen.getByRole("form", { name: "tarif" }) as HTMLFormElement,
@@ -106,10 +93,24 @@ describe("prix d'un tarif : ce que touche l'organisateur et ce que paie le parti
     expect(data.get("price")).toBe("25");
   });
 
-  it("prix verrouillé : rien n'est modifiable, aucun arrondi proposé", () => {
+  it("prix verrouillé : le champ est en lecture seule", () => {
     draw({ initial: "21,37", locked: true });
-    expect([net().readOnly, gross().readOnly]).toEqual([true, true]);
+    expect(price().readOnly).toBe(true);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("aide et erreur du champ affichées ; forme compacte des paliers : le libellé entoure le champ", () => {
+    const a = draw({ hint: "Prix figé", error: "Prix invalide" });
+    expect(screen.getByText("Prix invalide")).toBeTruthy();
+    a.unmount();
+    const b = draw({ hint: "Prix figé" });
+    expect(screen.getByText("Prix figé")).toBeTruthy();
+    b.unmount();
+    draw({ initial: "12", compact: true });
+    expect(price().closest("label")!.textContent).toBe("Prix du billet");
+    expect(price().value).toBe("12");
+    fireEvent.change(price(), { target: { value: "13" } });
+    expect(price().value).toBe("13");
   });
 });
 

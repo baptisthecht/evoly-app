@@ -84,17 +84,12 @@ const variantsOf = (productId: string) =>
   });
 
 describe("boutique : catalogue (US-SHOP-01, US-SHOP-02)", () => {
-  it("offre gratuite : refusé (RG-SHOP-01)", async () => {
+  it("offre gratuite : boutique ouverte à toutes les organisations (RG-SHOP-01)", async () => {
     const ctx = await setup("free");
-    await expect(createProduct(ctx, tshirt)).rejects.toMatchObject({
-      code: "PRO_REQUIRED",
-    });
-    await expect(listProducts(ctx)).rejects.toMatchObject({
-      code: "PRO_REQUIRED",
-    });
-    await expect(listPickupPoints(ctx)).rejects.toMatchObject({
-      code: "PRO_REQUIRED",
-    });
+    const p = await createProduct(ctx, tshirt);
+    expect(p).toMatchObject({ status: "DRAFT", priceMinor: 2500 });
+    expect((await listProducts(ctx)).map((x) => x.id)).toEqual([p.id]);
+    expect(await listPickupPoints(ctx)).toEqual([]);
   });
 
   it("création : brouillon avec sa variante unique, adresse unique, prix et TVA contrôlés (RG-SHOP-02)", async () => {

@@ -1,4 +1,3 @@
-import { EUR_TERMS } from "@evoly/core";
 import {
   act,
   fireEvent,
@@ -45,7 +44,6 @@ const draw = (
         initial={over.initial ?? []}
         enabled={over.enabled ?? true}
         locked={over.locked ?? false}
-        terms={EUR_TERMS.pro}
       />
     </Fr>,
   );

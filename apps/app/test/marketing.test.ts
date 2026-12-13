@@ -155,7 +155,7 @@ describe("rappels automatiques (US-MKT-01, RG-MKT-06)", () => {
     ).toBe(0); // J-7 déjà passé depuis longtemps
   });
 
-  it("aucun rappel pour un événement annulé, un rappel désactivé ou une organisation en Free", async () => {
+  it("aucun rappel pour un événement annulé ou un rappel désactivé ; une organisation en Free envoie les siens", async () => {
     const cancelled = await setup();
     await db.event.update({
       where: { id: cancelled.event.id },
@@ -171,7 +171,7 @@ describe("rappels automatiques (US-MKT-01, RG-MKT-06)", () => {
     await runDueReminders(off.j1);
     const free = await setup("free");
     await runDueReminders(free.j1);
-    for (const s of [cancelled, off, free])
+    for (const s of [cancelled, off])
       expect(
         await db.emailMessage.count({
           where: {
@@ -180,5 +180,11 @@ describe("rappels automatiques (US-MKT-01, RG-MKT-06)", () => {
           },
         }),
       ).toBe(0);
+    // les rappels sont ouverts à toutes les organisations
+    expect(
+      (await sentTo("automation.reminder_j1", free.org.id))
+        .map((m) => m.toEmail)
+        .sort(),
+    ).toEqual([...free.buyers].sort());
   });
 });

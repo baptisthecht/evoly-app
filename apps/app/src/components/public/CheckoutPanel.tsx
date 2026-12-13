@@ -165,7 +165,7 @@ export function CheckoutPanel({
   const done = () => {
     notifyOrderCompleted(
       reservation.lines.reduce((n, l) => n + l.quantity, 0),
-      reservation.totalMinor,
+      reservation.payableMinor,
       reservation.currency,
     );
     window.location.assign(ticketsHref);
@@ -479,6 +479,9 @@ export function CheckoutPanel({
           className="text-xs text-ink-muted"
         />
       ) : null}
+      {reservation.serviceFeeMinor > 0 ? (
+        <p className="text-xs text-ink-muted">{t("serviceFeeNotRefundable")}</p>
+      ) : null}
       <p className="text-xs text-ink-muted">
         {t.rich("terms", {
           organization: organizationName,
@@ -527,7 +530,7 @@ export function CheckoutPanel({
           >
             {busy
               ? t("processing")
-              : t("pay", { amount: money(reservation.totalMinor) })}
+              : t("pay", { amount: money(reservation.payableMinor) })}
           </Button>
           <p className="text-center text-xs text-ink-muted">
             {t("mollieNotice")}
@@ -601,10 +604,18 @@ export function CheckoutPanel({
             </span>
           </li>
         ) : null}
+        {reservation.serviceFeeMinor > 0 ? (
+          <li className="flex items-baseline justify-between gap-3 text-sm text-ink-muted">
+            <span>{t("serviceFee")}</span>
+            <span className="font-semibold tabular-nums">
+              {money(reservation.serviceFeeMinor)}
+            </span>
+          </li>
+        ) : null}
         <li className="flex items-baseline justify-between border-t border-line pt-2">
           <span className="font-semibold">{tp("total")}</span>
           <span className="font-display text-xl tabular-nums">
-            {money(reservation.totalMinor)}
+            {money(reservation.payableMinor)}
           </span>
         </li>
       </ul>

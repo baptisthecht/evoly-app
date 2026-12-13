@@ -57,14 +57,14 @@ test("liste d'attente : tarif complet, inscription, puis désinscription en un c
   ).toBeVisible();
 });
 
-test("Pro : option sur la page de vente, table de 6, ambassadeur et sa page privée, billetterie intégrable limitée au site déclaré (sections 9.26 à 9.31) (RG-EMB-01, RG-EMB-02, RG-TAB-03, RG-AMB-02, RG-AMB-04)", async ({
+test("option sur la page de vente, table de 6, ambassadeur et sa page privée, billetterie intégrable limitée au site déclaré (sections 9.26 à 9.31) (RG-EMB-01, RG-EMB-02, RG-TAB-03, RG-AMB-02, RG-AMB-04)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(
     `update "Subscription" set "planId" = 'pro', status = 'ACTIVE' where "organizationId" = '${orgId}'`,
-  ); // passage en Pro simulé en base
+  ); // ancienne offre Pro posée en base (sans effet depuis la formule unique)
   const eventUrl = await publishedFreeEvent(page, slug, `Gala ${id}`, 20);
   const ev = publicPage(slug, eventUrl);
 

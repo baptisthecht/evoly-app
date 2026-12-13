@@ -98,7 +98,7 @@ const resolver = (records: Record<string, string[]>) => ({
 });
 
 describe("sous-domaines et domaines (section 9.19)", () => {
-  it("résolution : organisation, événement en Pro, retour en Free, ancienne adresse redirigée", async () => {
+  it("résolution : organisation, événement, adresse d'événement gardée sans abonnement, ancienne adresse redirigée", async () => {
     const s = await setup("pro");
     expect((await resolveSite(s.org.subdomain!))?.kind).toBe("ORG");
     await setEventSubdomain(s.ctx, s.event.id, `nuit-${s.id}`);
@@ -113,9 +113,16 @@ describe("sous-domaines et domaines (section 9.19)", () => {
         currentPeriodEnd: new Date(Date.now() - 1000),
       },
     });
+    // formule unique : l'abonnement terminé, l'adresse de l'événement répond toujours
     expect(await resolveSite(`nuit-${s.id}`)).toMatchObject({
-      kind: "REDIRECT",
-      rootPath: `/${s.event.slug}`,
+      kind: "EVENT",
+      eventId: s.event.id,
+    });
+    const free = await setup("free");
+    await setEventSubdomain(free.ctx, free.event.id, `bal-${free.id}`);
+    expect(await resolveSite(`bal-${free.id}`)).toMatchObject({
+      kind: "EVENT",
+      eventId: free.event.id,
     });
     await changeOrganizationSubdomain(s.ctx, `neuf-${s.id}`);
     expect(await resolveSite(s.org.subdomain!)).toMatchObject({
@@ -133,7 +140,7 @@ describe("sous-domaines et domaines (section 9.19)", () => {
     expect(await resolveSite(`inconnu-${s.id}`)).toBeNull();
   });
 
-  it("domaine personnalisé : vérification DNS, portée événement, désactivé en Free, hôtes autorisés", async () => {
+  it("domaine personnalisé : vérification DNS, portée événement, gardé sans abonnement, désactivé s'il n'est plus actif, hôtes autorisés", async () => {
     const s = await setup("pro");
     const d = await addCustomDomain(
       s.ctx,
@@ -180,6 +187,16 @@ describe("sous-domaines et domaines (section 9.19)", () => {
         status: "CANCELED",
         currentPeriodEnd: new Date(Date.now() - 1000),
       },
+    });
+    // formule unique : l'abonnement terminé, le domaine répond toujours
+    expect(await resolveSite(`_d_${d.domain}`)).toMatchObject({
+      kind: "EVENT",
+      eventId: s.event.id,
+    });
+    // un domaine qui n'est plus actif renvoie vers l'adresse de l'organisation
+    await db.customDomain.update({
+      where: { id: d.id },
+      data: { status: "ERROR" },
     });
     expect(await resolveSite(`_d_${d.domain}`)).toMatchObject({
       kind: "DISABLED",

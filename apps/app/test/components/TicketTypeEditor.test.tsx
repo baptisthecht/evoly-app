@@ -1,9 +1,4 @@
-import {
-  EUR_TERMS,
-  grossForNet,
-  netForGross,
-  parseMajorToMinor,
-} from "@evoly/core";
+import { EUR_TERMS } from "@evoly/core";
 import {
   act,
   fireEvent,
@@ -254,9 +249,9 @@ describe("tarifs de l'événement : formulaire", () => {
   });
 });
 
-describe("tarifs de l'événement : prix payé ou montant perçu", () => {
-  it("comme à la création de l'événement : saisir le montant perçu calcule le prix payé par l'acheteur, et l'inverse", () => {
-    render(
+describe("tarifs de l'événement : le prix du billet, sans montant perçu (RG-FEE-21)", () => {
+  it("comme à la création de l'événement : un seul champ de prix, ni montant perçu ni mention de frais ; le prix saisi reste tel quel", () => {
+    const { container } = render(
       <Fr>
         <TicketTypeForm
           orgSlug="club"
@@ -267,21 +262,21 @@ describe("tarifs de l'événement : prix payé ou montant perçu", () => {
         />
       </Fr>,
     );
-    const net = screen.getByLabelText(tk.youGet!) as HTMLInputElement;
+    expect(screen.queryByLabelText(tk.youGet!)).toBeNull();
     const price = screen.getByLabelText(
       new RegExp(`^${tk.price}`),
     ) as HTMLInputElement;
-    fireEvent.change(net, { target: { value: "20" } });
-    expect(parseMajorToMinor(price.value)).toBe(
-      grossForNet(2000, EUR_TERMS.free),
-    );
     fireEvent.change(price, { target: { value: "30" } });
-    expect(parseMajorToMinor(net.value)).toBe(
-      netForGross(3000, EUR_TERMS.free),
-    );
+    expect(price.value).toBe("30");
+    // l'exemple sous le formulaire ne parle plus de frais ni de montant perçu
+    const text = norm(container.textContent!);
+    expect(text).not.toContain(norm(tk.exampleFeesShort!));
+    expect(text).not.toContain(norm(tk.youGet!));
+    fireEvent.change(price, { target: { value: "0" } });
+    expect(norm(container.textContent!)).not.toContain(norm(tk.exampleFree!));
   });
 
-  it("prix figé après les premières ventes : les deux champs sont en lecture seule", () => {
+  it("prix figé après les premières ventes : le champ du prix est en lecture seule", () => {
     render(
       <Fr>
         <TicketTypeForm
@@ -293,9 +288,7 @@ describe("tarifs de l'événement : prix payé ou montant perçu", () => {
         />
       </Fr>,
     );
-    expect(
-      (screen.getByLabelText(tk.youGet!) as HTMLInputElement).readOnly,
-    ).toBe(true);
+    expect(screen.queryByLabelText(tk.youGet!)).toBeNull();
     expect(
       (screen.getByLabelText(new RegExp(`^${tk.price}`)) as HTMLInputElement)
         .readOnly,

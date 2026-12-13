@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   isEuCountry,
+  noCommissionTerms,
+  optionServiceFee,
+  ticketCommission,
   orderServiceFees,
   priceOrder,
   SERVICE_FEE_EUR_TERMS,
+  SERVICE_FEE_LIMITS,
   serviceFeeVat,
+  serviceFeeVatReport,
   ticketServiceFee,
+  validServiceFeeGrid,
+  type ServiceFeeVatOrder,
   type TicketTypeForSale,
 } from "../src";
 
@@ -54,6 +61,28 @@ describe("frais de service d'un billet (RG-FEE-01 à 03, RG-FEE-05)", () => {
   it("refuse un prix négatif ou non entier", () => {
     expect(() => ticketServiceFee(-1, grid)).toThrow();
     expect(() => ticketServiceFee(9.5, grid)).toThrow();
+  });
+});
+
+describe("frais de service d'une option (RG-OPT-06)", () => {
+  it("3 % du prix, sans part fixe, dans le plafond des billets", () => {
+    expect(optionServiceFee(200, grid)).toBe(6);
+    expect(optionServiceFee(1000, grid)).toBe(30);
+    expect(optionServiceFee(10000, grid)).toBe(149);
+    expect(optionServiceFee(0, grid)).toBe(0);
+    expect(optionServiceFee(1000, partner)).toBe(0);
+  });
+
+  it("plus aucune commission n'est prélevée à l'organisateur", () => {
+    const none = noCommissionTerms("free", "EUR");
+    expect(none).toEqual({
+      planId: "free",
+      currency: "EUR",
+      fixedMinor: 0,
+      rateBps: 0,
+      capMinor: 0,
+    });
+    expect(ticketCommission(5000, none)).toBe(0);
   });
 });
 
@@ -236,5 +265,85 @@ describe("frais de service d'une commande (RG-FEE-06)", () => {
     expect(priced.lines[0]!.unitPaidMinor).toBe(1000);
     expect(fees.lines[0]!.unitFeeMinor).toBe(79);
     expect(fees.buyerTotalMinor).toBe(2158);
+  });
+});
+
+describe("déclaration de TVA des frais de service (RG-FEE-34)", () => {
+  const order = (o: Partial<ServiceFeeVatOrder>): ServiceFeeVatOrder => ({
+    currency: "EUR",
+    totalMinor: 1000,
+    refundedMinor: 0,
+    serviceFeeMinor: 79,
+    serviceFeeVatBps: 2100,
+    serviceFeeVatCountry: "BE",
+    ...o,
+  });
+
+  it("par pays, devise et taux : TTC, TVA calculée commande par commande, hors TVA ; commandes sans frais ignorées", () => {
+    const rows = serviceFeeVatReport([
+      order({}),
+      order({}),
+      order({ serviceFeeVatCountry: "FR", serviceFeeVatBps: 2000 }),
+      order({ serviceFeeMinor: 0 }),
+      order({
+        currency: "CHF",
+        serviceFeeVatCountry: "CH",
+        serviceFeeVatBps: 0,
+      }),
+      order({ serviceFeeVatCountry: null, serviceFeeVatBps: 0 }),
+      order({ serviceFeeVatBps: 600 }),
+    ]);
+    expect(rows.map((r) => [r.country, r.currency, r.vatRateBps])).toEqual([
+      [null, "EUR", 0],
+      ["BE", "EUR", 600],
+      ["BE", "EUR", 2100],
+      ["CH", "CHF", 0],
+      ["FR", "EUR", 2000],
+    ]);
+    // 0,79 € à 21 % : 0,14 € de TVA, 0,65 € hors TVA, par commande
+    expect(rows[2]).toEqual({
+      country: "BE",
+      currency: "EUR",
+      vatRateBps: 2100,
+      orders: 2,
+      inclVatMinor: 158,
+      vatMinor: 28,
+      exclVatMinor: 130,
+      keptOnRefundsMinor: 0,
+    });
+    expect(rows[3]).toMatchObject({ vatMinor: 0, exclVatMinor: 79 });
+    expect(serviceFeeVatReport([])).toEqual([]);
+  });
+
+  it("frais restés acquis sur des billets remboursés : au prorata du montant remboursé, jamais plus que les frais", () => {
+    const [row] = serviceFeeVatReport([
+      order({ refundedMinor: 1000 }), // remboursée en entier : 0,79 €
+      order({ refundedMinor: 500 }), // à moitié : 0,39 €
+      order({ refundedMinor: 1500 }), // montant aberrant : borné aux frais
+      order({ totalMinor: 0, refundedMinor: 10 }), // sans montant : rien à répartir
+    ]);
+    expect(row!.keptOnRefundsMinor).toBe(79 + 39 + 79);
+    expect(row!.inclVatMinor).toBe(4 * 79);
+  });
+});
+
+describe("grille réglable en administration (RG-FEE-04)", () => {
+  it("entiers positifs, dans les bornes, plafond au moins égal à la part fixe", () => {
+    const ok = { rateBps: 300, fixedMinor: 49, capMinor: 149 };
+    expect(validServiceFeeGrid(ok)).toBe(true);
+    expect(
+      validServiceFeeGrid({ rateBps: 0, fixedMinor: 0, capMinor: 0 }),
+    ).toBe(true);
+    for (const bad of [
+      { rateBps: -1 },
+      { rateBps: 2.5 },
+      { rateBps: SERVICE_FEE_LIMITS.maxRateBps + 1 },
+      { fixedMinor: -1 },
+      { fixedMinor: SERVICE_FEE_LIMITS.maxFixedMinor + 1, capMinor: 2000 },
+      { capMinor: 48 },
+      { capMinor: 1.5 },
+      { capMinor: SERVICE_FEE_LIMITS.maxCapMinor + 1 },
+    ])
+      expect(validServiceFeeGrid({ ...ok, ...bad })).toBe(false);
   });
 });

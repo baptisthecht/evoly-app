@@ -67,17 +67,15 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
 
   // RG-EVT-02 : pas de tarif payant sur un événement en vente sans compte Mollie prêt
   await page.goto(`${eventPath}/tickets`);
-  // refonte A3 (maquette « Tarifs ») : « Nouveau tarif » ouvre la fenêtre ; le net perçu est sous le prix, comme à la
-  // création de l'événement, une seule fois (plus dans « Plus d'options »)
+  // refonte A3 (maquette « Tarifs ») : « Nouveau tarif » ouvre la fenêtre ; un seul champ de prix, celui du billet,
+  // sans montant perçu ni frais (RG-FEE-21)
   await page.getByRole("button", { name: "Nouveau tarif" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nom du tarif").fill("VIP");
   await dialog.getByLabel("Prix").fill("45");
-  // sans compte de paiement, frais estimés d'après la grille Mollie (docs/MOLLIE.md) : 45 € moins 1,19 € de commission
-  // et 1,06 € de frais (1,8 % + 0,25 €)
-  await expect(dialog.getByText(/Vous percevez environ 42,75/)).toBeVisible();
+  await expect(dialog.getByText(/Vous percevez/)).toHaveCount(0);
   await dialog.getByRole("button", { name: "Plus d’options" }).click();
-  await expect(dialog.getByText(/Vous percevez environ 42,75/)).toHaveCount(1);
+  await expect(dialog.getByText(/Vous percevez/)).toHaveCount(0);
   await dialog.getByRole("button", { name: "Créer le tarif" }).click();
   await expect(
     page.getByText(
@@ -139,7 +137,7 @@ test("réglages en sauvegarde automatique, duplication et suppression d'un broui
   await expect(page.getByText(`Atelier renommé ${id}`)).toBeVisible();
 });
 
-test("prix dynamiques : réservés au Pro, puis prix de prévente sur la page publique", async ({
+test("prix dynamiques : paliers ouverts à toute organisation, puis prix de prévente sur la page publique", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
@@ -155,15 +153,16 @@ test("prix dynamiques : réservés au Pro, puis prix de prévente sur la page pu
     page.getByRole("table").getByRole("button").first().click();
   await page.goto(`${eventPath}/tickets`);
   await openTariff();
+  // formule unique : les paliers s'ajoutent sans abonnement (avant le 13 décembre 2026 : encart réservé au Pro)
   await expect(
-    page.getByText("Prévente, tarif normal, dernière minute"),
+    page.getByRole("button", { name: "Ajouter un palier" }),
   ).toBeVisible();
-
-  // passage en Pro (abonnement actif) et compte Mollie prêt, simulés en base
-  const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
-  sql(
-    `update "Subscription" set "planId" = 'pro', status = 'ACTIVE' where "organizationId" = '${orgId}'`,
+  await expect(page.getByRole("link", { name: "Passer en Pro" })).toHaveCount(
+    0,
   );
+
+  // compte Mollie prêt, simulé en base : un tarif payant peut être publié
+  const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(
     `insert into "MollieAccount" (id, "organizationId", "mollieOrganizationId", testmode, "profileId", "profileStatus", methods, "onboardingStatus", "canReceivePayments", "canReceiveSettlements", "refreshToken", scopes, "updatedAt") values ('ma_${id}', '${orgId}', 'org_e2e_${id}', true, 'pfl_e2e_${id}', 'verified', '{creditcard,bancontact}', 'COMPLETED', true, true, 'e2e', '{}', now())`,
   );

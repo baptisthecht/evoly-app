@@ -49,12 +49,9 @@ async function setup(plan: "free" | "pro") {
 }
 
 describe("configurateur de marque (US-BRD-01, US-BRD-02)", () => {
-  it("réservé à Pro ; couleur invalide refusée ; marque enregistrée puis modifiée", async () => {
-    const free = await setup("free");
-    await expect(
-      saveBrand(free.ctx, { displayName: "Club", hideEvolyBranding: false }),
-    ).rejects.toMatchObject({ code: "PRO_REQUIRED" });
-    const s = await setup("pro");
+  it("ouvert à une organisation sans abonnement ; couleur invalide refusée ; marque enregistrée puis modifiée", async () => {
+    // formule unique : les refus et l'enregistrement valent pour une organisation sans abonnement
+    const s = await setup("free");
     await expect(
       saveBrand(s.ctx, { primaryColor: "rouge", hideEvolyBranding: false }),
     ).rejects.toMatchObject({ code: "BRAND_COLOR_INVALID" });

@@ -93,7 +93,7 @@ async function setup() {
 }
 
 describe("vente sur place en espèces (section 9.27)", () => {
-  it("vente enregistrée sans commission, billets entrés, stock partagé, e-mail facultatif, droits du lien, rapport de caisse (RG-POS-01, RG-POS-02, RG-POS-03, RG-POS-04, RG-POS-05, RG-POS-07)", async () => {
+  it("vente enregistrée sans commission ni frais de service, billets entrés, stock partagé, e-mail facultatif, droits du lien, rapport de caisse (RG-POS-01, RG-POS-02, RG-POS-03, RG-POS-04, RG-POS-05, RG-POS-07)", async () => {
     const s = await setup();
     const caisse = await s.lien({ canSell: true, label: "Caisse 1" });
     const r = await sellCash(caisse, {
@@ -103,16 +103,20 @@ describe("vente sur place en espèces (section 9.27)", () => {
     expect(r.tickets).toBe(2);
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
-      include: { tickets: true },
+      include: { tickets: true, items: true },
     });
     expect(order).toMatchObject({
       status: "PAID",
       source: "BOX_OFFICE",
       boxOfficeMode: "CASH",
       applicationFeeMinor: 0,
+      serviceFeeMinor: 0, // en espèces : aucun frais de service pour le client
       soldByLinkId: caisse.id,
       totalMinor: 2000,
     });
+    expect(order.items).toEqual([
+      expect.objectContaining({ unitServiceFeeMinor: 0, unitFeeMinor: 0 }),
+    ]);
     expect(order.tickets.every((t) => t.status === "CHECKED_IN")).toBe(true);
     expect(
       await db.checkIn.count({
@@ -160,7 +164,7 @@ describe("vente sur place en espèces (section 9.27)", () => {
     expect(rapport.some((r) => r.device === "TEL1")).toBe(true); // l'appareil de la première vente (RG-POS-07)
   });
 
-  it("paiement par QR code : places réservées, page de paiement par le jeton, suivi réservé au lien, billets entrés une fois payé (RG-POS-03, RG-POS-04)", async () => {
+  it("paiement par QR code : places réservées, frais de service comme en ligne (RG-FEE-01), page de paiement par le jeton, suivi réservé au lien, billets entrés une fois payé (RG-POS-03, RG-POS-04)", async () => {
     const s = await setup();
     const caisse = await s.lien({ canSell: true, label: "Caisse QR" });
     const q = await startQrSale(caisse, {
@@ -176,12 +180,15 @@ describe("vente sur place en espèces (section 9.27)", () => {
       source: "BOX_OFFICE",
       boxOfficeMode: "QR",
       soldByLinkId: caisse.id,
-      applicationFeeMinor: 49,
-    }); // commission habituelle
+      applicationFeeMinor: 0, // plus de commission
+      serviceFeeMinor: 79, // frais de service habituels : 0,49 € + 3 % de 10 €
+    });
     const r = await reservationByToken(q.url.split("/payer/")[1]!);
     expect(r).toMatchObject({
       orderId: q.orderId,
       totalMinor: 1000,
+      serviceFeeMinor: 79,
+      payableMinor: 1079, // ce que le client paie sur son téléphone
       lines: [expect.objectContaining({ name: "Entrée", quantity: 1 })],
     });
     expect(await qrSaleStatus(caisse, q.orderId)).toEqual({

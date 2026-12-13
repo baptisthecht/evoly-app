@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { lastEmail, firstLink } from "./outbox";
-import { organizer, publishedFreeEvent, siteUrl } from "./helpers";
+import { appUrl, organizer, publishedFreeEvent, siteUrl, sql } from "./helpers";
 
 test("achat gratuit : réservation, coordonnées, billets avec QR codes, e-mail, puis complet", async ({
   page,
@@ -84,4 +84,78 @@ test("lien magique invalide : page introuvable", async ({ page }) => {
   const { slug } = await organizer(page);
   const res = await page.goto(siteUrl(slug, `/billets/${"x".repeat(43)}`));
   expect(res?.status()).toBe(404);
+});
+
+// Frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) : 0,49 € + 3 % du prix payé, plafonnés à 1,49 € par
+// billet. Mollie est absent des parcours : le parcours s'arrête au bouton de paiement, dont le montant est vérifié
+test("achat payant : ligne « Frais de service » et total frais compris avant de payer, dans le sélecteur puis le panier (RG-FEE-01, RG-FEE-06, RG-FEE-22)", async ({
+  page,
+}) => {
+  const { id, slug } = await organizer(page);
+  // compte Mollie prêt simulé : un tarif payant peut être publié
+  const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
+  sql(
+    `insert into "MollieAccount" (id, "organizationId", "mollieOrganizationId", testmode, "profileId", "profileStatus", methods, "onboardingStatus", "canReceivePayments", "canReceiveSettlements", "refreshToken", scopes, "updatedAt") values ('ma_${id}', '${orgId}', 'org_e2e_${id}', true, 'pfl_e2e_${id}', 'verified', '{creditcard,bancontact}', 'COMPLETED', true, true, 'e2e', '{}', now())`,
+  );
+  await page.goto(appUrl(`/o/${slug}/events/new`));
+  await page.getByLabel("Titre").fill(`Revue ${id}`);
+  await page.getByLabel("Nom du lieu").fill("Flagey");
+  await page.getByLabel("Ville").fill("Bruxelles");
+  await page.getByLabel("Nom du tarif").fill("Parterre");
+  await page.getByLabel(/^Prix/).fill("10");
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await page.waitForURL(/\/events\/c[a-z0-9]{20,}$/);
+  const eventUrl = page.url();
+  // un deuxième tarif, assez cher pour atteindre le plafond des frais
+  await page.goto(`${eventUrl}/tickets`);
+  await page.getByRole("button", { name: "Nouveau tarif" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nom du tarif").fill("Loge");
+  await dialog.getByLabel("Prix").fill("45");
+  await dialog.getByRole("button", { name: "Créer le tarif" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto(eventUrl);
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "En vente",
+  );
+
+  await page.goto(siteUrl(slug, `/revue-${id}`));
+  const box = page.locator("#billets");
+  const line = (label: string) =>
+    box.getByRole("listitem").filter({ hasText: label });
+  // le prix affiché du tarif reste celui du billet ; rien n'est choisi : pas de ligne de frais
+  await expect(box.getByText(/^10(,00)?\s€$/).first()).toBeVisible();
+  await expect(box.getByText("Frais de service")).toHaveCount(0);
+
+  // un billet à 10 € : 0,49 € + 3 % = 0,79 €, total 10,79 €
+  await box.getByRole("button", { name: "Un billet Parterre de plus" }).click();
+  await expect(line("Frais de service")).toContainText(/0,79\s€/);
+  await expect(box.getByText(/10,79\s€/)).toBeVisible();
+  // deux billets à 10 € et un à 45 € (plafond de 1,49 €) : 0,79 € × 2 + 1,49 € = 3,07 €, total 68,07 €
+  await box.getByRole("button", { name: "Un billet Parterre de plus" }).click();
+  await box.getByRole("button", { name: "Un billet Loge de plus" }).click();
+  await expect(line("Frais de service")).toContainText(/3,07\s€/);
+  await expect(box.getByText(/68,07\s€/)).toBeVisible();
+
+  // panier : mêmes frais, total frais compris, et le paiement porte sur ce total
+  await box.getByRole("button", { name: "Continuer" }).click();
+  await expect(
+    box.getByText("Vos places sont réservées pendant"),
+  ).toBeVisible();
+  await expect(box.getByText("2 × Parterre")).toBeVisible();
+  await expect(line("Frais de service")).toContainText(/3,07\s€/);
+  await expect(line("Total")).toContainText(/68,07\s€/);
+  await expect(
+    box.getByText("Les frais de service ne sont pas remboursables."),
+  ).toBeVisible();
+  await expect(
+    box.getByRole("button", { name: /^Payer 68,07\s€$/ }),
+  ).toBeVisible();
+  // la commande retenue : 65 € de billets pour l'organisateur, 3,07 € de frais de service en plus, aucune commission
+  expect(
+    sql(
+      `select "totalMinor" || '|' || "serviceFeeMinor" || '|' || "applicationFeeMinor" from "Order" where "organizationId" = '${orgId}'`,
+    ),
+  ).toBe("6500|307|0");
 });

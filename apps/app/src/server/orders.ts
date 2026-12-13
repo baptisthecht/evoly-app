@@ -3,7 +3,8 @@ import { renderEventBlock } from "./email/eventBlock";
 import { createHash } from "node:crypto";
 import { notifyNewOrder, notifySalesMilestone } from "./notifications";
 import { qualifyReferral } from "./referrals";
-import { effectiveEnd, optionLineName } from "@evoly/core";
+import { effectiveEnd, optionLineName, vatIncluded } from "@evoly/core";
+import { env } from "@/lib/env";
 import { pick, toLocale } from "@evoly/i18n";
 import {
   formatDate,
@@ -101,10 +102,16 @@ export async function sendOrderConfirmation(
         quantity: o.quantity,
       })),
     ],
+    // total payé par l'acheteur, frais de service compris (RG-FEE-23)
     total:
       order.totalMinor === 0
         ? null
-        : formatMoney(order.totalMinor, order.currency, locale),
+        : formatMoney(
+            order.totalMinor + order.serviceFeeMinor,
+            order.currency,
+            locale,
+          ),
+    serviceFee: serviceFeeReceipt(order, locale),
     reference: order.reference,
     url: ticketsUrl(order.organization, order.id, order.accessTokenVersion),
     firstName: order.buyerFirstName,
@@ -575,4 +582,34 @@ const INVALID_TICKET = {
 function invalidTicketLabel(reason: string, locale: string): string {
   const c: Record<string, string> = pick(INVALID_TICKET, locale);
   return c[reason] ?? c.other!;
+}
+
+/**
+ * RG-FEE-23 : détail des frais de service d'une commande pour l'acheteur (e-mail, page de la commande) : prix des
+ * billets, frais, TVA comprise, et Evoly comme vendeur des frais. Null sans frais de service.
+ */
+export function serviceFeeReceipt(
+  order: {
+    totalMinor: number;
+    serviceFeeMinor: number;
+    serviceFeeVatBps: number;
+    currency: string;
+  },
+  locale: Locale,
+) {
+  if (order.serviceFeeMinor <= 0) return null;
+  const e = env();
+  const vatMinor = vatIncluded(order.serviceFeeMinor, order.serviceFeeVatBps);
+  return {
+    tickets: formatMoney(order.totalMinor, order.currency, locale),
+    fee: formatMoney(order.serviceFeeMinor, order.currency, locale),
+    seller: [e.EVOLY_LEGAL_NAME, e.EVOLY_LEGAL_ADDRESS, e.EVOLY_VAT_NUMBER]
+      .filter(Boolean)
+      .join(", "),
+    vat: vatMinor > 0 ? formatMoney(vatMinor, order.currency, locale) : null,
+    rate:
+      vatMinor > 0
+        ? `${(order.serviceFeeVatBps / 100).toLocaleString(locale)} %`
+        : null,
+  };
 }

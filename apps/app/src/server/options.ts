@@ -286,6 +286,7 @@ export async function publicOptions(
         maxPerOrder: o.maxPerOrder,
         left: variantAvailable(v),
         standalone: o.standalone,
+        noServiceFee: true, // produit de la boutique : sans frais de service
       }));
     }
     const left =

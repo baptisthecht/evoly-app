@@ -1,6 +1,5 @@
 "use client";
 
-import type { FeeTerms } from "@evoly/core";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Badge } from "@/components/ui/Card";
@@ -27,7 +26,6 @@ export function TiersEditor({
   initial,
   enabled,
   locked,
-  terms,
 }: {
   orgSlug: string;
   eventId: string;
@@ -35,7 +33,6 @@ export function TiersEditor({
   initial: TierRow[];
   enabled: boolean;
   locked: boolean;
-  terms: FeeTerms;
 }) {
   const t = useTranslations("tiers");
   const tf = useTranslations();
@@ -97,7 +94,6 @@ export function TiersEditor({
               label={t("price")}
               price={row.price}
               onPrice={(v) => update(i, { price: v })}
-              terms={terms}
               locked={readOnly || row.sold > 0}
             />
             <div className="grid items-end gap-3 sm:grid-cols-3">

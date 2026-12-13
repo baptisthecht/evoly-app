@@ -81,22 +81,23 @@ const refused = (code: string) => expect.objectContaining({ code });
 const seatsOf = (rowId: string) =>
   db.seat.findMany({ where: { rowId }, orderBy: { sortOrder: "asc" } });
 
-describe("plan de salle (Pro)", () => {
-  it("offre gratuite : catégories, placement numéroté et choix des places refusés", async () => {
+describe("plan de salle", () => {
+  it("offre gratuite : catégories, placement numéroté et choix des places ouverts", async () => {
     const { ctx, event, ticketTypeId } = await setup({ pro: false });
-    await expect(
-      saveCategory(ctx, event.id, {
-        name: "Parterre",
-        color: "#ffb8e8",
-        ticketTypeId,
-      }),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    await expect(setSeatingMode(ctx, event.id, true)).rejects.toEqual(
-      refused("PRO_REQUIRED"),
-    );
-    await expect(setSeatChoice(ctx, event.id, true)).rejects.toEqual(
-      refused("PRO_REQUIRED"),
-    );
+    const cat = await saveCategory(ctx, event.id, {
+      name: "Parterre",
+      color: "#ffb8e8",
+      ticketTypeId,
+    });
+    expect(
+      (await db.ticketType.findUniqueOrThrow({ where: { id: ticketTypeId } }))
+        .seatingCategoryId,
+    ).toBe(cat.id);
+    await setSeatingMode(ctx, event.id, true);
+    await setSeatChoice(ctx, event.id, true);
+    expect(
+      await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+    ).toMatchObject({ seatingMode: "ASSIGNED", allowSeatChoice: true });
   });
 
   it("catégorie : nom vide ou couleur invalide refusés ; rattachée au tarif", async () => {

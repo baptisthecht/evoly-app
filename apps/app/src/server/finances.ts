@@ -273,7 +273,10 @@ export async function financeOverview(
     refundedOrders: orders.filter(
       (o) => o.refundedMinor > 0 && COUNTED_FOR_REFUNDS.has(o.status),
     ).length,
-    previousNetMinor: previousTotals ? previousTotals.netMinor : null,
+    /** Ventes moins remboursements de la période d'avant, pour l'évolution du total. */
+    previousSalesMinor: previousTotals
+      ? previousTotals.grossMinor - previousTotals.refundedMinor
+      : null,
     byEvent: [...grouped]
       .map(([eventId, totals]) => {
         const e = titles.get(eventId);
@@ -980,9 +983,6 @@ export async function ordersCsv(
     "Billets",
     "Montant",
     "Remboursé",
-    "Commission Evoly",
-    "Frais bancaires",
-    "Net",
     "Devise",
     "Statut",
     "Source",
@@ -1016,9 +1016,6 @@ export async function ordersCsv(
     o._count.tickets,
     amount(o.totalMinor),
     amount(o.refundedMinor),
-    amount(o.applicationFeeMinor),
-    o.paymentFeeMinor != null ? amount(o.paymentFeeMinor) : "",
-    o.netMinor != null ? amount(o.netMinor) : "",
     o.currency,
     o.status,
     o.source,
@@ -1055,7 +1052,6 @@ export async function optionsCsv(
     "Quantité",
     "Prix unitaire",
     "Montant",
-    "Commission Evoly",
     "Retirées",
     "Devise",
     "Statut",
@@ -1073,7 +1069,6 @@ export async function optionsCsv(
     l.quantity,
     amount(l.unitPriceMinor),
     amount(l.quantity * l.unitPriceMinor),
-    amount(l.quantity * l.unitFeeMinor),
     l.redeemed,
     l.order.currency,
     l.order.status,

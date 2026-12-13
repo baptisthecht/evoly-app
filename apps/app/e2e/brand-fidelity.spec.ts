@@ -15,7 +15,7 @@ type Brand = {
   accentColor: string;
   radius: string;
 };
-/** Organisation Pro personnalisée, événement gratuit publié ; renvoie l'adresse publique de l'événement. */
+/** Organisation personnalisée, événement gratuit publié ; renvoie l'adresse publique de l'événement. */
 async function brandedEvent(page: Page, brand: Brand) {
   const { slug, id } = await organizer(page);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);

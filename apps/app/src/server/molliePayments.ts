@@ -69,6 +69,7 @@ export async function startMolliePayment(input: {
     eventId: string;
     totalMinor: number;
     applicationFeeMinor: number;
+    serviceFeeMinor: number;
     currency: string;
     molliePaymentId: string | null;
     buyerLocale: string | null;
@@ -91,11 +92,17 @@ export async function startMolliePayment(input: {
     )
       return { kind: "REDIRECT", url: existing._links.checkout.href };
   }
-  const fee = mollieApplicationFee(order.totalMinor, order.applicationFeeMinor);
+  // l'acheteur paie les billets et les frais de service en un seul paiement (RG-FEE-06) ; les frais de service vont à
+  // Evoly en frais d'application. Une commande réservée avant ce modèle garde sa commission, prise sur le prix.
+  const amountMinor = order.totalMinor + order.serviceFeeMinor;
+  const fee = mollieApplicationFee(
+    amountMinor,
+    order.serviceFeeMinor + order.applicationFeeMinor,
+  );
   const webhookUrl = mollieWebhookUrl();
   const payment = await api<MolliePayment>("/payments", {
     body: {
-      amount: toMollieAmount(order.totalMinor, order.currency),
+      amount: toMollieAmount(amountMinor, order.currency),
       description: `${input.title} · ${order.reference}`.slice(0, 255),
       redirectUrl: input.returnUrl,
       ...(webhookUrl ? { webhookUrl } : {}),
@@ -126,7 +133,7 @@ export async function startMolliePayment(input: {
       molliePaymentId: payment.id,
       paymentProvider: "MOLLIE",
       // commission ramenée au plafond de Mollie (très petite commande) : les relevés suivent ce qui est encaissé
-      ...(fee !== order.applicationFeeMinor
+      ...(order.serviceFeeMinor === 0 && fee !== order.applicationFeeMinor
         ? { applicationFeeMinor: fee }
         : {}),
     },
@@ -187,11 +194,15 @@ export async function syncPaymentFromMollie(
   // annulé, acheteur bloqué) : aucun billet, le paiement reçu est remboursé en entier, une seule fois
   if (payment.status === "paid" && order.status === "CANCELLED") {
     await refundMollieInFull(orderId, "cancelled");
+    const cancelled = await db.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { totalMinor: true },
+    });
     await db.order.updateMany({
       where: { id: orderId, status: "CANCELLED" },
       data: {
         status: "REFUNDED",
-        refundedMinor: fromMollieAmount(payment.amount),
+        refundedMinor: cancelled.totalMinor, // les frais de service, rendus aussi, ne sont pas des recettes de l'organisateur
         paymentMethodType: payment.method,
       },
     });
@@ -264,11 +275,12 @@ export async function refundMollieInFull(
 ): Promise<void> {
   const order = await db.order.findUniqueOrThrow({
     where: { id: orderId },
-    select: { totalMinor: true, reference: true },
+    select: { totalMinor: true, serviceFeeMinor: true, reference: true },
   });
   await createMollieRefund({
     orderId,
-    amountMinor: order.totalMinor,
+    // aucun billet n'a été remis : l'acheteur retrouve tout ce qu'il a payé, frais de service compris
+    amountMinor: order.totalMinor + order.serviceFeeMinor,
     description: `Remboursement ${order.reference}`,
     metadata: { orderId, cause },
     idempotencyKey: `order:${orderId}:${cause}-refund`,

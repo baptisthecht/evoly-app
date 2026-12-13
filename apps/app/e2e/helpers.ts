@@ -6,7 +6,7 @@ import { firstLink, lastEmail } from "./outbox";
 export const uid = () =>
   `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 90 + 10)}`;
 
-/** Requête SQL directe sur la base de test (préparation de cas : passage en Pro…). */
+/** Requête SQL directe sur la base de test (préparation de cas : compte Mollie prêt, commande payée…). */
 export function sql(query: string): string {
   const url =
     process.env.DATABASE_URL ?? "postgresql://evoly:evoly@localhost:5432/evoly";
@@ -56,7 +56,7 @@ export async function createOrganization(
   await page.waitForURL(new RegExp(`/onboarding/payments\\?org=${slug}`));
 }
 
-/** Compte vérifié avec une organisation Free prête, sur son tableau de bord. */
+/** Compte vérifié avec une organisation prête, sur son tableau de bord. */
 export async function organizer(page: Page) {
   const id = uid();
   const slug = `orga-${id}`;

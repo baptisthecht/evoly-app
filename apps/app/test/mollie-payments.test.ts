@@ -158,7 +158,7 @@ async function reserveAndStart(s: Awaited<ReturnType<typeof setup>>) {
     body: {
       id: paymentId,
       status: "open",
-      amount: { currency: "EUR", value: "30.00" },
+      amount: { currency: "EUR", value: "31.88" },
       _links: { checkout: checkout(paymentId) },
     },
   });
@@ -180,7 +180,7 @@ async function reserveAndStart(s: Awaited<ReturnType<typeof setup>>) {
 const paid = (
   id: string,
   fingerprint: string | null = "fp_carte",
-  value = "30.00",
+  value = "31.88", // 2 billets à 15 € et leurs frais de service (2 × 0,94 €)
 ) => ({
   id,
   status: "paid",
@@ -222,7 +222,7 @@ describe("paiement des billets par Mollie : compte qui encaisse", () => {
 });
 
 describe("paiement des billets par Mollie : création du paiement", () => {
-  it("réservation annoncée à payer par Mollie ; paiement créé sur le profil de l'organisateur, commission en frais d'application ; réservation prolongée", async () => {
+  it("réservation annoncée à payer par Mollie ; paiement créé sur le profil de l'organisateur, billets et frais de service en un seul paiement, frais de service en frais d'application (RG-FEE-06) ; réservation prolongée", async () => {
     const s = await setup();
     const before = Date.now();
     const { r, res, paymentId, create } = await reserveAndStart(s);
@@ -232,8 +232,14 @@ describe("paiement des billets par Mollie : création du paiement", () => {
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
     });
+    expect(order).toMatchObject({
+      totalMinor: 3000,
+      serviceFeeMinor: 188, // 2 × (0,49 € + 3 % de 15 €)
+      applicationFeeMinor: 0, // plus de commission
+    });
+    expect(r).toMatchObject({ serviceFeeMinor: 188, payableMinor: 3188 });
     expect(body).toMatchObject({
-      amount: { currency: "EUR", value: "30.00" },
+      amount: { currency: "EUR", value: "31.88" }, // totalMinor + serviceFeeMinor
       profileId: `pfl_${s.id}`,
       redirectUrl: `https://club.evoly.me/billets/${r.token}`,
       locale: "fr_BE",
@@ -242,12 +248,9 @@ describe("paiement des billets par Mollie : création du paiement", () => {
     expect(body.description).toContain(order.reference);
     expect(body.webhookUrl).toBeUndefined(); // adresse locale : Mollie la refuserait
     expect(body.testmode).toBeUndefined();
-    expect(order.applicationFeeMinor).toBeGreaterThan(0);
+    // les frais de service, et eux seuls, vont à Evoly en frais d'application
     expect(body.applicationFee).toEqual({
-      amount: {
-        currency: "EUR",
-        value: `${Math.floor(order.applicationFeeMinor / 100)}.${String(order.applicationFeeMinor % 100).padStart(2, "0")}`,
-      },
+      amount: { currency: "EUR", value: "1.88" },
       description: `Evoly ${order.reference}`,
     });
     expect(create.headers.get("authorization")).toBe("Bearer access_mollie");
@@ -263,7 +266,12 @@ describe("paiement des billets par Mollie : création du paiement", () => {
       before + 15 * 60_000 - 1000,
     );
     // la page de paiement par code QR annonce aussi Mollie
-    expect((await reservationByToken(r.token))?.mollie).toBe(true);
+    expect(await reservationByToken(r.token)).toMatchObject({
+      mollie: true,
+      totalMinor: 3000,
+      serviceFeeMinor: 188,
+      payableMinor: 3188,
+    });
   });
 
   it("sans adresse de retour, pas de paiement ; paiement encore ouvert repris ; annulé, un nouveau est créé", async () => {
@@ -391,13 +399,23 @@ describe("paiement des billets par Mollie : validation", () => {
     ).toBe("PAID");
   });
 
-  it("montant différent de la commande : rien n'est validé", async () => {
+  it("montant différent de celui de la commande, frais de service compris : rien n'est validé", async () => {
     const s = await setup();
     const { r, paymentId } = await reserveAndStart(s);
     mollie({
       method: "GET",
       path: `/v2/payments/${paymentId}`,
       body: paid(paymentId, "fp", "1.00"),
+    });
+    await expect(syncPaymentFromMollie(r.orderId)).rejects.toMatchObject({
+      code: "PAYMENT_AMOUNT_MISMATCH",
+    });
+    // le prix des billets sans les frais de service ne suffit pas non plus (RG-FEE-06)
+    vi.unstubAllGlobals();
+    mollie({
+      method: "GET",
+      path: `/v2/payments/${paymentId}`,
+      body: paid(paymentId, "fp", "30.00"),
     });
     await expect(syncPaymentFromMollie(r.orderId)).rejects.toMatchObject({
       code: "PAYMENT_AMOUNT_MISMATCH",
@@ -436,7 +454,7 @@ describe("paiement des billets par Mollie : validation", () => {
     await syncPaymentFromMollie(r.orderId);
     const refund = calls.find((c) => c.url.pathname.endsWith("/refunds"))!;
     expect(JSON.parse(refund.body)).toMatchObject({
-      amount: { currency: "EUR", value: "30.00" },
+      amount: { currency: "EUR", value: "31.88" }, // billets et frais de service rendus en entier
       metadata: { orderId: r.orderId, cause: "blocked" },
     });
     expect(refund.headers.get("idempotency-key")).toBe(
@@ -447,7 +465,8 @@ describe("paiement des billets par Mollie : validation", () => {
     });
     expect(order).toMatchObject({
       status: "REFUNDED",
-      refundedMinor: 3000,
+      refundedMinor: 3000, // le prix des billets : jamais plus que totalMinor
+      serviceFeeMinor: 188,
       cardFingerprint: "fp_bloquee",
     });
     expect(await db.ticket.count({ where: { orderId: r.orderId } })).toBe(0);
@@ -485,7 +504,7 @@ describe("paiement des billets par Mollie : validation", () => {
     await syncPaymentFromMollie(r.orderId);
     const refund = calls.find((c) => c.url.pathname.endsWith("/refunds"))!;
     expect(JSON.parse(refund.body)).toMatchObject({
-      amount: { value: "30.00" },
+      amount: { value: "31.88" }, // billets et frais de service
       metadata: { cause: "unfulfilled" },
     });
     expect(
@@ -533,7 +552,7 @@ describe("paiement des billets par Mollie : validation", () => {
     ).toBe(200);
     expect(refunds()).toHaveLength(1);
     expect(JSON.parse(refunds()[0]!.body)).toMatchObject({
-      amount: { currency: "EUR", value: "30.00" },
+      amount: { currency: "EUR", value: "31.88" }, // billets et frais de service
       metadata: { orderId: r.orderId, cause: "cancelled" },
     });
     expect(refunds()[0]!.headers.get("idempotency-key")).toBe(
@@ -544,6 +563,7 @@ describe("paiement des billets par Mollie : validation", () => {
     ).toMatchObject({
       status: "REFUNDED",
       totalMinor: 3000,
+      serviceFeeMinor: 188,
       refundedMinor: 3000,
       paymentMethodType: "creditcard",
     });

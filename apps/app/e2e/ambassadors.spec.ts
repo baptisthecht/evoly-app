@@ -7,7 +7,7 @@ import {
   sql,
 } from "./helpers";
 
-/** Abonnement Pro actif, posé en base (comme le parcours de la marque). */
+/** Ancien abonnement Pro actif, posé en base (sans effet depuis la formule unique : tout est ouvert à tous). */
 function pro(slug: string) {
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(
@@ -18,7 +18,7 @@ test.beforeEach(({}, testInfo) =>
   test.skip(testInfo.project.name !== "desktop", "un seul format suffit"),
 );
 
-// ambassadeurs (section 9.28, Pro) : chaque ambassadeur a son lien de vente (?a=CODE), la commande lui est attribuée
+// ambassadeurs (section 9.28) : chaque ambassadeur a son lien de vente (?a=CODE), la commande lui est attribuée
 test("ambassadeurs : ajouté par l'organisateur, son lien de vente, la commande qui lui est attribuée", async ({
   page,
   browser,

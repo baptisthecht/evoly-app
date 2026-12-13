@@ -80,11 +80,20 @@ async function member(organizationId: string, roleId: string) {
 const refused = (code: string) => expect.objectContaining({ code });
 
 describe("équipe : invitations", () => {
-  it("offre gratuite refusée ; membre existant refusé ; une nouvelle invitation annule la précédente", async () => {
+  it("offre gratuite : invitation acceptée, comme en Pro (formule unique) ; membre existant refusé ; une nouvelle invitation annule la précédente", async () => {
     const free = await setup({ pro: false });
-    await expect(
-      inviteMember(free.ctx, "lea@exemple.be", free.other.id),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
+    const invited = await inviteMember(
+      free.ctx,
+      `lea.${free.id}@exemple.be`,
+      free.other.id,
+    );
+    expect(
+      await db.invitation.findUniqueOrThrow({ where: { id: invited.id } }),
+    ).toMatchObject({
+      organizationId: free.org.id,
+      email: `lea.${free.id}@exemple.be`,
+      status: "PENDING",
+    });
     const { ctx, org, owner, other, id } = await setup();
     await expect(
       inviteMember(ctx, ` ${owner.email.toUpperCase()} `, other.id),
@@ -197,14 +206,17 @@ describe("équipe : propriétaire, membres, rôles", () => {
     ).toBe(ownerRole.id);
   });
 
-  it("rôle personnalisé : réservé au Pro ; permissions invalides refusées", async () => {
+  it("rôle personnalisé : ouvert à l'offre gratuite (formule unique) ; permissions invalides refusées", async () => {
     const free = await setup({ pro: false });
-    await expect(
-      saveCustomRole(free.ctx, {
-        name: "Billetterie",
-        permissions: ["orders.read"],
-      }),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
+    const role = await saveCustomRole(free.ctx, {
+      name: "Billetterie",
+      permissions: ["ORDERS_VIEW"],
+    });
+    expect(role).toMatchObject({
+      organizationId: free.org.id,
+      name: "Billetterie",
+      permissions: ["ORDERS_VIEW"],
+    });
     const { ctx } = await setup();
     await expect(
       saveCustomRole(ctx, {

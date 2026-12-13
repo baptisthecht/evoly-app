@@ -92,9 +92,15 @@ async function setup(opts: {
         buyerEmail: email,
       },
     });
+    // l'acheteur paie le prix des billets plus les frais de service (RG-FEE-06)
+    const reserved = await db.order.findUniqueOrThrow({
+      where: { id: r.orderId },
+    });
+    expect(reserved.totalMinor).toBe(price * (opts.quantity ?? 2));
+    expect(reserved.applicationFeeMinor).toBe(0);
     await finalizeOrder(r.orderId, {
       molliePaymentId: `tr_${id}`,
-      amountMinor: price * (opts.quantity ?? 2),
+      amountMinor: reserved.totalMinor + reserved.serviceFeeMinor,
       currency: "EUR",
       paymentMethodType: "creditcard",
     });
@@ -221,15 +227,26 @@ describe("demandes de remboursement (RG-REF-01 à 05)", () => {
 
   it("remboursement payant sans compte Mollie relié : billets désactivés, échec signalé, relance possible (RG-REF-03)", async () => {
     const s = await setup({ policy: "ALWAYS", priceMinor: 2400 });
+    // deux billets à 24 € : 1,21 € de frais de service chacun, payés en plus du prix
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: s.orderId } }),
+    ).toMatchObject({
+      status: "PAID",
+      totalMinor: 4800,
+      serviceFeeMinor: 242,
+      applicationFeeMinor: 0,
+    });
     expect(
       await refundTickets(s.ctx, s.orderId, [s.tickets[0]!.id], "OTHER", null),
     ).toBe("FAILED");
     const refund = await db.refund.findFirstOrThrow({
       where: { orderId: s.orderId },
     });
+    // le remboursement porte sur le prix du billet, sans les frais de service (RG-FEE-40)
     expect(refund).toMatchObject({
       status: "FAILED",
       amountMinor: 2400,
+      feesWithheldMinor: 0,
       failureReason: "PAYMENTS_UNAVAILABLE",
     });
     expect((await ticket(s.tickets[0]!.id)).status).toBe("REFUNDED");

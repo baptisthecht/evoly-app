@@ -29,24 +29,12 @@ export default async function OnboardingPaymentsPage({
   const tm = await getTranslations("mollie");
   const tf = await getTranslations("formErrors");
   const tc = await getTranslations("common");
-  // RG-AUTH-08 : venu du site par « ?plan=pro » → l'essai Pro est proposé juste après
-  const [sub, { phone }] = await Promise.all([
-    db.subscription.findUnique({
-      where: { organizationId: ctx.organization.id },
-      select: PLAN_SUBSCRIPTION_SELECT,
-    }),
-    db.organization.findUniqueOrThrow({
-      where: { id: ctx.organization.id },
-      select: { phone: true },
-    }),
-  ]);
-  // déjà en Pro (offre de lancement) ou en Partenaire : pas d'essai à proposer
-  const wantsPro =
-    (await cookies()).get("evoly_plan")?.value === "pro" &&
-    effectivePlan(sub, new Date()) === "free";
-  const next = wantsPro
-    ? `/o/${ctx.organization.slug}/billing?essai=1`
-    : `/o/${ctx.organization.slug}`;
+  const { phone } = await db.organization.findUniqueOrThrow({
+    where: { id: ctx.organization.id },
+    select: { phone: true },
+  });
+  // formule unique (docs/FRAIS_DE_SERVICE.md) : plus d'essai Pro proposé après l'inscription (RG-AUTH-08 levée)
+  const next = `/o/${ctx.organization.slug}`;
   const linked = !!ctx.mollie && !ctx.mollie.disconnected;
   return (
     <>

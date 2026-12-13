@@ -75,7 +75,8 @@ export function refundAmount(
  * Remboursement à coût neutre (lot du 16 novembre 2026) : réglage par événement, valeur par défaut au niveau de
  * l'organisation, figé sur la commande à la réservation (la règle affichée avant l'achat est celle qui s'applique).
  * FULL : l'acheteur récupère le prix payé en entier, les frais restent à la charge de l'organisateur.
- * MINUS_FEES : l'acheteur récupère le prix payé moins les frais de paiement et la commission d'Evoly.
+ * MINUS_FEES : l'acheteur récupère le prix payé moins les frais de paiement (et la commission d'Evoly d'une commande
+ * d'avant le 13 décembre 2026 ; depuis, elle est nulle). Les frais de service de l'acheteur ne sont jamais rendus.
  */
 export type RefundFeeMode = "FULL" | "MINUS_FEES";
 
@@ -94,7 +95,8 @@ export function buyerBearsRefundFees(r: {
 /**
  * Frais retenus sur un remboursement en mode « moins les frais » : frais de paiement et commission d'Evoly de la
  * commande, au prorata du montant remboursé (remboursement partiel), sans dépasser ce qui reste à retenir sur la
- * commande ni le montant remboursé. Mode intégral ou commande gratuite : rien. Evoly garde sa commission (RG-FEE-40).
+ * commande ni le montant remboursé. Mode intégral ou commande gratuite : rien. La commission est nulle depuis le
+ * 13 décembre 2026 ; les frais de service de l'acheteur restent acquis à Evoly (RG-FEE-40).
  */
 export function refundFeesWithheld(i: {
   mode: RefundFeeMode;

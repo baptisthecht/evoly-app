@@ -84,20 +84,22 @@ async function setup() {
     },
     include: { ticketTypes: true },
   });
-  const fee = async () =>
-    (
-      await db.order.findUniqueOrThrow({
-        where: {
-          id: (
-            await reserveOrder({
-              eventId: event.id,
-              lines: [{ ticketTypeId: event.ticketTypes[0]!.id, quantity: 1 }],
-              locale: "fr",
-            })
-          ).orderId,
-        },
-      })
-    ).applicationFeeMinor;
+  /** Frais de service payés par l'acheteur d'un billet à 50 € ; la commande ne porte plus aucune commission. */
+  const fee = async () => {
+    const o = await db.order.findUniqueOrThrow({
+      where: {
+        id: (
+          await reserveOrder({
+            eventId: event.id,
+            lines: [{ ticketTypeId: event.ticketTypes[0]!.id, quantity: 1 }],
+            locale: "fr",
+          })
+        ).orderId,
+      },
+    });
+    expect(o.applicationFeeMinor).toBe(0);
+    return o.serviceFeeMinor;
+  };
   /** Abonnement payé par Mollie (mandat de prélèvement), dans l'état voulu : celui qu'y laisse la tâche horaire. */
   const mollieBilled = (data: Record<string, unknown>) =>
     db.subscription.upsert({
@@ -117,10 +119,10 @@ async function setup() {
   return { org, owner, admin, fee, mollieBilled };
 }
 
-describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-SUB-02, RG-SUB-06 à 08)", () => {
-  it("essai sans carte : plafond Pro pour les nouvelles commandes, un seul essai, e-mail au propriétaire", async () => {
+describe("abonnement Pro géré par Evoly, gardé en place sans être proposé : essai, impayé, retour en Free (RG-SUB-02, RG-SUB-06 à 08)", () => {
+  it("essai sans carte : mêmes frais de service qu'en Free, un seul essai, e-mail au propriétaire", async () => {
     const s = await setup();
-    expect(await s.fee()).toBe(129); // Free : 0,29 € + 2 % de 50 € = 1,29 €
+    expect(await s.fee()).toBe(149); // 0,49 € + 3 % de 50 €, plafonnés à 1,49 €
     expect(
       trialEligible(
         await db.subscription.findUnique({
@@ -142,7 +144,7 @@ describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-S
       interval: "YEAR",
       billingProvider: null, // rien à payer pendant l'essai
     });
-    expect(await s.fee()).toBe(100); // RG-SUB-07 : plafond Pro à 1 €
+    expect(await s.fee()).toBe(149); // RG-SUB-07 ne s'applique plus : la grille ne dépend plus de l'offre
     expect(trialEligible(sub)).toBe(false);
     await expect(startProTrial(ctx, "YEAR")).rejects.toMatchObject({
       code: "ALREADY_SUBSCRIBED",
@@ -158,7 +160,7 @@ describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-S
     ).toBe(1);
   });
 
-  it("retour en Free : membres suspendus sans rien supprimer, rétablis au retour en Pro (RG-SUB-08)", async () => {
+  it("retour en Free : les membres gardent leur accès, formule unique (RG-SUB-08 levée) ; e-mail de fin envoyé une fois", async () => {
     const s = await setup();
     const now = new Date();
     await s.mollieBilled({
@@ -173,7 +175,8 @@ describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-S
       canceledAt: new Date(now.getTime() - 5 * DAY),
       currentPeriodEnd: new Date(now.getTime() - 3_600_000),
     });
-    expect(await findOrgContext(s.admin.id, s.org.slug)).toBeNull();
+    const membre = await findOrgContext(s.admin.id, s.org.slug);
+    expect(membre).toMatchObject({ plan: "free", readOnly: false });
     expect(await findOrgContext(s.owner.id, s.org.slug)).not.toBeNull();
     expect(
       await db.organizationMember.count({
@@ -198,7 +201,7 @@ describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-S
     expect(await findOrgContext(s.admin.id, s.org.slug)).not.toBeNull();
   });
 
-  it("impayé : plafond Pro pendant 7 jours, puis commission Free (RG-SUB-06)", async () => {
+  it("impayé : retour en Free après 7 jours, sans effet sur les frais de service (RG-SUB-06)", async () => {
     const s = await setup();
     const now = Date.now();
     await s.mollieBilled({
@@ -207,16 +210,18 @@ describe("abonnement Pro géré par Evoly : essai, impayé, retour en Free (RG-S
       currentPeriodStart: new Date(now - 2 * DAY),
       currentPeriodEnd: new Date(now + 28 * DAY),
     });
-    expect(await s.fee()).toBe(100);
+    expect(await s.fee()).toBe(149);
+    expect((await findOrgContext(s.owner.id, s.org.slug))!.plan).toBe("pro");
     await s.mollieBilled({ pastDueSince: new Date(now - 8 * DAY) });
-    expect(await s.fee()).toBe(129); // au-delà de 7 jours : commission Free
+    expect((await findOrgContext(s.owner.id, s.org.slug))!.plan).toBe("free"); // au-delà de 7 jours
+    expect(await s.fee()).toBe(149);
   });
 });
 
 describe("offre Partenaire", () => {
-  it("Pro offert : fonctionnalités Pro, et aucune commission Evoly sur les billets vendus", async () => {
+  it("toutes les fonctions, et aucun frais de service pour ses acheteurs", async () => {
     const s = await setup();
-    expect(await s.fee()).toBeGreaterThan(0); // Free : commission
+    expect(await s.fee()).toBe(149); // Free : frais de service payés par l'acheteur
     await db.subscription.upsert({
       where: { organizationId: s.org.id },
       create: { organizationId: s.org.id, planId: "partner", status: "ACTIVE" },

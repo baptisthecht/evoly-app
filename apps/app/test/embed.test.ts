@@ -84,11 +84,18 @@ describe("billetterie intégrable (section 9.26)", () => {
     );
   });
 
-  it("réservé à Pro : sites déclarés seulement en Pro, et aucun site autorisé si l'organisation repasse en Free (RG-EMB-05)", async () => {
+  it("ouverte à toutes les organisations : sites déclarés sans abonnement, et gardés quand l'abonnement s'arrête (RG-EMB-05)", async () => {
+    // formule unique : une organisation sans abonnement déclare aussi ses sites
     const free = await setup("free");
-    await expect(addEmbedOrigin(free.ctx, "monclub.be")).rejects.toMatchObject({
-      code: "FEATURE_UNAVAILABLE",
-    });
+    expect(await addEmbedOrigin(free.ctx, "monclub.be")).toEqual([
+      "https://monclub.be",
+    ]);
+    expect(await embedOriginsFor(free.event.id)).toEqual([
+      "https://monclub.be",
+    ]);
+    await expect(
+      addEmbedOrigin(free.ctx, "http://monclub.be"),
+    ).rejects.toMatchObject({ code: "EMBED_ORIGIN_INVALID" });
     const s = await setup("pro");
     expect(await addEmbedOrigin(s.ctx, "monclub.be")).toEqual([
       "https://monclub.be",
@@ -104,8 +111,9 @@ describe("billetterie intégrable (section 9.26)", () => {
       where: { organizationId: s.org.id },
       data: { planId: "free", status: "NONE" },
     });
-    expect(await embedOriginsFor(s.event.id)).toEqual([]);
+    expect(await embedOriginsFor(s.event.id)).toEqual(["https://monclub.be"]);
     await removeEmbedOrigin(s.ctx, "https://monclub.be");
+    expect(await embedOriginsFor(s.event.id)).toEqual([]);
     expect(
       (await db.organization.findUniqueOrThrow({ where: { id: s.org.id } }))
         .embedOrigins,

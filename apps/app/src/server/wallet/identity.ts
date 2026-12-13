@@ -91,7 +91,7 @@ export async function walletBrandInput(
     branded,
     poweredBy: !(
       hasFeature(features, "REMOVE_EVOLY_BRANDING") &&
-      (org.brand?.hideEvolyBranding ?? true)
+      (org.brand?.hideEvolyBranding ?? false) // sans marque réglée, la mention Evoly reste (formule unique)
     ),
   };
 }

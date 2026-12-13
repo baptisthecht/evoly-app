@@ -285,13 +285,15 @@ describe("carte bloquée (RG-BLK-02)", () => {
     expect(fake.refunds).toEqual([
       expect.objectContaining({
         paymentId: refused.molliePaymentId,
-        amount: { currency: "EUR", value: "15.00" },
+        amount: { currency: "EUR", value: "15.94" }, // billet et frais de service (0,49 € + 3 % de 15 €) rendus en entier
         metadata: { orderId: again.orderId, cause: "blocked" },
       }),
     ]);
     expect(refused).toMatchObject({
       status: "REFUNDED",
-      refundedMinor: 1500,
+      totalMinor: 1500,
+      serviceFeeMinor: 94,
+      refundedMinor: 1500, // le prix du billet ; les frais de service sont rendus chez Mollie sans y être comptés
       cardFingerprint: "fp_carte_mauvaise",
     });
     expect(await db.ticket.count({ where: { orderId: again.orderId } })).toBe(

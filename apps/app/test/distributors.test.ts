@@ -114,12 +114,9 @@ const allocated = async (ticketTypeId: string) =>
     .quantityAllocated;
 
 describe("réseaux de l'organisation", () => {
-  it("réservés au Pro ; nom proposé selon le réseau ; nom libre pour « autre » ; nom déjà pris refusé", async () => {
-    const free = await org({ pro: false });
-    await expect(
-      createDistributor(free.ctx, { kind: "TICKETMASTER" }),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    const { ctx } = await org();
+  it("ouverts à une organisation sans abonnement ; nom proposé selon le réseau ; nom libre pour « autre » ; nom déjà pris refusé", async () => {
+    // formule unique : la création et les refus valent pour une organisation sans abonnement
+    const { ctx } = await org({ pro: false });
     expect((await createDistributor(ctx, { kind: "FRANCE_BILLET" })).name).toBe(
       "Fnac (France Billet)",
     );

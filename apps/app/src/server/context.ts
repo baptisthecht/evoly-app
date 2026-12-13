@@ -2,7 +2,6 @@ import "server-only";
 import {
   PERMISSIONS,
   effectivePlan,
-  isReadOnlyOrganization,
   type MembershipInput,
   type Permission,
   type PlanFeature,
@@ -105,39 +104,9 @@ export async function findOrgContext(
   const now = new Date();
   const plan = effectivePlan(o.subscription, now); // l'abonnement complet : une offre attribuée par Evoly expire à sa date
   const plans = await getPlans();
+  // formule unique (docs/FRAIS_DE_SERVICE.md) : plus d'organisation en lecture seule ni de membres suspendus selon
+  // l'offre (RG-ORG-04 et RG-SUB-08 ne s'appliquent plus)
   let readOnly = false;
-  if (plan === "free") {
-    // RG-ORG-04 : seule la plus ancienne organisation Free du propriétaire reste modifiable
-    const owner = await db.organizationMember.findFirst({
-      where: { organizationId: o.id, role: { systemKey: "OWNER" } },
-      select: { userId: true },
-    });
-    if (owner) {
-      const firstFree = await db.organization.findFirst({
-        where: {
-          deletedAt: null,
-          members: {
-            some: { userId: owner.userId, role: { systemKey: "OWNER" } },
-          },
-          OR: [
-            { subscription: null },
-            { subscription: { planId: "free" } },
-            {
-              subscription: {
-                status: { in: ["NONE", "CANCELED", "UNPAID", "INCOMPLETE"] },
-              },
-            },
-          ],
-        },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true },
-      });
-      readOnly = isReadOnlyOrganization({
-        plan,
-        isOwnersFirstFreeOrganization: !firstFree || firstFree.id === o.id,
-      });
-    }
-  }
   const ma = o.mollieAccount;
   // RG-SUB-08 : en Free, seuls les propriétaires accèdent ; les autres membres sont suspendus sans perdre leur rôle
   if (

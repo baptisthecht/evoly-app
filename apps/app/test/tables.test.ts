@@ -91,25 +91,26 @@ const acheter = async (s: Awaited<ReturnType<typeof setup>>) => {
     include: {
       tickets: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       options: true,
+      items: true,
     },
   });
 };
 
 describe("tables et forfaits (section 9.31)", () => {
-  it("réservé à l'offre Pro (RG-TAB-06)", async () => {
+  it("ouvert à toutes les offres, formule unique (RG-TAB-06) : une organisation Free règle ses tables", async () => {
     const s = await setup("free");
-    await expect(
-      saveTableSettings(s.ctx, s.event.id, s.type.id, {
-        groupSize: 6,
-        tableLabels: [],
-        included: [],
-      }),
-    ).rejects.toMatchObject({
-      code: "FEATURE_UNAVAILABLE",
+    await saveTableSettings(s.ctx, s.event.id, s.type.id, {
+      groupSize: 6,
+      tableLabels: [],
+      included: [],
     });
+    expect(
+      (await db.ticketType.findUniqueOrThrow({ where: { id: s.type.id } }))
+        .groupSize,
+    ).toBe(6);
   });
 
-  it("une table de 6 : 6 billets nommés, valeur par personne, commission par personne, bouteilles comprises, nombre verrouillé après la vente (RG-TAB-01, RG-TAB-02, RG-TAB-03)", async () => {
+  it("une table de 6 : 6 billets nommés, valeur par personne, frais de service pour une table comme pour un billet (RG-FEE-01), bouteilles comprises, nombre verrouillé après la vente (RG-TAB-01, RG-TAB-02, RG-TAB-03)", async () => {
     const s = await setup("pro");
     const bouteille = await createOption(s.ctx, s.event.id, {
       name: "Bouteille",
@@ -122,12 +123,22 @@ describe("tables et forfaits (section 9.31)", () => {
     });
     const o1 = await acheter(s);
     expect(o1.totalMinor).toBe(30_000);
-    expect(o1.applicationFeeMinor).toBe(600); // 6 personnes × 1 € (50 € par personne : 0,29 € + 2 %, au plafond Pro de 1 €)
+    // une table compte pour un billet : 0,49 € + 3 % de 300 €, au plafond de 1,49 €, une seule fois et non par personne
+    expect(o1.serviceFeeMinor).toBe(149);
+    expect(o1.items).toEqual([
+      expect.objectContaining({
+        quantity: 1,
+        unitServiceFeeMinor: 149,
+        unitFeeMinor: 0,
+      }),
+    ]);
+    expect(o1.applicationFeeMinor).toBe(0); // plus de commission par personne
     expect(o1.options).toEqual([
       expect.objectContaining({
         optionId: bouteille.id,
         quantity: 2,
         unitPriceMinor: 0,
+        unitServiceFeeMinor: 0, // comprises dans le forfait : aucun frais
       }),
     ]);
     expect(o1.tickets).toHaveLength(6);

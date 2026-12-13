@@ -159,7 +159,7 @@ describe("tarifs : règles refusées", () => {
   });
 });
 
-describe("paliers de prix (Pro)", () => {
+describe("paliers de prix", () => {
   const tier = (o: Record<string, unknown> = {}) => ({
     name: "Prévente",
     price: "0",
@@ -167,11 +167,15 @@ describe("paliers de prix (Pro)", () => {
     ...o,
   });
 
-  it("offre gratuite : refusé ; plus de 10 paliers ; palier sans date ni limite ; fin avant le début ; palier inconnu", async () => {
+  it("offre gratuite : paliers enregistrés, comme en Pro (formule unique) ; plus de 10 paliers ; palier sans date ni limite ; fin avant le début ; palier inconnu", async () => {
     const free = await setup();
-    await expect(
-      saveTiers(free.ctx, free.event.id, free.first.id, [tier()]),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
+    await saveTiers(free.ctx, free.event.id, free.first.id, [tier()]);
+    expect(
+      await db.priceTier.findMany({
+        where: { ticketTypeId: free.first.id },
+        select: { name: true, quantityLimit: true },
+      }),
+    ).toEqual([{ name: "Prévente", quantityLimit: 10 }]);
     const { ctx, event, first } = await setup({ pro: true });
     await expect(
       saveTiers(

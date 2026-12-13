@@ -7,7 +7,7 @@ import {
   sql,
 } from "./helpers";
 
-/** Abonnement Pro actif, posé en base (comme le parcours de la marque). */
+/** Ancien abonnement Pro actif, posé en base (sans effet depuis la formule unique : tout est ouvert à tous). */
 function pro(slug: string) {
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(
@@ -18,7 +18,7 @@ test.beforeEach(({}, testInfo) =>
   test.skip(testInfo.project.name !== "desktop", "un seul format suffit"),
 );
 
-// prévente privée (RG-PRV-01 et 02, Pro) : avant l'ouverture publique, l'accès aux billets passe par un code
+// prévente privée (RG-PRV-01 et 02) : avant l'ouverture publique, l'accès aux billets passe par un code
 test("prévente : code demandé avant l'ouverture publique, lien ?prevente=CODE puis achat, code épuisé ensuite", async ({
   page,
   browser,

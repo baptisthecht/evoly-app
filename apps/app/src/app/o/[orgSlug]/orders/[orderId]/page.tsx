@@ -302,24 +302,6 @@ export default async function OrderDetailPage({
                   </dd>
                 </>
               ) : null}
-              {finance && order.totalMinor > 0 ? (
-                <>
-                  <dt className="text-ink-muted">{t("commission")}</dt>
-                  <dd className="text-right tabular-nums">
-                    {money(order.applicationFeeMinor)}
-                  </dd>
-                  <dt className="text-ink-muted">{t("paymentFees")}</dt>
-                  <dd className="text-right tabular-nums">
-                    {order.paymentFeeMinor != null
-                      ? money(order.paymentFeeMinor)
-                      : "-"}
-                  </dd>
-                  <dt className="text-ink-muted">{t("net")}</dt>
-                  <dd className="text-right tabular-nums">
-                    {order.netMinor != null ? money(order.netMinor) : "-"}
-                  </dd>
-                </>
-              ) : null}
               {order.refundedMinor > 0 ? (
                 <>
                   <dt className="text-ink-muted">{t("refunded")}</dt>

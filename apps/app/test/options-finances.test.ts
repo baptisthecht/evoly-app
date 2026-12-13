@@ -111,7 +111,7 @@ const ligne = (orderId: string, optionId: string) =>
   db.orderOption.findFirstOrThrow({ where: { orderId, optionId } });
 
 describe("options dans les finances et les exports (RG-OPT-08)", () => {
-  it("vendues, retirées, montant et commission par option ; commande remboursée comptée en brut ; non payée et autre organisation exclues ; filtres événement et période", async () => {
+  it("vendues, retirées et montant par option, sans commission ; commande remboursée comptée en brut ; non payée et autre organisation exclues ; filtres événement et période", async () => {
     const { org, ctx } = await organisation();
     const soiree = await evenement(org.id, "Soirée blanche");
     const gala = await evenement(org.id, "Gala");
@@ -161,7 +161,7 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
       },
     ]);
 
-    // commission : 2 % du prix de chaque unité, sans part fixe (RG-OPT-06) ; jeton 3 € → 0,06 €, vestiaire 2 € → 0,04 €, parking 5 € → 0,10 €
+    // plus de commission sur les options (RG-OPT-06) : les frais de service sont payés par l'acheteur, hors de ces montants
     const o = (await financeOverview(ctx, { period: "ALL" })).options;
     expect(
       o.rows.map((r) => [
@@ -173,15 +173,15 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
         r.feeMinor,
       ]),
     ).toEqual([
-      ["Jeton boisson", "Soirée blanche", 4, 2, 1200, 24],
-      ["Parking", "Gala", 2, 0, 1000, 20],
-      ["Vestiaire", "Soirée blanche", 1, 0, 200, 4],
+      ["Jeton boisson", "Soirée blanche", 4, 2, 1200, 0],
+      ["Parking", "Gala", 2, 0, 1000, 0],
+      ["Vestiaire", "Soirée blanche", 1, 0, 200, 0],
     ]);
     expect(o.totals).toEqual({
       sold: 7,
       redeemed: 2,
       amountMinor: 2400,
-      feeMinor: 48,
+      feeMinor: 0,
     });
     // filtre par événement
     expect(
@@ -236,7 +236,6 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
       "Quantité",
       "Prix unitaire",
       "Montant",
-      "Commission Evoly",
       "Retirées",
       "Devise",
       "Statut",
@@ -251,7 +250,6 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
       "3",
       "3,00",
       "9,00",
-      "0,18",
       "2",
       "EUR",
       "PAID",
@@ -259,7 +257,7 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
     expect(
       options
         .map(cells)
-        .some((c) => c[3] === "Jeton boisson" && c[10] === "REFUNDED"),
+        .some((c) => c[3] === "Jeton boisson" && c[9] === "REFUNDED"),
     ).toBe(true);
   });
 
@@ -295,7 +293,7 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
     ]); // à montant égal : ordre alphabétique ; événement inconnu : vide
   });
 
-  it("facture mensuelle : la commission des options apparaît « dont options », déjà comprise dans le total facturé ; numérotation et total inchangés (RG-OPT-08)", async () => {
+  it("facture mensuelle d'une commande d'avant le nouveau modèle : la commission des options apparaît « dont options », déjà comprise dans le total facturé ; numérotation et total inchangés (RG-OPT-08)", async () => {
     const { org, ctx } = await organisation();
     const bal = await evenement(org.id, "Bal");
     const jeton = await createOption(ctx, bal.id, {
@@ -307,7 +305,15 @@ describe("options dans les finances et les exports (RG-OPT-08)", () => {
     const moisDernier = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15, 12),
     );
-    await db.order.update({ where: { id: c }, data: { paidAt: moisDernier } });
+    // commande d'avant le 13 décembre 2026 : commission du billet (0,49 €) et des options (2 %, soit 0,06 € par jeton)
+    await db.order.update({
+      where: { id: c },
+      data: { paidAt: moisDernier, applicationFeeMinor: 49 + 5 * 6 },
+    });
+    await db.orderOption.updateMany({
+      where: { orderId: c },
+      data: { unitFeeMinor: 6 },
+    });
     const commande = await db.order.findUniqueOrThrow({ where: { id: c } });
     const periode = `${moisDernier.getUTCFullYear()}-${String(moisDernier.getUTCMonth() + 1).padStart(2, "0")}`;
     const facture = await issueStatement(org.id, periode, "EUR");

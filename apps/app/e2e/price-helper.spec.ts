@@ -1,26 +1,37 @@
 import { expect, test } from "./fixtures";
 import { organizer } from "./helpers";
 
-test("aide au prix : ce que l'organisateur veut percevoir → prix payé par le participant, prix ronds", async ({
+// avant le 13 décembre 2026 : aide au prix (« Vous percevez », prix ronds, estimation des frais). Evoly est gratuit pour
+// l'organisateur : ses pages sont au prix du billet (RG-FEE-21, docs/FRAIS_DE_SERVICE.md)
+test("prix d'un tarif : un seul champ, le prix du billet, sans montant perçu ni prix ronds (RG-FEE-21)", async ({
   page,
 }) => {
   const { slug } = await organizer(page);
   await page.goto(`/o/${slug}/events/new`);
-  // 20 € voulus en Free : 21,35 € (0,72 € de commission, 0,63 € de frais de paiement, grille de Mollie)
-  await page.getByLabel("Vous percevez").fill("20");
-  await expect(page.locator("#ticketPrice")).toHaveValue("21,35");
+  const price = page.locator("#ticketPrice");
+  await price.fill("20");
+  await expect(price).toHaveValue("20");
+  // un seul champ de montant dans le bloc du tarif : le prix
+  const block = price.locator("xpath=ancestor::fieldset");
+  await expect(block.locator('input[inputmode="decimal"]')).toHaveCount(1);
+  await expect(page.getByLabel("Vous percevez")).toHaveCount(0);
+  await expect(page.getByText(/vous percevez/i)).toHaveCount(0);
+  await expect(page.getByText(/commission|frais/i)).toHaveCount(0);
   if (process.env.PRICE_SHOT)
-    await page
-      .locator("#ticketPrice")
-      .locator("xpath=ancestor::fieldset")
-      .screenshot({ path: process.env.PRICE_SHOT });
-  // prix rond : 21 €, l'organisateur voit ce qu'il perçoit alors
-  await page
-    .getByRole("button", { name: /^21(,00)?\s?€ · vous percevez 19,66\s?€$/ })
-    .click();
-  await expect(page.locator("#ticketPrice")).toHaveValue("21");
-  await expect(page.getByLabel("Vous percevez")).toHaveValue("19,66");
-  // l'inverse : le prix payé par le participant, le montant perçu se met à jour
-  await page.locator("#ticketPrice").fill("10");
-  await expect(page.getByLabel("Vous percevez")).toHaveValue("9,08"); // 10 € − 0,49 € − 0,43 €
+    await block.screenshot({ path: process.env.PRICE_SHOT });
+
+  // même chose dans la fenêtre d'un tarif, « Plus d'options » comprises
+  await page.getByLabel("Titre").fill("Concert");
+  await page.getByLabel("Nom du lieu").fill("La Madeleine");
+  await page.getByLabel("Nom du tarif").fill("Fosse");
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await page.waitForURL(/\/events\/c[a-z0-9]{20,}$/);
+  await page.goto(`${page.url()}/tickets`);
+  await page.getByRole("button", { name: "Nouveau tarif" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nom du tarif").fill("VIP");
+  await dialog.getByLabel("Prix").fill("45");
+  await dialog.getByRole("button", { name: "Plus d’options" }).click();
+  await expect(dialog.getByText(/vous percevez/i)).toHaveCount(0);
+  await expect(dialog.getByText(/commission/i)).toHaveCount(0);
 });

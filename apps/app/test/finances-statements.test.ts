@@ -102,10 +102,17 @@ describe("relevés mensuels de commissions (RG-FIN-02)", () => {
         },
       });
       expect(await finalizeOrder(r.orderId)).toBe("PAID");
-      fees.push(
-        (await db.order.findUniqueOrThrow({ where: { id: r.orderId } }))
-          .applicationFeeMinor,
-      );
+      // nouveau modèle : aucune commission ; les relevés ne concernent plus que les commandes d'avant le 13 décembre 2026,
+      // jouées ici en leur rendant leur commission d'alors (0,49 € pour un billet à 10 €)
+      const paid = await db.order.findUniqueOrThrow({
+        where: { id: r.orderId },
+      });
+      expect(paid.applicationFeeMinor).toBe(0);
+      await db.order.update({
+        where: { id: r.orderId },
+        data: { applicationFeeMinor: 49 },
+      });
+      fees.push(49);
     }
     const ctx = {
       ...(await findOrgContext(owner.id, org.slug))!,

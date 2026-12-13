@@ -125,16 +125,10 @@ describe("marque : thème", () => {
   });
 });
 
-describe("marque : style d'un événement (Pro)", () => {
-  it("offre gratuite refusée ; événement d'un autre organisateur introuvable ; couleur invalide refusée ; « style de l'organisation » efface tout", async () => {
-    const free = await setup();
-    await expect(
-      saveEventTheme(free.ctx, free.event.id, {
-        useOrganization: false,
-        primaryColor: "#111111",
-      }),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    const { ctx, event } = await setup({ pro: true });
+describe("marque : style d'un événement (toutes les organisations)", () => {
+  it("ouvert à une organisation sans abonnement ; événement d'un autre organisateur introuvable ; couleur invalide refusée ; « style de l'organisation » efface tout", async () => {
+    // formule unique : les refus et l'enregistrement valent pour une organisation sans abonnement
+    const { ctx, event } = await setup();
     const other = await setup({ pro: true });
     await expect(
       saveEventTheme(ctx, other.event.id, { useOrganization: false }),
@@ -213,17 +207,15 @@ describe("marque : sous-domaines", () => {
     ).toBe(1);
   });
 
-  it("sous-domaine d'un événement : réservé au Pro ; événement inconnu ; adresse prise refusée ; enregistré puis retiré", async () => {
-    const free = await setup();
-    await expect(
-      setEventSubdomain(free.ctx, free.event.id, "gala"),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    const { ctx, event, id } = await setup({ pro: true });
+  it("sous-domaine d'un événement : ouvert à une organisation sans abonnement ; événement inconnu ; adresse prise refusée ; enregistré puis retiré", async () => {
+    // formule unique : les refus et l'enregistrement valent pour une organisation sans abonnement
+    const other = await setup({ pro: true });
+    const { ctx, event, id } = await setup();
     await expect(
       setEventSubdomain(ctx, "evenement-inconnu", "gala"),
     ).rejects.toEqual(refused("NOT_FOUND"));
     await expect(
-      setEventSubdomain(ctx, event.id, free.org.subdomain!),
+      setEventSubdomain(ctx, event.id, other.org.subdomain!),
     ).rejects.toEqual(refused("SUBDOMAIN_TAKEN"));
     expect(await setEventSubdomain(ctx, event.id, `gala-${id}`)).toBe(
       `gala-${id}`,

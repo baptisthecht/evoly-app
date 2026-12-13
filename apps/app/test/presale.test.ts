@@ -3,6 +3,7 @@ import { PRESALE_ALPHABET, utcToZonedLocal } from "@evoly/core";
 import { db } from "@/lib/db";
 import { CartRejected, reserveOrder, submitBuyer } from "@/server/checkout";
 import type { OrgContext } from "@/server/context";
+import { getPlans } from "@/server/plans";
 import {
   generatePresaleCodes,
   presaleCsv,
@@ -78,7 +79,9 @@ async function setup(
     },
     include: { ticketTypes: true },
   });
-  const features = o.plan === "free" ? [] : ["PRESALE_CODES"];
+  // les fonctions du contexte sont celles de l'offre, comme dans l'application
+  const features = (await getPlans())[o.plan === "free" ? "free" : "pro"]
+    .features;
   return {
     org,
     event,
@@ -251,23 +254,28 @@ describe("prévente privée (RG-PRV-01, RG-PRV-02)", () => {
     );
   });
 
-  it("réservée à Pro : une organisation en Free ne crée pas de codes et n'achète pas avec un code existant", async () => {
+  it("ouverte à toutes les organisations : une organisation en Free crée des codes et ses acheteurs achètent avec", async () => {
     const { event, ctx } = await setup({ plan: "free" });
-    await expect(
-      generatePresaleCodes(ctx, event.id, {
+    expect(
+      await generatePresaleCodes(ctx, event.id, {
         quantity: 1,
         usesPerCode: 5,
         customCode: "ANCIEN",
         label: null,
       }),
-    ).rejects.toMatchObject({
-      code: "PRO_REQUIRED",
+    ).toBe(1);
+    const code = await db.presaleCode.findFirstOrThrow({
+      where: { eventId: event.id, code: "ANCIEN" },
     });
-    await db.presaleCode.create({
-      data: { eventId: event.id, code: "ANCIEN", maxUses: 5 },
-    });
+    expect(code.maxUses).toBe(5);
+    const r = await reserve(event.id, event.ticketTypes[0]!.id, "ANCIEN");
+    expect(
+      (await db.order.findUniqueOrThrow({ where: { id: r.orderId } }))
+        .presaleCodeId,
+    ).toBe(code.id);
+    // sans code, la vente n'est pas encore ouverte
     await expect(
-      reserve(event.id, event.ticketTypes[0]!.id, "ANCIEN"),
-    ).rejects.toMatchObject({ code: "PRESALE_INVALID" });
+      reserve(event.id, event.ticketTypes[0]!.id),
+    ).rejects.toBeInstanceOf(Error);
   });
 });

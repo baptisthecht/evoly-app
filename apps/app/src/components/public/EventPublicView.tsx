@@ -20,6 +20,7 @@ import { formatMoney } from "@evoly/i18n";
 import { SalesCountdown } from "./Prepublished";
 import { eventPublicUrl } from "@/server/urls";
 import { saleOptions } from "@/server/options";
+import { serviceFeeFor } from "@/server/plans";
 import { waitlistOfferView } from "@/server/waitlist";
 
 /** Page de vente (section 9.10) : informations à gauche, billets à droite ; billets en premier sur téléphone. */
@@ -194,6 +195,10 @@ export async function EventPublicView({
                 maxPerOrder={event.maxTicketsPerOrder}
                 state={state}
                 options={await saleOptions(event.id)}
+                serviceFee={await serviceFeeFor(
+                  event.organizationId,
+                  event.currency,
+                )}
                 waitlistOffer={
                   waitlistToken
                     ? await waitlistOfferView(waitlistToken, event.id)

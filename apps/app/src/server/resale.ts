@@ -17,6 +17,8 @@ import {
   resaleCutoff,
   resaleLinkCode,
   sha256Hex,
+  orderServiceFees,
+  serviceFeeVat,
 } from "@evoly/core";
 import { formatMoney, type Locale, toLocale } from "@evoly/i18n";
 import { Prisma } from "@evoly/db";
@@ -50,6 +52,33 @@ async function termsFor(organizationId: string, currency: string) {
     .terms[currency];
   if (!terms) throw new CoreError("CURRENCY_NOT_SUPPORTED");
   return terms;
+}
+
+/** Grille des frais de service de l'organisation et TVA du pays de l'événement, pour l'acheteur d'une revente (RG-FEE-50). */
+async function serviceFeesFor(eventId: string, currency: string) {
+  const event = await db.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: {
+      country: true,
+      organization: {
+        select: {
+          country: true,
+          subscription: { select: PLAN_SUBSCRIPTION_SELECT },
+        },
+      },
+    },
+  });
+  const terms = (await getPlans())[
+    effectivePlan(event.organization.subscription, new Date())
+  ].serviceTerms[currency];
+  if (!terms) throw new CoreError("CURRENCY_NOT_SUPPORTED");
+  return {
+    terms,
+    vat: serviceFeeVat({
+      eventCountry: event.country,
+      organizationCountry: event.organization.country,
+    }),
+  };
 }
 
 /** Lien public d'une annonce : evoly.me/r/[code] (redirige vers la page de revente de l'organisation). */
@@ -112,6 +141,8 @@ export async function resaleQuote(
     ticket: t,
     blockers,
     terms,
+    /** Grille des frais de service du futur acheteur : ses frais bancaires portent sur le prix et les frais (RG-FEE-51). */
+    serviceTerms: (await serviceFeesFor(t.eventId, t.event.currency)).terms,
     faceValueMinor: t.faceValueMinor,
     cutoff: resaleCutoff(t.event.startsAt, t.event.resaleCutoffMinutes),
   };
@@ -375,6 +406,7 @@ export async function reserveResale(
   if (!head || isPrepublished(head.event, now))
     throw new CoreError("NOT_FOUND"); // RG-PRG-02
   const terms = await termsFor(head.event.organizationId, head.currency);
+  const service = await serviceFeesFor(head.eventId, head.currency);
   const result = await db.$transaction(
     async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${head.eventId} FOR UPDATE`;
@@ -416,10 +448,23 @@ export async function reserveResale(
           ...(stale ? { status: "EXPIRED" } : {}),
         },
       });
+      // RG-FEE-50 : le nouvel acheteur paie le prix de revente plus les frais de service, comme pour un achat
+      const fees = orderServiceFees(
+        [
+          {
+            ticketTypeId: listing.ticket.ticketTypeId,
+            tierId: null,
+            quantity: 1,
+            unitPaidMinor: listing.priceMinor,
+          },
+        ],
+        service.terms,
+        service.vat,
+      );
       const amounts = resaleAmounts(
         listing.priceMinor,
         terms,
-        estimateBankFee(listing.priceMinor),
+        estimateBankFee(listing.priceMinor + fees.serviceFeeMinor),
       );
       const holdExpiresAt = new Date(
         now.getTime() + listing.event.checkoutHoldMinutes * 60_000,
@@ -441,6 +486,10 @@ export async function reserveResale(
           subtotalMinor: listing.priceMinor,
           totalMinor: listing.priceMinor,
           applicationFeeMinor: amounts.commissionMinor,
+          serviceFeeMinor: fees.serviceFeeMinor,
+          serviceFeeVatBps: fees.snapshot.vatRateBps,
+          serviceFeeVatCountry: fees.snapshot.vatCountry,
+          serviceFeeSnapshot: fees.snapshot as unknown as Prisma.InputJsonValue,
           feeSnapshot: {
             resale: true,
             terms,
@@ -454,6 +503,7 @@ export async function reserveResale(
               quantity: 1,
               unitPriceMinor: listing.priceMinor,
               unitFeeMinor: amounts.commissionMinor,
+              unitServiceFeeMinor: fees.serviceFeeMinor,
             },
           },
         },
@@ -478,6 +528,8 @@ export async function reserveResale(
     expiresAt: result.order.holdExpiresAt!,
     currency: result.order.currency,
     totalMinor: result.order.totalMinor,
+    serviceFeeMinor: result.order.serviceFeeMinor,
+    payableMinor: result.order.totalMinor + result.order.serviceFeeMinor,
     isFree: result.order.totalMinor === 0,
     discountMinor: 0,
     promoCode: null,
@@ -538,7 +590,7 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
     listing.priceMinor,
     terms,
     resaleBankFee(
-      listing.priceMinor,
+      listing.priceMinor + order.serviceFeeMinor, // les frais bancaires portent sur le montant payé par l'acheteur
       !!seller.molliePaymentId,
       order.paymentFeeMinor,
     ),

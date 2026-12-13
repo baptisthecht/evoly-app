@@ -119,7 +119,7 @@ const seules = (s: S, optionId: string, quantity: number) =>
   });
 
 describe("options achetées sans billet (RG-OPT-03)", () => {
-  it("vendable sans billet : panier d'options seules accepté, codes de retrait, aucun billet, commission sur l'option ; sinon refusé", async () => {
+  it("vendable sans billet : panier d'options seules accepté, codes de retrait, aucun billet, frais de service sur l'option, aucune commission ; sinon refusé", async () => {
     const s = await setup();
     expect([s.vestiaire.standalone, s.jeton.standalone]).toEqual([true, false]); // décochée par défaut
     expect(
@@ -135,7 +135,12 @@ describe("options achetées sans billet (RG-OPT-03)", () => {
       o.totalMinor,
       o.applicationFeeMinor,
       o.options[0]!.quantity,
-    ]).toEqual([0, 200, 4, 1]); // 2 % de 2 €, sans part fixe
+    ]).toEqual([0, 200, 0, 1]); // plus aucune commission
+    expect([
+      o.serviceFeeMinor,
+      o.options[0]!.unitServiceFeeMinor,
+      o.options[0]!.unitFeeMinor,
+    ]).toEqual([6, 6, 0]); // frais de service : 3 % de 2 €, sans part fixe, payés en plus par l'acheteur
     expect(o.optionsCode).toMatch(/^[A-Za-z0-9_-]{24,}$/);
     expect(o.optionsShortCode).toBeTruthy();
 
@@ -192,9 +197,13 @@ describe("options achetées sans billet (RG-OPT-03)", () => {
       price: "3",
       standalone: true,
     });
-    expect(
-      (await payer((await seules(s, s.jeton.id, 2)).orderId)).totalMinor,
-    ).toBe(600);
+    const jetons = await payer((await seules(s, s.jeton.id, 2)).orderId);
+    expect([
+      jetons.totalMinor,
+      jetons.serviceFeeMinor,
+      jetons.applicationFeeMinor,
+      jetons.options[0]!.unitServiceFeeMinor,
+    ]).toEqual([600, 18, 0, 9]); // 3 % de 3 € par jeton
   });
 
   it("les autres vérifications de l'événement s'appliquent toujours : ventes closes", async () => {
@@ -330,7 +339,7 @@ describe("options achetées sans billet (RG-OPT-03)", () => {
     ).toBe(1);
   });
 
-  it("vente sur place : seules les options vendables sans billet au catalogue ; en espèces, sans commission, aucun billet, un code de retrait qui retrouve la commande au bar", async () => {
+  it("vente sur place : seules les options vendables sans billet au catalogue ; en espèces, sans commission ni frais de service, aucun billet, un code de retrait qui retrouve la commande au bar", async () => {
     const s = await setup();
     const created = await createScannerLink(s.ctx, s.event.id, {
       label: "Vestiaire",
@@ -363,6 +372,9 @@ describe("options achetées sans billet (RG-OPT-03)", () => {
       o.tickets.length,
       o.options[0]!.unitFeeMinor,
     ]).toEqual(["BOX_OFFICE", "CASH", "PAID", 400, 0, 0, 0]);
+    expect([o.serviceFeeMinor, o.options[0]!.unitServiceFeeMinor]).toEqual([
+      0, 0,
+    ]); // en espèces : aucun frais de service pour le client
     expect(
       (await optionsForScan(s.event.id, { shortCode: vente.optionsShortCode! }))
         .options[0],

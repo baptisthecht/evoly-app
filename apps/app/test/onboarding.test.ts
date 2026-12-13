@@ -1,6 +1,5 @@
-import { canCreateOrganization } from "@evoly/core";
 import { findCountry } from "@/lib/countries";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { createOrganization, TERMS_VERSION } from "@/server/onboarding";
 
@@ -15,6 +14,10 @@ const user = () =>
   });
 
 describe("création d'une organisation à l'inscription (US-ONB-01, RG-ONB-01, RG-ONB-02, RG-ORG-04)", () => {
+  beforeAll(async () => {
+    // aucune offre en cours (celle de lancement vient d'une migration) : l'organisation naît bien en Free
+    await db.promotion.updateMany({ data: { active: false } });
+  });
   it("organisation créée avec la devise, la langue et le fuseau de son pays, l'offre Free et son créateur propriétaire", async () => {
     const u = await user();
     const sub = `club-${rid()}`;
@@ -98,7 +101,7 @@ describe("création d'une organisation à l'inscription (US-ONB-01, RG-ONB-01, R
     });
   });
 
-  it("seconde organisation gratuite : la règle du paquet core est appliquée ; en Pro, elle ne compte plus", async () => {
+  it("seconde organisation gratuite : créée, un compte possède autant d'organisations qu'il veut, en Free comme en Pro", async () => {
     const u = await user();
     const first = await createOrganization(u.id, {
       name: "Première",
@@ -113,21 +116,22 @@ describe("création d'une organisation à l'inscription (US-ONB-01, RG-ONB-01, R
         country: "BE",
         type: "COMPANY",
       });
-    if (
-      canCreateOrganization({ ownedFreeOrganizations: 1, startsAsPro: false })
-    )
-      await expect(second()).resolves.toMatchObject({ name: "Deuxième" });
-    else
-      await expect(second()).rejects.toMatchObject({
-        code: "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION",
-      });
+    // formule unique : l'ancienne limite d'une organisation en Free (RG-ORG-04) n'est plus appliquée
+    const deuxieme = await second();
+    expect(deuxieme).toMatchObject({ name: "Deuxième" });
+    expect(
+      await db.subscription.findMany({
+        where: { organizationId: { in: [first.id, deuxieme.id] } },
+        select: { planId: true },
+      }),
+    ).toEqual([{ planId: "free" }, { planId: "free" }]);
     await db.subscription.update({
       where: { organizationId: first.id },
       data: { planId: "pro", status: "ACTIVE" },
     });
-    if (
-      canCreateOrganization({ ownedFreeOrganizations: 0, startsAsPro: false })
-    )
-      await expect(second()).resolves.toMatchObject({ name: "Deuxième" });
+    await expect(second()).resolves.toMatchObject({ name: "Deuxième" });
+    expect(await db.organizationMember.count({ where: { userId: u.id } })).toBe(
+      3,
+    );
   });
 });

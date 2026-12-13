@@ -55,6 +55,21 @@ export function ticketServiceFee(
   );
 }
 
+/**
+ * Frais de service d'une option ou d'une consommation (RG-OPT-06) : le pourcentage des billets, sans part fixe, avec le
+ * même plafond. La part fixe des billets pèserait trop sur un jeton à 2 €.
+ */
+export function optionServiceFee(priceMinor: Minor, terms: FeeTerms): Minor {
+  assertNonNegative(priceMinor, "prix");
+  if (priceMinor === 0) return 0;
+  return Math.min(terms.capMinor, applyBps(priceMinor, terms.rateBps, 0));
+}
+
+/** Offre sans commission : depuis les frais de service, plus aucune commission n'est prélevée à l'organisateur. */
+export function noCommissionTerms(planId: string, currency: string): FeeTerms {
+  return { planId, currency, fixedMinor: 0, rateBps: 0, capMinor: 0 };
+}
+
 /** Régime de TVA des frais de service : déclaration belge, guichet unique (OSS), ou pays hors de l'Union. */
 export type ServiceFeeVatMention = "BE_VAT" | "OSS" | "OUTSIDE_EU";
 
@@ -168,4 +183,95 @@ export function orderServiceFees(
       vatMention: vat.mention,
     },
   };
+}
+
+/** Ce qu'il faut d'une commande pour la déclaration de TVA des frais de service (RG-FEE-34). */
+export interface ServiceFeeVatOrder {
+  currency: string;
+  totalMinor: Minor;
+  refundedMinor: Minor;
+  serviceFeeMinor: Minor;
+  serviceFeeVatBps: Bps;
+  serviceFeeVatCountry: string | null;
+}
+
+/** Une ligne de la déclaration : un pays d'événement, une devise et un taux. */
+export interface ServiceFeeVatRow {
+  /** Pays dont la TVA s'applique ; null pour une commande sans pays figé. */
+  country: string | null;
+  currency: string;
+  vatRateBps: Bps;
+  orders: number;
+  inclVatMinor: Minor;
+  vatMinor: Minor;
+  exclVatMinor: Minor;
+  /** Part des frais restée acquise à Evoly sur des billets remboursés, TVA comprise (déjà dans le total). */
+  keptOnRefundsMinor: Minor;
+}
+
+/**
+ * RG-FEE-34 : frais de service d'une période, par pays d'événement, devise et taux de TVA. La TVA se calcule commande
+ * par commande, comme sur le détail remis à l'acheteur ; les frais ne sont jamais remboursés, la dernière colonne dit
+ * seulement quelle part porte sur des billets remboursés (au prorata du montant remboursé).
+ */
+export function serviceFeeVatReport(
+  orders: ServiceFeeVatOrder[],
+): ServiceFeeVatRow[] {
+  const rows = new Map<string, ServiceFeeVatRow>();
+  for (const o of orders) {
+    if (o.serviceFeeMinor <= 0) continue;
+    const key = `${o.serviceFeeVatCountry ?? ""}|${o.currency}|${o.serviceFeeVatBps}`;
+    const row = rows.get(key) ?? {
+      country: o.serviceFeeVatCountry,
+      currency: o.currency,
+      vatRateBps: o.serviceFeeVatBps,
+      orders: 0,
+      inclVatMinor: 0,
+      vatMinor: 0,
+      exclVatMinor: 0,
+      keptOnRefundsMinor: 0,
+    };
+    const vat = vatIncluded(o.serviceFeeMinor, o.serviceFeeVatBps);
+    row.orders += 1;
+    row.inclVatMinor += o.serviceFeeMinor;
+    row.vatMinor += vat;
+    row.exclVatMinor += o.serviceFeeMinor - vat;
+    if (o.refundedMinor > 0 && o.totalMinor > 0)
+      row.keptOnRefundsMinor += Math.floor(
+        (o.serviceFeeMinor * Math.min(o.refundedMinor, o.totalMinor)) /
+          o.totalMinor,
+      );
+    rows.set(key, row);
+  }
+  return [...rows.values()].sort(
+    (a, b) =>
+      (a.country ?? "").localeCompare(b.country ?? "") ||
+      a.currency.localeCompare(b.currency) ||
+      a.vatRateBps - b.vatRateBps,
+  );
+}
+
+/** Bornes de la grille des frais de service réglable en administration (RG-FEE-04). */
+export const SERVICE_FEE_LIMITS = {
+  maxRateBps: 1000,
+  maxFixedMinor: 500,
+  maxCapMinor: 2000,
+} as const;
+
+/** Grille saisie en administration : taux, part fixe et plafond cohérents, dans les bornes. */
+export function validServiceFeeGrid(input: {
+  rateBps: number;
+  fixedMinor: number;
+  capMinor: number;
+}): boolean {
+  const whole = (n: number) => Number.isInteger(n) && n >= 0;
+  return (
+    whole(input.rateBps) &&
+    whole(input.fixedMinor) &&
+    whole(input.capMinor) &&
+    input.rateBps <= SERVICE_FEE_LIMITS.maxRateBps &&
+    input.fixedMinor <= SERVICE_FEE_LIMITS.maxFixedMinor &&
+    input.capMinor <= SERVICE_FEE_LIMITS.maxCapMinor &&
+    input.capMinor >= input.fixedMinor
+  );
 }

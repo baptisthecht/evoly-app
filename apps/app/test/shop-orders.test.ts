@@ -152,7 +152,7 @@ const hook = (id: string, order?: string) =>
   );
 
 describe("boutique publique : catalogue et panier (US-SHOP-04)", () => {
-  it("produits en vente seulement, épuisé signalé ; rien en offre gratuite ; panier relu par le serveur", async () => {
+  it("produits en vente seulement, épuisé signalé ; boutique ouverte en offre gratuite ; panier relu par le serveur", async () => {
     const { ctx, org, product, s, m } = await setup();
     const draft = await shop.createProduct(ctx, {
       name: "Affiche",
@@ -216,17 +216,19 @@ describe("boutique publique : catalogue et panier (US-SHOP-04)", () => {
       true,
     );
     const free = await setup("free");
-    expect(await publicShop.publicShopProducts(free.org.id)).toBeNull();
+    expect(
+      (await publicShop.publicShopProducts(free.org.id))!.map((p) => p.slug),
+    ).toEqual([free.product.slug]);
     expect(
       await publicShop.publicShopProduct(free.org.id, free.product.slug),
-    ).toBeNull();
-    await expect(
-      checkout.reserveShopOrder({
-        organizationId: free.org.id,
-        lines: [{ variantId: free.s.id, quantity: 1 }],
-        locale: "fr",
-      }),
-    ).rejects.toMatchObject({ code: "SHOP_UNAVAILABLE" });
+    ).not.toBeNull();
+    const reserved = await checkout.reserveShopOrder({
+      organizationId: free.org.id,
+      lines: [{ variantId: free.s.id, quantity: 1 }],
+      locale: "fr",
+    });
+    expect((await orderOf(reserved.token)).lines).toHaveLength(1);
+    expect((await variant(free.s.id)).held).toBe(1);
   });
 });
 

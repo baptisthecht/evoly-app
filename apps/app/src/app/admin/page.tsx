@@ -60,6 +60,14 @@ export default async function AdminHome({
               Prospection
             </Link>
             {st.user.platformRole === "ADMIN" ? (
+              <Link
+                href="/admin/frais"
+                className="text-sm underline underline-offset-4"
+              >
+                Frais de service
+              </Link>
+            ) : null}
+            {st.user.platformRole === "ADMIN" ? (
               // accès complet à la base (RG-ADM-01) : pgAdmin, derrière la session Evoly et la double authentification
               <a
                 href="/pgadmin/"

@@ -59,7 +59,7 @@ export function checkResalePrice(
 export interface ResaleAmounts {
   /** Montant payé par l'acheteur. */
   buyerPaysMinor: Minor;
-  /** Commission Evoly prélevée sur le paiement de l'acheteur. */
+  /** Commission Evoly d'avant le 13 décembre 2026 : nulle avec la grille actuelle (docs/FRAIS_DE_SERVICE.md). */
   commissionMinor: Minor;
   /** Frais bancaires du paiement de l'acheteur (réels si connus, sinon estimés). */
   bankFeeMinor: Minor;
@@ -69,7 +69,8 @@ export interface ResaleAmounts {
 
 /**
  * Montants d'une revente (RG-FEE-50 à 52, RG-RSL-12). Décision validée : les frais sont à la charge du vendeur.
- * L'acheteur paie le prix affiché ; le vendeur récupère ce prix moins la commission et les frais bancaires ;
+ * L'acheteur paie le prix affiché, plus ses frais de service ; le vendeur récupère ce prix moins les frais bancaires
+ * (et la commission d'une ancienne grille, nulle aujourd'hui) ;
  * l'organisateur reste neutre. Revente à 0 € : transfert, sans paiement ni remboursement (RG-RSL-04).
  */
 export function resaleAmounts(

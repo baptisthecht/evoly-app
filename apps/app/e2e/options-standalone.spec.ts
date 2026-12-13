@@ -13,7 +13,7 @@ test("vestiaire acheté seul : option vendable sans billet, panier sans billet, 
   );
   sql(
     `update "Subscription" set "planId" = 'pro', status = 'ACTIVE' where "organizationId" = '${orgId}'`,
-  ); // passage en Pro simulé en base
+  ); // ancienne offre Pro posée en base (sans effet depuis la formule unique)
 
   // un vestiaire vendable sans billet, un jeton qui exige un billet (gratuits, pour un achat sans paiement)
   await page.goto(`${eventUrl}/options`);

@@ -166,7 +166,7 @@ describe("code promo d'un ambassadeur (RG-AMB-01)", () => {
     ]);
   });
 
-  it("la réduction suit l'état de l'ambassadeur ; retirée : gardée désactivée si déjà utilisée, supprimée sinon ; une seule par ambassadeur ; code déjà pris ; Pro", async () => {
+  it("la réduction suit l'état de l'ambassadeur ; retirée : gardée désactivée si déjà utilisée, supprimée sinon ; une seule par ambassadeur ; code déjà pris ; ouverte à toutes les organisations", async () => {
     const s = await setup("pro");
     const marie = await createAmbassador(s.ctx, s.event.id, {
       name: "Marie Dupont",
@@ -251,15 +251,23 @@ describe("code promo d'un ambassadeur (RG-AMB-01)", () => {
       }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
 
-    // réservé au Pro
+    // formule unique : une organisation sans abonnement associe aussi une réduction à son ambassadeur
     const free = await setup("free");
+    const tom = await createAmbassador(free.ctx, free.event.id, {
+      name: "Tom Petit",
+    });
+    expect(
+      await setAmbassadorPromo(free.ctx, free.event.id, tom.id, {
+        discountType: "PERCENT",
+        percent: "10",
+      }),
+    ).toMatchObject({ ambassadorId: tom.id, percentOffBps: 1000 });
+    // l'ambassadeur d'une autre organisation reste introuvable
     await expect(
       setAmbassadorPromo(free.ctx, free.event.id, marie.id, {
         discountType: "PERCENT",
         percent: "10",
       }),
-    ).rejects.toMatchObject({
-      code: "FEATURE_UNAVAILABLE",
-    });
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

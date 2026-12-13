@@ -1,5 +1,5 @@
 import "server-only";
-import { canCreateOrganization, CoreError } from "@evoly/core";
+import { CoreError } from "@evoly/core";
 import { db } from "@/lib/db";
 import { findCountry } from "@/lib/countries";
 import { audit } from "./audit";
@@ -13,7 +13,7 @@ import { findPromotionFor, OFFER_COOKIE, redeemPromotion } from "./promotions";
 import type { Prisma } from "@evoly/db";
 
 /** Version des conditions d'utilisation et de l'accord de sous-traitance acceptée à la création (RG-LEG-05). */
-export const TERMS_VERSION = "2026-10"; // conditions d'utilisation : contacts importés (responsabilité de l'organisateur)
+export const TERMS_VERSION = "2026-12"; // conditions d'utilisation : Evoly gratuit pour l'organisateur, frais de service payés par l'acheteur
 
 export interface CreateOrganizationInput {
   name: string;
@@ -34,18 +34,6 @@ export async function createOrganization(
   const availability = await subdomainAvailability(input.subdomain);
   if (!availability.ok) throw new CoreError(`SUBDOMAIN_${availability.reason}`);
 
-  const ownedFree = await db.organization.count({
-    where: {
-      deletedAt: null,
-      members: { some: { userId, role: { systemKey: "OWNER" } } },
-      NOT: {
-        subscription: {
-          planId: "pro",
-          status: { in: ["TRIALING", "ACTIVE", "PAST_DUE"] },
-        },
-      },
-    },
-  });
   // offres commerciales gérées dans l'administration (docs/OFFRES.md) : le seul endroit où elles sont attribuées
   const now = new Date();
   if (offerCode === undefined) offerCode = await offerCodeFromCookie();
@@ -59,13 +47,7 @@ export async function createOrganization(
   });
   // offre payante (RG-SUB-09) : l'organisation naît en Free et garde l'offre en attente de son paiement
   const paidOffer = !!promotion && promotionIsPaid(promotion);
-  if (
-    !canCreateOrganization({
-      ownedFreeOrganizations: ownedFree,
-      startsAsPro: promotion?.planId === "pro" && !paidOffer,
-    })
-  )
-    throw new CoreError("PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION");
+  // formule unique (docs/FRAIS_DE_SERVICE.md) : un compte crée autant d'organisations qu'il veut
 
   const ownerRole = await db.role.findUnique({
     where: { systemKey: "OWNER" },

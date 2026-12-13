@@ -81,7 +81,7 @@ describe("garde des actions d'organisation (RG-ARC-03)", () => {
     state.session = null;
   });
 
-  it("refus dans l'ordre : saisie, connexion, e-mail vérifié, double authentification, organisation, équipe réservée à Pro, permission, offre, lecture seule", async () => {
+  it("refus dans l'ordre : saisie, connexion, e-mail vérifié, double authentification, organisation, permission, lecture seule ; fonctions et équipe ouvertes à toutes les organisations", async () => {
     const s = await setup("free");
     const ok = async () => "fait";
     expect(
@@ -114,7 +114,7 @@ describe("garde des actions d'organisation (RG-ARC-03)", () => {
         { schema, feature: "AMBASSADORS" },
         ok,
       ),
-    ).toEqual({ ok: false, error: "PRO_REQUIRED" });
+    ).toEqual({ ok: true, data: "fait" }); // une fonction autrefois réservée au Pro, en Free
     expect(
       await runOrgAction(
         s.org.slug,
@@ -123,12 +123,20 @@ describe("garde des actions d'organisation (RG-ARC-03)", () => {
         ok,
       ),
     ).toEqual({ ok: true, data: "fait" });
-    // l'équipe est une fonction Pro : en Free, un membre qui n'est pas propriétaire n'accède pas à l'organisation
+    // l'équipe est ouverte à toutes les organisations : en Free, un membre qui n'est pas propriétaire y accède, mais sans la permission demandée
     login(await s.member("VIEWER"));
     expect(
       await runOrgAction(s.org.slug, { name: "Gala" }, { schema }, ok),
-    ).toEqual({ ok: false, error: "NOT_FOUND" });
-    // en Pro, il y accède, mais sans la permission demandée
+    ).toEqual({ ok: true, data: "fait" });
+    expect(
+      await runOrgAction(
+        s.org.slug,
+        { name: "Gala" },
+        { schema, permission: "TICKETS_MANAGE" },
+        ok,
+      ),
+    ).toEqual({ ok: false, error: "FORBIDDEN" });
+    // en Pro, de même
     const pro = await setup("pro");
     login(await pro.member("VIEWER"));
     expect(

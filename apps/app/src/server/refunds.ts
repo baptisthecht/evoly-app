@@ -118,6 +118,7 @@ async function feesToWithhold(
     id: string;
     refundFeeMode: RefundFeeMode;
     totalMinor: number;
+    serviceFeeMinor: number;
     applicationFeeMinor: number;
     paymentFeeMinor: number | null;
   },
@@ -135,14 +136,18 @@ async function feesToWithhold(
     applicationFeeMinor: order.applicationFeeMinor,
     paymentFeeMinor:
       order.paymentFeeMinor ??
-      estimateBankFee(order.totalMinor, "card_eea_standard"),
+      estimateBankFee(
+        order.totalMinor + order.serviceFeeMinor, // Mollie facture ses frais sur le montant payé, frais de service compris
+        "card_eea_standard",
+      ),
     alreadyWithheldMinor: already._sum.feesWithheldMinor ?? 0,
   });
 }
 
 /**
  * Envoi d'un remboursement accepté (RG-REF-02, RG-REF-03) : billets désactivés dès l'envoi, place remise en vente
- * (sauf annulation), remboursement Mollie sur le solde de l'organisateur, sans restitution de la commission (RG-FEE-40).
+ * (sauf annulation), remboursement Mollie sur le solde de l'organisateur, sans restitution des frais de service de
+ * l'acheteur (RG-FEE-40).
  * Échec : statut FAILED, relançable.
  */
 export async function processRefund(

@@ -157,12 +157,6 @@ export function TicketTypeForm({
   ]
     .filter(Boolean)
     .join(", ");
-  const fees =
-    minor == null
-      ? null
-      : minor === 0
-        ? t("exampleFree")
-        : t("exampleFeesShort");
   return (
     <form {...formProps} id={formId} className="grid gap-4" noValidate>
       <FormError state={state} />
@@ -186,7 +180,6 @@ export function TicketTypeForm({
         error={error("price")}
         price={price}
         onPrice={setPrice}
-        terms={terms}
         locked={!!row?.priceLocked}
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -275,14 +268,10 @@ export function TicketTypeForm({
           ) : null}
         </span>
       </div>
-      <ExampleNote>
-        {t("example", { label, window })}
-        {fees ? ` ${fees}` : null}
-      </ExampleNote>
+      <ExampleNote>{t("example", { label, window })}</ExampleNote>
       {/* les réglages plus rares (absents de la maquette) : dépliés depuis « Plus d'options », dans le pied de la fenêtre */}
       {more ? (
         <div className="grid gap-4 border-t border-line pt-4">
-          {/* le montant perçu et le détail des frais : sous le prix (PriceFields), plus ici en double */}
           <Field label={t("description")} htmlFor={`description-${key}`}>
             <Input
               id={`description-${key}`}
@@ -574,7 +563,6 @@ export function TicketTypeEditPanel({
         initial={row.tiers}
         enabled={tiersEnabled}
         locked={tiersLocked}
-        terms={terms}
       />
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         {position && !position.first ? (

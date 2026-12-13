@@ -175,7 +175,7 @@ test("audit du responsive : chaque page, chaque langue, plusieurs largeurs", asy
   page,
   browser,
 }) => {
-  // données : organisation Pro, événement publié, billets achetés, deuxième compte pour l'onboarding et la double authentification
+  // données : organisation, événement publié, billets achetés, deuxième compte pour l'onboarding et la double authentification
   const { id, slug } = await organizer(page);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   sql(

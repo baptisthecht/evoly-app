@@ -1,6 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { optionCommission } from "@evoly/core";
+import {
+  noCommissionTerms,
+  optionCommission,
+  optionServiceFee,
+} from "@evoly/core";
 import { db } from "@/lib/db";
 import { finalizeOrder, reserveOrder } from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
@@ -93,39 +97,54 @@ const payer = async (orderId: string) => {
 };
 
 describe("options et consommations prépayées (section 9.29)", () => {
-  it("commission des options : le pourcentage des billets, sans part fixe, avec le plafond (RG-OPT-06)", () => {
+  it("frais de service des options : le pourcentage des billets, sans part fixe, avec le plafond ; plus aucune commission (RG-OPT-06)", () => {
     const terms = {
       planId: "pro",
       currency: "EUR",
-      fixedMinor: 29,
-      rateBps: 200,
-      capMinor: 100,
+      fixedMinor: 49,
+      rateBps: 300,
+      capMinor: 149,
     };
-    expect(optionCommission(200, terms)).toBe(4);
-    expect(optionCommission(0, terms)).toBe(0);
-    expect(optionCommission(10_000, terms)).toBe(100);
+    expect(optionServiceFee(200, terms)).toBe(6); // 3 % de 2 €, sans les 0,49 € des billets
+    expect(optionServiceFee(500, terms)).toBe(15);
+    expect(optionServiceFee(0, terms)).toBe(0); // option comprise dans un tarif
+    expect(optionServiceFee(10_000, terms)).toBe(149); // plafond des billets
+    // l'organisateur ne paie plus de commission sur ses options
+    const sansCommission = noCommissionTerms("pro", "EUR");
+    expect(optionCommission(200, sansCommission)).toBe(0);
+    expect(optionCommission(10_000, sansCommission)).toBe(0);
   });
 
-  it("réservé à l'offre Pro (RG-OPT-09) : création refusée en Free, rien à la vente, réservation refusée", async () => {
+  it("ouvert à toutes les organisations depuis la formule unique (RG-OPT-09 levée) : en Free, création acceptée, option à la vente, réservation avec ses frais de service", async () => {
     const s = await setup("free");
-    await expect(
-      createOption(s.ctx, s.event.id, { name: "Jeton", price: "2" }),
-    ).rejects.toMatchObject({ code: "FEATURE_UNAVAILABLE" });
-    const opt = await db.eventOption.create({
-      data: { eventId: s.event.id, name: "Jeton", priceMinor: 200 },
+    expect(s.ctx.features).toContain("PREPAID_OPTIONS");
+    const opt = await createOption(s.ctx, s.event.id, {
+      name: "Jeton",
+      price: "2",
     });
-    expect(await publicOptions(s.event.id, s.ctx.features)).toEqual([]);
-    await expect(
-      reserveOrder({
-        eventId: s.event.id,
-        lines: [{ ticketTypeId: s.type.id, quantity: 1 }],
-        locale: "fr",
-        options: [{ optionId: opt.id, quantity: 1 }],
-      }),
-    ).rejects.toMatchObject({ code: "FEATURE_UNAVAILABLE" });
+    expect(
+      (await publicOptions(s.event.id, s.ctx.features)).map((o) => [
+        o.name,
+        o.priceMinor,
+      ]),
+    ).toEqual([["Jeton", 200]]);
+    const r = await reserveOrder({
+      eventId: s.event.id,
+      lines: [{ ticketTypeId: s.type.id, quantity: 1 }],
+      locale: "fr",
+      options: [{ optionId: opt.id, quantity: 1 }],
+    });
+    // mêmes frais de service qu'ailleurs : 0,79 € pour le billet à 10 €, 0,06 € pour le jeton à 2 €
+    expect([r.totalMinor, r.serviceFeeMinor, r.payableMinor]).toEqual([
+      1200, 85, 1285,
+    ]);
+    expect(
+      (await db.order.findUniqueOrThrow({ where: { id: r.orderId } }))
+        .applicationFeeMinor,
+    ).toBe(0);
   });
 
-  it("achat avec options : total et commission, stock et maximum respectés, réservation expirée qui libère, retrait atomique au bar (RG-OPT-01, RG-OPT-04)", async () => {
+  it("achat avec options : total, frais de service payés en plus et commission nulle, stock et maximum respectés, réservation expirée qui libère, retrait atomique au bar (RG-OPT-01, RG-OPT-04)", async () => {
     const s = await setup("pro");
     const jeton = await createOption(s.ctx, s.event.id, {
       name: "Jeton boisson",
@@ -142,9 +161,25 @@ describe("options et consommations prépayées (section 9.29)", () => {
     const r = await reserveOrder(panier(3));
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
+      include: { items: true, options: true },
     });
-    expect(order.totalMinor).toBe(1000 + 3 * 200);
-    expect(order.applicationFeeMinor).toBe(49 + 3 * 4); // billet : 0,29 € + 2 % de 10 € ; jetons : 2 % de 2 €
+    expect(order.totalMinor).toBe(1000 + 3 * 200); // le prix des billets et des options, sans les frais
+    expect(order.serviceFeeMinor).toBe(79 + 3 * 6); // billet : 0,49 € + 3 % de 10 € ; jetons : 3 % de 2 €, sans part fixe
+    expect(order.applicationFeeMinor).toBe(0); // plus aucune commission
+    expect(
+      order.items.map((i) => [i.unitFeeMinor, i.unitServiceFeeMinor]),
+    ).toEqual([[0, 79]]);
+    expect(
+      order.options.map((o) => [
+        o.quantity,
+        o.unitPriceMinor,
+        o.unitFeeMinor,
+        o.unitServiceFeeMinor,
+      ]),
+    ).toEqual([[3, 200, 0, 6]]);
+    expect([r.totalMinor, r.serviceFeeMinor, r.payableMinor]).toEqual([
+      1600, 97, 1697,
+    ]); // l'acheteur paie le total et les frais en un seul paiement
     expect(r.options).toEqual([
       {
         optionId: jeton.id,

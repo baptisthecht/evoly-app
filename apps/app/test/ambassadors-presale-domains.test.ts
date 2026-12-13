@@ -31,7 +31,7 @@ const generatePresaleCodes = (
     ...input,
   });
 
-// fonctions Pro : ambassadeurs (section 9.28), codes de prévente (RG-PRV), domaines personnalisés (US-BRD)
+// fonctions ouvertes à toutes les organisations (formule unique) : ambassadeurs (section 9.28), codes de prévente (RG-PRV), domaines personnalisés (US-BRD)
 const rid = () => Math.random().toString(36).slice(2, 10);
 const essentials = {
   title: "Gala de printemps",
@@ -97,12 +97,9 @@ async function setup(o: { pro?: boolean } = {}) {
 const refused = (code: string) => expect.objectContaining({ code });
 
 describe("ambassadeurs", () => {
-  it("offre gratuite refusée ; nom manquant, e-mail ou objectif invalides refusés ; code tiré du nom, e-mail en minuscules", async () => {
-    const free = await setup({ pro: false });
-    await expect(
-      createAmbassador(free.ctx, free.event.id, { name: "Marie" }),
-    ).rejects.toEqual(refused("FEATURE_UNAVAILABLE"));
-    const { ctx, event } = await setup();
+  it("ouverts à une organisation sans abonnement ; nom manquant, e-mail ou objectif invalides refusés ; code tiré du nom, e-mail en minuscules", async () => {
+    // formule unique : les refus et la création valent pour une organisation sans abonnement
+    const { ctx, event } = await setup({ pro: false });
     await expect(
       createAmbassador(ctx, event.id, { name: "   " }),
     ).rejects.toEqual(refused("AMBASSADOR_NAME_REQUIRED"));
@@ -270,12 +267,9 @@ describe("codes de prévente", () => {
 });
 
 describe("domaines personnalisés", () => {
-  it("offre gratuite refusée ; domaine invalide ou d'Evoly refusé ; événement inconnu ; domaine pris ; nombre limité ; suppression d'un inconnu", async () => {
-    const free = await setup({ pro: false });
-    await expect(
-      addCustomDomain(free.ctx, "billetterie.club.be", "ORGANIZATION"),
-    ).rejects.toEqual(refused("PRO_REQUIRED"));
-    const { ctx, id } = await setup();
+  it("ouverts à une organisation sans abonnement ; domaine invalide ou d'Evoly refusé ; événement inconnu ; domaine pris ; nombre limité ; suppression d'un inconnu", async () => {
+    // formule unique : les refus et l'ajout valent pour une organisation sans abonnement
+    const { ctx, id } = await setup({ pro: false });
     await expect(
       addCustomDomain(ctx, "pas un domaine", "ORGANIZATION"),
     ).rejects.toEqual(refused("DOMAIN_INVALID"));

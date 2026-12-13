@@ -27,10 +27,9 @@ export async function eventOverview(
   const paid = { eventId, status: { in: [...PAID] } };
   const week = new Date(now.getTime() - 7 * 86_400_000);
   const [
-    withNet,
-    withoutNet,
-    weekWithNet,
-    weekWithoutNet,
+    // au prix des billets (RG-FEE-21) : plus de net, frais bancaires déduits
+    paidTotals,
+    weekTotals,
     tickets,
     resaleActive,
     recent,
@@ -38,21 +37,12 @@ export async function eventOverview(
     views,
   ] = await Promise.all([
     db.order.aggregate({
-      where: { ...paid, netMinor: { not: null } },
-      _sum: { netMinor: true, totalMinor: true },
-      _count: true,
-    }),
-    db.order.aggregate({
-      where: { ...paid, netMinor: null },
+      where: paid,
       _sum: { totalMinor: true },
       _count: true,
     }),
     db.order.aggregate({
-      where: { ...paid, netMinor: { not: null }, paidAt: { gte: week } },
-      _sum: { netMinor: true },
-    }),
-    db.order.aggregate({
-      where: { ...paid, netMinor: null, paidAt: { gte: week } },
+      where: { ...paid, paidAt: { gte: week } },
       _sum: { totalMinor: true },
     }),
     db.ticketType.findMany({
@@ -91,9 +81,8 @@ export async function eventOverview(
       _sum: { pageViews: true },
     }),
   ]);
-  const ordersCount = withNet._count + withoutNet._count;
-  const totalPaid =
-    (withNet._sum.totalMinor ?? 0) + (withoutNet._sum.totalMinor ?? 0);
+  const ordersCount = paidTotals._count;
+  const totalPaid = paidTotals._sum.totalMinor ?? 0;
   const ticketsSold = tickets.reduce((n, t) => n + t.quantitySold, 0);
   const capacity =
     tickets.length && tickets.every((t) => t.quantity !== null)
@@ -135,9 +124,8 @@ export async function eventOverview(
       days[i]!.tickets += o.items.reduce((n, it) => n + it.quantity, 0);
   }
   return {
-    netMinor: (withNet._sum.netMinor ?? 0) + (withoutNet._sum.totalMinor ?? 0),
-    weekNetMinor:
-      (weekWithNet._sum.netMinor ?? 0) + (weekWithoutNet._sum.totalMinor ?? 0),
+    netMinor: paidTotals._sum.totalMinor ?? 0,
+    weekNetMinor: weekTotals._sum.totalMinor ?? 0,
     ticketsSold,
     capacity,
     ordersCount,

@@ -79,15 +79,22 @@ async function tokenFor(email: string) {
 }
 
 describe("membres et rôles (section 9.3)", () => {
-  it("invitation réservée au Pro, anti-escalade, acceptation à usage unique avec la bonne adresse", async () => {
+  it("invitation ouverte à l'offre gratuite (formule unique), anti-escalade, acceptation à usage unique avec la bonne adresse", async () => {
     const free = await setup("free");
-    await expect(
-      inviteMember(
-        await free.ctxOf(free.owner.id),
-        `x.${free.id}@exemple.be`,
-        (await role("ADMIN")).id,
-      ),
-    ).rejects.toThrow("PRO_REQUIRED");
+    await inviteMember(
+      await free.ctxOf(free.owner.id),
+      `x.${free.id}@exemple.be`,
+      (await role("ADMIN")).id,
+    );
+    expect(
+      await db.invitation.count({
+        where: {
+          organizationId: free.org.id,
+          email: `x.${free.id}@exemple.be`,
+          status: "PENDING",
+        },
+      }),
+    ).toBe(1);
 
     const s = await setup();
     const owner = await s.ctxOf(s.owner.id);

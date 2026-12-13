@@ -1,4 +1,10 @@
-import { estimateBankFee, EUR_TERMS, resaleAmounts } from "@evoly/core";
+import {
+  estimateBankFee,
+  EUR_TERMS,
+  MOLLIE_REFUND_FEE_MINOR,
+  noCommissionTerms,
+  SERVICE_FEE_EUR_TERMS,
+} from "@evoly/core";
 import { formatMoney } from "@evoly/i18n";
 import {
   act,
@@ -48,7 +54,8 @@ const resale = (over: Partial<Parameters<typeof ResaleControl>[0]> = {}) =>
         ticketId="t1"
         currency="EUR"
         faceValueMinor={2_500}
-        terms={EUR_TERMS.free}
+        terms={noCommissionTerms("free", "EUR")}
+        serviceTerms={SERVICE_FEE_EUR_TERMS.free}
         listing={null}
         canResell
         {...over}
@@ -115,21 +122,47 @@ describe("revente d'un billet par son acheteur (section 9.13)", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("montant récupéré calculé avec les règles de revente, frais détaillés", () => {
+  it("montant récupéré : le prix moins les seuls frais bancaires, estimés sur le prix et les frais de service du futur acheteur (RG-FEE-50 à 52)", () => {
     resale();
     openResale();
     expect(priceInput().value).toBe("25");
     fireEvent.change(priceInput(), { target: { value: "20" } });
-    const a = resaleAmounts(2_000, EUR_TERMS.free, estimateBankFee(2_000));
-    has(fill(r.youGetBack!, { amount: money(a.sellerRefundMinor) }));
-    expect(
-      screen.getByText(
-        (c) =>
-          norm(c).includes(norm(money(a.commissionMinor))) &&
-          norm(c).includes(norm(money(a.bankFeeMinor))),
-      ),
-    ).toBeTruthy();
+    // l'acheteur paiera 20 € + 1,09 € de frais de service (0,49 € + 3 %) : les frais bancaires portent sur 21,09 €
+    const bank = estimateBankFee(2_000 + 109);
+    expect(bank).toBe(63);
+    expect(bank).not.toBe(estimateBankFee(2_000));
+    // plus de commission : le vendeur récupère le prix moins les frais bancaires
+    has(fill(r.youGetBack!, { amount: money(2_000 - bank) }));
+    has(fill(r.feesExplained!, { bank: money(bank) }));
     expect(listButton().disabled).toBe(false);
+  });
+
+  it("billet payé en ligne : les frais du remboursement au vendeur s'ajoutent aux frais bancaires (RG-FEE-51)", () => {
+    resale({ sellerPaidOnline: true });
+    openResale();
+    fireEvent.change(priceInput(), { target: { value: "20" } });
+    const bank = estimateBankFee(2_000 + 109) + MOLLIE_REFUND_FEE_MINOR;
+    has(fill(r.youGetBack!, { amount: money(2_000 - bank) }));
+    has(fill(r.feesExplained!, { bank: money(bank) }));
+  });
+
+  it("offre Partenaire, sans frais de service pour l'acheteur : frais bancaires estimés sur le prix seul", () => {
+    resale({ serviceTerms: SERVICE_FEE_EUR_TERMS.partner });
+    openResale();
+    fireEvent.change(priceInput(), { target: { value: "20" } });
+    const bank = estimateBankFee(2_000);
+    has(fill(r.youGetBack!, { amount: money(2_000 - bank) }));
+    has(fill(r.feesExplained!, { bank: money(bank) }));
+  });
+
+  it("ancienne grille de commission encore transmise : la commission reste déduite du montant récupéré", () => {
+    resale({ terms: EUR_TERMS.free });
+    openResale();
+    fireEvent.change(priceInput(), { target: { value: "20" } });
+    const bank = estimateBankFee(2_000 + 109);
+    // ancienne commission de l'offre gratuite sur 20 € : 0,29 € + 2 %, soit 0,69 €
+    has(fill(r.youGetBack!, { amount: money(2_000 - 69 - bank) }));
+    has(fill(r.feesExplained!, { bank: money(bank) }));
   });
 
   it("prix au-dessus de la valeur faciale ou illisible : refusé, bouton désactivé", () => {
@@ -148,6 +181,11 @@ describe("revente d'un billet par son acheteur (section 9.13)", () => {
     openResale();
     fireEvent.change(priceInput(), { target: { value: "0" } });
     has(r.freeTransfer!);
+    expect(
+      screen.queryByText((c) =>
+        norm(c).startsWith(norm(r.feesExplained!.split("{")[0]!)),
+      ),
+    ).toBeNull();
     expect(listButton().disabled).toBe(false);
   });
 

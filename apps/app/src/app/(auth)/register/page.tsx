@@ -34,18 +34,14 @@ export default async function RegisterPage({
       : null;
   await redirectIfSignedIn();
   const t = await getTranslations("auth");
-  const { plan, email } = await searchParams;
+  const { email } = await searchParams;
   return (
     <div className="grid gap-8">
       <header className="grid gap-3">
         <h1 className="page-title">{t("registerTitle")}</h1>
         {/* offre en cours (docs/OFFRES.md) : elle remplace l'essai de 14 jours ; sans offre, les textes habituels */}
         <p className="text-ink-muted">
-          {offer
-            ? offer.banner
-            : plan === "pro"
-              ? t("registerIntroPro")
-              : t("registerIntro")}
+          {offer ? offer.banner : t("registerIntro")}
         </p>
       </header>
       <RegisterForm email={email?.slice(0, 200)} />

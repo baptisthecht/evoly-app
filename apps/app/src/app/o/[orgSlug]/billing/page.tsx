@@ -1,44 +1,25 @@
-import { can, SETUP_AMOUNT_MINOR, type PlanFeature } from "@evoly/core";
+import { can, SETUP_AMOUNT_MINOR } from "@evoly/core";
 import { formatDate, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge, Card } from "@/components/ui/Card";
 import { billingState } from "@/server/billing";
 import { requireOrgContext } from "@/server/context";
-import { deferredStart, proPaymentReturn } from "@/server/proBilling";
+import { proPaymentReturn } from "@/server/proBilling";
 import {
   CancelSubscription,
   ChangePaymentMethod,
   ResumeSubscription,
   SettleNow,
 } from "./SubscriptionControls";
-import { CompareOffers } from "./CompareOffers";
-import { referralLink } from "@/server/referrals";
-import { ReferralCard } from "./ReferralCard";
 import { VenueCard } from "./VenueCard";
 import { referringVenueName, venueSummary } from "@/server/venues";
-import { getPlans } from "@/server/plans";
-import { PlanPicker } from "./PlanPicker";
 import { SwitchInterval } from "./SwitchInterval";
-import { CheckIcon } from "@/components/ui/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
   return { title: t("billing") };
 }
-
-const COMPARED: PlanFeature[] = [
-  "DYNAMIC_PRICING",
-  "BRANDING",
-  "REMOVE_EVOLY_BRANDING",
-  "TEAM_MEMBERS",
-  "CUSTOM_ROLES",
-  "MULTI_ORGANIZATIONS",
-  "EMAIL_MARKETING",
-  "CUSTOM_DOMAINS",
-  "EVENT_SUBDOMAINS",
-  "SHOP",
-];
 
 /** Section 9.21 : offre actuelle, statut, essai, abonnement payé par Mollie, rappel des effets d'un retour en Free. */
 export default async function BillingPage({
@@ -54,15 +35,14 @@ export default async function BillingPage({
 }) {
   const { orgSlug } = await params;
   const { tab, mollie: returned, essai } = await searchParams;
-  const view =
-    tab === "referral" ? "referral" : tab === "venue" ? "venue" : "offer";
+  const view = tab === "venue" ? "venue" : "offer"; // parrainage en sommeil (docs/FRAIS_DE_SERVICE.md)
   const ctx = await requireOrgContext(orgSlug);
   // retour de la page de paiement de Mollie (docs/MOLLIE.md, lot 6) : le paiement est relu avant d'afficher l'offre
   const back =
     returned && can(ctx.membership, "BILLING_MANAGE")
       ? await proPaymentReturn(ctx, returned)
       : null;
-  const [state, plans] = await Promise.all([billingState(ctx), getPlans()]);
+  const state = await billingState(ctx);
   const t = await getTranslations("billing");
   const locale = (await getLocale()) as Locale;
   const tz = ctx.organization.timezone;
@@ -122,38 +102,6 @@ export default async function BillingPage({
                   : t("statusFree", { cap: money(state.caps.free) });
   const fmt = (d: Date) => formatDate(d, tz, locale);
   const now = new Date();
-  const downgradeInfo = (
-    <div className="rounded-md bg-surface-sunken p-4 text-sm">
-      <p className="font-semibold">{t("downgradeTitle")}</p>
-      <ul className="mt-2 grid list-disc gap-1 pl-5">
-        {(["fee", "brand", "tiers", "members", "orgs"] as const).map((k) => (
-          <li key={k}>
-            {t(`downgrade_${k}`, { cap: money(state.caps.free) })}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-ink-muted">{t("downgradeKept")}</p>
-    </div>
-  );
-  // pendant une période en cours (essai, Pro offert) : rien à payer avant sa fin, date du premier prélèvement
-  const startsAt = deferredStart(sub, now);
-  // offre payante en attente (docs/OFFRES.md) : « 3 mois de Pro pour 1 € », à la place de l'essai
-  const paidOffer = state.paidOffer;
-  const offerDuration = paidOffer
-    ? t(`offerDuration_${paidOffer.durationUnit}`, {
-        count: paidOffer.durationValue,
-      })
-    : null;
-  const offer =
-    paidOffer && offerDuration
-      ? {
-          cta: t("offerCta", {
-            duration: offerDuration,
-            price: money(paidOffer.priceMinor),
-          }),
-          terms: t("offerTerms", { duration: offerDuration }),
-        }
-      : null;
   const current = sub?.interval ?? "MONTH";
   // offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)
   const mollieOffer =
@@ -224,25 +172,12 @@ export default async function BillingPage({
               orgSlug={orgSlug}
               until={fmt(sub.currentPeriodEnd)}
             />
-            {downgradeInfo}
           </>
         )}
       </div>
     ) : unpaidPro &&
       sub?.status === "ACTIVE" &&
-      !sub.currentPeriodEnd ? null : (
-      <div className="grid gap-4">
-        <PlanPicker
-          orgSlug={orgSlug}
-          prices={state.prices}
-          currency={state.currency}
-          trial={state.trialEligible && !isPro}
-          startsOn={startsAt ? fmt(startsAt) : null}
-          cta={isPro ? t("subscribe") : t("upgrade")}
-          offer={offer}
-        />
-      </div>
-    );
+      !sub.currentPeriodEnd ? null : null; // formule unique : plus aucune offre payante proposée (docs/FRAIS_DE_SERVICE.md)
   return (
     <div className="grid gap-6">
       {essai === "ok" ? (
@@ -292,44 +227,47 @@ export default async function BillingPage({
 
       {view === "offer" ? (
         <>
-          <Card className="grid gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* refonte A3 : le nom de l'offre comme un titre de fiche (21 px demi-gras) */}
-              <h2 className="text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]">
-                {isPartner ? t("planPartner") : isPro ? "Pro" : "Free"}
-              </h2>
-              {isPartner ? (
-                <Badge tone="success" dot>
-                  {t("badge_PARTNER")}
-                </Badge>
-              ) : null}
-              {isPartner ? null : (
-                <Badge
-                  tone={
-                    status === "FREE"
-                      ? "neutral"
-                      : status === "PAST_DUE" || status === "UNPAID"
-                        ? "danger"
-                        : status === "ENDING"
-                          ? "warning"
-                          : "success"
-                  }
-                >
-                  {t(`badge_${status}`)}
-                </Badge>
+          {/* formule unique : la carte de l'offre ne reste que pour un abonnement payé en cours ou l'offre Partenaire */}
+          {state.mollieBilled || isPartner ? (
+            <Card className="grid gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                {/* refonte A3 : le nom de l'offre comme un titre de fiche (21 px demi-gras) */}
+                <h2 className="text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]">
+                  {isPartner ? t("planPartner") : isPro ? "Pro" : "Free"}
+                </h2>
+                {isPartner ? (
+                  <Badge tone="success" dot>
+                    {t("badge_PARTNER")}
+                  </Badge>
+                ) : null}
+                {isPartner ? null : (
+                  <Badge
+                    tone={
+                      status === "FREE"
+                        ? "neutral"
+                        : status === "PAST_DUE" || status === "UNPAID"
+                          ? "danger"
+                          : status === "ENDING"
+                            ? "warning"
+                            : "success"
+                    }
+                  >
+                    {t(`badge_${status}`)}
+                  </Badge>
+                )}
+              </div>
+              <p>
+                {isPartner
+                  ? `${t("partnerBody")}${sub?.currentPeriodEnd ? ` ${t("partnerUntil", { date: formatDate(sub.currentPeriodEnd, tz, locale) })}` : ""}`
+                  : statusLine}
+              </p>
+              {isPartner ? null : manage ? (
+                mollieOffer
+              ) : (
+                <p className="text-sm text-ink-muted">{t("ownerOnly")}</p>
               )}
-            </div>
-            <p>
-              {isPartner
-                ? `${t("partnerBody")}${sub?.currentPeriodEnd ? ` ${t("partnerUntil", { date: formatDate(sub.currentPeriodEnd, tz, locale) })}` : ""}`
-                : statusLine}
-            </p>
-            {isPartner ? null : manage ? (
-              mollieOffer
-            ) : (
-              <p className="text-sm text-ink-muted">{t("ownerOnly")}</p>
-            )}
-          </Card>
+            </Card>
+          ) : null}
 
           {state.invoices.length > 0 &&
           (manage || can(ctx.membership, "FINANCE_VIEW")) ? (
@@ -362,91 +300,7 @@ export default async function BillingPage({
               </ul>
             </Card>
           ) : null}
-
-          <CompareOffers label={t("compareOpen")} title={t("compareTitle")}>
-            <Card className="grid gap-3">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm [&_td]:px-1 [&_th]:pr-2">
-                  <thead>
-                    <tr className="text-left text-ink-muted">
-                      <th
-                        scope="col"
-                        className="pb-2 font-label text-xs font-bold"
-                      >
-                        <span className="sr-only">{t("feature")}</span>
-                      </th>
-                      <th
-                        scope="col"
-                        className="pb-2 text-center font-label text-xs font-bold"
-                      >
-                        Free
-                      </th>
-                      <th
-                        scope="col"
-                        className="pb-2 text-center font-label text-xs font-bold"
-                      >
-                        Pro
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-t border-line">
-                      <th scope="row" className="py-2 text-left font-normal">
-                        {t("row_price")}
-                      </th>
-                      <td className="py-2 text-center">{money(0)}</td>
-                      <td className="py-2 text-center">
-                        {t("proPrice", {
-                          month: money(state.prices.MONTH),
-                          year: money(state.prices.YEAR),
-                        })}
-                      </td>
-                    </tr>
-                    <tr className="border-t border-line">
-                      <th scope="row" className="py-2 text-left font-normal">
-                        {t("row_fee")}
-                      </th>
-                      <td className="py-2 text-center">
-                        {t("feeCap", { cap: money(state.caps.free) })}
-                      </td>
-                      <td className="py-2 text-center font-semibold">
-                        {t("feeCap", { cap: money(state.caps.pro) })}
-                      </td>
-                    </tr>
-                    {COMPARED.map((f) => (
-                      <tr key={f} className="border-t border-line">
-                        <th scope="row" className="py-2 text-left font-normal">
-                          {t(`feature_${f}`)}
-                        </th>
-                        {(["free", "pro"] as const).map((p) => (
-                          <td
-                            key={p}
-                            className="py-2 text-center"
-                            aria-label={
-                              plans[p].features.includes(f)
-                                ? t("included")
-                                : t("notIncluded")
-                            }
-                          >
-                            {plans[p].features.includes(f) ? (
-                              <CheckIcon className="mx-auto text-success" />
-                            ) : (
-                              <span aria-hidden="true">-</span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-xs text-ink-muted">{t("pricesTtc")}</p>
-            </Card>
-          </CompareOffers>
         </>
-      ) : null}
-      {view === "referral" && can(ctx.membership, "BILLING_MANAGE") ? (
-        <ReferralCard {...await referralLink(ctx.organization.id)} />
       ) : null}
       {view === "venue" && can(ctx.membership, "BILLING_MANAGE") ? (
         <VenueCard

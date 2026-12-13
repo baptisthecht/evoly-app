@@ -172,10 +172,22 @@ describe("classement des ambassadeurs sur toute l'organisation (RG-AMB-05)", () 
     expect(new Set(classement.map((p) => p.key)).size).toBe(4);
   });
 
-  it("réservé à l'offre Pro, comme les ambassadeurs (RG-AMB-06)", async () => {
-    const { ctx } = await organisation("free");
-    await expect(organizationAmbassadorRanking(ctx)).rejects.toMatchObject({
-      code: "FEATURE_UNAVAILABLE",
+  it("ouvert à toutes les organisations, comme les ambassadeurs (RG-AMB-06)", async () => {
+    // formule unique : une organisation sans abonnement a aussi son classement
+    const { org, ctx } = await organisation("free");
+    expect(await organizationAmbassadorRanking(ctx)).toEqual([]);
+    const soiree = await evenement(org.id);
+    const marie = await createAmbassador(ctx, soiree.id, {
+      name: "Marie Dupont",
     });
+    await acheter(soiree, 2, marie.code);
+    expect(
+      (await organizationAmbassadorRanking(ctx)).map((p) => [
+        p.name,
+        p.events,
+        p.tickets,
+        p.amountMinor,
+      ]),
+    ).toEqual([["Marie Dupont", 1, 2, 2000]]);
   });
 });

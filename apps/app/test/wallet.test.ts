@@ -99,12 +99,11 @@ describe("Apple Wallet et Google Wallet (US-POST-03)", () => {
     const p = await purchase();
     const t = (await walletTicket(p.token, p.tickets[0]!.id))!;
     const files = unzipSync(await buildPkpass(t, apple));
+    // organisation sans marque réglée : pas de logo, son nom en texte sur le pass (formule unique)
     expect(Object.keys(files).sort()).toEqual([
       "icon.png",
       "icon@2x.png",
       "icon@3x.png",
-      "logo.png",
-      "logo@2x.png",
       "manifest.json",
       "pass.json",
       "signature",
@@ -123,6 +122,7 @@ describe("Apple Wallet et Google Wallet (US-POST-03)", () => {
       serialNumber: p.tickets[0]!.id,
       barcodes: [{ format: "PKBarcodeFormatQR", message: p.tickets[0]!.code }],
     });
+    expect(pass.logoText).toBe(pass.organizationName);
     expect(pass.eventTicket.primaryFields[0].value).toBe(p.event.title);
     writeFileSync(join(dir, "manifest.json"), files["manifest.json"]!);
     writeFileSync(join(dir, "signature"), files.signature!);

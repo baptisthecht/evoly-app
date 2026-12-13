@@ -6,6 +6,7 @@ import { organizationPublicUrl } from "@/server/urls";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { serviceFeeReceipt } from "@/server/orders";
 import { existsSync } from "node:fs";
 import { palette } from "@evoly/ui";
 import { join } from "node:path";
@@ -196,12 +197,17 @@ export default async function BuyerTicketsPage({
         applicationFeeMinor: order.applicationFeeMinor,
         paymentFeeMinor:
           order.paymentFeeMinor ??
-          estimateBankFee(order.totalMinor, "card_eea_standard"),
+          estimateBankFee(
+            order.totalMinor + order.serviceFeeMinor,
+            "card_eea_standard",
+          ),
         alreadyWithheldMinor: refundsList
           .filter((r) => r.status !== "REJECTED")
           .reduce((n, r) => n + r.feesWithheldMinor, 0),
       }
     : null;
+  // RG-FEE-23 : détail des frais de service payés, Evoly nommé comme vendeur
+  const feeReceipt = serviceFeeReceipt(order, locale);
   const holdActive =
     order.status === "PENDING" &&
     !!order.holdExpiresAt &&
@@ -212,7 +218,7 @@ export default async function BuyerTicketsPage({
       <div className="mx-auto grid max-w-3xl gap-8 px-5 pt-4 pb-16 sm:px-8">
         <NotifyOpener
           tickets={order.tickets.length}
-          amountMinor={order.totalMinor}
+          amountMinor={order.totalMinor + order.serviceFeeMinor}
           currency={order.currency}
         />
         {order.status === "PAID" || order.status === "PARTIALLY_REFUNDED" ? (
@@ -448,6 +454,7 @@ export default async function BuyerTicketsPage({
                       currency={order.currency}
                       faceValueMinor={tk.faceValueMinor}
                       terms={quotes.get(tk.id)!.terms}
+                      serviceTerms={quotes.get(tk.id)!.serviceTerms}
                       sellerPaidOnline={!!order.molliePaymentId}
                       canResell={quotes.get(tk.id)!.blockers.length === 0}
                       listing={(() => {
@@ -518,14 +525,39 @@ export default async function BuyerTicketsPage({
             {friendUrl ? (
               <ShareFriendLink url={friendUrl} eventTitle={e.title} />
             ) : null}
-            <p className="text-center text-sm text-ink-muted">
-              {t("paidTotal", {
-                total:
-                  order.totalMinor === 0
-                    ? t("free")
-                    : formatMoney(order.totalMinor, order.currency, locale),
-              })}
-            </p>
+            <div className="grid gap-1 text-center text-sm text-ink-muted">
+              {feeReceipt ? (
+                <p>
+                  {t("paidBreakdown", {
+                    tickets: feeReceipt.tickets,
+                    fee: feeReceipt.fee,
+                  })}
+                </p>
+              ) : null}
+              <p>
+                {t("paidTotal", {
+                  total:
+                    order.totalMinor === 0
+                      ? t("free")
+                      : formatMoney(
+                          order.totalMinor + order.serviceFeeMinor,
+                          order.currency,
+                          locale,
+                        ),
+                })}
+              </p>
+              {feeReceipt ? (
+                <p className="text-xs">
+                  {feeReceipt.vat
+                    ? t("serviceFeeSeller", {
+                        evoly: feeReceipt.seller,
+                        vat: feeReceipt.vat,
+                        rate: feeReceipt.rate ?? "",
+                      })
+                    : t("serviceFeeSellerNoVat", { evoly: feeReceipt.seller })}
+                </p>
+              ) : null}
+            </div>
           </>
         ) : (
           <section

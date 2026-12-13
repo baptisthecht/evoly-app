@@ -108,7 +108,7 @@ describe("adresse d'une billetterie : domaine personnalisé", () => {
 });
 
 describe("adresse d'une billetterie : sous-domaine d'un événement et ancienne adresse", () => {
-  it("sous-domaine d'un événement : en Pro, l'événement ; après un retour en Free, redirection vers l'organisation", async () => {
+  it("sous-domaine d'un événement : l'événement, en Pro comme en Free", async () => {
     const pro = await setup();
     await db.event.update({
       where: { id: pro.event.id },
@@ -124,8 +124,8 @@ describe("adresse d'une billetterie : sous-domaine d'un événement et ancienne 
       data: { subdomain: `fete-${free.id}` },
     });
     expect(await resolveSite(`fete-${free.id}`)).toMatchObject({
-      kind: "REDIRECT",
-      rootPath: `/${free.event.slug}`,
+      kind: "EVENT",
+      eventId: free.event.id,
     });
   });
 

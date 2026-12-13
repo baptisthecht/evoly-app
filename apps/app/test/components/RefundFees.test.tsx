@@ -174,6 +174,8 @@ describe("règle de remboursement avant l'achat (page de l'événement, tunnel d
       expiresAt: new Date(Date.now() + 600_000).toISOString(),
       currency: "EUR",
       totalMinor: 2_000,
+      serviceFeeMinor: 0,
+      payableMinor: 2_000,
       isFree: false,
       discountMinor: 0,
       promoCode: null,
@@ -209,7 +211,7 @@ describe("règle de remboursement avant l'achat (page de l'événement, tunnel d
       screen.getByText((c) => c.includes(p.refundFee_MINUS_FEES!)),
     ).toBeTruthy();
     unmount();
-    panel(view({ isFree: true, totalMinor: 0 }));
+    panel(view({ isFree: true, totalMinor: 0, payableMinor: 0 }));
     expect(
       screen.queryByText((c) => c.includes(p.refundFee_MINUS_FEES!)),
     ).toBeNull();

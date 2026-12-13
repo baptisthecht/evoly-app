@@ -270,14 +270,10 @@ describe("tarifs (RG-TKT-04, RG-TKT-06)", () => {
     expect(await ordre()).toEqual(["VIP Or", "Entrée"]);
     await moveTicketType(s.ctx, e.id, vip.id, "down");
     expect(await ordre()).toEqual(["Entrée", "VIP Or"]);
-    // paliers de prix : fonction Pro
-    await expect(
-      saveTiers(s.ctx, e.id, vip.id, [{ name: "Lève-tôt", price: "20" }]),
-    ).rejects.toMatchObject({ code: "PRO_REQUIRED" });
-    await db.subscription.create({
-      data: { organizationId: s.org.id, planId: "pro", status: "ACTIVE" },
-    });
-    s.ctx = await s.fresh();
+    // paliers de prix : ouverts à toutes les organisations, celle-ci est en Free
+    expect(
+      await db.subscription.count({ where: { organizationId: s.org.id } }),
+    ).toBe(0);
     const t = await saveTiers(s.ctx, e.id, vip.id, [
       { name: "Lève-tôt", price: "20", quantityLimit: 10 },
       {

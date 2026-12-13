@@ -7,25 +7,22 @@ const PNG = Buffer.from(
   "base64",
 );
 
-// Boutique, lot 3a (section 9.35) : encart Pro en offre gratuite ; en Pro, un produit avec sa photo, ses tailles et leur
-// stock, mis en vente une fois un lieu de retrait ajouté ; un mode de livraison
+// Boutique, lot 3a (section 9.35) : ouverte à toute organisation (formule unique, docs/FRAIS_DE_SERVICE.md) ; un produit
+// avec sa photo, ses tailles et leur stock, mis en vente une fois un lieu de retrait ajouté ; un mode de livraison
 test("boutique : produit avec photo, tailles et stock, mis en vente après l'ajout d'un lieu de retrait (US-SHOP-01 à US-SHOP-03, RG-SHOP-01, RG-SHOP-05)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
-  // offre gratuite : l'encart Pro, l'entrée de la barre latérale reste visible (pastille Pro)
-  await page.goto(appUrl(`/o/${slug}/shop`));
-  await expect(
-    page.getByRole("heading", { name: "Boutique en ligne" }),
-  ).toBeVisible();
-  await expect(page.locator(`aside a[href="/o/${slug}/shop"]`)).toBeAttached();
-
-  const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
-  sql(
-    `insert into "Subscription" (id, "organizationId", "planId", status, "currentPeriodEnd", "updatedAt") values ('sub_${id}', '${orgId}', 'pro', 'ACTIVE', now() + interval '60 days', now()) on conflict ("organizationId") do update set "planId" = 'pro', status = 'ACTIVE', "currentPeriodEnd" = now() + interval '60 days'`,
-  );
+  // sans abonnement : le catalogue s'ouvre, sans encart « Pro » ni lien vers l'abonnement
   await page.goto(appUrl(`/o/${slug}/shop`));
   await expect(page.getByText("Aucun produit pour l’instant")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Boutique en ligne" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Passer en Pro" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(`aside a[href="/o/${slug}/shop"]`)).toBeAttached();
 
   // nouveau produit : TVA proposée d'après le pays (Belgique, 21 %), puis sa fiche
   await page.getByRole("button", { name: "Nouveau produit" }).first().click();

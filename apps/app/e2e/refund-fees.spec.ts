@@ -54,7 +54,10 @@ test("remboursement à coût neutre : réglages de l'organisation et de l'évén
   await page
     .getByLabel("Si l’acheteur demande un remboursement")
     .selectOption("FULL");
-  await expect(page.getByText(/L’acheteur récupère tout/)).toBeVisible();
+  // les frais de service ne sont jamais rendus (RG-FEE-40) : « intégral » rend le prix des billets
+  await expect(
+    page.getByText(/L’acheteur récupère le prix de ses billets ;/),
+  ).toBeVisible();
   await expect
     .poll(
       () =>
@@ -64,6 +67,8 @@ test("remboursement à coût neutre : réglages de l'organisation et de l'évén
     .toBe("FULL");
   await page.goto(siteUrl(slug, `/${eventSlug}`));
   await expect(
-    page.getByText("Le prix payé est remboursé en entier.", { exact: false }),
+    page.getByText("Le prix des billets est remboursé en entier.", {
+      exact: false,
+    }),
   ).toBeVisible();
 });

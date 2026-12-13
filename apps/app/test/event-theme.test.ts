@@ -87,11 +87,19 @@ describe("style propre à un événement (Pro)", () => {
     ).rejects.toMatchObject({ code: "BRAND_THEME_INVALID" });
   });
 
-  it("organisation Free : refusé", async () => {
+  it("organisation Free : enregistré aussi (formule unique, ouvert à toutes les organisations)", async () => {
     const { ctx, event } = await setup(false);
+    const saved = await saveEventTheme(ctx, event.id, {
+      useOrganization: false,
+      radius: "soft",
+    });
+    expect(saved.radius).toBe("soft");
     await expect(
-      saveEventTheme(ctx, event.id, { useOrganization: false, radius: "soft" }),
-    ).rejects.toMatchObject({ code: "PRO_REQUIRED" });
+      saveEventTheme(ctx, event.id, {
+        useOrganization: false,
+        bodyFont: "bebas-neue",
+      }),
+    ).rejects.toMatchObject({ code: "BRAND_THEME_INVALID" });
   });
 
   it("fusion : chaque réglage de l'événement remplace celui de la marque ; vide : celui de la marque", () => {

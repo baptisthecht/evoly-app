@@ -63,6 +63,10 @@ export interface ReservationView {
   expiresAt: string;
   currency: string;
   totalMinor: number;
+  /** Frais de service payés en plus du total (RG-FEE-22). */
+  serviceFeeMinor: number;
+  /** Montant à payer : total + frais de service. */
+  payableMinor: number;
   isFree: boolean;
   discountMinor: number;
   promoCode: string | null;
@@ -224,6 +228,8 @@ export async function reserveAction(
         expiresAt: r.expiresAt.toISOString(),
         currency: r.currency,
         totalMinor: r.totalMinor,
+        serviceFeeMinor: r.serviceFeeMinor,
+        payableMinor: r.payableMinor,
         isFree: r.isFree,
         discountMinor: r.discountMinor,
         promoCode: r.promoCode,
@@ -397,6 +403,8 @@ export async function reserveResaleAction(
         expiresAt: r.expiresAt.toISOString(),
         currency: r.currency,
         totalMinor: r.totalMinor,
+        serviceFeeMinor: r.serviceFeeMinor,
+        payableMinor: r.payableMinor,
         isFree: r.isFree,
         discountMinor: 0,
         promoCode: null,

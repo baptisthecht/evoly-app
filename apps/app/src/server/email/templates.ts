@@ -217,6 +217,16 @@ const ORDER_COPY = {
     online: "En ligne",
     total: "Total payé",
     free: "Gratuit",
+    tickets: "Billets",
+    serviceFee: "Frais de service",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Billets vendus par ${org}. Frais de service vendus par ${evoly} : ${fee}${vat ? `, dont ${vat} de TVA (${rate})` : ""}. Non remboursables.`,
     reference: "Référence",
     refund: "Remboursement",
     refundPolicy: {
@@ -229,7 +239,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Remboursables jusqu’au ${d}.`,
     refundFees: {
-      FULL: "Le prix payé est remboursé en entier.",
+      FULL: "Le prix des billets est remboursé en entier.",
       MINUS_FEES: "Les frais de paiement et de service ne sont pas remboursés.",
     },
     outro:
@@ -246,6 +256,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Total paid",
     free: "Free",
+    tickets: "Tickets",
+    serviceFee: "Service fee",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Tickets sold by ${org}. Service fee sold by ${evoly}: ${fee}${vat ? `, including ${vat} VAT (${rate})` : ""}. Non-refundable.`,
     reference: "Reference",
     refund: "Refunds",
     refundPolicy: {
@@ -257,7 +277,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Refundable until ${d}.`,
     refundFees: {
-      FULL: "The price paid is refunded in full.",
+      FULL: "The ticket price is refunded in full.",
       MINUS_FEES: "Payment and service fees are not refunded.",
     },
     outro:
@@ -274,6 +294,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Total pagado",
     free: "Gratis",
+    tickets: "Entradas",
+    serviceFee: "Gastos de gestión",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Entradas vendidas por ${org}. Gastos de gestión vendidos por ${evoly}: ${fee}${vat ? `, de los cuales ${vat} de IVA (${rate})` : ""}. No reembolsables.`,
     reference: "Referencia",
     refund: "Reembolso",
     refundPolicy: {
@@ -286,7 +316,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Reembolsables hasta el ${d}.`,
     refundFees: {
-      FULL: "Se reembolsa el precio pagado completo.",
+      FULL: "Se reembolsa el precio completo de las entradas.",
       MINUS_FEES: "Los gastos de pago y de servicio no se reembolsan.",
     },
     outro:
@@ -303,6 +333,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Bezahlt",
     free: "Kostenlos",
+    tickets: "Tickets",
+    serviceFee: "Servicegebühr",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Tickets verkauft von ${org}. Servicegebühr verkauft von ${evoly}: ${fee}${vat ? `, darin ${vat} MwSt. (${rate})` : ""}. Nicht erstattungsfähig.`,
     reference: "Referenz",
     refund: "Erstattung",
     refundPolicy: {
@@ -315,7 +355,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Erstattbar bis zum ${d}.`,
     refundFees: {
-      FULL: "Der gezahlte Preis wird vollständig erstattet.",
+      FULL: "Der Ticketpreis wird vollständig erstattet.",
       MINUS_FEES: "Zahlungs- und Servicegebühren werden nicht erstattet.",
     },
     outro:
@@ -332,6 +372,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Totale pagato",
     free: "Gratuito",
+    tickets: "Biglietti",
+    serviceFee: "Commissioni di servizio",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Biglietti venduti da ${org}. Commissioni di servizio vendute da ${evoly}: ${fee}${vat ? `, di cui ${vat} di IVA (${rate})` : ""}. Non rimborsabili.`,
     reference: "Riferimento",
     refund: "Rimborso",
     refundPolicy: {
@@ -344,7 +394,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Rimborsabili fino al ${d}.`,
     refundFees: {
-      FULL: "Il prezzo pagato viene rimborsato per intero.",
+      FULL: "Il prezzo dei biglietti viene rimborsato per intero.",
       MINUS_FEES: "Le spese di pagamento e di servizio non sono rimborsate.",
     },
     outro:
@@ -361,6 +411,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Total pago",
     free: "Grátis",
+    tickets: "Bilhetes",
+    serviceFee: "Taxa de serviço",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Bilhetes vendidos por ${org}. Taxa de serviço vendida por ${evoly}: ${fee}${vat ? `, dos quais ${vat} de IVA (${rate})` : ""}. Não reembolsável.`,
     reference: "Referência",
     refund: "Reembolso",
     refundPolicy: {
@@ -373,7 +433,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Reembolsáveis até ${d}.`,
     refundFees: {
-      FULL: "O preço pago é reembolsado na totalidade.",
+      FULL: "O preço dos bilhetes é reembolsado na totalidade.",
       MINUS_FEES: "As taxas de pagamento e de serviço não são reembolsadas.",
     },
     outro:
@@ -390,6 +450,16 @@ const ORDER_COPY = {
     online: "Online",
     total: "Totaal betaald",
     free: "Gratis",
+    tickets: "Tickets",
+    serviceFee: "Servicekosten",
+    feeSeller: (
+      org: string,
+      evoly: string,
+      fee: string,
+      vat: string | null,
+      rate: string | null,
+    ) =>
+      `Tickets verkocht door ${org}. Servicekosten verkocht door ${evoly}: ${fee}${vat ? `, waarvan ${vat} btw (${rate})` : ""}. Niet terugbetaalbaar.`,
     reference: "Referentie",
     refund: "Terugbetaling",
     refundPolicy: {
@@ -402,7 +472,7 @@ const ORDER_COPY = {
     },
     refundUntil: (d: string) => `Terugbetaalbaar tot ${d}.`,
     refundFees: {
-      FULL: "De betaalde prijs wordt volledig terugbetaald.",
+      FULL: "De ticketprijs wordt volledig terugbetaald.",
       MINUS_FEES: "Betaal- en servicekosten worden niet terugbetaald.",
     },
     outro:
@@ -431,8 +501,24 @@ export function orderConfirmationEmail(o: {
     deadline: string | null;
     feeMode: "FULL" | "MINUS_FEES";
   } | null;
+  /**
+   * RG-FEE-23 : frais de service payés par l'acheteur, montants déjà mis en forme. Le total est alors détaillé (billets,
+   * frais), et Evoly est nommé comme vendeur des frais, avec la TVA comprise.
+   */
+  serviceFee?: {
+    tickets: string;
+    fee: string;
+    /** Nom, adresse et numéro de TVA d'Evoly. */
+    seller: string;
+    vat: string | null;
+    rate: string | null;
+  } | null;
 }): RenderedEmail {
   const c = pick(ORDER_COPY, o.locale);
+  const fee = o.serviceFee ?? null;
+  const feeNote = fee
+    ? c.feeSeller(o.organizationName, fee.seller, fee.fee, fee.vat, fee.rate)
+    : null;
   const refund = o.refund
     ? [
         o.refund.policy === "UNTIL_DEADLINE" && o.refund.deadline
@@ -453,6 +539,8 @@ export function orderConfirmationEmail(o: {
     o.where ? row(c.where, o.where) : "",
     o.online ? row(c.online, o.online) : "",
     ...o.lines.map((l) => row(`${l.quantity} ×`, l.name)),
+    fee ? row(c.tickets, fee.tickets) : "",
+    fee ? row(c.serviceFee, fee.fee) : "",
     row(c.total, o.total ?? c.free),
     row(c.reference, o.reference),
     refund ? row(c.refund, refund) : "",
@@ -465,6 +553,7 @@ export function orderConfirmationEmail(o: {
 <tr><td style="font-size:15px;line-height:1.6;padding-bottom:16px">${escapeHtml(c.hello(o.firstName))}<br>${escapeHtml(c.intro(o.organizationName))}</td></tr>
 <tr><td style="padding-bottom:20px"><a href="${u}" style="display:inline-block;${brandButton(o.brand)};text-decoration:none;font-weight:600;padding:14px 22px">${escapeHtml(c.cta)}</a></td></tr>
 <tr><td style="border-top:1px solid #eee;padding-top:12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${details}</table></td></tr>
+${feeNote ? `<tr><td style="font-size:12px;line-height:1.5;color:#555;padding-top:12px">${escapeHtml(feeNote)}</td></tr>` : ""}
 ${eventBlockRows(o.custom)}
 <tr><td style="font-size:13px;line-height:1.6;color:#555;padding-top:16px">${escapeHtml(c.outro)}<br><a href="${u}" style="color:${palette.charbon};word-break:break-all">${u}</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -481,9 +570,12 @@ ${eventBlockRows(o.custom)}
     o.where ? `${c.where} : ${o.where}` : "",
     o.online ? `${c.online} : ${o.online}` : "",
     ...o.lines.map((l) => `${l.quantity} × ${l.name}`),
+    fee ? `${c.tickets} : ${fee.tickets}` : "",
+    fee ? `${c.serviceFee} : ${fee.fee}` : "",
     `${c.total} : ${o.total ?? c.free}`,
     `${c.reference} : ${o.reference}`,
     refund ? `${c.refund} : ${refund}` : "",
+    feeNote ?? "",
     "",
     c.outro,
   ]

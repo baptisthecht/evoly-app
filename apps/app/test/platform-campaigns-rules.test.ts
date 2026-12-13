@@ -125,11 +125,13 @@ describe("administration : options activables", () => {
 });
 
 describe("campagnes e-mail", () => {
-  it("offre gratuite refusée ; contenu vide ou ciblage invalide refusés ; sans destinataire, pas de programmation ; brouillon : rien à déprogrammer", async () => {
+  it("offre gratuite : campagnes ouvertes ; contenu vide ou ciblage invalide refusés ; sans destinataire, pas de programmation ; brouillon : rien à déprogrammer", async () => {
     const free = await setup();
-    await expect(saveCampaign(free.ctx, campaign())).rejects.toEqual(
-      refused("PRO_REQUIRED"),
-    );
+    const brouillon = await saveCampaign(free.ctx, campaign());
+    expect(brouillon).toMatchObject({
+      organizationId: free.ctx.organization.id,
+      status: "DRAFT",
+    });
     const { ctx } = await setup({ pro: true });
     await expect(
       saveCampaign(ctx, campaign({ content: { type: "doc", content: [] } })),

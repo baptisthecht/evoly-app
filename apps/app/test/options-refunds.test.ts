@@ -150,7 +150,10 @@ async function setup() {
   return { ctx, event, type: event.ticketTypes[0]!, jeton, vestiaire };
 }
 type S = Awaited<ReturnType<typeof setup>>;
-/** Achat réel payé par carte chez Mollie : 2 billets à 10 €, 3 jetons à 3 €, 1 vestiaire à 2 € (total 31 €). */
+/**
+ * Achat réel payé par carte chez Mollie : 2 billets à 10 €, 3 jetons à 3 €, 1 vestiaire à 2 € (total 31 €), plus les
+ * frais de service payés par l'acheteur (0,79 € par billet, 0,09 € par jeton, 0,06 € pour le vestiaire).
+ */
 async function acheter(s: S, billets = 2) {
   const r = await reserveOrder({
     eventId: s.event.id,
@@ -172,11 +175,12 @@ async function acheter(s: S, billets = 2) {
   expect(
     await finalizeOrder(r.orderId, {
       molliePaymentId: `tr_${rid()}`,
-      amountMinor: r.totalMinor,
+      amountMinor: r.totalMinor + r.serviceFeeMinor, // le paiement Mollie : prix et frais de service
       currency: "EUR",
       paymentMethodType: "creditcard",
     }),
   ).toBe("PAID");
+  expect(r.serviceFeeMinor).toBe(billets * 79 + 3 * 9 + 6);
   const order = await db.order.findUniqueOrThrow({
     where: { id: r.orderId },
     include: { tickets: true, options: true },
@@ -192,10 +196,19 @@ const etat = (id: string) =>
   });
 
 describe("remboursement des options (RG-OPT-07)", () => {
-  it("tous les billets remboursés : les options non retirées le sont avec eux, jamais celles servies au bar ; montant exact rendu ; commission non rendue", async () => {
+  it("tous les billets remboursés : les options non retirées le sont avec eux, jamais celles servies au bar ; montant exact rendu ; frais de service non rendus", async () => {
     const s = await setup();
     const a = await acheter(s);
-    expect(a.order.totalMinor).toBe(3100);
+    expect([
+      a.order.totalMinor,
+      a.order.serviceFeeMinor,
+      a.order.applicationFeeMinor,
+    ]).toEqual([3100, 2 * 79 + 3 * 9 + 6, 0]);
+    expect([
+      a.jeton.unitServiceFeeMinor,
+      a.vestiaire.unitServiceFeeMinor,
+      a.jeton.unitFeeMinor,
+    ]).toEqual([9, 6, 0]);
     expect(
       await redeemOption(s.event.id, a.jeton.id, 1, { staffName: "Bar" }),
     ).toEqual({ left: 2 });
@@ -208,7 +221,7 @@ describe("remboursement des options (RG-OPT-07)", () => {
         null,
       ),
     ).toBe("SUCCEEDED");
-    // le jeton servi n'est pas rendu ; rien d'autre n'est demandé à Mollie, qui ne rend jamais la commission d'Evoly
+    // le jeton servi n'est pas rendu ; rien d'autre n'est demandé à Mollie : les frais de service ne sont jamais rendus
     expect(appels).toEqual([
       {
         paiement: a.order.molliePaymentId,
@@ -232,7 +245,11 @@ describe("remboursement des options (RG-OPT-07)", () => {
     });
     expect(
       await db.order.findUniqueOrThrow({ where: { id: a.order.id } }),
-    ).toMatchObject({ refundedMinor: 2800, status: "REFUNDED" });
+    ).toMatchObject({
+      refundedMinor: 2800,
+      serviceFeeMinor: 191, // gardés par Evoly
+      status: "REFUNDED",
+    });
     const refund = await db.refund.findFirstOrThrow({
       where: { orderId: a.order.id },
       include: { optionItems: true },
@@ -326,15 +343,20 @@ describe("remboursement des options (RG-OPT-07)", () => {
     ).toBe(800);
   });
 
-  it("annulation de l'événement : remboursement intégral, options comprises", async () => {
+  it("annulation de l'événement : remboursement intégral, options comprises, sans les frais de service", async () => {
     const s = await setup();
     const a = await acheter(s);
     const b = await acheter(s, 1);
     await cancelEvent(s.ctx, s.event.id, "Salle indisponible", s.event.title);
     expect(appels.map((c) => c.montant).sort((x, y) => x - y)).toEqual([
       2100, 3100,
-    ]); // 1 billet + 11 € d'options ; 2 billets + 11 € d'options
+    ]); // 1 billet + 11 € d'options ; 2 billets + 11 € d'options ; jamais les frais de service (1,12 € et 1,91 €)
     for (const o of [a, b]) {
+      const apres = await db.order.findUniqueOrThrow({
+        where: { id: o.order.id },
+      });
+      expect(apres.refundedMinor).toBe(apres.totalMinor);
+      expect(apres.serviceFeeMinor).toBe(o.order.serviceFeeMinor);
       expect((await etat(o.jeton.id)).refunded).toBe(3);
       expect((await etat(o.vestiaire.id)).refunded).toBe(1);
       expect(

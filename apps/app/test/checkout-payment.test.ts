@@ -61,6 +61,7 @@ async function setup(o: {
   priceMinor: number;
   mollie?: boolean;
   tier?: boolean;
+  partner?: boolean;
 }) {
   const id = rid();
   const org = await db.organization.create({
@@ -98,6 +99,11 @@ async function setup(o: {
       },
     });
   }
+  // offre Partenaire : aucun frais de service pour ses acheteurs
+  if (o.partner)
+    await db.subscription.create({
+      data: { organizationId: org.id, planId: "partner", status: "ACTIVE" },
+    });
   const event = await db.event.create({
     data: {
       organizationId: org.id,
@@ -138,17 +144,27 @@ async function setup(o: {
 }
 
 describe("commandes payantes", () => {
-  it("montant minimum : une commande sous le minimum d'un paiement en ligne est refusée", async () => {
-    const { event, ticketTypeId } = await setup({ priceMinor: 20 });
+  it("montant minimum : une commande dont le montant à payer, frais de service compris (RG-FEE-06), reste sous le minimum d'un paiement en ligne est refusée", async () => {
+    // offre Partenaire, sans frais de service : 0,20 € à payer, sous le minimum de 0,50 €
+    const partner = await setup({ priceMinor: 20, partner: true });
     await expect(
       reserveOrder({
-        eventId: event.id,
-        lines: [{ ticketTypeId, quantity: 1 }],
+        eventId: partner.event.id,
+        lines: [{ ticketTypeId: partner.ticketTypeId, quantity: 1 }],
         locale: "fr",
       }),
     ).rejects.toMatchObject({
       code: "BELOW_MINIMUM_CHARGE",
     });
+    // avec les frais de service (0,49 € + 3 % de 0,20 € = 0,50 €), l'acheteur paie 0,70 € : le minimum est atteint
+    const { event, ticketTypeId } = await setup({ priceMinor: 20 });
+    expect(
+      await reserveOrder({
+        eventId: event.id,
+        lines: [{ ticketTypeId, quantity: 1 }],
+        locale: "fr",
+      }),
+    ).toMatchObject({ totalMinor: 20, serviceFeeMinor: 50, payableMinor: 70 });
   });
 
   it("paiements indisponibles : sans compte Mollie prêt, la commande payante est refusée, sans appel à Mollie", async () => {
@@ -170,7 +186,7 @@ describe("commandes payantes", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("paiement par Mollie : montant demandé, paiement rattaché à la commande ; validé : payée, billets et palier de prix comptés, une seule fois", async () => {
+  it("paiement par Mollie : montant demandé, billets et frais de service (RG-FEE-06), paiement rattaché à la commande ; validé : payée, billets et palier de prix comptés, une seule fois", async () => {
     const { event, ticketTypeId, tier } = await setup({
       priceMinor: 1500,
       mollie: true,
@@ -190,7 +206,7 @@ describe("commandes payantes", () => {
       body: {
         id: paymentId,
         status: "open",
-        amount: { currency: "EUR", value: "30.00" },
+        amount: { currency: "EUR", value: "31.88" },
         _links: { checkout: { href: checkout } },
       },
     });
@@ -202,9 +218,11 @@ describe("commandes payantes", () => {
         returnUrl(r.token),
       ),
     ).toEqual({ kind: "REDIRECT", url: checkout });
-    // détail de la demande (profil, commission en frais d'application) : mollie-payments.test.ts
+    // détail de la demande (profil, frais de service en frais d'application) : mollie-payments.test.ts
+    // 2 billets à 15 € et leurs frais de service : 2 × (0,49 € + 3 % de 15 €) = 1,88 €
     expect(JSON.parse(calls[0]!.body)).toMatchObject({
-      amount: { currency: "EUR", value: "30.00" },
+      amount: { currency: "EUR", value: "31.88" },
+      applicationFee: { amount: { currency: "EUR", value: "1.88" } },
     });
     const order = await db.order.findUniqueOrThrow({
       where: { id: r.orderId },
@@ -213,6 +231,8 @@ describe("commandes payantes", () => {
       molliePaymentId: paymentId,
       status: "PENDING",
       totalMinor: 3000,
+      serviceFeeMinor: 188,
+      applicationFeeMinor: 0,
     });
     // paiement relu chez Mollie (retour de l'acheteur ou webhook)
     vi.unstubAllGlobals();
@@ -222,7 +242,7 @@ describe("commandes payantes", () => {
       body: {
         id: paymentId,
         status: "paid",
-        amount: { currency: "EUR", value: "30.00" },
+        amount: { currency: "EUR", value: "31.88" },
         method: "creditcard",
         details: { cardFingerprint: "fp_carte_lea" },
         _links: {},
@@ -243,7 +263,7 @@ describe("commandes payantes", () => {
     expect(
       await finalizeOrder(order.id, {
         molliePaymentId: paymentId,
-        amountMinor: order.totalMinor,
+        amountMinor: order.totalMinor + order.serviceFeeMinor,
         currency: "EUR",
       }),
     ).toBe("ALREADY_PAID");

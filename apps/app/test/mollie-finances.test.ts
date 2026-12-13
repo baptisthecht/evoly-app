@@ -258,9 +258,10 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
         molliePaymentId: paymentId,
       },
     });
+    // billet à 20 € : l'acheteur paie 21,09 € (1,09 € de frais de service), et conteste tout le paiement
     await finalizeOrder(r.orderId, {
       molliePaymentId: paymentId,
-      amountMinor: 2000,
+      amountMinor: 2109,
       currency: "EUR",
       paymentMethodType: "creditcard",
     });
@@ -270,7 +271,7 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
       body: list("chargebacks", [
         {
           id: `chb_${o.id}`,
-          amount: { currency: "EUR", value: "20.00" },
+          amount: { currency: "EUR", value: "21.09" },
           paymentId,
           reason: { code: "AC04", description: "Paiement contesté" },
           createdAt: "2026-11-18T09:00:00Z",
@@ -284,8 +285,8 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
       body: {
         id: paymentId,
         status: "paid",
-        amount: { currency: "EUR", value: "20.00" },
-        amountChargedBack: { currency: "EUR", value: "20.00" },
+        amount: { currency: "EUR", value: "21.09" },
+        amountChargedBack: { currency: "EUR", value: "21.09" },
         _links: {},
       },
     };
@@ -297,7 +298,7 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
     expect(dispute).toMatchObject({
       orderId: r.orderId,
       accountId: o.mollieOrganizationId,
-      amountMinor: 2000,
+      amountMinor: 2109,
       currency: "EUR",
       reason: "Paiement contesté",
       status: "NEEDS_RESPONSE",

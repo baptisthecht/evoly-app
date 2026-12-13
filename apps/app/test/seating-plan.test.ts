@@ -169,16 +169,16 @@ describe("plan de salle par modèle (section 9.9)", () => {
     );
   });
 
-  it("stade de foot : 4 000 places en quatre tribunes ; offre gratuite refusée", async () => {
+  it("stade de foot : 4 000 places en quatre tribunes ; modèles ouverts à l'offre gratuite", async () => {
     const { event, ctx } = await setup();
     expect(await applySeatingTemplate(ctx, event.id, "stadium")).toEqual({
       blocks: 5,
       seats: 4000,
     });
     const free = await setup(false);
-    await expect(
-      applySeatingTemplate(free.ctx, free.event.id, "theatre"),
-    ).rejects.toThrow("PRO_REQUIRED");
+    expect(
+      await applySeatingTemplate(free.ctx, free.event.id, "theatre"),
+    ).toEqual({ blocks: 3, seats: 216 });
   });
 
   it("gradins et fosse : la fosse se vend sans place, les gradins avec leurs places", async () => {

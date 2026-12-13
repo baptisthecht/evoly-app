@@ -102,11 +102,13 @@ const acheter = async (
 };
 
 describe("ambassadeurs (section 9.28)", () => {
-  it("réservé à l'offre Pro (RG-AMB-06)", async () => {
+  it("ouverts à toutes les organisations, sans abonnement (RG-AMB-06)", async () => {
     const s = await setup("free");
-    await expect(
-      createAmbassador(s.ctx, s.event.id, { name: "Marie" }),
-    ).rejects.toMatchObject({ code: "FEATURE_UNAVAILABLE" });
+    const marie = await createAmbassador(s.ctx, s.event.id, { name: "Marie" });
+    expect((await acheter(s, 1, marie.code)).ambassadorId).toBe(marie.id);
+    expect(
+      (await ambassadorRanking(s.event.id)).map((a) => [a.name, a.tickets]),
+    ).toEqual([["Marie", 1]]);
   });
 
   it("attribution au lien suivi, classement sans les remboursements, ambassadeur désactivé, page privée sans données d'acheteur, export (RG-AMB-01, RG-AMB-02, RG-AMB-03, RG-AMB-04, RG-AMB-05)", async () => {

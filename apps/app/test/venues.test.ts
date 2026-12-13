@@ -1,3 +1,4 @@
+import { vatIncluded } from "@evoly/core";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
@@ -161,8 +162,15 @@ describe("lieux partenaires (section 9.32, décisions du 19 octobre 2026)", () =
     const a = await acheter(chez, 2);
     const b = await acheter(ailleurs, 2);
     expect(a.venuePartnerId).toBe(v.id);
+    // part du lieu : 20 % des frais de service hors TVA (docs/FRAIS_DE_SERVICE.md) ; plus de commission
+    expect(a.applicationFeeMinor).toBe(0);
     expect(a.venueShareMinor).toBe(
-      Math.floor((a.applicationFeeMinor * 2000) / 10_000),
+      Math.floor(
+        ((a.serviceFeeMinor -
+          vatIncluded(a.serviceFeeMinor, a.serviceFeeVatBps)) *
+          2000) /
+          10_000,
+      ),
     );
     expect(a.venueShareMinor).toBeGreaterThan(0);
     expect([b.venuePartnerId, b.venueShareMinor]).toEqual([null, 0]); // ailleurs : rien

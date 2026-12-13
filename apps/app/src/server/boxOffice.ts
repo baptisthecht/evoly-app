@@ -61,7 +61,7 @@ async function markEntered(
   return tickets.length;
 }
 
-/** Vente en espèces : aucune commission Evoly (RG-POS-03), commande payée tout de suite, billets entrés. */
+/** Vente en espèces : aucun frais de service (RG-POS-03), commande payée tout de suite, billets entrés. */
 export async function sellCash(
   link: SellingLink,
   input: SaleInput,
@@ -90,6 +90,9 @@ export async function sellCash(
         soldByLinkId: link.id,
         soldByDeviceId: input.deviceId ?? null,
         applicationFeeMinor: 0,
+        serviceFeeMinor: 0, // en espèces : aucun frais de service pour le client (docs/FRAIS_DE_SERVICE.md)
+        serviceFeeVatBps: 0,
+        serviceFeeVatCountry: null,
         buyerEmailKey: buyerEmailKey(email),
         buyerEmail: email ?? "", // e-mail et nom facultatifs sur place (RG-POS-05) : vides s'ils ne sont pas donnés, aucun envoi
         buyerFirstName: input.firstName?.trim() || "",
@@ -98,12 +101,12 @@ export async function sellCash(
     }),
     db.orderItem.updateMany({
       where: { orderId: r.orderId },
-      data: { unitFeeMinor: 0 },
+      data: { unitFeeMinor: 0, unitServiceFeeMinor: 0 },
     }),
     db.orderOption.updateMany({
       where: { orderId: r.orderId },
-      data: { unitFeeMinor: 0 },
-    }), // en espèces, sans commission, options comprises
+      data: { unitFeeMinor: 0, unitServiceFeeMinor: 0 },
+    }), // en espèces, sans commission ni frais de service, options comprises
   ]);
   if ((await finalizeOrder(r.orderId)) !== "PAID")
     throw new CoreError("BOX_OFFICE_FAILED");
@@ -124,7 +127,8 @@ export async function sellCash(
 }
 
 /**
- * Paiement par QR code (section 9.27, premier mode) : places réservées comme en ligne, commission habituelle (RG-POS-03) ; le client
+ * Paiement par QR code (section 9.27, premier mode) : places réservées comme en ligne, mêmes frais de service qu'en
+ * ligne pour le client (RG-POS-03) ; le client
  * scanne le code et paie sur son téléphone, sur la page de paiement du site de l'organisateur.
  */
 export async function startQrSale(
