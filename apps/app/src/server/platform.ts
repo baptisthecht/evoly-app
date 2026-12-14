@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
 import { sendEmail } from "./email/send";
+import { eraseOrganization } from "./organization";
 import { sendOrderConfirmation } from "./orders";
 import { settleResale } from "./resale";
 import { getSession } from "./session";
@@ -460,6 +461,73 @@ export async function suspendOrganization(
       text: `Votre organisation ${org.name} est suspendue par Evoly : les ventes sont interrompues.\n\nMotif : ${reason}\n\nRépondez à cet e-mail pour en discuter.\n\nEvoly`,
       html: `<p>Votre organisation <strong>${org.name.replace(/</g, "&lt;")}</strong> est suspendue par Evoly : les ventes sont interrompues.</p><p>Motif : ${reason.replace(/</g, "&lt;")}</p><p>Répondez à cet e-mail pour en discuter.</p>`,
     }).catch(() => undefined);
+}
+
+/**
+ * RG-ADM-03 : suppression d'une organisation depuis le back-office (organisations de test, demande d'un organisateur),
+ * après saisie de son nom. Mêmes garde-fous et même effacement que pour le propriétaire (RG-ORG-06). Sur demande, les
+ * comptes de ses membres qui n'appartiennent plus à aucune organisation sont supprimés aussi : identité effacée,
+ * connexion impossible, adresse e-mail libérée. Jamais un compte du back-office, ni celui qui agit.
+ */
+export async function deleteOrganizationAsStaff(
+  st: Staff,
+  id: string,
+  confirmation: string,
+  opts: { withAccounts?: boolean } = {},
+  now = new Date(),
+): Promise<{ accounts: number }> {
+  const org = await db.organization.findUnique({
+    where: { id },
+    select: {
+      name: true,
+      status: true,
+      members: { select: { userId: true } },
+    },
+  });
+  if (!org || org.status === "DELETED")
+    throw new CoreError("ORGANIZATION_NOT_FOUND");
+  if (confirmation.trim() !== org.name.trim())
+    throw new CoreError("DELETE_CONFIRMATION_MISMATCH");
+  await eraseOrganization(id, now);
+  await log(st, "platform.organization_deleted", id, { name: org.name });
+  if (!opts.withAccounts) return { accounts: 0 };
+  const orphans = await db.user.findMany({
+    where: {
+      id: { in: org.members.map((m) => m.userId), not: st.user.id },
+      platformRole: "NONE",
+      deletedAt: null,
+      memberships: { none: {} },
+    },
+    select: { id: true },
+  });
+  for (const u of orphans) {
+    await db.$transaction([
+      db.session.deleteMany({ where: { userId: u.id } }),
+      db.account.deleteMany({ where: { userId: u.id } }),
+      db.user.update({
+        where: { id: u.id },
+        data: {
+          name: "Compte supprimé",
+          email: `supprime+${u.id}@evoly.invalid`,
+          emailVerified: false,
+          image: null,
+          twoFactorSecret: null,
+          twoFactorEnabled: false,
+          twoFactorBackupCodes: [],
+          deletedAt: now,
+        },
+      }),
+    ]);
+    await audit({
+      action: "platform.account_deleted",
+      organizationId: id,
+      actorType: "ADMIN",
+      actorUserId: st.user.id,
+      targetType: "User",
+      targetId: u.id,
+    });
+  }
+  return { accounts: orphans.length };
 }
 
 export async function reactivateOrganization(st: Staff, id: string) {

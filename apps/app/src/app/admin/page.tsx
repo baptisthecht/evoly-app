@@ -24,10 +24,11 @@ const card = "rounded-2xl bg-surface-raised p-5 ring-1 ring-line";
 export default async function AdminHome({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; supprimee?: string }>;
 }) {
   const st = await requireStaff("SUPPORT");
-  const { q } = await searchParams;
+  const { q, supprimee } = await searchParams;
+  const comptes = Number(supprimee) || 0;
   const [dash, results] = await Promise.all([
     platformDashboard(),
     q ? platformSearch(q) : Promise.resolve(null),
@@ -86,6 +87,17 @@ export default async function AdminHome({
             </span>
           </p>
         </header>
+        {supprimee != null ? (
+          <p
+            role="status"
+            className="rounded-xl bg-surface-sunken p-3 text-sm font-semibold"
+          >
+            Organisation supprimée
+            {comptes > 0
+              ? `, avec ${comptes} compte${comptes > 1 ? "s" : ""} de ses membres.`
+              : "."}
+          </p>
+        ) : null}
         <form className="grid gap-2 sm:flex" role="search">
           <input
             name="q"

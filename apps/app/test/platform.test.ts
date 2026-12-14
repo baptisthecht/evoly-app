@@ -6,6 +6,7 @@ import { findOrgContext } from "@/server/context";
 import {
   assignPlan,
   decryptSecret,
+  deleteOrganizationAsStaff,
   encryptSecret,
   extendTrial,
   featureEnabled,
@@ -200,5 +201,136 @@ describe("back-office Evoly (section 9.24)", () => {
     });
     expect(view).toMatchObject({ readOnly: true, supportView: true });
     expect(await findOrgContext(s.st.user.id, s.org.slug)).toBeNull(); // hors consultation : pas membre, aucune action possible
+  });
+});
+
+describe("suppression d'une organisation depuis le back-office (RG-ADM-03, RG-ORG-06, RG-RGPD-02)", () => {
+  it("nom exigé ; organisation effacée et tracée ; comptes gardés si on ne le demande pas", async () => {
+    const s = await setup();
+    const st = s.st;
+    await expect(
+      deleteOrganizationAsStaff(st, s.org.id, "autre nom"),
+    ).rejects.toThrow("DELETE_CONFIRMATION_MISMATCH");
+    expect(
+      await deleteOrganizationAsStaff(st, s.org.id, ` ${s.org.name} `),
+    ).toEqual({ accounts: 0 });
+    expect(
+      await db.organization.findUniqueOrThrow({ where: { id: s.org.id } }),
+    ).toMatchObject({
+      status: "DELETED",
+      subdomain: null,
+      name: "Organisation supprimée",
+    });
+    expect(
+      await db.organizationMember.count({
+        where: { organizationId: s.org.id },
+      }),
+    ).toBe(0);
+    expect(
+      await db.auditLog.count({
+        where: {
+          action: "platform.organization_deleted",
+          organizationId: s.org.id,
+          actorUserId: s.st.user.id,
+        },
+      }),
+    ).toBe(1);
+    expect(
+      (await db.user.findUniqueOrThrow({ where: { id: s.owner!.id } })).email,
+    ).toBe(s.owner!.email);
+    // déjà supprimée : introuvable
+    await expect(
+      deleteOrganizationAsStaff(st, s.org.id, "Organisation supprimée"),
+    ).rejects.toThrow("ORGANIZATION_NOT_FOUND");
+  });
+
+  it("avec les comptes : seuls ceux sans autre organisation, jamais un compte du back-office ; adresse libérée, sessions fermées", async () => {
+    const s = await setup();
+    const other = await setup();
+    const id = rid();
+    const [shared, solo, staffMember] = await Promise.all(
+      ["sha", "sol", "stf"].map((p) =>
+        db.user.create({
+          data: {
+            name: `${p} ${id}`,
+            email: `${p}.${id}@exemple.be`,
+            emailVerified: true,
+            ...(p === "stf" ? { platformRole: "SUPPORT" as const } : {}),
+          },
+        }),
+      ),
+    );
+    const roleOf = async (organizationId: string) =>
+      (
+        await db.role.findFirstOrThrow({
+          where: { organizationId: null, systemKey: "ADMIN" },
+        })
+      ).id;
+    await db.organizationMember.createMany({
+      data: [
+        {
+          organizationId: s.org.id,
+          userId: shared!.id,
+          roleId: await roleOf(s.org.id),
+        },
+        {
+          organizationId: other.org.id,
+          userId: shared!.id,
+          roleId: await roleOf(other.org.id),
+        },
+        {
+          organizationId: s.org.id,
+          userId: solo!.id,
+          roleId: await roleOf(s.org.id),
+        },
+        {
+          organizationId: s.org.id,
+          userId: staffMember!.id,
+          roleId: await roleOf(s.org.id),
+        },
+      ],
+    });
+    await db.session.create({
+      data: {
+        userId: solo!.id,
+        token: `tok-${id}`,
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+    });
+    const members = await db.organizationMember.findMany({
+      where: { organizationId: s.org.id },
+      select: { userId: true },
+    });
+    const expected = members.filter(
+      (m) =>
+        m.userId !== shared!.id &&
+        m.userId !== staffMember!.id &&
+        m.userId !== s.st.user.id,
+    ).length;
+    const out = await deleteOrganizationAsStaff(s.st, s.org.id, s.org.name, {
+      withAccounts: true,
+    });
+    expect(out.accounts).toBe(expected);
+    const gone = await db.user.findUniqueOrThrow({ where: { id: solo!.id } });
+    expect(gone).toMatchObject({
+      name: "Compte supprimé",
+      email: `supprime+${solo!.id}@evoly.invalid`,
+      emailVerified: false,
+    });
+    expect(gone.deletedAt).not.toBeNull();
+    expect(await db.session.count({ where: { userId: solo!.id } })).toBe(0);
+    // l'adresse est de nouveau libre
+    await db.user.create({
+      data: { name: "Nouveau", email: solo!.email, emailVerified: true },
+    });
+    for (const kept of [shared!, staffMember!, s.st.user])
+      expect(
+        (await db.user.findUniqueOrThrow({ where: { id: kept.id } })).deletedAt,
+      ).toBeNull();
+    expect(
+      await db.auditLog.count({
+        where: { action: "platform.account_deleted", targetId: solo!.id },
+      }),
+    ).toBe(1);
   });
 });

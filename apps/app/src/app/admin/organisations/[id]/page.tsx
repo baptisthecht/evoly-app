@@ -8,6 +8,7 @@ import {
   assignPlanAction,
   extendTrialAction,
   featureFlagAction,
+  deleteOrganizationAction,
   reactivateAction,
   resendOrderAction,
   retryResaleAction,
@@ -40,6 +41,12 @@ const ERREURS: Record<string, string> = {
   PLAN_UNTIL_INVALID: "La date de fin n'est pas valide.",
   PLAN_UNLIMITED:
     "Cette organisation a déjà son offre sans limite de durée : il n'y a rien à prolonger. Pour la limiter, attribuez l'offre avec une date de fin.",
+  DELETE_CONFIRMATION_MISMATCH:
+    "Le nom saisi ne correspond pas à celui de l'organisation : rien n'a été supprimé.",
+  DELETE_BLOCKED_UPCOMING_SALES:
+    "Un événement à venir a des participants : annulez-le ou attendez sa fin avant de supprimer l'organisation.",
+  DELETE_BLOCKED_ACTIVE_SUBSCRIPTION:
+    "Un abonnement payé par Mollie est encore prélevé : résiliez-le d'abord (attribuer une offre, case de résiliation).",
 };
 const erreurEnClair = (code: string) =>
   ERREURS[code] ?? `Action impossible (${code}).`;
@@ -295,6 +302,41 @@ export default async function OrganizationSheetPage({
                 Enregistrer
               </button>
             </form>
+            {org.status !== "DELETED" ? (
+              <form
+                action={deleteOrganizationAction.bind(null, org.id)}
+                className="grid gap-3 border-t border-line pt-4"
+              >
+                <h3 className="font-semibold">Supprimer l’organisation</h3>
+                <p className="max-w-prose text-sm text-ink-muted">
+                  Sa page, sa marque, ses domaines, ses contacts et les accès de
+                  son équipe sont supprimés. Ses commandes sont gardées pour la
+                  comptabilité, sans le nom ni l’adresse des acheteurs. La
+                  suppression est définitive.
+                </p>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="comptes" className="size-5" />
+                  Supprimer aussi les comptes de ses membres qui n’appartiennent
+                  à aucune autre organisation
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    name="confirmation"
+                    required
+                    autoComplete="off"
+                    placeholder={`Pour confirmer, saisissez : ${org.name}`}
+                    aria-label="Nom de l’organisation, pour confirmer la suppression"
+                    className={`${input} min-w-0 flex-1`}
+                  />
+                  <button
+                    type="submit"
+                    className="h-11 rounded-full bg-danger px-5 text-sm font-semibold text-blanc"
+                  >
+                    Supprimer définitivement
+                  </button>
+                </div>
+              </form>
+            ) : null}
           </section>
         ) : null}
         {sheet.failedListings.length ? (

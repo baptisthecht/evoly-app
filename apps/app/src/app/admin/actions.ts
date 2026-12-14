@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   assignPlan,
+  deleteOrganizationAsStaff,
   extendTrial,
   reactivateOrganization,
   requireStaff,
@@ -44,6 +45,29 @@ export async function suspendAction(id: string, form: FormData) {
   if (reason.length < 5) return;
   await suspendOrganization(st, id, reason);
   revalidatePath(orgPath(id));
+}
+
+/** RG-ADM-03 : suppression après saisie du nom ; une erreur ramène sur la fiche, la réussite sur l'accueil du back-office. */
+export async function deleteOrganizationAction(id: string, form: FormData) {
+  const st = await requireStaff("ADMIN");
+  let code: string | null = null;
+  let accounts = 0;
+  try {
+    accounts = (
+      await deleteOrganizationAsStaff(st, id, text(form, "confirmation"), {
+        withAccounts: form.get("comptes") === "on",
+      })
+    ).accounts;
+  } catch (err) {
+    if (!(err instanceof CoreError)) throw err;
+    code = err.code;
+  }
+  revalidatePath(orgPath(id));
+  redirect(
+    code
+      ? `${orgPath(id)}?erreur=${encodeURIComponent(code)}`
+      : `/admin?supprimee=${accounts}`,
+  );
 }
 
 export async function reactivateAction(id: string) {

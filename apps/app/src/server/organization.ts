@@ -183,9 +183,28 @@ export async function deleteOrganization(
   });
   if (confirmation.trim() !== org.name.trim())
     throw new CoreError("DELETE_CONFIRMATION_MISMATCH");
-  const blockers = await deletionBlockers(org.id, now);
+  await eraseOrganization(org.id, now);
+  await audit({
+    action: "organization.deleted",
+    organizationId: org.id,
+    actorUserId: ctx.user.id,
+    targetType: "Organization",
+    targetId: org.id,
+  });
+}
+
+/**
+ * Effacement d'une organisation (RG-ORG-06, RG-RGPD-02), commun au propriétaire et au back-office (RG-ADM-03) : refusé
+ * tant qu'un événement à venir a des participants ou qu'un abonnement est encore prélevé ; commandes gardées et
+ * anonymisées, contacts, marque, domaines et accès de l'équipe supprimés. L'appelant écrit le journal.
+ */
+export async function eraseOrganization(id: string, now = new Date()) {
+  const org = await db.organization.findUniqueOrThrow({
+    where: { id },
+    include: { brand: true },
+  });
+  const blockers = await deletionBlockers(id, now);
   if (blockers.length > 0) throw new CoreError(`DELETE_BLOCKED_${blockers[0]}`);
-  const id = org.id;
   await db.$transaction([
     db.order.updateMany({
       where: { organizationId: id },
@@ -252,13 +271,6 @@ export async function deleteOrganization(
     deletePublicFile(org.brand?.logoUrl),
     deletePublicFile(org.brand?.faviconUrl),
   ]);
-  await audit({
-    action: "organization.deleted",
-    organizationId: id,
-    actorUserId: ctx.user.id,
-    targetType: "Organization",
-    targetId: id,
-  });
 }
 
 /**

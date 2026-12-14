@@ -18,12 +18,12 @@ organisateur, site vitrine et textes légaux, administration), pas encore envoy�
 
 1. **Envoyer et déployer.** Envoi sur main (garde d'envoi), puis, par le porteur, sur le serveur, dans `/opt/evoly` :
    - `ops/backup.sh` (sauvegarde avant la migration `20261213100000_frais_de_service`, qui n'ajoute que des colonnes) ;
-   - `ops/deploy.sh` ;
-   - dans `/admin/offres`, désactiver les offres commerciales en cours, dont l'offre payante à 1 € : elles donnent du
-     Pro, qui n'apporte plus rien ;
+   - `ops/deploy.sh` (la migration `20261213110000_offres_commerciales_desactivees` désactive toutes les offres
+     commerciales, dont l'offre payante à 1 € ; l'association qui l'a payée garde ses 3 mois, sans renouvellement) ;
    - ouvrir `/admin/frais` et vérifier la grille (3 %, 0,49 € et 1,49 € en euros) ;
-   - s'il existe un abonnement Pro payé en cours, le résilier depuis la fiche de l'organisation, sinon la tâche
-     horaire le renouvellerait ;
+   - supprimer les organisations de test depuis leur fiche du back-office (« Supprimer l'organisation », case des
+     comptes cochée pour supprimer aussi les comptes de test) ; une organisation de test abonnée par Mollie se résilie
+     d'abord (RG-ADM-03) ;
    - faire un achat réel de bout en bout : ligne « Frais de service » et total avant le paiement, montant chez Mollie,
      frais reçus sur le solde d'Evoly, e-mail de confirmation et page de la commande avec le détail des frais.
 2. **`.env` du serveur** : renseigner `EVOLY_LEGAL_NAME`, `EVOLY_LEGAL_ADDRESS` et `EVOLY_VAT_NUMBER`. Ils nomment

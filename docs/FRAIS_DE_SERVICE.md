@@ -201,10 +201,11 @@ Ce que le code fait aujourd'hui et qui s'écarte d'une règle, ou qui demande un
 - **(b) Hors Union européenne** (Suisse, Royaume-Uni) : aucune TVA n'est calculée sur les frais de service, et la vente
   n'est pas bloquée. À étudier avant le premier événement payant dans ces pays.
 - **(c) Événement en ligne** (sans pays) : la TVA des frais est celle du pays de l'organisation (RG-FEE-32).
-- **(d) Offres commerciales** ([`OFFRES.md`](OFFRES.md)) : elles donnent du Pro, qui n'apporte plus rien. À désactiver
-  dans l'administration au déploiement, dont l'offre payante à 1 € (RG-SUB-09).
-- **(e) Abonnement Pro payé en cours** : la tâche horaire le renouvellerait encore. S'il en existe un, le résilier
-  depuis l'administration.
+- **(d) Offres commerciales** ([`OFFRES.md`](OFFRES.md)) : désactivées par la migration
+  `20261213110000_offres_commerciales_desactivees`, dont l'offre payante à 1 € (RG-SUB-09), qui n'a pas de
+  renouvellement.
+- **(e) Abonnement Pro payé en cours** : aucun d'après le porteur (13 décembre 2026), hors organisations de test, que
+  le back-office peut maintenant supprimer (RG-ADM-03).
 - **(f) Mention Evoly** : elle reste sur les pages d'une organisation sans marque réglée ; une organisation qui règle
   sa marque peut la retirer (RG-BRD-03). À confirmer par le porteur.
 - **(g) Montant minimal d'une commande** (minimum de Mollie, RG-BUY-05) : il se compare au montant payé, frais de

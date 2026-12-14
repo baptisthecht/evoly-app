@@ -123,8 +123,9 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   à confirmer.
 - **Mollie** : Evoly encaisse avec Mollie Connect pour plateformes (Stripe a refusé Evoly le 18 novembre 2026). Le
   compte Mollie d'Evoly est validé depuis qu'une association a payé l'offre à 1 € (détail dans `docs/MOLLIE.md`).
-- **Abonnement Pro et offres commerciales** : plus proposés, code gardé. L'offre payante (3 mois de Pro pour 1 €,
-  RG-SUB-09) et les autres offres sont à désactiver dans `/admin/offres` au déploiement.
+- **Abonnement Pro et offres commerciales** : plus proposés, code gardé. Les offres, dont l'offre payante (3 mois de
+  Pro pour 1 €, RG-SUB-09, sans renouvellement), sont désactivées par une migration. Les organisations et comptes de
+  test se suppriment depuis leur fiche du back-office (RG-ADM-03).
 - **Facture Pro en PDF** : nouvelle mise en page (maquette `UIUX/facture.html`).
 - **Offre Partenaire** : un client réel l'a ; ne jamais la faire payer. Elle est gardée dans le nouveau modèle (sans
   frais de service pour ses acheteurs).

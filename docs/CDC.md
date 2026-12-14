@@ -1210,6 +1210,7 @@ Retour automatique au scan après 1,5 seconde.
 - Signaux de risque : nouvelle organisation avec un événement à prix élevé, taux de litiges anormal, nombreux remboursements.
 - RG-ADM-01 : accès complet à la base (pgAdmin, `app.<domaine>/pgadmin`) réservé aux administrateurs de la plateforme : Caddy vérifie d'abord auprès de l'app la session administrateur et la double authentification, puis vient la connexion pgAdmin ; pgAdmin n'est jamais exposé directement.
 - RG-ADM-02 : le back-office n'écrase jamais un abonnement payé par Mollie en cours : attribuer une offre exige d'en demander explicitement la résiliation (Evoly cesse alors de prélever) ; prolonger l'essai d'un abonné Mollie recule d'autant son prochain prélèvement, sans arrêter l'abonnement ; une erreur s'affiche en clair sur la fiche, jamais la page d'erreur.
+- RG-ADM-03 : un administrateur de la plateforme peut supprimer une organisation depuis sa fiche (organisations de test, demande d'un organisateur), après saisie de son nom : mêmes garde-fous et même effacement que pour le propriétaire (RG-ORG-06). Sur demande, les comptes de ses membres qui n'appartiennent plus à aucune organisation sont supprimés aussi : identité effacée, sessions fermées, adresse e-mail libérée ; jamais un compte du back-office. Chaque suppression est inscrite au journal.
 
 ### 9.25 Site vitrine et documents légaux
 
