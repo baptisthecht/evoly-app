@@ -20,3 +20,6 @@ __pycache__/
 # marqueur créé sur le serveur au premier démarrage
 .constraints-applied
 coverage-components/
+
+# Dossier de prospection du porteur, gardé hors du dépôt public (CLAUDE.md)
+marketing/
