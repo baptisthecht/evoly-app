@@ -1,4 +1,9 @@
 import { buildCsp } from "./src/lib/csp";
+import {
+  POSTHOG_ASSETS,
+  POSTHOG_INGEST,
+  POSTHOG_RELAY,
+} from "./src/lib/posthog";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -28,6 +33,31 @@ const securityHeaders = [
     : []),
 ];
 
+// PostHog (docs/TRACKING.md) : en production, Caddy relaie /relais (ops/Caddyfile) ; en développement, Next.js le fait,
+// pour essayer avec une clé de projet (NEXT_PUBLIC_POSTHOG_KEY). Ses adresses finissent par « / » : pas de redirection.
+const posthogRelay =
+  process.env.NODE_ENV === "production"
+    ? {}
+    : {
+        skipTrailingSlashRedirect: true,
+        async rewrites() {
+          return [
+            {
+              source: `${POSTHOG_RELAY}/static/:path*`,
+              destination: `${POSTHOG_ASSETS}/static/:path*`,
+            },
+            {
+              source: `${POSTHOG_RELAY}/array/:path*`,
+              destination: `${POSTHOG_ASSETS}/array/:path*`,
+            },
+            {
+              source: `${POSTHOG_RELAY}/:path*`,
+              destination: `${POSTHOG_INGEST}/:path*`,
+            },
+          ];
+        },
+      };
+
 // mesure de la couverture des parcours complets (E2E_COVERAGE=1) : cartes de correspondance vers les sources, jamais en production
 const coverage = process.env.E2E_COVERAGE === "1";
 
@@ -40,6 +70,7 @@ const config: NextConfig = {
       }
     : {}),
   poweredByHeader: false,
+  ...posthogRelay,
   transpilePackages: ["@evoly/core", "@evoly/db", "@evoly/i18n", "@evoly/ui"],
   serverExternalPackages: ["@node-rs/argon2"],
   async headers() {

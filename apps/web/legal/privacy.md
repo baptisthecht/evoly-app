@@ -9,18 +9,20 @@ Contact pour vos données : hello@evoly.me.
 
 ## 2. Données, finalités et bases légales
 
-| Traitement                          | Données                                                                                      | Base légale                                                       |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Compte organisateur                 | Nom, e-mail, mot de passe haché, organisation                                                | Exécution du contrat                                              |
-| Connexion avec Google ou Apple      | Nom, adresse e-mail, photo de profil, identifiant du compte (voir la section 3)              | Exécution du contrat                                              |
-| Commande et billets                 | Identité, e-mail, téléphone si demandé, réponses aux questions, paiement (traité par Mollie) | Exécution du contrat                                              |
-| Contrôle des entrées                | Passages, horodatage, appareil                                                               | Exécution du contrat                                              |
-| Billets vendus par un réseau        | Nom, e-mail, téléphone, réservation, place, code-barres, importés par l'organisateur         | Exécution du contrat (Evoly sous-traitant)                        |
-| Contacts venus d'un réseau          | Nom, e-mail, provenance du consentement (réseau, fichier, date)                              | Consentement (fichier du réseau ou attestation de l'organisateur) |
-| E-mails de service (rappels)        | E-mail, commande                                                                             | Intérêt légitime, désinscription en un clic                       |
-| E-mails marketing de l'organisateur | E-mail, historique d'achat                                                                   | Consentement, case non cochée à l'achat                           |
-| Facturation des commissions         | Organisation, montants                                                                       | Obligation légale                                                 |
-| Sécurité et prévention de la fraude | Adresse IP, tentatives de connexion                                                          | Intérêt légitime                                                  |
+| Traitement                                      | Données                                                                                                                                                                                                           | Base légale                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Compte organisateur                             | Nom, e-mail, mot de passe haché, organisation                                                                                                                                                                     | Exécution du contrat                                                   |
+| Connexion avec Google ou Apple                  | Nom, adresse e-mail, photo de profil, identifiant du compte (voir la section 3)                                                                                                                                   | Exécution du contrat                                                   |
+| Commande et billets                             | Identité, e-mail, téléphone si demandé, réponses aux questions, paiement (traité par Mollie)                                                                                                                      | Exécution du contrat                                                   |
+| Contrôle des entrées                            | Passages, horodatage, appareil                                                                                                                                                                                    | Exécution du contrat                                                   |
+| Billets vendus par un réseau                    | Nom, e-mail, téléphone, réservation, place, code-barres, importés par l'organisateur                                                                                                                              | Exécution du contrat (Evoly sous-traitant)                             |
+| Contacts venus d'un réseau                      | Nom, e-mail, provenance du consentement (réseau, fichier, date)                                                                                                                                                   | Consentement (fichier du réseau ou attestation de l'organisateur)      |
+| E-mails de service (rappels)                    | E-mail, commande                                                                                                                                                                                                  | Intérêt légitime, désinscription en un clic                            |
+| E-mails marketing de l'organisateur             | E-mail, historique d'achat                                                                                                                                                                                        | Consentement, case non cochée à l'achat                                |
+| Facturation des commissions                     | Organisation, montants                                                                                                                                                                                            | Obligation légale                                                      |
+| Sécurité et prévention de la fraude             | Adresse IP, tentatives de connexion                                                                                                                                                                               | Intérêt légitime                                                       |
+| Mesure d'audience du site et de l'app (PostHog) | Pages vues, clics, appareil, navigateur, adresse IP (pour compter les visiteurs sans cookie) ; avec votre accord : identifiant gardé d'une visite à l'autre, compte reconnu, sessions rejouées (saisies masquées) | Intérêt légitime (mesure sans cookie) ; consentement (mesure complète) |
+| Étapes d'un compte organisateur (PostHog)       | Inscription, adresse vérifiée, organisation et événements créés et publiés, compte Mollie relié, premier billet vendu, sous l'identifiant interne du compte (jamais l'adresse e-mail ni une donnée d'acheteur)    | Intérêt légitime                                                       |
 
 ### Suivi des e-mails
 
@@ -69,21 +71,23 @@ L'utilisation et le transfert à toute autre application des informations reçue
 - Liste d'attente d'un événement : supprimée le lendemain de sa fin.
 - Billets vendus par un réseau et importés par l'organisateur : le nom, l'e-mail et le téléphone de l'acheteur sont anonymisés 30 jours après l'événement ; un acheteur qui a accepté de rejoindre les contacts marketing de l'organisateur reste dans ces contacts, jusqu'à sa désinscription.
 - Ambassadeurs d'un événement : anonymisés 12 mois après l'événement.
+- Mesure d'audience (PostHog) : 12 mois.
 
 À la fin de chaque durée, les données sont supprimées ou anonymisées.
 
 ## 5. Sous-traitants
 
-| Sous-traitant              | Service                                                                                                               | Localisation                                                |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Mollie B.V.                | Traitement des paiements des billets et de l'abonnement Pro                                                           | Union européenne (Amsterdam, Pays-Bas)                      |
-| Resend                     | Envoi des e-mails                                                                                                     | États-Unis (clauses contractuelles types)                   |
-| Anthropic                  | Lecture d’une photo de plan de salle envoyée par un organisateur (fonction facultative), sans conservation de l’image | États-Unis (clauses contractuelles types)                   |
-| Cloudflare                 | Réseau, certificats, stockage des images (R2)                                                                         | Union européenne, États-Unis (clauses contractuelles types) |
-| OVH SAS (OVHcloud), France | Hébergement de l'application et de la base de données                                                                 | Union européenne                                            |
-| Sentry                     | Suivi des erreurs, sans données personnelles                                                                          | Union européenne                                            |
-| Google Ireland             | Mesure d'audience (Google Analytics) et des campagnes (Google Ads), seulement avec votre accord                       | Union européenne, États-Unis (Data Privacy Framework)       |
-| Komoot (Photon)            | Recherche d'adresses pendant la saisie d'un lieu : seul le texte tapé est transmis, par nos serveurs                  | Union européenne (Allemagne)                                |
+| Sous-traitant              | Service                                                                                                               | Localisation                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Mollie B.V.                | Traitement des paiements des billets et de l'abonnement Pro                                                           | Union européenne (Amsterdam, Pays-Bas)                                                      |
+| Resend                     | Envoi des e-mails                                                                                                     | États-Unis (clauses contractuelles types)                                                   |
+| Anthropic                  | Lecture d’une photo de plan de salle envoyée par un organisateur (fonction facultative), sans conservation de l’image | États-Unis (clauses contractuelles types)                                                   |
+| Cloudflare                 | Réseau, certificats, stockage des images (R2)                                                                         | Union européenne, États-Unis (clauses contractuelles types)                                 |
+| OVH SAS (OVHcloud), France | Hébergement de l'application et de la base de données                                                                 | Union européenne                                                                            |
+| Sentry                     | Suivi des erreurs, sans données personnelles                                                                          | Union européenne                                                                            |
+| Google Ireland             | Mesure d'audience (Google Analytics) et des campagnes (Google Ads), seulement avec votre accord                       | Union européenne, États-Unis (Data Privacy Framework)                                       |
+| PostHog Inc.               | Mesure d'audience du site et de l'app, et étapes des comptes organisateurs (jamais sur les billetteries)              | Union européenne (Francfort, Allemagne) ; société américaine (clauses contractuelles types) |
+| Komoot (Photon)            | Recherche d'adresses pendant la saisie d'un lieu : seul le texte tapé est transmis, par nos serveurs                  | Union européenne (Allemagne)                                                                |
 
 ## 6. Vos droits
 
@@ -92,6 +96,8 @@ Vous pouvez demander l'accès à vos données, leur rectification, leur effaceme
 ## 7. Cookies
 
 Les visites des billetteries sont comptées sans cookie ni donnée personnelle : un simple compteur par événement et par jour, sans adresse IP ni identifiant conservés.
+
+Le site et l'app d'Evoly sont aussi mesurés sans cookie ni rien d'autre déposé sur votre appareil (PostHog) : les visiteurs du jour sont comptés par une empreinte calculée chaque jour, sans identifiant gardé d'un jour à l'autre.
 
 Les cookies de mesure d'audience et de publicité ne sont déposés qu'avec votre accord, jamais sur les billetteries des organisateurs. Voir la [politique cookies](/cookies/).
 

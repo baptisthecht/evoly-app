@@ -20,6 +20,10 @@ import { Prisma } from "@evoly/db";
 import { currencyExponent } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { audit } from "./audit";
+import {
+  captureFunnelEvent,
+  productAnalyticsEnabled,
+} from "./productAnalytics";
 import type { OrgContext } from "./context";
 
 export type LocationType = "PHYSICAL" | "ONLINE" | "HYBRID";
@@ -249,6 +253,11 @@ export async function createEvent(
         targetType: "Event",
         targetId: event.id,
       });
+      captureFunnelEvent("event_created", ctx.user.id, {
+        organization_id: o.id,
+        event_id: event.id,
+        paid: priceMinor > 0,
+      });
       return event;
     } catch (err) {
       if (!isUniqueViolation(err) || attempt === 4) throw err; // code public ou identifiant déjà pris : on réessaie
@@ -419,6 +428,22 @@ export async function publishEvent(ctx: OrgContext, eventId: string) {
     where: { id: event.id },
     data: { status: "PUBLISHED", publishedAt: event.publishedAt ?? new Date() },
   });
+  if (event.status === "DRAFT" && productAnalyticsEnabled()) {
+    // première publication de l'organisation : l'étape qui compte pour le parcours
+    const published = await db.event.findMany({
+      where: {
+        organizationId: ctx.organization.id,
+        publishedAt: { not: null },
+      },
+      select: { id: true },
+      take: 2,
+    });
+    captureFunnelEvent("event_published", ctx.user.id, {
+      organization_id: ctx.organization.id,
+      event_id: event.id,
+      first: published.length === 1,
+    });
+  }
   await audit({
     action:
       event.status === "DRAFT" ? "event.published" : "event.sales_resumed",

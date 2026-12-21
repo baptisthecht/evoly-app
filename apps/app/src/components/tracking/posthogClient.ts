@@ -1,0 +1,149 @@
+import {
+  cleanUrl,
+  privateArea,
+  replayAllowed,
+  scrubEvent,
+  type CapturedEvent,
+  type Consent,
+} from "@evoly/core";
+import { POSTHOG_RELAY, POSTHOG_UI, posthogKey } from "@/lib/posthog";
+import { writeCookie } from "./cookies";
+
+/** Les fonctions de PostHog utilisées par Evoly (script chargé par le relais, voir loadProductAnalytics). */
+export interface PostHog {
+  init(key: string, config: Record<string, unknown>): unknown;
+  opt_in_capturing(): void;
+  opt_out_capturing(): void;
+  has_opted_in_capturing(): boolean;
+  startSessionRecording(): void;
+  stopSessionRecording(): void;
+  identify(id: string): void;
+  register(props: Record<string, string>): void;
+  get_distinct_id(): string;
+}
+declare global {
+  interface Window {
+    posthog?: PostHog;
+  }
+}
+
+/** Compte connecté, reconnu seulement après accord (mesure d'audience). */
+export interface Visitor {
+  id: string;
+  organization?: { id: string; slug: string };
+}
+
+const SCRIPT_ID = "evoly-posthog";
+let ph: PostHog | null = null;
+let consented = false;
+let visitor: Visitor | null = null;
+
+/**
+ * Réglages de PostHog. Sans accord : mesure sans cookie ni stockage sur l'appareil (PostHog compte les visiteurs du
+ * jour avec une empreinte qu'il calcule lui-même), ni compte reconnu, ni session enregistrée. Après accord : mesure
+ * complète (cookie sur tout evoly.me, compte reconnu, sessions rejouées). Toujours : saisies masquées, textes de
+ * l'espace organisateur masqués, adresses nettoyées, rien depuis une page non mesurée (RG-RGPD-04).
+ */
+export function posthogConfig(onLoaded: (p: PostHog) => void) {
+  return {
+    api_host: POSTHOG_RELAY,
+    ui_host: POSTHOG_UI,
+    defaults: "2026-08-30",
+    cookieless_mode: "on_reject",
+    opt_out_capturing_by_default: true,
+    person_profiles: "identified_only",
+    disable_session_recording: true,
+    enable_recording_console_log: false,
+    session_recording: {
+      maskAllInputs: true,
+      maskTextSelector: "*",
+      maskTextFn: (text: string) =>
+        privateArea(location.pathname) ? text.replace(/\S/g, "*") : text,
+      maskCapturedNetworkRequestFn: (r: { name: string }) => ({
+        ...r,
+        name: cleanUrl(r.name),
+      }),
+    },
+    before_send: (e: CapturedEvent | null) => scrubEvent(e, location.pathname),
+    loaded: onLoaded,
+  };
+}
+
+/** Tout ce que PostHog a gardé sur l'appareil, effacé au retrait de l'accord. */
+function forget() {
+  for (const store of [localStorage, sessionStorage])
+    for (const k of Object.keys(store))
+      if (/^_*ph_/.test(k)) store.removeItem(k);
+  for (const c of document.cookie.split("; ")) {
+    const name = c.split("=")[0]!;
+    if (!/^_*ph_/.test(name)) continue;
+    writeCookie(name, "", 0);
+    document.cookie = `${name}=; Max-Age=0; Path=/`;
+  }
+}
+
+/** Accorde PostHog au choix de l'internaute, au compte connecté et à la page ouverte. */
+function sync() {
+  if (!ph) return;
+  if (!consented) {
+    ph.stopSessionRecording();
+    if (ph.has_opted_in_capturing()) {
+      ph.opt_out_capturing();
+      forget();
+    }
+    return;
+  }
+  if (!ph.has_opted_in_capturing()) ph.opt_in_capturing();
+  if (visitor) {
+    if (ph.get_distinct_id() !== visitor.id) ph.identify(visitor.id);
+    if (visitor.organization)
+      ph.register({
+        organization_id: visitor.organization.id,
+        organization_slug: visitor.organization.slug,
+      });
+  }
+  if (replayAllowed(location.pathname)) ph.startSessionRecording();
+  else ph.stopSessionRecording();
+}
+
+/** Charge PostHog une fois par visite, par le relais (aucun domaine tiers) ; sans clé, rien n'est chargé. */
+export function loadProductAnalytics(consent: Consent | null) {
+  consented = !!consent?.analytics;
+  const key = posthogKey(location.hostname);
+  if (!key || document.getElementById(SCRIPT_ID)) return sync();
+  const s = document.createElement("script");
+  s.id = SCRIPT_ID;
+  s.async = true;
+  s.src = `${POSTHOG_RELAY}/static/array.js`;
+  s.onload = () =>
+    window.posthog?.init(
+      key,
+      posthogConfig((p) => {
+        ph = p;
+        sync();
+      }),
+    );
+  document.head.appendChild(s);
+}
+
+/** Choix fait ou changé dans le bandeau. */
+export function productAnalyticsConsent(c: Consent) {
+  consented = c.analytics;
+  sync();
+}
+
+/** Nouvelle page : sessions enregistrées seulement là où c'est permis. */
+export const productAnalyticsPage = () => sync();
+
+/** Compte connecté (null : plus de compte à reconnaître). */
+export function identifyVisitor(v: Visitor | null) {
+  visitor = v;
+  sync();
+}
+
+/** Pour les tests : état remis à zéro. */
+export function resetProductAnalytics() {
+  ph = null;
+  consented = false;
+  visitor = null;
+}

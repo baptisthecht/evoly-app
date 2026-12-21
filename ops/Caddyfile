@@ -59,6 +59,31 @@ https:// {
 	@private host app.{$SITE_DOMAIN} scanner.{$SITE_DOMAIN}
 	header @private X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
+	# mesure d'audience (PostHog, région UE, docs/TRACKING.md) relayée sur app.<domaine> : le navigateur ne parle qu'à
+	# Evoly ; les cookies de l'app ne sont jamais transmis ; l'adresse réelle du visiteur l'est (X-Forwarded-For), pour
+	# le compter sans cookie
+	@posthogFichiers {
+		host app.{$SITE_DOMAIN}
+		path /relais/static/* /relais/array/*
+	}
+	handle @posthogFichiers {
+		uri strip_prefix /relais
+		reverse_proxy https://eu-assets.i.posthog.com {
+			header_up Host eu-assets.i.posthog.com
+			header_up -Cookie
+		}
+	}
+	@posthog {
+		host app.{$SITE_DOMAIN}
+		path /relais/*
+	}
+	handle @posthog {
+		uri strip_prefix /relais
+		reverse_proxy https://eu.i.posthog.com {
+			header_up Host eu.i.posthog.com
+			header_up -Cookie
+		}
+	}
 	# accès complet à la base (RG-ADM-01) : pgAdmin sur app.<domaine>/pgadmin, seulement si l'app confirme un administrateur Evoly
 	# connecté avec sa double authentification ; sinon l'app renvoie vers la connexion, la double authentification, ou « introuvable »
 	@pgadmin {

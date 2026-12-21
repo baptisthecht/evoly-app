@@ -46,7 +46,12 @@ else
   # 4. Caddy : recréé si le Caddyfile a changé (le conteneur ne verrait que l'ancien fichier, une ou deux secondes de coupure) ;
   #    sinon recréé seulement si sa configuration Docker a changé, puis rechargé à chaud
   if [ "$(sha256sum ops/Caddyfile | cut -d' ' -f1)" != "$caddy_avant" ]; then
-    docker compose up -d --no-deps --force-recreate caddy
+    # le nouveau Caddyfile est d'abord vérifié : refusé, il mettrait tout le site hors ligne ; l'ancien reste alors en service
+    if docker compose run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+      docker compose up -d --no-deps --force-recreate caddy
+    else
+      echo "Caddyfile refusé : l'ancien reste en service. Détail : docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile"
+    fi
   else
     docker compose up -d --no-deps caddy
     docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true

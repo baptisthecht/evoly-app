@@ -1,3 +1,5 @@
+import { POSTHOG_UI } from "./posthog";
+
 /** Origine du scanner (scanner.evoly.me), construite comme scannerUrl() : « Ouvrir le scanner » y redirige. */
 function scannerOrigin(): string | null {
   const app = process.env.NEXT_PUBLIC_APP_URL;
@@ -34,14 +36,16 @@ function formAction(): string {
 export function buildCsp(frameAncestors = "'none'") {
   return [
     "default-src 'self'",
-    // Google Analytics et Google Ads : chargés seulement sur l'application, après consentement (components/tracking)
+    // Google Analytics et Google Ads : chargés seulement sur l'application (components/tracking) ; PostHog passe par
+    // le relais de l'app (/relais, donc 'self'), son interface seulement pour la barre d'outils des cartes de clics
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    `font-src 'self' data: https://fonts.gstatic.com ${POSTHOG_UI}`,
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://*.doubleclick.net",
+    `connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://*.doubleclick.net ${POSTHOG_UI}`,
     "frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net",
-    "worker-src 'self' blob:",
+    // data: : compression des sessions enregistrées par PostHog
+    "worker-src 'self' blob: data:",
     "manifest-src 'self'",
     "media-src 'self' blob:",
     "object-src 'none'",

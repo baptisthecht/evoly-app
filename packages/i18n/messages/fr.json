@@ -3492,7 +3492,7 @@
     "necessary": "Nécessaires",
     "necessaryHint": "Connexion et sécurité : toujours actifs.",
     "analytics": "Mesure d’audience",
-    "analyticsHint": "Google Analytics : pages vues et parcours, pour améliorer le site.",
+    "analyticsHint": "Google Analytics et PostHog : parcours d’une visite à l’autre et sessions rejouées (sans ce que vous saisissez), pour améliorer le site.",
     "ads": "Publicité",
     "adsHint": "Google Ads : mesurer les inscriptions venues de nos annonces.",
     "policy": "Politique cookies",

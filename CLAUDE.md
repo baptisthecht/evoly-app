@@ -136,4 +136,10 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Reversements aux lieux partenaires** : en pause (transferts entre soldes Connect à étudier).
 - **Site vitrine** : la proposition de refonte du 7 novembre a été écartée par le porteur (`UIUX/archives`) ; quelques
   éléments seront repris plus tard.
+- **Suivi des visiteurs** : PostHog (région UE, projet « Evoly ») choisi le 21 décembre 2026 et branché dans
+  l'application le jour même (`docs/TRACKING.md`, RG-RGPD-04 et RG-RGPD-05) : mesure sans cookie pour tous, mesure
+  complète (compte reconnu, sessions rejouées) après accord, étapes du parcours envoyées par le serveur, relais
+  `app.evoly.me/relais`, clé du projet dans `EVOLY_POSTHOG_KEY`, projet réglé par le connecteur PostHog. Google
+  Analytics et Google Ads restent tels quels. Le site vitrine actuel ne l'a pas ; le nouveau site et le parcours
+  `/start` l'auront.
 - **Branches gardées sur GitHub** : `boutique` (à la demande du porteur) et `mollie`, déjà sur main.

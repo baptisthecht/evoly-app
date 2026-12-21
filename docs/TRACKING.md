@@ -1,23 +1,49 @@
-# Traçage : mesure d'audience, Google Ads et source des inscriptions
+# Traçage : mesure d'audience, parcours des organisateurs, Google Ads et source des inscriptions
 
-Conforme au RGPD et à l'ePrivacy (Belgique) : rien n'est déposé ni chargé sans accord, refuser est aussi simple
-qu'accepter, le choix se change à tout moment (« Gérer les cookies »). **Jamais** de traçage sur les billetteries des
-organisateurs, la billetterie intégrée (`/integre`) ni le scanner : les acheteurs de billets ne sont pas suivis.
+Sans accord, rien n'est déposé sur l'appareil : seulement les cookies nécessaires et une mesure d'audience sans cookie
+(PostHog). Avec l'accord « Mesure d'audience », la mesure complète ; avec l'accord « Publicité », Google Ads. Refuser
+est aussi simple qu'accepter, le choix se change à tout moment (« Gérer les cookies »). **Jamais** de traçage sur les
+billetteries des organisateurs, la billetterie intégrée (`/integre`), le scanner, le back-office, les pages des acheteurs
+(espace participant, liste d'attente, alerte, désinscription, ambassadeur) ni les liens à jeton (invitation, nouveau mot
+de passe) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
 
 ## Ce qui est mesuré
 
-| Où                                   | Quoi                                                                                                | Outil                            |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Site vitrine (evoly.me)              | Visites, parcours, clics vers l'inscription (`sign_up_start`)                                       | Google Analytics 4               |
-| Application (app.evoly.me)           | Inscription confirmée (`sign_up`), organisation créée (`organization_created`)                      | Google Analytics 4 et Google Ads |
-| Base de données (aucun cookie tiers) | Source de la première visite de chaque organisation : campagne, site d'origine, identifiant de clic | `Organization.acquisition`       |
-| Administration › Acquisition         | Par source et campagne : organisations, publication, première vente, Pro                            | `/admin/acquisition`             |
-| Export pour Google Ads               | Conversions hors ligne « Organisation créée » et « Premier billet vendu »                           | `/admin/acquisition/export`      |
+| Où                                   | Quoi                                                                                                                                                                                                     | Outil                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Application, sans accord             | Pages vues, clics, cartes de clics, vitesse des pages ; visiteurs du jour comptés par une empreinte que PostHog calcule (adresse IP, navigateur, sel changé chaque jour) ; ni compte reconnu, ni session | PostHog, mode sans cookie        |
+| Application, avec accord             | En plus : identifiant gardé (cookie sur tout evoly.me), compte et organisation reconnus, sessions rejouées                                                                                               | PostHog, Google Analytics 4      |
+| Serveur, pour tout le monde          | Étapes du parcours d'un organisateur, sous l'identifiant interne du compte (RG-RGPD-05), voir plus bas                                                                                                   | PostHog, API de capture          |
+| Site vitrine (evoly.me)              | Visites, parcours, clics vers l'inscription (`sign_up_start`), avec accord                                                                                                                               | Google Analytics 4               |
+| Application (app.evoly.me)           | Inscription confirmée (`sign_up`), organisation créée (`organization_created`), avec accord                                                                                                              | Google Analytics 4 et Google Ads |
+| Base de données (aucun cookie tiers) | Source de la première visite de chaque organisation : campagne, site d'origine, identifiant de clic                                                                                                      | `Organization.acquisition`       |
+| Administration › Acquisition         | Par source et campagne : organisations, publication, première vente, Pro                                                                                                                                 | `/admin/acquisition`             |
+| Export pour Google Ads               | Conversions hors ligne « Organisation créée » et « Premier billet vendu »                                                                                                                                | `/admin/acquisition/export`      |
+
+Étapes envoyées par le serveur (`apps/app/src/server/productAnalytics.ts`), après la réponse (une panne de PostHog ne
+bloque rien) : `sign_up` (méthode : e-mail, Google, Apple), `email_verified`, `organization_created` (pays, type,
+source, support et campagne de la première visite), `event_created` (payant ou non), `event_published` (première de
+l'organisation ou non), `payments_connected` (Mollie relié), `payments_ready` (Mollie prêt à encaisser),
+`first_ticket_sold` (première commande payée de l'organisation, toutes sources). Les étapes qui ne viennent pas d'un clic
+(Mollie, premier billet) sont au nom du créateur de l'organisation. Jamais une adresse e-mail ni une donnée d'acheteur.
+
+Ce que PostHog ne reçoit jamais : les saisies (masquées dans les sessions, jamais lues par les clics), les textes de
+l'espace organisateur (`/o/…` : noms et adresses des acheteurs, masqués dans les sessions et retirés des clics), les
+paramètres d'adresse autres que `utm_*` (adresse e-mail, recherche, jeton), le code d'accès au scanner (classe
+`ph-no-capture`), les réglages du compte et la double authentification (aucune session enregistrée). Le dernier
+contrôle de chaque événement est `scrubEvent` (`packages/core/src/tracking.ts`).
 
 Cookies : `evoly_consent` (choix, 1 an, nécessaire), `evoly_src` (source, 90 jours, avec accord), `evoly_evt`
-(événement confirmé, 10 minutes, avec accord), cookies Google (avec accord). Liste publique : `apps/web/legal/cookies.md`.
-Le code : `packages/core/src/tracking.ts` (règles), `apps/app/src/components/tracking/` (bandeau, Google),
-`apps/app/src/server/trackingServer.ts` (source et événements côté serveur), `apps/web/tracking.js` (site vitrine).
+(événement confirmé, 10 minutes, avec accord), `ph_<clé>_posthog` (PostHog, 1 an, avec accord), cookies Google (avec
+accord). Sans accord, PostHog ne garde rien sur l'appareil ; au retrait de l'accord, tout ce qu'il gardait est effacé.
+Liste publique : `apps/web/legal/cookies.md`. Le code : `packages/core/src/tracking.ts` (règles),
+`apps/app/src/components/tracking/` (bandeau, Google, PostHog), `apps/app/src/lib/posthog.ts` (clé et adresses),
+`apps/app/src/server/trackingServer.ts` et `productAnalytics.ts` (côté serveur), `apps/web/tracking.js` (site vitrine).
+
+PostHog passe par l'adresse de l'app : `app.evoly.me/relais/…`, relayé par Caddy vers la région UE de PostHog
+(`ops/Caddyfile`, sans les cookies de l'app, avec l'adresse réelle du visiteur pour le compter sans cookie) ; en
+développement, par Next.js (`next.config.ts`). Le navigateur ne parle jamais à un domaine de PostHog, sauf la barre
+d'outils des cartes de clics, ouverte par Evoly depuis PostHog.
 
 ## Comptes à créer (une seule fois)
 
@@ -32,13 +58,21 @@ Le code : `packages/core/src/tracking.ts` (règles), `apps/app/src/components/tr
    Ireland, autoliquidation).
 3. **Associer Google Ads et Analytics** (Analytics › Administration › Liens Google Ads).
 4. **Google Search Console** (facultatif, recommandé) : propriété de domaine `evoly.me`, vérifiée par DNS.
+5. **PostHog** (eu.posthog.com), **région UE** (elle ne se change plus ensuite), formule gratuite (plafonnée, rien
+   n'est facturé ; conservation d'un an) : projet « Evoly », créé le 21 décembre 2026. Réglages du projet, faits le
+   jour même : Web analytics › **Cookieless tracking** activé (sans lui, PostHog rejette les visites sans cookie),
+   adresse autorisée `https://app.evoly.me` (cartes de clics), fuseau Europe/Bruxelles, euro ; Session replay activé,
+   journaux de la console désactivés ; clics, cartes de clics et vitesse des pages activés. Aucune source de données
+   reliée (jamais la base de production : les données des acheteurs n'en sortent pas). La **clé du projet** (`phc_…`,
+   publique, elle figure dans chaque page) est dans `EVOLY_POSTHOG_KEY` (`apps/app/src/lib/posthog.ts`). Reste :
+   l'accord de sous-traitance de PostHog (posthog.com/dpa).
 
 ## Réglages
 
 Identifiants publics d'Evoly, inscrits dans le code et utilisés **seulement sur evoly.me** (jamais en local ni en CI) :
 Google Analytics `G-CCC58XTQ4D` (`EVOLY_IDS` dans `apps/app/src/components/tracking/Analytics.tsx`, et `build.py` pour
-le site). Google Ads : l'identifiant `AW-…` et les libellés des conversions s'y ajoutent dès qu'ils sont créés. Les
-variables ci-dessous les remplacent partout.
+le site), PostHog `EVOLY_POSTHOG_KEY` (`apps/app/src/lib/posthog.ts`). Google Ads : l'identifiant `AW-…` et les
+libellés des conversions s'y ajoutent dès qu'ils sont créés. Les variables ci-dessous les remplacent partout.
 
 Application (variables d'environnement, voir `.env.example`) :
 
@@ -47,12 +81,16 @@ NEXT_PUBLIC_GA_ID=G-XXXXXXX
 NEXT_PUBLIC_GOOGLE_ADS_ID=AW-XXXXXXXXX
 NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL=libellé de « Inscription »
 NEXT_PUBLIC_GOOGLE_ADS_ORG_LABEL=libellé de « Organisation créée »
+NEXT_PUBLIC_POSTHOG_KEY=phc_… (pour essayer PostHog en local, par le relais de next dev)
 ```
 
 Site vitrine (à la construction, `pnpm --filter @evoly/web build`) : `EVOLY_GA_ID`, `EVOLY_GOOGLE_ADS_ID`,
-`EVOLY_BASE_DOMAIN=evoly.me`. Sans identifiant, rien n'est chargé (le bandeau et la source restent actifs).
+`EVOLY_BASE_DOMAIN=evoly.me`. Sans identifiant, rien n'est chargé (le bandeau et la source restent actifs). Le choix du
+bandeau vaut pour le site et l'app (même cookie, même version : `CONSENT_VERSION`, passée à 2 le 21 décembre 2026 avec
+PostHog, ce qui redemande le choix à tout le monde).
 
-Au déploiement : appliquer la migration `20261020120000_acquisition` (colonne `Organization.acquisition`).
+Au déploiement : appliquer la migration `20261020120000_acquisition` (colonne `Organization.acquisition`). Un
+Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 
 ## Vérifier
 
@@ -60,6 +98,23 @@ Au déploiement : appliquer la migration `20261020120000_acquisition` (colonne `
   consentement sont tous « denied » ; après « Tout accepter », « granted ».
 - Analytics › Rapports › Temps réel : la visite apparaît après acceptation, pas avant.
 - Google Ads › Conversions : « Inscription » passe à « Enregistrement des conversions » après une inscription de test.
+- PostHog, avant tout choix : outils du navigateur › Application, aucun cookie ni stockage `ph_` ; Réseau, les envois
+  partent vers `app.evoly.me/relais/…`, jamais vers un domaine de PostHog ; PostHog › Activité, les pages vues arrivent.
+- PostHog, après « Tout accepter » : cookie `ph_…_posthog` sur `.evoly.me`, la session apparaît dans Session replay
+  (saisies masquées, textes de `/o/…` en étoiles).
+- PostHog, étapes : une inscription de test fait apparaître `sign_up` puis `email_verified` sous l'identifiant du
+  compte (PostHog › Activité).
+
+## Dans PostHog
+
+- **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
+  → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
+  `source` ou `campaign` (propriétés de `organization_created`).
+- **Audience** (Web analytics) : pages d'arrivée, sources, appareils, pays (mode complet seulement).
+- **Sessions** (Session replay) : filtrer sur une étape manquée (par exemple « a vu `/o/…/events` sans
+  `event_published` »).
+- **Tests A/B** : avec le nouveau parcours de création (`/start`), drapeaux évalués par le serveur sur l'identifiant
+  du brouillon ; règles de décision fixées d'avance (rapport « Suivi des visiteurs et tests AB » dans `marketing/`).
 
 ## Chaque mois : conversions hors ligne
 

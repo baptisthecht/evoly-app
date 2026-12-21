@@ -10,14 +10,17 @@ export const CONSENT_COOKIE = "evoly_consent";
 export const SOURCE_COOKIE = "evoly_src";
 /** Événements confirmés par le serveur (inscription, organisation créée), lus puis effacés par la page suivante. */
 export const EVENT_COOKIE = "evoly_evt";
-/** Changer ce numéro redemande le consentement à tout le monde (nouvel outil, nouvelle finalité). */
-export const CONSENT_VERSION = 1;
+/**
+ * Changer ce numéro redemande le consentement à tout le monde (nouvel outil, nouvelle finalité). Version 2 (21 décembre
+ * 2026) : PostHog et l'enregistrement des sessions rejoignent la mesure d'audience.
+ */
+export const CONSENT_VERSION = 2;
 export const CONSENT_MAX_AGE = 365 * 24 * 3600;
 export const SOURCE_MAX_AGE = 90 * 24 * 3600;
 
 export interface Consent {
   v: number;
-  /** Mesure d'audience (Google Analytics). */
+  /** Mesure d'audience complète : Google Analytics, PostHog avec son cookie, le compte reconnu et les sessions rejouées. */
   analytics: boolean;
   /** Publicité et mesure des campagnes (Google Ads). */
   ads: boolean;
@@ -210,4 +213,133 @@ export function parseEvents(raw: string | null | undefined): TrackedEvent[] {
     .filter(
       (e): e is TrackedEvent => e === "sign_up" || e === "organization_created",
     );
+}
+
+/**
+ * Pages jamais mesurées, par aucun outil (RG-RGPD-04) : billetterie intégrée, scanner, back-office d'Evoly, pages des
+ * acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) et liens à jeton (invitation,
+ * nouveau mot de passe). Les billetteries des organisateurs sont sur d'autres hôtes, où rien n'est chargé.
+ */
+const UNTRACKED = [
+  "/integre",
+  "/scanner",
+  "/acces-scanner",
+  "/admin",
+  "/mon-espace",
+  "/attente",
+  "/alerte",
+  "/desinscription",
+  "/ambassadeur",
+  "/invitations",
+  "/reset-password",
+];
+const under = (path: string, list: string[]) =>
+  list.some((p) => path === p || path.startsWith(`${p}/`));
+export const trackingAllowed = (path: string) => !under(path, UNTRACKED);
+
+/** Espace organisateur : les noms et adresses des acheteurs s'y affichent, aucun texte de ces pages n'est transmis. */
+export const privateArea = (path: string) => under(path, ["/o"]);
+
+/** Sessions rejouées : jamais sur les réglages du compte ni la double authentification (code et secret affichés). */
+export const replayAllowed = (path: string) =>
+  trackingAllowed(path) && !under(path, ["/compte", "/2fa"]);
+
+/** Chemin d'une page non mesurée réduit à sa rubrique : un jeton d'invitation ou de liste d'attente ne sort jamais. */
+export const cleanPath = (path: string) =>
+  trackingAllowed(path) ? path : `/${path.split("/")[1] ?? ""}`;
+
+const RELATIVE = "http://relatif.invalid";
+/**
+ * Adresse transmise à la mesure : paramètres de campagne (utm_*) seulement, sans ancre ; jamais une adresse e-mail,
+ * une recherche ni un jeton. Lien d'un autre type (mailto:, tel:) : son type seul.
+ */
+export function cleanUrl(raw: string): string {
+  if (!raw) return raw;
+  let u: URL;
+  try {
+    u = new URL(raw, RELATIVE);
+  } catch {
+    return "";
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return u.protocol;
+  u.search = new URLSearchParams(
+    [...u.searchParams].filter(([k]) => /^utm_[a-z]+$/.test(k)),
+  ).toString();
+  u.hash = "";
+  u.pathname = cleanPath(u.pathname);
+  return u.origin === RELATIVE ? u.pathname + u.search : u.toString();
+}
+
+/** Événement tel que PostHog le prépare dans le navigateur, avant l'envoi. */
+export interface CapturedEvent {
+  event: string;
+  properties?: Record<string, unknown>;
+  $set?: Record<string, unknown>;
+  $set_once?: Record<string, unknown>;
+}
+
+const URL_KEY = /url|referrer|pathname|href/i;
+const KEPT_ATTRS = new Set(["class", "id", "href", "type", "role", "name"]);
+/** Texte d'un élément cliqué ou attribut parlant (aria-label, title, alt, data-…) : retirés dans l'espace organisateur. */
+const isText = (k: string) =>
+  k === "$el_text" ||
+  k === "text" ||
+  (k.startsWith("attr__") && !KEPT_ATTRS.has(k.slice(6)));
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object";
+
+function cleanUrls(bag: Record<string, unknown>) {
+  for (const [k, v] of Object.entries(bag))
+    if (typeof v === "string" && URL_KEY.test(k)) bag[k] = cleanUrl(v);
+}
+
+function scrubElements(p: Record<string, unknown>, hide: boolean) {
+  if (hide) {
+    delete p.$el_text;
+    delete p.title;
+  }
+  if (Array.isArray(p.$elements))
+    for (const el of p.$elements)
+      if (isRecord(el)) {
+        cleanUrls(el);
+        if (hide) for (const k of Object.keys(el)) if (isText(k)) delete el[k];
+      }
+  if (typeof p.$elements_chain === "string")
+    p.$elements_chain = p.$elements_chain.replace(
+      /([\w$-]+)="((?:[^"\\]|\\.)*)"/g,
+      (pair, k: string, v: string) =>
+        hide && isText(k)
+          ? ""
+          : URL_KEY.test(k)
+            ? `${k}="${cleanUrl(v)}"`
+            : pair,
+    );
+}
+
+/** Adresse des pages dans les enregistrements de session (événements « meta » et « custom » de rrweb). */
+function scrubSnapshots(p: Record<string, unknown>) {
+  if (!Array.isArray(p.$snapshot_data)) return;
+  for (const s of p.$snapshot_data) {
+    if (!isRecord(s) || !isRecord(s.data)) continue;
+    if (typeof s.data.href === "string") s.data.href = cleanUrl(s.data.href);
+    if (isRecord(s.data.payload)) cleanUrls(s.data.payload);
+  }
+}
+
+/**
+ * Dernier contrôle de chaque événement avant son envoi à PostHog (RG-RGPD-04) : rien depuis une page non mesurée ;
+ * adresses réduites aux paramètres de campagne ; dans l'espace organisateur, aucun texte de la page.
+ */
+export function scrubEvent<T extends CapturedEvent>(
+  e: T | null,
+  path: string,
+): T | null {
+  if (!e || !trackingAllowed(path)) return null;
+  for (const bag of [e.properties, e.$set, e.$set_once])
+    if (bag) cleanUrls(bag);
+  if (e.properties) {
+    scrubElements(e.properties, privateArea(path));
+    scrubSnapshots(e.properties);
+  }
+  return e;
 }

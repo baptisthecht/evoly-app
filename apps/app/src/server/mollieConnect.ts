@@ -35,6 +35,7 @@ import {
 import { notify } from "./notifications";
 import { organizationPublicUrl } from "./urls";
 import { getSession } from "./session";
+import { captureFunnelEvent, organizationCreator } from "./productAnalytics";
 
 /**
  * Liaison du compte Mollie d'un organisateur (Mollie Connect pour plateformes, docs/MOLLIE.md, lot 2) : autorisation
@@ -310,6 +311,12 @@ export async function syncMollieAccount(
       syncedAt: new Date(),
     },
   });
+  if (!mollieReady(before) && mollieReady(after))
+    captureFunnelEvent(
+      "payments_ready",
+      await organizationCreator(organizationId),
+      { organization_id: organizationId },
+    );
   if (mollieReady(before) && !mollieReady(after))
     await notify(organizationId, "MOLLIE_ACTION_REQUIRED", {
       title: "Compte Mollie",

@@ -209,7 +209,8 @@ export function LinkActions({
       <FormError state={state} />
       {qr ? (
         <div
-          className="w-48 rounded-md bg-blanc p-2 [&_svg]:h-auto [&_svg]:w-full"
+          // ph-no-capture : le code d'accès au scanner n'apparaît jamais dans une session enregistrée (docs/TRACKING.md)
+          className="ph-no-capture w-48 rounded-md bg-blanc p-2 [&_svg]:h-auto [&_svg]:w-full"
           role="img"
           aria-label={t("qrLabel")}
           dangerouslySetInnerHTML={{ __html: qrSvg }}

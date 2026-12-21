@@ -14,7 +14,7 @@
       necessaryHint: "Connexion et sécurité : toujours actifs.",
       analytics: "Mesure d’audience",
       analyticsHint:
-        "Google Analytics : pages vues et parcours, pour améliorer le site.",
+        "Google Analytics et PostHog : parcours d’une visite à l’autre et sessions rejouées (sans ce que vous saisissez), pour améliorer le site.",
       ads: "Publicité",
       adsHint: "Google Ads : mesurer les inscriptions venues de nos annonces.",
       policy: "Politique cookies",
@@ -31,7 +31,7 @@
       necessaryHint: "Sign-in and security: always on.",
       analytics: "Audience measurement",
       analyticsHint:
-        "Google Analytics: pages viewed and journeys, to improve the site.",
+        "Google Analytics and PostHog: journeys from one visit to the next and session replays (without what you type), to improve the site.",
       ads: "Advertising",
       adsHint: "Google Ads: measure sign-ups that come from our ads.",
       policy: "Cookie policy",
@@ -48,7 +48,7 @@
       necessaryHint: "Aanmelden en beveiliging: altijd actief.",
       analytics: "Bezoekersmeting",
       analyticsHint:
-        "Google Analytics: bekeken pagina’s en trajecten, om de site te verbeteren.",
+        "Google Analytics en PostHog: trajecten van bezoek tot bezoek en herhaalde sessies (zonder wat u typt), om de site te verbeteren.",
       ads: "Advertenties",
       adsHint: "Google Ads: inschrijvingen via onze advertenties meten.",
       policy: "Cookiebeleid",
@@ -65,7 +65,7 @@
       necessaryHint: "Anmeldung und Sicherheit: immer aktiv.",
       analytics: "Reichweitenmessung",
       analyticsHint:
-        "Google Analytics: aufgerufene Seiten und Wege, um die Website zu verbessern.",
+        "Google Analytics und PostHog: Wege von Besuch zu Besuch und Sitzungsaufzeichnungen (ohne Ihre Eingaben), um die Website zu verbessern.",
       ads: "Werbung",
       adsHint: "Google Ads: Anmeldungen über unsere Anzeigen messen.",
       policy: "Cookie-Richtlinie",
@@ -82,7 +82,7 @@
       necessaryHint: "Inicio de sesión y seguridad: siempre activas.",
       analytics: "Medición de audiencia",
       analyticsHint:
-        "Google Analytics: páginas vistas y recorridos, para mejorar el sitio.",
+        "Google Analytics y PostHog: recorridos de una visita a otra y sesiones grabadas (sin lo que escribes), para mejorar el sitio.",
       ads: "Publicidad",
       adsHint:
         "Google Ads: medir los registros que vienen de nuestros anuncios.",
@@ -100,7 +100,7 @@
       necessaryHint: "Accesso e sicurezza: sempre attivi.",
       analytics: "Misurazione del pubblico",
       analyticsHint:
-        "Google Analytics: pagine viste e percorsi, per migliorare il sito.",
+        "Google Analytics e PostHog: percorsi da una visita all’altra e sessioni registrate (senza ciò che digiti), per migliorare il sito.",
       ads: "Pubblicità",
       adsHint:
         "Google Ads: misurare le iscrizioni provenienti dai nostri annunci.",
@@ -118,7 +118,7 @@
       necessaryHint: "Início de sessão e segurança: sempre ativos.",
       analytics: "Medição de audiência",
       analyticsHint:
-        "Google Analytics: páginas vistas e percursos, para melhorar o site.",
+        "Google Analytics e PostHog: percursos de uma visita à outra e sessões gravadas (sem o que escreve), para melhorar o site.",
       ads: "Publicidade",
       adsHint: "Google Ads: medir as inscrições vindas dos nossos anúncios.",
       policy: "Política de cookies",
@@ -151,7 +151,7 @@
   function consent() {
     try {
       var c = JSON.parse(decodeURIComponent(read("evoly_consent") || ""));
-      return c && c.v === 1 ? c : null;
+      return c && c.v === 2 ? c : null;
     } catch (e) {
       return null;
     }
@@ -249,7 +249,7 @@
   source(c0);
   function save(analytics, ads) {
     var c = {
-      v: 1,
+      v: 2, // même version que CONSENT_VERSION (packages/core/src/tracking.ts) : un choix vaut pour le site et l'app
       analytics: analytics,
       ads: ads,
       at: new Date().toISOString(),

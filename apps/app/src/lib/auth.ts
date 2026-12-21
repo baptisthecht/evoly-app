@@ -7,6 +7,7 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import { env } from "./env";
 import { withSocialLocale } from "./socialLocale";
+import { captureFunnelEvent } from "@/server/productAnalytics";
 import { trustedOriginsFor } from "./authOrigins";
 import { hashPassword, verifyPassword } from "./password";
 import { sendEmail } from "@/server/email/send";
@@ -81,6 +82,8 @@ export const auth = betterAuth({
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24, // 24 heures
+    afterEmailVerification: async (user) =>
+      captureFunnelEvent("email_verified", user.id, { method: "email" }),
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
@@ -97,6 +100,16 @@ export const auth = betterAuth({
         // inscription par Google ou Apple : la langue de l'interface, pas le
         // français par défaut (e-mails dans la langue de l'organisateur)
         before: async (user, ctx) => ({ data: withSocialLocale(user, ctx) }),
+        // parcours (docs/TRACKING.md) : inscription par e-mail, Google ou Apple ; l'adresse d'un compte Google ou
+        // Apple est déjà vérifiée
+        after: async (user, ctx) => {
+          const method = ctx?.path?.startsWith("/callback")
+            ? ctx.path.split("/")[2] || "social"
+            : "email";
+          captureFunnelEvent("sign_up", user.id, { method });
+          if (user.emailVerified)
+            captureFunnelEvent("email_verified", user.id, { method });
+        },
       },
     },
   },

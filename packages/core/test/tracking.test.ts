@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   acquisitionFromVisit,
+  cleanPath,
+  cleanUrl,
   cookieDomain,
   CONSENT_VERSION,
   googleConsent,
@@ -8,8 +10,12 @@ import {
   parseAcquisition,
   parseConsent,
   parseEvents,
+  privateArea,
+  replayAllowed,
+  scrubEvent,
   serializeAcquisition,
   serializeConsent,
+  trackingAllowed,
   withoutClickIds,
 } from "../src/tracking";
 
@@ -156,5 +162,202 @@ describe("cookies sur tout le domaine, et événements confirmés", () => {
       "organization_created",
     ]);
     expect(parseEvents(undefined)).toEqual([]);
+  });
+});
+
+describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => {
+  it("jamais sur les pages des acheteurs, le scanner, la billetterie intégrée, le back-office ni les liens à jeton", () => {
+    for (const p of [
+      "/",
+      "/start",
+      "/register",
+      "/verify-email",
+      "/onboarding",
+      "/o/asso/events",
+    ])
+      expect(trackingAllowed(p)).toBe(true);
+    for (const p of [
+      "/integre/evt",
+      "/scanner",
+      "/acces-scanner/x",
+      "/admin/acquisition",
+      "/mon-espace",
+      "/attente/jeton",
+      "/alerte/jeton",
+      "/desinscription/jeton",
+      "/ambassadeur/jeton",
+      "/invitations/jeton",
+      "/reset-password",
+    ])
+      expect(trackingAllowed(p)).toBe(false);
+    expect(trackingAllowed("/scanners-pro")).toBe(true); // une rubrique, pas un début de mot
+    expect(privateArea("/o/asso/orders")).toBe(true);
+    expect(privateArea("/onboarding")).toBe(false);
+    expect(replayAllowed("/o/asso")).toBe(true);
+    expect(replayAllowed("/compte/securite")).toBe(false);
+    expect(replayAllowed("/2fa")).toBe(false);
+    expect(replayAllowed("/mon-espace")).toBe(false);
+  });
+
+  it("adresses : paramètres de campagne seulement, jeton et adresse e-mail retirés", () => {
+    expect(
+      cleanUrl(
+        "https://app.evoly.me/verify-email?email=a%40b.be&utm_source=google#x",
+      ),
+    ).toBe("https://app.evoly.me/verify-email?utm_source=google");
+    expect(cleanUrl("https://app.evoly.me/invitations/jeton-secret?x=1")).toBe(
+      "https://app.evoly.me/invitations",
+    );
+    expect(cleanUrl("/o/asso/orders?q=jean")).toBe("/o/asso/orders");
+    expect(cleanUrl("mailto:acheteur@exemple.be")).toBe("mailto:");
+    expect(cleanUrl("")).toBe("");
+    expect(cleanUrl("http://[")).toBe("");
+    expect(cleanPath("/attente/jeton")).toBe("/attente");
+    expect(cleanPath("/start")).toBe("/start");
+  });
+
+  it("chaque événement : rien depuis une page non mesurée ; adresses nettoyées partout, y compris la personne", () => {
+    expect(scrubEvent(null, "/start")).toBeNull();
+    expect(scrubEvent({ event: "$pageview" }, "/mon-espace")).toBeNull();
+    const e = scrubEvent(
+      {
+        event: "$pageview",
+        properties: {
+          $current_url: "https://app.evoly.me/verify-email?email=a%40b.be",
+          $referrer: "https://app.evoly.me/invitations/jeton",
+          $pathname: "/verify-email",
+          title: "Vérifiez votre adresse",
+        },
+        $set: { $current_url: "https://app.evoly.me/start?utm_campaign=noel" },
+        $set_once: {
+          $initial_referrer: "https://www.google.com/search?q=evoly",
+        },
+      },
+      "/verify-email",
+    )!;
+    expect(e.properties).toEqual({
+      $current_url: "https://app.evoly.me/verify-email",
+      $referrer: "https://app.evoly.me/invitations",
+      $pathname: "/verify-email",
+      title: "Vérifiez votre adresse", // hors de l'espace organisateur : le titre reste
+    });
+    expect(e.$set).toEqual({
+      $current_url: "https://app.evoly.me/start?utm_campaign=noel",
+    });
+    expect(e.$set_once).toEqual({
+      $initial_referrer: "https://www.google.com/search",
+    });
+    expect(scrubEvent({ event: "x" }, "/start")).toEqual({ event: "x" });
+  });
+
+  it("espace organisateur : aucun texte d'un clic (noms des acheteurs), liens gardés sans paramètres", () => {
+    const e = scrubEvent(
+      {
+        event: "$autocapture",
+        properties: {
+          $el_text: "Jeanne Dupont",
+          title: "Commandes",
+          $elements: [
+            {
+              tag_name: "a",
+              $el_text: "Jeanne Dupont",
+              attr__href: "/o/asso/orders/c1?q=jeanne",
+              "attr__aria-label": "Commande de Jeanne Dupont",
+              attr__class: "ligne",
+            },
+            null,
+          ],
+          $elements_chain:
+            'a.ligne:text="Jeanne Dupont"attr__href="/o/asso/orders/c1?q=jeanne"attr__title="Jeanne"attr__class="ligne"nth-child="1"',
+        },
+      },
+      "/o/asso/orders",
+    )!;
+    expect(e.properties).toEqual({
+      $elements: [
+        {
+          tag_name: "a",
+          attr__href: "/o/asso/orders/c1",
+          attr__class: "ligne",
+        },
+        null,
+      ],
+      $elements_chain:
+        'a.ligne:attr__href="/o/asso/orders/c1"attr__class="ligne"nth-child="1"',
+    });
+    // hors de l'espace organisateur : les textes des boutons restent, les adresses sont nettoyées
+    const f = scrubEvent(
+      {
+        event: "$autocapture",
+        properties: {
+          $el_text: "Créer ma billetterie",
+          $elements: [
+            { $el_text: "Créer ma billetterie", attr__href: "/start?email=a" },
+          ],
+          $elements_chain: 'a:text="Créer ma billetterie"href="/start?email=a"',
+        },
+      },
+      "/start",
+    )!;
+    expect(f.properties).toEqual({
+      $el_text: "Créer ma billetterie",
+      $elements: [{ $el_text: "Créer ma billetterie", attr__href: "/start" }],
+      $elements_chain: 'a:text="Créer ma billetterie"href="/start"',
+    });
+  });
+
+  it("enregistrements de session : adresse des pages nettoyée", () => {
+    const e = scrubEvent(
+      {
+        event: "$snapshot",
+        properties: {
+          $snapshot_data: [
+            {
+              type: 4,
+              data: {
+                href: "https://app.evoly.me/verify-email?email=a%40b.be",
+                width: 390,
+              },
+            },
+            {
+              type: 5,
+              data: {
+                tag: "$pageview",
+                payload: { href: "https://app.evoly.me/start?token=x" },
+              },
+            },
+            { type: 3, data: { source: 2 } },
+            { type: 2 },
+            "illisible",
+          ],
+        },
+      },
+      "/verify-email",
+    )!;
+    expect(e.properties!.$snapshot_data).toEqual([
+      {
+        type: 4,
+        data: { href: "https://app.evoly.me/verify-email", width: 390 },
+      },
+      {
+        type: 5,
+        data: {
+          tag: "$pageview",
+          payload: { href: "https://app.evoly.me/start" },
+        },
+      },
+      { type: 3, data: { source: 2 } },
+      { type: 2 },
+      "illisible",
+    ]);
+    expect(
+      scrubEvent(
+        { event: "$snapshot", properties: { $snapshot_data: "x" } },
+        "/start",
+      ),
+    ).toEqual({
+      event: "$snapshot",
+      properties: { $snapshot_data: "x" },
+    });
   });
 });

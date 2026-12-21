@@ -11,6 +11,7 @@ import {
 } from "@evoly/core";
 import { findPromotionFor, OFFER_COOKIE, redeemPromotion } from "./promotions";
 import type { Prisma } from "@evoly/db";
+import { captureFunnelEvent } from "./productAnalytics";
 
 /** Version des conditions d'utilisation et de l'accord de sous-traitance acceptée à la création (RG-LEG-05). */
 export const TERMS_VERSION = "2026-12"; // conditions d'utilisation : Evoly gratuit pour l'organisateur, frais de service payés par l'acheteur
@@ -114,6 +115,15 @@ export async function createOrganization(
     };
   });
 
+  captureFunnelEvent("organization_created", userId, {
+    organization_id: org.id,
+    organization_slug: org.slug,
+    country: country.code,
+    type: input.type,
+    source: acquisition?.source ?? null,
+    medium: acquisition?.medium ?? null,
+    campaign: acquisition?.campaign ?? null,
+  });
   await audit({
     action: "organization.created",
     organizationId: org.id,

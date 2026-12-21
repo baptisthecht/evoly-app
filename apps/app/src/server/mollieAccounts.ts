@@ -11,6 +11,7 @@ import {
   type MollieTokens,
 } from "@/lib/mollie";
 import { sealer } from "@/lib/seal";
+import { captureFunnelEvent, organizationCreator } from "./productAnalytics";
 
 /**
  * Comptes Mollie des organisateurs (docs/MOLLIE.md) : jetons OAuth chiffrés en base. Le jeton d'accès vaut une heure et
@@ -67,11 +68,18 @@ export async function saveMollieAuthorization(input: {
           canReceiveSettlements: false,
         }),
   };
-  return db.mollieAccount.upsert({
+  const saved = await db.mollieAccount.upsert({
     where: { organizationId: input.organizationId },
     create: { organizationId: input.organizationId, ...data },
     update: data,
   });
+  if (!sameAccount)
+    captureFunnelEvent(
+      "payments_connected",
+      await organizationCreator(input.organizationId),
+      { organization_id: input.organizationId, testmode: input.testmode },
+    );
+  return saved;
 }
 
 /** Jeton d'accès valable pour ce compte, renouvelé au besoin. */

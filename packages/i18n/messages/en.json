@@ -3492,7 +3492,7 @@
     "necessary": "Necessary",
     "necessaryHint": "Sign-in and security: always on.",
     "analytics": "Audience measurement",
-    "analyticsHint": "Google Analytics: pages viewed and journeys, to improve the site.",
+    "analyticsHint": "Google Analytics and PostHog: journeys from one visit to the next and session replays (without what you type), to improve the site.",
     "ads": "Advertising",
     "adsHint": "Google Ads: measure sign-ups that come from our ads.",
     "policy": "Cookie policy",

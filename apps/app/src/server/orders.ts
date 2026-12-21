@@ -33,6 +33,11 @@ import { flagIfNameMatches } from "./blockedBuyers";
 import { createBytesCache } from "@/lib/bytesCache";
 import { themeForEvent } from "./brand";
 import { inkOn } from "@evoly/ui";
+import {
+  captureFunnelEvent,
+  organizationCreator,
+  productAnalyticsEnabled,
+} from "./productAnalytics";
 
 export function ticketsUrl(
   org: { subdomain: string | null; slug: string },
@@ -465,6 +470,28 @@ export async function afterOrderPaid(orderId: string): Promise<void> {
     await flagIfNameMatches(orderId).catch((err) =>
       console.error("personne bloquée", orderId, safeError(err)),
     );
+  // parcours de l'organisateur : sa première commande payée (même règle que l'acquisition, toutes sources)
+  if (o && productAnalyticsEnabled()) {
+    const paid = await db.order.findMany({
+      where: {
+        organizationId: o.organizationId,
+        status: { in: ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"] },
+      },
+      select: { id: true },
+      take: 2,
+    });
+    if (paid.length === 1)
+      captureFunnelEvent(
+        "first_ticket_sold",
+        await organizationCreator(o.organizationId),
+        {
+          organization_id: o.organizationId,
+          event_id: o.eventId,
+          amount_minor: o.totalMinor,
+          source: o.source,
+        },
+      );
+  }
   if (o && o.source === "ONLINE") {
     // billets offerts et reventes : pas de notification de vente
     await notifyNewOrder(o.organizationId, {

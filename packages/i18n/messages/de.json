@@ -3492,7 +3492,7 @@
     "necessary": "Notwendig",
     "necessaryHint": "Anmeldung und Sicherheit: immer aktiv.",
     "analytics": "Reichweitenmessung",
-    "analyticsHint": "Google Analytics: aufgerufene Seiten und Wege, um die Website zu verbessern.",
+    "analyticsHint": "Google Analytics und PostHog: Wege von Besuch zu Besuch und Sitzungsaufzeichnungen (ohne Ihre Eingaben), um die Website zu verbessern.",
     "ads": "Werbung",
     "adsHint": "Google Ads: Anmeldungen über unsere Anzeigen messen.",
     "policy": "Cookie-Richtlinie",

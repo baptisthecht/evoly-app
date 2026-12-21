@@ -3492,7 +3492,7 @@
     "necessary": "Noodzakelijk",
     "necessaryHint": "Aanmelden en beveiliging: altijd actief.",
     "analytics": "Bezoekersmeting",
-    "analyticsHint": "Google Analytics: bekeken pagina’s en trajecten, om de site te verbeteren.",
+    "analyticsHint": "Google Analytics en PostHog: trajecten van bezoek tot bezoek en herhaalde sessies (zonder wat u typt), om de site te verbeteren.",
     "ads": "Advertenties",
     "adsHint": "Google Ads: inschrijvingen via onze advertenties meten.",
     "policy": "Cookiebeleid",

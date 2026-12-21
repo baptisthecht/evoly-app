@@ -1,10 +1,13 @@
 import {
   CONSENT_COOKIE,
+  CONSENT_VERSION,
   EVENT_COOKIE,
   parseAcquisition,
   parseConsent,
   SOURCE_COOKIE,
 } from "@evoly/core";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
@@ -84,6 +87,16 @@ describe("bandeau de consentement (RGPD, ePrivacy)", () => {
     ).toEqual([true, true, false]);
   });
 
+  it("une seule version du choix : l'app, le site vitrine et les parcours complets (RG-RGPD-04)", () => {
+    // une version en retard ferait revenir le bandeau à chaque page du site, ou sur les boutons des parcours complets
+    const root = resolve(__dirname, "../../../..");
+    const site = readFileSync(resolve(root, "apps/web/tracking.js"), "utf8");
+    const e2e = readFileSync(resolve(root, "apps/app/e2e/fixtures.ts"), "utf8");
+    expect(site).toContain(`c.v === ${CONSENT_VERSION} ?`);
+    expect(site).toContain(`v: ${CONSENT_VERSION},`);
+    expect(e2e).toContain(`v: ${CONSENT_VERSION},`);
+  });
+
   it("choix déjà fait : pas de bandeau ; billetterie intégrée et scanner : rien du tout", async () => {
     const Tracking = await load();
     const a = render(
@@ -100,7 +113,16 @@ describe("bandeau de consentement (RGPD, ePrivacy)", () => {
     );
     expect(screen.queryByRole("dialog")).toBeNull();
     clearCookies();
-    for (const path of ["/integre/club/gala", "/scanner", "/acces-scanner/x"]) {
+    // RG-RGPD-04 : ni bandeau ni mesure sur les pages des acheteurs, le back-office et les liens à jeton
+    for (const path of [
+      "/integre/club/gala",
+      "/scanner",
+      "/acces-scanner/x",
+      "/mon-espace",
+      "/attente/jeton",
+      "/admin",
+      "/invitations/jeton",
+    ]) {
       nav.path = path;
       const r = render(
         <Fr>
@@ -164,7 +186,7 @@ describe("Google en mode Consentement v2, source des visites, événements confi
     );
     const Tracking = await load();
     const consent = (analytics: boolean, ads: boolean) =>
-      (document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: 1, analytics, ads, at: "x" }))}; Path=/`);
+      (document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics, ads, at: "x" }))}; Path=/`);
     const a = render(
       <Fr>
         <Tracking />

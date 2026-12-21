@@ -1,0 +1,220 @@
+import { CONSENT_COOKIE, CONSENT_VERSION } from "@evoly/core";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fr from "../../../../packages/i18n/messages/fr.json";
+import { Fr } from "./intl";
+
+const nav = vi.hoisted(() => ({ path: "/start" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
+const t = (fr as unknown as Record<string, Record<string, string>>).consent!;
+const KEY = "phc_essai";
+
+const clearCookies = () =>
+  document.cookie
+    .split(";")
+    .forEach(
+      (c) =>
+        (document.cookie = `${c.split("=")[0]!.trim()}=; Max-Age=0; Path=/`),
+    );
+const go = (path: string) => {
+  nav.path = path;
+  window.history.pushState({}, "", path);
+};
+const consent = (analytics: boolean) =>
+  (document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics, ads: false, at: "x" }))}; Path=/`);
+
+/** PostHog tel que son script le laisse dans la page : seules les fonctions utilisées par Evoly. */
+function fakePostHog(optedIn = false) {
+  let id = "anonyme";
+  return {
+    init: vi.fn(),
+    opt_in_capturing: vi.fn(() => void (optedIn = true)),
+    opt_out_capturing: vi.fn(() => void (optedIn = false)),
+    has_opted_in_capturing: () => optedIn,
+    startSessionRecording: vi.fn(),
+    stopSessionRecording: vi.fn(),
+    identify: vi.fn((u: string) => void (id = u)),
+    register: vi.fn(),
+    get_distinct_id: () => id,
+  };
+}
+type Fake = ReturnType<typeof fakePostHog>;
+type Config = {
+  loaded: (p: Fake) => void;
+  before_send: (e: unknown) => unknown;
+  session_recording: {
+    maskTextFn: (s: string) => string;
+    maskCapturedNetworkRequestFn: (r: { name: string }) => { name: string };
+  };
+} & Record<string, unknown>;
+
+beforeEach(() => {
+  clearCookies();
+  localStorage.clear();
+  sessionStorage.clear();
+  document.getElementById("evoly-posthog")?.remove();
+  delete window.posthog;
+  go("/start");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+async function load(
+  env: Record<string, string> = { NEXT_PUBLIC_POSTHOG_KEY: KEY },
+) {
+  for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
+  vi.resetModules();
+  const { Tracking } = await import("@/components/tracking/Tracking");
+  const { IdentifyVisitor } =
+    await import("@/components/tracking/IdentifyVisitor");
+  return { Tracking, IdentifyVisitor };
+}
+/** Le script de PostHog arrive : il initialise PostHog, qui rappelle Evoly une fois prêt. */
+function scriptLoaded(ph: Fake): Config {
+  const s = document.getElementById("evoly-posthog") as HTMLScriptElement;
+  window.posthog = ph as unknown as typeof window.posthog;
+  act(() => void s.onload!(new Event("load")));
+  const [key, config] = ph.init.mock.calls[0] as [string, Config];
+  expect(key).toBe(KEY);
+  act(() => config.loaded(ph));
+  return config;
+}
+
+describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04)", () => {
+  it("sans clé : rien n'est chargé ; avec clé : par le relais de l'app, en mode sans cookie tant que rien n'est accepté", async () => {
+    const off = await load({});
+    const a = render(
+      <Fr>
+        <off.Tracking />
+      </Fr>,
+    );
+    expect(document.getElementById("evoly-posthog")).toBeNull();
+    a.unmount();
+
+    const { Tracking } = await load();
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    const s = document.getElementById("evoly-posthog") as HTMLScriptElement;
+    expect(s.getAttribute("src")).toBe("/relais/static/array.js");
+    const ph = fakePostHog();
+    const config = scriptLoaded(ph);
+    expect(config).toMatchObject({
+      api_host: "/relais",
+      ui_host: "https://eu.posthog.com",
+      cookieless_mode: "on_reject",
+      opt_out_capturing_by_default: true,
+      person_profiles: "identified_only",
+      disable_session_recording: true,
+      enable_recording_console_log: false,
+      session_recording: { maskAllInputs: true, maskTextSelector: "*" },
+    });
+    // aucun choix : ni accord, ni compte reconnu, ni session enregistrée, rien de gardé sur l'appareil
+    expect(ph.opt_in_capturing).not.toHaveBeenCalled();
+    expect(ph.startSessionRecording).not.toHaveBeenCalled();
+    expect(ph.stopSessionRecording).toHaveBeenCalled();
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+    // dernier contrôle de chaque événement : adresses nettoyées ; rien depuis une page d'acheteur
+    expect(
+      config.before_send({
+        event: "$pageview",
+        properties: { $current_url: "http://localhost/start?email=a%40b.be" },
+      }),
+    ).toEqual({
+      event: "$pageview",
+      properties: { $current_url: "http://localhost/start" },
+    });
+    expect(config.session_recording.maskTextFn("Jeanne")).toBe("Jeanne");
+    expect(
+      config.session_recording.maskCapturedNetworkRequestFn({
+        name: "http://localhost/api/x?q=jeanne",
+      }),
+    ).toEqual({ name: "http://localhost/api/x" });
+    go("/o/asso/orders");
+    expect(config.session_recording.maskTextFn("Jeanne D.")).toBe("****** **");
+    go("/mon-espace");
+    expect(config.before_send({ event: "$pageview" })).toBeNull();
+  });
+
+  it("accord dans le bandeau : mesure complète, compte et organisation reconnus, sessions enregistrées sauf réglages du compte", async () => {
+    go("/o/asso");
+    const { Tracking, IdentifyVisitor } = await load();
+    const r = render(
+      <Fr>
+        <Tracking />
+        <IdentifyVisitor id="u1" organizationId="o1" organizationSlug="asso" />
+      </Fr>,
+    );
+    const ph = fakePostHog();
+    scriptLoaded(ph);
+    expect(ph.identify).not.toHaveBeenCalled(); // sans accord : jamais reconnu
+    fireEvent.click(screen.getByRole("button", { name: t.accept }));
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
+    expect(ph.identify).toHaveBeenCalledWith("u1");
+    expect(ph.register).toHaveBeenCalledWith({
+      organization_id: "o1",
+      organization_slug: "asso",
+    });
+    expect(ph.startSessionRecording).toHaveBeenCalled();
+    // page suivante : déjà reconnu, pas de nouvel accord ; réglages du compte : enregistrement arrêté
+    ph.stopSessionRecording.mockClear();
+    go("/compte/securite");
+    r.rerender(
+      <Fr>
+        <Tracking />
+        <IdentifyVisitor id="u1" organizationId="o1" organizationSlug="asso" />
+      </Fr>,
+    );
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
+    expect(ph.identify).toHaveBeenCalledTimes(1);
+    expect(ph.stopSessionRecording).toHaveBeenCalled();
+  });
+
+  it("accord retiré (ou donné puis refusé ailleurs) : retour au mode sans cookie, tout ce que PostHog gardait est effacé", async () => {
+    consent(false);
+    localStorage.setItem(`ph_${KEY}_posthog`, "{}");
+    sessionStorage.setItem(`ph_${KEY}_window_id`, "w");
+    localStorage.setItem("evoly_autre", "gardé");
+    document.cookie = `ph_${KEY}_posthog=x; Path=/`;
+    const { Tracking } = await load();
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    const ph = fakePostHog(true);
+    scriptLoaded(ph);
+    expect(ph.opt_out_capturing).toHaveBeenCalled();
+    expect(localStorage.getItem(`ph_${KEY}_posthog`)).toBeNull();
+    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem("evoly_autre")).toBe("gardé");
+    expect(document.cookie).not.toContain("ph_");
+  });
+
+  it("déjà accepté à une visite précédente : mode complet dès l'arrivée, sans redemander", async () => {
+    consent(true);
+    const { Tracking } = await load();
+    const a = render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const ph = fakePostHog();
+    scriptLoaded(ph);
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
+    expect(ph.startSessionRecording).toHaveBeenCalled();
+    // retour sur une page mesurée après une page d'acheteur : le script n'est pas rechargé
+    a.unmount();
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    expect(document.querySelectorAll("#evoly-posthog")).toHaveLength(1);
+  });
+});

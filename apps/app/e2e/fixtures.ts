@@ -20,7 +20,8 @@ const CONSENT = [
     name: "evoly_consent",
     value: encodeURIComponent(
       JSON.stringify({
-        v: 1,
+        // CONSENT_VERSION de packages/core/src/tracking.ts : une autre version ferait revenir le bandeau
+        v: 2,
         analytics: false,
         ads: false,
         at: "2026-10-21T00:00:00.000Z",

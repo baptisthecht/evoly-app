@@ -8,6 +8,7 @@ import Link from "next/link";
 import { unreadCount } from "@/server/notifications";
 import { db } from "@/lib/db";
 import { requireOrgContext } from "@/server/context";
+import { IdentifyVisitor } from "@/components/tracking/IdentifyVisitor";
 import { ThemePro } from "@/components/theme/ThemePro";
 import { effectivePlan } from "@evoly/core";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
@@ -119,6 +120,13 @@ export default async function OrgLayout({
         </>
       }
     >
+      {ctx.supportView ? null : (
+        <IdentifyVisitor
+          id={ctx.user.id}
+          organizationId={ctx.organization.id}
+          organizationSlug={ctx.organization.slug}
+        />
+      )}
       {pastDue ? (
         <a
           href={`/o/${orgSlug}/billing`}

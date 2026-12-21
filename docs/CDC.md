@@ -492,11 +492,12 @@ Repris de la charte Evoly et du site. Il est implémenté une seule fois dans `p
 
 - Données hébergées dans l'Union européenne.
 - Evoly est responsable de traitement pour les comptes des organisateurs ; elle agit comme sous-traitant de l'organisateur pour les données des participants. Un accord de sous-traitance est annexé aux conditions d'utilisation.
-- Liste des sous-traitants publiée (Mollie, Resend, Cloudflare, hébergeur, Sentry).
+- Liste des sous-traitants publiée (Mollie, Resend, Cloudflare, hébergeur, Sentry, PostHog).
 - **RG-RGPD-01** : consentement marketing recueilli par une case non cochée lors de l'achat, horodaté, avec sa source (`Contact`).
 - **RG-RGPD-02** : droit d'accès, de rectification, d'effacement et d'export traités sous 30 jours. Les données comptables (commandes) sont anonymisées plutôt que supprimées pendant la durée légale de conservation.
 - **RG-RGPD-03** : aucune donnée personnelle dans les journaux techniques et les outils de suivi d'erreurs.
-- **RG-RGPD-04** : bandeau cookies : seuls les cookies nécessaires sans consentement ; mesure d'audience uniquement après accord.
+- **RG-RGPD-04** : bandeau cookies : sans accord, seulement les cookies nécessaires et une mesure d'audience sans cookie ni stockage sur l'appareil (PostHog : visiteurs du jour comptés par une empreinte, sans compte reconnu ni session enregistrée) ; avec accord, la mesure complète (Google Analytics, cookie de PostHog, compte reconnu, sessions enregistrées sans les saisies ni les textes de l'espace organisateur) et la publicité ; jamais sur les pages des acheteurs, la billetterie intégrée, le scanner, le back-office ni les liens à jeton ; adresses transmises réduites aux paramètres de campagne.
+- **RG-RGPD-05** : étapes du parcours d'un organisateur (inscription, adresse vérifiée, organisation créée, événement créé puis publié, Mollie relié puis prêt, premier billet vendu) envoyées par le serveur à PostHog sous l'identifiant interne du compte, jamais son adresse e-mail ni une donnée d'acheteur ; une panne de PostHog ne bloque rien.
 
 ### 7.8 Conformité commerciale
 
