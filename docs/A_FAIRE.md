@@ -6,20 +6,27 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 
 - Google Ads : sous 48 heures, les conversions « Organisation créée » (principale) et « Inscription » (secondaire)
   doivent passer de « Inactive » à l'enregistrement ; dans deux ou trois semaines, rapport « Performances des éléments »
-  de l'annonce (remplacer les titres classés « Faible ») ; le 31 mars 2027, fin de l'offre de lancement : retirer le
-  titre « 3 mois de Pro offerts ».
+  de l'annonce (remplacer les titres classés « Faible »). Le titre « 3 mois de Pro offerts », s'il est encore dans
+  l'annonce, est à retirer dès maintenant : le nouveau modèle est en ligne et le Pro n'est plus proposé (par
+  exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni commission », dans la limite de 30 caractères).
+- Vente sur place : sans date de fermeture des ventes, la caisse refuse de vendre dès le début de l'événement
+  (`checkCart` de `packages/core/src/cart.ts` ferme la vente à `startsAt`, et `apps/app/src/server/boxOffice.ts` passe
+  par la même réservation). Un cercle qui vend à l'entrée pendant son TD en serait bloqué. À vérifier sur un
+  événement de test, puis corriger (la caisse vend pendant l'événement) ou le dire dans l'écran de la caisse ; en
+  attendant, les maquettes des pages par type d'événement conseillent de régler la fermeture après le début (relevé
+  le 21 décembre 2026).
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 
 Décidé le 13 décembre 2026 : plus d'abonnement ni de commission, une seule formule gratuite, des frais de service de
 0,49 € + 3 % (plafond 1,49 €) payés par l'acheteur. Les lots 1 à 5 sont codés le 13 décembre 2026 (calcul, achat,
-organisateur, site vitrine et textes légaux, administration), pas encore envoyés ni déployés. Règles : `docs/CDC.md`
-(section 3) ; décisions, valeurs par défaut et limites connues : `docs/FRAIS_DE_SERVICE.md`.
+organisateur, site vitrine et textes légaux, administration) et envoyés sur main le 14 décembre ; le site en ligne
+affiche le nouveau modèle (vu de l'extérieur le 20 décembre 2026). Règles : `docs/CDC.md` (section 3) ; décisions,
+valeurs par défaut et limites connues : `docs/FRAIS_DE_SERVICE.md`.
 
-1. **Envoyer et déployer.** Envoi sur main (garde d'envoi), puis, par le porteur, sur le serveur, dans `/opt/evoly` :
-   - `ops/backup.sh` (sauvegarde avant la migration `20261213100000_frais_de_service`, qui n'ajoute que des colonnes) ;
-   - `ops/deploy.sh` (la migration `20261213110000_offres_commerciales_desactivees` désactive toutes les offres
-     commerciales, dont l'offre payante à 1 € ; l'association qui l'a payée garde ses 3 mois, sans renouvellement) ;
+1. **Après le déploiement**, à faire par le porteur si ce n'est pas déjà fait (la migration
+   `20261213110000_offres_commerciales_desactivees` a désactivé toutes les offres commerciales, dont l'offre payante
+   à 1 € ; l'association qui l'a payée garde ses 3 mois, sans renouvellement) :
    - ouvrir `/admin/frais` et vérifier la grille (3 %, 0,49 € et 1,49 € en euros) ;
    - supprimer les organisations de test depuis leur fiche du back-office (« Supprimer l'organisation », case des
      comptes cochée pour supprimer aussi les comptes de test) ; une organisation de test abonnée par Mollie se résilie
@@ -45,6 +52,87 @@ organisateur, site vitrine et textes légaux, administration), pas encore envoy�
    - pays hors Union européenne (Suisse, Royaume-Uni) : aucune TVA calculée et vente non bloquée ;
    - événement en ligne : TVA du pays de l'organisation, à confirmer avec la position sur la TVA ;
    - réglage « prix frais compris dès la liste des tarifs » (RG-FEE-22), pas encore codé.
+
+## Nouveau site vitrine et nouvelle charte : avant la mise en ligne
+
+Demandé par le porteur le 19 décembre 2026, pendant les maquettes de la page d'accueil (`UIUX/page-accueil.html`) et
+de la page Fonctionnalités (`UIUX/fonctionnalites.html`), validées le jour même. À faire avant de publier le nouveau
+site :
+
+1. **Référencement (SEO), au maximum** : la priorité du porteur. Veille complète le 20 décembre 2026, d'où le plan du
+   site, les mots clés des 7 langues, la liste de contrôle pour le code et les outils de test : `docs/SEO.md`. Le
+   même jour, le contrôle SEO (`apps/web/tools/seo.py`) a trouvé le lien hreflang « fr » faux sur les 54 versions
+   traduites des pages intérieures, corrigé dans `apps/web/i18n.py` mais pas envoyé : le porteur ne touche plus au
+   site actuel, qui va disparaître, et met tout l'effort sur le nouveau (20 décembre 2026) ; la correction est gardée
+   pour le nouveau site. À faire par le porteur, guidé une étape à la fois (« Démarches du porteur » dans
+   `docs/SEO.md`) : Search Console (propriété de domaine, sitemap, indexation redemandée pour les pages qui citent le
+   prix, l'index gardant l'ancien tarif), Bing Webmaster Tools, Ahrefs Webmaster Tools, clés des API de Google dans le
+   `.env`, volumes du Keyword Planner. Les deux points laissés à décider (le lien de l'accueil vers la page guide,
+   quand une nouvelle organisation devient indexable) suivent les recommandations de `docs/SEO.md` : le porteur s'en
+   remet à Claude, le 20 décembre 2026.
+2. **Suivi complet des visiteurs**, une fois les pages finies : clics et parcours, pour comprendre les visiteurs et
+   améliorer la conversion jusqu'à l'organisation créée (en plus des conversions Google Ads déjà en place). Outil et
+   consentement à choisir dans le respect du RGPD. Pour la création rapide : chaque marche, de la barre touchée au
+   premier billet vendu (chaque question, chaque « Plus tard », compte, création, publication), et des tests A/B avec
+   un groupe témoin. Pour le porteur (20 décembre 2026), c'est un gros sujet, pas une idée parmi d'autres : le
+   réfléchir à part avant de coder (marches suivies, outil et hébergement, consentement, tests). Premiers tests, contre
+   leur absence : « Voir ma page » avant le compte et les trois lignes après le compte, gardés par le porteur après
+   essai le 20 décembre 2026 ; neutres, ils partent. Le lien « Gérer les cookies », promis par la politique cookies en
+   bas de chaque page, est ajouté par `apps/web/tracking.js` dans `.footer__nav` : le pied du nouveau site doit le
+   recevoir. Veille faite le 21 décembre 2026 : rapport « Suivi des visiteurs et tests AB » et notes dans `marketing/`
+   (hors du dépôt), avec les règles des deux premiers tests A/B, fixées d'avance. Choix du porteur le jour même :
+   **PostHog** (région UE), une mesure sans cookie pour tous et la mesure complète après accord. Branché le jour même
+   dans l'application (`docs/TRACKING.md`, RG-RGPD-04, RG-RGPD-05) : relais par Caddy sur `app.evoly.me/relais`,
+   mode sans cookie sans accord, compte reconnu et sessions rejouées après accord (saisies et textes de l'espace
+   organisateur masqués), huit étapes du parcours envoyées par le serveur, choix du bandeau redemandé (version 2).
+   Google Analytics 4 et Google Ads restent tels quels (mode de consentement avancé). Reste : le compte PostHog du
+   porteur et sa clé (« Comptes à créer » dans `docs/TRACKING.md`), la vérification en production, puis PostHog sur le
+   nouveau site et dans le nouveau parcours de création (chaque marche, tests A/B évalués par le serveur).
+3. **Les autres pages du site** : plan du site du 20 décembre 2026 (« Plan du site » dans `docs/SEO.md`), accepté
+   par le porteur le jour même. Son choix pour les maquettes : un gabarit par type de page (le même cadre partout, un
+   contenu propre à chaque type), en commençant par le guide et les tarifs (l'accueil et Fonctionnalités existent
+   déjà). Maquettes du 21 décembre 2026 dans `UIUX/gabarits.html` : le guide en trois variantes, les tarifs en deux,
+   puis une page de fonction, une par public, un comparatif et une page de texte. Son choix le jour même : le guide pas
+   à pas et les tarifs « le 0 € » ; sa règle : les frais de l'acheteur et Mollie restent discrets (`docs/DECISIONS.md`).
+   Les autres pages de chaque famille le jour même : vingt maquettes (`UIUX/page-*.html`, regroupées par famille dans
+   `UIUX/gabarits.html`) ; avec le haut « en guide », les 27 pages sont validées par le porteur le soir même. Plus
+   tard : les pages par type d'événement des autres langues, les
+   nouveaux comparatifs (PassPass, Yurplan, Shotgun) et les outils gratuits.
+4. **La suite de la barre de création rapide** (« Créer mon événement ») : un parcours très efficace, avec le moins de
+   clics possible jusqu'à l'événement créé, pour convertir au maximum. Quatre parcours proposés le 19 décembre 2026
+   (`UIUX/creation-rapide.html`) ; le porteur garde le 2 (« Une question à la fois »). Deuxième tour le jour même
+   (`UIUX/creation-rapide-tour-2.html`) : moins d'actions, « Plus tard », Google One Tap, relié à la page d'accueil
+   par une animation, 26 propositions pour convertir plus. Son verdict le 20 décembre : toutes retenues, oui aux six
+   décisions, intégré le jour même (détail dans `docs/DECISIONS.md`) ; après essai, il garde « Voir ma page » avant le
+   compte et les trois lignes après le compte. Pour la production, dans cet ordre :
+   - `/start` sous evoly.me (transition native entre les pages, prérendu par Chrome), avec sa session : un cookie
+     posé sur evoly.me, ou un jeton à usage unique vers app.evoly.me. C'est aussi ce qui permet à la page d'accueil
+     de lire le brouillon (localStorage de la même origine) ; sinon, un cookie posé sur `.evoly.me`. Au moins,
+     renvoyer l'en-tête `Supports-Loading-Mode: credentialed-prerender` sur `/start`.
+   - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil.
+   - « Voir ma page » avant le compte (la page de vente en brouillon) ; après le compte, les trois lignes qui se
+     cochent, chacune quand l'étape est vraiment faite.
+   - Le brouillon gardé sept jours sur l'appareil, « Reprendre » sur la page d'accueil, une croix qui le supprime ; il
+     est aussi repris au rechargement et quand on retape le même événement, et effacé, avec la saisie gardée de la
+     barre, à la création du compte.
+   - Une règle de gestion à changer (cahier des charges, traçabilité) : publier ne demande plus Mollie ; la vente d'un
+     événement payant s'ouvre quand Mollie accepte les paiements, billets « bientôt en vente » d'ici là.
+   - Le partage à la publication (story Instagram, deux légendes), un seul rappel par e-mail sur demande (le
+     lendemain à 18 h, annulable, désabonnement en un clic), la clé d'accès (WebAuthn) proposée après la publication
+     aux comptes créés par e-mail, la notification du premier billet vendu.
+   - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
+     l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
+     d'Evoly (RG-BRD-03).
+   - Plus tard : proposer d'abord les heures les plus choisies, quand il y aura des données.
+
+   Déjà connu : `/start` ne lit encore aucun des champs envoyés par la barre (`evenement`, `date`, `prix`), la barre
+   n'envoie pas la couleur choisie sur l'aperçu (ses boutons sont hors du formulaire), et `slugify` (`packages/core`)
+   supprime « Œ » (« Œnologique » donne « nologique »). À demander à Mollie : l'accès aux liens clients (Client Links),
+   qui préremplissent l'inscription chez Mollie ; leur documentation les réserve aux partenaires enregistrés et demande
+   un jeton d'accès avancé.
+
+5. **L'application (back-office)** : l'adapter au nouveau design system et à la nouvelle charte (validés le
+   16 décembre 2026), nouveau logo compris (l'ancien, celui de `packages/ui`, y est encore).
 
 ## Passage à Mollie
 
@@ -196,6 +284,13 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 - Paiements par Mollie de bout en bout en mode test : panier payant, page de paiement et retour, refus de la carte,
   paiement sur place par carte, remboursement réel, webhooks, abonnement Pro, liaison complète d'un compte Mollie.
 - Ambassadeurs (vente par le lien d'un ambassadeur, classement) et prévente (code, code épuisé, lien `?prevente=CODE`).
+
+## Plus tard
+
+- **Lettre d'information aux organisations** (demandée par le porteur le 21 décembre 2026) : un outil pour envoyer des
+  nouvelles à tous les clients d'Evoly, les organisations, après un changement du produit ou simplement pour
+  communiquer. Depuis le back-office : choix des destinataires (membres des organisations, par rôle), modèle tiré du
+  nouveau gabarit des e-mails, aperçu et envoi d'essai, envoi par lots, désinscription en un clic, ouvertures et clics.
 
 ## Déjà fait (novembre 2026)
 

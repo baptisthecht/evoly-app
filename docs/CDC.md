@@ -159,7 +159,7 @@ Exemples (euros) :
 | 10,00          | 0,79             | 10,79                     |
 | 20,00          | 1,09             | 21,09                     |
 | 30,00          | 1,39             | 31,39                     |
-| 33,34 et plus  | 1,49 (plafond)   | prix + 1,49               |
+| 33,17 et plus  | 1,49 (plafond)   | prix + 1,49               |
 
 ### 3.3 Frais bancaires
 
@@ -170,7 +170,7 @@ Exemples (euros) :
 
 ### 3.4 Qui paie
 
-- **RG-FEE-20** : les frais de service sont payés par l'acheteur, en plus du prix du billet. Les frais bancaires de Mollie restent à l'organisateur, prélevés par Mollie sur son compte (RG-FEE-10, 11 et 13) ; ils portent sur le montant payé, frais de service compris, soit 1 à 2 centimes de plus par billet payé par carte.
+- **RG-FEE-20** : les frais de service sont payés par l'acheteur, en plus du prix du billet. Les frais bancaires de Mollie restent à l'organisateur, prélevés par Mollie sur son compte (RG-FEE-10, 11 et 13) ; ils portent sur le montant payé, frais de service compris, soit de 0 à 3 centimes de plus par billet payé par carte européenne de particulier, et de 1 à 5 avec les autres cartes.
 - **RG-FEE-21** : les pages de l'organisateur sont au prix du billet : tarifs, commandes, recettes, exports et statistiques. Elles n'affichent ni frais de service, ni frais bancaires, ni montant net ; le champ « Vous percevez », les prix ronds et l'estimation par tarif sont retirés, comme la rubrique « Vos frais » des réglages des paiements.
 - **RG-FEE-22** : côté acheteur, le prix affiché d'un tarif est le prix du billet. Dès qu'un billet payant est choisi, le récapitulatif montre une ligne « Frais de service » et le total à payer, toujours avant le bouton de paiement (sélecteur de billets et panier), avec la mention « non remboursables ». Un réglage de la plateforme permettra d'afficher le prix frais compris dès la liste des tarifs, le jour où il le faudra (pas encore codé). L'offre Partenaire n'a aucun frais de service.
 - **RG-FEE-23** : l'e-mail de confirmation et la page de la commande de l'acheteur détaillent le prix des billets, les frais de service et le total. Les frais y sont présentés comme vendus par Evoly, avec son nom, son adresse, son numéro de TVA (`EVOLY_LEGAL_NAME`, `EVOLY_LEGAL_ADDRESS`, `EVOLY_VAT_NUMBER`) et la TVA comprise.

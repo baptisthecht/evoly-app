@@ -45,7 +45,10 @@ limites connues. Maquettes : [`UIUX/frais-de-service.html`](../UIUX/frais-de-ser
 5. **Transparence** : pas de phrase à l'inscription ni dans l'application. Les frais de service sont expliqués dans
    une question de la FAQ du site (« Comment se rémunère Evoly ? ») et dans les conditions d'utilisation. Titre du
    site : « Billetterie en ligne 100 % gratuite », suivi de « Evoly ne facture ni abonnement ni commission, quel que
-   soit le nombre de billets vendus. », sans liste de fonctions ni mention des acheteurs ou de Mollie.
+   soit le nombre de billets vendus. », sans liste de fonctions ni mention des acheteurs ou de Mollie. Sur le nouveau
+   site, plus discret encore (règle du porteur du 21 décembre 2026) : aucune question, section, étape, tableau ni
+   calculateur consacrés aux frais de l'acheteur ou à Mollie ; une note en petit près de « gratuit » et la fin de la
+   réponse à « Evoly est-il vraiment gratuit ? » (`docs/DECISIONS.md`).
 6. **Remboursements** : on rembourse le billet, jamais les frais de service (le service a été rendu). Si une
    annulation d'événement fâche des acheteurs, le porteur remboursera les frais lui-même, aux frais d'Evoly, et la
    règle sera revue.
@@ -85,13 +88,14 @@ règle de l'ancien modèle a été réécrite ; « supprimée » : elle ne s'app
 | 10,00          | 0,79             | 10,79                     |
 | 20,00          | 1,09             | 21,09                     |
 | 30,00          | 1,39             | 31,39                     |
-| 33,34 et plus  | 1,49 (plafond)   | prix + 1,49               |
+| 33,17 et plus  | 1,49 (plafond)   | prix + 1,49               |
 
 ### Qui paie, et ce que chacun voit
 
 - **RG-FEE-20** (remplace) : les frais de service sont payés par l'acheteur, en plus du prix du billet. Les frais
   bancaires de Mollie restent à l'organisateur, prélevés par Mollie sur son compte (RG-FEE-10, 11 et 13 inchangées ; ils
-  portent sur le montant payé, frais de service compris, soit 1 à 2 centimes de plus par billet payé par carte).
+  portent sur le montant payé, frais de service compris, soit de 0 à 3 centimes de plus par billet payé par carte
+  européenne de particulier, et de 1 à 5 avec les autres cartes).
 - **RG-FEE-21** (remplace) : les pages de l'organisateur sont au prix du billet : tarifs, commandes, recettes,
   exports et statistiques. Elles n'affichent ni frais de service, ni frais bancaires, ni montant net ; le champ « Vous
   percevez », les prix ronds et l'estimation par tarif sont retirés, comme la rubrique « Vos frais » des réglages des

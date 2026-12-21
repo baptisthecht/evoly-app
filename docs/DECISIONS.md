@@ -3,6 +3,490 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 21 décembre 2026 : le haut « en guide » sur toutes les pages
+
+Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte
+« en bref » en haut à droite de chaque page bizarre. Sur une maquette de la page Cercles et TD
+(`UIUX/archives/essai-couleurs-et-vie.html`), il choisit « téléphone incliné sans section de nuit », puis demande que la
+page fasse « un peu + guide » (elle ressemblait trop à l'accueil), et valide la version suivante : « là c'est cool
+ok ». Ce haut est posé le soir même sur toutes les pages :
+
+- Plus de carte en haut à droite (« en bref », « Avec Evoly », « Notre méthode », la fiche du document, la carte des
+  thèmes de l'aide). À sa place, l'iPhone incliné seul, sans notification ni billet devant, avec un écran du produit
+  aux couleurs d'un événement : la page de l'organisation et ses dates (Associations, Cercles et TD), le formulaire du
+  souper, le pass Wallet du bal de rhéto, le décompte avant l'ouverture des ventes, la confirmation de commande (Votre
+  marque), le choix des places (Plan de salle), la page de vente (gala, Prix dynamiques avec le souper du cercle,
+  Billetterie sur votre site, comparatifs, guide), le scanner. Ce n'est jamais, à l'identique, l'écran de la
+  démonstration juste dessous, et chaque page d'une famille a sa couleur.
+- Pas de section de nuit.
+- La barre de création visible dès l'arrivée, à 1440 × 900 comme à 1366 × 768 ; le nom et la date tapés remplissent
+  l'écran du téléphone et sa description, le prix aussi quand l'écran montre un seul prix de tarif. Ses exemples sont
+  ceux de l'événement du téléphone. Les comparatifs gardent leurs boutons.
+- Sous la barre, « Dans ce guide » (« Dans ce comparatif », « Sur cette page », « Les thèmes » pour l'aide) : les
+  parties de la page, numérotées, chacune un lien vers sa section ; au téléphone, une liste après le téléphone. Le
+  numéro de chaque partie, le carré gris du guide pas à pas, est posé au-dessus de son titre, à 16 px.
+- Un seul petit signe de vie, une fois, jamais quand le mouvement est réduit, et seulement là où il est naturel :
+  « Plus que 18 places » qui passe à 15 (Cercles et TD), 12 à 10 (gala), le compteur du scanner qui avance d'une
+  entrée.
+- À propos et les pages légales restent sobres, sans téléphone : leurs informations sont dans le texte, ou en petit
+  sous le chapeau (version, éditeur, contact) ; l'aide a ses six thèmes en sommaire ; le guide pas à pas garde ses
+  étapes, sans sommaire ; les tarifs gardent le grand 0 €.
+- La règle sur les frais et Mollie vaut pour les sommaires : aucune partie n'en parle, et la description du téléphone
+  pour les lecteurs d'écran ne reprend pas la ligne des frais du récapitulatif.
+- Relecture neuve par trois relecteurs qui n'avaient pas vu la conversation (`relecture-familles-1.md` à `-3.md`, dans
+  `UIUX/charte/gabarits-sources.zip`) : 4 bloquants, 13 importants et 24 finitions, tous corrigés sauf ce qui vient de
+  l'accueil validé (cibles de moins de 44 px dans le pied et le menu, carrousel des supports de Votre marque), le texte
+  seul agrandi à 200 %, que la barre et le téléphone du haut supportent mal, comme sur l'essai validé, et une finition :
+  sur Plan de salle et Billetterie sur votre site, le téléphone du haut montre le même type d'écran que la
+  démonstration, avec d'autres données et une autre couleur. Parmi les corrections : la protection anti-robots dite
+  « activable » (elle est éteinte par défaut), la page « Diffusion » et sa rubrique « Sur votre site » à la place d'un
+  onglet « Intégrer » qui n'existe pas, des comparatifs qui n'opposent plus aux concurrents que ce que leurs tableaux
+  prouvent, la colonne des pages légales lisible à 320 px. Non vérifié : Safari, Firefox, vrais téléphones et lecteurs
+  d'écran.
+
+Validé par le porteur le soir même, après les avoir vues : « ok pr les 27 pages ». Prochaine étape : le code du
+nouveau site à partir de ces maquettes.
+
+## 21 décembre 2026 : les autres pages de chaque famille
+
+Le porteur dit « go » pour les autres pages de chaque famille. Vingt maquettes le jour même, chacune sur le gabarit de
+sa famille et avec un contenu propre à sa question, regroupées par famille dans `UIUX/gabarits.html` (fichiers
+`UIUX/page-*.html` ; sources et consignes dans `UIUX/charte/gabarits-sources.zip`).
+
+- Fonctions, sur le modèle du Scanner : Ouverture des ventes, Prix dynamiques, Plan de salle, Votre marque,
+  Billetterie sur votre site. Chacune a une démonstration à essayer (états de la page de vente, paliers, choix des
+  places, réglages de la marque, bouton ou module avec le vrai code d'intégration) et pas de note des frais.
+- Types d'événement, sur le modèle d'Associations, en français seulement : Cercles et TD, Souper et soirée d'ASBL, Bal
+  de rhéto, Gala étudiant et BDE. Chacune a un aperçu relié à la barre de création, des exemples de tarifs (le prix des
+  billets seulement), la prévente et la vente à l'entrée, une liste de contrôle des étapes dans Evoly et la passation
+  au comité suivant ; la note des frais nomme le compte du public (« du cercle », « de l'ASBL », « du BDE »).
+- Comparatifs, sur le modèle d'Eventbrite : Evoly ou Weezevent, Evoly ou Billetweb, Evoly ou HelloAsso, et la page
+  d'ensemble. Chaque fait sur un concurrent vient de ses pages publiques, avec l'adresse et la date de lecture (relevés
+  du 18 octobre et du 20 décembre 2026) ; ce qui n'a pas pu être lu n'est pas comparé, et la page le dit. Le site de
+  HelloAsso n'a pas pu être lu : son modèle est cité d'après son article et une fiche tierce, ses fonctions ne sont
+  pas comparées. La page d'ensemble n'a aucun tableau de frais.
+- Textes, sur le modèle d'À propos : l'aide (42 questions en six thèmes, chaque réponse prouvée par le CDC) et les six
+  pages légales, dont le texte du droit ne change pas (comparé mot à mot aux fichiers de `apps/web/legal/`) ; le nom,
+  l'adresse et le téléphone du porteur y sont remplacés par des repères (« [Prénom Nom] », « [adresse] »,
+  « [téléphone] »).
+- La règle sur les frais et Mollie s'applique partout. Précisée à la relecture : Mollie n'est pas nommé dans les
+  réponses sur les moyens de paiement (« selon ceux qui sont activés sur le compte qui reçoit vos ventes ») ; aucune
+  réponse ne met en avant l'étape du compte Mollie (« Puis-je passer de X à Evoly ? » dit seulement que les prochains
+  événements se créent sur Evoly) ni son examen « au cas par cas ».
+- Rien n'est annoncé sans preuve « fait » dans `docs/TRACABILITE.md` : ni le paiement sans contact sur le téléphone de
+  l'équipe, ni la publication programmée avec compte à rebours, ni les codes de prévente, ni les modèles de salles.
+  Les mentions « Pro » du CDC sont d'anciennes limites : toutes les fonctions sont dites incluses.
+- Les écrans montrés dans les maquettes sont reconstruits d'après les textes du code : rien n'a été vérifié sur le vrai
+  produit ni sur un téléphone.
+
+## 21 décembre 2026 : guide pas à pas, tarifs « le 0 € », frais et Mollie toujours discrets
+
+Le porteur garde le guide pas à pas (`UIUX/gabarit-guide-1.html`) et les tarifs « le 0 € »
+(`UIUX/gabarit-tarifs-2.html`) ; les autres variantes sont dans `UIUX/archives/`, avec leurs sources
+(`gabarits-variantes-sources.zip`). Il pose en même temps une règle pour tout le site : « ne parle jamais des frais
+client en gros, ne fais jamais de section dédié à ça, pareil pour mollie, on veut uniquement en parler discrètement, je
+ne veux pas mettre en avant des freins ».
+
+- Jamais : les frais de service de l'acheteur et Mollie ne sont dans aucun titre, chapeau, description de page, lien,
+  bouton, étape, carte, tableau de frais, graphique, calculateur, exemple chiffré ni texte de question. Aucun autre
+  frein n'est mis en avant : frais non remboursés, vérification du compte Mollie, délais de versement.
+- Seulement : une note en petit près de la promesse « gratuit », une seule par page, suivie de la date de vérification
+  des chiffres (`bloc_frais()` du cadre) ; la fin d'une réponse posée en positif (« Evoly est-il vraiment gratuit ? »,
+  « Comment recevoir l'argent de mes ventes ? ») ; Mollie nommé là où arrive l'argent. Sur un comparatif, les frais sont
+  une rangée sobre en bas du tableau des différences : le visiteur y vient comparer les prix.
+- Toujours vrai : « gratuit » se dit de l'organisateur ; la note reste sur chaque page dont le titre ou le chapeau
+  promet « gratuit » ; jamais « sans frais » ni « 100 % du prix » pour un billet payant. Une page de fonction (Scanner,
+  comme Fonctionnalités) n'a pas de note : son sujet n'est pas le prix, et ses liens mènent aux tarifs.
+- La règle prolonge la décision 5 du 13 décembre (`docs/FRAIS_DE_SERVICE.md`), que les maquettes du 20 et du 21 décembre
+  avaient oubliée ; RG-FEE-24 reste tenue par les réponses des questions et par les CGU.
+- Appliqué aux maquettes :
+  - tarifs : plus de reçu « Qui paie quoi », de courbe des frais, de section Mollie ni de calculateur ; le 0 €, les
+    fonctions incluses, puis les questions ;
+  - guide : plus d'exemple à 10 € ni de frais dans la description, l'« En bref » ou les étapes ; l'étape 3 dit seulement
+    où arrive l'argent ;
+  - comparatif : plus de calculateur ni de section des frais ; la réponse porte sur les vraies différences (la place de
+    marché d'Eventbrite, la vente à son propre public) ;
+  - Associations : plus de tableau des coûts, de reçu ni de carte « Des frais clairs » (remplacée par la revente
+    encadrée) ; le grand 0 € de l'accueil, puis la note ;
+  - À propos : plus de partie sur la rémunération d'Evoly ni de rangée des frais dans la fiche ; le modèle tient dans le
+    chapeau, suivi de la note ;
+  - Scanner : sa réponse sur le prix dit seulement qu'il est inclus ;
+  - accueil : les trois questions sur les frais, la banque et Mollie fondues dans « Evoly est-il vraiment gratuit ? »,
+    plus « Comment recevoir l'argent de mes ventes ? » ;
+  - parcours de création : la carte de la confirmation de commande ne cite plus les frais ;
+  - plan du site (`docs/SEO.md`) : plus de calculateur ni de page sur les frais.
+- Gardé : les écrans réels du produit tels quels (le récapitulatif d'achat « frais de service compris »), « Paiements
+  par Mollie » dans le pied de page, « Relier Mollie » dans le parcours de création, où l'organisateur agit, et les
+  conditions d'utilisation et de vente.
+
+## 21 décembre 2026 : les autres pages du site, un gabarit par type de page
+
+Le 20 décembre, le porteur fige le site actuel : il va disparaître, on n'y touche plus et tout l'effort va au nouveau.
+Il accepte le plan du site de `docs/SEO.md` et choisit, pour les maquettes des nouvelles pages, un gabarit par type de
+page : le même cadre partout, un contenu propre à chaque type, pensé pour la question du visiteur ; d'abord le guide et
+les tarifs, avec des variantes là où Claude hésite. Maquettes livrées le 21 décembre, regroupées dans
+`UIUX/gabarits.html` ; sources, consignes et relectures dans `UIUX/charte/gabarits-sources.zip`.
+
+- Le cadre : la barre du site de la page Fonctionnalités, un fil d'Ariane, l'appel final de l'accueil et un pied de
+  page à quatre colonnes de liens (Découvrir, Fonctions, Comparer, Aide et informations) qui porte les pages du plan.
+  Sur chaque page, les composants de l'accueil : la barre de création (même calendrier, même contrôle du prix ;
+  dans la maquette, elle mène au parcours de création avec ce qui est tapé), les questions, les tableaux A3. Seules
+  les pages de texte, faites pour la lecture (À propos, pages légales), n'ont ni barre de création ni questions.
+- Le guide « Comment créer une billetterie en ligne gratuite ? » en trois variantes : pas à pas (`-1`), outil, avec
+  l'aperçu sur un téléphone et le calcul en direct (`-2`), article, avec un sommaire et la barre posée en bas (`-3`).
+- Les tarifs en deux variantes : le calculateur d'abord (`-1`), le 0 € avec la commande décomposée et la courbe des
+  frais (`-2`).
+- Une page par autre gabarit, modèle de sa famille : fonction (Scanner de billets), public (Associations), comparatif
+  (Evoly ou Eventbrite, chiffres sourcés et datés) et texte (À propos, modèle des pages légales).
+- Les pages n'annoncent que ce que le CDC prouve : la page payante en ligne avant Mollie et le code QR à partager,
+  décidés, n'y sont pas encore. Faits précisés en chemin : les frais valent 1,49 € dès 33,17 € (arrondi au centime,
+  CDC corrigé) ; les 0,14 € de TVA d'un billet à 10 € valent pour un événement en Belgique.
+- Relecture neuve : aucun bloquant ; ses constats sont corrigés (dont le scanner hors ligne, le champ du prix du
+  comparatif, la barre de création absente des tarifs, du scanner et du comparatif, le focus du clavier sur un bloc pas
+  encore apparu). Elle choisirait le guide pas à pas et les tarifs avec calculateur ; le porteur a retenu le guide pas à
+  pas et les tarifs « le 0 € » (section du dessus).
+- Corrigé dans le cadre des gabarits, à reprendre sur l'accueil et Fonctionnalités au codage : le focus du clavier
+  allume aussitôt un bloc pas encore apparu et garde de l'air en bas de l'écran ; la barre refuse un prix payant sous
+  1 € (RG-TKT-01), et le champ ne cite son message d'erreur que quand il s'affiche.
+
+## 20 décembre 2026 : suite de la barre, son verdict sur le tour 2
+
+Son verdict sur les 26 propositions du tour 2, le 20 décembre : toutes retenues, avec des réserves sur quelques-unes,
+et oui aux six décisions. Intégré le jour même dans `UIUX/creation-rapide-tour-2.html` (la page d'ensemble, avec le
+statut de chaque proposition), `-tour-2-1.html` (le parcours), `-tour-2-2.html` (la confirmation de commande) et
+`UIUX/page-accueil.html` ; ce dont il n'est pas sûr s'essaie dans les « Réglages » du parcours. Sources et relectures
+dans `UIUX/charte/creation-rapide-tour-2-sources.zip`. Ses choix après essai, le jour même, sont ci-dessous.
+
+- Ses six décisions, toutes « oui » : `/start` sous evoly.me ; Google One Tap en production ; la page d'un événement
+  payant en ligne avant Mollie (règle de gestion à changer : publier ne demande plus Mollie, la vente d'un événement
+  payant l'attend, billets « bientôt en vente » d'ici là) ; un seul rappel par e-mail, sur demande, le lendemain à
+  18 h ; « Créez votre billetterie » sur la confirmation de commande des acheteurs ; une clé d'accès proposée après le
+  premier code.
+- Intégré : « Publier » avant Mollie ; le partage à la publication (lien, WhatsApp, e-mail, story Instagram aux
+  couleurs de l'événement, code QR, deux légendes prêtes à coller) ; le rappel, annulable ; la clé d'accès, proposée
+  une fois après la publication, seulement pour un compte créé par e-mail ; le premier billet vendu, fêté par une
+  notification ; les boutons Google et Apple dans l'ordre de l'appareil (Apple d'abord sur iPhone, iPad et dans Safari
+  sur Mac).
+- Le brouillon, avec sa condition : gardé sept jours sur l'appareil, proposé par la page d'accueil avec « Reprendre »
+  et une croix qui le supprime en un clic, pour de bon (un simple essai ne revient pas sans cesse) ; recharger la page
+  ou retaper le même événement le reprend aussi. Posée par-dessus la page en haut à l'ordinateur, où elle s'efface dès
+  qu'on commence un autre événement ; tant que le haut de page tient en une colonne (téléphone, tablette), dans la
+  page, juste au-dessus de la barre (par-dessus, elle couvrait le haut de la barre, puis le titre sur une tablette).
+- Ses choix après essai, le jour même, désormais par défaut : « Voir ma page » avant le compte (un lien qui ouvre
+  la page de vente en brouillon ; deux actions de plus pour qui l'ouvre, aucune pour les autres), « Enregistrez Bal
+  des Lumières » comme question du compte, les trois lignes qui se cochent après le compte (en production, chacune
+  quand l'étape est vraiment faite) et la fête marquée à la publication. L'autre option reste dans « Réglages ».
+  Dès que le suivi existe, « Voir ma page » et les trois lignes se mesurent en premier, contre leur absence ; sa
+  règle : si c'est neutre, on ne le met pas. Au téléphone, le lien est sur la ligne de « Retour », à droite.
+- La confirmation de commande : une ligne (A) ou une carte plate (B), après les billets et le récapitulatif, jamais
+  avant eux. Recommandation : B juste après le paiement, A quand la page est rouverte. À trancher : citer les frais de
+  service sur la carte B ; rien quand l'organisateur a retiré la mention d'Evoly (RG-BRD-03) ; deux billets côte à
+  côte sur ordinateur.
+- Plus tard : l'heure la plus courante en premier (il faut des données). À part : la mesure de chaque marche n'est
+  plus une proposition parmi d'autres, c'est un chantier à réfléchir en soi (`docs/A_FAIRE.md`).
+
+## 19 décembre 2026 : suite de la barre, tour 2 (le parcours 2, relié à l'accueil)
+
+Son choix sur le premier tour, le jour même : le parcours 2 (« Une question à la fois »), avec moins de clics et
+« Plus tard » sur chaque question. Sa règle pour toute la suite : de la page d'accueil à l'événement publié, le
+parcours s'optimise pour le taux de conversion (« 1 % c'est 1 % ») ; les biais psychologiques et cognitifs servent,
+jamais une pratique trompeuse (fausse rareté, fausse urgence, fausse preuve sociale, refus culpabilisant, case
+précochée, question écartée reposée sans cesse), interdite en Europe et contraire au ton d'Evoly.
+
+Maquettes : `UIUX/creation-rapide-tour-2.html` (la page d'ensemble : actions, passage animé, 26 propositions pour
+convertir plus, étude et veille, ce qu'on s'interdit, décisions, sources) et `UIUX/creation-rapide-tour-2-1.html`
+(le parcours) ; `UIUX/page-accueil.html` et `UIUX/fonctionnalites.html` y mènent. Sources, étude, veille et relecture
+dans `UIUX/charte/creation-rapide-tour-2-sources.zip`. Son verdict le lendemain : section du 20 décembre.
+
+- Actions depuis la barre remplie jusqu'à l'événement créé : 5 avec Google ou Apple, 4 avec Google One Tap, 6 par
+  e-mail (7, 7 et 8 au premier tour) ; une de moins avec le lieu remis à plus tard.
+- « Plus tard » sur l'heure et sur le lieu ; ce qui est remis revient une seule fois, dans « Avant de publier ». Le nom
+  et la date restent demandés (l'événement n'existe pas sans eux). L'organisation passe après le compte : le nom donné
+  par Google ou Apple est proposé en une touche.
+- Le passage depuis l'accueil : au clic sur « Créer mon événement », tout s'efface sauf le logo, l'iPhone et le
+  billet ; le parcours les reprend au même endroit et les glisse à leur place (0,64 s). Fondu sur téléphone, rien sous
+  « mouvement réduit », la page d'accueil intacte au retour. Chaque bouton « Créer mon événement » de l'accueil emporte
+  la saisie de la barre ; ceux de la page Fonctionnalités mènent à l'arrivée vide.
+- Le haut de page validé ne change pas d'apparence : seul son comportement au clic est nouveau.
+- À sa décision : `/start` sous evoly.me (transition native et prérendu), One Tap en production, la page d'un
+  événement payant en ligne avant Mollie (règle de gestion à changer), un rappel par e-mail pour un événement pas
+  encore publié, « Créez votre billetterie » sur la confirmation de commande, une clé d'accès après le premier code.
+- Recommandation : construire ce parcours avec One Tap et `/start` sous evoly.me, puis le brouillon gardé avec
+  « Reprendre » et la publication comme un moment de partage ; le suivi de chaque marche avant tout le reste.
+
+## 19 décembre 2026 : suite de la barre de création (propositions)
+
+Maquettes : `UIUX/creation-rapide.html` (la page d'ensemble : chiffres, ce qui est commun, ce qui demande sa décision,
+la recherche) et `UIUX/creation-rapide-1.html` à `-4.html`, les quatre parcours jusqu'à l'espace organisateur ;
+sources, recherche et relecture dans `UIUX/charte/creation-rapide-sources.zip`. Son choix le jour même : le
+parcours 2 (section du tour 2, ci-dessus).
+
+- Le point de départ : la barre mène à `/start`, qui ne reprend rien ; environ 14 actions jusqu'à l'événement créé
+  (12 sur la page, puis le lien de la boîte mail), sans Google ni Apple.
+- Les quatre parcours, en actions depuis la barre remplie (avec Google, puis par e-mail) : 1, tout sur un écran
+  (6 et 7) ; 2, une question à la fois (7 et 8) ; 3, le compte d'abord (2 et 3, puis 5 pour compléter dans
+  l'espace organisateur) ; 4, sur la page de vente en brouillon (7 et 8).
+- Communs aux quatre : les champs de la barre repris (la barre doit encore envoyer la couleur, choisie hors de son
+  formulaire) ; pas de mot de passe (Google, Apple, ou un code à 6 chiffres par e-mail, qui vérifie l'adresse) ;
+  l'heure en puces et un seul champ de lieu ; la correction proposée d'une faute de frappe dans l'adresse ; une
+  adresse déjà inscrite connecte, puis fait choisir l'organisation ; les conditions acceptées par une mention ; le
+  type d'organisation reporté à l'étape Mollie ; après le compte, une seule chose à faire (relier Mollie ou publier).
+- À sa décision : le passage sans mot de passe (US-AUTH-01, US-AUTH-03, RG-AUTH-02, RG-AUTH-03 ; durée et nombre
+  d'essais du code à fixer), le type d'organisation plus tard (US-ONB-01), la mention au lieu de la case (RG-LEG-05)
+  et, pour le parcours 3, un brouillon sans heure ni lieu.
+- Recommandation : le parcours 1 pour commencer (le plus proche de `/start`, le moins de travail), puis tester le 3
+  ou le 4 contre lui une fois le suivi des parcours en place.
+
+## 19 décembre 2026 : page d'accueil complète
+
+Maquettes : `UIUX/page-accueil.html`, désormais la page complète (le haut de page validé, puis les sections), et
+`UIUX/fonctionnalites.html` ; sources et relecture dans `UIUX/charte/page-accueil-final-sources.zip`. La page qu'elle
+remplace (le haut de page validé avec les sections du 17 décembre) est archivée dans
+`UIUX/archives/page-accueil-17-decembre-soir.html` ; le générateur part d'elle.
+
+Validée par le porteur le jour même, après la relecture neuve : « Je valide ».
+
+Son choix sur le troisième tour, le jour même :
+
+- Rappels et campagnes : G7, en miroir.
+- Jour J : C2, le scanner à essayer, en clair ; la version de nuit (C6) est écartée, et la page n'a plus de section de
+  nuit.
+- L'ordre allégé qui lui était proposé : les étapes (B1), la personnalisation (E5), les moyens de paiement (A5),
+  l'espace organisateur (I1), le prix (K3), les rappels et les campagnes (G7), la revente (F4), le billet Wallet (H1),
+  le jour J (C2), les fonctions (D3), les questions (M1), l'appel final (N4), le pied de page (O0). Le prix vient juste
+  après l'espace organisateur : après ce qu'on encaisse, ce que ça coûte, et une pause entre les démonstrations.
+  L'assistant (J1, « Bientôt ») quitte l'accueil pour la page Fonctionnalités, sous le bento et avant l'appel final.
+
+Décisions de la page complète :
+
+- Une variante par sujet, plus de panneau « Réglages ». La barre du site garde ses quatre liens, « Fonctionnalités »
+  mène à la nouvelle page, et le logo de cette page mène à l'accueil.
+- C2 décrit sa scène muette aux lecteurs d'écran (« Au départ, l'écran du scanner affiche : billet valide, Léa Martin,
+  tarif Normal… »), comme C6 au troisième tour ; ses billets valides portent des noms différents et l'heure de la barre
+  d'état suit les scans.
+- Titre de l'onglet de la page Fonctionnalités : « Fonctionnalités | Evoly » ; le référencement des deux pages est à
+  reprendre avant la mise en ligne (`docs/A_FAIRE.md`).
+- Longueur : l'accueil fait 15,8 écrans à 1 440 px (17,4 au troisième tour) et 19,7 sur téléphone (22,2) ; la page
+  Fonctionnalités, 5 écrans et 8,5 sur téléphone.
+
+Relecture neuve (`relecture-final.md` dans le zip) : aucun bloquant, deux constats importants et cinq finitions, tous
+corrigés sauf un, gardé.
+
+- « Scanner le suivant », dans le téléphone de C2, avait l'air d'un bouton sans rien faire, et la carte « Présents » en
+  coupait le « S » de 480 à 1 279 px (à 480 px, elle sortait de l'écran) : un clic y fait passer le billet valide
+  suivant, et sous 75 em la carte couvre tout le bouton (elle se pose à côté au-delà). Les autres faux boutons des
+  scènes gardent la flèche de la souris.
+- Le billet de Léa revendu en F4 (EV-1048-1) était encore valide en H1 et en C2 : F4 revend son deuxième billet
+  (EV-1048-2), et la propriétaire de l'espace organisateur d'I1 s'appelle Julie Gérard.
+- Gardé : en B1 et en H1, le bouton « Créer mon événement » de la section et celui de la barre se voient en même temps.
+  Le porteur a gardé ces sections telles quelles, et faire partir la barre à leur passage la ferait partir et revenir
+  deux fois.
+- La carte « Présents » est opaque ; la page Fonctionnalités a un titre h2 caché (« Les fonctions ») entre son h1 et
+  ses tuiles ; le code du panneau « Réglages » et les ancres `#v-…` sont retirés ; l'annonce du résultat d'un scan
+  attend 100 ms, même en mouvement réduit, pour que deux résultats pareils de suite soient annoncés deux fois.
+- Texte agrandi (police du navigateur à 32 px, WCAG 1.4.4) : plus de défilement de côté ni de texte coupé de 320 à
+  600 px sur les deux pages. Titres, boutons et pastilles passent à la ligne, avec des règles qui ne jouent jamais à la
+  taille normale (aucun pixel changé, vérifié de 320 à 1 440 px). Restent les jours du petit graphique de l'assistant,
+  qui se touchent dans la carte d'exemple, ses deux montants, qui débordent un peu de la carte à 320 px, et les scènes
+  dessinées, qui gardent leur cadrage (leur contenu est dit en texte à côté).
+- Contraste le plus faible : 3,65:1 pour la moitié grise du titre de D3 et du h1 de Fonctionnalités (grand texte, seuil
+  de 3:1) ; 4,56:1 pour un texte courant (blanc sur le bleu des en-têtes d'e-mail de G7). Le billet désactivé de F4,
+  grisé exprès et caché aux lecteurs d'écran, descend à 2,31:1.
+
+## 19 décembre 2026 : sections, troisième tour
+
+Maquettes : `UIUX/accueil-sections-tour-3.html` (l'accueil) et `UIUX/fonctionnalites-tour-3.html` (la nouvelle page
+Fonctionnalités) ; sources et relecture dans `UIUX/charte/accueil-sections-tour-3-sources.zip`. Seulement ce que le
+porteur a retenu, sans les autres variantes. Son choix entre les deux versions et l'ordre convenu ensuite sont dans
+l'entrée de la page d'accueil complète.
+
+Son choix sur le deuxième tour, sujet par sujet (le 18 décembre au soir) :
+
+- Entrée des titres : mot à mot dans le flou, comme le haut de page.
+- Gardées : B1 (les étapes), E5 (la personnalisation), A5 (les moyens de paiement), I1 (l'espace organisateur), F4
+  (la revente), H1 (le billet Wallet), J1 (l'assistant) ; K3, M1 et O0, déjà gardés au premier tour, restent.
+- Rappels et campagnes : les rappels de G5 sans onglets, et la phrase de G4 dans une section à part ; ou les deux l'un
+  sous l'autre, en miroir (un titre à gauche et son contenu à droite, puis l'inverse), cohérent, tout visible sans
+  clic. Il garde le titre « Les bons e-mails, au bon moment. », avec un chapeau qui dit que les rappels sont
+  automatiques (bien mieux que « partent tout seuls »).
+- Jour J : il préfère C2 de loin, mais veut l'essayer sur un fond de nuit, avec la disposition de C5.
+- Fonctions : il aime le bento D4 et D3, simple ; il hésitait, et proposait D3 sur l'accueil et une page
+  « Fonctionnalités » à part avec le bento.
+- Appel final : N1, avec pour troisième objet un aperçu du tableau de bord et de ses ventes : la suite logique créer,
+  vendre, encaisser, et du vert et de l'argent qui attirent l'œil.
+
+Décisions du troisième tour :
+
+- G7 (par défaut) : les deux sujets l'un sous l'autre, en miroir, l'écart d'une seule section entre eux. Titres
+  « Les bons e-mails, au bon moment. » et « Vos campagnes touchent les bonnes personnes. » ; chapeau des rappels « Des
+  rappels automatiques partent avant et après la soirée, aux couleurs de votre organisation. Vous choisissez ceux qui
+  partent. » Le miroir commence à 75 em (1 200 px) : chaque titre reste à l'écran pendant qu'on parcourt son
+  contenu, et la frise des rappels est verticale (la colonne est trop étroite pour la frise horizontale de G1). Plus
+  étroit, « bonnes personnes » sortait de sa colonne : chaque titre passe au-dessus de son contenu. À 320 px, le
+  moment d'un rappel peut passer sur deux lignes, pour garder 12 px avant son interrupteur. Dans la phrase des
+  campagnes, les pastilles sont centrées sur la ligne et gardent 8 px entre deux rangées. G6 (dans les réglages) : les
+  mêmes contenus en deux sections à la suite.
+- C6 (par défaut, pour juger l'essai) : le titre de C2 et le chapeau de C5 (celui de C2 redisait les trois faits),
+  l'iPhone au centre avec le scanner à essayer, la jauge à gauche qui avance avec les billets valides (la porte
+  principale aussi), l'essai à droite dans une carte, hors de la scène décorative (de vrais boutons), puis les trois
+  faits. Sous 62,5 em, l'essai passe sous le téléphone et la jauge s'efface ; jusqu'à 75 em, la scène glisse un peu
+  à gauche pour que l'essai garde sa largeur et que la jauge ne cache pas le résultat du scan. Sur téléphone, le
+  nuage de « + » du fond de nuit se resserre (640 px, 540 px sous 360 px) pour rester un nuage doux. Dans l'essai,
+  chaque billet valide porte un nom différent (64 avant qu'un nom revienne) et l'heure de la barre d'état suit les
+  scans. C2 reste dans les réglages.
+- N4 : le tableau des ventes remplace la notification. « Encaissé 6 244 € », « +2 816 € en 7 jours » en vert, les
+  billets vendus par jour des deux dernières semaines : les sept derniers jours (ceux du « +2 816 € ») en vert, les
+  sept d'avant en gris. Mêmes chiffres que I1, la même soirée. Le vert est celui de l'état réussi du système
+  (`--positive`) ; le montant reste à l'encre, et le zéro de K3 reste le seul grand chiffre rose. Sous 62,5 em, la
+  scène se réduit par paliers ; sous 640 px, le billet et la carte se posent côte à côte sur la moitié basse de l'écran
+  du téléphone, qui garde son image et le nom de l'événement en entier, et la partie blanche de la page de vente reste
+  vide (un bout de mot passait entre les deux objets).
+- Fonctions, avis donné au porteur : oui, D3 sur l'accueil (elle garde la page légère) et une page Fonctionnalités avec
+  le bento D4, qui détaille chaque fonction dans sa fenêtre. D3 y mène par « Voir toutes les fonctionnalités ». La
+  barre du site reprend les quatre liens de la page validée ; « Fonctions » devient « Fonctionnalités » et mène à la
+  nouvelle page.
+- Page Fonctionnalités : la barre du site, puis un titre propre à la page, « Toutes les fonctions d'Evoly, pour
+  chaque événement. », et son chapeau, « Sans abonnement ni option à débloquer, et c'est gratuit pour vous. » (elle
+  reprenait le titre de D3, ce que la relecture a relevé). Sous le chapeau, six liens mènent aux grands sujets de
+  l'accueil que le bento ne redit pas, dans l'ordre de l'accueil : à vos couleurs, les moyens de paiement, l'espace
+  organisateur, rappels et campagnes, la revente, le scanner du jour J (boutons secondaires de 34 px). Le bouton qui
+  arrête les animations des tuiles est au bout de cette rangée, avant les tuiles. Puis le bento D4, l'appel final N4
+  et le pied de page ; le logo et les liens de la barre mènent à l'accueil. Sur téléphone, les tuiles s'empilent au
+  lieu de défiler de côté (c'est tout le contenu de la page) et montrent leur morceau d'interface en entier : rogné,
+  il coupait « Jour J » et « 38 inscrits » en deux. À 768 px, les six places de la tuile Tables tiennent sur une
+  rangée.
+- Réglages : seulement les deux sujets qui ont encore deux versions (G7 ou G6, C6 ou C2) et les deux pages ; plus de
+  parcours ni d'index. Sous 48 em, un clic sur le nom d'un sujet ferme le panneau, qui couvrait la section.
+- Relecture neuve (`relecture-tour-3.md` dans le zip) : aucun bloquant, quatre points importants (N4 sur téléphone, le
+  nuage de C6, G7 à 320 px, la page Fonctionnalités) et huit finitions, tous suivis. Plus faible contraste mesuré :
+  3,65:1 pour la partie grise du titre de D3 (56 px, seuil 3:1) ; en petit texte, 4,56:1 (blanc sur le bleu de
+  l'événement). Elle juge le milieu de l'accueil dense (de I1 à C6, huit écrans de démonstrations à la suite) : c'est
+  la question de l'ordre des sections, posée au porteur.
+
+## 18 décembre 2026 : sections, deuxième tour
+
+Maquettes : `UIUX/accueil-sections-tour-2.html` (index : pour chaque sujet, le retour du porteur et ce qui change ;
+l'ordre conseillé et pourquoi) et `UIUX/accueil-sections-tour-2-1.html` à `-3.html` (trois ordres) ; sources et
+relecture dans `UIUX/charte/accueil-sections-tour-2-sources.zip`. Son choix, sujet par sujet, est dans l'entrée du
+troisième tour. La version finale se construira sur les sections et l'ordre retenus, avec des retouches si besoin.
+
+Son verdict sur le premier tour, variante par variante :
+
+- Gardées telles quelles : B1 (les étapes), H1 (l'éventail des billets Wallet, « absolument magnifique », avec un
+  mouvement du centre vers l'extérieur plus marqué, à la descente comme à la remontée), I1 (l'espace organisateur), J1
+  (l'assistant), K3 (le prix), M1 (les questions), O0 (le pied de page).
+- B2 : à garder, avec des étapes plus courtes. B3 : simple et efficace, mais ennuyant.
+- Personnalisation : E2, plus clair. E1 ne montrait que la couleur alors qu'on propose bien plus ; E3 écartée.
+- Revente : F1 trop complexe, F2 et F3 trop de texte. La section doit dire clairement que la revente lutte contre la
+  fraude : l'ancien billet est désactivé, donc la revente en masse est impossible.
+- Paiements : il aime le défilement jusqu'au bord de l'écran (A1), la simplicité (A2) et adore les pictogrammes et
+  l'apparition du texte de A3 ; à essayer : A1 ou A2 dans le style de A3. A4 écartée.
+- Jour J : C2 facile à comprendre ; C1 bizarre sans téléphone ; C3 sans démonstration et trop de texte. La consigne
+  « Présentez un billet au scanner » était bizarrement formulée.
+- Fonctions : D3 adorée (simple, claire, complète, le titre efficace), même peu vivante. D1 répétitive, tout blanc sur
+  gris ; D2 trop peu d'informations en notre faveur.
+- E-mails : G1 (les rappels programmés, à activer ou non) et G2 (le nombre de personnes et l'e-mail qui changent avec
+  la sélection) montrent deux choses différentes, toutes deux à garder ; les listes de G2 font bon marché, avec des
+  pictogrammes à ajouter. G3 écartée.
+- Wallet toujours à jour : pas une section entière (H2), quelques mots dans H1 et D3 suffisent.
+- Assistant : un petit logo d'IA devant « Vos », et une ou deux demandes d'action (publier un événement, ajouter un
+  tarif enfant à 5 € pour un événement).
+- Prix : ne parler ici ni des frais de service ni des frais bancaires.
+- Appel final : N1 très belle, mais la tuile Apple Pay à droite n'est pas un objet fin. N2 et N0 sans âme.
+- Pied de page : O0 adoré. O1 fait deux appels à la création à la suite, alors qu'un pied de page doit rester un pied
+  de page (il aime pourtant le cercle) ; O2 bizarre.
+- I2 utile mais attendue, et trop de texte : elle surchargerait la page.
+- Blocs de nuit : il les a tous écartés et trouve qu'ils repoussent l'œil, tout en regrettant le contraste perdu ;
+  proposer autre chose si un contraste semble nécessaire.
+
+Décisions et réponses du deuxième tour (relecture neuve comprise) :
+
+- Jamais le mot « bénévoles » : « votre équipe » partout (l'équipe peut compter des salariés).
+- Ordre conseillé, parcours 1 « Le fil de la soirée » : B1, E4, A5, I1, G5, F4, H1, C2, J1, D3, K3, M1, N1, O0.
+  L'assistant (J1), qui n'existe pas encore, passe après ce qui existe ; pour raccourcir, retirer J1, puis G5.
+  Parcours 2 « L'essentiel » : B2, E2, A6, I1, F4, H1, D3, K3, M1, N3, O0 (D6, long au téléphone, reste dans les
+  réglages). Parcours 3 « Plus vivant, avec un bloc de nuit » : B1, D4, E5, A7, I1, G4, F5, H1, C5, J1, K3, M1, N1, O0.
+- Aucun bloc de nuit conseillé : le contraste vient de la scène du haut de page, des billets aux couleurs d'événement
+  et du rose en signal. C5 (le scanner dans un bloc de nuit) n'est que dans le parcours 3, pour comparer.
+- Un seul grand chiffre rose par page : le zéro de K3, qui redit « gratuit » comme le rose du haut de page ; le
+  « 24 » d'I1 passe à l'encre.
+- Les couleurs d'événement vont aux objets : dans D4, les jauges, jetons et paliers sur les cartes grises de la charte
+  (une teinte de fond donnait du lilas, du rose pâle et de la pêche) ; dans D5, des aplats profonds, sans dégradé.
+- La personnalisation « À votre marque » (E4) prend la couleur choisie dans le haut de page : un seul Bal des
+  Lumières, de la même couleur d'une section à l'autre.
+- Les mots du scanner de l'application : « Billet désactivé · Revendu », « Déjà scanné », « Scanné à 20:42, entrée
+  principale ».
+- L'assistant porte une seule marque, l'étincelle demandée par le porteur (« un petit logo IA »), devant « Vos » et en
+  avatar : Sparkles de Hugeicons, téléchargé avec son accord (AiMagic, comparé, perd sa petite croix à 16 px).
+- Les sections avec un mouvement continu ont un bouton pour l'arrêter (bandes de A5 et A6, étapes de B2, tuiles de D4
+  et D5) ; rien ne bouge avec le mouvement réduit.
+- Logos de paiement : Wero, Satispay et eps ajoutés le même jour, avec son accord, d'après les fichiers officiels (le
+  badge de Wero sans son fond, les icônes de paiement de Mollie), faits comme les pastilles du 14 décembre ; ordre de la
+  recherche sauf deux écarts, pour que deux jaunes (Wero, iDEAL | Wero) ou deux roses (eps, Klarna) ne se suivent
+  jamais. Manquent Visa (son Brand Center) et CB (réservé aux commerçants qui l'acceptent) ; MobilePay devient Vipps le
+  12 janvier 2027. Provisoire : le logo de balance du cercle fictif (E4, E5).
+
+## 18 décembre 2026 : sections sous le haut de page (propositions)
+
+Maquettes : `UIUX/accueil-sections.html` (index des sujets et des variantes) et `UIUX/accueil-sections-1.html` à
+`-3.html` (trois parcours, une page entière chacun sous le haut de page validé) ; sources et relectures dans
+`UIUX/charte/accueil-sections-sources.zip`. Son verdict, variante par variante, est dans l'entrée du deuxième tour.
+
+Ses retours sur les sections de la page du 17 décembre, qui ont guidé les propositions :
+
+- Moyens de paiement : le contenu lui plaît, pas forcément les moyens montrés ni la deuxième place ; à essayer en deux
+  bandes qui défilent en sens contraires, plus discrètes, qui servent aussi de séparateurs.
+- Étapes : importantes, mais trop longues et pas belles.
+- Jour J : la jauge est correcte, le téléphone est moche ; autre chose à proposer.
+- Fonctions : une liste ennuie ; plutôt un bento, des cartes ou autre chose, sans en faire trop.
+- Billetterie à votre image : trop vide ; plus représentative, avec le même téléphone et le même billet que le haut.
+- Revente : mérite sa propre section, avec un schéma clair et pro, sans animation bon marché.
+- FAQ : à garder telle quelle. « Votre page de vente aura sa propre adresse » : dans la personnalisation.
+- Pied de page : il l'aime ; d'autres essais possibles, dont celui de Saro.
+
+Règles que les propositions se sont données :
+
+- Les objets du haut de page (iPhone, billet, notification, tuiles de paiement, halo gris) sont repris tels quels.
+- Une donnée d'exemple qui pourrait passer pour réelle est marquée « Exemple » ; les montants suivent la grille des
+  frais de service (RG-FEE-01 à 05) et la revente ses règles (RG-RSL, RG-FEE-50 et 51).
+- Le rose reste un signal : une surbrillance, un grand chiffre isolé par page. La surbrillance rose est celle du haut
+  de page ; celles des sections sont grises (leur version de nuit dans un bloc de nuit). Aucun dégradé décoratif hors
+  des objets du haut de page.
+- Une seule histoire de chiffres : le même Bal des Lumières (450 places, prévente partie en novembre, 312 billets le
+  16 décembre), les mêmes ambassadeurs, une seule devise par organisation ; la courbe annotée montre la soirée de l'an
+  dernier, marquée « Exemple », le produit ne dessinant que des barres par jour.
+- Pas d'initiales sur les acheteurs (INTERFACE.md) : le nombre de billets, un billet ou un pictogramme à la place ;
+  les initiales restent pour l'équipe.
+- Rien ne bouge plus de 5 secondes sans bouton pause ; rien ne bouge avec le mouvement réduit (les bandes de paiement
+  deviennent une liste fixe et entière).
+- La prévision « Complet vers le 2 janvier » (espace organisateur) vient du design system validé ; elle est codée
+  (`packages/core/src/pace.ts` donne bien cette date), mais pas encore décrite dans le cahier des charges.
+- À trancher dans « Réglages » : l'entrée des titres des sections, mot à mot dans le flou comme le haut de page, ou
+  d'un bloc en fondu.
+
+## 17 décembre 2026 : haut de la page d'accueil
+
+Maquette : `UIUX/page-accueil.html`, dont le porteur a validé le haut de page (le reste de la page attend son avis) ;
+sources et relecture dans `UIUX/charte/haut-de-page-final-sources.zip`. Choisi après trois tours de propositions
+(`UIUX/page-accueil-haut.html`, `UIUX/haut-de-page*.html`, `UIUX/haut-de-page-tour-3*.html`).
+
+- Titre « Votre billetterie, en 2 minutes. », sans « prête » ni petit billet dans le texte. Sous le titre, deux
+  surbrillances : rose pour « 100 % gratuit », grise pour « ni abonnement ni commission ».
+- À droite, une scène en 3D à profondeur douce, sur un halo gris resserré derrière elle : un vrai iPhone (barre d'état
+  d'iOS, sans barre d'adresse de Safari) qui montre la page de vente de « Bal des Lumières » ; le billet devant, côté
+  texte, décalé du téléphone ; une notification « 2 billets vendus » collée au téléphone, presque de face ; Apple Pay
+  devant, Mastercard derrière, floutée.
+- La personnalisation se montre sans un mot : le carré de couleur de l'aperçu, sous la barre, ouvre huit couleurs que la
+  page et le billet prennent aussitôt.
+- La barre de création, blanche et en relief, envoie le nom, la date (calendrier maison) et le prix dans la scène ; les
+  exemples sont des textes indicatifs, jamais des valeurs. Au bureau, c'est la même barre qui se pose en bas de l'écran
+  au défilement, en verre très transparent (plus dense sur les décors sombres, sombre sur le bloc de nuit) ; posée, elle
+  affiche le nom de ses cases. Entre 768 et 1 000 px, une deuxième barre ; au téléphone, un bouton.
+- La case active ne se distingue pas : ni contour noir au clic, ni surbrillance. Seul un anneau apparaît au clavier.
+- Gardés pour plus bas dans la page : « Vendez vos billets dès ce soir », « Simple, du premier billet au dernier scan »
+  (section du scanner) et les trois objets de la proposition 5 du deuxième tour (téléphone, pass, tuile de paiement).
+- Écarté : l'anneau rose autour du téléphone (proposition 7 du deuxième tour), que le porteur déteste.
+
 ## 13 décembre 2026 : frais de service à l'acheteur
 
 Maquette : `UIUX/frais-de-service.html` ; règles : `docs/FRAIS_DE_SERVICE.md`.
