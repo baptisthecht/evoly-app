@@ -1,0 +1,728 @@
+/* Le billet de la page de confirmation, dans le haut de la page Votre marque */
+.f2-ok-tk {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+}
+.f2-ok-tk svg {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.f2-ok-tk p {
+  display: grid;
+  margin: 0;
+}
+/* Ses boutons prennent la couleur de l'organisateur, comme le bouton d'achat de la page de vente */
+.ip .f2-ok-b .btn-primary {
+  background: var(--c);
+  color: var(--c-ink);
+  box-shadow: none;
+}
+/* ---------- Pages de fonction, part G : « Votre marque » et « Billetterie sur votre site », préfixe f2- ----------
+   Sœurs de la page Scanner (gabarit-fonction.html) : le haut répond (texte, téléphone incliné, barre de création sur
+   toute la largeur), une démonstration, puis le détail (un morceau d'interface et une liste, des faits), les questions, les
+   liens et l'appel. Les briques du modèle (liste à filets, barre large, deux colonnes) sont reprises sous ce préfixe. */
+
+/* La barre de création sous les deux colonnes du haut de page, sur toute la largeur (barre_large du modèle) */
+.f2-bar {
+  display: grid;
+}
+.f2-bar .pg-bar-zone {
+  max-width: none;
+}
+@media (width >= 62.5em) {
+  .f2-top .f2-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* La liste à filets du modèle : un repère, un titre et une phrase */
+.f2-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f2-list > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.f2-list > li:last-child {
+  padding-bottom: 0;
+}
+.f2-k {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.f2-k .ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+.f2-list p {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+.f2-list b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.f2-list p > span {
+  max-width: 54ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.f2-list .link {
+  color: var(--ink);
+}
+
+/* Deux colonnes : le texte et un morceau d'interface (ou une petite scène), comme sur la page Scanner */
+.f2-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: center;
+}
+.f2-two-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+@media (width >= 62.5em) {
+  .f2-two {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .f2-two.is-rev,
+  .f2-two.is-flip {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .f2-two.is-flip > .sx-panel {
+    order: -1;
+  }
+}
+.f2-panel {
+  padding: clamp(1rem, 0.25rem + 3.5vw, 3.5rem);
+}
+
+/* Une carte de l'espace organisateur : réglages de la marque, domaines, intégration */
+.f2-card {
+  gap: var(--s-4);
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 0.5rem + 2vw, 1.5rem);
+  font-size: 0.9375rem;
+  container-type: inline-size;
+}
+.f2-card-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.f2-card-h > div {
+  flex: 1 1 10rem;
+}
+.f2-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f2-rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.f2-rows > li:last-child {
+  padding-bottom: 0;
+}
+.f2-r-t {
+  display: grid;
+  flex: 1 1 11rem;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.f2-r-t b {
+  font-weight: 500;
+}
+.f2-rows .btn,
+.f2-rows .switch {
+  flex: none;
+}
+/* Le logo du cercle (le symbole de l'accueil), sur la couleur principale */
+.f2-logo {
+  --size: 2.75rem;
+  color: var(--c-ink, #ffffff);
+}
+.f2-logo .e45-logo {
+  width: 70%;
+  height: 70%;
+}
+/* Les deux couleurs proposées d'après le logo, avec le contraste du texte que le produit affiche */
+.f2-r-cols {
+  display: grid !important;
+}
+.f2-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--s-3) var(--s-4);
+}
+.f2-col {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.f2-col > span {
+  display: grid;
+  min-width: 0;
+}
+.f2-col b {
+  font-weight: 500;
+}
+.f2-col .t-k {
+  font-size: 0.8125rem;
+}
+.f2-sw {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgb(18 18 22 / 0.08);
+}
+
+/* Le tableau des supports : le nom à gauche, ce qui porte la marque à droite ; au téléphone, l'un sous l'autre */
+.f2-table th[scope="row"] {
+  width: 16rem;
+  white-space: normal;
+}
+.f2-table .link {
+  color: var(--ink);
+}
+@media (width < 48em) {
+  .f2-table,
+  .f2-table caption,
+  .f2-table tbody {
+    display: block;
+  }
+  .f2-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .f2-table tr {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .f2-table tbody tr:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .f2-table th[scope="row"],
+  .f2-table td {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .f2-table td {
+    color: var(--ink-soft);
+  }
+}
+.f2-after {
+  max-width: 62ch;
+  margin: var(--s-5) 0 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Les trois adresses : une pastille d'adresse (celle des barres d'adresse du système) en tête de chaque règle */
+.f2-rules > li {
+  align-content: start;
+}
+.f2-url {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s-2);
+  max-width: 100%;
+  min-height: 2.25rem;
+  margin: 0 0 var(--s-2);
+  padding: 0.25rem var(--s-3);
+  box-sizing: border-box;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.f2-url .ic {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-soft);
+}
+.f2-url span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.f2-dom {
+  margin-top: clamp(3.5rem, 2rem + 4vw, 6rem);
+}
+.f2-h3 {
+  margin: 0 0 var(--s-6);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+/* Le domaine en attente du DNS, tel que le montre l'espace organisateur */
+.f2-dom-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.f2-dom-n {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.f2-dom-n b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.f2-dns {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.f2-dns-g {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+.f2-dns-k {
+  font-weight: 500;
+}
+.f2-dns-g code,
+.f2-ev code {
+  font: 500 0.8125rem / 1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+@container (width < 20rem) {
+  .f2-dns {
+    padding: var(--s-3);
+  }
+  .f2-dns-g code {
+    font-size: 0.75rem;
+  }
+  .f2-dns-g {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--s-1);
+  }
+  .f2-dns-k {
+    grid-column: 1 / -1;
+    margin-top: var(--s-2);
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+  .f2-dns-k:first-child {
+    margin-top: 0;
+  }
+  .f2-dns-g > span:empty {
+    display: none;
+  }
+}
+.f2-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ---------- Billetterie sur votre site ---------- */
+/* La démonstration : à gauche le titre et le choix de la forme ; à droite l'aperçu du site, puis le code qu'il faut
+   coller pour l'obtenir. Au téléphone, dans cet ordre : on choisit, puis on voit. */
+.f2-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+}
+.f2-demo-text {
+  display: grid;
+  gap: var(--s-6);
+  align-content: start;
+}
+.f2-demo-text .sx-head {
+  margin-bottom: 0;
+}
+.f2-demo-vis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  min-width: 0;
+}
+.f2-demo-vis .sx-note {
+  max-width: 62ch;
+  margin: 0;
+}
+@media (width >= 62.5em) {
+  .f2-demo {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+}
+.f2-try-k,
+.f2-code-k {
+  margin: 0 0 var(--s-3);
+  font-weight: 500;
+}
+/* Le choix de la forme : le contrôle segmenté du système, à 44 px pour le doigt */
+.f2-seg .segmented {
+  display: flex;
+  width: min(100%, 18rem);
+}
+.f2-seg .segmented button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+}
+/* Sans JavaScript, le choix ne sert à rien : les deux codes sont montrés, l'aperçu garde le module */
+html:not(.js) .f2-seg {
+  display: none;
+}
+html:not(.js) .f2-code-b[hidden] {
+  display: block;
+}
+/* Le code tel que le produit le donne à copier, sur l'encre des extraits de code du système (17:1). Une ligne ne se
+   coupe jamais : la zone défile en largeur quand la place manque. */
+.f2-code {
+  margin: 0;
+  padding: var(--s-4) var(--s-5);
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--encre);
+  color: #f4f4f6;
+  font: 500 0.8125rem / 1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  white-space: pre;
+  tab-size: 2;
+}
+.f2-code code {
+  font: inherit;
+}
+
+/* L'aperçu : le site du cercle dans le cadre de navigateur de la page Fonctionnalités, posé à plat. Le cadre réagit à
+   sa propre largeur (requêtes de conteneur des cadres d1) : sous 34 rem, le texte et le module s'empilent. */
+.f2-web {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 0.25rem + 3vw, 3rem);
+}
+.f2-web > div {
+  width: 100%;
+}
+.f2-web-in {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.f2-web .d1-site,
+.f2-buy .d1-site {
+  margin-top: 0;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+@container (width >= 34rem) {
+  .f2-web .d1-site-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    min-height: 15rem;
+  }
+  .f2-web .d1-site-h {
+    font-size: 1.75rem;
+  }
+}
+[data-forme="bouton"] .d1-site-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-forme="module"] [data-f2-only="bouton"],
+[data-forme="bouton"] [data-f2-only="module"] {
+  display: none;
+}
+/* Le bouton de l'organisateur, sur son propre site : à sa couleur */
+.f2-own {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.5rem;
+  margin-top: var(--s-2);
+  padding: 0 1.25rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  background: var(--c);
+  color: var(--c-ink);
+  font-weight: 500;
+}
+/* Le module : ce que montre la page intégrée (integre/[eventId]) : l'événement, ses tarifs, « Réserver » */
+.f2-mod {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.f2-mod p {
+  margin: 0;
+}
+.f2-mod-t {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.f2-mod .t-k {
+  font-size: 0.75rem;
+}
+.f2-mod-l {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f2-mod-l > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.f2-mod-l b {
+  font-weight: 600;
+}
+.f2-mod-l .num {
+  text-align: right;
+}
+.f2-mod-l .t-k {
+  display: block;
+}
+.f2-mod-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  background: var(--c);
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+/* Que vit l'acheteur : le site du cercle, et la page de vente dans sa fenêtre, au premier plan (la fenêtre d'achat
+   fait 480 × 820 au plus : un portrait, comme l'écran de vente du téléphone). La scène suit la largeur de son panneau :
+   sous 30 rem, le site se réduit à son titre, au-dessus de la fenêtre. */
+.f2-buy {
+  container-type: inline-size;
+  overflow: hidden;
+  padding: clamp(1rem, 0.25rem + 3vw, 3rem);
+}
+.f2-buy-in {
+  --z: 0.62;
+  position: relative;
+  max-width: 34rem;
+  min-height: calc(2.75rem + 852px * var(--z) + 2.5rem);
+  margin-inline: auto;
+}
+.f2-buy .d1-site {
+  width: 82%;
+}
+.f2-buy .d1-site-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12.5rem);
+}
+.f2-pop {
+  position: absolute;
+  top: 2.75rem;
+  right: 0;
+  width: calc(393px * var(--z));
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow: var(--shadow-window);
+}
+.f2-pop-bar {
+  justify-content: center;
+  padding: var(--s-2);
+}
+.f2-pop .d1-addr {
+  min-width: 0;
+}
+.f2-pop .d1-addr > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.f2-pop .ip {
+  --bz: 0px;
+}
+.f2-pop .ip-face {
+  padding: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+}
+.f2-pop .ip .screen {
+  border-radius: 0;
+}
+.f2-pop .status {
+  display: none;
+}
+@container (width < 30rem) {
+  .f2-buy-in {
+    --z: 0.54;
+    min-height: calc(10.5rem + 852px * var(--z) + 2.5rem);
+  }
+  .f2-buy .d1-site {
+    width: 100%;
+    min-height: 15rem;
+  }
+  .f2-buy .d1-site-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .f2-buy .f2-mod,
+  .f2-buy .d1-site-t .t-k {
+    display: none;
+  }
+  .f2-pop {
+    top: 10.5rem;
+  }
+}
+
+/* Les trois faits sous l'installation */
+.f2-garanties {
+  margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+.f2-rules .link {
+  display: inline-block;
+  margin-top: var(--s-1);
+  color: var(--ink);
+}
+
+/* La rubrique « Sur votre site » : les sites autorisés */
+.f2-r-sites {
+  display: grid !important;
+  justify-items: start;
+}
+.f2-site-l {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-1) 0 var(--s-1) var(--s-3);
+  box-sizing: border-box;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.f2-site-l .num {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Que reçoit votre site : le tableau des deux événements, et le code qui les écoute */
+.f2-ev-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: start;
+}
+@media (width >= 62.5em) {
+  .f2-ev-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+}
+.f2-ev th[scope="row"] {
+  white-space: nowrap;
+}
+@media (width < 48em) {
+  .f2-ev,
+  .f2-ev caption,
+  .f2-ev tbody {
+    display: block;
+  }
+  .f2-ev thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .f2-ev tr {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .f2-ev tbody tr:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .f2-ev th[scope="row"],
+  .f2-ev td {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .f2-ev td {
+    color: var(--ink-soft);
+  }
+}

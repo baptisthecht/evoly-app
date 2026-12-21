@@ -1,0 +1,175 @@
+
+/* ---------- K. Ce que ça coûte ---------- */
+/* K2. Le simulateur */
+.k2-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.k2-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.k2-facts {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: var(--s-4);
+}
+.k2-panel {
+  padding: clamp(0.75rem, 0.25rem + 2vw, 2rem);
+}
+.k2-card {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.k2-q {
+  display: grid;
+  gap: var(--s-3);
+}
+.k2-lab {
+  font-weight: 500;
+}
+.k2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.k2-chip {
+  min-height: var(--h-s);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.75rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 0.9375rem var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+.k2-chip:hover {
+  background: var(--surface-2);
+}
+.k2-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.k2-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.k2-big {
+  display: grid;
+  gap: var(--s-4);
+}
+.k2-big p {
+  display: grid;
+  gap: var(--s-1);
+}
+.k2-big span {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+.k2-big b {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.9rem + 2vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.k2-big p:last-child b {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  color: var(--ink-soft);
+}
+.k2-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.k2-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.k2-rows span {
+  color: var(--ink-soft);
+}
+.k2-rows b {
+  flex: none;
+  font-weight: 500;
+}
+@media (width >= 62.5em) {
+  .k2-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .k2-card {
+    padding: var(--s-7) var(--s-6);
+  }
+}
+
+/* K3. Le grand zéro */
+.k3-grid {
+  display: grid;
+  gap: var(--s-5) var(--s-8);
+  align-items: center;
+}
+.k3-zero {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-notch);
+  font-size: clamp(9rem, 4rem + 22vw, 20rem);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  /* Le grand chiffre isolé, en rose, une fois par page (charte) ; l'euro en encre */
+  color: var(--rose);
+}
+.k3-zero span {
+  margin-left: 0.04em;
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.k3-text {
+  display: grid;
+  gap: var(--s-5);
+}
+.k3-text .lead {
+  max-width: 44ch;
+}
+.k3-rows {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.k3-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.k3-rows span {
+  color: var(--ink-soft);
+}
+.k3-rows b {
+  font-weight: 500;
+  text-align: right;
+}
+@media (width >= 62.5em) {
+  .k3-grid {
+    grid-template-columns: auto minmax(0, 32rem);
+    justify-content: center;
+  }
+}

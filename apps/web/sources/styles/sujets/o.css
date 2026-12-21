@@ -1,0 +1,274 @@
+
+/* ---------- O. Le pied de page ---------- */
+/* O1. À la Saro : un grand panneau gris, l'appel dans un cadre blanc, l'orbite des moyens de paiement */
+@property --o1-rot {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+.o1 {
+  padding: var(--sec) clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1.25rem);
+}
+.o1-panel {
+  position: relative;
+  overflow: clip;
+  padding: clamp(0.5rem, 0.25rem + 1vw, 1rem);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.o1-cta {
+  --o1-r1: 5.25rem;
+  --o1-r2: 8.75rem;
+  --o1-r3: 12.5rem;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  overflow: clip;
+  padding: 0 var(--s-5) clamp(3rem, 2rem + 3vw, 5rem);
+  border-radius: calc(var(--r-xl) - 0.25rem);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  text-align: center;
+  box-shadow: 0 1px 2px rgb(18 18 22 / 0.05);
+}
+.o1-cta .sx-h2 {
+  margin-inline: auto;
+}
+.o1-cta .lead {
+  max-width: 42ch;
+  margin-top: var(--s-4);
+}
+.o1-orb {
+  position: relative;
+  width: 100%;
+  height: 19rem;
+  margin-bottom: var(--s-2);
+  -webkit-mask: radial-gradient(closest-side at 50% 55%, #000 62%, transparent 100%) 50% 0 / 34rem 100% no-repeat;
+  mask: radial-gradient(closest-side at 50% 55%, #000 62%, transparent 100%) 50% 0 / 34rem 100% no-repeat;
+}
+.o1-ring {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+/* L'orbite tourne une fois, lentement, à son arrivée, puis s'arrête : moins de 5 s de mouvement, donc pas de bouton
+   pause à ajouter (WCAG 2.2.2, relevé de la relecture : elle tournait sans fin) */
+.o1-spin {
+  position: absolute;
+  inset: 0;
+  transition: --o1-rot 4.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.o1-orb.is-on .o1-spin {
+  --o1-rot: 32deg;
+}
+.o1-t {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  font-size: 2.75rem;
+  line-height: 0;
+  transform: translate(-50%, -50%) rotate(calc(var(--a) + var(--o1-rot))) translateX(var(--r))
+    rotate(calc(-1 * (var(--a) + var(--o1-rot))));
+}
+.o1-t .pi {
+  margin: 0;
+}
+.o1-sym {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  translate: -50% -50%;
+  border-radius: 1.375rem;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--brand);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 22 / 0.06),
+    0 1px 2px rgb(18 18 22 / 0.08),
+    0 16px 32px -12px rgb(18 18 22 / 0.25);
+}
+.o1-sym svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .o1-spin {
+    transition: none;
+  }
+}
+.o1-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-7) var(--s-6);
+  padding: clamp(2.5rem, 2rem + 2vw, 4rem) clamp(0.75rem, 0.25rem + 2vw, 2.5rem) 0;
+}
+.o1-brand {
+  grid-column: 1 / -1;
+}
+.o1-brand p,
+.o2-brand p {
+  max-width: 30ch;
+  margin-top: var(--s-4);
+  color: var(--ink-soft);
+}
+.o1-grid ul,
+.o2-grid ul {
+  display: grid;
+  gap: 0.125rem;
+}
+.o1-grid ul a,
+.o2-grid ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.o1-grid ul a:hover,
+.o2-grid ul a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.o1-bottom,
+.o2-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.o1-bottom {
+  margin: var(--s-8) clamp(0.75rem, 0.25rem + 2vw, 2.5rem) 0;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-strong);
+}
+.o1-bottom .langs a,
+.o2-bottom .langs a {
+  color: var(--ink-soft);
+}
+.o1-bottom .langs a[aria-current="page"],
+.o2-bottom .langs a[aria-current="page"] {
+  color: var(--ink);
+}
+/* Le grand logo, blanc sur le gris, coupé par le bas du panneau */
+.o1-mark {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--s-7);
+  margin-bottom: calc(-1 * clamp(0.5rem, 0.25rem + 1vw, 1rem));
+  color: var(--bg);
+  --logo-anneau: var(--bg);
+}
+.o1-mark .logo {
+  width: 100%;
+  margin-bottom: -4.5%;
+}
+@media (width >= 48em) {
+  .o1-grid {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  }
+  .o1-brand {
+    grid-column: auto;
+  }
+}
+.o1 .foot-h,
+.o2 .foot-h {
+  margin-bottom: var(--s-3);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* O2. Le pied de nuit */
+.o2 {
+  padding: var(--sec) clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1.25rem);
+}
+.o2-night {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+}
+.o2-night .fond-d {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  pointer-events: none;
+}
+.o2-in {
+  width: min(100% - 2 * var(--marge), var(--contenu));
+  margin-inline: auto;
+  padding-block: clamp(4rem, 3rem + 5vw, 8rem) var(--s-6);
+}
+.o2-top {
+  display: grid;
+  gap: var(--s-6);
+  justify-items: start;
+  padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  border-bottom: 1px solid var(--line);
+}
+.o2-h {
+  max-width: 12ch;
+  font-family: var(--font-display);
+  /* Au plus 84 px, le haut de l'échelle des titres de la charte (il montait à 104) */
+  font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.o2-cta {
+  display: grid;
+  justify-items: start;
+}
+.o2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-7) var(--s-6);
+  padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+.o2-brand {
+  grid-column: 1 / -1;
+}
+.o2 .brand {
+  color: var(--ink);
+}
+.o2-bottom {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+@media (width >= 48em) {
+  .o2-grid {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  }
+  .o2-brand {
+    grid-column: auto;
+  }
+}
+@media (40em <= width < 62.5em) {
+  .o2-night .fond-d {
+    opacity: 0.4;
+  }
+}
+/* Au téléphone, la phrase prend toute la largeur : le nuage n'y a plus sa place */
+@media (width < 40em) {
+  .o2-night .fond-d {
+    display: none;
+  }
+}

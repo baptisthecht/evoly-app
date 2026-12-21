@@ -1,0 +1,981 @@
+
+/* ---------- G. Rappels, campagnes et ambassadeurs ---------- */
+
+/* Un e-mail en petit, aux couleurs de l'organisateur */
+.g-mail {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgb(18 18 22 / 0.04),
+    0 14px 28px -16px rgb(18 18 22 / 0.24);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  transition: box-shadow var(--d-ui) var(--ease-out);
+}
+.g-mail-b {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--c);
+  color: var(--c-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+.g-mail-b > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.g-mail-i {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.5rem;
+  corner-shape: var(--corner);
+  background: var(--c-ink);
+  color: var(--c);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+.g-mail-c {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+.g-mail-c b {
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.g-mail-c span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* G1. Le calendrier des e-mails : une frise verticale sur téléphone, horizontale en grand */
+.g1-rail {
+  --wh: 2.75rem;
+  --dot: 1rem;
+  position: relative;
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0 0 0 2rem;
+  list-style: none;
+}
+.g1-rail::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: calc(var(--dot) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line-strong, rgb(18 18 22 / 0.16));
+}
+.g1-it {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.g1-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  line-height: 1.35;
+}
+.g1-when b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* Sous 22,5 em, « Dernières places » passait 4 px sous l'interrupteur (relecture du troisième tour) : le moment peut
+   passer sur deux lignes */
+@media (width < 22.5em) {
+  .g1-when b {
+    white-space: normal;
+  }
+}
+.g1-when span {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.g1-dot {
+  position: absolute;
+  top: 0.25rem;
+  left: -2rem;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--bg);
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    box-shadow var(--d-ui) var(--ease-out);
+}
+/* E-mail désactivé : point creux, bandeau gris, carte à plat ; le texte garde son contraste */
+.g1-it.is-off .g1-dot {
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 2px var(--ink-mute),
+    0 0 0 4px var(--bg);
+}
+.g1-it.is-off .g-mail {
+  --c: var(--surface-2);
+  --c-ink: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* La soirée elle-même : un point rose, plus grand */
+.g1-ev .g1-dot {
+  --dot: 1.25rem;
+  top: 0.125rem;
+  left: calc(-2rem - 0.125rem);
+  background: var(--brand);
+}
+.g1-sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  justify-self: start;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.g1-note {
+  max-width: 44rem;
+  margin-top: var(--s-7);
+}
+/* Sur téléphone : le moment et l'interrupteur sur une ligne, l'e-mail dessous */
+@media (width < 40em) {
+  .g1-it {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-3);
+  }
+  .g1-it > .g-mail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .g1-sw {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .g1-sw > span {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+}
+/* Entre 40 et 75 em : une ligne par e-mail (quand, e-mail, interrupteur) */
+@media (40em <= width < 75em) {
+  .g1-rail {
+    gap: var(--s-5);
+  }
+  .g1-it {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-5);
+  }
+  .g1-when {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .g1-dot {
+    top: calc(50% - var(--dot) / 2);
+  }
+  .g1-ev .g1-dot {
+    top: calc(50% - var(--dot) / 2);
+  }
+}
+/* En grand : la frise horizontale, la soirée entre le jour J et l'après */
+@media (width >= 75em) {
+  .g1-rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 6.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: 0;
+  }
+  .g1-rail::before {
+    top: calc(var(--wh) + var(--s-3) + var(--dot) / 2 - 1px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+  .g1-it {
+    grid-template-rows: var(--wh) var(--dot) auto auto;
+  }
+  .g1-when {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .g1-dot,
+  .g1-ev .g1-dot {
+    position: relative;
+    top: 0;
+    left: 0;
+  }
+  .g1-ev .g1-dot {
+    margin-top: -0.125rem;
+  }
+}
+/* À l'entrée : la ligne se trace, les e-mails arrivent l'un après l'autre */
+.js .g1-rail::before {
+  transform-origin: top;
+  transition: scale 1.2s var(--e-folde);
+}
+.js .g1-rail:not(.is-in)::before {
+  scale: 1 0;
+}
+.js .g1-rail .g1-it {
+  opacity: 0;
+  translate: 0 1rem;
+  transition:
+    opacity 0.7s var(--e-folde),
+    translate 0.9s var(--e-folde);
+  transition-delay: calc(0.15s + var(--k) * 0.12s);
+}
+.js .g1-rail.is-in .g1-it {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (width >= 75em) {
+  .js .g1-rail::before {
+    transform-origin: left;
+  }
+  .js .g1-rail:not(.is-in)::before {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .g1-rail::before,
+  .js .g1-rail .g1-it,
+  .g1-dot,
+  .g-mail,
+  .g-mail-b,
+  .g-mail-i {
+    transition: none;
+  }
+  .js .g1-rail:not(.is-in)::before {
+    scale: none;
+  }
+  .js .g1-rail .g1-it {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* G2. La phrase de ciblage */
+.g2-panel {
+  display: grid;
+  gap: var(--s-7);
+  padding: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+}
+.g2-phrase {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 0.6rem + 2.6vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.g2-s {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.g2-sel {
+  appearance: none;
+  max-width: 100%;
+  height: 1.45em;
+  margin: 0;
+  padding: 0 1.5em 0 0.45em;
+  border: 0;
+  border-radius: 0.32em;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgb(18 18 22 / 0.06);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: box-shadow var(--d-ui) var(--ease-out);
+}
+.g2-sel:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong, rgb(18 18 22 / 0.2)),
+    0 1px 2px rgb(18 18 22 / 0.08);
+}
+/* Jamais de contour au clic : un anneau au clavier seulement */
+.g2-sel:focus {
+  outline: none;
+}
+.g2-sel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-pointer] .g2-sel:focus-visible {
+  outline: none;
+}
+.g2-chev {
+  position: absolute;
+  top: 50%;
+  right: 0.45em;
+  width: 0.7em;
+  height: 0.7em;
+  translate: 0 -50%;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.g2-mesure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.g2-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin-top: var(--s-5);
+  color: var(--ink-soft);
+}
+.g2-n b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.g2-after {
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.g2-k {
+  margin-bottom: var(--s-3);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.g2-stats {
+  display: flex;
+}
+/* L'aperçu de l'e-mail */
+.g2-r {
+  display: grid;
+}
+.g2-mail {
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.05),
+    0 32px 64px -32px rgb(18 18 22 / 0.32);
+}
+.g2-mail .g-mail-b {
+  padding: 0.75rem 1.125rem;
+  font-size: 0.8125rem;
+}
+.g2-mail .g-mail-i {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.8125rem;
+}
+.g2-mail-c {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.g2-mail-c .t-k {
+  margin-bottom: -0.625rem;
+  font-size: 0.75rem;
+}
+.g2-mail-c .h-block {
+  text-wrap: pretty;
+}
+.g2-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0 1.25rem;
+  border-radius: 0.875rem;
+  corner-shape: var(--corner);
+  background: var(--c);
+  color: var(--c-ink);
+  font-weight: 500;
+}
+.g2-foot {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.g2-foot u {
+  text-underline-offset: 0.15em;
+}
+.js .g2-r .g2-mail {
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: 0.2s;
+}
+.js .g2-r:not(.is-in) .g2-mail {
+  opacity: 0;
+  translate: 0 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .g2-r .g2-mail,
+  .g2-sel {
+    transition: none;
+  }
+  .js .g2-r:not(.is-in) .g2-mail {
+    opacity: 1;
+    translate: none;
+  }
+}
+@media (width >= 62.5em) {
+  .g2-panel {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-8);
+    align-items: center;
+  }
+}
+
+/* G3. Vos ambassadeurs */
+.g3-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.g3-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.g3-pts {
+  display: grid;
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g3-pts > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-4);
+}
+.g3-pts .tile {
+  --tile: 2.75rem;
+}
+.g3-pts b {
+  display: block;
+  font-weight: 500;
+}
+.g3-pts span:not(.tile) {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.g3-panel {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  padding: clamp(0.75rem, 0.25rem + 2.5vw, 2.5rem);
+}
+.g3-nt {
+  justify-self: end;
+  width: min(21rem, 100%);
+}
+/* Le texte de la notification passe à la ligne plutôt que d'être coupé */
+.g3-nt .nt-s {
+  white-space: normal;
+}
+.g3-card {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.g3-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.g3-h > div:first-child {
+  display: grid;
+  line-height: 1.3;
+}
+.g3-h b {
+  font-weight: 500;
+}
+.g3-h .t-k {
+  font-size: 0.8125rem;
+}
+.g3-obj {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.g3-obj .ic {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--ink);
+}
+.g3-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g3-row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 5.5rem 4rem;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.g3-row:first-child {
+  border-top-color: transparent;
+}
+.g3-rk {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.g3-who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.g3-who b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Le code du lien, derrière son pictogramme */
+.g3-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.g3-who b {
+  font-weight: 500;
+}
+.g3-who .t-k {
+  font-size: 0.75rem;
+}
+.g3-v {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+.g3-bar > span {
+  transition: width 0.6s var(--e-folde);
+}
+/* À l'entrée, les barres se remplissent l'une après l'autre */
+.js .g3-list.is-in:not([data-g3-mode]) .g3-bar > span {
+  transition-duration: 1.1s;
+  transition-delay: calc(0.2s + var(--k) * 0.1s);
+}
+.js .g3-list:not(.is-in) .g3-bar > span {
+  width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g3-bar > span,
+  .js .g3-list.is-in:not([data-g3-mode]) .g3-bar > span {
+    transition: none;
+  }
+  .js .g3-list:not(.is-in) .g3-bar > span {
+    width: var(--w);
+  }
+}
+@media (width < 30em) {
+  .g3-card {
+    padding: var(--s-4);
+  }
+  .g3-row {
+    grid-template-columns: 1rem minmax(0, 1fr) 3.75rem;
+  }
+  .g3-bar {
+    display: none;
+  }
+}
+@media (width >= 62.5em) {
+  .g3-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .g3-panel {
+    padding-top: 4.5rem;
+  }
+  .g3-nt {
+    position: absolute;
+    top: -1.25rem;
+    right: -1.5rem;
+    z-index: 1;
+  }
+}
+
+/* Le badge « Exemple » à côté de « Après l'envoi » */
+.g2-k .g2-ex {
+  margin-left: var(--s-2);
+  vertical-align: 0.1em;
+}
+
+/* ---------- Tour 2. G4 : les listes du système dans la phrase ---------- */
+.g4-s {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+/* Le mot à choisir : une étiquette blanche, son icône, sa valeur, un chevron ; jamais de contour au clic */
+.g4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  max-width: 100%;
+  height: 1.45em;
+  margin: 0;
+  padding: 0 0.4em 0 0.32em;
+  border: 0;
+  border-radius: 0.32em;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgb(18 18 22 / 0.06);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    box-shadow var(--d-ui) var(--ease-out),
+    background-color var(--d-ui) var(--ease-out);
+}
+.g4-btn > span:not(.g4-bi) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g4-btn:hover,
+.g4-btn[aria-expanded="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong, rgb(18 18 22 / 0.2)),
+    0 2px 6px rgb(18 18 22 / 0.08);
+}
+.g4-btn:focus {
+  outline: none;
+}
+.g4-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g4-bi {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 0.78em;
+  height: 0.78em;
+}
+.g4-bi .g4-ic {
+  width: 0.72em;
+  height: 0.72em;
+  stroke-width: 1.75;
+  color: var(--ink-soft);
+}
+.g4-chev {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.05em;
+  color: var(--ink-soft);
+  transition: rotate var(--d-ui) var(--ease-out);
+}
+.g4-btn[aria-expanded="true"] .g4-chev {
+  rotate: 180deg;
+}
+/* La couleur d'un événement : un petit carré très arrondi */
+.g4-dot {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 30%;
+  background: var(--d);
+}
+/* Le menu du design system (.menu, .menu-item) */
+.g4-menu {
+  display: block;
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 13.75rem;
+  margin: 0;
+  padding: 0.375rem;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    var(--shadow-float),
+    0 0 0 1px var(--line);
+  font: 400 0.875rem/1.3 var(--font-text);
+  letter-spacing: 0;
+  white-space: nowrap;
+  list-style: none;
+}
+.g4-menu.is-up {
+  top: auto;
+  bottom: calc(100% + 0.375rem);
+}
+.g4-menu[hidden] {
+  display: none;
+}
+.g4-menu:focus {
+  outline: none;
+}
+.g4-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border-radius: 0.375rem;
+  corner-shape: var(--corner);
+  color: var(--ink);
+  cursor: pointer;
+}
+.g4-opt.is-active {
+  background: var(--surface);
+}
+.g4-menu:focus-visible .g4-opt.is-active {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.g4-oi {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+}
+.g4-oi .g4-ic {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-soft);
+}
+.g4-oi .g4-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.g4-ot {
+  flex: 1;
+}
+.g4-ok {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-left: var(--s-3);
+  color: var(--ink);
+  visibility: hidden;
+}
+.g4-opt[aria-selected="true"] {
+  font-weight: 500;
+}
+.g4-opt[aria-selected="true"] .g4-ok {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g4-btn,
+  .g4-chev {
+    transition: none;
+  }
+}
+
+/* ---------- Tour 2. G5 : deux onglets, le contrôle segmenté du design system ---------- */
+.g5-tabs {
+  margin-bottom: var(--s-6);
+}
+.g5-tabs button[aria-selected="true"] {
+  background: var(--seg-on);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--seg-shadow);
+}
+.g5-tabs button:focus {
+  outline: none;
+}
+.g5-tabs button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g5-p[hidden] {
+  display: none;
+}
+
+/* ---------- Troisième tour ---------- */
+/* G6 : deux sections à la suite (rien à ajouter : chacune garde les règles de G1 et de G4).
+   G7 : l'un sous l'autre, en miroir. Les deux rangées font un seul bloc : l'écart d'une section entre elles, pas de
+   deux. Au téléphone et sur tablette, le titre passe au-dessus de son contenu, comme ailleurs. */
+.g7-r {
+  padding-bottom: calc(var(--sec) * 0.5);
+}
+.g7-c {
+  padding-top: calc(var(--sec) * 0.5);
+}
+.g7-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+}
+.g7-head .sx-head {
+  margin-bottom: 0;
+}
+.g7-head .g1-note {
+  max-width: 40ch;
+  margin-top: var(--s-2);
+}
+/* La phrase de ciblage tient dans sa colonne : l'aperçu de l'e-mail passe dessous */
+.g7 .g2-phrase {
+  font-size: clamp(1.125rem, 0.75rem + 1.5vw, 1.75rem);
+}
+/* Les pastilles de la phrase se touchaient presque d'une rangée à l'autre (1 à 2 px, relecture du troisième tour) :
+   centrées sur la ligne, avec une ligne plus haute, elles gardent 8 px entre elles */
+.g4-phrase {
+  line-height: 1.75;
+}
+.g4-phrase .g4-btn {
+  vertical-align: middle;
+}
+/* Le miroir à partir de 75 em seulement : plus étroites, les colonnes coupaient « bonnes personnes » (insécable) et
+   serraient les e-mails de la frise ; en dessous, chaque titre passe au-dessus de son contenu. Colonnes 11/13 : le
+   titre des campagnes y tient en entier (500 px à 1 440 px). */
+@media (width >= 75em) {
+  .g7-grid {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    column-gap: var(--s-7);
+    align-items: start;
+  }
+  /* La seconde rangée, en miroir : le contenu à gauche, le titre à droite (le titre reste le premier lu) */
+  .g7-c .g7-grid {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 11fr);
+  }
+  .g7-c .g7-head {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .g7-c .g7-body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* Le titre reste à l'écran pendant qu'on parcourt son contenu */
+  .g7-head {
+    position: sticky;
+    top: 7rem;
+  }
+  .g7 .g2-panel {
+    grid-template-columns: none;
+    gap: var(--s-6);
+  }
+}
+/* En miroir, les rappels gardent leur frise verticale (une ligne par e-mail) : la colonne est trop étroite pour la
+   frise horizontale de G1 */
+@media (width >= 75em) {
+  .g7 .g1-rail {
+    grid-template-columns: none;
+    gap: var(--s-5);
+    padding: 0 0 0 2rem;
+  }
+  .g7 .g1-rail::before {
+    top: 0.5rem;
+    right: auto;
+    bottom: 0.5rem;
+    left: calc(var(--dot) / 2 - 1px);
+    width: 2px;
+    height: auto;
+  }
+  .g7 .g1-it {
+    grid-template-rows: none;
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-5);
+  }
+  .g7 .g1-when {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .g7 .g1-dot,
+  .g7 .g1-ev .g1-dot {
+    position: absolute;
+    top: calc(50% - var(--dot) / 2);
+    left: -2rem;
+    margin-top: 0;
+  }
+  .g7 .g1-ev .g1-dot {
+    left: calc(-2rem - 0.125rem);
+  }
+  .js .g7 .g1-rail::before {
+    transform-origin: top;
+  }
+  .js .g7 .g1-rail:not(.is-in)::before {
+    scale: 1 0;
+  }
+}
+@media (width >= 75em) and (prefers-reduced-motion: reduce) {
+  .js .g7 .g1-rail:not(.is-in)::before {
+    scale: none;
+  }
+}

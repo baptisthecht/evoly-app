@@ -1,0 +1,106 @@
+/* ---------- Page Tarifs (21 décembre 2026), préfixe tf- ---------- */
+
+/* Rangées de montants : libellé à gauche, montant à droite en chiffres tabulaires */
+.tf-rows {
+  display: grid;
+  margin: 0;
+}
+.tf-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.tf-rows.is-closed {
+  border-bottom: 1px solid var(--line);
+}
+.tf-rows dt {
+  min-width: 0;
+  color: var(--ink-soft);
+}
+.tf-rows dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Le grand zéro (K3 de l'accueil, adapté au haut de page), ses rangées, puis la note des frais en petit */
+.tf-zero-b {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.tf-zero {
+  margin: 0;
+  font-size: clamp(7.5rem, 2.5rem + 13vw, 13rem);
+}
+.tf-zero-rows dd {
+  color: var(--ink);
+}
+
+/* La barre de création sur toute la largeur du haut de page, bords alignés */
+.tf-bar .pg-bar-zone {
+  max-width: none;
+}
+@media (width >= 62.5em) {
+  .tf-top .tf-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Ce qui est inclus : la liste des fonctions, puis un seul total, comme sur un reçu */
+.tf-tarif {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+@media (width >= 48em) {
+  .tf-tarif {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-8);
+  }
+}
+.tf-tarif li {
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line-strong);
+}
+.tf-total {
+  flex-wrap: nowrap;
+  align-items: baseline;
+  margin: var(--s-7) 0 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--ink);
+  font-weight: 500;
+}
+.tf-total b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tf-also {
+  max-width: 68ch;
+  margin: var(--s-6) 0 0;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.tf-also b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.tf-more {
+  margin: var(--s-7) 0 0;
+}
+/* Sur le gris de la section, le bouton secondaire prend le gris plus foncé (règle du système pour un gris sur gris) */
+.tf-inclus .btn-secondary {
+  background: var(--surface-2);
+}
+.tf-inclus .btn-secondary:hover {
+  background: var(--line-strong);
+}

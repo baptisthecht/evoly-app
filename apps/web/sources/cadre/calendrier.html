@@ -1,0 +1,14 @@
+<dialog class="dp" id="dp" aria-label="Choisir une date">
+      <div class="dp-grab" aria-hidden="true"></div>
+      <div class="dp-head">
+        <button class="dp-nav" type="button" data-dp-prev aria-label="Mois précédent"><svg class="ic" aria-hidden="true"><use href="#i-back" /></svg></button>
+        <p class="dp-t" id="dp-t" aria-live="polite">Janvier 2027</p>
+        <button class="dp-nav" type="button" data-dp-next aria-label="Mois suivant"><svg class="ic" aria-hidden="true"><use href="#i-fwd" /></svg></button>
+      </div>
+      <div class="dp-months" role="group" aria-label="Aller au mois"></div>
+      <table class="dp-grid" role="grid" aria-labelledby="dp-t">
+        <thead><tr><th scope="col" abbr="lundi">L</th><th scope="col" abbr="mardi">M</th><th scope="col" abbr="mercredi">M</th><th scope="col" abbr="jeudi">J</th><th scope="col" abbr="vendredi">V</th><th scope="col" abbr="samedi">S</th><th scope="col" abbr="dimanche">D</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="dp-foot"><button class="link" type="button" data-dp-clear>Effacer</button><button class="btn btn-secondary btn-sm" type="button" data-dp-close>Fermer</button></div>
+    </dialog>

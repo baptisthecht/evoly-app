@@ -117,6 +117,18 @@ logo, avec et sans nom d'événement), sur le guide d'une salle de 1 360 places 
 - Chaque PDF a un titre (« Étiquettes de place · » ou « Guide de pose · » suivi du nom de l'événement, « Page test
   d'alignement »), sa langue et Evoly comme créateur.
 
+## 22 décembre 2026 : le code du nouveau site, écarts avec les maquettes
+
+Le nouveau site est codé à partir des maquettes validées (`apps/web`, sur sa branche, pas encore publié). Chaque page
+est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 768 et 375 px (`apps/web/tools/pixels.mjs`).
+Écarts :
+
+- Accueil et Fonctionnalités : le pied de page à quatre colonnes des autres pages (le plan du site) au lieu des trois
+  colonnes de leur maquette, pour que l'accueil porte les liens vers le guide, les tarifs et les autres pages, et que
+  le cadre soit le même partout. Seul écart visible : aucun pixel ne change au-dessus du pied, aux quatre largeurs.
+- Invisibles : le parcours de création n'est plus préchargé tant qu'il reste dans l'app (une autre adresse) ;
+  canonical, hreflang et Open Graph ajoutés à l'accueil et à Fonctionnalités ; icônes du nouveau logo en fichiers.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

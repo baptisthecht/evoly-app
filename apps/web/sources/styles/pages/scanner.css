@@ -1,0 +1,257 @@
+.fn-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fn-list > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.fn-list > li:last-child {
+  padding-bottom: 0;
+}
+.fn-k {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.fn-k .ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+.fn-list p {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+.fn-list b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.fn-list p > span {
+  max-width: 54ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fn-list .link {
+  color: var(--ink);
+}
+
+.fn-bar {
+  display: grid;
+}
+.fn-bar .pg-bar-zone {
+  max-width: none;
+}
+@media (width >= 62.5em) {
+  .fn-top .fn-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Page de fonction : le scanner de billets (gabarit-fonction.html), préfixe fn- ----------
+   Le haut répond (texte, l'iPhone incliné avec un écran du produit, « Dans ce guide »), la démonstration de l'accueil suit, puis
+   le détail : comment ça marche, ce que voit l'équipe, les billets lus. */
+
+/* Deux colonnes : le texte et un morceau d'interface (ou une petite scène), comme C3 sur l'accueil */
+.fn-two {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.fn-two-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+@media (width >= 62.5em) {
+  .fn-two {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .fn-two.is-rev,
+  .fn-two.is-flip {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .fn-two.is-flip > .sx-panel {
+    order: -1;
+  }
+}
+.fn-panel {
+  padding: clamp(1rem, 0.25rem + 3.5vw, 3.5rem);
+}
+
+/* Les liens de contrôle, tels que les montre l'espace organisateur (onglet Jour J) */
+.fn-lk-card {
+  gap: var(--s-4);
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--s-5);
+  font-size: 0.9375rem;
+}
+.fn-lk-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.fn-lk-h > div {
+  flex: 1 1 10rem;
+}
+.fn-lk-h p {
+  margin: 0;
+}
+.fn-lk-h .btn {
+  flex: none;
+}
+.fn-lk {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fn-lk > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.fn-lk-n {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.fn-lk-n b {
+  font-weight: 500;
+}
+.fn-lk-acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* Le tableau des réponses du scanner */
+.fn-table th[scope="row"] {
+  width: 13rem;
+}
+.fn-table td:nth-child(n + 3) {
+  white-space: nowrap;
+}
+/* Au téléphone, chaque réponse devient un bloc : le badge, ce qui s'affiche, puis le son et la vibration. Les rôles
+   écrits dans le HTML gardent le tableau lisible aux lecteurs d'écran ; les étiquettes ajoutées ici ne sont pas lues
+   (elles doubleraient les en-têtes de colonnes) */
+@media (width < 48em) {
+  .fn-table {
+    display: block;
+  }
+  .fn-table caption,
+  .fn-table tbody {
+    display: block;
+  }
+  .fn-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fn-table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2) var(--s-4);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .fn-table tbody tr:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .fn-table th[scope="row"],
+  .fn-table td {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .fn-table th[scope="row"],
+  .fn-table td:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .fn-table td:nth-child(n + 3) {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .fn-table td:nth-child(3)::before {
+    content: "Son\00a0: " / "";
+  }
+  .fn-table td:nth-child(4)::before {
+    content: "Vibration\00a0: " / "";
+  }
+}
+.fn-after {
+  max-width: 62ch;
+  margin: var(--s-5) 0 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.fn-rules {
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+}
+/* Les règles à filets d'une même rangée gardent leur titre et leur texte alignés, quelle que soit leur longueur */
+.fn-rules > li {
+  align-content: start;
+}
+
+/* Les billets lus : le PDF et le pass Wallet, à plat sur le panneau gris */
+.fn-st {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+  overflow: hidden;
+  padding: var(--s-6) var(--s-4);
+}
+.fn-st-in {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.fn-st .e-pdf {
+  flex: none;
+  width: 13.5rem;
+  margin-top: 2.5rem;
+  rotate: -4deg;
+}
+.fn-st .pzw {
+  --s: 0.8;
+  flex: none;
+  margin-left: -1.25rem;
+  rotate: 3deg;
+}
+@media (width < 30em) {
+  .fn-st {
+    min-height: 22rem;
+  }
+  .fn-st-in {
+    zoom: 0.72;
+  }
+  .fn-st .pzw {
+    margin-left: -3rem;
+  }
+}

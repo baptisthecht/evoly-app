@@ -1,0 +1,570 @@
+
+/* =====================================================================================================================
+   Sections proposées (18 décembre 2026) : le cadre commun. Les jetons, les composants et les objets (iPhone, billet,
+   pastilles) sont ceux de la page validée ; ce qui suit ne fait que les disposer.
+   ===================================================================================================================== */
+.sx-slot {
+  scroll-margin-top: 4.5rem;
+}
+.sx-v {
+  position: relative;
+  padding-block: var(--sec);
+  /* Un objet qui entre par le côté ne fait jamais défiler la page en largeur (clip garde le collant) */
+  overflow-x: clip;
+}
+/* Deux sections claires qui se suivent partagent leur respiration : la seconde ne double pas l'espace */
+.sx-v.is-tight {
+  padding-block: calc(var(--sec) * 0.5);
+}
+.sx-wrap {
+  width: min(100% - 2 * var(--marge), var(--contenu));
+  margin-inline: auto;
+}
+/* Un grand panneau gris (cartes plates du système, coins en super-ellipse) */
+.sx-panel {
+  position: relative;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+/* L'en-tête d'une section : le titre, puis le chapeau ; en ligne, le chapeau passe à droite, aligné en bas */
+.sx-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  margin-bottom: clamp(2rem, 1.2rem + 2.5vw, 3rem);
+}
+.sx-head .lead {
+  max-width: 46ch;
+}
+.sx-head.is-c {
+  justify-items: center;
+  text-align: center;
+}
+.sx-head.is-c .lead {
+  margin-inline: auto;
+}
+@media (width >= 62.5em) {
+  .sx-head.is-row {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--s-7);
+  }
+  .sx-head.is-row .lead {
+    justify-self: end;
+    max-width: 38ch;
+  }
+}
+.sx-h2 {
+  max-width: 18ch;
+}
+.sx-head.is-c .sx-h2 {
+  margin-inline: auto;
+}
+/* Les mots en surbrillance du haut de page servent aussi dans les titres (rose rare, gris le reste du temps) */
+.sx-h2 .hl {
+  font-weight: 400;
+}
+.sx-note {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.sx-k {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Apparitions ----------
+   Titre : mot par mot dans le flou, comme le haut de page (Folde). Phrase à pastilles : l'apparition de Saro, à
+   l'identique. Objets : ils montent en place (Buzzy). Rien ne bouge avec « réduire les animations ». */
+.sx-w {
+  display: inline-block;
+}
+.js .sx-fold .sx-w {
+  opacity: 0.001;
+  filter: blur(10px);
+  translate: 0 24px;
+  transition:
+    opacity 1s var(--e-folde),
+    filter 1s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: calc(0.1s + var(--k, 0) * 0.05s);
+}
+.js .sx-fold.is-in .sx-w {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+}
+/* Réglage « D'un bloc, en fondu » : le titre entier apparaît d'un coup, sans flou, en montant à peine */
+.js[data-titres="bloc"] .sx-fold .sx-w {
+  filter: none;
+  translate: 0 0.75rem;
+  transition-delay: 0.1s;
+}
+.js[data-titres="bloc"] .sx-fold.is-in .sx-w {
+  translate: 0 0;
+}
+.js .sx-rise > * {
+  opacity: 0;
+  translate: 0 2.5rem;
+  scale: 0.97;
+  transition:
+    opacity 0.9s var(--e-folde),
+    translate 1.1s var(--e-folde),
+    scale 1.1s var(--e-folde);
+  transition-delay: calc(0.15s + var(--k, 0) * 0.08s);
+}
+.js .sx-rise.is-in > * {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.js .sx-fade {
+  opacity: 0;
+  transition: opacity 0.9s var(--e-folde) calc(0.2s + var(--k, 0) * 0.08s);
+}
+.js .sx-fade.is-in {
+  opacity: 1;
+}
+/* La phrase de Saro : chaque mot part de 0,12 d'opacité et 14 px plus bas, ressort sans rebond (0,9 s) ; chaque
+   pastille part de rien, petite et tournée, ressort à rebond (1 s) ; une case de 0,04 s par élément */
+.sx-saro.is-split .sx-sw {
+  display: inline-block;
+  opacity: 0.12;
+  transform: translateY(14px);
+  transition:
+    opacity 0.9s var(--spr-saro-mot) var(--sd, 0s),
+    transform 0.9s var(--spr-saro-mot) var(--sd, 0s);
+}
+.sx-saro.is-split .pi,
+.sx-saro.is-split .sx-ico {
+  opacity: 0;
+  transform: scale(0.3) rotate(-24deg);
+  transition:
+    opacity 1s var(--spr-saro-ico) var(--sd, 0s),
+    transform 1s var(--spr-saro-ico) var(--sd, 0s);
+}
+.sx-saro.is-split.is-in .sx-sw {
+  opacity: 1;
+  transform: translateY(0);
+}
+.sx-saro.is-split.is-in .pi,
+.sx-saro.is-split.is-in .sx-ico {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .sx-fold .sx-w,
+  .js .sx-rise > *,
+  .js .sx-fade,
+  .sx-saro.is-split .sx-sw,
+  .sx-saro.is-split .pi,
+  .sx-saro.is-split .sx-ico {
+    opacity: 1;
+    filter: none;
+    translate: none;
+    scale: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Les bandes qui défilent ----------
+   La liste d'origine est lue par les lecteurs d'écran ; ses copies, posées par le script, ne le sont pas. Les bords
+   s'effacent dans un masque. Le survol, le focus et le bouton mettent en pause ; hors de l'écran, rien ne tourne. */
+.sx-mq {
+  --mq-gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 var(--mq-fade, 8%), #000 calc(100% - var(--mq-fade, 8%)), #0000);
+  mask: linear-gradient(90deg, #0000, #000 var(--mq-fade, 8%), #000 calc(100% - var(--mq-fade, 8%)), #0000);
+}
+.sx-mq-track {
+  display: flex;
+  gap: var(--mq-gap);
+  width: max-content;
+}
+.sx-mq-list {
+  display: flex;
+  flex: none;
+  gap: var(--mq-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Propriété par propriété, jamais le raccourci : il remettait l'état « en cours » et le sens normal par-dessus la
+   pause (bouton, survol, focus, hors de l'écran) et le sens inverse de la deuxième bande (relecture) */
+.js .sx-mq.is-ready .sx-mq-track {
+  animation-name: sx-mq;
+  animation-duration: var(--mq-dur, 40s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.sx-mq.is-rev .sx-mq-track {
+  animation-direction: reverse;
+}
+.sx-mq.is-off .sx-mq-track,
+[data-mq-paused] .sx-mq .sx-mq-track,
+.sx-mq:hover .sx-mq-track,
+.sx-mq:focus-within .sx-mq-track {
+  animation-play-state: paused;
+}
+@keyframes sx-mq {
+  to {
+    translate: calc(-1 * var(--mq-dist, 50%) - var(--mq-gap)) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .sx-mq.is-ready .sx-mq-track {
+    animation: none;
+  }
+  /* Sans mouvement, la bande devient une liste qui passe à la ligne : tous les moyens restent visibles. Ses copies
+     et la rangée en double s'effacent, et les boutons pause n'ont plus rien à arrêter. */
+  .sx-mq {
+    overflow: visible;
+    padding-inline: var(--mq-pad, var(--marge));
+    -webkit-mask: none;
+    mask: none;
+  }
+  .sx-mq[aria-hidden="true"],
+  .sx-mq-list[data-copie],
+  .sx-pause,
+  .c3-pause {
+    display: none;
+  }
+  .sx-mq-track {
+    width: auto;
+  }
+  .sx-mq-list {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: var(--mq-align, center);
+  }
+}
+/* Le bouton pause/lecture des bandes (WCAG 2.2.2) */
+.sx-pause {
+  display: inline-grid;
+  place-items: center;
+  width: var(--h-s);
+  height: var(--h-s);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sx-pause:hover {
+  background: var(--surface-2);
+}
+.sx-pause .ic {
+  width: 1rem;
+  height: 1rem;
+}
+.sx-pause .i-play,
+[data-mq-paused] .sx-pause .i-pause {
+  display: none;
+}
+[data-mq-paused] .sx-pause .i-play {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-pause {
+    display: none;
+  }
+}
+
+/* ---------- Une petite scène en 3D pour les objets du haut de page ---------- */
+.sx-sc {
+  --z: 0.7692;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  perspective-origin: 50% 42%;
+}
+.sx-rig {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -12deg)) rotateZ(var(--rz, 2deg));
+}
+.sx-it {
+  grid-area: 1 / 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--tx, 0), var(--ty, 0), var(--tz, 0)) rotateX(var(--irx, 0deg)) rotateY(var(--iry, 0deg))
+    rotateZ(var(--irz, 0deg));
+}
+/* À plat (sans perspective) : l'objet garde sa tranche mais ne tourne pas */
+.sx-flat .ip,
+.sx-flat .pzw {
+  transform-style: flat;
+}
+.sx-flat .ip > .ip-l:not(:last-of-type),
+.sx-flat .ip .ip-btn,
+.sx-flat .pzw > i:not(.pz-sh) {
+  display: none;
+}
+/* Un billet marqué (revendu, scanné) */
+.pz-etat {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgb(18 18 22 / 0.55);
+  -webkit-backdrop-filter: blur(3px) grayscale(0.6);
+  backdrop-filter: blur(3px) grayscale(0.6);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: #ffffff;
+}
+
+/* ---------- Le bloc de nuit (jour J, sections sombres) ---------- */
+.sx-night {
+  padding-inline: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+.sx-night > .night {
+  isolation: isolate;
+}
+.sx-night .fond-d {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Les faux boutons des scènes (des span, jamais des commandes) ne montrent pas la main (relecture de la page
+   complète) */
+.sx-slot span.btn {
+  cursor: default;
+}
+
+/* Texte agrandi sur téléphone (police du navigateur à 32 px, WCAG 1.4.4). Les 20 em de la requête se comptent avec la
+   police du navigateur : 640 px quand elle est à 32 px, mais 320 px à la taille normale, où ces règles ne jouent donc
+   jamais. Un mot, une pastille ou un bouton plus large que la section passe à la ligne au lieu d'être coupé. Les
+   scènes dessinées (role="img" ou aria-hidden, comme le tableau de bord d'I1) gardent leur cadrage : leur contenu est
+   dit en texte à côté. */
+@media (width < 20em) {
+  .sx-slot :is(h1, h2, h3, p, li) {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  /* Les titres coupent aussi un groupe de mots insécables (« à vos couleurs, » en H1) plutôt que de déborder */
+  .sx-slot :is(h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
+  /* Les questions de la FAQ : le texte se coupe avant que le signe + ne sorte de l'écran */
+  .sx-slot summary {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .sx-slot .sx-h2 .hl {
+    box-decoration-break: clone;
+  }
+  .sx-slot :is(.n1-text, .g2-panel, .g2-panel > *, .faq-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-slot :is(.n1-panel, .sx-panel) {
+    padding-inline: var(--s-3);
+  }
+  /* « e-mail », « t-shirt » : gardés d'un bloc à la taille normale, coupés au trait d'union s'il le faut ici */
+  .sx-slot :is(.sx-nw, .d-nw, .h-nw) {
+    white-space: normal;
+  }
+  /* Le choix de l'adresse en E5 : ses deux boutons passent à la ligne dans la largeur de la section */
+  .sx-slot .e5-tool {
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-slot .segmented {
+    max-width: 100%;
+  }
+  .sx-slot .segmented button {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Les deux mois de l'assistant (J1) l'un sous l'autre */
+  .sx-slot .j1-money {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-slot .b1-nw {
+    white-space: normal;
+  }
+  /* La phrase de B1 garde la largeur de la section ; ses objets (champ, lien, moyens de paiement) s'y plient */
+  .sx-slot .b1-t {
+    justify-self: stretch;
+  }
+  .sx-slot .b1-o {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sx-slot .btn:not(.sx-sc .btn) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .sx-slot :is(.f4-res .state, .g4-s, .g4-btn, .g2-panel .sx-nw, .g2-panel .state) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-align: start;
+  }
+  /* Les rappels de G7 : le moment, l'e-mail, puis l'interrupteur, l'un sous l'autre */
+  .sx-slot .g1-it {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-slot .g1-it > :not(.g1-dot) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .sx-slot .f4-res .state {
+    height: auto;
+    padding-block: 0.25rem;
+  }
+  /* Les deux chiffres après l'envoi l'un sous l'autre */
+  .sx-slot .g2-stats {
+    flex-wrap: wrap;
+    row-gap: var(--s-4);
+  }
+}
+
+/* ---------- Petites pièces partagées ---------- */
+/* L'interrupteur du système hors d'un champ (mêmes mesures que dans .field) */
+.sx .switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.625rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--ink-mute);
+  cursor: pointer;
+  transition: background-color var(--d-ui) var(--ease-out);
+}
+.sx .switch:checked {
+  background: var(--ink);
+}
+.sx .switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Le halo gris resserré du haut de page, derrière une scène */
+.sx-halo {
+  position: relative;
+  isolation: isolate;
+}
+.sx-halo::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #e9e9ee 0%, rgb(233 233 238 / 0.62) 46%, rgb(233 233 238 / 0) 100%);
+  pointer-events: none;
+}
+/* Les règles à filets sous un schéma (sections à filets de la refonte A3) */
+.sx-rules {
+  display: grid;
+  gap: var(--s-5) var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-rules > li {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.sx-rules b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.sx-rules span {
+  max-width: 36ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+@media (width >= 48em) {
+  .sx-rules {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Surbrillances dans les titres ----------
+   Celles du haut de page, resserrées à la taille d'un titre ; elles se coupent en fin de ligne. À l'apparition, le
+   fond passe derrière les mots une fois ceux-ci posés, comme dans le chapeau du haut de page. */
+.sx-h2 .hl,
+.sx-big .hl {
+  padding: 0 0.14em 0.03em;
+  margin-inline: -0.02em;
+  border-radius: 0.22em;
+  font-weight: inherit;
+  white-space: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sx-w.is-i {
+  display: inline;
+}
+.js .sx-fold .sx-w.is-i {
+  translate: none;
+}
+.js .sx-fold .hl {
+  background-size: 0% 100%;
+  transition: background-size 0.9s var(--e-folde) 0.55s;
+}
+.js .sx-fold.is-in .hl {
+  background-size: 100% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .sx-fold .hl {
+    background-size: 100% 100%;
+    transition: none;
+  }
+}
+
+/* Sur le rose, l'encre, même dans la nuit (encre sur rose : 5,6:1 ; blanc sur rose : 3,2:1) */
+[data-theme="nuit"] .hl-1 {
+  color: var(--encre);
+}
+/* Un mot à trait d'union ou une adresse d'exemple ne se coupe pas en fin de ligne (relecture du deuxième tour) */
+.sx-nw {
+  white-space: nowrap;
+}
+
+/* Trois pastilles ajoutées le 18 décembre, avec l'accord du porteur, faites comme celles du 14 décembre (le logo seul,
+   recadré, sur la couleur de sa carte) : Wero d'après son badge officiel (wero-wallet.eu), sans le fond jaune que prend
+   la pastille ; Satispay et eps d'après les icônes des moyens de paiement de Mollie */
+.pi--wero {
+  --pi-bg: #fff48d;
+  --pi-part: 80%;
+  --pi-logo: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ1IDQ0LjUgNzcwIDE3OCI+PGc+PGc+PHBhdGggZD0iTTYzMi41LDEzMy42YzAtNDYuMywzMy4zLTg4LjUsOTAuOS04OC41YzU3LjgsMCw5MS4yLDQyLjIsOTEuMiw4OC41cy0zMy4zLDg4LjUtOTEuMiw4OC41ICAgIEM2NjUuOCwyMjIuMSw2MzIuNSwxNzkuOSw2MzIuNSwxMzMuNnogTTc2NCwxMzMuNmMwLTIyLjMtMTQuOS00Mi45LTQwLjUtNDIuOWMtMjUuNCwwLTQwLjUsMjAuNi00MC41LDQyLjkgICAgYzAsMjIuMywxNS4xLDQyLjksNDAuNSw0Mi45Qzc0OS4xLDE3Ni41LDc2NCwxNTUuOSw3NjQsMTMzLjZ6IiBmaWxsPSIjMUQxQzFDIiAvPjxwYXRoIGQ9Ik01OTcsMTY2LjVjMTkuMi0xMC44LDMwLjctMzEuNCwzMC43LTU0LjJjMC0zMy44LTI0LjctNjIuNi02My4xLTYyLjZINDg0djE2OGg0OS45di00Mi45aDkuNGwyOC41LDQyLjloNTguOCAgICBMNTk3LDE2Ni41eiBNNTU0LjYsMTM2aC0yMC42Vjg4LjVoMjAuOWMxMy40LDAsMjIuMSwxMC44LDIyLjEsMjMuOEM1NzYuOSwxMjUuMiw1NjgsMTM2LDU1NC42LDEzNnoiIGZpbGw9IiMxRDFDMUMiIC8+PHBvbHlnb24gcG9pbnRzPSIyNTYuMiw0OS40IDIyNi4yLDE0OS41IDE5Nyw0OS40IDE1Ny4zLDQ5LjQgMTI3LjgsMTQ5LjUgOTguMSw0OS40IDQ1LjQsNDkuNCAxMDUuOCwyMTcuMSAgICAgMTQ5LjEsMjE3LjEgMTc3LjEsMTI1LjggMjA0LjksMjE3LjEgMjQ4LjUsMjE3LjEgMzA4LjksNDkuNCAgICIgZmlsbD0iIzFEMUMxQyIgLz48cGF0aCBkPSJNMzg0LjQsMTc2LjFjMCwwLTAuMSwwLTAuMSwwYy0xOC43LDAtMzEuOC0xMS4xLTM3LjQtMjUuOWgxMjYuMmgwLjZjMS01LjYsMS41LTExLjIsMS41LTE3ICAgIGMwLTQ2LjItMzMuMi04OC4zLTkwLjktODguNHY0NS41YzE4LjgsMC4xLDMxLjcsMTEuMiwzNy4zLDI1LjlIMjk1Yy0xLDUuNi0xLjUsMTEuMi0xLjUsMTdjMCw0Ni4yLDMzLjMsODguNCw5MC44LDg4LjQgICAgYzAsMCwwLjEsMCwwLjEsMEwzODQuNCwxNzYuMUwzODQuNCwxNzYuMXoiIGZpbGw9IiMxRDFDMUMiIC8+PGc+PGxpbmVhckdyYWRpZW50IGlkPSJTVkdJRF8xXyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI0NDYuMzkwOCIgeTE9IjE0NS4xOTE3IiB4Mj0iMzY4LjYyMzIiIHkyPSI0OC44NTI3IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDAgMjY4KSI+PHN0b3Agb2Zmc2V0PSIyLjQzMDAwMGUtMDIiIHN0eWxlPSJzdG9wLWNvbG9yOiMxRDFDMUM7c3RvcC1vcGFjaXR5OjAiIC8+PHN0b3Agb2Zmc2V0PSIwLjY3NiIgc3R5bGU9InN0b3AtY29sb3I6IzFEMUMxQyIgLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGQ9Ik0zODQuMywyMjEuNmMyLDAsMy45LTAuMSw1LjgtMC4xYzExLjctMC42LDIyLjMtMi45LDMxLjctNi43czE3LjgtOSwyNC44LTE1LjNzMTIuOS0xMy43LDE3LjQtMjEuOCAgICAgYzQuMS03LjQsNy4xLTE1LjQsOS0yMy43aC01Mi45Yy0xLjEsMi4yLTIuMyw0LjQtMy44LDYuNGMtMiwyLjctNC4zLDUuMi02LjksNy4zcy01LjYsMy45LTguOCw1LjNjLTMuMiwxLjQtNi44LDIuNC0xMC42LDIuOSAgICAgYy0xLjksMC4yLTMuOCwwLjQtNS44LDAuNGMtMTEuOSwwLTIxLjUtNC41LTI4LjQtMTEuNmwtMzQuNCwzNC40QzMzNi44LDIxMi44LDM1OCwyMjEuNiwzODQuMywyMjEuNnoiIGZpbGw9InVybCgjU1ZHSURfMV8pIiAvPjxsaW5lYXJHcmFkaWVudCBpZD0iU1ZHSURfMDAwMDAxNDg2MzIzNDc0MTY3ODAwNDgyNjAwMDAwMDQyNjE2MjgxMTEwMzY5MTQ4MTZfIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMxMC4zMDkyIiB5MT0iMTIzLjYxNTMiIHgyPSIzOTAuMjIwNSIgeTI9IjIwMy41MjY3IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDAgMjY4KSI+PHN0b3Agb2Zmc2V0PSIyLjQzMDAwMGUtMDIiIHN0eWxlPSJzdG9wLWNvbG9yOiMxRDFDMUM7c3RvcC1vcGFjaXR5OjAiIC8+PHN0b3Agb2Zmc2V0PSIwLjY3NiIgc3R5bGU9InN0b3AtY29sb3I6IzFEMUMxQyIgLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAxNDg2MzIzNDc0MTY3ODAwNDgyNjAwMDAwMDQyNjE2MjgxMTEwMzY5MTQ4MTZfKTsiIGQ9Ik0zODQuMyw0NC45ICAgICBjLTQ4LjgsMC04MC4xLDMwLjMtODguNSw2Ny43aDUyLjdjNi4zLTEyLjksMTguNy0yMi4yLDM1LjgtMjIuMmMxMy42LDAsMjQuMiw1LjgsMzEuMSwxNC42TDQ1MCw3MC4zICAgICBDNDM0LjYsNTQuOCw0MTIuMyw0NC45LDM4NC4zLDQ0Ljl6IiAvPjwvZz48L2c+PC9nPjwvc3ZnPg==");
+}
+.pi--satispay {
+  --pi-bg: #f94c43;
+  --pi-part: 56%;
+  --pi-logo: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEwIDYgMTIgMTIiIGZpbGw9Im5vbmUiPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF80NTU5XzE4MSkiPjxwYXRoIGQ9Ik0xOS41OTY3IDYuMzE2NjdDMTkuNjYzNCA2LjI1IDE5LjY2MzQgNi4xMTY2NyAxOS41OTY3IDYuMDVDMTkuNTYzMyA2LjAxNjY3IDE5LjUxMzIgNiAxOS40NjMxIDZIMTYuNjc1OUwxOC4yOTQ5IDcuNjE2NjdMMTkuNTk2NyA2LjMxNjY3Wk0xNS43MDc5IDEwLjIxNjdMMTMuNzA1MSA4LjIxNjY3TDExLjkxOTMgMTAuMDE2N0wxMC4wNTAxIDExLjg2NjdDOS45ODMzMSAxMS45MzMzIDkuOTgzMzEgMTIuMDY2NyAxMC4wNTAxIDEyLjEzMzNMMTEuOTE5MyAxNEwxMy43MDUxIDE1Ljc4MzNMMTUuNjkxMiAxMy44TDE0LjAyMjMgMTIuMTMzM0wxMy45MDU0IDEyTDE0LjAzODkgMTEuODY2N0wxNS43MDc5IDEwLjIxNjdaTTE4LjI5NDkgMTYuMzgzM0wxNi42NzU5IDE4SDE5LjQ0NjVDMTkuNTQ2NiAxOCAxOS42MyAxNy45MTY3IDE5LjYzIDE3LjgxNjdDMTkuNjMgMTcuNzY2NyAxOS42MTM0IDE3LjcxNjcgMTkuNTggMTcuNjgzM0wxOC4yOTQ5IDE2LjM4MzNaIiBmaWxsPSJ3aGl0ZSIgLz48cGF0aCBkPSJNMjEuOTQ5OSAxMS44NjY3TDIwLjA5NzQgMTAuMDE2N0wxNy45OTQ0IDcuOTE2NjdMMTYuMTI1MiA2LjA1QzE2LjA5MTggNi4wMTY2NyAxNi4wNTg0IDYgMTYuMDA4MyA2SDEyLjUzNjlDMTIuNDM2NyA2IDEyLjM1MzMgNi4wODMzMyAxMi4zNTMzIDYuMTgzMzNDMTIuMzUzMyA2LjIzMzMzIDEyLjM3IDYuMjgzMzMgMTIuNDAzMyA2LjMxNjY3TDE0LjAwNTYgNy45MTY2N0wxNi4wMDgzIDkuOTE2NjdMMTcuOTc3NyAxMS44ODMzTDE4LjExMTMgMTIuMDE2N0wxNy45Nzc3IDEyLjE1TDE2LjAwODMgMTQuMUwxNC4wMDU2IDE2LjA4MzNMMTIuNDAzMyAxNy42ODMzQzEyLjMzNjYgMTcuNzUgMTIuMzM2NiAxNy44ODMzIDEyLjQwMzMgMTcuOTVDMTIuNDM2NyAxNy45ODMzIDEyLjQ4NjggMTggMTIuNTM2OSAxOEgxNi4wMDgzQzE2LjA1ODQgMTggMTYuMTA4NSAxNy45ODMzIDE2LjE0MTkgMTcuOTVMMTcuOTk0NCAxNi4xTDIwLjA5NzQgMTRMMjEuOTQ5OSAxMi4xNUMyMi4wMTY3IDEyLjA2NjcgMjIuMDE2NyAxMS45NSAyMS45NDk5IDExLjg2NjdaIiBmaWxsPSJ3aGl0ZSIgLz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMF80NTU5XzE4MSI+PHJlY3Qgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgNikiIC8+PC9jbGlwUGF0aD48L2RlZnM+PC9zdmc+");
+}
+.pi--eps {
+  --pi-bg: #de378c;
+  --pi-part: 58%;
+  --pi-logo: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjExLjUgNC41IDkgMTQuMjUiIGZpbGw9Im5vbmUiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMS4xOTg0OCA1LjQyOTQ3QzEuMTk4NDggNS40Mjk0NyAxLjA5MzI4IDQuOTI0MSAxLjA5MzI4IDQuNTkxMzhDMS4wOTMyOCA0LjI1ODYyIDEuMTkyODYgMy43NDgwOSAxLjE5Mjg2IDMuNzQ4MDlDMS41NTk0NSAyLjIyMzQ2IDIuOTAyODIgMS4wODgxNiA0LjUwMDA0IDEuMDg4MTZDNi4zNzg1MiAxLjA4ODE2IDcuOTIgMi42NTUyNyA3LjkyIDQuNTgzMDNWNS40MzA4M0gyLjkyOTE0QzMuMjIzODcgNi4wMjE5NCAzLjgxOTkyIDYuMzU0NDQgNC41MDczMSA2LjM1NDQ0SDguOTkzODRMOSAxLjM1NTE2QzkgMC42MDk4MDUgOC40MDU3OCAwIDcuNjc5NDggMEgxLjMyMDUyQzAuNTk0MjUyIDAgMCAwLjU5MTMzMyAwIDEuMzM2NjlWNy44NjI0OEMwIDguNjA3ODMgMC41OTQyNTIgOS4yMzYxMSAxLjMyMDUyIDkuMjM2MTFINy42Nzk0OEM4LjMzMTMgOS4yMzYxMSA4Ljg3NTAxIDguNzU1ODMgOC45ODAwMiA4LjEyNzc4SDQuNTA3MzFDMi45MDc0NyA4LjEyNzc4IDEuNTYyNDQgNi45NTc4NiAxLjE5ODQ4IDUuNDI5NDdaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMS41IDkuNTEzODkpIiBmaWxsPSJ3aGl0ZSIgLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEuNTQyODIgMEMwLjg3MjU2NiAwIDAuMjg5NjY5IDAuNDYxMyAwIDEuMDU1NTZIMy4wODU3MUMyLjc5NjA1IDAuNDYxMyAyLjIxMzE1IDAgMS41NDI4MiAwWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQuMzI4NiAxMi4xNTI4KSIgZmlsbD0id2hpdGUiIC8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik01LjY1NzE0IDIuOTI4NzVDNS42NTcxNCAxLjMxMTI0IDQuMzkwNDEgMCAyLjgyNzg2IDBDMS4yOTExOCAwIDAuMDQxMzg4NCAxLjI2ODM2IDAuMDAwMzQwMjQzIDIuODQ4OEMtMC4wMDAzMzE1MTcgMi44NTU0OCAwLjAwMDE5ODc0MSAyLjg2MTk3IDAuMDAwMTk4NzQxIDIuODY4ODNWMy43NDg5N0MwLjAwMDE5ODc0MSAzLjg1NDI1IDAuMDgwOTg3IDMuOTU4MzMgMC4xODI2NzEgMy45NTgzM0gxLjIyMzU4QzEuMzI1MjcgMy45NTgzMyAxLjQxNDQzIDMuODU0MjUgMS40MTQ0MyAzLjc0ODk3VjIuOTI4NzVDMS40MTQ0MyAyLjEyMTAzIDIuMDQ4MzcgMS40NjM4NyAyLjgyODY3IDEuNDYzODdDMy42MDg5OCAxLjQ2Mzg3IDQuMjQyOTEgMi4xMjEwMyA0LjI0MjkxIDIuOTI4NzVWMy43NDg5N0M0LjI0MjkxIDMuODU0MjUgNC4zMjUzOSAzLjk1ODMzIDQuNDI3MDggMy45NTgzM0g1LjQ2ODAyQzUuNTY5NzEgMy45NTgzMyA1LjY1NzE0IDMuODU0MjUgNS42NTcxNCAzLjc0ODk3VjIuOTI4NzVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMy4wNDI4IDQuNSkiIGZpbGw9IndoaXRlIiAvPjwvc3ZnPg==");
+}

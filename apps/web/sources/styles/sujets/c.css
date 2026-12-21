@@ -1,0 +1,1066 @@
+
+/* ---------- C. Le jour J ---------- */
+
+/* Les résultats de scan du système, hors de l'ancienne démonstration : toujours visibles, et la couleur suit l'état
+   (la règle de base de l'ancienne page les cachait et les mettait en vert) */
+.c1 .scan-res,
+.c2 .scan-res {
+  opacity: 1;
+  transform: none;
+}
+.c1 .scan-res.state-ok,
+.c2 .scan-res.state-ok {
+  --state-c: var(--positive);
+}
+.c1 .scan-res.state-warn,
+.c2 .scan-res.state-warn {
+  --state-c: var(--warning);
+}
+.c1 .scan-res.state-ko,
+.c2 .scan-res.state-ko {
+  --state-c: var(--danger);
+}
+
+/* C1. Le bloc de nuit : la jauge au centre, les résultats de scan autour */
+.c1 {
+  padding-block: calc(var(--sec) * 0.5);
+}
+.c1 .night {
+  background: var(--bg);
+  color: var(--ink);
+}
+.c1-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--s-4);
+  max-width: 30rem;
+  margin-inline: auto;
+}
+/* Le nuage de « + » se centre sur la scène, dans un cadre fondu en haut et en bas : le texte reste toujours sur le
+   fond uni, à toutes les largeurs */
+.c1-cloud {
+  position: absolute;
+  z-index: -1;
+  top: -1.5rem;
+  bottom: -1.5rem;
+  left: 50%;
+  width: 100vw;
+  overflow: clip;
+  translate: -50% 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+}
+.sx-night .c1-cloud .fond-d {
+  top: 50%;
+  z-index: auto;
+  width: 1000px;
+  height: 1000px;
+  transform: translate(-50%, -50%);
+}
+@media (width < 75em) {
+  .c1-stage {
+    margin-top: var(--s-7);
+  }
+}
+@media (48em <= width < 75em) {
+  .sx-night .c1-cloud .fond-d {
+    width: 800px;
+    height: 800px;
+  }
+}
+/* Sous 48 em, le nuage de 1000 px n'était vu que par son centre : un champ de « + » d'un bord à l'autre, aux bords
+   droits (relecture du troisième tour). À 640 px, il redevient le nuage doux du fond D, derrière le téléphone */
+@media (width < 48em) {
+  .sx-night .c1-cloud .fond-d {
+    width: 640px;
+    height: 640px;
+  }
+}
+@media (width < 22.5em) {
+  .sx-night .c1-cloud .fond-d {
+    width: 540px;
+    height: 540px;
+  }
+}
+@media (width >= 75em) {
+  .c1-cloud {
+    top: -6rem;
+    bottom: -8.5rem;
+    mask-image: linear-gradient(transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+.c1-gauge {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 40px 80px -32px rgb(0 0 0 / 0.8);
+}
+.c1-gtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.c1-k {
+  font-weight: 500;
+}
+.c1-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-2);
+}
+.c1-fig {
+  margin-left: -0.04em;
+  font-family: var(--font-notch);
+  font-size: clamp(4.5rem, 3rem + 5vw, 7rem);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  /* En blanc : le rose reste au haut de page (une surbrillance et un grand chiffre par page) */
+  color: var(--ink);
+}
+.c1-big > span {
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+.c1-bar {
+  margin-top: var(--s-2);
+}
+.c1-doors {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+.c1-doors > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.c1-doors > li > span {
+  color: var(--ink-soft);
+}
+.c1-doors b {
+  font-weight: 500;
+}
+/* Les résultats, comme sur l'écran du scanner, posés autour de la jauge */
+.c1-it .scan-res,
+.c1-it .notice {
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 60px -24px rgb(0 0 0 / 0.75);
+}
+.c1-it .scan-res {
+  padding: var(--s-4) var(--s-5);
+}
+.c1-it .h-screen {
+  font-size: 1.5rem;
+}
+.c1-it .notice {
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-xl);
+}
+.c1-facts {
+  margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+}
+/* En grand, le nuage a sa place au-dessus et au-dessous de la jauge, jamais sous le texte */
+@media (width >= 75em) {
+  .c1-stage {
+    margin-top: 6rem;
+  }
+  .c1-facts {
+    margin-top: 8.5rem;
+  }
+}
+/* Tablette : la jauge, puis deux résultats de front et l'avis « Hors ligne » sur toute la largeur */
+@media (48em <= width < 75em) {
+  .c1-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "g g"
+      "a b"
+      "c c";
+    max-width: 44rem;
+  }
+  .c1-gauge {
+    grid-area: g;
+    justify-self: center;
+    width: min(100%, 26rem);
+  }
+  .c1-it.is-a {
+    grid-area: a;
+  }
+  .c1-it.is-b {
+    grid-area: b;
+  }
+  .c1-it.is-c {
+    grid-area: c;
+  }
+}
+
+/* À l'entrée : la jauge avance jusqu'au nombre de présents (le nombre compte), les résultats arrivent l'un après
+   l'autre */
+.js .c1-stage .c1-bar > span {
+  transition: width 1.4s var(--e-folde) 0.25s;
+}
+.js .c1-stage:not(.is-in) .c1-bar > span {
+  width: 59.56%;
+}
+.js .c1-stage .c1-it {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: calc(0.6s + var(--k) * 0.22s);
+}
+.js .c1-stage.is-in .c1-it {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .c1-stage .c1-bar > span,
+  .js .c1-stage .c1-it {
+    transition: none;
+  }
+  .js .c1-stage:not(.is-in) .c1-bar > span {
+    width: var(--w);
+  }
+  .js .c1-stage .c1-it {
+    opacity: 1;
+    translate: none;
+  }
+}
+@media (width >= 75em) {
+  .c1-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 25rem) minmax(0, 1fr);
+    grid-template-areas:
+      "a g b"
+      "a g c";
+    gap: var(--s-5) var(--s-7);
+    align-items: center;
+    max-width: none;
+  }
+  .c1-gauge {
+    grid-area: g;
+  }
+  .c1-it {
+    width: min(100%, 20rem);
+  }
+  .c1-it.is-a {
+    grid-area: a;
+    justify-self: end;
+    rotate: -2deg;
+    margin-top: 5rem;
+  }
+  .c1-it.is-b {
+    grid-area: b;
+    align-self: end;
+    rotate: 2deg;
+  }
+  .c1-it.is-c {
+    grid-area: c;
+    align-self: start;
+    margin-left: 2.5rem;
+    rotate: -1deg;
+  }
+}
+
+/* C2. Le scanner à essayer */
+.c2-grid {
+  display: grid;
+  /* Une colonne qui ne s'élargit jamais au-delà de la section (texte agrandi : le téléphone l'élargissait) */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "text"
+    "vis"
+    "try";
+  gap: var(--s-6);
+}
+.c2-text {
+  grid-area: text;
+}
+.c2-text .sx-head {
+  margin-bottom: 0;
+}
+.c2-try {
+  grid-area: try;
+}
+.c2-vis {
+  grid-area: vis;
+}
+.c2-k {
+  margin-bottom: var(--s-3);
+  font-weight: 500;
+}
+.c2-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.c2-b {
+  gap: var(--s-2);
+  /* Texte agrandi (police du navigateur à 32 px) : le libellé passe à la ligne au lieu de sortir de la section */
+  height: auto;
+  min-height: 2.625rem;
+  padding-block: 0.5rem;
+  white-space: normal;
+  text-align: start;
+}
+/* Le seul faux bouton qui agit : « Scanner le suivant », dans le téléphone, fait passer un billet valide */
+.c2 .scan-act .btn {
+  cursor: pointer;
+}
+/* Jamais de contour au clic : un anneau au clavier seulement */
+.c2-b:focus {
+  outline: none;
+}
+.c2-b:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.c2-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--state-c);
+}
+.c2-dot.is-ok {
+  --state-c: var(--positive);
+}
+.c2-dot.is-warn {
+  --state-c: var(--warning);
+}
+.c2-dot.is-ko {
+  --state-c: var(--danger);
+}
+.c2-try .sx-note {
+  margin-top: var(--s-4);
+}
+.c2-sc {
+  --z: 0.62;
+  height: 37rem;
+}
+/* L'écran du scanner : thème de nuit, aux couleurs d'Evoly (RG-BRD-02) */
+.c2-phone .screen {
+  background: #121216;
+}
+.c2-phone .home-ind {
+  background: #f4f4f6;
+}
+.c2-scr {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+.c2-scr .scan-body {
+  display: flex;
+  flex-direction: column;
+}
+.c2-vf {
+  overflow: hidden;
+}
+/* Les coins du viseur prennent la couleur du résultat, comme dans le design system */
+.c2-vf.is-ok {
+  --c: var(--positive);
+}
+.c2-vf.is-warn {
+  --c: var(--warning);
+}
+.c2-vf.is-ko {
+  --c: var(--danger);
+}
+.c2-qr {
+  position: absolute;
+  inset: 30%;
+  padding: 5%;
+  border-radius: var(--r-sm);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  opacity: 0;
+  scale: 0.9;
+  translate: 0 0.75rem;
+  transition:
+    opacity 0.3s var(--ease-out),
+    scale 0.35s var(--ease-out),
+    translate 0.35s var(--ease-out);
+}
+.c2-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--encre);
+}
+.c2-qr.is-shown {
+  opacity: 0.94;
+  scale: 1;
+  translate: 0 0;
+}
+.c2-slot {
+  display: grid;
+}
+.c2-slot > * {
+  grid-area: 1 / 1;
+}
+.c2-hint {
+  align-self: start;
+  text-align: center;
+  transition: opacity 0.2s var(--ease-out);
+}
+:is(.c2, .c6) .c2-res {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity 0.3s var(--ease-out),
+    translate 0.3s var(--ease-out);
+}
+.c2-slot.is-on .c2-hint {
+  opacity: 0;
+}
+:is(.c2, .c6) .c2-slot.is-on .c2-res {
+  opacity: 1;
+  translate: 0 0;
+}
+.c2-res .muted {
+  white-space: normal;
+}
+/* La jauge, posée devant l'iPhone comme le billet du haut de page */
+.c2-gc {
+  display: grid;
+  gap: 0.625rem;
+  width: 15.5rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border-radius: 1.25rem;
+  corner-shape: var(--corner);
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 2px 4px rgb(18 18 22 / 0.06),
+    0 24px 48px -18px rgb(18 18 22 / 0.32);
+  zoom: calc(1 / var(--rf, 1));
+}
+.c2-gtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: 0.9375rem;
+}
+.c2-gtop b {
+  font-weight: 500;
+}
+.c2-gtop .state {
+  font-size: 0.8125rem;
+}
+.c2-big {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.c2-big b {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.c2-big span {
+  color: var(--ink-soft);
+}
+.c2-gc .gauge > span {
+  transition: width 0.6s var(--ease-out);
+}
+.c2-gc .gauge {
+  background: var(--surface-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .c2-qr,
+  .c2-hint,
+  .c2-res,
+  .c2-gc .gauge > span {
+    transition: none;
+  }
+}
+/* La jauge flottante ne cache jamais le résultat du scan : elle se pose sur le bas de l'iPhone. Sous 75 em, elle
+   couvre tout le bouton « Scanner le suivant » : posée à moitié, elle coupait son « S », et à 480 px elle sortait de
+   l'écran par la gauche (relecture de la page complète). À partir de 75 em, elle se pose à côté du bouton. */
+@media (62.5em <= width < 75em) {
+  .c2-card {
+    --tx: 3.7rem !important;
+    --ty: 16.6rem !important;
+  }
+  .c2-gc {
+    width: 17.75rem;
+  }
+}
+@media (30em <= width < 62.5em) {
+  .c2-card {
+    --tx: 3.8rem !important;
+    --ty: 13.4rem !important;
+  }
+}
+@media (width < 30em) {
+  .c2-sc {
+    --z: 0.56;
+    height: 33rem;
+  }
+  .c2-phone {
+    --tx: 1.75rem !important;
+  }
+  /* La carte couvre tout le bouton « Scanner le suivant » : posée plus à gauche, elle en laissait dépasser un bout
+     blanc (relecture du deuxième tour) */
+  .c2-card {
+    --tx: 2.75rem !important;
+    --ty: 15.5rem !important;
+    --irz: -2deg !important;
+    zoom: 0.86;
+  }
+}
+@media (width >= 62.5em) {
+  .c2-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "text vis"
+      "try vis";
+    column-gap: var(--s-8);
+    row-gap: var(--s-6);
+  }
+  .c2-text {
+    align-self: end;
+  }
+  .c2-try {
+    align-self: start;
+  }
+  .c2-sc {
+    --z: 0.7692;
+    height: 46rem;
+  }
+}
+
+/* C3. Les entrées en direct */
+.c3-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.c3-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.c3-pts {
+  display: grid;
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c3-pts > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-4);
+}
+.c3-pts .tile {
+  --tile: 2.75rem;
+}
+.c3-pts b {
+  display: block;
+  font-weight: 500;
+}
+.c3-pts span:not(.tile) {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.c3-panel {
+  position: relative;
+  padding: clamp(0.75rem, 0.25rem + 2.5vw, 2.5rem);
+}
+.c3-card {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.c3-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.c3-h .tile {
+  --tile: 2.5rem;
+}
+.c3-h > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.c3-h .t-k {
+  font-size: 0.8125rem;
+}
+/* Le bouton pause des derniers scans (WCAG 2.2.2) */
+.c3-pause {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--h-s);
+  height: var(--h-s);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.c3-pause:hover {
+  background: var(--surface-2);
+}
+.c3-pause .ic {
+  width: 1rem;
+  height: 1rem;
+}
+.c3-pause .i-play,
+.c3-pause[data-paused] .i-pause {
+  display: none;
+}
+.c3-pause[data-paused] .i-play {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c3-pause {
+    display: none;
+  }
+}
+.c3-pause:focus {
+  outline: none;
+}
+.c3-pause:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.c3-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+.c3-big b {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.c3-big span {
+  color: var(--ink-soft);
+}
+.c3-card .gauge > span {
+  transition: width 0.6s var(--ease-out);
+}
+.c3-doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+.c3-doors > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.c3-doors > li > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.c3-doors b {
+  font-weight: 500;
+}
+.c3-kr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--h-s);
+  margin-top: var(--s-2);
+}
+.c3-k {
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.c3-feed {
+  display: grid;
+  margin: calc(var(--s-4) * -1 + var(--s-2)) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.c3-feed > li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.c3-feed time {
+  color: var(--ink-soft);
+}
+.c3-n {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.c3-d {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.c3-feed > li.is-new {
+  animation: c3-in 0.6s var(--e-folde);
+}
+@keyframes c3-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+.c3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.5rem;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 2px 4px rgb(18 18 22 / 0.05),
+    0 16px 32px -14px rgb(18 18 22 / 0.28);
+}
+.c3-chip .ic {
+  color: var(--ink-soft);
+}
+@media (width < 62.5em) {
+  .c3-panel {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+  .c3-card {
+    justify-self: stretch;
+  }
+}
+@media (width < 30em) {
+  .c3-card {
+    padding: var(--s-4);
+  }
+  .c3-h .tile,
+  .c3-d {
+    display: none;
+  }
+  .c3-feed > li {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  }
+}
+@media (width < 22.5em) {
+  .c3-feed time {
+    display: none;
+  }
+  .c3-feed > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (width >= 62.5em) {
+  .c3-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .c3-chip {
+    position: absolute;
+  }
+  .c3-chip.is-a {
+    top: -1.25rem;
+    left: 2rem;
+  }
+  .c3-chip.is-b {
+    right: -1.5rem;
+    bottom: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c3-feed > li.is-new {
+    animation: none;
+  }
+  .c3-card .gauge > span {
+    transition: none;
+  }
+}
+
+/* C5. Le bloc de nuit avec l'iPhone du haut de page : le scanner au centre, la jauge et les résultats autour, posés à
+   plat devant lui (petite scène, presque de face, comme l'appel final N1). Les objets arrivent l'un après l'autre. */
+.c5-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+}
+.c5-cloud {
+  top: -2rem;
+  bottom: -2rem;
+}
+.c5-sc {
+  --z: 0.66;
+  height: 40rem;
+  perspective-origin: 50% 40%;
+}
+.c5-rig {
+  --rx: 10deg;
+  --ry: 0deg;
+  --rz: 0deg;
+}
+.c5-phone .screen {
+  background: #121216;
+}
+.c5-phone .home-ind {
+  background: #f4f4f6;
+}
+.c5-scr .c2-res {
+  opacity: 1;
+  translate: none;
+}
+.c5-it {
+  width: 19rem;
+}
+.c5-it .scan-res,
+.c5-it .notice,
+.c5-gauge {
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 60px -24px rgb(0 0 0 / 0.75);
+}
+.c5-it .scan-res {
+  padding: var(--s-4) var(--s-5);
+}
+.c5-it .h-screen {
+  font-size: 1.375rem;
+}
+.c5-it .notice {
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-xl);
+}
+.c5-g {
+  --tx: -17.5rem;
+  --ty: 6.5rem;
+  --tz: 90px;
+  --irz: -2deg;
+}
+.c5-dup {
+  --tx: 17rem;
+  --ty: -6rem;
+  --tz: 60px;
+  --irz: 2deg;
+}
+.c5-off {
+  --tx: 17.5rem;
+  --ty: 7.5rem;
+  --tz: 110px;
+  --irz: -1deg;
+}
+.js .c5-stage .c5-it {
+  opacity: 0;
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: calc(0.5s + var(--k) * 0.2s);
+  translate: 0 1.5rem;
+}
+.js .c5-stage.is-in .c5-it {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .c5-stage .c5-it {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+/* Tablette : les trois objets se serrent contre le téléphone */
+@media (width < 75em) {
+  .c5-g {
+    --tx: -13.5rem;
+  }
+  .c5-dup,
+  .c5-off {
+    --tx: 13.5rem;
+  }
+  .c5-it {
+    width: 16rem;
+  }
+}
+/* Petite tablette (768 à 896 px) : les objets se resserrent encore ; à 768 px, ils touchaient les bords du bloc de
+   nuit (relecture du deuxième tour) */
+@media (48em <= width < 56em) {
+  .c5-g {
+    --tx: -12rem;
+  }
+  .c5-dup,
+  .c5-off {
+    --tx: 12rem;
+  }
+  .c5-it {
+    width: 15rem;
+  }
+}
+/* Téléphone : l’iPhone seul (son écran montre déjà le résultat et le compte) ; les trois faits suivent */
+@media (width < 48em) {
+  .c5-sc {
+    --z: 0.56;
+    height: 32rem;
+  }
+  .c5-sc .c5-it {
+    display: none;
+  }
+}
+
+/* C6 (troisième tour) : le scanner à essayer de C2, de nuit, dans la disposition de C5. L'essai est hors de la scène
+   (de vrais boutons) : à droite du téléphone en grand, dessous ailleurs. */
+.c6-stage {
+  display: grid;
+  justify-items: center;
+}
+.c6-sc {
+  width: 100%;
+}
+.c6-try {
+  width: min(100%, 22rem);
+  margin-top: var(--s-5);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 60px -24px rgb(0 0 0 / 0.75);
+}
+/* Un bouton par ligne ; sur la carte sombre, un fond léger et un filet les détachent */
+.c6-btns {
+  display: grid;
+  gap: var(--s-2);
+}
+.c6-btns .c2-b {
+  justify-content: flex-start;
+  /* Un libellé trop long pour la carte passe à la ligne au lieu d'en sortir */
+  white-space: normal;
+  text-align: start;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.c6-btns .c2-b:hover {
+  background: rgb(255 255 255 / 0.11);
+}
+.c6-try .sx-note {
+  margin-top: var(--s-4);
+}
+.c6 .c5-gauge .gauge > span {
+  transition: width 0.6s var(--ease-out);
+}
+.js .c6-stage .c6-try {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: 0.7s;
+}
+.js .c6-stage.is-in .c6-try {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c6 .c5-gauge .gauge > span,
+  .js .c6-stage .c6-try {
+    transition: none;
+  }
+  .js .c6-stage .c6-try {
+    opacity: 1;
+    translate: none;
+  }
+}
+@media (width >= 62.5em) {
+  .c6-try {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 9.5rem);
+    width: 20rem;
+    margin-top: 0;
+    transform: translateY(-50%);
+  }
+}
+/* Entre 62,5 et 75 em, la scène glisse un peu à gauche pour laisser à l'essai toute sa largeur */
+@media (62.5em <= width < 75em) {
+  .c6 .c5-rig {
+    translate: -1.5rem 0;
+  }
+  /* La jauge s'écarte du téléphone : elle cachait l'icône du résultat du scan */
+  .c6 .c5-g {
+    --tx: -15rem;
+  }
+  .c6-try {
+    left: calc(50% + 8rem);
+    width: 19.5rem;
+  }
+}
+/* Sous 62,5 em, l'essai passe sous le téléphone : la jauge s'efface (l'écran du scanner montre déjà le compte) et le
+   nuage reste derrière le téléphone, sans déborder autour de la carte d'essai */
+@media (width < 62.5em) {
+  .c6 .c5-g {
+    display: none;
+  }
+  .c6 .c5-cloud {
+    bottom: auto;
+    height: 44rem;
+  }
+}
+@media (width < 48em) {
+  .c6 .c5-cloud {
+    height: 36rem;
+  }
+}

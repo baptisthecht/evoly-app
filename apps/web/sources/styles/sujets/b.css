@@ -1,0 +1,598 @@
+
+/* ---------- B. Les étapes ---------- */
+/* « e-mail » ne se coupe jamais à son trait d'union */
+.b-nw {
+  white-space: nowrap;
+}
+
+/* B1. Une ligne : la phrase, et les objets du haut de page dans le texte */
+.b1-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  text-align: center;
+}
+.b1-h {
+  margin-bottom: calc(var(--s-5) - clamp(2rem, 1.5rem + 1.5vw, 3rem));
+}
+.b1-t {
+  max-width: 17em;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1rem + 3.4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.b1-nw {
+  white-space: nowrap;
+}
+/* La virgule collée au champ, comme à un mot (lue juste après « événement », sans espace) */
+.b1-virg {
+  margin-left: -0.05em;
+}
+.b1-o {
+  display: inline-flex;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+/* Le champ de la barre de création, en petit : son nom au-dessus, la saisie dessous */
+.b1-field,
+.b1-link {
+  font-family: var(--font-text);
+  font-size: max(0.8125rem, 0.29em);
+  letter-spacing: 0;
+}
+.b1-field {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15em;
+  padding: 0.55em 1em 0.6em;
+  border-radius: 0.95em;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0.1em 0.3em rgb(18 18 22 / 0.06),
+    0 0.9em 1.8em -0.9em rgb(18 18 22 / 0.24);
+  line-height: 1.15;
+  text-align: left;
+}
+.b1-fl {
+  font-size: 0.78em;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.b1-fv {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.2em;
+  color: var(--ink);
+}
+.b1-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  border-radius: 1px;
+  background: var(--brand);
+  opacity: 0;
+}
+.b1-caret.is-on {
+  opacity: 1;
+}
+.b1-caret.is-blink {
+  animation: b1-blink 1.06s steps(1) 4;
+}
+@keyframes b1-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* Le lien de la page de vente, sur une capsule grise */
+.b1-link {
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.7em 1.05em 0.7em 0.85em;
+  border-radius: 0.95em;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: max(0.8125rem, 0.27em);
+  font-weight: 500;
+}
+.b1-link .ic {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--ink-soft);
+}
+/* Trois pastilles qui se chevauchent, comme posées l'une sur l'autre */
+.b1-pay {
+  align-items: center;
+  padding-inline: 0.06em;
+}
+.b1-pay .pi {
+  margin: 0;
+  font-size: 0.86em;
+  vertical-align: 0;
+}
+.b1-pay .pi + .pi {
+  margin-left: -0.16em;
+}
+.b1-pay .pi:nth-child(1) {
+  rotate: -7deg;
+}
+.b1-pay .pi:nth-child(2) {
+  rotate: 3deg;
+  translate: 0 -0.06em;
+}
+.b1-pay .pi:nth-child(3) {
+  rotate: 9deg;
+}
+/* Les objets éclosent moins tournés que les icônes de Saro (ils sont larges) ; les pastilles du trio suivent leur
+   objet sans éclore une seconde fois */
+.b1-t.sx-saro.is-split .sx-ico {
+  transform: scale(0.6) rotate(-6deg);
+}
+.b1-t.sx-saro.is-split.is-in .sx-ico {
+  transform: none;
+}
+.b1-t.sx-saro.is-split .b1-pay .pi,
+.b1-t.sx-saro.is-split.is-in .b1-pay .pi {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.b1-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s-3);
+}
+/* Texte agrandi : le libellé du bouton passe à la ligne au lieu de sortir de la section */
+.b1-cta .btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 3.125rem;
+  white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .b1-t.sx-saro.is-split .sx-ico {
+    transform: none;
+  }
+  .b1-caret.is-blink {
+    animation: none;
+  }
+}
+
+/* B2. Les onglets qui avancent seuls, et l'iPhone */
+.b2-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.b2-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.b2-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.b2-step {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.b2-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--s-3) 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--d-ui) var(--ease-out);
+}
+.b2-tab:hover,
+.b2-step.is-on .b2-tab {
+  color: var(--ink);
+}
+.b2-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+.b2-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6875rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+.b2-step.is-on .b2-n {
+  background: var(--ink);
+  color: var(--bg);
+}
+/* La description s'ouvre en hauteur sous l'étape active */
+.b2-d {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--e-folde);
+}
+.b2-d > p {
+  overflow: hidden;
+  min-height: 0;
+  padding-left: calc(2rem + var(--s-4));
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.b2-step.is-on .b2-d {
+  grid-template-rows: 1fr;
+}
+.b2-step.is-on .b2-d > p {
+  /* la même hauteur pour les trois descriptions : rien ne saute quand l'étape change */
+  min-height: calc(3em + var(--s-4));
+  padding-bottom: var(--s-4);
+}
+@media (width < 62.5em) {
+  .b2-step.is-on .b2-d > p {
+    min-height: calc(4.5em + var(--s-4));
+  }
+}
+/* La barre de progression, sur le filet du bas de l'étape active */
+.b2-bar {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+}
+.b2-bar b {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+.b2-step:not(.is-on) .b2-bar {
+  visibility: hidden;
+}
+.b2-ctl {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s-3);
+}
+.b2-vis {
+  display: grid;
+  place-items: center;
+  min-height: 40rem;
+}
+.b2-sc {
+  --z: 0.7;
+  width: 100%;
+  height: 40rem;
+}
+/* Les trois écrans se superposent ; la barre d'état d'iOS reste en haut */
+.b2-scrs {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.b2-kpi {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.b2-kpi b {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.b2-orders > li {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0;
+  transition:
+    grid-template-rows 0.6s var(--e-folde),
+    opacity 0.5s var(--e-folde);
+}
+/* Le nombre de billets de la commande, à la place des initiales (réservées à l'équipe) */
+.b2-qty {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.b2-o {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 0;
+  overflow: hidden;
+}
+.b2-o > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--s-3);
+  line-height: 1.3;
+}
+.b2-orders .is-hidden {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  border-bottom-color: transparent;
+}
+/* La notification de vente arrive sur l'écran d'encaissement */
+/* Elle se pose sur le bas de l'écran, là où il est vide : rien ne transparaît sous son verre */
+.b2-nt {
+  --tx: -8.5rem;
+  --ty: 7.5rem;
+  --tz: 140px;
+  --irx: -4deg;
+  --iry: 9deg;
+  --irz: -2deg;
+}
+/* La notification et le message « Lien copié » : la pastille verte du système (état réussi) */
+.b2-scrs .toast,
+.b3-toast {
+  --state-c: var(--positive);
+}
+.b2-nt .nt {
+  opacity: 0;
+  translate: 0 -1rem;
+  transition:
+    opacity 0.5s var(--e-folde),
+    translate 0.8s var(--e-folde);
+}
+.b2-sc.is-paid .b2-nt .nt {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (width >= 62.5em) {
+  .b2-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+}
+@media (width < 62.5em) {
+  .b2-vis,
+  .b2-sc {
+    min-height: 34rem;
+    height: 34rem;
+  }
+  .b2-sc {
+    --z: 0.56;
+  }
+  .b2-nt {
+    --tx: -1.5rem;
+    --ty: 6rem;
+  }
+  .b2-nt .nt {
+    zoom: calc(0.8 / var(--rf, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b2-d,
+  .b2-orders > li,
+  .b2-nt .nt {
+    transition: none;
+  }
+  .b2-bar {
+    display: none;
+  }
+}
+
+/* B3. Trois colonnes */
+.b3-grid {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b3-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--s-6);
+  overflow: hidden;
+  padding: var(--s-6) var(--s-6) 0;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.b3-txt {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.b3-n {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6875rem;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.b3-h {
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.b3-txt p {
+  max-width: 32ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* Le fragment : une carte blanche posée en bas, coupée par le bord de la carte grise */
+.b3-vis {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 13rem;
+}
+.b3-frag {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.b3-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.b3-chips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.b3-chips .ic {
+  color: var(--ink-soft);
+}
+.b3-share {
+  display: flex;
+  gap: var(--s-2);
+}
+.b3-share .tile {
+  --tile: 2.5rem;
+}
+/* Le message « Lien copié » se pose sur le bord haut du fragment, sans rien cacher */
+.b3-toast {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding-right: 0.875rem;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+/* Les notifications débordent sur la marge de la carte : elles gardent leur largeur et leur texte entier */
+.b3-f3 {
+  justify-items: center;
+  gap: var(--s-2);
+  margin-inline: calc(var(--s-3) - var(--s-6));
+  padding-inline: 0;
+  background: none;
+}
+.b3-nt {
+  width: min(21rem, 100%);
+}
+/* Sous 360 px, la notification se réduit un peu plutôt que de couper son texte */
+@media (width < 22.5em) {
+  .b3-nt {
+    zoom: calc(0.86 / var(--rf, 1));
+    width: 100%;
+  }
+}
+/* Le lien tient sur une ligne, l'icône à sa gauche */
+.b3-f2 .field-out {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+/* L'adresse entière, quitte à passer à la ligne (elle était coupée à 320 et 1 024 px) */
+.b3-f2 .field-out b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (width < 48em) {
+  .b3-f2 {
+    padding-inline: var(--s-4);
+  }
+  .b3-f2 .field-out {
+    padding-inline: var(--s-3);
+    font-size: 0.8125rem;
+  }
+}
+/* Une fois à l'écran : le nom se tape, le lien se copie, les ventes arrivent (une seule fois, sans boucle) */
+.js .b3-grid .b3-toast {
+  opacity: 0;
+  translate: -50% -10%;
+  transition:
+    opacity 0.4s var(--e-folde) 2.4s,
+    translate 0.6s var(--e-folde) 2.4s;
+}
+.js .b3-grid.is-in .b3-toast {
+  opacity: 1;
+  translate: -50% -50%;
+}
+.js .b3-grid .b3-nt {
+  opacity: 0;
+  translate: 0 -0.75rem;
+  transition:
+    opacity 0.6s var(--e-folde),
+    translate 0.8s var(--e-folde);
+}
+.js .b3-grid.is-in .b3-nt.is-1 {
+  transition-delay: 1.2s;
+}
+.js .b3-grid.is-in .b3-nt.is-2 {
+  transition-delay: 2.6s;
+}
+.js .b3-grid.is-in .b3-nt {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (width >= 62.5em) {
+  .b3-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .b3-grid .b3-toast,
+  .js .b3-grid .b3-nt {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .js .b3-grid .b3-toast {
+    translate: -50% -50%;
+  }
+}

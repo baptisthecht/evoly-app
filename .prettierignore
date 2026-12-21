@@ -14,11 +14,9 @@ apps/web/i18n/source.json
 # Archive figée de la version 1 (ni déployée ni utilisée)
 legacy
 
-# Site vitrine : feuille de style et script volontairement compacts, intégrés tels quels dans chaque page
-apps/web/styles.css
-apps/web/app.js
+# Site vitrine : sources tirées des maquettes validées par apps/web/tools/importer.py, gardées telles quelles
+apps/web/sources
 apps/web/drafts
-apps/web/partials
 
 # Maquettes HTML de la refonte (pages autonomes, gardées telles qu'elles ont été validées)
 UIUX/*.html

@@ -1,0 +1,112 @@
+/* Départ vers le parcours de création (tour 2 de la création rapide, 19 décembre 2026). Un état passager, posé au clic
+   sur « Créer mon événement » : ce qui ne continue pas dans le parcours s'efface (le titre, la barre, la vente et les
+   pastilles, les liens de la barre du site) ; le logo, l'iPhone et le billet restent, et la page du parcours les reprend
+   au même endroit. Rien de tout cela sous « mouvement réduit » : le script part sans attendre. */
+.hx-part {
+  pointer-events: none;
+}
+.hx-part .nav-links,
+.hx-part .nav-login,
+.hx-part .nav-cta,
+.hx-part .menu-btn,
+.hx-part .hx-text,
+.hx-part .hx-dock,
+.hx-part .hx-float,
+.hx-part .it-notif,
+.hx-part .sc-tile,
+.hx-part .hx-vis::before,
+.hx-part-sc main > :not(.hx),
+.hx-part-tout main,
+.hx-part footer {
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-out);
+}
+.hx-part .hx-text {
+  translate: 0 -0.5rem;
+  transition:
+    opacity 0.22s var(--ease-out),
+    translate 0.28s var(--ease-out);
+}
+/* Une fenêtre ouverte (une fonction de la page Fonctionnalités, le calendrier) s'efface avec la page : la couche
+   supérieure ne suit pas l'opacité de ce qu'il y a dessous */
+.hx-part dialog[open],
+.hx-part dialog[open]::backdrop {
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+/* Le brouillon (proposition 17) : à l'ordinateur, une pastille posée par-dessus la page, qui ne déplace rien, en haut
+   au centre, sous la barre du site ; au téléphone, une carte plate dans la page, juste au-dessus de la barre de
+   création (posée par-dessus le bas de l'écran, elle couvrait le haut de la barre au chargement) */
+.hx-reprise {
+  position: fixed;
+  z-index: 48;
+  top: calc(var(--hx-nav, 4rem) + var(--s-3));
+  left: 50%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-2);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100% - 2rem, 34rem);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgb(18 18 22 / 0.16);
+  translate: -50% 0;
+  transition:
+    opacity 0.2s var(--ease-out),
+    visibility 0.2s;
+}
+.hx-reprise p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  min-width: 0;
+  margin: 0 var(--s-2) 0 0;
+  font-size: 0.9375rem;
+}
+.hx-reprise b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.hx-reprise .t-k {
+  font-size: 0.875rem;
+}
+.hx-reprise.is-retiree {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hx-reprise {
+    animation: hx-reprise 0.32s var(--ease-out) 0.4s backwards;
+  }
+}
+@keyframes hx-reprise {
+  from {
+    opacity: 0;
+    translate: -50% -0.5rem;
+  }
+}
+@media (max-width: 62.49em) {
+  .hx-reprise.is-dans {
+    position: static;
+    width: auto;
+    max-width: none;
+    translate: none;
+    background: var(--surface);
+    box-shadow: none;
+    animation: none;
+  }
+  .hx-reprise p {
+    display: grid;
+    gap: 0;
+  }
+}
+.hx-part .hx-reprise {
+  opacity: 0;
+}

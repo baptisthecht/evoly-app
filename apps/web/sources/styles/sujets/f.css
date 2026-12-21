@@ -1,0 +1,1132 @@
+
+/* ---------- F. La revente ---------- */
+.rs-rules {
+  margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+}
+.rs-note {
+  max-width: 60ch;
+  margin-top: var(--s-5);
+}
+
+/* F1. Le schéma */
+.rs1-panel {
+  padding: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+}
+.rs1-flow {
+  display: grid;
+  gap: var(--s-3);
+}
+.rs1-node {
+  display: grid;
+  gap: var(--s-3);
+}
+.rs1-card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.rs1-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+/* Un pictogramme plutôt que des initiales (réservées à l'équipe) : le billet de Léa, la recherche de Hugo */
+.rs1-who .tile {
+  --tile: 2.5rem;
+}
+.rs1-who > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+.rs1-who .t-k {
+  font-size: 0.875rem;
+}
+.rs1-price {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+}
+.rs1-price .t-k {
+  font-size: 0.8125rem;
+}
+.rs1-field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.rs1-field b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.rs1-after {
+  justify-self: start;
+}
+.rs1-cap {
+  max-width: 30ch;
+  padding-inline: var(--s-1);
+  color: var(--ink-soft);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.rs1-cap b {
+  font-weight: 500;
+  color: var(--ink);
+}
+/* La page de vente, au centre : la bande de couverture aux couleurs de l'événement, puis la section Revente */
+.rs1-page {
+  overflow: hidden;
+  gap: 0;
+  padding: 0;
+}
+.rs1-cover {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 4.5rem;
+  padding: var(--s-3) var(--s-5);
+  background:
+    radial-gradient(120% 140% at 85% 0%, var(--c-glow) 0%, transparent 60%),
+    linear-gradient(160deg, var(--c-from), var(--c-to));
+  color: #ffffff;
+  font-size: 0.875rem;
+}
+.rs1-cover span:first-child {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.rs1-cover span:last-child {
+  flex: none;
+  color: rgb(255 255 255 / 0.78);
+}
+.rs1-sale {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+.rs1-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-block: 1px solid var(--line);
+}
+.rs1-offer > div {
+  display: grid;
+  line-height: 1.3;
+}
+/* Le bouton d'achat de la page de revente prend la couleur de l'organisateur, comme sur sa page de vente */
+.rs1-offer .btn-primary {
+  background: var(--c);
+  color: var(--c-ink);
+  box-shadow: none;
+}
+.rs1-offer .t-k {
+  font-size: 0.8125rem;
+}
+.rs1-url {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s-2);
+  min-height: 2rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.rs1-url .ic {
+  color: var(--ink-soft);
+}
+/* Le billet de Hugo, et l'ancien de Léa, annulé */
+.rs1-tk {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.rs1-tk > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.rs1-tk > li > span:first-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.rs1-tk .t-k {
+  font-size: 0.8125rem;
+}
+.rs1-tk .is-old b {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+/* Les flèches : le billet va vers Hugo (en haut), l'argent revient vers Léa (en bas) */
+.rs1-con {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 2.75rem;
+  height: 5rem;
+}
+.rs1-arr {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.rs1-arr em {
+  position: absolute;
+  top: 50%;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+.rs1-arr.is-fwd em {
+  right: calc(100% + 0.625rem);
+}
+.rs1-arr.is-back em {
+  left: calc(100% + 0.625rem);
+}
+.rs1-line {
+  position: relative;
+  display: block;
+  width: 1.5px;
+  height: 100%;
+  background: var(--line-strong);
+}
+/* La pointe de la flèche */
+.rs1-line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--ink-mute);
+  border-width: 0 1.5px 1.5px 0;
+  translate: -50% 0;
+}
+.rs1-arr.is-fwd .rs1-line::after {
+  bottom: 1px;
+  rotate: 45deg;
+}
+.rs1-arr.is-back .rs1-line::after {
+  top: 1px;
+  rotate: -135deg;
+}
+/* Le point qui parcourt la flèche, une seule fois, à l'entrée du schéma */
+.rs1-dot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.rs1-dot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.rs1-arr.is-back .rs1-dot::before {
+  background: var(--ink);
+}
+@keyframes rs1-go-v {
+  0% {
+    opacity: 0;
+    translate: 0 var(--from);
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 var(--to);
+  }
+}
+.rs1-arr.is-fwd .rs1-dot {
+  --from: 0%;
+  --to: 100%;
+}
+.rs1-arr.is-back .rs1-dot {
+  --from: 100%;
+  --to: 0%;
+}
+.rs1-panel.is-in .rs1-dot {
+  animation: rs1-go-v 0.95s var(--e-folde) calc(0.5s + var(--k) * 0.8s) both;
+}
+/* Ce qui arrive au bout du trajet : le billet de Hugo, puis le remboursement de Léa */
+.js .rs1-panel .rs1-tk > li,
+.js .rs1-panel .rs1-after {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity 0.6s var(--e-folde),
+    translate 0.6s var(--e-folde);
+}
+.js .rs1-panel.is-in .rs1-tk > li,
+.js .rs1-panel.is-in .rs1-after {
+  opacity: 1;
+  translate: 0 0;
+}
+.js .rs1-panel.is-in .rs1-tk > .is-new {
+  transition-delay: 2.15s;
+}
+.js .rs1-panel.is-in .rs1-tk > .is-old {
+  transition-delay: 2.3s;
+}
+.js .rs1-panel.is-in .rs1-after {
+  transition-delay: 3.75s;
+}
+@media (width < 75em) {
+  .rs1-flow {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+}
+@media (width >= 75em) {
+  .rs1-flow {
+    grid-template-columns: minmax(0, 1fr) 8.5rem minmax(0, 1.12fr) 8.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--s-4) 0;
+  }
+  .rs1-node {
+    display: contents;
+  }
+  .rs1-card {
+    grid-row: 1;
+  }
+  .rs1-cap {
+    grid-row: 2;
+  }
+  .rs1-node:nth-child(1) > * {
+    grid-column: 1;
+  }
+  .rs1-node:nth-child(3) > * {
+    grid-column: 3;
+  }
+  .rs1-node:nth-child(5) > * {
+    grid-column: 5;
+  }
+  .rs1-con {
+    grid-row: 1;
+    grid-auto-flow: row;
+    align-self: center;
+    align-content: center;
+    gap: 2.5rem;
+    width: 100%;
+    height: auto;
+    padding-inline: 0.75rem;
+  }
+  .rs1-arr {
+    justify-items: stretch;
+  }
+  .rs1-arr em {
+    position: static;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    translate: none;
+  }
+  .rs1-arr.is-fwd em {
+    order: -1;
+  }
+  .rs1-arr.is-back em {
+    order: 2;
+    margin: 0.5rem 0 0;
+  }
+  .rs1-line {
+    width: 100%;
+    height: 1.5px;
+  }
+  .rs1-line::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    translate: 0 -50%;
+  }
+  .rs1-arr.is-fwd .rs1-line::after {
+    right: 1px;
+    rotate: -45deg;
+  }
+  .rs1-arr.is-back .rs1-line::after {
+    top: 50%;
+    left: 1px;
+    rotate: 135deg;
+  }
+  .rs1-dot::before {
+    top: 50%;
+    left: 0;
+  }
+  @keyframes rs1-go-h {
+    0% {
+      opacity: 0;
+      translate: var(--from) 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: var(--to) 0;
+    }
+  }
+  .rs1-panel.is-in .rs1-dot {
+    animation-name: rs1-go-h;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs1-panel.is-in .rs1-dot {
+    animation: none;
+  }
+  .js .rs1-panel .rs1-tk > li,
+  .js .rs1-panel .rs1-after {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* F2. Le billet change de titulaire */
+.rs2-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.rs2-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.rs2-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.rs2-steps > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.rs2-steps > li > div {
+  display: grid;
+  gap: var(--s-1);
+}
+.rs2-steps b {
+  font-weight: 500;
+}
+.rs2-steps span:not(.rs2-n) {
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.rs2-n {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6875rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.rs2-vis {
+  display: grid;
+  place-items: center;
+  min-height: 32rem;
+}
+.rs2-sc {
+  width: 100%;
+  height: 32rem;
+}
+.rs2-sc .pzw {
+  --s: 1;
+}
+.rs2-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: rgb(255 255 255 / 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.06),
+    0 12px 32px -12px rgb(18 18 22 / 0.28);
+  zoom: calc(1 / var(--rf, 1));
+}
+.rs2-tag .ic {
+  color: var(--ink-soft);
+}
+/* À l'entrée : le billet de Hugo glisse devant, celui de Léa se voile */
+.js .rs2-sc .rs2-new {
+  opacity: 0;
+  translate: 6rem 1rem;
+  transition:
+    opacity 0.9s var(--e-folde) 0.35s,
+    translate 1.3s var(--spr-folde, var(--e-folde)) 0.35s;
+}
+.js .rs2-sc .rs2-chip {
+  opacity: 0;
+  translate: 0 0.75rem;
+  transition:
+    opacity 0.7s var(--e-folde) 1.15s,
+    translate 0.9s var(--e-folde) 1.15s;
+}
+.js .rs2-sc .pz-etat {
+  opacity: 0;
+  transition: opacity 0.8s var(--e-folde) 0.9s;
+}
+.js .rs2-sc.is-in .rs2-new,
+.js .rs2-sc.is-in .rs2-chip {
+  opacity: 1;
+  translate: 0 0;
+}
+.js .rs2-sc.is-in .pz-etat {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .rs2-sc .rs2-new,
+  .js .rs2-sc .rs2-chip,
+  .js .rs2-sc .pz-etat {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+@media (width >= 62.5em) {
+  .rs2-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-8);
+  }
+  .rs2-vis,
+  .rs2-sc {
+    min-height: 38rem;
+    height: 38rem;
+  }
+}
+@media (width < 30em) {
+  .rs2-sc {
+    zoom: 0.78;
+  }
+}
+
+/* F3. Le journal */
+.rs3-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.rs3-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.rs3-set {
+  border-top: 1px solid var(--line);
+}
+.rs3-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 4.5rem;
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+label.rs3-row {
+  cursor: pointer;
+}
+.rs3-row > div,
+.rs3-row > .rs3-k {
+  display: grid;
+  gap: 0.125rem;
+}
+.rs3-row b {
+  font-weight: 500;
+}
+.rs3-val {
+  flex: none;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+.rs3-panel {
+  padding: clamp(0.75rem, 0.25rem + 2vw, 2rem);
+}
+.rs3-log {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.rs3-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.rs3-h .tile {
+  --tile: 2.5rem;
+}
+.rs3-h > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.rs3-h .t-k {
+  font-size: 0.8125rem;
+}
+.rs3-off {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.rs3-off .ic {
+  margin-top: 0.125rem;
+}
+.rs3-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs3-list > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem 1.75rem minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-block: var(--s-2) var(--s-3);
+}
+/* Le fil du journal, d'une pastille à l'autre */
+.rs3-list > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 2.375rem;
+  bottom: -0.375rem;
+  left: calc(2.75rem + var(--s-3) + 0.875rem - 0.5px);
+  width: 1px;
+  background: var(--line);
+}
+.rs3-list time {
+  padding-top: 0.3125rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.rs3-ic {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.rs3-list .is-ok .rs3-ic {
+  --state-c: var(--positive);
+  background: none;
+}
+.rs3-ic .state-ic {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.rs3-list > li > div {
+  display: grid;
+  gap: 0.125rem;
+  padding-top: 0.1875rem;
+  line-height: 1.35;
+}
+.rs3-list b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.rs3-list .t-k {
+  font-size: 0.8125rem;
+}
+.js .rs3-log .rs3-list > li {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity 0.6s var(--e-folde),
+    translate 0.7s var(--e-folde);
+  transition-delay: calc(0.25s + var(--k) * 0.16s);
+}
+.js .rs3-log.is-in .rs3-list > li {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Revente coupée : le journal passe au second plan sans que son texte pâlisse (à 0,4 d'opacité, il tombait à 1,91:1) :
+   les pictogrammes et le fil s'effacent, les titres passent en gris */
+.rs3-log .rs3-ic,
+.rs3-log .rs3-list > li::before,
+.rs3-log .rs3-list b {
+  transition:
+    opacity 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+.rs3-log.is-off .rs3-ic,
+.rs3-log.is-off .rs3-list > li::before {
+  opacity: 0.3;
+}
+.rs3-log.is-off .rs3-list b {
+  color: var(--ink-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .rs3-log .rs3-list > li {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+@media (width >= 62.5em) {
+  .rs3-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+}
+
+/* Le billet de Léa : son état se lit dans la partie qui dépasse */
+.rs2-old .pz-etat {
+  place-items: start;
+  padding: 5.25rem 1rem;
+  background: rgb(18 18 22 / 0.5);
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+}
+.rs2-old .pz-etat::before {
+  content: "";
+}
+.rs2-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem 0 0.5rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background: #ffffff;
+  color: var(--encre);
+  font-weight: 500;
+}
+.rs2-etat i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* ---------- Tour 2 : F4 et F5 ---------- */
+/* Le badge « Désactivé » posé sur le code QR du billet de Léa : au centre, il cachait la date et le lieu (relecture du
+   deuxième tour). Le bas du badge à 19 % de la hauteur du billet le centre sur le code. */
+.f-void {
+  position: absolute;
+  inset: auto 0 19% 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.f-void .state {
+  min-height: 2.25rem;
+  padding: 0 0.875rem 0 0.5rem;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 28px -10px rgb(18 18 22 / 0.4);
+  font-size: 0.9375rem;
+}
+.f-void .state-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* F4. Deux billets, un seul valable */
+.f4-panel {
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  padding: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.25rem + 2.5vw, 2.5rem);
+}
+.f4-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  gap: var(--s-4) var(--s-5);
+  max-width: 60rem;
+  margin: 0 auto;
+}
+/* Les deux billets partagent les rangées (étiquette, billet, résultat) : ils restent alignés quel que soit le texte */
+.f4-node {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  text-align: center;
+}
+.f4-k {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.f4-tk {
+  --s: 0.88;
+  position: relative;
+}
+.f4-res {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+.f4-res .state {
+  background: #ffffff;
+}
+.f4-res .t-k {
+  max-width: 17rem;
+  text-wrap: balance;
+}
+/* Le billet de Léa, une fois revendu : en gris, à demi effacé */
+.f4-node.is-old .pzw {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+/* La flèche : un filet qui se trace de Léa vers Hugo, la pointe au bout, l'étiquette dessous */
+.f4-link {
+  display: grid;
+  grid-row: 2;
+  grid-column: 2;
+  justify-items: center;
+  gap: var(--s-4);
+  align-self: center;
+}
+.f4-line {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-soft);
+  transform-origin: left center;
+}
+.f4-line i {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-top: 2px solid var(--ink-soft);
+  border-right: 2px solid var(--ink-soft);
+  border-radius: 0 2px 0 0;
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.f4-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: left;
+}
+.f4-chip > span:last-child {
+  display: grid;
+  gap: 0.125rem;
+}
+.f4-chip b {
+  font-weight: 500;
+  line-height: 1.3;
+}
+/* Trois faits d'une ligne, sous le panneau */
+.f4-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3) var(--s-6);
+  margin-top: var(--s-6);
+}
+.f4-facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+.f4-facts .ic {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-soft);
+}
+/* À l'entrée : la flèche se trace, le billet de Hugo arrive, celui de Léa s'éteint et reçoit son badge, puis les deux
+   résultats de scan. Une seule fois, rien avec le mouvement réduit. */
+.js .f4-flow .f4-line {
+  transition: scale 0.9s var(--e-folde) 0.2s;
+}
+.js .f4-flow:not(.is-in) .f4-line {
+  scale: 0 1;
+}
+.js .f4-flow .f4-chip,
+.js .f4-flow .is-new .f4-tk,
+.js .f4-flow .is-new .f4-k,
+.js .f4-flow .f4-res,
+.js .f4-flow .f-void {
+  transition:
+    opacity 0.7s var(--e-folde) var(--d, 0s),
+    translate 0.9s var(--e-folde) var(--d, 0s),
+    scale 0.6s var(--e-folde) var(--d, 0s);
+}
+.js .f4-flow .f4-chip {
+  --d: 0.6s;
+}
+.js .f4-flow .is-new .f4-tk,
+.js .f4-flow .is-new .f4-k {
+  --d: 0.9s;
+}
+.js .f4-flow .is-new .f4-res {
+  --d: 1.5s;
+}
+.js .f4-flow .is-old .f4-res {
+  --d: 2s;
+}
+.js .f4-flow .f-void {
+  --d: 1.8s;
+}
+.js .f4-flow .is-old .pzw {
+  transition:
+    filter 0.8s var(--e-folde) 1.4s,
+    opacity 0.8s var(--e-folde) 1.4s;
+}
+.js .f4-flow:not(.is-in) .f4-chip,
+.js .f4-flow:not(.is-in) .f4-res {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+.js .f4-flow:not(.is-in) .is-new .f4-tk,
+.js .f4-flow:not(.is-in) .is-new .f4-k {
+  opacity: 0;
+  translate: 1.5rem 0;
+}
+.js .f4-flow:not(.is-in) .f-void {
+  opacity: 0;
+  scale: 0.92;
+}
+.js .f4-flow:not(.is-in) .is-old .pzw {
+  filter: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .f4-flow .f4-line,
+  .js .f4-flow .f4-chip,
+  .js .f4-flow .is-new .f4-tk,
+  .js .f4-flow .is-new .f4-k,
+  .js .f4-flow .f4-res,
+  .js .f4-flow .f-void,
+  .js .f4-flow .is-old .pzw {
+    transition: none;
+  }
+  .js .f4-flow:not(.is-in) .f4-line {
+    scale: 1;
+  }
+  .js .f4-flow:not(.is-in) .f4-chip,
+  .js .f4-flow:not(.is-in) .f4-res,
+  .js .f4-flow:not(.is-in) .is-new .f4-tk,
+  .js .f4-flow:not(.is-in) .is-new .f4-k,
+  .js .f4-flow:not(.is-in) .f-void {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+  .js .f4-flow:not(.is-in) .is-old .pzw {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+}
+/* Téléphone : les deux billets l'un sous l'autre, la flèche vers le bas */
+@media (width < 48em) {
+  .f4-flow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: var(--s-6);
+  }
+  .f4-node {
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: var(--s-4);
+  }
+  .f4-link {
+    grid-row: auto;
+    grid-column: auto;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .f4-line {
+    width: 2px;
+    height: 3.5rem;
+    transform-origin: center top;
+  }
+  .f4-line i {
+    top: auto;
+    right: 50%;
+    bottom: 0;
+    translate: 50% 0;
+    rotate: 135deg;
+  }
+  .js .f4-flow:not(.is-in) .f4-line {
+    scale: 1 0;
+  }
+  .f4-tk {
+    --s: 0.72;
+  }
+}
+
+/* F5. Le billet qui ne passe plus : texte à gauche, scène à droite */
+.f5-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.f5-facts {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-top: var(--s-6);
+}
+.f5-sc {
+  height: 36rem;
+}
+.f5-old .pzw {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.f5-scan {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 15.5rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 48px -20px rgb(18 18 22 / 0.35);
+}
+.f5-scan .state-ic {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.f5-scan > span {
+  display: grid;
+  gap: 0.125rem;
+}
+.f5-scan .t-k {
+  white-space: nowrap;
+}
+.f5-scan b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.js .f5-sc .f5-r {
+  opacity: 0;
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1s var(--e-folde);
+  transition-delay: calc(0.5s + var(--k) * 0.25s);
+  translate: 0 1rem;
+}
+.js .f5-sc.is-in .f5-r {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .f5-sc .f5-r {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+@media (width >= 62.5em) {
+  .f5-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+/* Téléphone : une scène moins tournée et plus serrée, pour que rien ne touche les bords à 320 px */
+@media (width < 48em) {
+  .f5-sc {
+    height: 27rem;
+  }
+  .f5-sc .sx-rig {
+    --ry: -8deg !important;
+  }
+  .f5-sc .pzw {
+    --s: 0.64;
+  }
+  .f5-old {
+    --tx: -3.25rem !important;
+    --ty: -1.75rem !important;
+  }
+  .f5-new {
+    --tx: 2.75rem !important;
+    --ty: 1.5rem !important;
+  }
+  .f5-scan {
+    width: auto;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem 0.625rem 0.75rem;
+  }
+  .f5-scan .state-ic {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .f5-scan b {
+    font-size: 1rem;
+  }
+  .f5-scan .t-k {
+    white-space: nowrap;
+  }
+  .f5-r1 {
+    --tx: -1.25rem !important;
+    --ty: 9.25rem !important;
+  }
+  .f5-r2 {
+    --tx: 2.75rem !important;
+    --ty: -9.75rem !important;
+  }
+}

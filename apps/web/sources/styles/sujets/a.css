@@ -1,0 +1,489 @@
+
+/* ---------- A. Les moyens de paiement ---------- */
+/* Une pastille et son nom, sur une capsule grise (tuiles de Mollie, aux mesures du système) */
+.a-pm {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3.25rem;
+  padding: 0 1.125rem 0 0.5625rem;
+  border-radius: 1rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.a-pm .pi {
+  margin: 0;
+  font-size: 2.125rem;
+  vertical-align: 0;
+}
+
+/* A1. Deux bandes (rythme serré du système : sx-v is-tight) */
+.a1-t {
+  margin-bottom: var(--s-6);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.a1-rows {
+  display: grid;
+  gap: 0.625rem;
+}
+.a1-mq {
+  --mq-gap: 0.625rem;
+  --mq-fade: 12%;
+}
+.a1-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  text-align: center;
+}
+
+/* A2. Une bande et sa légende : deux filets, comme un séparateur */
+.a2 {
+  overflow-x: clip;
+}
+.a2-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+  padding-block: var(--s-6);
+  border-block: 1px solid var(--line);
+}
+.a2-leg {
+  display: grid;
+  gap: var(--s-1);
+}
+.a2-t {
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.a2-mq {
+  --mq-gap: 1.75rem;
+  --mq-fade: 10%;
+  --mq-align: flex-start;
+  --mq-pad: 0;
+  row-gap: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+/* Dans le filet, les pastilles se posent sans capsule : un nom, un logo, de l'air */
+.a2-mq .a-pm {
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  font-size: 1.0625rem;
+}
+.a2-mq .a-pm .pi {
+  font-size: 1.875rem;
+}
+.a2-pause {
+  grid-column: 2;
+  grid-row: 1;
+}
+@media (width >= 62.5em) {
+  .a2-in {
+    grid-template-columns: 15rem minmax(0, 1fr) auto;
+    gap: var(--s-6);
+  }
+  .a2-mq {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .a2-pause {
+    grid-column: 3;
+  }
+}
+
+/* A3. La phrase de Saro, aux mesures de la section du 14 décembre */
+.a3-t {
+  max-width: 26ch;
+  margin-inline: auto;
+  text-align: center;
+}
+.a3-list {
+  max-width: 20em;
+  margin: var(--s-6) auto 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1rem + 3.2vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.a3-pm {
+  white-space: nowrap;
+}
+.a3-note {
+  margin-top: var(--s-6);
+  text-align: center;
+}
+
+/* A4. Partout en Europe */
+.a4-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.a4-text .sx-head {
+  margin-bottom: var(--s-5);
+}
+.a4-panel {
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+}
+.a4-card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.a4-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.a4-h > p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.a4-h .t-k {
+  font-size: 0.8125rem;
+}
+.a4-pause {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+}
+.a4-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+/* Une ligne qui arrive s'ouvre en hauteur (0fr vers 1fr) ; celle qui part se referme */
+.a4-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  border-bottom: 1px solid var(--line);
+  transition:
+    grid-template-rows 0.7s var(--e-folde),
+    opacity 0.6s var(--e-folde),
+    border-color 0.6s var(--e-folde);
+}
+.a4-row-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 0;
+  overflow: hidden;
+}
+.a4-row-in > * {
+  margin-block: var(--s-3);
+}
+.a4-row .pi {
+  margin: 0;
+  font-size: 2rem;
+  vertical-align: 0;
+}
+.a4-row.is-new,
+.a4-row.is-out {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  border-color: transparent;
+}
+.a4-who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.a4-who .t-k {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.a4-amt {
+  display: grid;
+  justify-items: end;
+  line-height: 1.3;
+}
+.a4-amt .t-k {
+  font-size: 0.8125rem;
+}
+/* Les puces : sous la carte au téléphone, posées sur ses bords en grand */
+.a4-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.a4-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (width >= 62.5em) {
+  .a4-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .a4-panel {
+    position: relative;
+    padding: 3.5rem 3rem;
+  }
+  .a4-chips {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .a4-chip {
+    position: absolute;
+    box-shadow:
+      0 1px 2px rgb(18 18 22 / 0.06),
+      0 12px 32px -12px rgb(18 18 22 / 0.24);
+  }
+  .a4-chip:nth-child(1) {
+    top: 1.5rem;
+    right: 1.25rem;
+  }
+  .a4-chip:nth-child(2) {
+    bottom: 1.5rem;
+    left: 1.25rem;
+  }
+  .a4-chip:nth-child(3) {
+    right: 1.75rem;
+    bottom: 1.5rem;
+  }
+  /* Elles arrivent une à une, après la carte */
+  .js .a4-panel .a4-chip {
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 0.7s var(--e-folde),
+      translate 0.9s var(--e-folde);
+    transition-delay: calc(0.6s + var(--k) * 0.18s);
+  }
+  .js .a4-panel.is-in .a4-chip {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* Petits écrans : la carte gagne de la place (marges, logos, écarts) et les détails passent à la ligne plutôt que
+   d'être coupés (le tarif disparaissait à 320 px) */
+@media (width < 30em) {
+  .a4-panel {
+    padding: var(--s-3);
+  }
+  .a4-card {
+    padding: var(--s-4);
+  }
+  .a4-row-in {
+    gap: var(--s-2);
+  }
+  .a4-row .pi {
+    font-size: 1.625rem;
+  }
+  .a4-who b,
+  .a4-amt b {
+    font-size: 0.875rem;
+  }
+  .a4-who .t-k {
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a4-row {
+    transition: none;
+  }
+  .js .a4-panel .a4-chip {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* ---------- Tour 2 ---------- */
+/* A5. Deux bandes dans le style de A3 : la police d'affichage, la pastille devant le nom, jusqu'au bord de l'écran */
+.a5-t {
+  max-width: 26ch;
+  margin: 0 auto var(--s-6);
+  text-align: center;
+  text-wrap: balance;
+}
+.a5-rows {
+  display: grid;
+  gap: clamp(0.25rem, 0.1rem + 0.5vw, 0.625rem);
+}
+.a5-mq {
+  --mq-gap: 0.85em;
+  --mq-fade: 4%;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1rem + 2.8vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.a5-pm {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.a5-pm .pi {
+  margin-right: 0.24em;
+  vertical-align: 0;
+}
+/* A6. La bande de A2 en grand : les filets et la légende de A2, la rangée de A5 */
+.a6 {
+  overflow-x: clip;
+}
+.a6-mq {
+  --mq-gap: 0.85em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.375rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.a6-mq .a5-pm {
+  height: auto;
+}
+/* A7. L'orbite des paiements */
+@property --a7-rot {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+.a7-grid {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+.a7-text .sx-note {
+  margin-top: var(--s-5);
+}
+.a7-orb {
+  --a7-r1: 5.75rem;
+  --a7-r2: 9.5rem;
+  --a7-r3: 13.5rem;
+  --a7-rot: 0deg;
+  position: relative;
+  height: 30rem;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%) 50% 50% / 34rem 34rem no-repeat;
+  mask: radial-gradient(closest-side, #000 72%, transparent 100%) 50% 50% / 34rem 34rem no-repeat;
+}
+.a7-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.a7-spin {
+  position: absolute;
+  inset: 0;
+  transition: --a7-rot 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.a7-t {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 3rem;
+  line-height: 0;
+  transform: translate(-50%, -50%) rotate(calc(var(--a) + var(--a7-rot))) translateX(var(--r))
+    rotate(calc(-1 * (var(--a) + var(--a7-rot))));
+}
+.a7-t .pi {
+  margin: 0;
+}
+.a7-sym {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  translate: -50% -50%;
+  border-radius: 1.5rem;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--brand);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 22 / 0.06),
+    0 1px 2px rgb(18 18 22 / 0.08),
+    0 16px 32px -12px rgb(18 18 22 / 0.25);
+}
+.a7-sym svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: currentColor;
+}
+@media (width >= 62.5em) {
+  .a7-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--s-7);
+  }
+}
+@media (width < 48em) {
+  .a7-orb {
+    --a7-r1: 4.25rem;
+    --a7-r2: 7rem;
+    --a7-r3: 9.75rem;
+    height: 22rem;
+    -webkit-mask-size: 25rem 25rem;
+    mask-size: 25rem 25rem;
+  }
+  .a7-t {
+    font-size: 2.375rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a7-spin {
+    transition: none;
+  }
+}
+/* A7. Les noms des quatorze moyens de l'anneau, sous le texte (relecture du deuxième tour) */
+.a7-noms {
+  max-width: 34rem;
+  margin: var(--s-4) 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}

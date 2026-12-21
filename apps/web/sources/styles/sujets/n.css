@@ -1,0 +1,345 @@
+
+/* ---------- N. L'appel final ---------- */
+.sx-vide {
+  display: none !important;
+}
+.n-act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.n-note {
+  margin-top: var(--s-4);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+/* N1 : un grand panneau gris ; le texte en haut, les trois objets sortent de son bord bas */
+.n1-panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  overflow: hidden;
+  padding: clamp(3rem, 2rem + 4vw, 6rem) var(--s-5) 0;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  text-align: center;
+}
+.n1-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -30%;
+  width: min(70rem, 140%);
+  aspect-ratio: 2 / 1;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, #ffffff 0%, rgb(255 255 255 / 0.6) 45%, rgb(255 255 255 / 0) 100%);
+  pointer-events: none;
+}
+.n1-text {
+  display: grid;
+  justify-items: center;
+}
+.n1-text .sx-h2 {
+  margin-inline: auto;
+}
+.n1-text .lead {
+  max-width: 40ch;
+  margin-top: var(--s-4);
+}
+.n1-sc {
+  --z: 0.62;
+  width: 100%;
+  height: 21rem;
+  margin-top: var(--s-6);
+  margin-bottom: -1px;
+}
+/* La scène est plus haute que la place : l'iPhone est coupé par le bord du panneau, comme posé derrière */
+.n1-sc .sx-rig {
+  translate: 0 2rem;
+}
+.n1-sc .pzw {
+  --s: 0.86;
+}
+/* Le troisième objet : la notification du haut de page, ou l'adresse de la page dans une pastille blanche */
+.n3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  background: rgb(255 255 255 / 0.96);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 2px 4px rgb(18 18 22 / 0.06),
+    0 24px 48px -18px rgb(18 18 22 / 0.32);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  zoom: calc(1 / var(--rf, 1));
+}
+.n3-chip .ic {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-soft);
+}
+.n3-chip b {
+  font-weight: 500;
+}
+@media (width >= 62.5em) {
+  .n1-sc {
+    --z: 0.72;
+    height: 24rem;
+  }
+  .n1-sc .sx-rig {
+    translate: 0 1rem;
+  }
+}
+@media (width < 40em) {
+  .n1-sc {
+    zoom: 0.72;
+  }
+}
+/* N2 : le bloc de nuit, centré */
+.n2 .night {
+  padding-block: clamp(5rem, 3rem + 8vw, 10rem);
+}
+.n2-in {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+.n2-in .sx-h2 {
+  max-width: 14ch;
+}
+.n2-in .lead {
+  max-width: 34ch;
+}
+.n2 .n-act {
+  justify-content: start;
+}
+/* Entre 40 et 62,5 em, le nuage passe en partie sous le texte : il s'efface pour ne pas gêner la lecture */
+@media (40em <= width < 62.5em) {
+  .n2 .fond-d {
+    opacity: 0.35;
+  }
+}
+.n2-in .lead {
+  margin-top: var(--s-4);
+}
+/* Sur le panneau gris, le bouton secondaire est blanc (gris sur gris, il disparaissait) */
+/* L'écran de l'iPhone se lit à gauche, comme partout ailleurs (il héritait du centrage du panneau) */
+.n1-sc .ip .screen,
+.n1-sc .nt,
+.n1-sc .n3-chip {
+  text-align: start;
+}
+.n1-panel .btn-secondary {
+  background: var(--bg);
+}
+@media (width < 40em) {
+  .n1-sc .n1-pz {
+    --tx: -10.5rem !important;
+  }
+  /* Au téléphone, la notification et l'adresse se posent sur le haut de l'écran, comme une vraie notification */
+  .n1-sc .n1-nt {
+    --tx: 0.75rem !important;
+    --ty: -14rem !important;
+  }
+  .n1-sc .n3-url {
+    --tx: 1rem !important;
+    --ty: -13.5rem !important;
+  }
+  /* Au téléphone, le nuage descend sous les boutons : aucun « + » derrière un texte */
+  .n2 .night {
+    padding-bottom: 14rem;
+  }
+  .n2 .fond-d {
+    top: auto !important;
+    bottom: -720px;
+    right: 50% !important;
+    opacity: 1;
+    transform: translateX(50%) !important;
+  }
+}
+
+/* N4 (troisième tour) : le tableau des ventes, à droite du téléphone. Les sept derniers jours (ceux du « +2 816 € »)
+   en vert, les sept d'avant en gris ; le montant à l'encre, comme partout (le seul grand chiffre rose reste le zéro
+   du prix). */
+.n4-card {
+  display: grid;
+  gap: 0.25rem;
+  width: 16rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border-radius: 1.25rem;
+  corner-shape: var(--corner);
+  background: rgb(255 255 255 / 0.96);
+  color: var(--ink);
+  text-align: start;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 2px 4px rgb(18 18 22 / 0.06),
+    0 24px 48px -18px rgb(18 18 22 / 0.32);
+  zoom: calc(1 / var(--rf, 1));
+}
+.n4-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: 0.25rem;
+}
+.n4-top .state {
+  min-height: 1.5rem;
+  font-size: 0.8125rem;
+}
+.n4-big {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.n4-d {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.n4-d .up {
+  font-weight: 500;
+}
+.n4-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.75rem;
+  overflow: visible;
+}
+.n4-chart .bar {
+  fill: rgb(18 18 22 / 0.13);
+}
+.n4-chart .bar.is-new {
+  fill: var(--positive);
+}
+.n4-chart .base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+/* Sous 62,5 em, rien ne sort du panneau par les côtés et aucun bout de mot ne dépasse (relecture du troisième tour :
+   billet et carte coupés de 320 à 999 px, nom de l'événement caché sur l'écran du téléphone).
+   Tablette : la composition du bureau, réduite par paliers ; le nom reste lisible sur l'écran. */
+@media (40em <= width < 48em) {
+  .n4 .n1-sc {
+    zoom: 0.74;
+  }
+}
+@media (48em <= width < 56em) {
+  .n4 .n1-sc {
+    zoom: 0.86;
+  }
+}
+/* Téléphone : le haut de l'écran (le nom de l'événement) reste visible ; le billet et la carte se posent côte à côte
+   sur sa moitié basse et couvrent ensemble le titre de la page de vente. La carte reste entière ; seul le bas du
+   billet passe sous le bord du panneau, comme le téléphone. Réglages cherchés largeur par largeur : aucun objet ne
+   sort par les côtés (12 px au moins de marge) et aucun texte du billet n'est à moitié caché par la carte. */
+@media (width < 40em) {
+  .n4 .n1-sc {
+    height: 27rem;
+  }
+  .n4 .n1-sc .sx-rig {
+    translate: 0 -0.5rem;
+  }
+  .n4 .n1-sc .n1-pz {
+    --ty: 6.5rem !important;
+    --irz: -6deg !important;
+  }
+  .n4 .n1-sc .n4-ob {
+    --ty: 1rem !important;
+  }
+  .n4 .n1-sc .n4-card {
+    zoom: calc(0.84 / var(--rf, 1));
+  }
+  /* Le billet et la carte couvrent presque toute la partie blanche de la page de vente : elle reste blanche, pour
+     qu'aucun bout de mot ne passe entre eux (seule l'image du haut, avec le nom de l'événement, garde son texte) */
+  .n4 .n1-sc .m-body {
+    visibility: hidden;
+  }
+}
+/* 480 à 639 px */
+@media (30em <= width < 40em) {
+  .n4 .n1-sc {
+    zoom: 0.8;
+  }
+  .n4 .n1-sc .n1-pz {
+    --tx: -6.75rem !important;
+  }
+  .n4 .n1-sc .n1-pz .pzw {
+    --s: 0.78;
+  }
+  .n4 .n1-sc .n4-ob {
+    --tx: 7.25rem !important;
+  }
+}
+/* 414 à 479 px */
+@media (25.875em <= width < 30em) {
+  .n4 .n1-sc {
+    zoom: 0.72;
+  }
+  .n4 .n1-sc .n1-pz {
+    --tx: -6.25rem !important;
+  }
+  .n4 .n1-sc .n1-pz .pzw {
+    --s: 0.78;
+  }
+  .n4 .n1-sc .n4-ob {
+    --tx: 6.75rem !important;
+  }
+}
+/* Sous 414 px, le billet plus petit remonte : il couvre en entier le titre de la page de vente */
+@media (width < 25.875em) {
+  .n4 .n1-sc .n1-pz {
+    --ty: 5.25rem !important;
+  }
+}
+/* 360 à 413 px : la scène à 0,72 dès 390 px (iPhone courants), à 0,64 en dessous */
+@media (22.5em <= width < 25.875em) {
+  .n4 .n1-sc {
+    zoom: 0.72;
+  }
+  .n4 .n1-sc .n1-pz {
+    --tx: -6.25rem !important;
+  }
+  .n4 .n1-sc .n1-pz .pzw {
+    --s: 0.66;
+  }
+  .n4 .n1-sc .n4-ob {
+    --tx: 5.75rem !important;
+  }
+}
+@media (22.5em <= width < 24.375em) {
+  .n4 .n1-sc {
+    zoom: 0.64;
+  }
+}
+/* 320 à 359 px */
+@media (width < 22.5em) {
+  .n4 .n1-sc {
+    zoom: 0.56;
+  }
+  .n4 .n1-sc .n1-pz {
+    --tx: -6.75rem !important;
+  }
+  .n4 .n1-sc .n1-pz .pzw {
+    --s: 0.66;
+  }
+  .n4 .n1-sc .n4-ob {
+    --tx: 6.25rem !important;
+  }
+}

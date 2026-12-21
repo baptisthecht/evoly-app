@@ -1,0 +1,319 @@
+/* ---------- Guide, variante 1 « pas à pas » (préfixe gd-) ---------- */
+/* Le haut : le texte et le téléphone côte à côte, la barre de création sur toute la largeur dessous ; au téléphone,
+   la barre vient juste après le chapeau */
+.gd-top .pg-top-in {
+  grid-template-areas: "text" "bar" "bref";
+}
+.gd-top .pg-text {
+  grid-area: text;
+}
+.gd-top-bar {
+  grid-area: bar;
+  min-width: 0;
+}
+.gd-top-bar .pg-bar-zone {
+  max-width: none;
+}
+.gd-top-bref {
+  grid-area: bref;
+  min-width: 0;
+}
+@media (width >= 62.5em) {
+  .gd-top .pg-top-in {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "text bref" "bar bar";
+    align-items: center;
+    column-gap: var(--s-8);
+  }
+}
+/* Les cinq étapes : une par rangée, le texte et son objet, alternés au-delà de 62,5 em */
+.gd-steps {
+  display: grid;
+  gap: clamp(4rem, 2.5rem + 4vw, 7rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gd-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: center;
+}
+@media (width >= 62.5em) {
+  .gd-step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-9);
+  }
+  .gd-step:nth-child(even) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .gd-step:nth-child(even) .gd-step-t {
+    order: 2;
+  }
+}
+.gd-step-t {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  max-width: 30rem;
+}
+.gd-step-t p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.gd-step-t .sx-note {
+  font-size: 0.9375rem;
+}
+.gd-step-t .h3 {
+  margin: 0;
+}
+.gd-n {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--s-1);
+  border-radius: 0.8125rem;
+  corner-shape: var(--corner);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+/* Le fond gris d'une étape : l'objet posé à plat, coupé par le bas quand c'est un téléphone (comme dans la section
+   « Votre marque » de l'accueil) */
+.gd-st {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(20rem, 14rem + 12vw, 26rem);
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.gd-ph {
+  --z: 0.5;
+}
+
+/* 1. Les trois cases de la barre de création, remplies */
+.gd-fields {
+  display: grid;
+  gap: var(--s-3);
+  width: min(21rem, 100% - 2.5rem);
+}
+.gd-field {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem 1.125rem 0.875rem;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 18 22 / 0.07),
+    0 1px 2px rgb(18 18 22 / 0.05),
+    0 16px 32px -20px rgb(18 18 22 / 0.3);
+}
+.gd-fl {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.gd-fv {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.gd-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background: var(--brand);
+}
+
+/* 2. La page de vente dans l'iPhone, et les couleurs */
+.gd-duo2 {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-5);
+  align-self: start;
+  margin-top: var(--s-7);
+}
+.gd-sws {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.gd-sws span {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgb(18 18 22 / 0.12);
+}
+.gd-sws .is-on {
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 22 / 0.12),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--ink);
+}
+
+/* 3. L'encaissement prêt, tel que les réglages de l'espace organisateur le montrent */
+.gd-enc {
+  display: grid;
+  gap: var(--s-4);
+  width: min(23rem, 100% - 2.5rem);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.gd-enc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.gd-enc-top b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.gd-enc-t {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.gd-enc-l {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.gd-enc-l li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 3rem;
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.gd-enc-l li > span:first-child {
+  color: var(--ink-soft);
+}
+.gd-enc-l b {
+  font-weight: 500;
+}
+.gd-pis {
+  display: inline-flex;
+  font-size: 2rem;
+}
+.gd-pis .pi + .pi {
+  margin-left: 0.15rem;
+}
+
+/* 4. Le lien de la page et les ventes qui arrivent */
+.gd-share {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  width: min(21rem, 100% - 2rem);
+}
+/* Comme sur iOS, l'heure reste sur la ligne du titre et le texte prend toute la largeur : il passe à la ligne au
+   lieu d'être coupé */
+.gd-share .nt {
+  width: 100%;
+  row-gap: 0.125rem;
+}
+.gd-share .nt > div {
+  display: contents;
+}
+.gd-share .nt-ic {
+  grid-row: 1 / span 2;
+}
+.gd-share .nt b {
+  grid-area: 1 / 2;
+  align-self: end;
+}
+.gd-share .nt time {
+  grid-area: 1 / 3;
+  align-self: end;
+}
+.gd-share .nt-s {
+  grid-area: 2 / 2 / 3 / 4;
+  align-self: start;
+  white-space: normal;
+}
+.gd-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  margin-bottom: var(--s-3);
+  padding: 0 1rem 0 0.875rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.gd-url .ic {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-soft);
+}
+.gd-url span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 5. Le scanner et le billet qu'il lit */
+/* Le billet ne couvre que le bord du téléphone : le résultat du scan reste lisible */
+.gd-duo5 {
+  position: relative;
+  align-self: start;
+  margin-top: var(--s-6);
+  padding-left: 10rem;
+}
+.gd-pz {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 5.5rem;
+  rotate: -4deg;
+}
+@media (width < 30em) {
+  .gd-ph {
+    --z: 0.44;
+  }
+  .gd-duo5 {
+    padding-left: 7.5rem;
+  }
+  .gd-pz {
+    --s: 0.5 !important;
+    top: 4.5rem;
+  }
+  .gd-duo2 {
+    margin-top: var(--s-6);
+  }
+}

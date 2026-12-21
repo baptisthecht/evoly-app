@@ -1,0 +1,586 @@
+/* ---------- I. L'espace organisateur ---------- */
+
+/* ---------- I1. Le tableau de bord ----------
+   La fenêtre de l'espace organisateur (planche des situations), allégée : barre latérale de nuit avec le nouveau logo,
+   en-tête d'écran, rythme des ventes, billets par jour et trois chiffres. Coupée en bas par un fondu. Sur grand écran,
+   elle reste collée pendant qu'on défile et glisse de la droite au centre (script : --x va de 1 à 0). */
+.i1 {
+  --fh: min(46rem, 100vh - 6rem);
+}
+.i1-stage {
+  position: relative;
+}
+.i1-pin {
+  width: min(100% - 2 * var(--marge), var(--contenu));
+  margin-inline: auto;
+}
+.i1-move {
+  container-type: inline-size;
+}
+.i1-app {
+  box-sizing: border-box;
+  height: var(--fh);
+  font-family: var(--font-text);
+  color: var(--ink);
+}
+.i1-app .app-main {
+  position: relative;
+  overflow: hidden;
+}
+.i1-app .app-main::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3.5rem;
+  background: linear-gradient(rgb(255 255 255 / 0), var(--bg) 85%);
+  pointer-events: none;
+}
+.i1-app p {
+  margin: 0;
+}
+.i1-app .side-brand {
+  padding-top: 0.375rem;
+}
+.i1-split {
+  align-items: flex-start;
+}
+.i1-pace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-6);
+  --pad: var(--s-5) var(--s-6);
+}
+.i1-pace-f {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  text-align: center;
+}
+/* Un seul grand chiffre rose par page, le zéro de K3, qui redit « gratuit » comme le rose du haut de page : le « 24 »
+   passe à l'encre (relecture du deuxième tour) */
+.i1 .figure {
+  font-size: 4.5rem;
+  color: var(--ink);
+}
+.i1-gauge-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.i1-gauge-row .gauge {
+  flex: 1;
+}
+.i1-pace .gauge-m {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.i1-pace .small b {
+  font-weight: 600;
+}
+.i1-sales {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  align-items: start;
+  gap: var(--s-7);
+}
+.i1-chart-n {
+  display: none;
+}
+.i1-chart .bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.i1-kpis {
+  display: grid;
+  align-content: start;
+}
+.i1-kpis > div {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+}
+.i1-kpis > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+/* La fenêtre suit sa propre largeur : sans barre latérale sous 60 rem, en une colonne sous 46 rem */
+@container (width < 60rem) {
+  .i1-app.app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .i1-app .side {
+    display: none;
+  }
+}
+@container (width < 46rem) {
+  .i1-acts,
+  .i1-app .crumbs,
+  .i1-pace .stack > .muted,
+  .i1-pace .stack > .t-k {
+    display: none;
+  }
+  /* Les onglets continuent hors de la fenêtre : ils s'effacent sur le bord droit */
+  .i1-app .tabs {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+  }
+  .i1-app .page-head {
+    padding: var(--s-5) var(--s-5) 0;
+  }
+  .i1-app .app-content {
+    padding: var(--s-5);
+  }
+  .i1-pace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    --pad: var(--s-5);
+  }
+  .i1-pace-f {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    text-align: left;
+  }
+  .i1 .figure {
+    font-size: 3.5rem;
+  }
+  /* Le rythme dit déjà « 312 sur 450 » : les chiffres laissent la place au graphique, rogné par le fondu */
+  .i1-sales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .i1-kpis,
+  .i1-sales .segmented {
+    display: none;
+  }
+}
+/* Les chiffres : l'encaissé et les commandes (le rythme dit déjà « 312 sur 450 »).
+   Fenêtre moyenne : quand la colonne du graphique deviendrait trop étroite (avant que la barre latérale ne
+   disparaisse, puis juste après), les chiffres passent en ligne au-dessus de lui */
+@container (46rem <= width < 56rem) or (60rem <= width < 70rem) {
+  .i1-sales {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .i1-kpis {
+    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .i1-kpis > div {
+    padding: 0 0 0 var(--s-5);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .i1-kpis > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+/* Fenêtre de téléphone : le graphique étroit, dessiné pour cette largeur, garde des textes lisibles */
+@container (width < 30rem) {
+  .i1-chart:not(.i1-chart-n) {
+    display: none;
+  }
+  .i1-chart-n {
+    display: block;
+  }
+}
+@media (max-width: 62.49em) {
+  .i1 {
+    --fh: 46rem;
+  }
+}
+/* Collée et glissante (grand écran, mouvement permis : le script pose data-live) */
+.i1-stage[data-live] {
+  height: calc(var(--fh) + 75vh);
+}
+.i1-stage[data-live] .i1-pin {
+  position: sticky;
+  top: calc((100vh - var(--fh)) / 2);
+  perspective: 2200px;
+}
+.i1-stage[data-live] .i1-move {
+  transform: translateX(calc(var(--x, 1) * 34%)) rotateY(calc(var(--x, 1) * -14deg)) scale(calc(1 - var(--x, 1) * 0.05));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* Sans le glissement (téléphone, tablette, mouvement réduit) : la fenêtre monte en place, une fois */
+@media (prefers-reduced-motion: no-preference) {
+  .js .i1-stage:not([data-live]) .i1-rise {
+    transition:
+      opacity 0.9s var(--e-folde),
+      translate 1.1s var(--e-folde);
+  }
+  .js .i1-stage:not([data-live]) .i1-pin:not(.is-in) .i1-rise {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+
+/* ---------- I2. La courbe des ventes ----------
+   Un seul axe, des marques fines, l'aire en gris très clair ; le rose ne marque que « Complet ». La courbe se trace de
+   gauche à droite à l'entrée (2,4 s), chaque jalon paraît quand elle l'atteint. Au survol, le chiffre du jour. */
+.i2-fig {
+  margin: 0;
+}
+.i2-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-7);
+}
+.i2-top p {
+  margin: 0;
+}
+.i2-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.i2-top .t-k {
+  margin-top: var(--s-1);
+}
+@media (max-width: 47.99em) {
+  .i2-top {
+    margin-bottom: var(--s-6);
+  }
+}
+.i2-plot {
+  position: relative;
+  height: clamp(15rem, 30vw, 26rem);
+  margin-left: 2.25rem;
+  touch-action: pan-y;
+}
+.i2-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.i2-grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.i2-cap {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.i2-base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.i2-area {
+  fill: var(--surface);
+}
+.i2-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.i2-y,
+.i2-capl,
+.i2-xt {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.i2-y {
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  top: calc(var(--y) * 1%);
+  translate: 0 -50%;
+}
+.i2-capl {
+  position: absolute;
+  left: 0;
+  top: calc(var(--y) * 1%);
+  translate: 0 calc(-100% - 0.375rem);
+}
+.i2-x {
+  position: relative;
+  height: 1.25rem;
+  margin: var(--s-3) 0 0 2.25rem;
+}
+.i2-xt {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  translate: -50% 0;
+}
+.i2-xt:first-child {
+  translate: 0 0;
+}
+.i2-xt.is-end {
+  translate: -100% 0;
+}
+.i2-xt sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+/* Les jalons : un point sur la courbe, son étiquette à côté (grand écran) ou son numéro et la légende dessous */
+.i2-m {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 0;
+  height: 0;
+}
+.i2-m > i {
+  position: absolute;
+  top: -0.375rem;
+  left: -0.375rem;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-style: normal;
+}
+.i2-m.is-signal > i {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.i2-m p {
+  position: absolute;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: 15rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.i2-m b,
+.i2-legend b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.i2-m span,
+.i2-legend p span {
+  color: var(--ink-soft);
+}
+.i2-m.is-ur p {
+  bottom: 0.875rem;
+  left: 0.25rem;
+}
+/* Au-dessus, relié au point par un trait fin (la courbe passe juste à côté) */
+.i2-m.is-up p {
+  bottom: 4rem;
+  left: -0.5rem;
+}
+.i2-m.is-up::before {
+  content: "";
+  position: absolute;
+  bottom: 0.625rem;
+  left: -0.5px;
+  width: 1px;
+  height: 3.125rem;
+  background: var(--line-strong);
+}
+.i2-m.is-ul p {
+  right: 0.25rem;
+  bottom: 0.875rem;
+  text-align: right;
+}
+.i2-m.is-dl p {
+  top: 0.875rem;
+  right: 0.75rem;
+  text-align: right;
+}
+.i2-m.is-dr p {
+  top: 0.875rem;
+  left: 0.75rem;
+}
+/* En dessous, relié au point par un trait fin, pour passer sous la courbe qui monte */
+.i2-m.is-down p {
+  top: 3.5rem;
+  right: -0.5rem;
+  text-align: right;
+}
+.i2-m.is-down::before {
+  content: "";
+  position: absolute;
+  top: 0.625rem;
+  left: -0.5px;
+  width: 1px;
+  height: 2.625rem;
+  background: var(--line-strong);
+}
+.i2-legend {
+  display: none;
+  gap: var(--s-3);
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.i2-legend li {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+}
+.i2-legend p {
+  margin: 0;
+}
+.i2-n {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.i2-n.is-signal {
+  background: var(--brand);
+  box-shadow: none;
+  color: var(--encre);
+}
+@media (max-width: 62.49em) {
+  .i2-m p,
+  .i2-m.is-up::before,
+  .i2-m.is-down::before {
+    display: none;
+  }
+  .i2-m > i {
+    top: -0.6875rem;
+    left: -0.6875rem;
+    width: 1.375rem;
+    height: 1.375rem;
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink),
+      0 0 0 3px var(--bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .i2-m > i::after {
+    content: attr(data-n);
+  }
+  .i2-m.is-signal > i {
+    box-shadow: 0 0 0 3px var(--bg);
+    color: var(--encre);
+  }
+  .i2-legend {
+    display: grid;
+  }
+}
+@media (max-width: 47.99em) {
+  .i2-xt.is-mid:not(.is-keep) {
+    display: none;
+  }
+  .i2-legend {
+    margin-top: var(--s-5);
+  }
+}
+@media (width >= 48em) and (max-width: 62.49em) {
+  .i2-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-6);
+  }
+}
+/* La lecture au survol : un trait, un point, le jour et le total */
+.i2-scrub {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease-out);
+}
+.i2-plot.is-scrub .i2-scrub {
+  opacity: 1;
+}
+/* Au clavier, la courbe se lit comme un curseur : un anneau autour du tracé */
+.i2-plot:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0.75rem;
+  border-radius: var(--r-md);
+}
+.i2-sl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sx, 0) * 1%);
+  width: 1px;
+  background: var(--line-strong);
+}
+.i2-sd {
+  position: absolute;
+  top: calc(var(--sy, 0) * 1%);
+  left: calc(var(--sx, 0) * 1%);
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.i2-scrub p {
+  position: absolute;
+  top: -0.5rem;
+  left: calc(var(--sx, 0) * 1%);
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow-float);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: var(--tx, -50%) -100%;
+}
+.i2-scrub b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.i2-scrub span {
+  color: var(--ink-soft);
+}
+.i2-rules {
+  margin-top: var(--s-8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* La fin est écrite (inset 0) : de « inset » à « none », il n'y aurait pas de transition */
+  .js .i2-draw {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 2.4s linear 0.2s;
+  }
+  .js .i2-fig:not(.is-in) .i2-draw {
+    clip-path: inset(0 100% 0 0);
+  }
+  .js .i2-m {
+    transition:
+      opacity 0.4s var(--ease-out),
+      scale 0.6s var(--e-folde);
+    transition-delay: calc(0.2s + var(--x) * 0.024s);
+  }
+  .js .i2-fig:not(.is-in) .i2-m {
+    opacity: 0;
+    scale: 0.6;
+  }
+}

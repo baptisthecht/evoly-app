@@ -1,0 +1,1982 @@
+{
+ "accueil": {
+  "maquette": "page-accueil.html",
+  "chemin": "/",
+  "title": "Billetterie en ligne 100&nbsp;% gratuite | Evoly",
+  "description": "Votre billetterie en 2&nbsp;minutes. 100&nbsp;% gratuit, sans CB&nbsp;: Evoly ne facture ni abonnement ni commission.",
+  "jsonld": [],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": null,
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": false
+ },
+ "fonctionnalites": {
+  "maquette": "fonctionnalites.html",
+  "chemin": "/fonctionnalites/",
+  "title": "Fonctionnalités | Evoly",
+  "description": "Votre billetterie en 2&nbsp;minutes. 100&nbsp;% gratuit, sans CB&nbsp;: Evoly ne facture ni abonnement ni commission.",
+  "jsonld": [],
+  "sujets_css": [
+   "d",
+   "j",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "d",
+   "j",
+   "o"
+  ],
+  "styles": null,
+  "scripts": [],
+  "sx_conf": "fonctionnalites",
+  "barre": false,
+  "clavier": false
+ },
+ "guide": {
+  "maquette": "gabarit-guide-1.html",
+  "chemin": "/creer-une-billetterie-gratuite/",
+  "title": "Comment créer une billetterie en ligne gratuite ? | Evoly",
+  "description": "Créez votre billetterie en ligne en cinq étapes, de la page de vente au scan des billets. C’est gratuit pour vous : ni abonnement, ni commission.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Créer une billetterie gratuite",
+      "item": "https://evoly.me/creer-une-billetterie-gratuite/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "guide",
+  "scripts": [
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "tarifs": {
+  "maquette": "gabarit-tarifs-2.html",
+  "chemin": "/tarifs/",
+  "title": "Tarifs : billetterie gratuite, sans commission | Evoly",
+  "description": "Evoly est gratuit pour l’organisateur : ni abonnement ni commission, toutes les fonctions incluses, et aucune carte bancaire pour commencer.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tarifs",
+      "item": "https://evoly.me/tarifs/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Evoly",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://evoly.me/",
+    "offers": {
+     "@type": "Offer",
+     "price": "0",
+     "priceCurrency": "EUR",
+     "description": "Gratuit pour l’organisateur : ni abonnement ni commission, toutes les fonctions incluses."
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "tarifs",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "scanner": {
+  "maquette": "gabarit-fonction.html",
+  "chemin": "/scanner-de-billets/",
+  "title": "Billetterie QR code : le scanner sans application | Evoly",
+  "description": "Scannez les billets QR code avec le navigateur d’un téléphone : votre équipe reçoit un lien, sans compte ni application, et le contrôle continue sans réseau.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Scanner de billets",
+      "item": "https://evoly.me/scanner-de-billets/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "scanner",
+  "scripts": [
+   "scene",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "eventbrite": {
+  "maquette": "gabarit-comparatif.html",
+  "chemin": "/evoly-ou-eventbrite/",
+  "title": "Evoly ou Eventbrite : quelle billetterie choisir ? | Evoly",
+  "description": "Evoly ou Eventbrite ? Une place de marché pour trouver un nouveau public, ou une billetterie pour vendre au vôtre : un comparatif sourcé et daté.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://evoly.me/comparatifs/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Evoly ou Eventbrite",
+      "item": "https://evoly.me/evoly-ou-eventbrite/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/evoly-ou-eventbrite/#page",
+    "url": "https://evoly.me/evoly-ou-eventbrite/",
+    "name": "Evoly ou Eventbrite : quelle billetterie choisir ?",
+    "description": "Evoly ou Eventbrite ? Une place de marché pour trouver un nouveau public, ou une billetterie pour vendre au vôtre : un comparatif sourcé et daté.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "eventbrite",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "associations": {
+  "maquette": "gabarit-public.html",
+  "chemin": "/associations/",
+  "title": "Billetterie gratuite pour association et ASBL | Evoly",
+  "description": "Votre association ne paie rien : ni abonnement ni commission, toutes les fonctions incluses. Vendez vos billets, gérez à plusieurs et scannez à l’entrée.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Associations",
+      "item": "https://evoly.me/associations/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "associations",
+  "scripts": [
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "apropos": {
+  "maquette": "gabarit-texte.html",
+  "chemin": "/a-propos/",
+  "title": "À propos d’Evoly : éditeur, principes et contact | Evoly",
+  "description": "Evoly, billetterie en ligne d’Evoly Solutions à Mouscron (Belgique) : gratuite pour l’organisateur, données dans l’Union européenne. Contact : hello@evoly.me.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "À propos",
+      "item": "https://evoly.me/a-propos/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": "https://evoly.me/a-propos/#page",
+    "url": "https://evoly.me/a-propos/",
+    "name": "À propos d’Evoly",
+    "description": "Evoly, billetterie en ligne d’Evoly Solutions à Mouscron (Belgique) : gratuite pour l’organisateur, données dans l’Union européenne. Contact : hello@evoly.me.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "about": {
+     "@id": "https://evoly.me/#organisation"
+    },
+    "mainEntity": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://evoly.me/#organisation",
+    "name": "Evoly",
+    "alternateName": "Evoly Solutions",
+    "url": "https://evoly.me/",
+    "email": "hello@evoly.me",
+    "address": {
+     "@type": "PostalAddress",
+     "addressLocality": "Mouscron",
+     "addressCountry": "BE"
+    },
+    "identifier": {
+     "@type": "PropertyValue",
+     "propertyID": "BCE",
+     "value": "1043.315.766"
+    },
+    "areaServed": [
+     "BE",
+     "FR",
+     "LU",
+     "NL",
+     "IE",
+     "DE",
+     "AT",
+     "ES",
+     "IT",
+     "PT",
+     "FI",
+     "GB",
+     "CH"
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "apropos",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "ouverture": {
+  "maquette": "page-ouverture-des-ventes.html",
+  "chemin": "/ouverture-des-ventes/",
+  "title": "Programmer l’ouverture des ventes de billets | Evoly",
+  "description": "Programmez l’ouverture et la fermeture des ventes, pour l’événement ou un tarif. Places gardées pendant le paiement, aucune survente, puis liste d’attente.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Ouverture des ventes",
+      "item": "https://evoly.me/ouverture-des-ventes/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "fonctions",
+  "scripts": [
+   "essai",
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "prix-dynamiques": {
+  "maquette": "page-prix-dynamiques.html",
+  "chemin": "/prix-dynamiques/",
+  "title": "Prix dynamiques par paliers pour vos billets | Evoly",
+  "description": "Prévente, normal, jour J : programmez des paliers de prix qui changent tout seuls à la date ou au nombre de billets choisis. L’acheteur voit le prix suivant.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Prix dynamiques",
+      "item": "https://evoly.me/prix-dynamiques/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "fonctions",
+  "scripts": [
+   "essai",
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "plan-de-salle": {
+  "maquette": "page-plan-de-salle.html",
+  "chemin": "/plan-de-salle/",
+  "title": "Billetterie avec plan de salle et places numérotées | Evoly",
+  "description": "Vendez des places numérotées sur votre plan de salle : l’acheteur choisit sa place ou Evoly l’attribue, et son billet la porte. Tables et étiquettes comprises.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Plan de salle",
+      "item": "https://evoly.me/plan-de-salle/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "fonctions",
+  "scripts": [
+   "essai",
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "marque": {
+  "maquette": "page-votre-marque.html",
+  "chemin": "/votre-marque/",
+  "title": "Billetterie personnalisée : logo, couleurs, domaine | Evoly",
+  "description": "Votre logo et vos couleurs sur la page de vente, les e-mails, les billets et les pass Wallet. Une adresse en evoly.me ou votre domaine, sans mention d’Evoly.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Votre marque",
+      "item": "https://evoly.me/votre-marque/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "marque-site",
+  "scripts": [
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "site": {
+  "maquette": "page-billetterie-sur-votre-site.html",
+  "chemin": "/billetterie-sur-votre-site/",
+  "title": "Vendre des billets sur son site : bouton ou module | Evoly",
+  "description": "Collez un bouton ou un module sur votre site : vos acheteurs choisissent leurs billets et paient dans une fenêtre posée sur votre page, sans quitter votre site.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fonctionnalités",
+      "item": "https://evoly.me/fonctionnalites/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Billetterie sur votre site",
+      "item": "https://evoly.me/billetterie-sur-votre-site/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "marque-site",
+  "scripts": [
+   "forme",
+   "scene"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "cercles": {
+  "maquette": "page-billetterie-cercles-et-td.html",
+  "chemin": "/billetterie-cercles-et-td/",
+  "title": "Billetterie gratuite pour cercles étudiants et TD | Evoly",
+  "description": "La billetterie des TD et soirées de votre cercle : préventes en ligne, vente à l’entrée et scan avec le comité. Gratuite pour le cercle, sans commission.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Associations",
+      "item": "https://evoly.me/associations/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cercles et TD",
+      "item": "https://evoly.me/billetterie-cercles-et-td/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "souper": {
+  "maquette": "page-billetterie-souper-asbl.html",
+  "chemin": "/billetterie-souper-asbl/",
+  "title": "Billetterie gratuite pour souper et soirée d’ASBL | Evoly",
+  "description": "Le menu choisi en réservant, des tables vendues d’un bloc, la soirée en ligne et à l’entrée : la billetterie du souper de votre ASBL, gratuite pour vous.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Associations",
+      "item": "https://evoly.me/associations/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Souper et soirée d’ASBL",
+      "item": "https://evoly.me/billetterie-souper-asbl/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "rheto": {
+  "maquette": "page-billetterie-bal-de-rheto.html",
+  "chemin": "/billetterie-bal-de-rheto/",
+  "title": "Billetterie du bal de rhéto, gratuite pour le comité | Evoly",
+  "description": "Billets nominatifs pour les élèves et leurs invités, tables pour les familles, scan à l’entrée : la billetterie du bal de rhéto, gratuite pour le comité.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Associations",
+      "item": "https://evoly.me/associations/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Bal de rhéto",
+      "item": "https://evoly.me/billetterie-bal-de-rheto/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "gala": {
+  "maquette": "page-billetterie-gala-etudiant.html",
+  "chemin": "/billetterie-gala-etudiant/",
+  "title": "Billetterie gratuite pour gala étudiant et BDE | Evoly",
+  "description": "Tarifs adhérents, places limitées, liste d’attente et revente encadrée : la billetterie du gala de votre BDE, gratuite pour l’association.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Associations",
+      "item": "https://evoly.me/associations/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Gala étudiant et BDE",
+      "item": "https://evoly.me/billetterie-gala-etudiant/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "comparatifs": {
+  "maquette": "page-comparatifs.html",
+  "chemin": "/comparatifs/",
+  "title": "Comparatifs : Evoly face aux autres billetteries | Evoly",
+  "description": "Evoly face à Eventbrite, Weezevent, Billetweb et HelloAsso : ce qui change, quand choisir l’autre billetterie, et nos sources, datées.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://evoly.me/comparatifs/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://evoly.me/comparatifs/#page",
+    "url": "https://evoly.me/comparatifs/",
+    "name": "Evoly ou une autre billetterie : laquelle choisir ?",
+    "description": "Evoly face à Eventbrite, Weezevent, Billetweb et HelloAsso : ce qui change, quand choisir l’autre billetterie, et nos sources, datées.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    },
+    "hasPart": [
+     {
+      "@type": "WebPage",
+      "name": "Evoly ou Eventbrite",
+      "url": "https://evoly.me/evoly-ou-eventbrite/"
+     },
+     {
+      "@type": "WebPage",
+      "name": "Evoly ou Weezevent",
+      "url": "https://evoly.me/evoly-ou-weezevent/"
+     },
+     {
+      "@type": "WebPage",
+      "name": "Evoly ou Billetweb",
+      "url": "https://evoly.me/evoly-ou-billetweb/"
+     },
+     {
+      "@type": "WebPage",
+      "name": "Evoly ou HelloAsso",
+      "url": "https://evoly.me/evoly-ou-helloasso/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "comparatifs",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "weezevent": {
+  "maquette": "page-evoly-ou-weezevent.html",
+  "chemin": "/evoly-ou-weezevent/",
+  "title": "Evoly ou Weezevent : quelle billetterie choisir ? | Evoly",
+  "description": "Evoly ou Weezevent ? Le festival et le paiement sans espèces, ou une billetterie gratuite pour vous et l’argent sur votre compte : un comparatif sourcé et daté.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://evoly.me/comparatifs/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Evoly ou Weezevent",
+      "item": "https://evoly.me/evoly-ou-weezevent/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/evoly-ou-weezevent/#page",
+    "url": "https://evoly.me/evoly-ou-weezevent/",
+    "name": "Evoly ou Weezevent : quelle billetterie choisir ?",
+    "description": "Evoly ou Weezevent ? Le festival et le paiement sans espèces, ou une billetterie gratuite pour vous et l’argent sur votre compte : un comparatif sourcé et daté.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "comparatifs",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "billetweb": {
+  "maquette": "page-evoly-ou-billetweb.html",
+  "chemin": "/evoly-ou-billetweb/",
+  "title": "Evoly ou Billetweb : quelle billetterie choisir ? | Evoly",
+  "description": "Evoly ou Billetweb ? Un tarif bas par billet, ou une billetterie gratuite pour vous, en 7 langues et dans 13 pays : un comparatif sourcé et daté.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://evoly.me/comparatifs/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Evoly ou Billetweb",
+      "item": "https://evoly.me/evoly-ou-billetweb/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/evoly-ou-billetweb/#page",
+    "url": "https://evoly.me/evoly-ou-billetweb/",
+    "name": "Evoly ou Billetweb : quelle billetterie choisir ?",
+    "description": "Evoly ou Billetweb ? Un tarif bas par billet, ou une billetterie gratuite pour vous, en 7 langues et dans 13 pays : un comparatif sourcé et daté.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "comparatifs",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "helloasso": {
+  "maquette": "page-evoly-ou-helloasso.html",
+  "chemin": "/evoly-ou-helloasso/",
+  "title": "Evoly ou HelloAsso : quelle billetterie choisir ? | Evoly",
+  "description": "Evoly ou HelloAsso pour votre association ? Deux billetteries gratuites pour elle, deux modèles, deux adresses de page : un comparatif sourcé et daté.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://evoly.me/comparatifs/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Evoly ou HelloAsso",
+      "item": "https://evoly.me/evoly-ou-helloasso/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/evoly-ou-helloasso/#page",
+    "url": "https://evoly.me/evoly-ou-helloasso/",
+    "name": "Evoly ou HelloAsso : quelle billetterie pour votre association ?",
+    "description": "Evoly ou HelloAsso pour votre association ? Deux billetteries gratuites pour elle, deux modèles, deux adresses de page : un comparatif sourcé et daté.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "comparatifs",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "aide": {
+  "maquette": "page-aide.html",
+  "chemin": "/aide/",
+  "title": "Aide aux organisateurs : questions et réponses | Evoly",
+  "description": "Les réponses aux questions des organisateurs sur Evoly : créer et publier un événement, tarifs et codes promo, ventes, contrôle des entrées, équipe et compte.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Aide",
+      "item": "https://evoly.me/aide/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/aide/#page",
+    "url": "https://evoly.me/aide/",
+    "name": "Aide aux organisateurs",
+    "description": "Les réponses aux questions des organisateurs sur Evoly : créer et publier un événement, tarifs et codes promo, ventes, contrôle des entrées, équipe et compte.",
+    "inLanguage": "fr",
+    "dateModified": "2026-12-21",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "aide",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "cgu": {
+  "maquette": "page-cgu.html",
+  "chemin": "/cgu/",
+  "title": "Conditions d’utilisation des organisateurs | Evoly",
+  "description": "Les conditions d’utilisation d’Evoly pour les organisateurs d’événements : compte et organisation, offre, paiements, revente, obligations et responsabilités.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Conditions d’utilisation",
+      "item": "https://evoly.me/cgu/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/cgu/#page",
+    "url": "https://evoly.me/cgu/",
+    "name": "Conditions d’utilisation des organisateurs",
+    "description": "Les conditions d’utilisation d’Evoly pour les organisateurs d’événements : compte et organisation, offre, paiements, revente, obligations et responsabilités.",
+    "inLanguage": "fr",
+    "version": "2026-12",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "conditions-de-vente": {
+  "maquette": "page-conditions-de-vente.html",
+  "chemin": "/conditions-de-vente/",
+  "title": "Conditions de vente des participants | Evoly",
+  "description": "Les conditions de vente des billets et des produits achetés sur Evoly : qui vend, prix et paiement, billets, droit de rétractation, revente et réclamations.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Conditions de vente",
+      "item": "https://evoly.me/conditions-de-vente/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/conditions-de-vente/#page",
+    "url": "https://evoly.me/conditions-de-vente/",
+    "name": "Conditions de vente des participants",
+    "description": "Les conditions de vente des billets et des produits achetés sur Evoly : qui vend, prix et paiement, billets, droit de rétractation, revente et réclamations.",
+    "inLanguage": "fr",
+    "version": "2026-12",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "privacy": {
+  "maquette": "page-privacy.html",
+  "chemin": "/privacy/",
+  "title": "Politique de confidentialité | Evoly",
+  "description": "La politique de confidentialité d’Evoly : données collectées, finalités, hébergement dans l’Union européenne, durées de conservation, sous-traitants et droits.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Confidentialité",
+      "item": "https://evoly.me/privacy/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/privacy/#page",
+    "url": "https://evoly.me/privacy/",
+    "name": "Politique de confidentialité",
+    "description": "La politique de confidentialité d’Evoly : données collectées, finalités, hébergement dans l’Union européenne, durées de conservation, sous-traitants et droits.",
+    "inLanguage": "fr",
+    "version": "2026-10",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "cookies": {
+  "maquette": "page-cookies.html",
+  "chemin": "/cookies/",
+  "title": "Politique cookies | Evoly",
+  "description": "Les cookies déposés sur Evoly : ceux qui sont nécessaires au service, ceux de mesure d’audience et de publicité, posés avec votre accord, et comment les gérer.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cookies",
+      "item": "https://evoly.me/cookies/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/cookies/#page",
+    "url": "https://evoly.me/cookies/",
+    "name": "Politique cookies",
+    "description": "Les cookies déposés sur Evoly : ceux qui sont nécessaires au service, ceux de mesure d’audience et de publicité, posés avec votre accord, et comment les gérer.",
+    "inLanguage": "fr",
+    "version": "2026-09",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "legal": {
+  "maquette": "page-legal.html",
+  "chemin": "/legal/",
+  "title": "Mentions légales | Evoly",
+  "description": "Les mentions légales d’Evoly : l’éditeur Evoly Solutions, à Mouscron (Belgique), numéro d’entreprise 1043.315.766, l’hébergement et la propriété intellectuelle.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Mentions légales",
+      "item": "https://evoly.me/legal/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/legal/#page",
+    "url": "https://evoly.me/legal/",
+    "name": "Mentions légales",
+    "description": "Les mentions légales d’Evoly : l’éditeur Evoly Solutions, à Mouscron (Belgique), numéro d’entreprise 1043.315.766, l’hébergement et la propriété intellectuelle.",
+    "inLanguage": "fr",
+    "version": "2026-11",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ },
+ "sous-traitance": {
+  "maquette": "page-sous-traitance.html",
+  "chemin": "/sous-traitance/",
+  "title": "Accord de sous-traitance des données | Evoly",
+  "description": "L’accord de sous-traitance des données entre Evoly et les organisateurs, selon l’article 28 du RGPD : rôles, traitements, sécurité, sous-traitants et audit.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Accord de sous-traitance",
+      "item": "https://evoly.me/sous-traitance/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://evoly.me/sous-traitance/#page",
+    "url": "https://evoly.me/sous-traitance/",
+    "name": "Accord de sous-traitance des données",
+    "description": "L’accord de sous-traitance des données entre Evoly et les organisateurs, selon l’article 28 du RGPD : rôles, traitements, sécurité, sous-traitants et audit.",
+    "inLanguage": "fr",
+    "version": "2026-09",
+    "isPartOf": {
+     "@id": "https://evoly.me/#site"
+    },
+    "publisher": {
+     "@id": "https://evoly.me/#organisation"
+    }
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "legales",
+  "scripts": [
+   "texte"
+  ],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
+ }
+}

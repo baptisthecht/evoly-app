@@ -1,0 +1,245 @@
+
+/* ---------- H. Le billet Wallet ---------- */
+.h-nw {
+  white-space: nowrap;
+}
+
+/* H1. Des billets à vos couleurs : le panneau gris coupe l'éventail par le bas */
+.h1-panel {
+  overflow: clip;
+  padding: clamp(3rem, 1.5rem + 4vw, 6rem) var(--s-5) 0;
+}
+.h1-text {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.h1-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.h1-text .sx-head p {
+  max-width: 34rem;
+}
+.h1-cta {
+  display: flex;
+  justify-content: center;
+}
+.h1-vis {
+  --h1-dx: 10.5rem;
+  --h1-a: 9deg;
+  height: 24rem;
+  margin: clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem) calc(-1 * var(--s-5)) 0;
+}
+/* --p : ouverture de l'éventail, de 0 (les billets rangés derrière celui du haut de page) à 1 (ouvert). Le script la
+   tire du défilement, dans les deux sens ; sans script ou avec le mouvement réduit, l'éventail reste ouvert. */
+.h1-sc {
+  --p: 1;
+  height: 100%;
+  align-items: start;
+  perspective: 1400px;
+  perspective-origin: 50% 0%;
+}
+.h1-rig {
+  --rx: 14deg;
+  --ry: 0deg;
+  --rz: 0deg;
+  align-self: start;
+  padding-top: 1rem;
+}
+/* Chaque billet prend sa place dans l'éventail : écarté, tourné, un peu plus bas et plus loin à mesure qu'il
+   s'éloigne du centre (un arc). --q décale les billets du bord : ils partent un peu après ceux du centre. */
+.h1-pz {
+  --q: clamp(0, (var(--p) - var(--d) * 0.07) / 0.79, 1);
+  --tx: calc(var(--i) * var(--h1-dx) * var(--q));
+  --ty: calc((1 - var(--q)) * 2.5rem + var(--d) * var(--d) * 0.7rem * var(--q));
+  --tz: calc(var(--d) * -50px * var(--q) - var(--d) * 8px);
+  --irz: calc(var(--i) * var(--h1-a) * var(--q));
+  --iry: calc(var(--i) * -5deg * var(--q));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (width < 62.5em) {
+  .h1-vis {
+    --h1-dx: 8.5rem;
+    height: 23rem;
+  }
+  .h1-pz[style*="--d: 3"] {
+    display: none;
+  }
+}
+@media (width < 48em) {
+  .h1-vis {
+    --h1-dx: 5.75rem;
+    --h1-a: 8deg;
+    height: 19rem;
+  }
+  .h1-sc .pzw {
+    --s: 0.8;
+  }
+  .h1-pz[style*="--d: 2"] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h1-sc {
+    --p: 1 !important;
+  }
+  .h1-pz {
+    transition: none;
+  }
+}
+
+/* H2. Toujours à jour : la fiche de l'événement devant, le billet derrière */
+.h2-grid {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+.h2-panel {
+  overflow: clip;
+}
+.h2-sc {
+  height: 34rem;
+}
+.h2-pass {
+  --tx: 7rem;
+  --ty: 1rem;
+  --tz: -20px;
+}
+.h2-ed {
+  --tx: -9.5rem;
+  --ty: -4rem;
+  --tz: 90px;
+}
+.h2-edit {
+  display: grid;
+  gap: var(--s-4);
+  width: 19rem;
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.06),
+    0 24px 48px -20px rgb(18 18 22 / 0.3);
+  font-size: 0.875rem;
+}
+.h2-edit-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.h2-edit .two {
+  gap: var(--s-3);
+}
+.h2-edit .inp {
+  min-height: 2.5rem;
+  padding-inline: var(--s-3);
+}
+/* La date du billet : l'ancienne monte et s'efface, la nouvelle arrive dessous, sur une lueur brève */
+.h2-dt {
+  display: grid !important;
+  overflow: hidden;
+}
+.h2-dt > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition:
+    opacity 0.5s var(--e-folde),
+    translate 0.7s var(--e-folde);
+}
+.h2-o {
+  opacity: 0;
+  translate: 0 -100%;
+}
+.h2-n {
+  border-radius: 0.25rem;
+}
+.js .h2-sc:not(.is-maj) .h2-o {
+  opacity: 1;
+  translate: 0 0;
+}
+.js .h2-sc:not(.is-maj) .h2-n {
+  opacity: 0;
+  translate: 0 100%;
+}
+.h2-sc.is-maj .h2-n {
+  animation: h2-lueur 1.6s var(--e-folde) 0.3s;
+}
+@keyframes h2-lueur {
+  0%,
+  100% {
+    background: transparent;
+  }
+  30% {
+    background: rgb(255 255 255 / 0.22);
+  }
+}
+@media (width >= 62.5em) {
+  .h2-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+}
+/* Au téléphone, la fiche passe au-dessus du billet : la date du billet reste visible sous elle */
+@media (width < 48em) {
+  .h2-sc {
+    --z: 0.6;
+    height: 32rem;
+  }
+  .h2-sc .pzw {
+    --s: 0.78;
+  }
+  .h2-pass {
+    --tx: 3rem;
+    --ty: 4.25rem;
+  }
+  .h2-ed {
+    --tx: -1.75rem;
+    --ty: -8.5rem;
+  }
+  .h2-edit {
+    width: 15rem;
+    padding: var(--s-4);
+    font-size: 0.8125rem;
+  }
+  .h2-edit > .fld {
+    display: none;
+  }
+}
+@media (width < 24em) {
+  .h2-sc .pzw {
+    --s: 0.7;
+  }
+  .h2-pass {
+    --tx: 2.25rem;
+  }
+  .h2-ed {
+    --tx: -0.5rem;
+  }
+  .h2-edit {
+    width: 13.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h2-dt > span {
+    transition: none;
+  }
+  .h2-sc.is-maj .h2-n {
+    animation: none;
+  }
+  /* Immobile : la fiche est enregistrée, le billet montre déjà la nouvelle heure */
+  .js .h2-sc:not(.is-maj) .h2-o {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+  .js .h2-sc:not(.is-maj) .h2-n {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .h2-edit .saved {
+    opacity: 1;
+  }
+}

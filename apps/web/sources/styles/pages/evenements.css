@@ -1,0 +1,651 @@
+/* ---------- Pages par type d'événement (Part H), préfixe ev- ----------
+   Le rythme de la page Associations : le haut (réponse, morceau d'interface, barre de création et la seule note des
+   frais), deux sections à deux colonnes, la liste de contrôle sur le gris, la passation, les questions. */
+
+/* La barre de création sous les deux colonnes du haut ; au téléphone, elle suit le texte */
+.ev-bar {
+  display: grid;
+}
+.ev-bar .pg-bar-zone {
+  max-width: none;
+}
+@media (width >= 62.5em) {
+  .ev-top .ev-bar {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 62.5em) {
+  .ev-top .ev-bar {
+    order: 1;
+  }
+  .ev-top .pg-vis {
+    order: 2;
+  }
+}
+
+/* La liste à filets (brique de la page Associations) */
+.ev-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-list > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.ev-list > li:last-child {
+  padding-bottom: 0;
+}
+.ev-k {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ev-k .ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+.ev-list p {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+.ev-list b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.ev-list p > span {
+  max-width: 54ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ev-list .link {
+  color: var(--ink);
+}
+
+/* Deux colonnes : le morceau d'interface à gauche (à droite avec is-flip), le texte à côté ; au téléphone, le texte
+   d'abord */
+.ev-two {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+}
+@media (width >= 62.5em) {
+  .ev-two {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .ev-two > .sx-panel {
+    order: -1;
+  }
+  .ev-two.is-flip {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .ev-two.is-flip > .sx-panel {
+    order: 0;
+  }
+}
+.ev-two-text .sx-head {
+  margin-bottom: var(--s-6);
+}
+.ev-after {
+  margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+/* Sous les deux colonnes, l'exemple de tarifs prend la largeur de la colonne du texte */
+@media (width >= 62.5em) {
+  .ev-after {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+  }
+  .ev-after > * {
+    grid-column: 2;
+  }
+  .ev-after.is-flip {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .ev-after.is-flip > * {
+    grid-column: 1;
+  }
+}
+
+/* Les panneaux gris et leurs cartes */
+.ev-vis,
+.ev-panel {
+  padding: clamp(1rem, 0.25rem + 3vw, 2.5rem);
+}
+.ev-vis > div,
+.ev-panel > div {
+  display: grid;
+  justify-items: center;
+}
+.ev-card {
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--s-5);
+  font-size: 0.9375rem;
+}
+.ev-card .h-block {
+  min-width: 0;
+}
+@media (width < 30em) {
+  .ev-card {
+    padding: var(--s-4);
+  }
+}
+.ev-ch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+.ev-ch > div {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.ev-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-rows > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 3.25rem;
+  padding-block: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+.ev-rows > li > div {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.ev-rows b {
+  font-weight: 500;
+}
+.ev-row-a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.ev-fld {
+  width: 100%;
+  font-size: 0.875rem;
+}
+.ev-fld .inp {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ev-fld .inp .ic {
+  flex: none;
+  color: var(--ink-soft);
+}
+.ev-tx {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* L'agenda de la page du cercle (cercles) et l'en-tête de l'organisation */
+.ev-org-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.ev-org-h > span:last-child {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.ev-org-h b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ev-ag {
+  display: grid;
+  margin: calc(var(--s-2) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-ag > li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.ev-day {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  line-height: 1.1;
+}
+.ev-day b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.ev-day span {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.ev-ag-n {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.ev-ag-n b {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ev-ag-p {
+  display: grid;
+  justify-items: end;
+  gap: 0.125rem;
+  text-align: right;
+}
+.ev-ag-p b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ev-ag-p .t-k {
+  white-space: nowrap;
+}
+@media (width < 30em) {
+  .ev-ag > li {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+  .ev-ag-p {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+/* L'onglet Vente du scanner (cercles) */
+.ev-tabs {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.1875rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  background: var(--surface-2);
+}
+.ev-tabs span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  border-radius: var(--r-pill);
+  corner-shape: var(--corner);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.ev-tabs .is-on {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(18 18 22 / 0.1);
+}
+.ev-acts {
+  display: grid;
+  gap: var(--s-2);
+}
+.ev-acts .btn {
+  white-space: normal;
+  text-align: center;
+}
+
+/* La réservation du souper : les questions pour chaque billet */
+.ev-form-h {
+  display: grid;
+  gap: 0.125rem;
+}
+.ev-form-k {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.ev-q {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.ev-q-l {
+  font-weight: 500;
+}
+.ev-rads {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-rads li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 1.75rem;
+}
+.ev-rads i {
+  flex: none;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--ink-mute);
+  border-radius: 50%;
+}
+.ev-rads .is-on i {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 0.25rem var(--bg);
+}
+
+/* Les huit places d'une table tiennent sur une ligne, même sur un téléphone (souper) */
+@media (width < 30em) {
+  .ev-tab .d1-seats {
+    gap: var(--s-1);
+  }
+  .ev-tab .d1-seats .is-taken,
+  .ev-tab .d1-seats .is-free {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+}
+
+/* Deux cartes l'une sous l'autre dans un panneau (souper) */
+.ev-stack {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-4);
+  width: 100%;
+}
+.ev-qcfg .ev-rads {
+  padding-block: var(--s-1);
+}
+
+/* Le rapport de caisse (souper) */
+.ev-cash-t {
+  margin-top: var(--s-2);
+}
+.ev-cash .ev-rows > li > span:first-child {
+  min-width: 0;
+}
+.ev-cash .num {
+  white-space: nowrap;
+}
+
+/* Le billet Wallet du bal (rhéto), à plat */
+.ev-vis-pass > div {
+  padding-block: var(--s-2);
+}
+.ev-pass {
+  display: grid;
+  justify-items: center;
+}
+.ev-pass .pzw {
+  --s: 1;
+}
+.ev-pass .pz-k,
+.ev-pass .pz-day,
+.ev-pass .pz-f > div > span {
+  color: #ffffff;
+}
+
+/* Le scanner à l'entrée (rhéto) */
+.ev-cnt {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  line-height: 1.1;
+}
+.ev-cnt b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.ev-res {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.ev-res .state-ic {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.ev-res > div {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.ev-res-t {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+
+/* L'invitation (rhéto) */
+.ev-inv-b {
+  justify-self: start;
+}
+.ev-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 0.875rem;
+}
+
+/* La liste d'attente (gala) : la notification de l'inscrit, devant la liste */
+.ev-att {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  width: 100%;
+}
+.ev-nt {
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+}
+.ev-nt .nt-s {
+  white-space: normal;
+}
+.ev-wait-b {
+  justify-self: start;
+}
+.ev-rs {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.ev-rs-l {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.ev-rs-l b {
+  font-weight: 500;
+}
+.ev-shop-l .btn {
+  white-space: normal;
+  text-align: center;
+}
+@media (width < 30em) {
+  .ev-shop-l > li {
+    flex-wrap: wrap;
+  }
+}
+
+/* L'équipe (gala) */
+.ev-mb {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-mb > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  border-top: 1px solid var(--line);
+}
+.ev-mb b {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (width < 30em) {
+  .ev-mb > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--s-3);
+    padding-block: var(--s-2);
+  }
+  .ev-mb .avatar {
+    grid-row: span 2;
+  }
+}
+.ev-quit {
+  justify-self: start;
+}
+
+/* La fenêtre de transfert (cercles), posée à plat */
+.ev-dlg {
+  box-shadow: var(--shadow-float);
+  font-size: 0.9375rem;
+}
+.ev-dlg .dialog-foot .btn {
+  min-width: 7rem;
+}
+.ev-dlg .ev-fld {
+  margin-top: var(--s-4);
+}
+
+/* La liste de contrôle, sur le gris du système : les phases en deux colonnes sur grand écran */
+.ev-phs {
+  display: grid;
+  gap: var(--s-7) var(--s-8);
+}
+@media (width >= 62.5em) {
+  .ev-phs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ev-ph-t {
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ev-ctl .ev-list > li {
+  padding-block: var(--s-4);
+}
+.ev-ctl .ev-list > li:last-child {
+  padding-bottom: 0;
+}
+.ev-ctl .ev-list b {
+  font-size: 1.0625rem;
+}
+
+/* L'exemple de tarifs : le tableau du système, sous les deux colonnes, avec son titre et sa note */
+.ev-tarifs {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 40rem;
+}
+@media (width >= 62.5em) {
+  .ev-tarifs {
+    max-width: none;
+  }
+}
+.ev-tarifs th[scope="row"] b {
+  font-weight: 500;
+}
+.ev-tar-q {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.ev-tarifs tbody :is(th, td) {
+  height: auto;
+  padding-block: var(--s-3);
+  vertical-align: top;
+}
+.ev-tarifs td.r {
+  padding-left: var(--s-4);
+  white-space: nowrap;
+}
+.ev-tar-t {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ev-tar-n {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.ev-tarifs td:nth-child(2) {
+  color: var(--ink-soft);
+}
+.ev-tarifs .r {
+  white-space: nowrap;
+}

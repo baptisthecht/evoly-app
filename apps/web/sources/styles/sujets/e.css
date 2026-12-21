@@ -1,0 +1,775 @@
+
+/* ---------- E. La personnalisation ---------- */
+/* Les pastilles de couleur : celles du haut de page (rondes, anneau d'encre sur la pastille choisie) */
+.e-sw fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.e-sw .sw-list {
+  gap: 0.625rem;
+}
+.e-sw .sw {
+  position: relative;
+  display: inline-grid;
+  cursor: pointer;
+}
+.e-sw .sw input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.e-sw .sw span:not(.sr-only) {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.e-sw .sw input:checked + span {
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 22 / 0.12),
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--ink);
+}
+.e-sw .sw input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 7px;
+}
+/* Le logo de l'organisateur : une initiale sur sa couleur */
+.e-org {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 0.5rem;
+  corner-shape: var(--corner);
+  background: linear-gradient(160deg, var(--c-from), var(--c-to));
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+/* L'adresse de la page, en verre au-dessus de l'iPhone (il n'a pas de barre d'adresse) */
+.e-url {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.5rem;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.06),
+    0 12px 32px -12px rgb(18 18 22 / 0.28);
+}
+.e-url .ic {
+  color: var(--ink-soft);
+}
+/* L'e-mail de confirmation du système, à la marque de l'organisateur */
+.e-mail {
+  width: 17rem;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: #ffffff;
+  color: var(--encre);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.08),
+    0 24px 48px -20px rgb(18 18 22 / 0.35);
+}
+.e-mail-h {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.e-mail-h b {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.e-mail-h span {
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+.e-mail-b {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem;
+}
+.e-mail-b > p {
+  margin: 0;
+}
+.e-mail-org {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+.e-mail-org .e-org {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.8125rem;
+}
+.e-mail-t {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+.e-mail-btn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 0.6875rem;
+  background: var(--c);
+  color: var(--c-ink);
+  font-weight: 500;
+}
+.e-mail-f {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.625rem;
+  color: var(--ink-soft);
+}
+/* Le billet PDF, une page A4 en réduction */
+.e-pdf {
+  display: flex;
+  flex-direction: column;
+  width: 14rem;
+  aspect-ratio: 1 / 1.414;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: var(--encre);
+  box-shadow:
+    0 1px 2px rgb(18 18 22 / 0.08),
+    0 24px 48px -20px rgb(18 18 22 / 0.35);
+}
+.e-pdf-band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+  background:
+    radial-gradient(120% 120% at 90% 0%, var(--c-glow) 0%, transparent 60%),
+    linear-gradient(160deg, var(--c-from), var(--c-to));
+  color: #ffffff;
+  font-size: 0.5625rem;
+}
+.e-pdf-band .pz-org {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.3125rem;
+  font-size: 0.625rem;
+}
+.e-pdf-org {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.e-pdf-k {
+  color: rgb(255 255 255 / 0.72);
+}
+.e-pdf-ev {
+  grid-column: 1 / -1;
+  margin: 1.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.05;
+}
+.e-pdf-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 0.5rem 0.625rem;
+  flex: 1;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.5625rem;
+}
+.e-pdf-body > p {
+  display: grid;
+  gap: 0.0625rem;
+  margin: 0;
+}
+.e-pdf-body > p span {
+  color: var(--ink-soft);
+}
+.e-pdf-body > p b {
+  font-size: 0.625rem;
+  font-weight: 500;
+}
+.e-pdf-qr {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.5625rem;
+  color: var(--ink-soft);
+}
+.e-pdf-qr svg {
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--encre);
+}
+.e-pdf-f {
+  grid-column: 1 / -1;
+  align-self: end;
+  margin: 0 !important;
+  font-size: 0.5rem !important;
+  color: var(--ink-soft);
+}
+/* Sans la mention d'Evoly */
+.no-mention .e-mention {
+  display: none;
+}
+
+/* E1. Le studio */
+.e1-panel {
+  display: grid;
+  /* Une colonne qui peut rétrécir : sans elle, la carte prenait la largeur de son contenu et sortait de l'écran à
+     320 px (relecture : l'interrupteur et « .evoly.me » étaient coupés) */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  padding: clamp(0.75rem, 0.25rem + 2vw, 2rem);
+}
+.e1-set {
+  min-width: 0;
+  align-self: center;
+  padding: var(--s-1) var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.e1-row {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+.e1-row:last-child {
+  border-bottom: 0;
+}
+.e1-k {
+  display: grid;
+  gap: 0.125rem;
+}
+.e1-k b {
+  font-weight: 500;
+}
+.e1-k .t-k {
+  font-size: 0.875rem;
+}
+.e1-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.e1-logo .e-org {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8125rem;
+  font-size: 1.25rem;
+}
+.e1-logo > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+.e1-logo b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.e1-logo .t-k {
+  font-size: 0.8125rem;
+}
+.e1-addr {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: var(--s-3);
+}
+.e1-slug {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 22rem;
+  min-height: var(--h-m);
+  padding: 0 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  corner-shape: var(--corner);
+  background: var(--bg);
+  font-size: 0.9375rem;
+  cursor: text;
+}
+.e1-slug input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: right;
+}
+.e1-slug > span {
+  flex: none;
+  color: var(--ink-soft);
+}
+/* Au clavier seulement, un anneau ; au clic, rien de plus que le curseur (retour du porteur) */
+[data-kbd] .e1-slug:focus-within {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.e1-dom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: var(--h-m);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.e1-dom[hidden] {
+  display: none;
+}
+.e1-sw {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  cursor: pointer;
+}
+.e1-vis {
+  display: grid;
+  place-items: center;
+  min-height: 34rem;
+}
+.e1-sc {
+  --z: 0.6;
+  width: 100%;
+  height: 34rem;
+}
+.e1-sc .pzw {
+  --s: 0.8;
+}
+.e1-mail .e-mail {
+  width: 15.5rem;
+}
+/* Côte à côte seulement à partir de 75 em : plus étroite, la scène débordait sur les réglages (relevé à 1 024 px) */
+@media (width >= 75em) {
+  .e1-panel {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .e1-vis,
+  .e1-sc {
+    min-height: 40rem;
+    height: 40rem;
+  }
+  .e1-sc {
+    --z: 0.68;
+  }
+}
+@media (width < 30em) {
+  .e1-sc {
+    zoom: 0.8;
+  }
+}
+/* À l'entrée : l'e-mail puis le billet rejoignent l'iPhone */
+.js .e1-sc .e1-mail,
+.js .e1-sc .e1-pass,
+.js .e1-sc .e1-url {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity 0.8s var(--e-folde),
+    translate 1.1s var(--e-folde);
+}
+.js .e1-sc .e1-mail {
+  transition-delay: 0.25s;
+}
+.js .e1-sc .e1-pass {
+  transition-delay: 0.45s;
+}
+.js .e1-sc .e1-url {
+  transition-delay: 0.65s;
+}
+.js .e1-sc.is-in .e1-mail,
+.js .e1-sc.is-in .e1-pass,
+.js .e1-sc.is-in .e1-url {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .e1-sc .e1-mail,
+  .js .e1-sc .e1-pass,
+  .js .e1-sc .e1-url {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+/* Les couleurs changent en douceur dans la scène */
+[data-e-scene] .cv,
+[data-e-scene] .pz,
+[data-e-scene] .e-pdf-band,
+[data-e-scene] .e-org,
+[data-e-scene] .e-mail-btn,
+[data-e-scene] .buybar .btn-primary {
+  transition:
+    background 0.45s var(--ease-out),
+    color 0.45s var(--ease-out);
+}
+
+/* E2. Une marque, quatre supports */
+.e2-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-bottom: var(--s-6);
+}
+.e2-list {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.e2-list > li {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.e2-list > li > p {
+  display: grid;
+  gap: 0.125rem;
+  padding-inline: var(--s-1);
+  line-height: 1.35;
+}
+.e2-list b {
+  font-weight: 500;
+}
+.e2-list .t-k {
+  font-size: 0.875rem;
+}
+.e2-st {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* 29 rem : l'e-mail entier, avec autant d'air en bas qu'en haut (à 25, sa mention d'Evoly était rognée) ; l'iPhone
+     reste coupé par le bas, en fragment */
+  height: 29rem;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+/* L'iPhone est coupé par le bas, comme un fragment d'interface */
+.e2-ph {
+  --z: 0.56;
+  align-self: start;
+  margin-top: 2rem;
+}
+.e2-pz .pzw {
+  --s: 0.78;
+}
+.e2-st .e-mail {
+  align-self: start;
+  width: 15rem;
+  margin-top: 2rem;
+}
+.e2-st .e-pdf {
+  width: 13.5rem;
+}
+@media (width >= 40em) {
+  .e2-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 75em) {
+  .e2-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (width < 40em) {
+  /* Au téléphone, les supports défilent de côté */
+  .e2-list {
+    display: flex;
+    gap: var(--s-3);
+    margin-inline: calc(-1 * var(--marge));
+    padding-inline: var(--marge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--marge);
+    scrollbar-width: none;
+  }
+  .e2-list::-webkit-scrollbar {
+    display: none;
+  }
+  .e2-list > li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+
+/* E3. Trois organisateurs */
+.e3-tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--s-5);
+}
+.e3-tabs .segmented {
+  background: var(--surface);
+}
+.e3-vis {
+  display: grid;
+  place-items: center;
+  min-height: 36rem;
+}
+.e3-sc {
+  --z: 0.66;
+  width: 100%;
+  height: 36rem;
+}
+.e3-sc .pzw {
+  --s: 0.84;
+}
+.e3 .screen {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+.e3-scr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2.125rem;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+.e3-scr.is-on {
+  z-index: 1;
+  opacity: 1;
+}
+.e3 .screen > .home-ind {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.5rem;
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+}
+.e3-pzs,
+.e3-pz {
+  display: grid;
+  transform-style: preserve-3d;
+}
+.e3-pz {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+.e3-pz.is-on {
+  opacity: 1;
+}
+.e3-us {
+  display: grid;
+}
+.e3-u {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+.e3-u.is-on {
+  opacity: 1;
+}
+@media (width >= 62.5em) {
+  .e3-vis,
+  .e3-sc {
+    min-height: 40rem;
+    height: 40rem;
+  }
+  .e3-sc {
+    --z: 0.72;
+  }
+}
+@media (width < 30em) {
+  .e3-sc {
+    zoom: 0.78;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .e3-scr,
+  .e3-pz,
+  .e3-u {
+    transition: none;
+  }
+}
+/* Au téléphone, la scène se resserre : l'e-mail reste à la section des quatre supports, le billet et l'adresse
+   rejoignent l'iPhone (sinon ils sortaient de l'écran, relevé à 390 px) */
+@media (width < 40em) {
+  .e1-sc .e1-mail {
+    display: none;
+  }
+  .e1-sc .e1-phone {
+    --tx: 2rem !important;
+  }
+  .e1-sc .e1-pass {
+    --tx: -5.5rem !important;
+    --ty: 5.5rem !important;
+  }
+  .e1-sc .e1-url {
+    --tx: 3rem !important;
+    --ty: -17rem !important;
+  }
+  .e3-sc .e3-pass {
+    --tx: -6rem !important;
+  }
+  .e3-sc .e3-url {
+    --tx: 2.5rem !important;
+    --ty: -17.25rem !important;
+  }
+  .e3-sc .e3-phone {
+    --tx: 2rem !important;
+  }
+}
+@media (width < 30em) {
+  .e2-bar .sw span:not(.sr-only) {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+/* Au téléphone, les huit pastilles en deux rangées de quatre (elles tombaient en six plus deux orphelines) */
+@media (width < 30em) {
+  .e-sw .sw-list {
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+  }
+}
+/* À 320 px, la carte des réglages prend toute la largeur : le panneau gris s'efface, les deux choix d'adresse se
+   partagent la ligne */
+@media (width <= 22.5em) {
+  .e1-panel {
+    padding-inline: 0;
+    background: none;
+  }
+  .e1-set {
+    padding-inline: var(--s-4);
+  }
+  .e1-addr {
+    justify-items: stretch;
+  }
+  .e1-addr .segmented {
+    display: flex;
+  }
+  .e1-addr .segmented button {
+    flex: 1;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  /* La scène se décale vers la droite : le billet sortait de 20 px à gauche (relevé à 320 px) */
+  .e1-sc .e1-phone,
+  .e3-sc .e3-phone {
+    --tx: 3rem !important;
+  }
+  .e1-sc .e1-pass {
+    --tx: -2.75rem !important;
+  }
+  .e3-sc .e3-pass {
+    --tx: -2.5rem !important;
+  }
+}
+/* La liste des supports, quand elle défile, se prend au clavier : un anneau seulement au clavier */
+.e2-list:focus {
+  outline: none;
+}
+.e2-list:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* ---------- Tour 2. E4 et E5 : couleur, logo, adresse et mention sur les quatre supports ---------- */
+.e45-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-bottom: var(--s-6);
+}
+.e45-url {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* Le logo du cercle remplace l'initiale ; sans logo, l'initiale revient, en gris, sur les quatre supports */
+.e45-logo {
+  display: block;
+  width: 78%;
+  height: 78%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.e45-list:not(.no-logo) .e45-ini,
+.e45-list.no-logo .e45-logo {
+  display: none;
+}
+.e45-list.no-logo .pz-org,
+.e45-list.no-logo .e-org {
+  background: var(--surface-2) !important;
+  color: var(--ink-soft) !important;
+}
+.e45-list.no-logo .pz .pz-org {
+  background: rgb(255 255 255 / 0.18) !important;
+  color: rgb(255 255 255 / 0.86) !important;
+}
+/* E5. La barre de réglages : quatre groupes en ligne, chacun avec son nom au-dessus */
+.e5-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s-4) var(--s-6);
+  margin-bottom: var(--s-6);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+/* Le nom sur une rangée, le réglage centré dans une rangée d'au moins 44 px : les quatre s'alignent, et la rangée
+   grandit quand les pastilles passent sur deux rangs au téléphone (relecture du deuxième tour) */
+.e5-tool {
+  display: grid;
+  grid-template-rows: auto minmax(2.75rem, auto);
+  align-items: center;
+  gap: var(--s-2);
+}
+.e5-k {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.e5-sw {
+  cursor: pointer;
+}
+.e5-tools .e-sw fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -1,57 +1,50 @@
-# Evoly - landing organisateurs
+# Evoly - site vitrine (evoly.me)
 
-Page d'accueil statique, en un seul fichier HTML, pour la billetterie Evoly.
+Le nouveau site, codé à partir des maquettes validées (`UIUX/page-accueil.html`, `UIUX/fonctionnalites.html`, les
+gabarits et les pages du 21 décembre 2026). Il reste sur sa branche jusqu'à ce que le porteur décide de le publier :
+`ops/deploy.sh` reconstruit le site à chaque déploiement.
+
+## Construire et voir
+
+```
+python3 apps/web/build.py                     # le site, dans apps/web/dist
+python3 apps/web/build.py --apercu DOSSIER    # un aperçu (données personnelles des pages légales masquées)
+python3 -I apps/web/tools/apercu.py DOSSIER   # le sert sur http://127.0.0.1:8081, comme Caddy en ligne
+python3 -I apps/web/test_site.py              # les tests
+```
+
+Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulement mis à jour : Caddy le monte tel quel.
 
 ## Contenu du dossier
 
-- `build.py` : assemble la page (textes, sections, SVG) et produit `dist/evoly-billetterie.html`.
-- `styles.css` : tous les styles (charte Evoly, mode sombre, mobile).
-- `app.js` : animations et interactions (GSAP 3.15.0 + ScrollTrigger, Lenis 1.3.26).
-- `paths.py` : tracés vectoriels du logo et du O perforé, repris de la charte.
-- `dist/evoly-billetterie.html` : la page prête à publier.
-- `tools/shots.py` et `tools/probe.py` : captures d'écran et mesures avec Playwright, pour vérifier le rendu.
+- `plan.py` : le plan du site (`docs/SEO.md`) : pages, adresses dans les 7 langues, pages déjà codées (`CODEES`).
+- `build.py` : assemble chaque page : tête (title, description, canonical, hreflang, Open Graph, JSON-LD), barre du
+  site, contenu, pied de page à quatre colonnes, scripts. Chaque page reçoit dans un seul `<style>` les règles qu'elle
+  peut utiliser (celles dont les classes et les identifiants se trouvent dans la page ou dans ses scripts) ; polices,
+  images et scripts sont des fichiers nommés d'après leur contenu (`/fonts`, `/img`, `/js`).
+- `sources/` : tiré des maquettes par `tools/importer.py`, sans rien changer à ce qui s'affiche :
+  - `pages/<clé>.html` : le contenu de `<main>` de chaque page, en français ;
+  - `styles/` : `base.css` (le système), `sections.css` et `sujets/<lettre>.css` (les sections de l'accueil),
+    `liaison.css` (le départ vers la création), `pages.css` (le cadre des pages) et `pages/<famille>.css` ;
+  - `scripts/` : `tete.js` (dans `<head>`), `commun.js`, `haut.js` (haut de page, calendrier), `sections/` (le système
+    des sections et un fichier par sujet), `pages/<bloc>.js` (code propre à certaines pages), `liaison.js`,
+    `clavier.js`, `barre.js` (la barre de création des pages) ;
+  - `cadre/` : symboles, calendrier, fenêtre des couleurs, réglages du haut de page et des sections, et les barres et
+    pieds de page des maquettes, qui servent de référence aux tests ;
+  - `maquettes.json` : pour chaque page, sa maquette, son title, sa description, son JSON-LD et ce qu'elle charge.
+- `static/` : icônes du nouveau logo (`UIUX/logos/final`), polices Stack Sans (`static/fonts/LISEZMOI.md`),
+  `robots.txt`, `llms.txt`.
+- `legal/*.md` : le texte des pages légales.
+- `tracking.js` : le bandeau de consentement et la mesure des visites (`docs/TRACKING.md`).
+- `tools/seo.py` : le contrôle SEO (`docs/SEO.md`) ; `tools/og.mjs` : les images de partage.
 
-## Construire
+## Reprendre une maquette
 
-```
-python3 build.py          # dist/evoly-billetterie.html (Google Fonts + jsDelivr)
-python3 build.py --test   # test.html hors ligne, pour les outils de contrôle
-```
+Une maquette modifiée et validée se réimporte : `python3 -I apps/web/tools/importer.py <dossier UIUX>`. L'outil
+vérifie que chaque morceau (base, sections, sujets, scripts) se retrouve tel quel dans les maquettes et s'arrête
+sinon. Chaque page se vérifie ensuite au pixel contre sa maquette, écran par écran, à 1440, 1366, 768 et 375 px.
 
-Pour `--test`, les polices et bibliothèques sont lues en local : `/tmp/fonts` et `/tmp/libs` par défaut, ou les dossiers indiqués par `EVOLY_FONTS` et `EVOLY_LIBS`.
+## Liens vers l'app
 
-Polices : Archivo Black, Archivo 300/700, Poppins 400/500/600, Yellowtail.
-
-## Où modifier quoi
-
-- Textes et sections : `BODY` dans `build.py`.
-- FAQ : liste `FAQ`.
-- Tableau « ce qu'on fait de plus » : liste `ROWS`.
-- Formule unique (gratuite, toutes les fonctions) : `PLAN_LIST`.
-- Les deux questions sur les frais (accueil et pages) : `FAQ_REVENUE` et `FAQ_PAYMENT` dans `pages.py`.
-- Moyens de paiement affichés : `PMS`.
-- Maquette des e-mails automatiques : `MAILS`.
-- Liens vers l'app : `REGISTER` et `LOGIN`, en haut de `build.py`.
-- Simulateur : bloc « calculateur » dans `app.js`.
-  - Evoly : 0 € facturé à l'organisateur (ni abonnement ni commission, `docs/FRAIS_DE_SERVICE.md`). Les frais de service payés par l'acheteur (0,49 € + 3 %, plafond 1,49 €) n'y figurent pas : ils ne s'expliquent que dans la FAQ et les conditions.
-  - Frais bancaires : ceux de Mollie, à la charge de l'organisateur, non comptés par le simulateur (la note sous le simulateur le dit).
-  - Tarifs des 9 concurrents : liste `RIVALS`, relevés en septembre 2026.
-- Pages de comparaison et de fonctions : `pages.py` (`EVOLY_FEE`, `SERVICE_FEE`, `MOLLIE_FEE`, `PASSED_ON`).
-- Textes légaux : `legal/*.md`, version affichée dans `legal.py` (`VERSIONS`).
-
-Au build, la typographie française est ajoutée automatiquement : espaces insécables avant ?, !, :, % et €, et pas de coupure dans « e-mail », « J-7 » ou les formules de prix.
-
-## À savoir
-
-- La page est autonome : aucune image externe, polices Google Fonts, scripts sur jsDelivr.
-- Sans JavaScript ou avec « réduire les animations », tout reste lisible et utilisable.
-- Le configurateur de marque lit le logo dans le navigateur : rien n'est envoyé.
-
-## Points à valider
-
-- Les réponses de la FAQ : versements, annulation d'un événement, comparaison avec HelloAsso.
-- Pages de comparaison : si Weezevent et Billetweb laissent bien l'organisateur reporter leur commission sur l'acheteur (`PASSED_ON` dans `pages.py`), et la note du simulateur (frais de paiement comptés chez les concurrents, pas chez Evoly).
-- La démonstration d'achat du haut de page affiche un total sans ligne « Frais de service ».
-- Les images d'aperçu (`static/og*.png`) portent encore l'ancienne phrase de l'accueil : les refaire avec `tools/og.mjs`, puis augmenter `OG_VERSION`.
-- Les textes légaux du 13 décembre 2026 (`legal/cgu.md`, `legal/conditions-de-vente.md`) : à relire avant la mise en production.
-- Les moyens de paiement réellement activés dans Mollie : Evoly demande les cartes, Bancontact et Apple Pay sur le profil Mollie de chaque organisateur, alors que la page cite aussi Google Pay, PayPal, Klarna, TWINT, etc.
+`START` (le parcours de création rapide) et `LOGIN`, en haut de `build.py`. La barre de création, les boutons
+« Créer mon événement » et le départ animé (`liaison.js`, `barre.js`) mènent à `START` avec ce qui est tapé.

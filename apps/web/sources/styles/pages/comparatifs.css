@@ -1,0 +1,308 @@
+/* ==================== Comparatifs (cm-) : Evoly ou un concurrent, et la page d'ensemble ==================== */
+
+/* Les renvois aux sources : une petite pastille numérotée, jamais un caractère en guise d'icône */
+.cm-src {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.3125rem;
+  padding: 0 0.3125rem;
+  border-radius: var(--r-sm);
+  corner-shape: var(--corner);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  vertical-align: 0.0625rem;
+  transition: background-color var(--d-ui) var(--ease-out);
+}
+.cm-src + .cm-src {
+  margin-left: 0.25rem;
+}
+.cm-src:hover {
+  background: var(--line-strong);
+}
+
+/* La barre de création, sous « Quand choisir » ou sous la liste : toute la largeur du contenu */
+.cm-go {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-8);
+}
+.cm-go-t {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.cm-go .pg-bar-zone {
+  max-width: none;
+}
+
+/* Un chapeau suivi de sa date de vérification, dans l'en-tête de section */
+.cm-lead {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+}
+@media (width >= 62.5em) {
+  .sx-head.is-row .cm-lead {
+    justify-self: end;
+    max-width: 38ch;
+  }
+}
+
+/* Deux colonnes : l'en-tête reste à gauche pendant la lecture (comme la FAQ) */
+.cm-2col {
+  display: grid;
+  gap: var(--s-7);
+}
+.cm-head {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--s-4);
+}
+.cm-head .lead {
+  max-width: 40ch;
+}
+@media (width >= 62.5em) {
+  .cm-2col {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-8);
+  }
+  .cm-2col > .cm-head {
+    position: sticky;
+    top: calc(3.5rem + var(--s-7));
+    align-self: start;
+  }
+}
+
+/* Les différences : un critère, puis Evoly et le concurrent côte à côte ; les noms restent en haut de l'écran */
+.cm-diff {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  line-height: 1.5;
+}
+.cm-diff thead th {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 2;
+  padding: var(--s-3) var(--s-5) var(--s-3) 0;
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--line-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.cm-diff tbody {
+  border-bottom: 1px solid var(--line);
+}
+.cm-diff tbody th {
+  padding: var(--s-5) 0 var(--s-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: left;
+}
+.cm-diff td {
+  padding: 0 var(--s-5) var(--s-5) 0;
+  vertical-align: top;
+  text-wrap: pretty;
+}
+.cm-diff td:last-child,
+.cm-diff thead th:last-child {
+  padding-right: 0;
+}
+@media (width < 48em) {
+  .cm-diff {
+    font-size: 0.9375rem;
+  }
+  .cm-diff td,
+  .cm-diff thead th {
+    padding-right: var(--s-4);
+  }
+  .cm-diff thead th {
+    font-size: 1.125rem;
+  }
+}
+
+/* Quand choisir l'un ou l'autre : deux colonnes de raisons, en rangées à filets */
+.cm-when {
+  display: grid;
+  gap: var(--s-8);
+}
+@media (width >= 48em) {
+  .cm-when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-7);
+  }
+}
+.cm-when-c {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+}
+.cm-why {
+  display: grid;
+}
+.cm-why > li {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.cm-why b {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+/* Enfant direct seulement : text-wrap sur un span imbriqué défairait le .sx-nw des renvois */
+.cm-why li > span {
+  max-width: 46ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.cm-end {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+/* La page d'ensemble : un comparatif par rangée à filets ; son nom mène à la page, ses deux phrases disent quand
+   choisir l'un ou l'autre */
+.cm-list {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+}
+.cm-list > li {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-5) var(--s-6);
+  border-bottom: 1px solid var(--line-strong);
+}
+@media (width >= 62.5em) {
+  .cm-list > li {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+}
+.cm-list h3 {
+  margin: 0;
+}
+.cm-list h3 a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cm-list h3 .ic {
+  flex: none;
+  color: var(--ink-soft);
+  transition:
+    translate var(--d-ui) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+.cm-list h3 a:hover .ic {
+  translate: 0.25rem 0;
+  color: var(--ink);
+}
+.cm-pair {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+.cm-pair p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.cm-pair b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* La méthode et les sources, sur le gris pleine largeur */
+.cm-meth .cm-src {
+  background: var(--bg);
+}
+.cm-meth-b {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+}
+.cm-meth-p {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 42rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.cm-meth-b .h4 {
+  margin-top: var(--s-4);
+}
+.cm-srcs {
+  display: grid;
+  counter-reset: cm-src;
+  border-top: 1px solid var(--line-strong);
+}
+.cm-srcs > li {
+  counter-increment: cm-src;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line-strong);
+}
+.cm-srcs > li::before {
+  content: counter(cm-src);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--r-sm);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cm-srcs > li:target::before {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cm-srcs b,
+.cm-srcs .link {
+  font-weight: 500;
+}
+.cm-srcs span {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-src,
+  .cm-list h3 .ic {
+    transition: none;
+  }
+}
