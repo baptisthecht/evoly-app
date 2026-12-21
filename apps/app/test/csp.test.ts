@@ -51,3 +51,40 @@ describe("politique de sécurité du contenu, destinations des formulaires (CDC 
     ]);
   });
 });
+
+describe("politique de sécurité du contenu, Google Analytics et Google Ads (CDC section 13)", () => {
+  it("les mesures de Google ne sont pas bloquées, dont pagead2.googlesyndication.com et le domaine de Google de chacun des 13 pays d'Evoly (guide de Google sur la CSP du Google tag)", () => {
+    expect(sources(buildCsp(), "connect-src")).toEqual(
+      expect.arrayContaining([
+        "https://www.googletagmanager.com",
+        "https://*.google-analytics.com",
+        "https://*.google.com",
+        "https://*.doubleclick.net",
+        "https://www.googleadservices.com",
+        "https://pagead2.googlesyndication.com",
+        ...[
+          "be",
+          "fr",
+          "lu",
+          "nl",
+          "ie",
+          "de",
+          "at",
+          "es",
+          "it",
+          "pt",
+          "fi",
+          "co.uk",
+          "ch",
+        ].map((domain) => `https://*.google.${domain}`),
+      ]),
+    );
+    expect(sources(buildCsp(), "script-src")).toEqual(
+      expect.arrayContaining([
+        "https://www.googletagmanager.com",
+        "https://www.googleadservices.com",
+        "https://www.google.com",
+      ]),
+    );
+  });
+});

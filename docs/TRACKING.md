@@ -73,6 +73,9 @@ Identifiants publics d'Evoly, inscrits dans le code et utilisés **seulement sur
 Google Analytics `G-CCC58XTQ4D` (`EVOLY_IDS` dans `apps/app/src/components/tracking/Analytics.tsx`, et `build.py` pour
 le site), PostHog `EVOLY_POSTHOG_KEY` (`apps/app/src/lib/posthog.ts`). Google Ads : l'identifiant `AW-…` et les
 libellés des conversions s'y ajoutent dès qu'ils sont créés. Les variables ci-dessous les remplacent partout.
+La règle de sécurité du contenu de l'application (`apps/app/src/lib/csp.ts`) laisse passer les destinations du guide de
+Google sur la CSP du Google tag, dont `pagead2.googlesyndication.com` et le domaine de Google des 13 pays ; une mesure
+bloquée se voit dans la console du navigateur.
 
 Application (variables d'environnement, voir `.env.example`) :
 
