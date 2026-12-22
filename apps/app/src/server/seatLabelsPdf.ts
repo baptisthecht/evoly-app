@@ -28,7 +28,9 @@ import { PdfText } from "./ticketDesign/pdfText";
 import {
   ellipsize,
   measure,
+  shape,
   stackFace,
+  widthOf,
   wrap,
   type Face,
 } from "./ticketDesign/text";
@@ -178,21 +180,96 @@ type Anchor = "start" | "middle" | "end";
 
 /**
  * Une page dessinée en millimètres, depuis un coin (celui de la feuille, ou celui d'une étiquette), à l'échelle `k`
- * (1 sauf pour une étiquette basse, dessinée en réduction).
+ * (1 sauf pour une étiquette basse, dessinée en réduction). Deux supports, un seul dessin : la page du PDF, et l'aperçu
+ * de l'écran en SVG (`SvgCanvas`), écrit avec les mêmes glyphes aux mêmes places.
  */
-class Canvas {
+abstract class Canvas {
   constructor(
-    readonly page: PDFPage,
-    private writer: PdfText,
-    private ox = 0,
-    private oy = 0,
-    private k = 1,
+    protected ox = 0,
+    protected oy = 0,
+    protected k = 1,
   ) {}
 
+  abstract at(x: number, y: number, k?: number): Canvas;
+
+  abstract text(
+    t: string,
+    x: number,
+    y: number,
+    size: number,
+    face: Face,
+    color: string,
+    anchor?: Anchor,
+  ): Promise<void>;
+
+  abstract path(d: string, p: Paint): void;
+
+  /** Un pictogramme de 24 unités, posé en (x, y) à l'échelle `scale` (millimètres par unité). */
+  abstract icon(
+    d: string,
+    x: number,
+    y: number,
+    scale: number,
+    fill: string,
+  ): void;
+
+  /** Une image PNG de `w` × `h` mm, son coin en haut à gauche en (x, y). */
+  abstract image(
+    png: Uint8Array,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): Promise<void>;
+
+  /** Début du texte selon son ancrage : à gauche, au milieu ou à droite de x. */
+  protected startOf(
+    t: string,
+    x: number,
+    size: number,
+    face: Face,
+    anchor: Anchor,
+  ) {
+    if (anchor === "start") return x;
+    const w = measure(t, { faces: [face], size });
+    return anchor === "middle" ? x - w / 2 : x - w;
+  }
+
+  rect(x: number, y: number, w: number, h: number, p: Paint & { r?: number }) {
+    this.path(roundRect(x, y, w, h, p.r ?? 0), p);
+  }
+
+  circle(cx: number, cy: number, r: number, p: Paint) {
+    this.path(circlePath(cx, cy, r), p);
+  }
+
+  line(x1: number, y1: number, x2: number, y2: number, p: Paint) {
+    this.path(`M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`, p);
+  }
+}
+
+/** Le document PDF : ses polices et ses images, intégrées une seule fois. */
+type PdfDoc = {
+  pdf: PDFDocument;
+  writer: PdfText;
+  images: Map<Uint8Array, Promise<PDFImage>>;
+};
+
+class PdfCanvas extends Canvas {
+  constructor(
+    readonly page: PDFPage,
+    private doc: PdfDoc,
+    ox = 0,
+    oy = 0,
+    k = 1,
+  ) {
+    super(ox, oy, k);
+  }
+
   at(x: number, y: number, k = 1) {
-    return new Canvas(
+    return new PdfCanvas(
       this.page,
-      this.writer,
+      this.doc,
       this.ox + x * this.k,
       this.oy + y * this.k,
       this.k * k,
@@ -209,13 +286,11 @@ class Canvas {
     anchor: Anchor = "start",
   ) {
     if (!t) return;
-    const style = { faces: [face], size };
-    const w = anchor === "start" ? 0 : measure(t, style);
-    const x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
-    await this.writer.draw(
+    const x0 = this.startOf(t, x, size, face, anchor);
+    await this.doc.writer.draw(
       this.page,
       t,
-      style,
+      { faces: [face], size },
       (this.ox + x0 * this.k) * PT,
       H - (this.oy + y * this.k) * PT,
       color,
@@ -235,19 +310,6 @@ class Canvas {
     });
   }
 
-  rect(x: number, y: number, w: number, h: number, p: Paint & { r?: number }) {
-    this.path(roundRect(x, y, w, h, p.r ?? 0), p);
-  }
-
-  circle(cx: number, cy: number, r: number, p: Paint) {
-    this.path(circlePath(cx, cy, r), p);
-  }
-
-  line(x1: number, y1: number, x2: number, y2: number, p: Paint) {
-    this.path(`M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`, p);
-  }
-
-  /** Un pictogramme de 24 unités, posé en (x, y) à l'échelle `scale` (millimètres par unité). */
   icon(d: string, x: number, y: number, scale: number, fill: string) {
     this.page.drawSvgPath(d, {
       x: (this.ox + x * this.k) * PT,
@@ -257,13 +319,156 @@ class Canvas {
     });
   }
 
-  image(img: PDFImage, x: number, y: number, w: number, h: number) {
-    this.page.drawImage(img, {
+  async image(png: Uint8Array, x: number, y: number, w: number, h: number) {
+    let img = this.doc.images.get(png);
+    if (!img) this.doc.images.set(png, (img = this.doc.pdf.embedPng(png)));
+    this.page.drawImage(await img, {
       x: (this.ox + x * this.k) * PT,
       y: H - (this.oy + (y + h) * this.k) * PT,
       width: w * this.k * PT,
       height: h * this.k * PT,
     });
+  }
+}
+
+/** Valeur d'attribut SVG sûre (couleurs, textes de secours) : jamais de guillemet ni de balise. */
+const esc = (v: string) =>
+  v.replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        ch
+      ]!,
+  );
+
+/**
+ * L'aperçu SVG d'une feuille (écran du kit) : chaque glyphe de Stack Sans défini une fois, puis posé aux places que
+ * calcule le dessin du PDF ; les images (logo) définies une fois. Aucun texte de la base n'y entre autrement qu'en
+ * glyphes : rien à échapper, sauf les textes de secours en Helvetica.
+ */
+class SvgDoc {
+  private glyphs = new Map<string, string>();
+  private faces = new Map<string, number>();
+  private images = new Map<Uint8Array, string>();
+  private defs: string[] = [];
+  readonly body: string[] = [];
+
+  glyph(face: Face, id: number, d: string): string {
+    let f = this.faces.get(face.file);
+    if (f === undefined) this.faces.set(face.file, (f = this.faces.size));
+    const key = `g${f}-${id}`;
+    if (!this.glyphs.has(key)) {
+      this.glyphs.set(key, d);
+      this.defs.push(`<path id="${key}" d="${d}"/>`);
+    }
+    return key;
+  }
+
+  image(png: Uint8Array): string {
+    let id = this.images.get(png);
+    if (!id) {
+      id = `i${this.images.size}`;
+      this.images.set(png, id);
+      this.defs.push(
+        `<symbol id="${id}" viewBox="0 0 1 1" preserveAspectRatio="none"><image width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,${Buffer.from(png).toString("base64")}"/></symbol>`,
+      );
+    }
+    return id;
+  }
+
+  svg(): string {
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="100%" aria-hidden="true">` +
+      `<defs>${this.defs.join("")}</defs><rect width="210" height="297" fill="${WHITE}"/>${this.body.join("")}</svg>`
+    );
+  }
+}
+
+class SvgCanvas extends Canvas {
+  constructor(
+    private doc: SvgDoc,
+    ox = 0,
+    oy = 0,
+    k = 1,
+  ) {
+    super(ox, oy, k);
+  }
+
+  at(x: number, y: number, k = 1) {
+    return new SvgCanvas(
+      this.doc,
+      this.ox + x * this.k,
+      this.oy + y * this.k,
+      this.k * k,
+    );
+  }
+
+  async text(
+    t: string,
+    x: number,
+    y: number,
+    size: number,
+    face: Face,
+    color: string,
+    anchor: Anchor = "start",
+  ) {
+    if (!t) return;
+    const style = { faces: [face], size };
+    const pieces = shape(t, style);
+    let pen = this.startOf(t, x, size, face, anchor);
+    const base = this.oy + y * this.k;
+    for (const piece of pieces) {
+      const X = this.ox + pen * this.k;
+      if (!piece.face) {
+        this.doc.body.push(
+          `<text x="${n(X)}" y="${n(base)}" font-family="Helvetica, Arial, sans-serif" font-size="${n(size * this.k)}" fill="${esc(color)}">${esc(piece.text)}</text>`,
+        );
+        pen += piece.width;
+        continue;
+      }
+      const s = (size * this.k) / piece.face.font.unitsPerEm;
+      let u = 0; // avance en unités de la police
+      const uses: string[] = [];
+      piece.glyphs.forEach((g, i) => {
+        const p = piece.positions[i]!;
+        const d = g.path.toSVG();
+        if (d) {
+          const id = this.doc.glyph(piece.face!, g.id, d);
+          const dy = p.yOffset ? ` y="${n(p.yOffset)}"` : "";
+          uses.push(`<use href="#${id}" x="${n(u + p.xOffset)}"${dy}/>`);
+        }
+        u += p.xAdvance;
+      });
+      if (uses.length)
+        this.doc.body.push(
+          `<g fill="${esc(color)}" transform="translate(${n(X)} ${n(base)}) scale(${s.toFixed(6)} ${(-s).toFixed(6)})">${uses.join("")}</g>`,
+        );
+      pen += piece.width;
+    }
+  }
+
+  path(d: string, p: Paint) {
+    const paint =
+      `fill="${p.fill ? esc(p.fill) : "none"}"` +
+      (p.stroke
+        ? ` stroke="${esc(p.stroke)}" stroke-width="${n(p.width ?? 0.25)}"` +
+          (p.dash ? ` stroke-dasharray="${p.dash.map(n).join(" ")}"` : "")
+        : "");
+    this.doc.body.push(
+      `<path transform="translate(${n(this.ox)} ${n(this.oy)}) scale(${n(this.k)})" d="${d}" ${paint}/>`,
+    );
+  }
+
+  icon(d: string, x: number, y: number, scale: number, fill: string) {
+    this.doc.body.push(
+      `<path transform="translate(${n(this.ox + x * this.k)} ${n(this.oy + y * this.k)}) scale(${n(scale * this.k)})" d="${d}" fill="${esc(fill)}"/>`,
+    );
+  }
+
+  async image(png: Uint8Array, x: number, y: number, w: number, h: number) {
+    this.doc.body.push(
+      `<use href="#${this.doc.image(png)}" x="${n(this.ox + x * this.k)}" y="${n(this.oy + y * this.k)}" width="${n(w * this.k)}" height="${n(h * this.k)}"/>`,
+    );
   }
 }
 
@@ -274,11 +479,11 @@ async function setup(words: LabelWords, title: string) {
   pdf.setLanguage(words.lang);
   pdf.setCreator("Evoly");
   pdf.setProducer("Evoly");
-  const writer = new PdfText(pdf);
+  const doc: PdfDoc = { pdf, writer: new PdfText(pdf), images: new Map() };
   return {
     pdf,
     f: await faces(),
-    page: () => new Canvas(pdf.addPage(PAGE), writer),
+    page: (): Canvas => new PdfCanvas(pdf.addPage(PAGE), doc),
   };
 }
 
@@ -301,20 +506,12 @@ function logoMode(
 
 /** Le logo intégré une fois par document, et ses pastilles de logo opaque, une par taille. */
 class Logo {
-  private plain: Promise<PDFImage> | null = null;
-  private owns = new Map<string, Promise<PDFImage>>();
+  private owns = new Map<string, Promise<Uint8Array>>();
 
-  constructor(
-    private pdf: PDFDocument,
-    readonly logo: KitLogo,
-  ) {}
+  constructor(readonly logo: KitLogo) {}
 
   get ratio() {
     return this.logo.width / this.logo.height;
-  }
-
-  image() {
-    return (this.plain ??= this.pdf.embedPng(this.logo.png));
   }
 
   /** Pastille d'un logo opaque de `boxW` × `boxH` mm, le logo de `lw` mm de large en son milieu, coins de `r` mm. */
@@ -329,7 +526,7 @@ class Logo {
         ((boxW - lw) / 2) * k,
         ((boxH - lh) / 2) * k,
         r * k,
-      ).then((png) => this.pdf.embedPng(png));
+      );
       this.owns.set(key, img);
     }
     return img;
@@ -348,12 +545,12 @@ class Logo {
   ) {
     const lh = lw / this.ratio;
     if (mode === "own") {
-      c.image(await this.own(boxW, boxH, lw, r), x, y, boxW, boxH);
+      await c.image(await this.own(boxW, boxH, lw, r), x, y, boxW, boxH);
       return;
     }
     if (mode === "chip") c.rect(x, y, boxW, boxH, { fill: WHITE, r });
-    c.image(
-      await this.image(),
+    await c.image(
+      this.logo.png,
       x + (boxW - lw) / 2,
       y + (boxH - lh) / 2,
       lw,
@@ -724,23 +921,19 @@ function sheetRows(seats: LabelSeat[], words: LabelWords) {
 const rangeOf = (g: RowGroup, words: LabelWords) =>
   words.seats(g.first, g.last);
 
-/** Étiquettes de place (RG-ETIQ-03 à 06), dans l'ordre de pose déjà calculé par le cœur. */
-export async function buildLabelsPdf(o: {
+type LabelsInput = {
   seats: LabelSeat[];
   format: SheetFormat;
   model: LabelModel;
   brand: KitBrand | null;
   words: LabelWords;
   eventTitle: string | null;
-  title: string;
-}) {
-  const { pdf, f, page } = await setup(o.words, o.title);
-  const F = o.format;
+};
+
+function labelsCtx(o: LabelsInput, f: Faces): LabelCtx {
   const logo =
-    o.brand?.logo && o.model !== "contraste"
-      ? new Logo(pdf, o.brand.logo)
-      : null;
-  const ctx: LabelCtx = {
+    o.brand?.logo && o.model !== "contraste" ? new Logo(o.brand.logo) : null;
+  return {
     model: o.model,
     band: o.brand?.band ?? ENCRE,
     logo,
@@ -762,70 +955,112 @@ export async function buildLabelsPdf(o: {
         Math.max(m, textW(s.row.name, f.notch, 1), textW(s.label, f.notch, 1)),
       0.01,
     ),
-    ...inset(F),
+    ...inset(o.format),
     scale: 1,
   };
-  const sheets = paginate(o.seats, F);
-  for (const sheet of sheets) {
-    const c = page();
-    if (hasSheetMarker(F)) {
-      // repère de feuille : « Feuille 1/5 · Parterre, rangs A et B », dans la marge du haut, à 5 mm au moins du bord
-      // de la feuille ; réduit jusqu'à 6 points pour tenir, puis la liste des rangs se termine par « … »
-      const x =
-        F.marginLeft + Math.max(clamp(4.5, 0.075 * F.labelWidth, 8), ctx.minPX);
-      const a = `${o.words.sheet} ${sheet.index}/${sheets.length}`;
-      let b = `·${NB}${sheetRows(
-        sheet.slots.map((s) => s.seat),
-        o.words,
-      )}`;
-      const avail = 210 - 2 * x;
-      const width = (size: number) =>
-        textW(a + NB, f.textMedium, size) + textW(b, f.text, size);
-      const { ascent, descent, unitsPerEm } = f.textMedium.font;
-      const up = ascent / unitsPerEm;
-      const down = -descent / unitsPerEm;
-      const size = Math.max(
-        pt(6),
-        Math.min(
-          pt(8),
-          (pt(8) * avail) / width(pt(8)),
-          (F.marginTop - 5.3) / (up + down),
-        ),
-      );
-      if (width(size) > avail)
-        b = ellipsize(
-          b,
-          { faces: [f.text], size },
-          avail - textW(a + NB, f.textMedium, size),
-        );
-      const y = Math.min(
-        Math.max(
-          F.marginTop / 2 + (size * capH(f.textMedium)) / 2,
-          5 + up * size,
-        ),
-        F.marginTop - 0.3 - down * size,
-      );
-      await c.text(a, x, y, size, f.textMedium, ENCRE);
-      await c.text(
+}
+
+/** Une feuille d'étiquettes : repère de feuille, traits de coupe, étiquettes. */
+async function drawSheet(
+  c: Canvas,
+  sheet: ReturnType<typeof paginate>[number],
+  count: number,
+  F: SheetFormat,
+  ctx: LabelCtx,
+) {
+  const f = ctx.f;
+  if (hasSheetMarker(F)) {
+    // repère de feuille : « Feuille 1/5 · Parterre, rangs A et B », dans la marge du haut, à 5 mm au moins du bord
+    // de la feuille ; réduit jusqu'à 6 points pour tenir, puis la liste des rangs se termine par « … »
+    const x =
+      F.marginLeft + Math.max(clamp(4.5, 0.075 * F.labelWidth, 8), ctx.minPX);
+    const a = `${ctx.words.sheet} ${sheet.index}/${count}`;
+    let b = `·${NB}${sheetRows(
+      sheet.slots.map((s) => s.seat),
+      ctx.words,
+    )}`;
+    const avail = 210 - 2 * x;
+    const width = (size: number) =>
+      textW(a + NB, f.textMedium, size) + textW(b, f.text, size);
+    const { ascent, descent, unitsPerEm } = f.textMedium.font;
+    const up = ascent / unitsPerEm;
+    const down = -descent / unitsPerEm;
+    const size = Math.max(
+      pt(6),
+      Math.min(
+        pt(8),
+        (pt(8) * avail) / width(pt(8)),
+        (F.marginTop - 5.3) / (up + down),
+      ),
+    );
+    if (width(size) > avail)
+      b = ellipsize(
         b,
-        x + textW(a + NB, f.textMedium, size),
-        y,
-        size,
-        f.text,
-        INK_SOFT,
+        { faces: [f.text], size },
+        avail - textW(a + NB, f.textMedium, size),
       );
-    }
-    if (F.cutMarks)
-      for (const [x1, y1, x2, y2] of gridLines(F))
-        c.line(x1, y1, x2, y2, {
-          stroke: INK_MUTE,
-          width: 0.2,
-          dash: [1.2, 1.2],
-        });
-    for (const { slot, seat } of sheet.slots)
-      await drawLabel(c, slot, seat, ctx);
+    const y = Math.min(
+      Math.max(
+        F.marginTop / 2 + (size * capH(f.textMedium)) / 2,
+        5 + up * size,
+      ),
+      F.marginTop - 0.3 - down * size,
+    );
+    await c.text(a, x, y, size, f.textMedium, ENCRE);
+    await c.text(
+      b,
+      x + textW(a + NB, f.textMedium, size),
+      y,
+      size,
+      f.text,
+      INK_SOFT,
+    );
   }
+  if (F.cutMarks)
+    for (const [x1, y1, x2, y2] of gridLines(F))
+      c.line(x1, y1, x2, y2, {
+        stroke: INK_MUTE,
+        width: 0.2,
+        dash: [1.2, 1.2],
+      });
+  for (const { slot, seat } of sheet.slots) await drawLabel(c, slot, seat, ctx);
+}
+
+/** Étiquettes de place (RG-ETIQ-03 à 06), dans l'ordre de pose déjà calculé par le cœur. */
+export async function buildLabelsPdf(o: LabelsInput & { title: string }) {
+  const { pdf, f, page } = await setup(o.words, o.title);
+  const ctx = labelsCtx(o, f);
+  const sheets = paginate(o.seats, o.format);
+  for (const sheet of sheets)
+    await drawSheet(page(), sheet, sheets.length, o.format, ctx);
   return pdf.save();
+}
+
+/**
+ * Aperçu de l'écran du kit : la première feuille, au dessin exact du PDF, en SVG (millimètres de la feuille A4). Sans
+ * place, la grille seule, pour voir le format.
+ */
+export async function buildLabelsSvg(o: LabelsInput): Promise<string> {
+  const doc = new SvgDoc();
+  const c = new SvgCanvas(doc);
+  const sheets = paginate(o.seats, o.format);
+  const first = sheets[0];
+  if (first)
+    await drawSheet(
+      c,
+      first,
+      sheets.length,
+      o.format,
+      labelsCtx(o, await faces()),
+    );
+  else
+    for (const [x1, y1, x2, y2] of gridLines(o.format))
+      c.line(x1, y1, x2, y2, {
+        stroke: INK_MUTE,
+        width: 0.2,
+        dash: [1.2, 1.2],
+      });
+  return doc.svg();
 }
 
 /** Un bloc de texte centré dans un cadre ; null s'il n'y tient pas. */
@@ -1175,7 +1410,7 @@ export async function buildGuidePdf(o: {
 }) {
   const w = o.words;
   const { pdf, f, page } = await setup(w, `${w.guideTitle} · ${o.title}`);
-  const logo = o.brand?.logo ? new Logo(pdf, o.brand.logo) : null;
+  const logo = o.brand?.logo ? new Logo(o.brand.logo) : null;
   const g: Guide = {
     f,
     words: w,

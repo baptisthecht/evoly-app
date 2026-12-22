@@ -116,6 +116,9 @@ logo, avec et sans nom d'événement), sur le guide d'une salle de 1 360 places 
   l'en-tête de ses colonnes ; le texte trop long d'une carte s'arrête sur « … ».
 - Chaque PDF a un titre (« Étiquettes de place · » ou « Guide de pose · » suivi du nom de l'événement, « Page test
   d'alignement »), sa langue et Evoly comme créateur.
+- L'aperçu de la page « Étiquettes » de l'application (23 décembre) est la première feuille du PDF elle-même : le même
+  code la dessine en SVG, glyphes de Stack Sans compris, au lieu d'un dessin à part qui finirait par s'en écarter
+  (Chromium et le PDF à 150 points par pouce : mêmes formes, seul le lissage des bords diffère).
 
 ## 22 décembre 2026 : le code du nouveau site, écarts avec les maquettes
 

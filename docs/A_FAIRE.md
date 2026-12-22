@@ -168,9 +168,9 @@ site :
    obligation à vérifier).
 7. **Kit d'installation de salle** (étiquettes de places, page test, guide de pose) : refait dans la nouvelle charte le
    22 décembre 2026 (maquette `UIUX/kit-de-salle.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec
-   le reste de la charte. Reste : l'aperçu des étiquettes dans l'application (page `etiquettes`), encore à l'ancien
-   dessin, et un essai sur une vraie planche d'autocollants, en laser et en jet d'encre. La facture Pro n'est pas
-   refaite : plus émise dans le modèle gratuit.
+   le reste de la charte ; l'aperçu de la page `etiquettes` est la première feuille du PDF, dessinée par le même code.
+   Reste : un essai sur une vraie planche d'autocollants, en laser et en jet d'encre. La facture Pro n'est pas refaite :
+   plus émise dans le modèle gratuit.
 8. **Les e-mails dans la nouvelle charte** (validés le 22 décembre 2026, codés le jour même, `docs/DECISIONS.md`) :
    avant la sortie, un envoi réel dans Gmail sur iPhone en thème sombre, Outlook pour Windows et Apple Mail ; le jaune
    et les couleurs pâles d'un organisateur à confirmer sur un envoi réel ; les traductions à faire relire par des

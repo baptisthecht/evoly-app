@@ -1,4 +1,4 @@
-import { hasFeature, sheetSlots, SHEET_PRESETS } from "@evoly/core";
+import { hasFeature, SHEET_PRESETS } from "@evoly/core";
 import { buttonClass } from "@/components/ui/Button";
 import { ExampleNote, SectionTitle } from "@/components/ui/Controls";
 import { FIELD_CONTROL_CLASS } from "@/components/ui/Field";
@@ -43,8 +43,6 @@ export default async function SeatLabelsPage({
     opts = parseKitOptions(new URLSearchParams());
   }
   const kit = await kitPreview(ctx, eventId, opts);
-  const slots = sheetSlots(opts.format);
-  const band = opts.model === "zone" || opts.model === "classique";
   return (
     <div className="grid gap-6">
       <header>
@@ -215,66 +213,13 @@ export default async function SeatLabelsPage({
           <p className="text-[13px] text-ink-muted">
             {t("summaryLine", { labels: kit.seats.length, sheets: kit.sheets })}
           </p>
-          <svg
-            viewBox="0 0 210 297"
+          {/* la première feuille, au dessin exact du PDF : seatLabelsPdf.ts, en SVG (glyphes de Stack Sans compris) */}
+          <div
             role="img"
             aria-label={t("preview")}
-            className="w-full rounded-[8px] bg-white ring-1 ring-line-strong"
-          >
-            {slots.map((s, i) => (
-              <rect
-                key={i}
-                x={s.x}
-                y={s.y}
-                width={s.width}
-                height={s.height}
-                fill="none"
-                stroke="var(--evoly-seat-outline)"
-                strokeOpacity={0.6}
-                strokeWidth="0.3"
-                strokeDasharray={opts.format.cutMarks ? "1.5 1.5" : undefined}
-              />
-            ))}
-            {kit.first?.slots.map(({ slot: s, seat }) => (
-              <g key={seat.id}>
-                {band ? (
-                  <rect
-                    x={s.x}
-                    y={s.y}
-                    width={s.width}
-                    height={s.height * 0.2}
-                    fill={
-                      opts.model === "zone"
-                        ? seat.category.color
-                        : "var(--evoly-charbon)"
-                    }
-                  />
-                ) : null}
-                <text
-                  x={s.x + s.width * 0.06}
-                  y={s.y + s.height * (band ? 0.15 : 0.16)}
-                  fontSize={Math.min(s.height * 0.1, 4.5)}
-                  fontWeight="600"
-                  fill={
-                    band && opts.model === "classique"
-                      ? "var(--evoly-blanc)"
-                      : "var(--evoly-plan-entrance)"
-                  }
-                >
-                  {seat.block.name.toUpperCase()}
-                </text>
-                <text
-                  x={s.x + s.width * 0.06}
-                  y={s.y + s.height * 0.82}
-                  fontSize={s.height * 0.42}
-                  fontWeight="900"
-                  fill="var(--evoly-charbon)"
-                >
-                  {seat.row.name} {seat.label}
-                </text>
-              </g>
-            ))}
-          </svg>
+            className="overflow-hidden rounded-[8px] bg-white ring-1 ring-line-strong [&>svg]:block"
+            dangerouslySetInnerHTML={{ __html: kit.svg }}
+          />
         </section>
       </div>
     </div>

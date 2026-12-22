@@ -19,6 +19,7 @@ import { pdfLogo } from "./wallet/images";
 import {
   buildGuidePdf,
   buildLabelsPdf,
+  buildLabelsSvg,
   buildTestPagePdf,
   type KitBrand,
   type LabelModel,
@@ -277,7 +278,10 @@ export async function seatTestPagePdf(
     formatName(event.locale, opts.formatId),
   );
 }
-/** Récapitulatif pour l'écran : nombre d'étiquettes et de feuilles, première feuille pour l'aperçu. */
+/**
+ * Récapitulatif pour l'écran : nombre d'étiquettes et de feuilles, et l'aperçu de la première feuille, au dessin exact
+ * du PDF (mêmes mots, même marque, mêmes glyphes).
+ */
 export async function kitPreview(
   ctx: OrgContext,
   eventId: string,
@@ -285,5 +289,13 @@ export async function kitPreview(
 ) {
   const kit = await loadKit(ctx, eventId, opts);
   const sheets = paginate(kit.seats, opts.format);
-  return { ...kit, sheets: sheets.length, first: sheets[0] ?? null };
+  const svg = await buildLabelsSvg({
+    seats: kit.seats,
+    format: opts.format,
+    model: opts.model,
+    brand: await kitBrand(ctx, eventId),
+    words: kitWords(kit.event.locale),
+    eventTitle: opts.showEvent ? kit.event.title : null,
+  });
+  return { ...kit, sheets: sheets.length, first: sheets[0] ?? null, svg };
 }

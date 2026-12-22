@@ -183,6 +183,12 @@ describe("kit d'installation de salle (section 9.33)", () => {
         .every((x) => x.row.table && x.block.name === "Tables"),
     ).toBe(true);
     expect(kit.sheets).toBe(2); // 14 étiquettes, 8 par feuille
+    // aperçu de l'écran : la première feuille au dessin du PDF, le texte en glyphes de Stack Sans (aucun nom de la base
+    // n'y entre en texte)
+    expect(kit.svg).toMatch(/^<svg [^>]*viewBox="0 0 210 297"/);
+    expect(kit.svg).toContain('<use href="#g');
+    expect(kit.svg).not.toContain("Parterre");
+    expect(kit.svg.match(/<g fill=/g)!.length).toBeGreaterThan(8 * 3);
     expect(kit.choices.map((b) => [b.name, b.rows.map((r) => r.name)])).toEqual(
       [
         ["Parterre", ["A", "B"]],
@@ -324,6 +330,11 @@ describe("kit d'installation de salle (section 9.33)", () => {
     expect((await kitPreview(free.ctx, free.event.id, opts())).event.id).toBe(
       free.event.id,
     );
+    // une sélection sans place : l'aperçu montre la grille seule, pour voir le format
+    const empty = await kitPreview(free.ctx, free.event.id, opts("bloc=aucun"));
+    expect(empty.seats).toHaveLength(0);
+    expect(empty.svg).toContain("stroke-dasharray");
+    expect(empty.svg).not.toContain('<use href="#g');
     for (const f of [seatLabelsPdf, seatGuidePdf, seatTestPagePdf])
       expect(
         await pages(await f(free.ctx, free.event.id, opts())),
