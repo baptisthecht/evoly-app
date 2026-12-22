@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { authentificateurLogiciel, cookiesDe } from "./passkey-authenticator";
 
@@ -36,6 +37,17 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
+// le travail lancé après la réponse (`after`) attend ici `afterResponse()` : on voit ce qui précède la réponse et ce
+// qui la suit (RG-AUTH-06)
+const later = vi.hoisted(() => [] as Array<() => unknown>);
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: unknown) => {
+    later.push(
+      typeof task === "function" ? (task as () => unknown) : () => task,
+    );
+  },
+}));
 
 const { db } = await import("@/lib/db");
 const { auth } = await import("@/lib/auth");
@@ -43,6 +55,8 @@ const authRoute = await import("@/app/api/auth/[...all]/route");
 const { APP, SITE, call, ip, lastCode, rid } = await import("./start-session");
 const { sendLoginCodeAction, verifyLoginCodeAction } =
   await import("@/app/(auth)/login/codeActions");
+const { forgotPasswordAction, resendVerificationAction } =
+  await import("@/app/(auth)/actions");
 const { getSession, requireUser } = await import("@/server/session");
 const { requireOrgContext } = await import("@/server/context");
 const { requireStaff } = await import("@/server/platform");
@@ -86,9 +100,25 @@ const form = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 };
-const send = (email: string) => sendLoginCodeAction(null, form({ email }));
+/** Ce qui suit la réponse : la recherche du compte, le code et l'e-mail. */
+async function afterResponse() {
+  while (later.length) await later.shift()!();
+}
+/** La demande d'un code, seule : la réponse que la page reçoit. */
+const ask = (email: string) => sendLoginCodeAction(null, form({ email }));
+/** La demande d'un code, puis ce qui suit la réponse. */
+const send = async (email: string) => {
+  const r = await ask(email);
+  await afterResponse();
+  return r;
+};
 const check = (fields: Record<string, string>) =>
   verifyLoginCodeAction(null, form(fields));
+/** La ligne du code gardé pour une adresse (identifiant haché, `verification.storeIdentifier`). */
+const codeKey = (email: string) =>
+  createHash("sha256").update(`sign-in-otp-${email}`).digest("base64url");
+const storedCodes = (email: string) =>
+  db.verification.count({ where: { identifier: codeKey(email) } });
 const exactly = (url: string) =>
   new RegExp(`^REDIRECT ${url.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`);
 
@@ -273,6 +303,159 @@ describe("RG-AUTH-12 : connexion de l'app par un code reçu par e-mail", () => {
       ok: false,
       error: "TOO_MANY_ATTEMPTS",
     });
+  });
+});
+
+describe("RG-AUTH-06 : la réponse ne dit jamais si une adresse a un compte, ni par son contenu ni par son délai", () => {
+  it("code de connexion : rien de ce qui dépend du compte ne précède la réponse ; l'e-mail ne part que vers un compte", async () => {
+    freshBrowser();
+    const { email } = await account();
+    const unknown = `inconnue.${rid()}@exemple.be`;
+    expect(await ask(email)).toEqual({ ok: true, data: { email } });
+    expect(await ask(unknown)).toEqual({ ok: true, data: { email: unknown } });
+    // avant la réponse : ni recherche, ni code, ni e-mail, pour l'une comme pour l'autre
+    expect(later).toHaveLength(2);
+    expect(await storedCodes(email)).toBe(0);
+    expect(await storedCodes(unknown)).toBe(0);
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: { in: [email, unknown] } },
+      }),
+    ).toBe(0);
+    // après : un code gardé pour les deux, l'e-mail pour le compte seulement
+    await afterResponse();
+    expect(await storedCodes(email)).toBe(1);
+    expect(await storedCodes(unknown)).toBe(1);
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: email, template: "account.sign_in_code" },
+      }),
+    ).toBe(1);
+    expect(await db.emailMessage.count({ where: { toEmail: unknown } })).toBe(
+      0,
+    );
+  });
+
+  it("vérification : les mêmes réponses pour une adresse sans compte (code faux, essais épuisés, code expiré)", async () => {
+    freshBrowser();
+    const { email } = await account();
+    const unknown = `inconnue.${rid()}@exemple.be`;
+    await send(email);
+    await send(unknown);
+    // le code gardé pour l'adresse sans compte, connu ici par le parcours de création (qui l'envoie à toute adresse)
+    expect(
+      (
+        await call("/email-otp/send-verification-otp", {
+          email: unknown,
+          type: "sign-in",
+        })
+      ).status,
+    ).toBe(200);
+    const wrong = {
+      [email]: (await lastCode(email)) === "000000" ? "111111" : "000000",
+      [unknown]: (await lastCode(unknown)) === "000000" ? "111111" : "000000",
+    };
+    // une adresse IP par essai : la limite par IP n'entre pas en jeu ici
+    const tryCode = (address: string, code = wrong[address]!) => {
+      browser.ip = ip();
+      return check({ email: address, code });
+    };
+    for (let i = 0; i < 5; i++)
+      for (const address of [email, unknown])
+        expect(await tryCode(address)).toEqual({
+          ok: false,
+          error: "INVALID_CODE",
+        });
+    for (const address of [email, unknown])
+      expect(await tryCode(address)).toEqual({
+        ok: false,
+        error: "CODE_TOO_MANY_ATTEMPTS",
+      });
+    for (const address of [email, unknown])
+      expect(await tryCode(address)).toEqual({
+        ok: false,
+        error: "INVALID_CODE",
+      });
+    // de nouveaux codes, expirés. Chaque lecture d'un code efface tous les codes expirés, y compris ceux d'autres
+    // fichiers de test : l'heure n'avance qu'ici, d'une adresse à l'autre, et les codes restent valables à l'heure réelle
+    const now = Date.now();
+    const expiry = (i: number) => now + (i + 1) * 20_000;
+    for (const [i, address] of [email, unknown].entries()) {
+      browser.ip = ip();
+      await send(address);
+      await db.verification.updateMany({
+        where: { identifier: codeKey(address) },
+        data: { expiresAt: new Date(expiry(i)) },
+      });
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const [i, address] of [email, unknown].entries()) {
+        vi.setSystemTime(expiry(i) + 10_000);
+        expect(await tryCode(address, "123456")).toEqual({
+          ok: false,
+          error: "CODE_EXPIRED",
+        });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await db.user.count({ where: { email: unknown } })).toBe(0);
+  });
+
+  it("« Mot de passe oublié » : la même réponse, sans l'attendre ; le lien ne part que vers un compte", async () => {
+    freshBrowser();
+    const { email, user } = await account();
+    const unknown = `inconnue.${rid()}@exemple.be`;
+    const forgot = (address: string) =>
+      forgotPasswordAction(null as never, form({ email: address }));
+    expect(await forgot(email)).toEqual({ ok: true, data: null });
+    expect(await forgot(unknown)).toEqual({ ok: true, data: null });
+    // avant la réponse : ni lien, ni e-mail
+    expect(later).toHaveLength(2);
+    expect(await db.verification.count({ where: { value: user.id } })).toBe(0);
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: { in: [email, unknown] } },
+      }),
+    ).toBe(0);
+    await afterResponse();
+    expect(await db.verification.count({ where: { value: user.id } })).toBe(1);
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: email, template: "account.reset_password" },
+      }),
+    ).toBe(1);
+    expect(await db.emailMessage.count({ where: { toEmail: unknown } })).toBe(
+      0,
+    );
+  });
+  it("« Renvoyer l'e-mail de confirmation » : la même réponse, sans l'attendre ; le lien ne part que vers un compte à confirmer", async () => {
+    freshBrowser();
+    const email = `a.confirmer.${rid()}@exemple.be`;
+    await db.user.create({
+      data: { name: "Camille Dupont", email, emailVerified: false },
+    });
+    const unknown = `inconnue.${rid()}@exemple.be`;
+    const resend = (address: string) =>
+      resendVerificationAction(null as never, form({ email: address }));
+    expect(await resend(email)).toEqual({ ok: true, data: null });
+    expect(await resend(unknown)).toEqual({ ok: true, data: null });
+    expect(later).toHaveLength(2);
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: { in: [email, unknown] } },
+      }),
+    ).toBe(0);
+    await afterResponse();
+    expect(
+      await db.emailMessage.count({
+        where: { toEmail: email, template: "account.verify_email" },
+      }),
+    ).toBe(1);
+    expect(await db.emailMessage.count({ where: { toEmail: unknown } })).toBe(
+      0,
+    );
   });
 });
 

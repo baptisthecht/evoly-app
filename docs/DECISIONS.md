@@ -228,6 +228,14 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   compte (RG-AUTH-06) ; elle n'envoie de code qu'à une adresse qui en a un et n'en crée jamais (le parcours en
   crée un). Après un code ou une clé, `/2fa` comme après le mot de passe ; une session qui n'a pas passé la
   double authentification n'enregistre plus de clé d'accès (vaut aussi pour `/start/`).
+- RG-AUTH-06 tenu aussi pour le délai (lot 17, demandé par la session principale le 22 décembre 2026) : la demande
+  d'un code sur `/login`, « Mot de passe oublié » et « Renvoyer l'e-mail de confirmation » (même défaut, trouvé en
+  passant) répondent tout de suite et font après la réponse (`after()` de Next.js) ce qui dépend du compte. Un code
+  est gardé pour toute adresse, sans e-mail vers une adresse sans compte, pour que la vérification passe par les mêmes
+  réponses. Pas de `backgroundTasks.handler` global de Better Auth : `after()` n'existe pas hors d'une requête (tests,
+  tâches), et la recherche du compte et l'écriture du code resteraient avant la réponse. Les demandes de `/login` sont
+  marquées sur le serveur, jamais par un en-tête, qu'un appel direct pourrait poser. `/start/` ne montrait pas
+  d'erreur d'envoi : Better Auth avalait déjà l'échec d'un e-mail, et rien ne change pour lui.
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

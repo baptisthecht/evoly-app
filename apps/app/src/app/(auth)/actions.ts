@@ -6,6 +6,7 @@ import { isLocale } from "@evoly/i18n";
 import { APIError } from "better-auth/api";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { LOCALE_COOKIE } from "@/i18n/request";
 import { auth } from "@/lib/auth";
@@ -150,6 +151,10 @@ export async function loginAction(
   redirect(safeNext(form.get("next")) ?? "/");
 }
 
+/**
+ * RG-AUTH-06 : même réponse, que l'adresse ait un compte à confirmer ou non, et sans l'attendre : la demande
+ * (recherche du compte, lien, e-mail) part après la réponse.
+ */
 export async function resendVerificationAction(
   _: ActionState,
   form: FormData,
@@ -161,19 +166,25 @@ export async function resendVerificationAction(
       error: "INVALID_INPUT",
       fields: zodFields(parsed.error),
     };
-  if ((await hit(`verify:email:${parsed.data.email}`, 60 * 60)) <= 3) {
+  const email = parsed.data.email;
+  after(async () => {
+    if ((await hit(`verify:email:${email}`, 60 * 60)) > 3) return;
     try {
       await auth.api.sendVerificationEmail({
-        body: { email: parsed.data.email, callbackURL: "/onboarding" },
+        body: { email, callbackURL: "/onboarding" },
       });
-    } catch {
-      // réponse identique que l'adresse existe ou non
+    } catch (e) {
+      if (!(e instanceof APIError))
+        console.error("lien de confirmation non envoyé", e);
     }
-  }
+  });
   return { ok: true, data: null };
 }
 
-/** US-AUTH-04 et RG-AUTH-06 : même réponse, que le compte existe ou non. */
+/**
+ * US-AUTH-04 et RG-AUTH-06 : même réponse, que le compte existe ou non, et sans l'attendre : la demande (recherche du
+ * compte, lien, e-mail) part après la réponse, si bien qu'une adresse qui a un compte ne répond pas plus lentement.
+ */
 export async function forgotPasswordAction(
   _: ActionState,
   form: FormData,
@@ -185,18 +196,21 @@ export async function forgotPasswordAction(
       error: "INVALID_INPUT",
       fields: zodFields(parsed.error),
     };
-  if ((await hit(`reset:email:${parsed.data.email}`, 60 * 60)) <= 3) {
+  const email = parsed.data.email;
+  after(async () => {
+    if ((await hit(`reset:email:${email}`, 60 * 60)) > 3) return;
     try {
       await auth.api.requestPasswordReset({
         body: {
-          email: parsed.data.email,
+          email,
           redirectTo: `${env().NEXT_PUBLIC_APP_URL}/reset-password`,
         },
       });
-    } catch {
-      // idem
+    } catch (e) {
+      if (!(e instanceof APIError))
+        console.error("lien de réinitialisation non envoyé", e);
     }
-  }
+  });
   return { ok: true, data: null };
 }
 

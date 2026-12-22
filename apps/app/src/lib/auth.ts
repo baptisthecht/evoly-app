@@ -1,4 +1,5 @@
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { toLocale } from "@evoly/i18n";
 import type { Locale } from "@evoly/i18n";
@@ -54,6 +55,15 @@ const socialProviders = {
 
 const localeOf = (user: unknown): Locale =>
   toLocale((user as { locale?: string }).locale);
+
+/**
+ * Demandes de code de la page de connexion de l'app (RG-AUTH-12) : le code y est gardé pour toute adresse, pour qu'une
+ * adresse sans compte passe par les mêmes réponses qu'une autre (code expiré, essais épuisés), mais l'e-mail ne part
+ * que vers un compte. Marquées sur le serveur, jamais par un en-tête : un appel direct à la connexion pourrait le poser,
+ * et le délai de sa réponse dirait alors si l'adresse a un compte (RG-AUTH-06). Le parcours de création, lui, envoie le
+ * code à toute adresse.
+ */
+export const loginCodeRequest = new AsyncLocalStorage<true>();
 
 export const auth = betterAuth({
   baseURL: e.BETTER_AUTH_URL,
@@ -203,10 +213,19 @@ export const auth = betterAuth({
       resendStrategy: "reuse",
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {
         if (type !== "sign-in") return;
+        const asked = ctx?.request?.headers ?? ctx?.headers;
+        if (
+          loginCodeRequest.getStore() &&
+          !(await db.user.findUnique({
+            where: { email },
+            select: { id: true },
+          }))
+        )
+          return;
         // pas plus de 5 e-mails par quart d'heure vers une même adresse, d'où que viennent les demandes
         const key = createHash("sha256").update(email).digest("base64url");
         if ((await hit(`sign-in-code:${key}`, 15 * 60)) > 5) return;
-        const locale = localeOfStart(ctx?.request?.headers ?? ctx?.headers);
+        const locale = localeOfStart(asked);
         await sendEmail({
           to: email,
           ...signInCodeEmail({ code: otp, locale }),
