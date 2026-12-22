@@ -470,7 +470,8 @@ Repris de la charte Evoly et du site. Il est implémenté une seule fois dans `p
 - **Devises** : euro au lancement ⚠. Le modèle accepte toute devise gérée par Mollie ; la devise d'un événement est celle de l'organisation, figée à la première vente.
 - **RG-I18N-01** : les montants sont stockés en unités mineures avec leur devise et formatés selon la langue affichée.
 - **RG-I18N-02** : les dates sont stockées en UTC et affichées dans le fuseau de l'événement, avec le fuseau indiqué quand il diffère de celui de l'acheteur.
-- **RG-I18N-03** : les e-mails partent dans la langue de l'acheteur (`Order.buyerLocale`).
+- **RG-I18N-03** : les e-mails partent dans la langue de l'acheteur (`Order.buyerLocale`) ; ceux d'une organisation
+  (notifications, alertes), dans la langue de l'organisation ; ceux d'un compte, dans la langue de son utilisateur.
 
 ### 7.4 Accessibilité
 

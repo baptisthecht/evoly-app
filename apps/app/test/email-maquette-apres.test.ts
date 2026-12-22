@@ -117,7 +117,7 @@ const VARIANTS: Array<[string, number, (s: Setting) => RenderedEmail]> = [
       resaleSellerEmail({
         ...base(s),
         kind: "SOLD",
-        amount: "20,00 €",
+        amount: "21,08 €",
       }),
   ],
   [
@@ -312,7 +312,7 @@ describe("cas que la maquette ne dessine pas", () => {
       latePaymentRefundEmail({ ...e, amount: "46,30 €" }),
       refundEmail({ ...e, kind: "PROCESSED", amount: "44,00 €", count: 2 }),
       refundEmail({ ...e, kind: "CANCELLED", amount: "44,00 €", count: 2 }),
-      resaleSellerEmail({ ...e, kind: "SOLD", amount: "20,00 €" }),
+      resaleSellerEmail({ ...e, kind: "SOLD", amount: "21,08 €" }),
     ];
     for (const m of hidden)
       expect(m.html + m.text).not.toContain("meet.exemple.be");
@@ -377,7 +377,7 @@ function all(locale: Locale): Array<[string, RenderedEmail]> {
     ],
     [
       "resale.sold",
-      resaleSellerEmail({ ...b, kind: "SOLD", amount: "20,00 €" }),
+      resaleSellerEmail({ ...b, kind: "SOLD", amount: "21,08 €" }),
     ],
     [
       "resale.cancelled",

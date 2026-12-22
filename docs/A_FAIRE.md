@@ -171,6 +171,17 @@ site :
    le reste de la charte. Reste : l'aperçu des étiquettes dans l'application (page `etiquettes`), encore à l'ancien
    dessin, et un essai sur une vraie planche d'autocollants, en laser et en jet d'encre. La facture Pro n'est pas
    refaite : plus émise dans le modèle gratuit.
+8. **Les e-mails dans la nouvelle charte** (validés le 22 décembre 2026, codés le jour même, `docs/DECISIONS.md`) :
+   avant la sortie, un envoi réel dans Gmail sur iPhone en thème sombre, Outlook pour Windows et Apple Mail ; le jaune
+   et les couleurs pâles d'un organisateur à confirmer sur un envoi réel ; les traductions à faire relire par des
+   locuteurs natifs (dont « ZDU », l'abréviation allemande de la BCE). Restes connus :
+   - l'aperçu des campagnes dans l'espace organisateur (`EventMarketingEmails.tsx`) montre encore l'ancien rendu ;
+   - le taux de TVA de chaque ligne manque dans l'e-mail de la boutique (RG-SHOP-10) ;
+   - le relevé de commissions garde l'ancien rendu (`mailStatement`, intouché avant l'envoi du 1er janvier 2027) ;
+   - la récompense du parrainage (un mois de Pro) part encore quand une organisation déjà parrainée fait sa première
+     vente : à trancher (la couper ou offrir autre chose) ;
+   - l'e-mail du lieu partenaire parle de la commission et de la page Abonnement, retirée du menu : à revoir quand les
+     reversements reprennent.
 
 ## Passage à Mollie
 

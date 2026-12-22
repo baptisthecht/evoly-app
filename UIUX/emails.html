@@ -332,6 +332,8 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     [".eka", "color:" + NIGHT.card],
   ];
   const DARK_PHONE = [[".eb", "background:" + NIGHT.card]];
+  /* La nuit, la carte a l'encre de l'en-tête d'Evoly : un filet clair, en ombre intérieure, marque le bas de l'en-tête. */
+  const DARK_HEAD = [[".cc", "box-shadow:inset 0 -1px 0 rgba(255,255,255,0.08)"]];
   const BASE =
     ":root{color-scheme:light dark;supported-color-schemes:light dark}" +
     "body{margin:0;padding:0;width:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}" +
@@ -367,7 +369,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       rules(headDesk(h, c)) +
       "}" +
       "@media (prefers-color-scheme:dark){" +
-      rules(DARK.concat(nightBtn(b))) +
+      rules(DARK.concat(nightBtn(b), DARK_HEAD)) +
       "}@media (prefers-color-scheme:dark) and (max-width:600px){" +
       rules(DARK_PHONE) +
       "}"
@@ -377,7 +379,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
   function previewCss(o, b, h, c) {
     let css = BASE.replace(/body\{/, ".ebody{");
     css += o.phone ? rules(PHONE) : rules(headDesk(h, c));
-    if (o.dark) css += rules(DARK.concat(nightBtn(b))) + (o.phone ? rules(DARK_PHONE) : "");
+    if (o.dark) css += rules(DARK.concat(nightBtn(b), DARK_HEAD)) + (o.phone ? rules(DARK_PHONE) : "");
     return css;
   }
 
@@ -889,6 +891,9 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     const fs = typeStep(size * 0.36);
     const col = b.color || DAY.ink;
     const fg = inkOn(col);
+    /* Un filet intérieur (24 % de blanc mêlé à la couleur) : le carré se détache d'une lueur de la même couleur. */
+    const ring = mix(col, WHITE, 0.24);
+    const inner = size - 2;
     return (
       /* La cellule et le petit tableau ont la largeur du carré : sans elle, un long nom à côté le rétrécirait. */
       '<td width="' +
@@ -900,16 +905,18 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       '" cellpadding="0" cellspacing="0" border="0" style="width:' +
       size +
       'px;border-collapse:separate"><tr><td width="' +
-      size +
+      inner +
       '" height="' +
-      size +
+      inner +
       '" align="center" bgcolor="' +
       col +
       '" style="width:' +
-      size +
+      inner +
       "px;height:" +
-      size +
-      "px;border-radius:" +
+      inner +
+      "px;border:1px solid " +
+      ring +
+      ";border-radius:" +
       (size >= 48 ? 9 : 6) +
       "px;background:" +
       col +
@@ -920,7 +927,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       ";font-size:" +
       fs +
       "px;line-height:" +
-      size +
+      inner +
       'px;font-weight:600;text-align:center">' +
       esc(b.initials) +
       "</td></tr></table></td>"
@@ -931,18 +938,19 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
 
   /* ---------- L'en-tête (validé par le porteur le 22 décembre 2026) ---------- */
 
-  /** Les coupures d'un titre : « à », « au » et « aux » ne finissent pas une ligne, « le » reste avec la date qui le
-   *  suit et un nombre avec son mot, « Evoly Pro » ne se coupe pas. */
+  /** Les coupures d'un titre : « à », « au », « aux », « la », « le » et « les » ne finissent pas une ligne, un nombre
+   *  reste avec son mot (pas celui d'une référence), « mot de passe » et « Evoly Pro » ne se coupent pas. */
   const breaks = (t) =>
     t
       .replace(/ (à|au|aux) /g, " $1\u00a0")
-      .replace(/ le (?=\d)/g, " le\u00a0")
-      .replace(/(\d) (?=\p{L})/gu, "$1\u00a0")
+      .replace(/(^|[ \u00a0])(la|le|les|La|Le|Les) (?=\S)/g, "$1$2\u00a0")
+      .replace(/(^|[ \u00a0])(\d+) (?=\p{L})/gu, "$1$2\u00a0")
+      .replace(/mot de passe/g, "mot\u00a0de\u00a0passe")
       .replace(/Evoly Pro/g, "Evoly\u00a0Pro");
   /** Un dernier mot court (« là ! » compris) reste avec le précédent, dans un titre de trois mots au moins. */
   const orphan = (t) => (t.split(" ").filter(Boolean).length >= 3 ? t.replace(/ ([^ ]{1,6})$/, "\u00a0$1") : t);
-  /** Une référence (EV-2026-0042) ne se coupe pas. */
-  const refs = (h) => h.replace(/\b([A-Z]{2,}(?:-[A-Z0-9]+)+)\b/g, '<span style="white-space:nowrap">$1</span>');
+  /** Une référence (EV-2026-0042, la place B-204) ne se coupe pas. */
+  const refs = (h) => h.replace(/\b([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)\b/g, '<span style="white-space:nowrap">$1</span>');
 
   /** Largeur des caractères du titre (Stack Sans Headline, graisse 500), en em, mesurée dans Chromium ; un caractère
    *  absent compte 0,62 em. L'interlettrage du titre (-0,02 em) s'y ajoute. */
@@ -955,50 +963,85 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
    * étroit sans la règle des petits écrans) moins 20 + 132 ; aux petits écrans (320 px), 168. Les quatre premiers
    * crans sont ceux de l'essai validé ; les suivants servent aux titres longs (une langue, un nom d'événement). */
   const LADDER = { desk: [68, 60, 52, 44, 40, 36, 32], phone: [42, 38, 34, 30, 28, 26, 24], small: [34, 30, 26, 24, 22, 20] };
-  const COLS = { desk: 344, phone: 209, small: 168 };
+  const COLS = { desk: 344, phone: 209, phone390: 238, small: 168 };
   /* Sans le symbole (marque d'un organisateur), le titre prend toute la largeur : 520, 321 et 280 px. */
-  const COLS_FULL = { desk: 520, phone: 321, small: 280 };
-  /** Le nombre de lignes du titre à une taille donnée (coupures aux espaces seulement). */
-  function linesAt(t, s, col) {
+  const COLS_FULL = { desk: 520, phone: 321, phone390: 350, small: 280 };
+  /** Les lignes du titre à une taille donnée, mot par mot (coupures aux espaces seulement). */
+  function lineWords(t, s, col) {
     const sp = TW[" "] - 0.02;
-    let lines = 1;
-    let cur = 0;
+    const out = [];
+    let cur = [];
+    let w0 = 0;
     for (const w of t.split(" ").filter(Boolean)) {
       const ww = widthEm(w) * s;
-      if (cur && cur + sp * s + ww > col) {
-        lines++;
-        cur = ww;
-      } else cur = cur ? cur + sp * s + ww : ww;
+      if (cur.length && w0 + sp * s + ww > col) {
+        out.push(cur);
+        cur = [w];
+        w0 = ww;
+      } else {
+        w0 = cur.length ? w0 + sp * s + ww : ww;
+        cur.push(w);
+      }
     }
-    return lines;
+    if (cur.length) out.push(cur);
+    return out;
   }
-  /** La taille du titre : le plus grand cran où chaque mot tient dans la colonne (6 % de marge) et où le titre tient
-   *  en trois lignes ; sinon le plus petit cran où chaque mot tient (le moins de lignes) ; sinon le plus petit. */
-  function fitTitle(t, ladder, col) {
+  const linesAt = (t, s, col) => lineWords(t, s, col).length;
+  /** Un petit mot (quatre lettres au plus) seul sur une ligne qui n'est pas la dernière : « Les ventes / sont /
+   *  ouvertes ». */
+  const lonely = (ls) => ls.slice(0, -1).some((l) => l.length === 1 && /^[\p{L}'’]{1,4}$/u.test(l[0]));
+  /** La taille du titre : le plus grand cran où chaque mot tient dans la colonne (6 % de marge), où le titre tient en
+   *  trois lignes et où aucun petit mot ne reste seul (aux largeurs données) ; sinon le plus grand cran en trois
+   *  lignes ; sinon le plus petit cran où chaque mot tient (le moins de lignes) ; sinon le plus petit. */
+  function fitTitle(t, ladder, cols) {
+    const col = cols[0];
     const words = t.split(" ").filter(Boolean);
+    let three = null;
     let fallback = null;
     for (const s of ladder) {
       if (!words.every((w) => widthEm(w) * s * 1.06 <= col)) continue;
-      if (linesAt(t, s, col) <= 3) return s;
-      fallback = s;
+      if (linesAt(t, s, col) <= 3) {
+        if (!cols.some((x) => lonely(lineWords(t, s, x)))) return s;
+        if (three == null) three = s;
+      } else fallback = s;
     }
-    return fallback != null ? fallback : ladder[ladder.length - 1];
+    return three != null ? three : fallback != null ? fallback : ladder[ladder.length - 1];
   }
+  /** À côté du symbole d'Evoly, au plus petit cran du téléphone et des petits écrans, chaque mot tient, le titre tient
+   *  en trois lignes et aucun petit mot n'y reste seul ; sinon le titre prend toute la largeur (mots composés
+   *  allemands, titres très longs). */
+  const besideSymbol = (t) =>
+    [
+      [LADDER.phone, COLS.phone],
+      [LADDER.small, COLS.small],
+    ].every(([ladder, col]) => {
+      const s = ladder[ladder.length - 1];
+      return (
+        t.split(" ").filter(Boolean).every((w) => widthEm(w) * s * 1.06 <= col) &&
+        linesAt(t, s, col) <= 3 &&
+        !lonely(lineWords(t, s, col))
+      );
+    });
+  /** L'interligne du titre : serré dans les grands crans, un peu plus ouvert dans les petits, pour que les jambages
+   *  d'une ligne ne touchent pas les accents de la suivante. */
+  const titleLead = (px) => (px > 30 ? 1 : 1.05);
 
   /** Ce que dit l'en-tête : le titre (texte et HTML sûr), sa taille et son nombre de lignes, l'événement. */
   function headOf(msg) {
-    const full = msg.brand && msg.brand.kind === "org";
-    const cols = full ? COLS_FULL : COLS;
     const t = msg.blocks.find((b) => b.t === "title");
     const s = msg.blocks.find((b) => b.t === "sum" && b.event);
     const ev = msg.event || (s && s.event) || null;
+    const loose = breaks(t ? t.text : msg.subject);
+    /* Le titre prend toute la largeur pour un organisateur (sa marque, sans le symbole) et quand il ne tient pas à
+     * côté du symbole. */
+    const full = (msg.brand && msg.brand.kind === "org") || !besideSymbol(loose);
+    const cols = full ? COLS_FULL : COLS;
     const sizeOf = (x) => ({
-      desk: fitTitle(x, LADDER.desk, cols.desk),
-      phone: fitTitle(x, LADDER.phone, cols.phone),
-      small: fitTitle(x, LADDER.small, cols.small),
+      desk: fitTitle(x, LADDER.desk, [cols.desk]),
+      phone: fitTitle(x, LADDER.phone, [cols.phone, cols.phone390]),
+      small: fitTitle(x, LADDER.small, [cols.small]),
     });
     /* Le dernier mot reste avec le précédent seulement si le titre garde sa taille. */
-    const loose = breaks(t ? t.text : msg.subject);
     const tight = orphan(loose);
     const a = sizeOf(tight);
     const b = sizeOf(loose);
@@ -1022,12 +1065,14 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     const info = h.event ? 18 * 1.4 + (h.lines.length ? 4 + h.lines.length * 15 * 1.5 : 0) : 0;
     const top = desk ? 24 : 16;
     const row2 = Math.max(top + info + (desk ? 32 : 24), top + (desk ? 21 : 17) + (h.event ? (desk ? 38 : 30) : desk ? 32 : 24));
-    return 48 + (desk ? h.rows.desk : h.rows.phone) * hs(c, desk ? h.size.desk : h.size.phone) * 0.95 + row2;
+    const px = hs(c, desk ? h.size.desk : h.size.phone);
+    return 48 + (desk ? h.rows.desk : h.rows.phone) * px * titleLead(px) + row2;
   }
   /** Le symbole blanc d'Evoly, à 10 %, coupé par le coin haut droit : il dépasse de 3/8 de son diamètre, qui vaut la
-   *  moitié de la hauteur de l'en-tête ; on en voit 5/8. Pas dans les e-mails d'un organisateur (sa marque). */
+   *  moitié de la hauteur de l'en-tête ; on en voit 5/8. Pas dans les e-mails d'un organisateur (sa marque), ni quand le
+   *  titre prend toute la largeur. */
   const symbolOf = (h, c) =>
-    c.b.kind === "org" ? null : { phone: Math.round((headHeight(h, c, false) * 5) / 16), desk: Math.round((headHeight(h, c, true) * 5) / 16) };
+    h.full ? null : { phone: Math.round((headHeight(h, c, false) * 5) / 16), desk: Math.round((headHeight(h, c, true) * 5) / 16) };
   /** L'ordinateur, à part (@media (min-width:601px) et bloc de l'ancien Outlook) : les styles en ligne sont ceux du
    *  téléphone, pour que Gmail sans feuille de style reste lisible. */
   function headDesk(h, c) {
@@ -1037,14 +1082,16 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       .concat(sym ? [[".wsym", "width:" + sym.desk + "px;height:" + sym.desk + "px"]] : [])
       .concat([
         [".wl2", "padding:24px 0 32px 40px"],
-        [".wr2", "padding:24px 40px " + (h.event ? 38 : 32) + "px 0"],
+        [".wr2", (h.full ? "width:176px;" : "") + "padding:24px 40px " + (h.event ? 38 : 32) + "px 0"],
       ])
       .concat(sym ? [[".wlogo", "width:112px;height:21px"]] : [])
-      .concat([[".wt", "font-size:" + hs(c, h.size.desk) + "px"]]);
+      .concat([[".wt", "font-size:" + hs(c, h.size.desk) + "px;line-height:" + titleLead(hs(c, h.size.desk))]]);
   }
   /** Les plus petits téléphones (320 px de large) : un cran de moins quand le titre ne tiendrait pas. */
   const headSmall = (h, c) =>
-    h.size.small === h.size.phone ? "" : "@media (max-width:360px){" + rules([[".wt", "font-size:" + hs(c, h.size.small) + "px"]]) + "}";
+    h.size.small === h.size.phone
+      ? ""
+      : "@media (max-width:360px){" + rules([[".wt", "font-size:" + hs(c, h.size.small) + "px;line-height:" + titleLead(hs(c, h.size.small))]]) + "}";
 
   /** La marque en bas à droite : le logo blanc d'Evoly ; pour un organisateur, son logo, sinon ses initiales. */
   function headMark(c) {
@@ -1126,8 +1173,22 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     const soft = col ? mix(WHITE, g.d2, 0.2) : DAY.strong;
     /* Le texte clair passe dans les enveloppes de Gmail. */
     const gm = (x) => '<span class="gs" style="display:block"><span class="gd" style="display:block">' + x + "</span></span>";
-    /* Une ligne de l'événement peut porter un lien (événement en ligne) : il prend la couleur du texte secondaire. */
-    const line = (l) => (l && l.html ? l.html.replace(/ class="ei"/g, "").replace(/color:#121216/g, "color:" + soft) : esc(l));
+    /* Une ligne de l'événement peut porter un lien (événement en ligne) : il prend la couleur du texte secondaire, et
+     * une adresse se coupe après « / », jamais à un trait d'union (morceaux courts insécables). */
+    const urlText = (u) =>
+      /^[^\s<>]+\.[^\s<>]+$/.test(u)
+        ? u
+            .split("/")
+            .map((x) => (x && x.length <= 18 ? '<span style="white-space:nowrap">' + x + "</span>" : x))
+            .join("/&#8203;")
+        : u;
+    const line = (l) =>
+      l && l.html
+        ? l.html
+            .replace(/ class="ei"/g, "")
+            .replace(/color:#121216/g, "color:" + soft)
+            .replace(/(<a\b[^>]*>)([^<]*)(<\/a>)/g, (_m, a, u, z) => a + urlText(u) + z)
+        : esc(l);
     /* Un mot trop long pour la colonne se coupe plutôt que d'élargir l'e-mail. */
     const wrap = "word-break:break-word;overflow-wrap:anywhere";
     const title =
@@ -1137,7 +1198,9 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       c.f.head +
       ";font-size:" +
       hs(c, h.size.phone) +
-      "px;line-height:0.95;" +
+      "px;line-height:" +
+      titleLead(hs(c, h.size.phone)) +
+      ";" +
       hst(c, 500, "-0.02em") +
       ";color:" +
       WHITE +
@@ -1193,7 +1256,13 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       info +
       "</td>" +
       /* Avec l'événement, la marque remonte de 6 px : son bas sur la ligne de base de la dernière ligne. */
-      '<td class="wr2" align="right" style="padding:16px 20px ' +
+      '<td class="wr2"' +
+      /* En pleine largeur, la colonne de la marque garde la largeur de celle du logo d'Evoly (132 px au téléphone,
+       * 216 sur ordinateur) : la date et le lieu passent à la ligne avant la lueur. */
+      (h.full ? ' width="176"' : "") +
+      ' align="right" style="' +
+      (h.full ? "width:112px;" : "") +
+      "padding:16px 20px " +
       (h.event ? 30 : 24) +
       'px 0;vertical-align:bottom">' +
       headMark(c) +
@@ -1509,8 +1578,8 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     { id: "activite", short: "Activité", title: "Organisateurs : activité de l’organisation", text: "" },
     {
       id: "ancien", short: "Ancien modèle",
-      title: "Organisateurs : ancien modèle, encore possibles",
-      text: "Abonnement Pro, relevés, lieux partenaires et parrainage : plus proposés, mais encore envoyés à ceux qui les ont.",
+      title: "Organisateurs : ancien modèle, code gardé",
+      text: "Abonnement Pro, relevés, lieux partenaires et parrainage : plus proposés, code gardé. Ils ne partent plus que pour ce qui reste de l’ancien modèle (relevés d’avant le 13 décembre, abonnements en cours) ; les reversements aux lieux sont en pause, et la récompense du parrainage part encore quand une organisation déjà parrainée fait sa première vente (à trancher, docs/A_FAIRE.md).",
     },
     {
       id: "avenir", short: "À venir",
@@ -1751,14 +1820,14 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
         {
           name: "Revendue",
           subject: "Votre place pour " + EV + " est revendue",
-          preheader: "20,00 € vous sont remboursés.",
+          preheader: "21,08 € vous sont remboursés.",
           foot: "T",
           event: EVENT,
           blocks: [
             T("Votre place est revendue"),
             HELLO,
             P(
-              "Elle a trouvé preneur. 20,00 € vous sont remboursés sur votre moyen de paiement d’origine : comptez quelques jours selon votre banque. Votre ancien billet n’est plus valable.",
+              "Elle a trouvé preneur. 21,08 € vous sont remboursés sur votre moyen de paiement d’origine : comptez quelques jours selon votre banque. Votre ancien billet n’est plus valable.",
             ),
           ],
         },
@@ -2344,7 +2413,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       to: "le propriétaire",
       when: "abonnement commencé ou enregistré, prélèvement annoncé, facture, paiement échoué",
       kind: "service",
-      keys: "subscription.<kind>, 6 encore envoyés",
+      keys: "subscription.<kind>, 6",
       brand: "evoly",
       attachBy: { Facture: ["EV-2026-0042.pdf"] },
       variants: [
@@ -2513,7 +2582,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
               rows: [
                 ["Commande", "EV-1048"],
                 ["Organisation", ORG],
-                ["Montant", "20,00 €"],
+                ["Montant", "21,08 €"],
                 ["Erreur", "The amount is higher than the refundable amount."],
               ],
             },
@@ -2542,11 +2611,12 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
     { k: "device", label: "Appareil", opts: [["phone", "Téléphone"], ["desk", "Ordinateur"], ["both", "Les deux"]] },
     { k: "brand", label: "Marque de l’organisateur", opts: [["none", "Aucune"], ["logo", "Logo et couleur"], ["color", "Couleur"]], hint: { none: "Thème d’Evoly et mention obligatoire (RG-BRD-03). Seuls les e-mails aux acheteurs changent." } },
     { k: "image", label: "Image de l’événement", opts: [["off", "Sans"], ["on", "Avec"]], hint: { on: "Les e-mails d’un événement prennent son image dans l’en-tête, assombrie par le serveur pour le texte blanc." } },
+    { k: "color", label: "Couleur de l’organisateur", opts: [["#1e6bff", "Bleu"], ["#FFD43B", "Jaune"], ["#9be8ff", "Bleu pâle"], ["#7a1f3d", "Bordeaux"]], needs: "brand", hint: { "#FFD43B": "Jaune : bouton d’encre au texte jaune le jour, lueurs d’un jaune sombre.", "#9be8ff": "Couleur pâle : bouton à la couleur, texte d’encre.", "#7a1f3d": "Couleur sombre : lueurs éclaircies pour le texte blanc." } },
     { k: "mention", label: "Mention d’Evoly", opts: [["on", "Affichée"], ["off", "Retirée"]], needs: "brand" },
     { k: "create", label: "« Créez votre billetterie »", opts: [["off", "Non"], ["on", "Oui"]], hint: { off: "Dans l’e-mail de commande seulement. Je recommande Non : voir les positions prises.", on: "Ajouté à la mention, dans l’e-mail de commande. Rien quand la mention est retirée." } },
     { k: "font", label: "Police", opts: [["stack", "Stack Sans"], ["system", "Système"]], hint: { stack: "Apple Mail la charge ; Gmail et Outlook montrent la police du système.", system: "Ce que voient Gmail et Outlook." } },
   ];
-  const DEF = { theme: "light", device: innerWidth >= 1100 ? "both" : "phone", brand: "none", image: "off", mention: "on", create: "off", font: "stack" };
+  const DEF = { theme: "light", device: innerWidth >= 1100 ? "both" : "phone", brand: "none", color: BRAND, image: "off", mention: "on", create: "off", font: "stack" };
   const S = Object.assign({}, DEF);
   try { Object.assign(S, JSON.parse(localStorage.getItem("evoly-mails") || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem("evoly-mails", JSON.stringify(S)); } catch (e) {} };
@@ -2562,7 +2632,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
 
   function brandFor(e) {
     if (e.brand !== "org" || S.brand === "none") return { kind: "evoly" };
-    return { kind: "org", name: C.ORG, initials: "CD", color: BRAND, radius: null, logo: S.brand === "logo" ? { src: ORG_LOGO, w: 40, h: 40 } : null };
+    return { kind: "org", name: C.ORG, initials: "CD", color: S.color || BRAND, radius: null, logo: S.brand === "logo" ? { src: ORG_LOGO, w: 40, h: 40 } : null };
   }
   function message(e, v) {
     const brand = brandFor(e);
@@ -2632,7 +2702,10 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       const phone = !!host.closest(".ph");
       const root = host.attachShadow({ mode: "open" });
       const dark = S.theme === "dark";
-      root.innerHTML = M.preview(msg, { phone, dark, system: S.font === "system", logos: LOGOS }) + (S.theme === "gmail" ? '<style>.ex{filter:invert(1) hue-rotate(180deg)}.ex img{filter:invert(1) hue-rotate(180deg)}.ec{background:#000!important}.eb{background:' + (phone ? "#000" : "#0a0a0c") + '!important}</style>' : "");
+      /* « Gmail sombre » : Gmail inverse les fonds clairs et le texte, pas les images ni les fonds en dégradé de
+       * l'en-tête (où la parade garde le texte blanc) : la page inverse tout l'e-mail, puis remet l'en-tête et les images
+       * du corps comme ils sont reçus. */
+      root.innerHTML = M.preview(msg, { phone, dark, system: S.font === "system", logos: LOGOS }) + (S.theme === "gmail" ? "<style>.cc,.ex img{filter:invert(1) hue-rotate(180deg)}</style>" : "");
       if (S.theme === "gmail") host.classList.add("inv");
       root.querySelectorAll("a").forEach((a) => a.addEventListener("click", (ev) => ev.preventDefault()));
       /* Dans la page, le titre d'un e-mail se range sous celui de sa carte (h3) ; l'e-mail envoyé garde son h1. */

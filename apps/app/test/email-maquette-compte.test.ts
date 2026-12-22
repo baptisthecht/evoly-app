@@ -93,7 +93,7 @@ const SELLER_REFUND = {
   kind: "SELLER_REFUND_FAILED",
   reference: "EV-1048",
   organization: ORG,
-  amount: { minor: 2000, currency: "EUR" },
+  amount: { minor: 2108, currency: "EUR" },
   error: "The amount is higher than the refundable amount.",
 } as const;
 

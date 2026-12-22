@@ -258,6 +258,16 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   « 20 h ») ; les initiales calculées par l'application (« CÉ » pour le Cercle des étudiants en droit, la maquette
   montre « CD »).
 - « Créez votre billetterie » dans le pied de l'e-mail des billets seulement, jamais sans la mention d'Evoly.
+- **Relecture neuve de l'en-tête** (le soir même, avant le code) : interligne du titre à 1 (1,05 sous 31 px), plus
+  aucune ligne de titre qui touche la suivante ; jamais un petit mot seul sur une ligne (« à », « la », « les » liés au
+  mot suivant, « mot de passe » et les références d'une pièce, comme « B-204 », jamais coupés) ; un titre qui ne tient
+  pas à côté du symbole au plus petit téléphone passe sur toute la largeur, sans symbole ; logo ou initiales d'un
+  organisateur dans la même colonne que le logo d'Evoly ; un filet à peine visible sous l'en-tête la nuit ; initiales
+  cerclées d'un filet de leur couleur éclaircie ; adresse de la page en ligne coupée après une barre oblique. Un test
+  vérifie les titres des 7 langues (aucun mot plus large que sa colonne, trois lignes au plus, aucun petit mot seul).
+- **Version texte** : « Libellé : valeur » avec l'espace insécable en français, « Label: value » ailleurs.
+- **Écart** : « 1er » reste sans exposant, Stack Sans n'ayant pas les lettres « ᵉ » et « ʳ » (et `<sup>` se rend mal
+  dans les messageries).
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
