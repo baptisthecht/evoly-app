@@ -60,6 +60,11 @@ espacées. Le nom de l'organisateur prend la couleur des libellés (#BABFD1 sur 
 (« Cercle des étudian… »). Les rangées sont plus serrées, « Lieu » se place à gauche de la date en grand (Wallet garde
 la deuxième rangée à côté de la vignette), et le QR code est un peu plus petit, posé en bas.
 
+Jaune, choix du porteur le 22 décembre 2026 sur une comparaison côte à côte : un événement jaune garde les teintes
+profondes (dégradé de #5A4A12 à #1F1A06, texte blanc), comme les autres couleurs, sur le billet PDF, le pass Apple, la
+page de vente et les e-mails. L'aplat jaune vif à texte noir, essayé parce que le jaune foncé peut paraître kaki, est
+écarté ; seule la carte Google le garde (Google n'accepte qu'un aplat).
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte
