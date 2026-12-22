@@ -40,6 +40,9 @@ const largeurs =
   iL >= 0
     ? args.splice(iL, 2)[1].split(",").map(Number)
     : [1440, 1366, 768, 375];
+// --requete : ce que la barre de l'accueil envoie (evenement=…&date=…), ajouté aux deux adresses
+const iQ = args.indexOf("--requete");
+const requete = iQ >= 0 ? "?" + args.splice(iQ, 2)[1] : "";
 const [uiux, apercu, sortie, ...cles] = args;
 if (!sortie) {
   console.error(
@@ -50,6 +53,10 @@ if (!sortie) {
 const maquettes = JSON.parse(
   fs.readFileSync(path.join(ICI, "../sources/maquettes.json"), "utf8"),
 );
+// La création rapide, hors du plan du site (build.py, page_start) : sa maquette et son adresse
+const HORS_PLAN = {
+  start: { maquette: "creation-rapide-tour-2-1.html", chemin: "/start/" },
+};
 fs.mkdirSync(sortie, { recursive: true });
 const HAUTEUR = 900;
 // Le bandeau des cookies (tracking.js) n'est dans aucune maquette : un choix déjà fait (tout refusé) le garde fermé
@@ -149,10 +156,13 @@ async function comparer(a, b) {
 
 const bilan = [];
 for (const cle of cles.length ? cles : Object.keys(maquettes)) {
-  const m = maquettes[cle];
+  const m = maquettes[cle] || HORS_PLAN[cle];
   for (const largeur of largeurs) {
-    const A = await ouvrir(`file://${path.resolve(uiux, m.maquette)}`, largeur);
-    const B = await ouvrir(new URL(m.chemin, apercu).href, largeur);
+    const A = await ouvrir(
+      `file://${path.resolve(uiux, m.maquette)}${requete}`,
+      largeur,
+    );
+    const B = await ouvrir(new URL(m.chemin + requete, apercu).href, largeur);
     const ecrans = [];
     let total = 0;
     let premiere = Infinity;

@@ -46,8 +46,14 @@ STATIC = ICI / "static"
 DIST = ICI / "dist"
 I18N = ICI / "i18n"
 
-# Le parcours de création rapide : dans l'app jusqu'à ce que evoly.me/start le serve (dernier lot du nouveau site)
-START = plan.APP + "/start"
+
+# Le parcours de création rapide (evoly.me/start, docs/DECISIONS.md, 19 et 20 décembre 2026) : une page dans chaque
+# langue, hors du plan du site et des moteurs ; elle appelle l'app (app.evoly.me) pour le compte et l'événement
+def start_de(langue="fr"):
+    return "/start/" if langue == "fr" else f"/{langue}/start/"
+
+
+START = start_de("fr")
 LOGIN = plan.APP + "/login"
 
 # L'éditeur dans les données structurées (docs/SEO.md, « Données structurées ») : ses comptes sur les réseaux, et le
@@ -441,7 +447,7 @@ def nav(cle, langue="fr"):
         fon=plan.chemin("fonctionnalites", langue),
         cur=' aria-current="page"' if cle == "fonctionnalites" else "",
         login=LOGIN,
-        start=START,
+        start=start_de(langue),
     )
 
 
@@ -731,9 +737,10 @@ class Site:
         self.purger = purger  # sans purge des styles : pour le catalogue, qui ne lit que les textes
         self.manques = {}  # {langue: [(genre, texte, où, page)]}
 
-    def script(self, nom, texte):
-        texte = texte.replace('const CIBLE = "creation-rapide-tour-2-1.html";', f"const CIBLE = {json.dumps(START)};")
-        texte = texte.replace('a[href="https://app.evoly.me/start"]', f'a[href="{START}"]')
+    def script(self, nom, texte, langue="fr"):
+        cible = start_de(langue)
+        texte = texte.replace('const CIBLE = "creation-rapide-tour-2-1.html";', f"const CIBLE = {json.dumps(cible)};")
+        texte = texte.replace('a[href="https://app.evoly.me/start"]', f'a[href="{cible}"]')
         return self.fichiers.ajouter("js", nom, texte, "js")
 
     def styles(self, cle):
@@ -772,17 +779,18 @@ class Site:
         m = self.maquettes[cle]
         lg = None if langue == "fr" else Langue(langue, self.tables.get(langue, {}))
         contenu = self.contenu(cle, langue)
-        contenu = contenu.replace('href="/start"', f'href="{START}"').replace('action="/start"', f'action="{START}"')
+        start = start_de(langue)
+        contenu = contenu.replace('href="/start"', f'href="{start}"').replace('action="/start"', f'action="{start}"')
         if lg:
             contenu = lg.sans_pages_absentes(contenu)
 
         def script(nom, texte):
-            return self.script(nom, lg.js(texte, f"{nom}.js") if lg else texte)
+            return self.script(nom, lg.js(texte, f"{nom}.js") if lg else texte, langue)
 
         js = {"commun": script("commun", lire("scripts/commun.js")), "haut": script("haut", lire("scripts/haut.js")),
-              "sections": self.script("sections", self.sections_js(cle, lg)),
+              "sections": self.script("sections", self.sections_js(cle, lg), langue),
               "liaison": script("liaison", lire("scripts/liaison.js")),
-              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"))}
+              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"), langue)}
         fin = ""
         if m["clavier"]:
             fin += f'  <script src="{script("clavier", lire("scripts/clavier.js"))}"></script>\n'
@@ -910,23 +918,113 @@ class Site:
             lignes.append(f'<script type="application/ld+json">{texte}</script>')
         return "  <head>\n" + "".join(f"    {x}\n" for x in lignes) + "  </head>"
 
+    # -----------------------------------------------------------------------------------------------------------
+    # La création rapide : la maquette du parcours 2 (UIUX/creation-rapide-tour-2-1.html), sans ses réglages ni ce
+    # qui attend le lot suivant (sources/start/corps.html) ; ni barre ni pied du site, comme dans la maquette
+
+    def styles_start(self):
+        """Ceux de la maquette : le premier style de l'accueil (base, sections, sujets), puis celui du parcours."""
+        parts = [lire("styles/base.css"), lire("styles/sections.css")]
+        parts += [lire(f"styles/sujets/{k}.css") for k in self.maquettes["accueil"]["sujets_css"]]
+        parts += [lire("styles/start.css"), lire("styles/suivi.css")]
+        return "\n".join(parts)
+
+    def page_start(self, langue="fr"):
+        lg = None if langue == "fr" else Langue(langue, self.tables.get(langue, {}))
+        texte = lire("scripts/start.js")
+        js = {"start": self.script("start", lg.js(texte, "start.js") if lg else texte, langue),
+              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"), langue)}
+        # ce que le script lit : l'app qu'il appelle, la langue de la page, le domaine des pages des événements et
+        # les couleurs de l'aperçu de l'accueil (sans leurs noms, que la page n'affiche pas)
+        themes = [{k: t[k] for k in ("c", "glow", "from", "to")} for t in json.loads(lire("cadre/themes.json"))["themes"]]
+        conf = json.dumps({"app": plan.APP, "langue": langue, "base": "evoly.me", "themes": themes},
+                          ensure_ascii=False).replace("</", "<\\/")
+        corps = f"""  <body class="pf" data-p="2">
+{lire("start/corps.html").rstrip(chr(10))}
+
+    <script type="application/json" id="pf-conf">{conf}</script>
+    <script src="{js["start"]}"></script>
+    <!--suivi:conf-->
+    <script src="{js["suivi"]}"></script>
+  </body>
+</html>
+"""
+        if lg:
+            corps = lg.liens(lg.html(corps))
+            # L'espace insécable devant « ? ! : ; » est une habitude du français : hors de toute phrase traduite, il
+            # reste le « ? » qui suit l'adresse proposée (« Vouliez-vous dire … ? »)
+            corps = re.sub(r"(?:\u00a0|\u202f|&nbsp;|&#8239;)([?!:;])", r"\1", corps)
+            # L'euro devant le montant (anglais, néerlandais) : devant le champ du prix aussi
+            if traduction.FORMATS[langue][3].startswith("€"):
+                corps = re.sub(r'(<input [^>]*/>)(<span class="(?:affix-t|t-k)"[^>]*>€</span>)', r"\2\1", corps)
+        corps = suivi_poser(corps, langue)
+        textes_js = [self.fichiers.contenus[u].decode("utf-8") for u in js.values()]
+        presents = Presents(corps, lire("scripts/start-tete.js"), *textes_js)
+        if not self.purger:
+            css = ""
+        elif os.environ.get("EVOLY_CSS_BRUT"):
+            css = self.styles_start()
+        else:
+            noeuds, _ = css_lire(self.styles_start())
+            gardes = css_trier(noeuds, presents)
+            gardes = _sans_keyframes_inutiles(gardes, _animations(gardes, set()) | presents.mots)
+            css = css_ecrire(gardes)
+        css = polices_en_fichiers(images_en_fichiers(css, self.fichiers), self.fichiers)
+        titre = "Créer mon événement"
+        titre = (lg.texte(titre, "title") if lg else titre) + " | Evoly"
+        lignes = ['<meta charset="utf-8" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />']
+        for nom in PRECHARGEES:
+            police = self.fichiers.ajouter("fonts", nom, (STATIC / "fonts" / f"{nom}.woff2").read_bytes(), "woff2")
+            lignes.append(f'<link rel="preload" href="{police}" as="font" type="font/woff2" crossorigin />')
+        lignes += [
+            f"<title>{titre}</title>",
+            # une étape du parcours, pas une page à trouver dans un moteur (docs/SEO.md)
+            '<meta name="robots" content="noindex" />',
+            '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
+            '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+            '<meta name="color-scheme" content="light" />',
+            '<meta name="theme-color" content="#ffffff" />',
+            f"<script>\n{lire('scripts/start-tete.js').rstrip()}\n    </script>",
+            f"<style>{css}</style>",
+        ]
+        if lg:
+            self.manques.setdefault(langue, []).extend(x + ("start",) for x in lg.manques)
+        tete = "  <head>\n" + "".join(f"    {x}\n" for x in lignes) + "  </head>"
+        return f"""<!doctype html>
+<html lang="{langue}">
+{tete}
+{corps}"""
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Construction
+
+
+# Les pages construites : celles du plan du site, puis la création rapide (dans toutes les langues)
+PAGES = plan.CODEES + ["start"]
+
+
+def langues_de(cle):
+    return plan.LANGUES if cle == "start" else plan.langues(cle)
+
+
+def fichier_de(cle, langue="fr"):
+    return start_de(langue).lstrip("/") + "index.html" if cle == "start" else plan.fichier(cle, langue)
 
 
 def catalogue():
     """Les textes à traduire : ceux des pages qui existent dans d'autres langues, dans l'ordre du plan du site, avec
     leur genre, l'endroit où on les lit et les pages qui les portent ({identifiant: {...}})."""
     site = Site(tables_langues={}, purger=False)
-    for cle in plan.CODEES:
-        for lg in plan.langues(cle)[1:]:
-            site.page(cle, lg)
+    for cle in PAGES:
+        for lg in langues_de(cle)[1:]:
+            site.page_start(lg) if cle == "start" else site.page(cle, lg)
     # dans chaque page : son titre et sa description, ses textes dans l'ordre de lecture, puis ses données et scripts
     rang = {"title": 0, "description": 1, "jsonld": 3, "json": 4, "js": 5}
     entrees = {}
     for manques in site.manques.values():
-        manques = sorted(manques, key=lambda x: (plan.CODEES.index(x[3]), rang.get(x[0], 2)))
+        manques = sorted(manques, key=lambda x: (PAGES.index(x[3]), rang.get(x[0], 2)))
         for genre, texte, ou, cle in manques:
             i = traduction.ident(texte)
             e = entrees.get(i)
@@ -952,13 +1050,13 @@ class Incomplet(Exception):
     """Une langue a des textes sans traduction : la construire mettrait du français dans ses pages."""
 
 
-def construire(sortie, apercu=False, cles=None, langues=None, adresse=None):
+def construire(sortie, apercu=False, cles=None, langues=None, adresse=None, app=None):
     site = Site(apercu=apercu)
     pages = {}
-    for cle in cles or plan.CODEES:
-        for lg in plan.langues(cle):
+    for cle in cles or PAGES:
+        for lg in langues_de(cle):
             if langues is None or lg in langues:
-                pages[plan.fichier(cle, lg)] = site.page(cle, lg)
+                pages[fichier_de(cle, lg)] = site.page_start(lg) if cle == "start" else site.page(cle, lg)
     n = {lg: len({t for _, t, _, _ in x}) for lg, x in site.manques.items() if x}
     if n:
         raise Incomplet("textes sans traduction : " + ", ".join(f"{lg} {k}" for lg, k in n.items())
@@ -983,6 +1081,10 @@ def construire(sortie, apercu=False, cles=None, langues=None, adresse=None):
             for p in tmp.rglob("*"):
                 if p.suffix in (".html", ".xml", ".txt"):
                     p.write_text(p.read_text(encoding="utf-8").replace(plan.SITE, adresse), encoding="utf-8")
+        # un aperçu relié à une autre app (--app) : la création rapide, la connexion et le relais de mesure y mènent
+        if app:
+            for p in tmp.rglob("*.html"):
+                p.write_text(p.read_text(encoding="utf-8").replace(plan.APP, app), encoding="utf-8")
         # une partie des pages seulement (--pages) : les autres pages déjà construites restent
         synchroniser(tmp, sortie, retirer=cles is None)
     finally:
@@ -1023,10 +1125,13 @@ def main(argv=None):
     ap.add_argument("--pages", help="clés des pages à construire, séparées par des virgules (toutes par défaut)")
     ap.add_argument("--langues", help="langues à construire, séparées par des virgules (toutes par défaut)")
     ap.add_argument("--site", metavar="ADRESSE", help="avec --apercu : l'adresse où l'aperçu est servi")
+    ap.add_argument("--app", metavar="ADRESSE", help="avec --apercu : l'adresse de l'app que l'aperçu appelle")
     ap.add_argument("--catalogue", action="store_true", help="écrire i18n/source.json, les textes à traduire")
     a = ap.parse_args(argv)
     if a.site and not (a.apercu and re.fullmatch(r"https?://[^/\s]+", a.site)):
         ap.error("--site ne sert qu'à un aperçu (--apercu DOSSIER), avec une adresse sans chemin (http://127.0.0.1:8081)")
+    if a.app and not (a.apercu and re.fullmatch(r"https?://[^/\s]+", a.app)):
+        ap.error("--app ne sert qu'à un aperçu (--apercu DOSSIER), avec une adresse sans chemin (http://localhost:3002)")
     if a.catalogue:
         entrees = catalogue()
         ecrire_json(I18N / "source.json", entrees)
@@ -1037,7 +1142,7 @@ def main(argv=None):
     cles = a.pages.split(",") if a.pages else None
     langues = a.langues.split(",") if a.langues else None
     try:
-        pages = construire(sortie, apercu=bool(a.apercu), cles=cles, langues=langues, adresse=a.site)
+        pages = construire(sortie, apercu=bool(a.apercu), cles=cles, langues=langues, adresse=a.site, app=a.app)
     except Incomplet as e:
         raise SystemExit(f"Site non construit : {e}")
     print(f"{len(pages)} pages dans {sortie}")

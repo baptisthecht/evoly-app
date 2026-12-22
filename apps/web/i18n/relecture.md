@@ -103,3 +103,22 @@ Les points ci-dessous sont ceux dont les traducteurs ont douté ; l’identifian
 - Les concurrents sont au masculin (« o Eventbrite ») ; `d0d34f46e4`, title reformulé avec le mot clé en tête.
 - « marketplace », « livro branco », « quadro incorporado » (le cadre intégré) ; Bancontact reste dans la liste des
   moyens de paiement.
+
+## La création rapide (`/start/`)
+
+Traduite par Claude le 22 décembre 2026 (lot 11), avec les mots de l’application (« Connect Mollie », « On sale
+soon », « Draft »…). Points à relire :
+
+- Une phrase reçoit un nombre (« Il reste ${NOMBRES[…]} avant de le publier ») : elle est tournée pour accepter « un
+  détail » comme « trois détails » (`102137c517`, `d0d617a6e3`) : « Just one detail left », « Noch eine Angabe vor
+  der Veröffentlichung », « Para publicarlo, falta completar un detalle », « Per pubblicarlo, resta da completare un
+  dettaglio », « Para o publicar, falta completar um detalhe ».
+- « Bon retour » sans genre en italien et en portugais (« Ciao di nuovo », « Olá de novo ») ; « Hola de nuevo » en
+  espagnol.
+- « En ligne » (un événement publié) : « Live » en anglais, « Online » ailleurs, « En línea » en espagnol.
+- « Légende » (le texte à coller sous une publication) : « caption », « bijschrift », « Text » en allemand
+  (`a74eb110e9`), « texto » en espagnol, « didascalia », « legenda ».
+- « Votre espace » : « your dashboard », « je omgeving », « Ihr Bereich », « tu panel », « la tua area », « a sua
+  área ».
+- « À choisir », « À fixer » : « to be set », « te kiezen » ou « te bepalen », « offen », « por elegir » ou « por
+  fijar », « da scegliere » ou « da fissare », « por escolher » ou « por definir ».

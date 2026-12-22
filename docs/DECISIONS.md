@@ -170,6 +170,18 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   marque » ne sont plus dans un formulaire, ni la barre de côté de l'illustration dans une navigation ; la phrase de
   Saro est transparente tant qu'elle est hors de l'écran (ses mots pâles s'allument quand elle y entre, comme avant).
   Aucun pixel ne change, aux quatre largeurs.
+- La création rapide (`/start/`, lot 11) : le parcours 2 de `UIUX/creation-rapide-tour-2-1.html`, relié à l'app,
+  dans les 7 langues. Au pixel, la question de l'heure ne diffère de la maquette que par son bouton « Réglages », à
+  1440 et 375 px : le panneau des essais et ses compteurs ne sont pas dans le site, ses choix après essai (« Voir ma
+  page » avant le compte, les trois lignes après le compte) y sont le parcours lui-même. Le champ du code n'a plus de
+  longueur maximale : le navigateur coupait un code collé avec son espace (« 517 654 ») ; le script garde les
+  6 premiers chiffres. Google et Apple ne s'affichent que si l'app les propose (`/api/start/config`), sinon le code par
+  e-mail reste seul. Dans les autres langues, l'euro se met devant le montant en anglais et en néerlandais, y compris
+  dans les champs du prix, et le « ? » qui suit l'adresse proposée perd l'espace du français. Un lieu dont le nom et la
+  ville sont les mêmes (« Mouscron - Moeskroen ») ne s'écrit qu'une fois. Le champ de l'adresse à partager est vide
+  dans la page et rempli par le script, comme les autres champs de l'événement. Pas encore là, pour le lot suivant : la
+  story Instagram, le vrai QR code, le rappel du lendemain à 18 h, la clé d'accès et la notification du premier billet
+  vendu.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

@@ -540,6 +540,9 @@ INCLURE_JS = {
     "Adam Janssens", "Camille", "Camille Renard", "Claes", "Dubois", "El Amrani", "Emma", "Emma Willems", "Hugo",
     "Hugo Simon", "Jade Mertens", "Lambert", "Louis Lambert", "Lucas", "Martens", "Nina Hermans", "Noah",
     "Noah Dubois", "Peeters", "Renard", "Sacha Lemaire", "Simon", "Tom Leclercq", "Yanis",
+    # la création rapide (sources/scripts/start.js)
+    "Votre organisation", "Heure", "Lieu", "Compte", "En ligne", "Copier", "${nom}, fait", "${nom}, en cours",
+    ". Infos et billets${nbsp}: ${url}",
 }
 
 

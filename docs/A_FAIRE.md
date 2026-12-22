@@ -117,8 +117,12 @@ site :
    - `/start` sous evoly.me (transition native entre les pages, prérendu par Chrome) : une page du site vitrine, qui
      appelle l'app (evoly.me et app.evoly.me sont le même site). Le cookie de session reste celui d'app.evoly.me,
      jamais posé sur tout evoly.me, où il partirait aussi vers `files.evoly.me` et les pages des organisateurs
-     (RG-AUTH-10). La page d'accueil lit le brouillon (localStorage de la même origine). Renvoyer l'en-tête
-     `Supports-Loading-Mode: credentialed-prerender` sur `/start`.
+     (RG-AUTH-10). La page d'accueil lit le brouillon (localStorage de la même origine). Fait le 22 décembre 2026
+     sur la branche du nouveau site (lot 11) : `/start/` dans les 7 langues, construite par `apps/web/build.py` à
+     partir de la maquette du parcours 2 et reliée à l'app (`apps/web/README.md`, « La création rapide »). La page
+     d'accueil et `/start/` ont la même origine : l'en-tête `Supports-Loading-Mode`, prévu quand `/start` était dans
+     l'app, n'est plus utile. Reste pour le lot 12 : renvoyer l'ancien `/start` de l'app vers celui du site et
+     précharger `/start/` depuis la barre.
    - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil ; sinon un code par e-mail, sans
      mot de passe (US-AUTH-07, RG-AUTH-09). Connexion faite dans l'app le 22 décembre 2026 sur la branche du nouveau
      site. À la publication, par le porteur : ajouter `https://evoly.me` aux origines JavaScript autorisées du client
@@ -130,8 +134,8 @@ site :
      barre, à la création du compte.
    - Publier ne demande plus Mollie ; en ligne, la vente d'un événement payant s'ouvre quand Mollie accepte les
      paiements, billets « bientôt en vente » d'ici là (RG-EVT-02, RG-ONB-03). Les détails laissés à plus tard empêchent
-     la publication (RG-ONB-06) ; création, détails et publication s'appellent depuis le site (`/api/start/*`). Côté
-     serveur, fait le 22 décembre 2026 sur la branche du nouveau site ; la page vient ensuite.
+     la publication (RG-ONB-06) ; création, détails et publication s'appellent depuis le site (`/api/start/*`). Fait
+     le 22 décembre 2026 sur la branche du nouveau site, côté serveur puis dans la page (lot 11).
    - Le partage à la publication (story Instagram, deux légendes), un seul rappel par e-mail sur demande (le
      lendemain à 18 h, annulable, désabonnement en un clic), la clé d'accès (WebAuthn) proposée après la publication
      aux comptes créés par e-mail, la notification du premier billet vendu.
@@ -140,8 +144,8 @@ site :
      d'Evoly (RG-BRD-03).
    - Plus tard : proposer d'abord les heures les plus choisies, quand il y aura des données.
 
-   Déjà connu : `/start` ne lit encore aucun des champs envoyés par la barre (`evenement`, `date`, `prix`), la barre
-   n'envoie pas la couleur choisie sur l'aperçu (ses boutons sont hors du formulaire). À demander à Mollie : l'accès aux
+   Le nouveau `/start/` lit ce que la barre envoie (`evenement`, `date`, `prix`, `couleur`). Les marches suivies et
+   les premiers tests A/B (point 2) restent à brancher sur cette page. À demander à Mollie : l'accès aux
    liens clients (Client Links), qui préremplissent l'inscription chez Mollie ; leur documentation les réserve aux
    partenaires enregistrés et demande un jeton d'accès avancé.
 

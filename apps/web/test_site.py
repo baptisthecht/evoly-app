@@ -32,6 +32,19 @@ def site():
     return _SITE["site"]
 
 
+def pages_traduites(pages):
+    """Les pages des 6 autres langues, celles du plan du site et la création rapide : (nom, langue, page)."""
+    for cle in build.PAGES:
+        for lg in build.langues_de(cle)[1:]:
+            yield f"{cle} ({lg})", lg, pages[build.fichier_de(cle, lg)]
+
+
+def langue_du_fichier(nom):
+    """La langue d'une page construite, d'après son fichier (« en/features/index.html » : en)."""
+    tete = nom.split("/")[0]
+    return tete if tete in plan.LANGUES[1:] else "fr"
+
+
 def tearDownModule():
     if _SITE:
         shutil.rmtree(_SITE["site"][0], ignore_errors=True)
@@ -115,9 +128,11 @@ class Pages(unittest.TestCase):
 
     def test_pages_codees(self):
         attendu = [plan.fichier(c, lg) for c in plan.CODEES for lg in plan.langues(c)]
+        attendu += [build.fichier_de("start", lg) for lg in plan.LANGUES]
         self.assertEqual(sorted(self.pages), sorted(attendu))
-        # 17 pages dans les 7 langues ; les pages par type, HelloAsso et les pages légales en français seulement
-        self.assertEqual(len(attendu), 17 * 7 + 11)
+        # 17 pages dans les 7 langues ; les pages par type, HelloAsso et les pages légales en français seulement ; la
+        # création rapide (/start, hors du plan du site) dans les 7 langues
+        self.assertEqual(len(attendu), 17 * 7 + 11 + 7)
 
     def test_poids_et_fichiers(self):
         for nom, html_ in self.pages.items():
@@ -138,9 +153,13 @@ class Pages(unittest.TestCase):
             self.assertIsNone(brut, f"{nom} : {sans_code[brut.start() - 40:brut.end() + 20] if brut else ''}")
 
     def test_liens(self):
+        starts = {build.fichier_de("start", lg) for lg in plan.LANGUES}
         for nom, html_ in self.pages.items():
             self.assertNotRegex(html_, r'(?:href|action|src)="[^"#]*\.html', nom)
-            self.assertIn(f'<a class="btn btn-primary btn-sm nav-cta" href="{build.START}">', html_)
+            if nom not in starts:
+                # le bouton de la barre mène à la création rapide de la langue de la page
+                cta = f'<a class="btn btn-primary btn-sm nav-cta" href="{build.start_de(langue_du_fichier(nom))}">'
+                self.assertIn(cta, html_, nom)
         for js in (self.dossier / "js").iterdir():
             texte = js.read_text(encoding="utf-8")
             self.assertNotIn("creation-rapide", texte, js.name)
@@ -172,7 +191,10 @@ class Pages(unittest.TestCase):
 
     def test_titres_et_descriptions(self):
         titres, descriptions = {}, {}
+        starts = {build.fichier_de("start", lg) for lg in plan.LANGUES}
         for nom, h in self.pages.items():
+            if nom in starts:
+                continue  # une étape du parcours, sans description, à ne pas trouver dans un moteur (classe Start)
             t = traduction.texte_brut(re.search(r"<title>(.*?)</title>", h).group(1))
             d = traduction.texte_brut(re.search(r'<meta name="description" content="([^"]*)"', h).group(1))
             self.assertTrue(t.endswith(" | Evoly"), nom)
@@ -255,31 +277,27 @@ class Langues(unittest.TestCase):
                 self.assertEqual(traduction.verifier(e["genre"], e["fr"], trad[i]), [], f"{lg} {i} : {trad[i][:80]!r}")
 
     def test_liens_vers_les_pages_de_la_langue(self):
-        for cle in plan.CODEES:
-            for lg in plan.langues(cle)[1:]:
-                h = self.pages[plan.fichier(cle, lg)]
-                for balise in re.findall(r"<a\b[^>]*>", h):
-                    m = re.search(r'\shref="(/[^"#?]*)', balise)
-                    if not m or "hreflang=" in balise:
-                        continue
-                    k = build.CHEMINS_FR.get(m.group(1))
-                    self.assertFalse(k and plan.chemin(k, lg), f"{cle} ({lg}) : lien français {balise}")
-                self.assertNotIn("helloasso", h.lower(), f"{cle} ({lg}) : HelloAsso n'est comparé qu'en français")
+        for nom, lg, h in pages_traduites(self.pages):
+            for balise in re.findall(r"<a\b[^>]*>", h):
+                m = re.search(r'\shref="(/[^"#?]*)', balise)
+                if not m or "hreflang=" in balise:
+                    continue
+                k = build.CHEMINS_FR.get(m.group(1))
+                self.assertFalse(k and plan.chemin(k, lg), f"{nom} : lien français {balise}")
+            self.assertNotIn("helloasso", h.lower(), f"{nom} : HelloAsso n'est comparé qu'en français")
 
     def test_scripts_et_donnees_dans_la_langue(self):
-        for cle in plan.CODEES:
-            for lg in plan.langues(cle)[1:]:
-                h = self.pages[plan.fichier(cle, lg)]
-                for url in re.findall(r'<script src="(/js/[^"]+)"', h):
-                    texte = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
-                    self.assertNotIn('"fr-BE"', texte, f"{cle} ({lg}) : {url}")
-                for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h):
-                    texte = ld.replace("<\\/", "</")
-                    for langue in re.findall(r'"inLanguage": "([^"]*)"', texte):
-                        self.assertEqual(langue, lg, f"{cle} ({lg})")
-                    for u in re.findall(r'"(https://evoly\.me/[^"#]*)', texte):
-                        k = build.CHEMINS_FR.get(u[len(plan.SITE):])
-                        self.assertFalse(k and plan.chemin(k, lg) and k != "accueil", f"{cle} ({lg}) : {u}")
+        for nom, lg, h in pages_traduites(self.pages):
+            for url in re.findall(r'<script src="(/js/[^"]+)"', h):
+                texte = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
+                self.assertNotIn('"fr-BE"', texte, f"{nom} : {url}")
+            for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h):
+                texte = ld.replace("<\\/", "</")
+                for langue in re.findall(r'"inLanguage": "([^"]*)"', texte):
+                    self.assertEqual(langue, lg, nom)
+                for u in re.findall(r'"(https://evoly\.me/[^"#]*)', texte):
+                    k = build.CHEMINS_FR.get(u[len(plan.SITE):])
+                    self.assertFalse(k and plan.chemin(k, lg) and k != "accueil", f"{nom} : {u}")
 
     def test_nombres_au_format_de_la_langue(self):
         # aucun nombre au format français : « € » après le nombre en anglais et en néerlandais, l'espace avant « % »
@@ -289,17 +307,15 @@ class Langues(unittest.TestCase):
         restes = {"en": [r"\d" + nb + "?€", r"\d" + nb + "%", milliers], "nl": [r"\d" + nb + "?€", r"\d" + nb + "%", milliers],
                   "de": [milliers], "es": [milliers], "it": [r"\d" + nb + "%", milliers],
                   "pt": [r"\d" + nb + "%", r"(?<!\d)\d" + nb + r"\d{3}(?!\d|" + nb + r"\d)", "\u202f|&#8239;"]}
-        for cle in plan.CODEES:
-            for lg in plan.langues(cle)[1:]:
-                h = self.pages[plan.fichier(cle, lg)]
-                textes = [re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", h, flags=re.S)]
-                for url in re.findall(r'<script src="(/js/[^"]+)"', h):
-                    js = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
-                    textes += [traduction.js_lire(x) for _, _, _, x in traduction.chaines_js(js)]
-                for motif in restes[lg]:
-                    for t in textes:
-                        m = re.search(motif, t)
-                        self.assertIsNone(m, f"{cle} ({lg}) : {t[max(0, m.start() - 40):m.end() + 20]!r}" if m else "")
+        for nom, lg, h in pages_traduites(self.pages):
+            textes = [re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", h, flags=re.S)]
+            for url in re.findall(r'<script src="(/js/[^"]+)"', h):
+                js = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
+                textes += [traduction.js_lire(x) for _, _, _, x in traduction.chaines_js(js)]
+            for motif in restes[lg]:
+                for t in textes:
+                    m = re.search(motif, t)
+                    self.assertIsNone(m, f"{nom} : {t[max(0, m.start() - 40):m.end() + 20]!r}" if m else "")
 
     def test_l_editeur_sur_la_page_a_propos(self):
         # rempli à la construction depuis les mentions légales ; masqué dans un aperçu
@@ -310,6 +326,92 @@ class Langues(unittest.TestCase):
         apercu = build.Site(apercu=True).page("apropos", "de")
         self.assertIn("[Prénom Nom]", apercu)
         self.assertTrue(legal.sans_editeur(apercu))
+
+
+class Start(unittest.TestCase):
+    """La création rapide (evoly.me/start, build.py page_start) : la maquette du parcours dans les 7 langues, hors du
+    plan du site, reliée à l'app. Le parcours lui-même s'essaie dans un navigateur, contre l'app (apps/web/README.md)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dossier, cls.pages = site()
+
+    def page(self, lg):
+        return self.pages[build.fichier_de("start", lg)]
+
+    def test_dans_chaque_langue(self):
+        self.assertEqual([build.start_de(lg) for lg in ("fr", "en")], ["/start/", "/en/start/"])
+        titres = set()
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            tete = h[: h.index("</head>")]
+            self.assertIn(f'<html lang="{lg}">', h, lg)
+            # une étape du parcours, pas une page à trouver dans un moteur (docs/SEO.md)
+            self.assertIn('<meta name="robots" content="noindex" />', tete, lg)
+            self.assertNotIn('rel="canonical"', tete, lg)
+            titres.add(re.search(r"<title>(.*?) \| Evoly</title>", tete).group(1))
+        self.assertEqual(len(titres), 7)
+        self.assertIn("<title>Créer mon événement | Evoly</title>", self.page("fr"))
+        self.assertIn("<title>Create my event | Evoly</title>", self.page("en"))
+
+    def test_hors_du_plan_du_site(self):
+        self.assertNotIn("/start", (self.dossier / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertNotIn("start", plan.CODEES)
+
+    def test_la_conf_et_les_scripts(self):
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            m = re.search(r'<script type="application/json" id="pf-conf">(.*?)</script>', h, re.S)
+            conf = json.loads(m.group(1).replace("<\\/", "</"))
+            self.assertEqual((conf["app"], conf["langue"], conf["base"]), (plan.APP, lg, "evoly.me"))
+            self.assertTrue(conf["themes"])
+            self.assertTrue(all(set(x) == {"c", "glow", "from", "to"} for x in conf["themes"]), lg)
+            self.assertEqual(len(re.findall(r'<script src="/js/start\.[0-9a-f]{10}\.js"></script>', h)), 1, lg)
+            self.assertEqual(len(re.findall(r'<script src="/js/suivi\.[0-9a-f]{10}\.js"></script>', h)), 1, lg)
+            self.assertNotIn("creation-rapide", h, lg)
+
+    def test_les_liens_menent_a_des_pages_du_site(self):
+        for lg in plan.LANGUES:
+            liens = re.findall(r'\shref="(/[^"#?]*)"', self.page(lg))
+            self.assertIn(plan.chemin("accueil", lg), liens, lg)  # le logo : l’accueil de la langue
+            for url in liens:
+                if url.startswith(("/js/", "/fonts/", "/img/")) or "." in url.rsplit("/", 1)[-1]:
+                    continue
+                fichier = "evoly-billetterie.html" if url == "/" else url.lstrip("/") + "index.html"
+                self.assertIn(fichier, self.pages, f"{lg} : {url}")
+
+    def test_traduite(self):
+        # ni texte français, ni l'espace insécable du français devant « ? ! : ; », ni date ou prix à la française
+        for lg in plan.LANGUES[1:]:
+            h = self.page(lg)
+            corps = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", h[h.index("<body"):], flags=re.S)
+            for fr in ("Créer mon événement", "Votre organisation", "Bal des Lumières", "bal-des-lumieres", "Mollie pour"):
+                self.assertNotIn(fr, corps, lg)
+            self.assertIsNone(re.search(r"(?:\u00a0|\u202f|&nbsp;|&#8239;)[?!:;]", corps), lg)
+            url = re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)
+            js = (self.dossier / url).read_text(encoding="utf-8")
+            for fr in ("Infos et billets", "Tout est sur", "Il reste", '"fr-BE"'):
+                self.assertNotIn(fr, js, lg)
+
+    def test_l_euro_a_la_place_de_la_langue(self):
+        # devant le montant en anglais et en néerlandais, champ du prix compris ; après, ailleurs
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            devant = lg in ("en", "nl")
+            self.assertEqual('<span class="affix-t">€</span><input id="e-prix"' in h, devant, lg)
+            self.assertEqual('<span class="t-k" id="p-ap-u">€</span><input id="p-autre-prix"' in h, devant, lg)
+
+    def test_l_app_d_un_apercu(self):
+        # --app : l'aperçu appelle une app de développement (le parcours se teste en local, contre localhost:3002)
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            build.construire(d, apercu=True, cles=["start"], langues=["fr"], app="http://localhost:3002")
+            page = (d / "start" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('"app": "http://localhost:3002"', page)
+            self.assertNotIn(plan.APP, page)
+        for argv in (["--app", "http://localhost:3002"], ["--apercu", "x", "--app", "http://localhost:3002/x"]):
+            with self.assertRaises(SystemExit):
+                build.main(argv)
 
 
 class Legales(unittest.TestCase):

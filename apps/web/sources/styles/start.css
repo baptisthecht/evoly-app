@@ -1,0 +1,1964 @@
+/* Création rapide : la suite de la barre « Créer mon événement » (maquettes du 19 décembre 2026).
+   Se charge après les styles de la page d'accueil validée : jetons, composants et système, puis le haut de page, qui
+   porte l'iPhone et le billet repris tels quels. Rien de nouveau dans le système : des assemblages de ses pièces. */
+
+.pf {
+  --top: 4rem;
+  --marge-pf: clamp(1.25rem, 4vw, 3rem);
+  background: var(--bg);
+}
+.pf [hidden] {
+  display: none !important;
+}
+
+/* ---------- La barre de l'application : le logo, et l'entrée des organisateurs déjà inscrits ---------- */
+.pf-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  /* Le texte très agrandi (réglage du téléphone) : « Se connecter » passe sous le logo plutôt que de sortir de l'écran
+     (voir la requête pf-top plus bas) */
+  flex-wrap: wrap;
+  container: pf-top / inline-size;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  min-height: var(--top);
+  padding-block: var(--s-2);
+  padding-inline: var(--marge-pf);
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.pf-top .brand {
+  display: inline-flex;
+  /* La première ligne garde la hauteur de la barre : si « Se connecter » passe dessous, il passe aussi sous le bouton
+     Réglages de la maquette (même hauteur qu'avant à la taille ordinaire) */
+  align-items: center;
+  min-height: calc(var(--top) - 2 * var(--s-2));
+  --logo-anneau: var(--brand);
+}
+.pf-top .logo {
+  width: 7.25rem;
+  height: 1.375rem;
+}
+.pf-top .t-k {
+  gap: var(--s-3);
+}
+/* À la taille ordinaire, « Se connecter » ne fait jamais passer la barre sur deux lignes : il prend la place qui reste,
+   calé à droite (à 320 px, il empiète un peu sur l'écart qui le sépare du logo) ; quand la place entre les marges passe
+   sous 14 rem (le texte agrandi d'au moins un quart, au téléphone), il passe sous le logo, calé à gauche */
+.pf-top > .t-k {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: flex-end;
+}
+@container pf-top (width < 14rem) {
+  .pf-top > .t-k {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (width < 30em) {
+  .pf-top .pf-q-k {
+    display: none;
+  }
+}
+/* Texte très agrandi sur un écran étroit (20em suit la taille de police du navigateur) : la barre passe à la ligne et
+   ne colle plus en haut, rien ne sort de l'écran */
+@media (width < 20em) {
+  .pf-top {
+    position: static;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--top);
+    padding-block: var(--s-3);
+  }
+  .pf-edit {
+    top: 0;
+  }
+  .pf .pf-tune-b,
+  .pf .pf-tune {
+    position: absolute;
+  }
+  /* Le logo n'est pas du texte à agrandir : il garde sa taille et laisse la place au bouton des réglages */
+  .pf-top .logo {
+    width: 116px;
+    height: 22px;
+  }
+}
+
+/* ---------- La page : le formulaire à gauche, l'aperçu à droite, qui reste à l'écran ---------- */
+.pf-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: var(--s-7) var(--marge-pf) var(--s-9);
+}
+.pf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 31rem) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: start;
+}
+.pf-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  min-width: 0;
+}
+.pf-vis-wrap {
+  position: sticky;
+  top: calc(var(--top) + var(--s-5));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  height: clamp(32rem, calc(100dvh - var(--top) - var(--s-7) - var(--s-5)), 52rem);
+}
+.pf-vis-wrap .hx-vis {
+  position: relative;
+  grid-area: auto;
+  height: auto;
+  min-height: 0;
+}
+.pf-cap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-cap .ic {
+  width: 1rem;
+  height: 1rem;
+}
+.pf-cap b {
+  font-weight: 500;
+  color: var(--ink);
+}
+/* La scène ne montre que ce qui existe : la page, le billet ; ni vente ni pastilles avant la publication */
+.pf .it-notif,
+.pf .sc-tile {
+  display: none;
+}
+/* Au téléphone et sur tablette : le billet seul, en haut, à la place de la scène */
+.pf-mini,
+.pf-mini-cap {
+  display: none;
+}
+@media (width < 62.5em) {
+  .pf-mini-cap {
+    display: flex;
+    margin-top: calc(var(--s-4) * -1);
+  }
+  .pf-main {
+    padding-top: var(--s-5);
+  }
+  .pf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .pf-vis-wrap {
+    display: none;
+  }
+  .pf-mini {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    padding: var(--s-5) 0 var(--s-4);
+    border-radius: var(--r-xl);
+    corner-shape: var(--corner);
+    background: radial-gradient(closest-side, #e9e9ee 0%, rgb(233 233 238 / 0.55) 55%, rgb(233 233 238 / 0) 100%);
+  }
+  .pf-mini .pzw {
+    --s: 0.62;
+    rotate: -3deg;
+  }
+}
+@media (width < 23em) {
+  .pf-mini .pzw {
+    --s: 0.54;
+  }
+}
+/* Au téléphone (et sur un écran bas), la question d'abord : le rappel et sa pastille de couleur suffisent, le billet
+   s'efface (retour de la relecture : il poussait la première question sous le pli) */
+@media (width < 48em), (width < 62.5em) and (height < 45em) {
+  .pf-mini,
+  .pf-mini-cap {
+    display: none;
+  }
+}
+
+/* ---------- Les mots ---------- */
+.pf-k {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.pf-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.45rem + 1.7vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.pf-lead {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.pf-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+/* ---------- Ce que la barre a apporté : rappelé, modifiable ---------- */
+.pf-recap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-4) var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.pf-recap .pf-sw {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  corner-shape: var(--corner);
+  background:
+    radial-gradient(120% 90% at 85% 10%, var(--c-glow, #3b6dff) 0%, transparent 60%),
+    linear-gradient(160deg, var(--c-from, #1a2a66), var(--c-to, #0b1230));
+}
+.pf-recap b {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-recap .t-k {
+  overflow-wrap: anywhere;
+}
+.pf-recap-x {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.pf-recap-x .field {
+  width: 100%;
+}
+.pf-recap-x .field input,
+.pf-recap-x .pf-date {
+  background: var(--bg);
+}
+
+/* Le bouton de date : un champ qui ouvre le calendrier maison de la page d'accueil */
+.pf-date {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  height: var(--h-l);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--ink-mute);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pf-date:hover {
+  border-color: var(--ink);
+}
+/* À la hauteur d'un champ (50 px), sur une ligne ; en erreur, le filet rouge des champs */
+.pf-date-v {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-date[aria-invalid="true"] {
+  border-color: var(--danger-deep);
+}
+.pf-date .is-ph {
+  color: var(--ink-soft);
+}
+/* Au téléphone, la date et le prix l'un sous l'autre : la date courte tient alors sur sa ligne */
+@media (width < 30em) {
+  .pf .fields .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pf-date .ic {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Les blocs du formulaire : des sections à filets, jamais des cartes empilées ---------- */
+.pf-blk {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.pf-blk > .h-block {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.pf-blk > .h-block .pf-n {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.pf .field {
+  width: 100%;
+}
+.pf-label {
+  display: block;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- L'heure : des puces, un seul choix ; « Autre heure » ouvre un champ ---------- */
+.pf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.pf-chips .chip {
+  min-width: 4rem;
+  justify-content: center;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pf-autre {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pf-autre input {
+  box-sizing: border-box;
+  width: 9rem;
+  min-height: var(--h-m);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--ink-mute);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* ---------- Le lieu : une recherche, une liste de suggestions (la ville vient avec) ---------- */
+.pf-combo {
+  position: relative;
+}
+.pf-combo .affix {
+  background: var(--bg);
+}
+.pf-list {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  max-height: 18.5rem;
+  overflow: auto;
+  box-shadow:
+    0 0 0 1px rgb(18 18 22 / 0.06),
+    0 12px 32px rgb(18 18 22 / 0.12);
+}
+.pf-list .menu-item {
+  min-height: 3.25rem;
+  align-items: center;
+  text-align: start;
+  cursor: pointer;
+}
+.pf-list .menu-item > span {
+  display: grid;
+  min-width: 0;
+}
+.pf-list .menu-item b {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-list .menu-item small {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-list .menu-item[aria-selected="true"] {
+  background: var(--surface);
+}
+.pf-list .pf-none {
+  margin: 0;
+  padding: var(--s-3);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-picked {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-picked .state-ic {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---------- Le compte : Google, Apple, ou un code par e-mail ; pas de mot de passe ---------- */
+.pf-social {
+  display: grid;
+  gap: var(--s-3);
+}
+/* Google et Apple : deux boutons secondaires de même poids, chacun avec son logo officiel, 10 px avant le texte */
+.pf .btn-tiers {
+  gap: 0.625rem;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink-mute);
+}
+.pf .btn-tiers:hover {
+  background: var(--surface);
+}
+.pf .btn-tiers svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.pf .btn-tiers .pf-pomme {
+  width: auto;
+  height: 1.1875rem;
+  aspect-ratio: 6.85 / 8;
+  margin-top: -0.1875rem;
+}
+.pf-mail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-3);
+}
+.pf-mail .btn {
+  white-space: nowrap;
+}
+@media (width < 30em) {
+  .pf-mail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-mail .btn {
+    width: 100%;
+  }
+}
+.pf-legal {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.pf-legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.pf-code {
+  display: grid;
+  gap: var(--s-4);
+}
+.pf-code-in {
+  box-sizing: border-box;
+  width: min(100%, 14rem);
+  min-height: 3.5rem;
+  padding: 0 0 0 0.5em;
+  border: 1px solid var(--ink-mute);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+.pf-code-in:focus {
+  border-color: var(--ink);
+}
+.pf-code-in[aria-invalid="true"] {
+  border-color: var(--danger-deep);
+}
+.pf-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.pf-busy {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--ink-soft);
+}
+/* Déjà inscrit : à quelle organisation ajouter l'événement */
+.pf-orgs {
+  display: grid;
+  gap: var(--s-3);
+}
+.pf-orgs .option {
+  justify-self: stretch;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* La fenêtre de Google ou d'Apple, simulée : un choix de compte */
+.pf-prov {
+  width: min(100% - 2rem, 25rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgb(18 18 22 / 0.24);
+}
+.pf-prov::backdrop {
+  background: rgb(18 18 22 / 0.4);
+}
+.pf-prov-in {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6);
+}
+.pf-prov-k {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.pf-prov-k svg {
+  width: 1rem;
+  height: 1rem;
+}
+.pf-acct {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pf-acct:hover {
+  border-color: var(--ink-mute);
+}
+.pf-acct .pf-pic {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #5b6b8c;
+  color: #ffffff;
+  font-weight: 500;
+}
+.pf-acct b {
+  display: block;
+  font-weight: 500;
+}
+.pf-acct small {
+  display: block;
+  overflow: hidden;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+}
+
+/* ---------- Une question à la fois (parcours 2) ---------- */
+.pf-q-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+.pf-q-top > .stack {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.pf-q-top .steps {
+  --n: 4;
+}
+.pf-q-top .steps li {
+  font-size: 0;
+}
+.pf-q-k {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.pf-q-body {
+  display: grid;
+  gap: var(--s-5);
+}
+.pf-q-body .pf-chips .chip {
+  min-height: 3.125rem;
+  min-width: 5rem;
+  font-size: 1rem;
+}
+.pf-q-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+}
+.pf-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Une étape qui arrive : un fondu court, rien sous « mouvement réduit » ---------- */
+.pf-step {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.pf-step.is-in {
+  animation: pf-in 0.32s var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+@keyframes pf-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-step.is-in {
+    animation: none;
+  }
+}
+
+/* ---------- Sur la page (parcours 4) : la page de vente elle-même, en brouillon, qui se complète sur place ---------- */
+.pf-edit {
+  position: sticky;
+  top: var(--top);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--marge-pf);
+  background: var(--encre);
+  color: #ffffff;
+}
+.pf-edit p {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+@media (width < 25em) {
+  .pf-edit .state {
+    display: none;
+  }
+}
+.pf-edit .pf-edit-k {
+  color: rgb(255 255 255 / 0.72);
+}
+.pf-edit .btn {
+  flex: none;
+}
+.pf-edit .state {
+  --state-bg: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+@media (width < 40em) {
+  .pf-edit .pf-edit-k {
+    display: none;
+  }
+}
+.pf-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--s-6) var(--marge-pf) var(--s-9);
+  --org: var(--c, #1e6bff);
+  --org-ink: var(--c-ink, #ffffff);
+  --org-glow: var(--c-glow, #3b6dff);
+  --org-from: var(--c-from, #1a2a66);
+  --org-to: var(--c-to, #0b1230);
+}
+.pf-page .org-head {
+  padding: 0 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.pf-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: start;
+  padding-top: var(--s-6);
+}
+.pf-page .ev-cover {
+  aspect-ratio: 4 / 3;
+}
+/* La couverture suit la lecture pendant qu'on complète la colonne de droite */
+@media (width >= 56em) {
+  .pf-page-grid .ev-cover {
+    position: sticky;
+    top: calc(var(--top) + 4.25rem + var(--s-5));
+  }
+}
+/* Les cinq puces de l'heure tiennent sur une ligne dans les blocs à compléter */
+.pf-todo .chip {
+  padding-inline: 0.75rem;
+}
+.pf-page .ev-cover .cover-t {
+  font-size: clamp(2.25rem, 1.2rem + 3vw, 4rem);
+  overflow-wrap: anywhere;
+}
+.pf-page .ev-info {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+}
+.pf-page .pf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.pf-page .ev-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  margin: 0;
+}
+.pf-page .ev-line > .ic {
+  margin-top: 0.1875rem;
+  color: var(--ink-soft);
+}
+.pf-page .ev-line > div {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+/* Ce qui reste à compléter se voit tout de suite : un fond gris et le mot « à compléter » ; jamais de rose */
+.pf-todo {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.pf-todo > .pf-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.pf-todo > .pf-label small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.pf-page .tickets {
+  gap: var(--s-4);
+}
+.pf-page .buy > li {
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.pf-page .pf-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--surface);
+}
+.pf-page .pf-buy b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+/* L'encadré d'achat est un aperçu : il le dit */
+.pf-page .pf-buy .pf-buy-k {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.pf-page .pf-buy .btn-primary {
+  background: var(--org);
+  color: var(--org-ink);
+}
+@media (width < 62.5em) {
+  .pf-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .pf-page .ev-cover {
+    aspect-ratio: 16 / 10;
+  }
+}
+/* La feuille du compte : une fenêtre au centre, une feuille au bas de l'écran au téléphone */
+.pf-sheet {
+  width: min(100% - 2rem, 28rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgb(18 18 22 / 0.24);
+  overflow: auto;
+}
+.pf-sheet::backdrop {
+  background: rgb(18 18 22 / 0.4);
+}
+.pf-sheet-in {
+  position: relative;
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6);
+}
+.pf-sheet .dialog-x {
+  position: absolute;
+  top: var(--s-5);
+  right: var(--s-5);
+}
+@media (width < 40em) {
+  .pf-sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+  }
+}
+
+/* ---------- Dans l'espace organisateur : l'événement créé, et ce qui reste ---------- */
+.pf-app {
+  min-height: 100dvh;
+  background: var(--surface);
+}
+.pf-app .window.app {
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* La fenêtre de la page d'accueil se fond en bas et coupe ce qui dépasse ; l'application, elle, défile en entier */
+.pf-app .app-main {
+  overflow: visible;
+}
+.pf-app .app-main::after {
+  content: none;
+}
+.pf-app .app-content {
+  max-width: 50rem;
+}
+.pf-done {
+  display: grid;
+  gap: var(--s-6);
+}
+.pf-next {
+  display: grid;
+  gap: var(--s-4);
+}
+.pf-next .cluster .btn {
+  flex: none;
+}
+.pf-check {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-check li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.pf-check li:last-child {
+  border-bottom: 0;
+}
+.pf-check .state-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pf-check .pf-dot {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px dashed var(--ink-mute);
+  border-radius: 50%;
+}
+.pf-check b {
+  display: block;
+  font-weight: 500;
+}
+.pf-check small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-fill {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-4) 0 var(--s-5);
+}
+/* Ce qui reste avant de publier (parcours 3) : l'intitulé, puis de quoi le remplir juste dessous */
+.pf-reste li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  row-gap: var(--s-3);
+  padding-block: var(--s-4);
+}
+.pf-reste li > :first-child {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.5rem;
+}
+.pf-reste li > b {
+  line-height: 1.5rem;
+}
+.pf-reste .pf-fill {
+  grid-column: 2;
+  padding: 0;
+}
+.pf-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-3);
+}
+.pf-share .affix {
+  background: var(--bg);
+}
+.pf-share-k {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+/* Au téléphone : pas de barre en haut, la barre d'onglets blanche en bas (docs/INTERFACE.md), le titre en 28 px */
+.pf-tabs {
+  display: none;
+}
+@media (width < 62.5em) {
+  .pf-app .side {
+    display: none;
+  }
+  .pf-app .window.app {
+    display: block;
+  }
+  .pf-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-1);
+    padding: 0.375rem var(--s-2) calc(0.375rem + env(safe-area-inset-bottom));
+    background: var(--bg);
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+  .pf-tabs a {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.1875rem;
+    min-width: 0;
+    min-height: 3rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .pf-tabs a span {
+    max-width: 100%;
+    line-height: 1.15;
+    text-align: center;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .pf-tabs a[aria-current="page"] {
+    color: var(--ink);
+  }
+  .pf-tabs .ic {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .pf-app .app-content {
+    padding-bottom: calc(var(--s-7) + 3.75rem + env(safe-area-inset-bottom));
+  }
+}
+@media (width < 30em) {
+  .pf-share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Les marges du téléphone (16 px), les champs sur toute la largeur */
+  .pf-app .page-head {
+    padding: var(--s-5) var(--s-4) 0;
+  }
+  .pf-app .app-content {
+    padding-inline: var(--s-4);
+  }
+  .pf-app .inset {
+    padding: var(--s-4);
+  }
+  .pf-app .h-screen {
+    font-size: 1.75rem;
+  }
+}
+/* « Plus tard » : la carte de Mollie se réduit à un rappel */
+.pf-later {
+  display: grid;
+  gap: var(--s-3);
+}
+/* Le code QR de la page, à imprimer */
+.pf-qr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.pf-qr svg {
+  width: 6rem;
+  height: 6rem;
+  fill: var(--ink);
+}
+.pf-qr b {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+[data-partage-k]:empty {
+  display: none;
+}
+
+/* ---------- Réglages de la maquette : un bouton flottant, un panneau qu'on cache ---------- */
+.pf-tune-b {
+  position: fixed;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 40;
+  box-shadow: 0 8px 24px rgb(18 18 22 / 0.16);
+}
+/* Au téléphone, l'outil de la maquette se réduit à son pictogramme et se range dans la barre du haut, à droite : il ne
+   passe plus sur les champs ni sur les boutons (retour de la relecture) ; dans l'espace organisateur, il reste en haut de
+   la page et défile avec elle */
+@media (width < 40em) {
+  .pf-tune-b {
+    top: calc((var(--top) - var(--h-m)) / 2);
+    right: var(--marge-pf);
+    bottom: auto;
+    width: var(--h-m);
+    padding: 0;
+    justify-content: center;
+    box-shadow: none;
+  }
+  .pf[data-p] .pf-top {
+    padding-right: calc(var(--marge-pf) + var(--h-m) + var(--s-3));
+  }
+  .pf-app:not([hidden]) ~ .pf-tune-b,
+  .pf-app:not([hidden]) ~ .pf-tune {
+    position: absolute;
+  }
+  .pf-app .page-head {
+    padding-right: calc(var(--s-4) + var(--h-m) + var(--s-3));
+  }
+  .pf-tune-b .pf-tune-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* La suggestion de correction de l'adresse e-mail */
+.pf-suggest {
+  display: block;
+  grid-column: 1 / -1;
+}
+.pf-suggest .pf-link {
+  font-weight: 500;
+}
+.pf-tune {
+  position: fixed;
+  right: var(--s-4);
+  bottom: calc(var(--s-4) + var(--h-m) + var(--s-3));
+  z-index: 40;
+  box-sizing: border-box;
+  width: min(100vw - 2rem, 22rem);
+  max-height: calc(100dvh - var(--top) - 6rem);
+  overflow: auto;
+  margin: 0;
+  padding: var(--s-5);
+  border: 0;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgb(18 18 22 / 0.06),
+    0 18px 48px rgb(18 18 22 / 0.18);
+}
+@media (width < 40em) {
+  .pf-tune {
+    top: calc(var(--top) + var(--s-2));
+    bottom: auto;
+  }
+}
+.pf-tune-in {
+  display: grid;
+  gap: var(--s-5);
+}
+.pf-tune fieldset {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pf-tune legend {
+  margin-bottom: var(--s-2);
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.pf-tune .segmented {
+  display: flex;
+}
+.pf-tune .segmented button {
+  flex: 1;
+}
+.pf-tune .sw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.pf-count {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.pf-count b {
+  font-variant-numeric: tabular-nums;
+}
+.pf-tune-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  font-size: 0.875rem;
+}
+
+/* ---------- Couleurs forcées : les repères restent visibles ---------- */
+@media (forced-colors: active) {
+  .pf-recap,
+  .pf-todo,
+  .pf-count {
+    border: 1px solid CanvasText;
+  }
+  .chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* La scène peut dépasser de sa colonne (ombres, billet incliné) : on la coupe au bord de la page, sans barre de défilement */
+.pf-main {
+  overflow-x: clip;
+}
+
+/* Jamais de contour noir au clic (retour du porteur) : l'anneau n'apparaît qu'au clavier ; au clic, le champ actif
+   garde seulement son filet encre */
+:root:not([data-kbd]) :focus-visible,
+:root:not([data-kbd]) .affix:has(:focus-visible) {
+  outline: none;
+}
+/* Un bouton qui se lit comme un lien, dans une phrase */
+.pf-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Les grilles d'une colonne gardent la largeur de leur parent, même avec un texte très agrandi (relecture) */
+.pf-blk,
+.pf-page .tickets,
+.pf-recap-x,
+.pf-q-body,
+.pf-step,
+.pf-todo,
+.pf-page .ev-line > div,
+.pf-done,
+.pf-next,
+.pf-fill {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-todo > .pf-label {
+  flex-wrap: wrap;
+}
+/* Deux champs côte à côte gardent leurs lignes en haut : le bouton de date s'aligne sur le prix (sinon la grille
+   étirée donne la place en trop au libellé de la date) */
+.pf .fields .two > .field {
+  align-content: start;
+}
+/* Texte très agrandi sur un écran étroit (200 % à 320 px) : un mot trop long pour la ligne se coupe, avec un trait
+   d'union ; les puces passent à la ligne ; la page de vente rend la place de ses pictogrammes */
+@media (width < 20em) {
+  .pf {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .pf .chip {
+    height: auto;
+    min-height: var(--h-m);
+    padding-block: var(--s-2);
+    white-space: normal;
+  }
+  .pf-page .ev-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-page .ev-line > .ic {
+    display: none;
+  }
+  .pf-todo {
+    padding: var(--s-3);
+  }
+  .pf-page .org-head {
+    flex-wrap: wrap;
+  }
+  .pf-page .org-name {
+    min-width: 0;
+    white-space: normal;
+  }
+  .pf-page .pf-buy .btn {
+    flex: 1 0 100%;
+    padding-inline: var(--s-3);
+  }
+}
+
+/* =====================================================================================================================
+   Tour 2 (19 décembre 2026) : le parcours 2 optimisé pour la conversion, relié à la page d'accueil
+   ===================================================================================================================== */
+
+/* L'avancement : six repères. Le rail reste gris, un trait encre le remplit : en entier quand c'est fait, au tiers pour
+   l'étape en cours. À l'arrivée depuis l'accueil, les trois repères de la barre se remplissent l'un après l'autre. */
+.pf-steps li {
+  position: relative;
+}
+.pf-steps .is-done::before,
+.pf-steps [aria-current="step"]::before {
+  background: var(--surface-2);
+}
+.pf-steps li::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.25rem;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s var(--ease-out);
+}
+.pf-steps [aria-current="step"]::after {
+  transform: scaleX(0.34);
+}
+.pf-steps .is-done::after {
+  transform: scaleX(1);
+}
+.pf-go .pf-steps li::after {
+  transition-delay: calc(0.18s + var(--k, 0) * 0.08s);
+}
+
+/* « Plus tard » : sous la question, un bouton discret */
+.pf-q-later {
+  display: flex;
+}
+
+/* L'adresse de la page, libre : la pastille d'un état positif du système */
+.pf-addr b {
+  overflow-wrap: anywhere;
+}
+
+/* La création : trois lignes qui se cochent */
+.pf-creation {
+  display: grid;
+  gap: var(--s-4);
+}
+.pf-creating {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-creating li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+  transition: color 0.2s var(--ease-out);
+}
+.pf-creating li.is-ok {
+  color: var(--ink);
+}
+.pf-creating .pf-dot,
+.pf-creating .pf-cr-ok {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pf-creating .pf-dot {
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink-mute);
+  border-radius: 50%;
+}
+.pf-creating .state-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  animation: pf-tampon 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.pf-creating b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+@keyframes pf-tampon {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* L'invite One Tap de Google (simulée) : en haut à droite à l'ordinateur, en bas au téléphone */
+.pf-onetap {
+  position: fixed;
+  top: calc(var(--top) + var(--s-3));
+  right: var(--s-4);
+  z-index: 60;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--s-3);
+  width: min(22.5rem, 100% - 2 * var(--s-4));
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    0 12px 32px rgb(18 18 22 / 0.14),
+    0 2px 6px rgb(18 18 22 / 0.08);
+  animation: pf-in 0.32s var(--ease-out) both;
+}
+.pf-onetap-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pf-onetap-h > svg:first-child {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.pf-onetap-h p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.pf-onetap-a {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pf-onetap-a b {
+  display: block;
+  font-weight: 500;
+}
+.pf-onetap-a small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-onetap .pf-pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #5b6b8c;
+  color: #ffffff;
+  font-weight: 500;
+}
+.pf-onetap-k {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+@media (width < 48em) {
+  .pf-onetap {
+    top: auto;
+    right: var(--s-3);
+    bottom: var(--s-3);
+    left: var(--s-3);
+    width: auto;
+  }
+}
+
+/* Ce qui reste avant de publier : la valeur choisie sous chaque détail fait, la suggestion d'organisation */
+.pf-reste .pf-reste-v {
+  grid-column: 2;
+  margin-top: calc(var(--s-3) * -1);
+}
+.pf-sugg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+}
+
+/* L'événement créé : la pastille se pose, les blocs arrivent l'un après l'autre (une fois, moins d'une seconde) */
+.pf-app.is-new .notice .state-ic {
+  animation: pf-tampon 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+.pf-app.is-new .pf-done > * {
+  animation: pf-in 0.42s var(--ease-out) both;
+}
+.pf-app.is-new .pf-done > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.pf-app.is-new .pf-done > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.pf-app.is-new .pf-done > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+/* ---------- L'arrivée depuis la page d'accueil (classe posée dans le <head>, jamais sous « mouvement réduit ») ---------- */
+@property --px {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --py {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.pf .sc {
+  transition:
+    --px 0.7s var(--ease-out),
+    --py 0.7s var(--ease-out);
+}
+.pf-top {
+  transition: box-shadow 0.4s var(--ease-out);
+}
+.pf-arrive .pf-top {
+  box-shadow: none;
+}
+.pf-arrive .pf-step > *,
+.pf-arrive .pf-top .t-k,
+.pf-arrive .pf-cap,
+.pf-arrive .pf-mini,
+.pf-arrive .pf-tune-b,
+.pf-arrive .pf-vis-wrap .hx-vis,
+.pf-arrive .pf-vis-wrap .hx-vis::before {
+  opacity: 0;
+}
+.pf-go .pf-step > *,
+.pf-go .pf-mini {
+  animation: pf-monte 0.5s var(--ease-out) both;
+}
+.pf-go .pf-step > :nth-child(1) {
+  animation-delay: 0.04s;
+}
+.pf-go .pf-step > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.pf-go .pf-step > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.pf-go .pf-top .t-k,
+.pf-go .pf-cap,
+.pf-go .pf-tune-b {
+  animation: pf-fondu 0.4s var(--ease-out) 0.34s both;
+}
+.pf-go:not(.pf-flip) .pf-vis-wrap .hx-vis {
+  animation: pf-fondu 0.5s var(--ease-out) 0.06s both;
+}
+.pf-go .pf-vis-wrap .hx-vis::before {
+  animation: pf-fondu 0.6s var(--ease-out) 0.3s both;
+}
+@keyframes pf-monte {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes pf-fondu {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-onetap,
+  .pf-creating .state-ic,
+  .pf-app.is-new .notice .state-ic,
+  .pf-app.is-new .pf-done > * {
+    animation: none;
+  }
+  .pf-steps li::after {
+    transition: none;
+  }
+}
+
+/* Tour 2 : la barre du haut et la page reprennent les marges et la hauteur de la barre de la page d'accueil. Au passage
+   de l'une à l'autre, le logo reste au même endroit et à la même taille ; la question part du bord du titre de l'accueil. */
+.pf {
+  --top: 3.5rem;
+}
+.pf-top {
+  padding-inline: max(var(--marge), (100% - var(--contenu)) / 2);
+}
+@media (width >= 20em) {
+  .pf-top .logo {
+    width: 6.5rem;
+    height: 1.225rem;
+  }
+}
+.pf-main {
+  width: min(100% - 2 * var(--marge), var(--contenu));
+  max-width: none;
+  padding-inline: 0;
+}
+/* « Plus tard » : le mot s'aligne sur le bord de la question (le bouton discret garde sa marge intérieure au survol) */
+.pf-q-later .btn-ghost {
+  margin-inline-start: -1.125rem;
+}
+/* Un nom d'événement long, ou un texte très agrandi : la question se coupe en fin de ligne plutôt que de sortir */
+.pf-q {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  overflow-wrap: break-word;
+}
+
+/* ---------- Relecture du tour 2 ---------- */
+/* F2 : l'initiale de l'organisation prend l'encre de la couleur choisie (blanc ou encre, le meilleur contraste) */
+.pf .org-mark {
+  color: var(--c-ink, #ffffff);
+}
+/* La mention des conditions dans l'invite One Tap simulée */
+.pf-onetap-k a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+/* « Autre prix » : le champ, l'unité et « Continuer » sur une ligne ; le message d'erreur en dessous */
+.pf-autre-prix {
+  flex-wrap: wrap;
+}
+.pf-autre-prix input {
+  width: 7rem;
+}
+.pf-autre-prix .field-err {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---------- Propositions retenues le 20 décembre 2026 ---------- */
+
+/* Réglages : les propositions à essayer, sous un filet */
+.pf-tune-h {
+  margin: 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* 18 : la création directe, un indicateur devant le titre (en ligne : le titre garde ses espaces) */
+.pf-cr-t .spin {
+  display: inline-block;
+  margin-right: var(--s-3);
+  vertical-align: -0.125em;
+  color: var(--ink-soft);
+}
+
+/* 10 : « Voir ma page », sous l'aperçu ; la page à plat dans une fenêtre */
+.pf-cap .pf-voir-b {
+  margin-left: var(--s-2);
+  font-size: inherit;
+}
+.pf-voir {
+  width: min(100% - 2rem, 26rem);
+}
+.pf-voir-in {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+.pf-voir-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.pf-voir-h .h-block {
+  margin: 0;
+}
+.pf-voir-k {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.pf-voir-ecran {
+  display: flex;
+  justify-content: center;
+}
+.pf-voir-ecran .screen {
+  --z: var(--vz, 0.7);
+  display: flex;
+  flex-direction: column;
+  width: 24.5625rem;
+  height: 53.25rem;
+  box-shadow: 0 0 0 calc(1px / var(--z)) var(--line);
+}
+
+/* Au téléphone (et sur un écran bas), l'aperçu du billet s'efface : « Voir ma page » passe en haut de la question */
+.pf-q-top .pf-voir-q {
+  display: none;
+}
+@media (width < 48em), (width < 62.5em) and (height < 45em) {
+  .pf-q-top .pf-voir-q {
+    display: inline-flex;
+    align-self: center;
+    margin-left: auto;
+    font-size: 0.875rem;
+  }
+  /* Le lien sur la ligne de « Retour », à droite, les étapes dessous : seul sur sa ligne, il poussait « Continuer avec
+     Google » sous le pli à 320 × 640 */
+  .pf-q-top:has(> .pf-voir-q:not([hidden])) > .stack {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* Un mot trop long pour la ligne (texte très agrandi) se coupe à une césure plutôt qu'au milieu */
+.pf-q {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+/* Une adresse longue (le relais d'Apple) passe à la ligne */
+[data-o="email"] {
+  overflow-wrap: anywhere;
+}
+/* « Voir ma page » : le nom de l'événement passe à la ligne, comme sur la vraie page */
+.pf-voir .pf-voir-ecran .h-screen {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: balance;
+}
+
+/* 20 : publier, puis ouvrir la vente ; 21 : partager (story, légendes) */
+.pf-vente {
+  display: grid;
+  gap: var(--s-4);
+  padding-bottom: var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+/* La vente ouverte (premier billet simulé) : plus rien à dire sur Mollie, le bloc et son filet disparaissent */
+.pf-vente:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.pf-legendes {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.pf-legende {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  corner-shape: var(--corner);
+  background: var(--bg);
+}
+.pf-legende p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pf-story {
+  width: min(100% - 2rem, 22rem);
+}
+.pf-story-img {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(100%, 14rem);
+  aspect-ratio: 9 / 16;
+  padding: var(--s-5) var(--s-4);
+  border-radius: var(--r-lg);
+  corner-shape: var(--corner);
+  background:
+    linear-gradient(to top, var(--c-voile, transparent) 0%, var(--c-voile, transparent) 40%, transparent 80%),
+    radial-gradient(120% 90% at 85% 10%, var(--c-glow) 0%, transparent 60%),
+    linear-gradient(160deg, var(--c-from), var(--c-to));
+  color: #ffffff;
+}
+.pf-story-img p {
+  margin: 0;
+}
+.pf-story-o {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.pf-story-n {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.pf-story-d,
+.pf-story-l {
+  font-size: 0.875rem;
+}
+.pf-story-u {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: var(--s-3) !important;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.625rem;
+  background: #ffffff;
+  color: #121216;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.pf-story-logo {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  width: 4.5rem;
+  height: 1.25rem;
+  color: #ffffff;
+}
+
+/* 24 : le premier billet, une notification en haut à droite, jusqu'à ce qu'on la ferme */
+.pf-toast {
+  position: fixed;
+  top: var(--s-4);
+  right: var(--s-4);
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-3);
+  box-sizing: border-box;
+  width: min(100vw - 2rem, 24rem);
+  padding: var(--s-4);
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgb(18 18 22 / 0.18);
+}
+.pf-toast p {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+.pf-toast .state-ic {
+  margin-top: 0.125rem;
+}
+.pf-toast .btn-icon {
+  margin: calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-toast:not([hidden]) {
+    animation: pf-toast 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes pf-toast {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+/* 22 : la fête, une gerbe de « + » roses (le motif du fond de nuit de la charte), moins d'une seconde */
+.pf-fete {
+  position: fixed;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.pf-fete i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--t);
+  height: var(--t);
+  margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  opacity: 0;
+}
+.pf-fete i::before,
+.pf-fete i::after {
+  content: "";
+  position: absolute;
+  border-radius: 1px;
+  background: var(--rose, #ff3d8b);
+}
+.pf-fete i::before {
+  inset: 39% 0;
+}
+.pf-fete i::after {
+  inset: 0 39%;
+}
+
+.pf-voir-ecran .m-body {
+  padding-block: var(--s-5) var(--s-4);
+}
+.pf-voir-ecran .h-screen {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-voir-ecran .ic-m {
+  color: var(--ink-soft);
+}
+.pf-voir-ecran .rows.buy > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 3.75rem;
+}
+.pf-voir-ecran .rows.buy > li > div {
+  display: grid;
+}
+.pf-voir-ecran .qty .btn {
+  width: var(--h-m);
+  padding: 0;
+}
+.pf-voir-ecran .buybar {
+  margin-top: auto;
+  padding-block: var(--s-3);
+}
+.pf-voir-ecran .buybar .btn-primary {
+  background: var(--c);
+  color: var(--c-ink);
+  box-shadow: none;
+}
+.pf-voir-ecran .home-ind {
+  display: block;
+  flex: none;
+  width: 8.375rem;
+  height: 0.3125rem;
+  margin: 1.3125rem auto 0.5rem;
+  border-radius: 99px;
+  background: var(--ink);
+}

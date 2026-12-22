@@ -14,6 +14,8 @@ python3 -I apps/web/test_site.py              # les tests
 python3 apps/web/build.py --catalogue         # i18n/source.json : les textes français à traduire
 python3 apps/web/build.py --langues fr        # le français seul (--pages accueil,tarifs : quelques pages)
 python3 -I apps/web/tools/artefact.py DOSSIER # un aperçu aux liens relatifs, prêt pour un artefact claude.ai
+python3 apps/web/build.py --apercu DOSSIER --site http://localhost:8081 --app http://localhost:3002
+                                              # /start relié à l'app de développement (voir « La création rapide »)
 ```
 
 Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulement mis à jour : Caddy le monte tel quel.
@@ -34,6 +36,8 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
     `clavier.js`, `barre.js` (la barre de création des pages) ;
   - `cadre/` : symboles, calendrier, fenêtre des couleurs, réglages du haut de page et des sections, et les barres et
     pieds de page des maquettes, qui servent de référence aux tests ;
+  - `start/corps.html`, `styles/start.css`, `scripts/start.js` et `scripts/start-tete.js` : la création rapide
+    (`/start/`), tirée de `UIUX/creation-rapide-tour-2-1.html` (voir « La création rapide ») ;
   - `maquettes.json` : pour chaque page, sa maquette, son title, sa description, son JSON-LD et ce qu'elle charge.
 - `static/` : icônes du nouveau logo (`UIUX/logos/final`), polices Stack Sans (`static/fonts/LISEZMOI.md`),
   `robots.txt`, `llms.txt`, le logo carré des données structurées (`logo.png`), les images d'aperçu des liens
@@ -65,6 +69,12 @@ node apps/web/tools/pixels.mjs <dossier UIUX> http://127.0.0.1:8081/ <sortie> [c
 
 Pour chaque page et chaque largeur, l'outil donne le nombre de pixels qui diffèrent et la première ligne touchée,
 à comparer au haut du pied de page ; chaque écran qui diffère est écrit dans `<sortie>` (maquette, site, différence).
+La création rapide, hors du plan du site, se compare avec ce que la barre lui envoie (`--requete`), contre l'app :
+
+```
+node apps/web/tools/pixels.mjs <dossier UIUX> http://localhost:8081 <sortie> start --largeurs 1440,375 \
+  --requete "evenement=Bal%20des%20Lumi%C3%A8res&date=2027-01-09&prix=12&couleur=%231e6bff"
+```
 
 ## Les langues
 
@@ -151,5 +161,19 @@ Seznam, Naver, Yep) les pages nouvelles, changées ou retirées.
 
 ## Liens vers l'app
 
-`START` (le parcours de création rapide) et `LOGIN`, en haut de `build.py`. La barre de création, les boutons
-« Créer mon événement » et le départ animé (`liaison.js`, `barre.js`) mènent à `START` avec ce qui est tapé.
+`START` (le parcours de création rapide, `/start/` ; `start_de(langue)` dans chaque langue) et `LOGIN`, en haut de
+`build.py`. La barre de création, les boutons « Créer mon événement » et le départ animé (`liaison.js`, `barre.js`)
+mènent à la création rapide de la langue de la page, avec ce qui est tapé.
+
+## La création rapide (`/start/`)
+
+Une page du site (`page_start` dans `build.py`), dans les 7 langues, hors du plan du site et `noindex` : le parcours
+de la maquette validée (`docs/DECISIONS.md`), dont le script appelle l'app (`plan.APP`) : `/api/start/*` (adresse,
+lieux, création, détails, publication) et la connexion (code par e-mail, Google, Apple, One Tap). evoly.me et
+app.evoly.me sont le même site : l'app n'accepte ces appels que du site (`NEXT_PUBLIC_SITE_URL`), et le cookie de
+session reste celui d'app.evoly.me (RG-AUTH-10). Le brouillon est gardé sept jours sur l'appareil.
+
+Pour l'essayer en local : l'app sur le port 3002, sur une base de test, avec `NEXT_PUBLIC_SITE_URL=http://localhost:8081`
+et `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL` à `http://localhost:3002` ; le site construit avec `--app
+http://localhost:3002` et servi sur `http://localhost:8081` (`tools/caddy.py`). Sans clé Resend, les codes arrivent
+dans le dossier des e-mails de l'app (`EMAIL_OUTBOX_DIR`).
