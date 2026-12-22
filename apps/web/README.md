@@ -13,7 +13,8 @@ python3 -I apps/web/tools/apercu.py DOSSIER   # le sert sur http://127.0.0.1:808
 python3 -I apps/web/test_site.py              # les tests
 python3 apps/web/build.py --catalogue         # i18n/source.json : les textes français à traduire
 python3 apps/web/build.py --langues fr        # le français seul (--pages accueil,tarifs : quelques pages)
-python3 -I apps/web/tools/artefact.py DOSSIER # un aperçu aux liens relatifs, prêt pour un artefact claude.ai
+python3 -I apps/web/tools/artefact.py DOSSIER # un aperçu aux liens relatifs, prêt pour un artefact claude.ai,
+                                              # avec /start en démonstration (tools/demo-start.js)
 python3 apps/web/build.py --apercu DOSSIER --site http://localhost:8081 --app http://localhost:3002
                                               # /start relié à l'app de développement (voir « La création rapide »)
 ```
@@ -177,3 +178,8 @@ Pour l'essayer en local : l'app sur le port 3002, sur une base de test, avec `NE
 et `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL` à `http://localhost:3002` ; le site construit avec `--app
 http://localhost:3002` et servi sur `http://localhost:8081` (`tools/caddy.py`). Sans clé Resend, les codes arrivent
 dans le dossier des e-mails de l'app (`EMAIL_OUTBOX_DIR`).
+
+Dans un aperçu en artefact (`tools/artefact.py`), sans app, la page est une démonstration, comme sa maquette :
+`tools/demo-start.js`, posé avant son script, répond à la place de l'app (aucun e-mail n'est envoyé, tout code à
+6 chiffres convient sauf 000 000, rien n'est enregistré hors de l'onglet), et une note remplace ce qui quitterait
+l'aperçu (l'espace organisateur, la page de l'événement, Mollie). Ce script n'est jamais dans le site construit.

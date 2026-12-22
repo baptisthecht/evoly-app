@@ -130,10 +130,12 @@
   const vide = qNom.length < 2 || !qDate;
   const retour = ["google", "apple"].includes(Q.get("retour")) ? Q.get("retour") : "";
   let etapesPretes = false;
+  /* Ce qui est tapé dans la barre reste, même incomplet (comme dans la maquette) : sans date, le nom, la date et le
+     prix s'ouvrent en tête, déjà remplis ; un prix hors des règles n'y reste que là, où il se corrige */
   const S = {
-    nom: vide ? "" : qNom,
-    date: vide ? "" : qDate,
-    prix: !vide && prixValide(qPrix) ? qPrix : "",
+    nom: qNom,
+    date: qDate,
+    prix: vide ? (prixOk(qPrix) ? qPrix : "") : prixValide(qPrix) ? qPrix : "",
     /* Les questions passées (Continuer, une réponse ou « Plus tard ») */
     passes: new Set(),
     retenue: false,
