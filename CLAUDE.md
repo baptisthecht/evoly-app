@@ -41,6 +41,10 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   `docs/INTERFACE.md`. Le porteur garde aussi un kit de design personnel hors dépôt (dossier `unslop`) : une ressource
   de design retenue pour Evoly y est aussi ajoutée (clone du dépôt dans `sources/skills`, `sources/INDEX.md`, compte du
   `README.md`), sans jamais lancer ses scripts.
+- **Maquettes relues avant d'être montrées** (22 décembre 2026) : apparence Evoly par défaut, jamais le fond crème avec
+  empattements et terracotta ; tous les écrans relus par un relecteur neuf avec le skill desaign (`~/dev/desaign`) et la
+  charte, alignements mesurés dans la page. La personnalisation offerte aux organisateurs suit aussi desaign, même quand
+  elle sort de la charte.
 
 ## Règles du dépôt
 
