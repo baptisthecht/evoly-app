@@ -47,10 +47,11 @@ describe("rappels automatiques (US-MKT-01)", () => {
 });
 
 describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", async () => {
-  const { eventCapacity, lastSeatsReached, postEventDue } =
+  const { eventCapacity, lastSeatsReached, postEventDue, postEventSendAt } =
     await import("../src");
   it("remerciement : de 2 heures à 26 heures après la fin", () => {
     const end = new Date("2026-10-24T22:00:00Z");
+    expect(postEventSendAt(end).toISOString()).toBe("2026-10-25T00:00:00.000Z");
     expect(postEventDue(end, new Date("2026-10-24T23:59:00Z"))).toBe(false);
     expect(postEventDue(end, new Date("2026-10-25T00:01:00Z"))).toBe(true);
     expect(postEventDue(end, new Date("2026-10-26T00:01:00Z"))).toBe(false);

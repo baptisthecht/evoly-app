@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import {
   eventMarketingAutomations,
+  previewMarketingAutomation,
   runDueMarketingAutomations,
   saveMarketingAutomation,
 } from "@/server/automations";
@@ -114,6 +115,20 @@ const sentTo = async (automationId: string) =>
     select: { toEmail: true, id: true },
   });
 
+/** Le HTML d'un e-mail parti, tel que l'outbox des tests l'a gardé. */
+const outboxHtml = async (messageId: string) => {
+  const dir = process.env.EMAIL_OUTBOX_DIR!;
+  const file = (await readdir(dir)).find(
+    (f) => f.includes(messageId) && f.endsWith(".json"),
+  )!;
+  return (
+    JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as { html: string }
+  ).html;
+};
+/** L'aperçu vu par une personne connectée donnée (son nom et son adresse font le prénom et la désinscription). */
+const as = (ctx: OrgContext, name: string, email: string) =>
+  ({ ...ctx, user: { id: "aperçu", name, email } }) as unknown as OrgContext;
+
 describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
   it("désactivés par défaut ; remerciement 2 heures après la fin, consentants seulement, avec la prochaine date, une seule fois", async () => {
     const s = await setup();
@@ -192,6 +207,71 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
     const mails = await sentTo(a.id);
     expect(mails.map((m) => m.toEmail)).toEqual([clara]);
     expect(mails.map((m) => m.toEmail)).not.toContain(dan);
+  });
+
+  it("aperçu de l'organisateur : l'e-mail qui part, au caractère près, objet compris", async () => {
+    const s = await setup();
+    const hot = await s.mk("gala", 10, [20]);
+    const other = await s.mk("bal", 12);
+    const clara = await s.buy(other, "Clara", true);
+    const input = {
+      subject: "Dernières places, {{prenom}}",
+      content: blocksToEmailDoc([
+        { type: "text", text: "Il reste quelques places." },
+      ]),
+    };
+    await saveMarketingAutomation(s.ctx, hot.id, "LAST_TICKETS", {
+      enabled: true,
+      ...input,
+    });
+    await db.ticketType.update({
+      where: { id: hot.ticketTypes[0]!.id },
+      data: { quantitySold: 19 },
+    });
+    await runDueMarketingAutomations();
+    const a = (await eventMarketingAutomations(hot.id)).find(
+      (r) => r.type === "LAST_TICKETS",
+    )!;
+    const [sent] = await sentTo(a.id);
+    const msg = await db.emailMessage.findUniqueOrThrow({
+      where: { id: sent!.id },
+    });
+    const preview = await previewMarketingAutomation(
+      as(s.ctx, "Clara Test", clara),
+      hot.id,
+      "LAST_TICKETS",
+      input,
+    );
+    expect(preview.html).toBe(await outboxHtml(msg.id));
+    expect(preview.subject).toBe(msg.subject);
+  });
+
+  it("aperçu du remerciement avant l'événement : la carte de l'événement qui suivra sa fin ; jamais l'événement d'une autre organisation", async () => {
+    const s = await setup();
+    const show = await s.mk("spectacle", 10);
+    const before = await s.mk("veille", 5); // passé à l'heure du remerciement
+    const after = await s.mk("suite", 20);
+    const me = as(s.ctx, "Camille", `own.${s.id}@exemple.be`);
+    const input = {
+      subject: "Merci !",
+      content: blocksToEmailDoc([
+        { type: "text", text: "Merci d'être venus." },
+      ]),
+    };
+    const m = await previewMarketingAutomation(
+      me,
+      show.id,
+      "POST_EVENT",
+      input,
+    );
+    expect(m.html).toContain(show.title); // l'événement dans l'en-tête
+    expect(m.html).toContain(after.title);
+    expect(m.html).not.toContain(before.title);
+    const t = await setup();
+    const foreign = await t.mk("ailleurs", 3);
+    await expect(
+      previewMarketingAutomation(me, foreign.id, "POST_EVENT", input),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   it("destinataires par tarif ; modèles personnels enregistrés puis archivés", async () => {

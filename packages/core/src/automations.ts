@@ -39,9 +39,14 @@ export function reminderDue(
   );
 }
 
+/** US-MKT-02 : l'heure prévue du remerciement, 2 heures après la fin de l'événement. */
+export function postEventSendAt(end: Date): Date {
+  return new Date(end.getTime() + 2 * 3_600_000);
+}
+
 /** US-MKT-02 : remerciement 2 heures après la fin, envoyé au plus tard 24 heures après cette heure prévue. */
 export function postEventDue(end: Date, now: Date): boolean {
-  const at = end.getTime() + 2 * 3_600_000;
+  const at = postEventSendAt(end).getTime();
   return now.getTime() >= at && now.getTime() < at + 24 * 3_600_000;
 }
 

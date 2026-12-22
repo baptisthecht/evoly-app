@@ -19,7 +19,10 @@ import {
   SwitchRow,
 } from "@/components/ui/Controls";
 import { Field, Input } from "@/components/ui/Field";
-import { marketingAutomationAction } from "@/app/o/[orgSlug]/events/actions";
+import {
+  marketingAutomationAction,
+  previewMarketingAutomationAction,
+} from "@/app/o/[orgSlug]/events/actions";
 
 type Automation = {
   type: "POST_EVENT" | "LAST_TICKETS";
@@ -43,17 +46,6 @@ function AutomationForm({
   const [subject, setSubject] = useState(a.subject);
   const [content, setContent] = useState<EmailDoc>(a.content);
   const [preview, setPreview] = useState(false);
-  // dernières places : la carte de l'événement, ajoutée à l'envoi, figure aussi dans l'aperçu
-  const shown: EmailDoc =
-    a.type === "LAST_TICKETS"
-      ? {
-          type: "doc",
-          content: [
-            ...content.content,
-            { type: "eventCard", attrs: { eventId } },
-          ],
-        }
-      : content;
   const { state, pending, formProps } = useActionForm(
     marketingAutomationAction.bind(null, orgSlug, eventId, a.type),
     null,
@@ -110,7 +102,16 @@ function AutomationForm({
               orgSlug={orgSlug}
               subject={subject}
               previewText=""
-              content={shown}
+              content={content}
+              // le rendu de l'envoi : l'événement dans l'en-tête, « Réserver ma place » ou l'événement suivant
+              action={(input) =>
+                previewMarketingAutomationAction(
+                  orgSlug,
+                  eventId,
+                  a.type,
+                  input,
+                )
+              }
             />
           )}
         </div>

@@ -7,6 +7,7 @@ import {
   hasFeature,
   lastSeatsReached,
   postEventDue,
+  postEventSendAt,
   remainingDailyQuota,
   reminderDue,
   reminderSendAt,
@@ -36,7 +37,12 @@ import {
   unsubscribeUrl,
 } from "./unsubscribe";
 import type { Prisma } from "@evoly/db";
-import { campaignBase, eventCards, renderWithBase } from "./campaigns";
+import {
+  campaignBase,
+  eventCards,
+  renderCampaignDraft,
+  renderWithBase,
+} from "./campaigns";
 import { sanitizeEmailHtml } from "./email/sanitize";
 import { eventPublicUrl, organizationPublicUrl } from "./urls";
 import { publiclyVisible } from "./publication";
@@ -512,6 +518,91 @@ async function sendAutomation(
   return { sent, complete: pending.length <= quota };
 }
 
+/** Ce que l'e-mail automatique prend de l'événement : son en-tête, sa page et l'événement suivant. */
+type AutomationEvent = Prisma.EventGetPayload<{
+  include: { organization: { select: { slug: true; subdomain: true } } };
+}>;
+
+/**
+ * L'e-mail automatique tel qu'il part, pour l'envoi comme pour l'aperçu de l'organisateur : le message, l'événement
+ * dans l'en-tête et, après l'événement, la carte de l'événement public suivant ; pour les dernières places,
+ * « Réserver ma place » mène à sa page (adresse canonique, comme sa carte avant).
+ */
+async function automationMail(
+  e: AutomationEvent,
+  type: MarketingAutomation,
+  body: EmailDoc,
+  now: Date,
+): Promise<{ blocks: EmailDoc; automation: CampaignAutomation }> {
+  let blocks = body;
+  let url: string | null = null;
+  if (type === "POST_EVENT") {
+    const next = await db.event.findFirst({
+      where: {
+        organizationId: e.organizationId,
+        id: { not: e.id },
+        deletedAt: null,
+        status: { in: ["PUBLISHED", "SALES_PAUSED"] },
+        visibility: "PUBLIC",
+        ...publiclyVisible(now),
+        startsAt: { gt: now },
+      },
+      orderBy: { startsAt: "asc" },
+      select: { id: true },
+    });
+    blocks = withEventCards(body, next ? [next.id] : []);
+  } else
+    url =
+      (await eventCards(e.organizationId, [e.id])).get(e.id)?.url ||
+      eventPublicUrl(e.organization, e);
+  return {
+    blocks,
+    automation: {
+      type,
+      event: {
+        title: e.title,
+        startsAt: e.startsAt,
+        timezone: e.timezone,
+        place: eventPlace(e),
+      },
+      url,
+      color: e.accentColor ?? e.primaryColor,
+      image: eventImage(e),
+    },
+  };
+}
+
+/**
+ * Aperçu d'un e-mail automatique, sans rien enregistrer : le rendu de l'envoi (`automationMail`), adressé à la personne
+ * connectée. Le remerciement montre l'événement suivant tel qu'il sera à son heure d'envoi, 2 heures après la fin.
+ */
+export async function previewMarketingAutomation(
+  ctx: OrgContext,
+  eventId: string,
+  type: MarketingAutomation,
+  input: { subject: string; content: unknown },
+  now = new Date(),
+) {
+  const e = await db.event.findFirst({
+    where: { id: eventId, organizationId: ctx.organization.id },
+    include: { organization: { select: { slug: true, subdomain: true } } },
+  });
+  if (!e) throw new CoreError("NOT_FOUND");
+  const sendAt = postEventSendAt(effectiveEnd(e.startsAt, e.endsAt));
+  const at = type === "POST_EVENT" && sendAt > now ? sendAt : now;
+  const { blocks, automation } = await automationMail(
+    e,
+    type,
+    automationDoc(input.content, input.subject),
+    at,
+  );
+  return renderCampaignDraft(
+    ctx,
+    { subject: input.subject, content: blocks },
+    automation,
+  );
+}
+
 /**
  * US-MKT-02 et dernières places : e-mails marketing automatiques (consentement exigé, RG-MKT-01), une fois par contact,
  * dans la limite du plafond quotidien (RG-MKT-07), jamais pour un événement annulé (RG-MKT-06).
@@ -568,9 +659,6 @@ export async function runDueMarketingAutomations(
       firstName: string | null;
       locale: string | null;
     }> = [];
-    let blocks: EmailDoc = { type: "doc", content: [] };
-    let url: string | null = null;
-    const body = automationDoc(a.content, a.subject);
     if (a.type === "POST_EVENT") {
       if (!postEventDue(effectiveEnd(e.startsAt, e.endsAt), now)) continue;
       recipients = await db.contact.findMany({
@@ -587,20 +675,6 @@ export async function runDueMarketingAutomations(
         },
         select: { id: true, email: true, firstName: true, locale: true },
       });
-      const next = await db.event.findFirst({
-        where: {
-          organizationId: e.organizationId,
-          id: { not: e.id },
-          deletedAt: null,
-          status: { in: ["PUBLISHED", "SALES_PAUSED"] },
-          visibility: "PUBLIC",
-          ...publiclyVisible(now),
-          startsAt: { gt: now },
-        },
-        orderBy: { startsAt: "asc" },
-        select: { id: true },
-      });
-      blocks = withEventCards(body, next ? [next.id] : []);
     } else {
       const capacity = eventCapacity(
         e.capacity,
@@ -622,12 +696,13 @@ export async function runDueMarketingAutomations(
         },
         select: { id: true, email: true, firstName: true, locale: true },
       });
-      // l'événement est dans l'en-tête : « Réserver ma place » mène à sa page (adresse canonique, comme sa carte avant)
-      blocks = body;
-      url =
-        (await eventCards(e.organizationId, [e.id])).get(e.id)?.url ||
-        eventPublicUrl(e.organization, e);
     }
+    const { blocks, automation } = await automationMail(
+      e,
+      a.type as MarketingAutomation,
+      automationDoc(a.content, a.subject),
+      now,
+    );
     const quota = await marketingQuota(
       e.organizationId,
       e.organization.timezone,
@@ -641,18 +716,7 @@ export async function runDueMarketingAutomations(
       recipients,
       quota,
       e.id,
-      {
-        type: a.type as MarketingAutomation,
-        event: {
-          title: e.title,
-          startsAt: e.startsAt,
-          timezone: e.timezone,
-          place: eventPlace(e),
-        },
-        url,
-        color: e.accentColor ?? e.primaryColor,
-        image: eventImage(e),
-      },
+      automation,
     );
     total += sent;
     if (complete)

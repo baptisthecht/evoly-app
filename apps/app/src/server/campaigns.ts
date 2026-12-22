@@ -228,6 +228,8 @@ export async function campaignBase(campaign: CampaignLike) {
 export async function renderCampaignDraft(
   ctx: OrgContext,
   input: { subject: string; previewText?: string | null; content: unknown },
+  /** Un e-mail automatique d'un événement (`previewMarketingAutomation`) : l'événement dans l'en-tête. */
+  automation: CampaignAutomation | null = null,
 ) {
   const warnings = new Set<string>();
   const walk = (n: unknown) => {
@@ -248,6 +250,7 @@ export async function renderCampaignDraft(
     previewText: input.previewText ?? null,
     content: input.content,
     id: null,
+    automation,
   };
   const base = await campaignBase(campaign);
   const firstName = ctx.user.name.trim().split(/\s+/)[0] || null;

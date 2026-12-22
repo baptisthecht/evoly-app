@@ -16,6 +16,7 @@ const actions = vi.hoisted(() => ({
   previewEventEmailBlockAction: vi.fn(),
   saveEventEmailBlockAction: vi.fn(),
   marketingAutomationAction: vi.fn(),
+  previewMarketingAutomationAction: vi.fn(),
 }));
 vi.mock("@/app/o/[orgSlug]/events/actions", () => actions);
 const previews = vi.hoisted(() => ({
@@ -224,7 +225,7 @@ describe("e-mails marketing de l'événement (US-MKT-02)", () => {
     expect(await screen.findByText(m.saved!)).toBeTruthy();
   });
 
-  it("« derniers billets » : la carte de l'événement ajoutée à l'envoi figure aussi dans l'aperçu", () => {
+  it("aperçu : le message tel quel, rendu par le serveur comme à l'envoi (l'événement dans l'en-tête)", async () => {
     wrap(
       <EventMarketingEmails
         orgSlug="club"
@@ -238,10 +239,19 @@ describe("e-mails marketing de l'événement (US-MKT-02)", () => {
           n === te.preview || n === te.hidePreview || /aperçu/i.test(n),
       }),
     );
-    expect(previews.last!.content).toEqual({
-      type: "doc",
-      content: [{ type: "eventCard", attrs: { eventId: "e1" } }],
-    });
+    expect(previews.last!.content).toEqual(empty);
+    const input = {
+      subject: "Dernières places",
+      previewText: "",
+      content: empty,
+    };
+    await previews.last!.action(input);
+    expect(actions.previewMarketingAutomationAction).toHaveBeenCalledWith(
+      "club",
+      "e1",
+      "LAST_TICKETS",
+      input,
+    );
   });
 
   it("e-mail déjà parti : signalé comme envoyé ; autre e-mail : moment de l'envoi annoncé", () => {

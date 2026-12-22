@@ -39,6 +39,7 @@ import { saveTableSettings } from "@/server/tables";
 import { cancelListingByOrganizer } from "@/server/resale";
 import { cancelEvent } from "@/server/refunds";
 import {
+  previewMarketingAutomation,
   saveMarketingAutomation,
   setReminderEnabled,
 } from "@/server/automations";
@@ -648,6 +649,34 @@ export async function marketingAutomationAction(
   );
   if (result?.ok) revalidatePath(`${eventPath(orgSlug, eventId)}/settings`);
   return result;
+}
+
+/**
+ * Aperçu d'un e-mail automatique de l'événement tel qu'il partira (l'événement dans l'en-tête, « Réserver ma place » ou
+ * l'événement suivant), sans rien enregistrer.
+ */
+export async function previewMarketingAutomationAction(
+  orgSlug: string,
+  eventId: string,
+  type: "POST_EVENT" | "LAST_TICKETS",
+  input: unknown,
+): Promise<ActionState<{ html: string; subject: string; warnings: string[] }>> {
+  const d = (input ?? {}) as { subject?: unknown; content?: unknown };
+  return runOrgAction(
+    orgSlug,
+    { type, subject: d.subject, content: d.content },
+    {
+      schema: z.object({
+        type: z.enum(["POST_EVENT", "LAST_TICKETS"]),
+        subject: z.string().max(150),
+        content: z.any(),
+      }),
+      permission: "MARKETING_MANAGE",
+      feature: "EMAIL_MARKETING",
+      write: false,
+    },
+    async (v, ctx) => previewMarketingAutomation(ctx, eventId, v.type, v),
+  );
 }
 
 /** US-QST-01 : création ou modification d'une question à l'achat. */
