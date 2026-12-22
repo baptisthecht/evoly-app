@@ -13,6 +13,7 @@ import {
   waitlistOfferEmail,
   waitlistResaleEmail,
 } from "@/server/email/eventMails";
+import { renderEmail } from "@/server/email/mail";
 import {
   orderConfirmationEmail,
   passkeyAddedEmail,
@@ -272,5 +273,55 @@ describe("code de connexion (parcours /start)", () => {
     const odd = signInCodeEmail({ code: '<b>"1"</b>', locale: "fr" });
     expect(odd.html).not.toContain('<b>"1"</b>');
     expect(odd.html).toContain("&lt;b&gt;&quot;1&quot;&lt;/b&gt;");
+  });
+});
+
+describe("« e-mail » ne se coupe pas au trait d'union", () => {
+  const NW = '<span style="white-space:nowrap">';
+  const mail = (locale: (typeof LOCALES)[number]) =>
+    passkeyAddedEmail({
+      locale,
+      device: null,
+      when: "Mardi 22 décembre 2026, 21:14",
+      securityUrl: "https://app.evoly.me/compte/securite",
+    });
+
+  it("dans l'encadré comme dans les paragraphes et le pied, en minuscules ou en capitales, jamais dans le texte brut", () => {
+    const fr = mail("fr");
+    // l'encadré « Ce n'est pas vous ? » : « répondez à cet e-mail »
+    expect(fr.html).toContain(`cet ${NW}e-mail</span>`);
+    // le paragraphe : « ni code par e-mail »
+    expect(fr.html).toContain(`par ${NW}e-mail</span>`);
+    const de = mail("de");
+    expect(de.html).toContain(`${NW}E-Mail</span>`);
+    expect(fr.text).not.toContain("<span");
+    expect(fr.text).toContain("répondez à cet e-mail");
+  });
+
+  it("ni dans un mot composé, ni dans une balise ; dans une liste, une citation et une fiche", () => {
+    const { html } = renderEmail({
+      lang: "de",
+      subject: "Test",
+      preheader: "",
+      brand: { kind: "evoly" },
+      blocks: [
+        { t: "title", text: "Test" },
+        {
+          t: "p",
+          html: 'Ihre E-Mail-Adresse: <a href="https://x.test/e-mail">e-mail</a>',
+        },
+        { t: "list", items: ["Eine E-Mail pro Tag"] },
+        { t: "quote", html: "Antworten Sie auf diese E-Mail." },
+        { t: "facts", rows: [["Kanal", "E-Mails"]] },
+      ],
+      footer: ["Fußzeile"],
+    });
+    expect(html).toContain("Ihre E-Mail-Adresse");
+    expect(html).not.toContain(`${NW}E-Mail</span>-Adresse`);
+    expect(html).toContain('href="https://x.test/e-mail"');
+    expect(html).toContain(`>${NW}e-mail</span></a>`);
+    expect(html).toContain(`Eine ${NW}E-Mail</span> pro Tag`);
+    expect(html).toContain(`diese ${NW}E-Mail</span>.`);
+    expect(html).toContain(`${NW}E-Mails</span>`);
   });
 });

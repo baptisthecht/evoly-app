@@ -542,12 +542,13 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
   }
 
   const ink = (c) => ' class="ei" style="color:' + DAY.ink + ";" + (c || "") + '"';
-  /** « e-mail » ne se coupe pas au trait d'union (dans le texte seulement, hors des balises et des mots composés). */
+  /** « e-mail » (« E-Mail » en allemand) ne se coupe pas au trait d'union : dans le texte seulement, hors des balises et des
+   *  mots composés, dans tous les blocs de texte du corps et dans le pied. */
   const nb = (html) =>
     html
       .split(/(<[^>]*>)/)
       .map((part, i) =>
-        i % 2 ? part : part.replace(/(^|[^\w-])(e-mails?)(?![\w-])/g, '$1<span style="white-space:nowrap">$2</span>'),
+        i % 2 ? part : part.replace(/(^|[^\w-])([eE]-[mM]ails?)(?![\w-])/g, '$1<span style="white-space:nowrap">$2</span>'),
       )
       .join("");
 
@@ -691,13 +692,13 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
         '</span><span class="ei" style="display:block;font-size:15px;line-height:1.5;color:' +
         DAY.ink +
         '">' +
-        value +
+        nb(value) +
         "</span>" +
         (was
           ? '<span class="es" style="display:block;font-size:13px;line-height:1.5;color:' +
             DAY.soft +
             '">' +
-            was +
+            nb(was) +
             "</span>"
           : "") +
         "</td></tr>";
@@ -717,7 +718,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       DAY.ink +
       '">' +
       (blk.lead ? '<b style="font-weight:500">' + esc(blk.lead) + "</b>" + (blk.html ? " " : "") : "") +
-      (blk.html || "") +
+      nb(blk.html || "") +
       "</td></tr></table>"
     );
   }
@@ -777,7 +778,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       DAY.ink +
       '">' +
       blk.items
-        .map((i, n) => '<li class="ei" style="margin:' + (n < blk.items.length - 1 ? "0 0 4px" : "0") + ";color:" + DAY.ink + '">' + i + "</li>")
+        .map((i, n) => '<li class="ei" style="margin:' + (n < blk.items.length - 1 ? "0 0 4px" : "0") + ";color:" + DAY.ink + '">' + nb(i) + "</li>")
         .join("") +
       "</" +
       tag +
@@ -794,7 +795,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       ";font-size:16px;line-height:1.5;color:" +
       DAY.ink +
       '">' +
-      blk.html +
+      nb(blk.html) +
       "</td></tr></table>"
     );
   }

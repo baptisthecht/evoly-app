@@ -481,7 +481,10 @@ const SPACE: Record<MailBlock["t"], [number, number]> = {
 
 const ink = (extra?: string) =>
   ' class="ei" style="color:' + DAY.ink + ";" + (extra || "") + '"';
-/** « e-mail » ne se coupe pas au trait d'union (dans le texte seulement, hors des balises et des mots composés). */
+/**
+ * « e-mail » (« E-Mail » en allemand) ne se coupe pas au trait d'union : dans le texte seulement, hors des balises et des
+ * mots composés, dans tous les blocs de texte du corps et dans le pied.
+ */
 const nb = (html: string) =>
   html
     .split(/(<[^>]*>)/)
@@ -489,7 +492,7 @@ const nb = (html: string) =>
       i % 2
         ? part
         : part.replace(
-            /(^|[^\w-])(e-mails?)(?![\w-])/g,
+            /(^|[^\w-])([eE]-[mM]ails?)(?![\w-])/g,
             '$1<span style="white-space:nowrap">$2</span>',
           ),
     )
@@ -648,13 +651,13 @@ function facts(blk: Extract<MailBlock, { t: "facts" }>, c: Ctx): string {
       '</span><span class="ei" style="display:block;font-size:15px;line-height:1.5;color:' +
       DAY.ink +
       '">' +
-      value +
+      nb(value) +
       "</span>" +
       (was
         ? '<span class="es" style="display:block;font-size:13px;line-height:1.5;color:' +
           DAY.soft +
           '">' +
-          was +
+          nb(was) +
           "</span>"
         : "") +
       "</td></tr>";
@@ -679,7 +682,7 @@ function notice(blk: Extract<MailBlock, { t: "notice" }>, c: Ctx): string {
         "</b>" +
         (blk.html ? " " : "")
       : "") +
-    (blk.html || "") +
+    nb(blk.html || "") +
     "</td></tr></table>"
   );
 }
@@ -752,7 +755,7 @@ function list(blk: Extract<MailBlock, { t: "list" }>, c: Ctx): string {
           ";color:" +
           DAY.ink +
           '">' +
-          i +
+          nb(i) +
           "</li>",
       )
       .join("") +
@@ -771,7 +774,7 @@ function quote(blk: Extract<MailBlock, { t: "quote" }>, c: Ctx): string {
     ";font-size:16px;line-height:1.5;color:" +
     DAY.ink +
     '">' +
-    blk.html +
+    nb(blk.html) +
     "</td></tr></table>"
   );
 }
