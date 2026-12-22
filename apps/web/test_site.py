@@ -12,6 +12,7 @@ import unittest
 ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import build  # noqa: E402
+import legal  # noqa: E402
 import plan  # noqa: E402
 
 CADRE = ICI / "sources" / "cadre"
@@ -24,6 +25,9 @@ class Cadre(unittest.TestCase):
         for cle, ref in (("accueil", "maquette-nav-accueil.html"), ("fonctionnalites", "maquette-nav-pages.html")):
             fait = build.nav(cle).replace(build.START, "/start")
             self.assertEqual(fait, (CADRE / ref).read_text(encoding="utf-8").strip(), cle)
+        # les autres pages : la barre de Fonctionnalités, sans page courante
+        ref = (CADRE / "maquette-nav-pages.html").read_text(encoding="utf-8").strip().replace(' aria-current="page"', "")
+        self.assertEqual(build.nav("guide").replace(build.START, "/start"), ref)
 
     def test_pied_de_page(self):
         ref = re.search(r"<footer.*?</footer>", (CADRE / "maquette-pied.html").read_text(encoding="utf-8"), re.S)
@@ -119,6 +123,11 @@ class Pages(unittest.TestCase):
             self.assertIn('<html lang="fr">', h)
             self.assertIn(f'<link rel="canonical" href="{plan.adresse(cle)}" />', h)
             self.assertIn(f'<meta property="og:url" content="{plan.adresse(cle)}" />', h)
+            self.assertEqual(h.count("<h1"), 1, cle)
+            if len(plan.langues(cle)) == 1:
+                # une page dans une seule langue : sa seule canonical, sans hreflang (docs/SEO.md)
+                self.assertNotIn("hreflang", h[: h.index("</head>")], cle)
+                continue
             # hreflang : toutes les langues de la page, elle-même et x-default compris (correctif du 21 décembre)
             for lg in plan.langues(cle):
                 self.assertIn(f'<link rel="alternate" hreflang="{lg}" href="{plan.adresse(cle, lg)}" />', h)
@@ -127,6 +136,41 @@ class Pages(unittest.TestCase):
     def test_meme_resultat_a_chaque_construction(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(build.construire(pathlib.Path(d)), self.pages)
+
+
+class Legales(unittest.TestCase):
+    """Les pages légales : le texte entier des documents du dépôt ; l'éditeur masqué dans un aperçu seulement."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.site = build.Site()
+        cls.apercu = build.Site(apercu=True)
+
+    def test_le_texte_entier(self):
+        for cle in plan.LEGALES:
+            h = self.site.page(cle)
+            md = (ICI / "legal" / f"{cle}.md").read_text(encoding="utf-8")
+            corps, toc = legal.rendre(md)
+            self.assertIn(corps, h, cle)
+            for titre in re.findall(r"^#{2,3} (.+)$", md, re.M):
+                self.assertIn(f">{legal.en_ligne(titre.strip())}</h", h, cle)
+            # le sommaire mène à chaque article
+            for a, _ in toc:
+                self.assertIn(f'href="#{a}"', h, cle)
+                self.assertEqual(h.count(f' id="{a}"'), 1, (cle, a))
+
+    def test_l_editeur_en_ligne_et_masque_dans_un_apercu(self):
+        self.assertFalse(legal.sans_editeur(self.site.page("legal")))
+        for cle in plan.LEGALES:
+            h = self.apercu.page(cle)
+            self.assertTrue(legal.sans_editeur(h), cle)
+        self.assertIn("[Prénom Nom]", self.apercu.page("legal"))
+
+    def test_version(self):
+        h = self.site.page("cgu")
+        self.assertIn(f"Version de {legal.version_lisible('cgu')}", h)
+        self.assertRegex(legal.version_lisible("cgu"), r"^(janvier|février|mars|avril|mai|juin|juillet|août|"
+                                                       r"septembre|octobre|novembre|décembre) 20\d\d$")
 
 
 class Synchronisation(unittest.TestCase):
@@ -145,6 +189,17 @@ class Synchronisation(unittest.TestCase):
             self.assertEqual(cible.stat().st_ino, avant)
             self.assertEqual((cible / "a" / "index.html").read_text(), "neuf")
             self.assertFalse((cible / "vieux").exists())
+
+    def test_une_partie_des_pages_garde_les_autres(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            src, cible = d / "src", d / "dist"
+            (src / "a").mkdir(parents=True)
+            (src / "a" / "index.html").write_text("neuf")
+            (cible / "b").mkdir(parents=True)
+            (cible / "b" / "index.html").write_text("garde")
+            build.synchroniser(src, cible, retirer=False)
+            self.assertEqual((cible / "b" / "index.html").read_text(), "garde")
 
 
 if __name__ == "__main__":

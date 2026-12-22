@@ -126,6 +126,11 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 - Accueil et Fonctionnalités : le pied de page à quatre colonnes des autres pages (le plan du site) au lieu des trois
   colonnes de leur maquette, pour que l'accueil porte les liens vers le guide, les tarifs et les autres pages, et que
   le cadre soit le même partout. Seul écart visible : aucun pixel ne change au-dessus du pied, aux quatre largeurs.
+- Les 26 autres pages : identiques au pixel aux quatre largeurs. Les pages légales prennent le texte du dépôt
+  (`apps/web/legal`) : la politique cookies et la politique de confidentialité ont changé depuis les maquettes
+  (PostHog, 21 décembre 2026), elles sont donc plus longues ; leur mise en page est celle des maquettes.
+- Le guide à 375 px : 865 pixels de lissage dans le téléphone de l'étape 3, à moins d'un pixel ; positions, tailles et
+  styles y sont ceux de la maquette, vérifiés élément par élément : l'écart vient du dessin du navigateur.
 - Invisibles : le parcours de création n'est plus préchargé tant qu'il reste dans l'app (une autre adresse) ;
   canonical, hreflang et Open Graph ajoutés à l'accueil et à Fonctionnalités ; icônes du nouveau logo en fichiers.
 

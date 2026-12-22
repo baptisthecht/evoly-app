@@ -17,18 +17,21 @@ const ICI = path.dirname(fileURLToPath(import.meta.url));
 const DEPOT = path.resolve(ICI, "../../..");
 
 function playwright() {
-  for (const base of [
-    "apps/app/package.json",
-    "package.json",
-    "node_modules/.pnpm/node_modules/.keep",
-  ]) {
+  // Playwright des tests de l'app (apps/app), ou celui de la racine
+  const essais = [
+    ["apps/app/package.json", "@playwright/test"],
+    ["apps/app/package.json", "playwright"],
+    ["package.json", "playwright"],
+    ["node_modules/.pnpm/node_modules/.keep", "playwright"],
+  ];
+  for (const [base, nom] of essais) {
     try {
-      return createRequire(path.join(DEPOT, base))("playwright");
+      return createRequire(path.join(DEPOT, base))(nom);
     } catch {}
   }
-  return createRequire(
-    path.join(DEPOT, "node_modules/.pnpm/node_modules/playwright/package.json"),
-  )("playwright");
+  throw new Error(
+    "Playwright introuvable : lancer pnpm install à la racine du dépôt",
+  );
 }
 
 const args = process.argv.slice(2);

@@ -17,7 +17,7 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
 
 ## Contenu du dossier
 
-- `plan.py` : le plan du site (`docs/SEO.md`) : pages, adresses dans les 7 langues, pages déjà codées (`CODEES`).
+- `plan.py` : le plan du site (`docs/SEO.md`) : pages et adresses dans les 7 langues.
 - `build.py` : assemble chaque page : tête (title, description, canonical, hreflang, Open Graph, JSON-LD), barre du
   site, contenu, pied de page à quatre colonnes, scripts. Chaque page reçoit dans un seul `<style>` les règles qu'elle
   peut utiliser (celles dont les classes et les identifiants se trouvent dans la page ou dans ses scripts) ; polices,
@@ -34,7 +34,9 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
   - `maquettes.json` : pour chaque page, sa maquette, son title, sa description, son JSON-LD et ce qu'elle charge.
 - `static/` : icônes du nouveau logo (`UIUX/logos/final`), polices Stack Sans (`static/fonts/LISEZMOI.md`),
   `robots.txt`, `llms.txt`.
-- `legal/*.md` : le texte des pages légales.
+- `legal/*.md` : le texte des pages légales ; `legal.py` le rend dans le cadre des maquettes (haut, sommaire, texte,
+  autres documents), avec l'éditeur masqué dans un aperçu. `python3 apps/web/legal.py`, encore lancé par
+  `ops/deploy.sh`, ne fait plus rien : `build.py` construit les pages légales avec les autres.
 - `tracking.js` : le bandeau de consentement et la mesure des visites (`docs/TRACKING.md`).
 - `tools/seo.py` : le contrôle SEO (`docs/SEO.md`) ; `tools/og.mjs` : les images de partage.
 
@@ -42,7 +44,15 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
 
 Une maquette modifiée et validée se réimporte : `python3 -I apps/web/tools/importer.py <dossier UIUX>`. L'outil
 vérifie que chaque morceau (base, sections, sujets, scripts) se retrouve tel quel dans les maquettes et s'arrête
-sinon. Chaque page se vérifie ensuite au pixel contre sa maquette, écran par écran, à 1440, 1366, 768 et 375 px.
+sinon. Chaque page se vérifie ensuite au pixel contre sa maquette, écran par écran, à 1440, 1366, 768 et 375 px :
+
+```
+python3 apps/web/build.py --apercu DOSSIER && python3 -I apps/web/tools/apercu.py DOSSIER
+node apps/web/tools/pixels.mjs <dossier UIUX> http://127.0.0.1:8081/ <sortie> [clé…]
+```
+
+Pour chaque page et chaque largeur, l'outil donne le nombre de pixels qui diffèrent et la première ligne touchée,
+à comparer au haut du pied de page ; chaque écran qui diffère est écrit dans `<sortie>` (maquette, site, différence).
 
 ## Liens vers l'app
 

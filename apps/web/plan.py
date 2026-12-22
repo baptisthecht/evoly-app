@@ -64,8 +64,8 @@ SLUGS = {
 }
 LEGALES = ["cgu", "conditions-de-vente", "privacy", "cookies", "legal", "sous-traitance"]
 
-# Les pages déjà codées et vérifiées contre leur maquette (les autres suivent, lot par lot)
-CODEES = ["accueil", "fonctionnalites"]
+# Les pages construites, dans l'ordre du plan du site
+CODEES = list(SLUGS)
 
 
 def langues(cle):

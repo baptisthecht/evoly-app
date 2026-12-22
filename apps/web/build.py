@@ -27,6 +27,7 @@ import tempfile
 
 ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
+import legal  # noqa: E402
 import plan  # noqa: E402
 
 SOURCES = ICI / "sources"
@@ -447,9 +448,21 @@ class Site:
         parts.append("SX.start();\n")
         return "\n".join(parts)
 
+    def appel(self):
+        """L'appel final de l'accueil (N4), tel qu'il est au bas des autres pages."""
+        m = re.search(r'<div class="sx-slot" data-topic="N" id="commencer">.*?</section>\s*</div>',
+                      lire("pages/fonctionnalites.html"), re.S)
+        return m.group(0)
+
+    def contenu(self, cle, langue):
+        if cle in plan.LEGALES:
+            return legal.contenu(cle, lambda k: plan.chemin(k, langue) or plan.chemin(k, "fr"), self.appel(),
+                                 masque=self.apercu)
+        return lire(f"pages/{cle}.html").rstrip("\n")
+
     def page(self, cle, langue="fr"):
         m = self.maquettes[cle]
-        contenu = lire(f"pages/{cle}.html").rstrip("\n")
+        contenu = self.contenu(cle, langue)
         contenu = contenu.replace('href="/start"', f'href="{START}"').replace('action="/start"', f'action="{START}"')
         js = {
             "commun": self.script("commun", lire("scripts/commun.js")),
@@ -573,15 +586,16 @@ def construire(sortie, apercu=False, cles=None):
         for nom in ("favicon.ico", "favicon.svg", "apple-touch-icon.png", "bimi-evoly.svg", "robots.txt", "llms.txt"):
             if (STATIC / nom).exists():
                 shutil.copy(STATIC / nom, tmp / nom)
-        synchroniser(tmp, sortie)
+        # une partie des pages seulement (--pages) : les autres pages déjà construites restent
+        synchroniser(tmp, sortie, retirer=cles is None)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return pages
 
 
-def synchroniser(source, cible):
+def synchroniser(source, cible, retirer=True):
     """Copie le site construit dans cible sans jamais supprimer cible elle-même (Caddy la monte telle quelle) : les
-    fichiers changés sont remplacés, ceux qui ne sont plus produits retirés."""
+    fichiers changés sont remplacés, ceux qui ne sont plus produits retirés (sauf avec retirer=False)."""
     cible.mkdir(parents=True, exist_ok=True)
     voulus = set()
     for p in sorted(source.rglob("*")):
@@ -598,7 +612,7 @@ def synchroniser(source, cible):
             tmpq = q.with_name(q.name + ".tmp")
             shutil.copyfile(p, tmpq)
             os.replace(tmpq, q)
-    for q in sorted(cible.rglob("*"), key=lambda x: -len(x.parts)):
+    for q in sorted(cible.rglob("*"), key=lambda x: -len(x.parts)) if retirer else []:
         if q.relative_to(cible) not in voulus:
             if q.is_dir() and not q.is_symlink():
                 shutil.rmtree(q, ignore_errors=True)

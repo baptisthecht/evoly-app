@@ -98,8 +98,8 @@ site :
    `UIUX/gabarits.html`) ; avec le haut « en guide », les 27 pages sont validées par le porteur le soir même. Plus
    tard : les pages par type d'événement des autres langues, les
    nouveaux comparatifs (PassPass, Yurplan, Shotgun) et les outils gratuits. Code commencé le 22 décembre 2026
-   (`apps/web`, sur sa branche, pas encore publié) : l'accueil et Fonctionnalités, conformes au pixel près hors du pied
-   de page (`docs/DECISIONS.md`) ; suivent les autres pages, les 7 langues, le référencement, le suivi et `/start`.
+   (`apps/web`, sur sa branche, pas encore publié) : les 28 pages en français, conformes au pixel près
+   (`docs/DECISIONS.md`) ; suivent les 7 langues, le référencement, le suivi et `/start`.
 4. **La suite de la barre de création rapide** (« Créer mon événement ») : un parcours très efficace, avec le moins de
    clics possible jusqu'à l'événement créé, pour convertir au maximum. Quatre parcours proposés le 19 décembre 2026
    (`UIUX/creation-rapide.html`) ; le porteur garde le 2 (« Une question à la fois »). Deuxième tour le jour même
