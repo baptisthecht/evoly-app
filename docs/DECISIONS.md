@@ -35,6 +35,25 @@ Pour le billet PDF et les pass, elle remplace l'entrée du 21 novembre 2026 là 
 - L'anneau d'Evoly seulement quand aucune marque n'est réglée (ni nom affiché, ni logo, ni couleur, RG-BRD-03) : une
   organisation qui n'a réglé que son nom a son initiale dans la pastille.
 
+Ajoutés après la relecture des fichiers produits (cas limites : couleurs extrêmes, logos, noms très longs) :
+
+- Le nom de l'organisateur, en haut du PDF, s'arrête (« … ») avant la partie claire de la lueur s'il y passait sous
+  4,5:1 ; il est en entier dans « Organisé par ». L'exemple « long » de la maquette était à 4,33:1 : son nom s'arrête
+  désormais à « …et de g… ».
+- Une couleur très pâle garde une lueur de sa teinte (doré pour un jaune presque blanc), plutôt qu'un gris.
+- Un logo opaque (un JPEG, sans transparence) devient lui-même la pastille : son fond, blanc, noir ou en dégradé,
+  prolongé jusqu'aux coins, sans cadre blanc autour. Un logo fait pour un fond foncé (un logo blanc) est posé à même la
+  couleur : sur la pastille blanche, il disparaîtrait.
+- Google : le favicon sur le disque blanc de la maquette (sur l'encre s'il ne se lit pas sur le blanc) ; sans favicon,
+  le logo dans le rond, comme sur sa pastille (un logo blanc, sur l'aplat de la carte s'il s'y lit ; un logo opaque,
+  sur son propre fond), sinon l'initiale.
+- Google, billet qui ne vaut plus : inactif (Google le range dans ses passes expirées), gris, sans QR code, son état en
+  tête des détails mais pas sur la face : une rangée ajoutée à la face remplacerait celles de Google pour tous les
+  billets de l'événement. À essayer sur un vrai Android.
+- Pass Apple : la date en grand recule de 2 points vers la gauche, le mois aussi ; dans la maquette, le dernier chiffre
+  débordait de l'image, qui l'aurait coupé.
+- Au dos du pass Apple, « Organisé par » donne le nom et l'adresse sur une ligne, séparés par « · », comme le PDF.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

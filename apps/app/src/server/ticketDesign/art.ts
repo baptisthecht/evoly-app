@@ -1,4 +1,4 @@
-import { rgbOf, type Rgb, type TicketColors } from "./colors";
+import { contrast, rgbOf, type Rgb, type TicketColors } from "./colors";
 
 /**
  * Formes et fonds des billets : dégradés calculés pixel par pixel comme les dégradés CSS de la maquette (interpolation
@@ -153,9 +153,46 @@ function noise(seed: number) {
 }
 
 /**
- * Pixels RVB d'un fond de `width` × `height` pixels CSS dessiné à l'échelle `scale` ; couches de la plus haute à la plus
+ * Couleur du fond de `width` × `height` pixels CSS au point (x, y), avant arrondi ; couches de la plus haute à la plus
  * basse (comme `background` en CSS). `gray` : le filtre `grayscale(1)` des billets qui ne valent plus.
  */
+export function colorAt(
+  width: number,
+  height: number,
+  layers: Layer[],
+  x: number,
+  y: number,
+  gray = false,
+): [number, number, number] {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i]!;
+    let t: number;
+    if (l.kind === "linear") {
+      const a = (l.angle * Math.PI) / 180;
+      const dx = Math.sin(a);
+      const dy = -Math.cos(a);
+      const len =
+        Math.abs(width * Math.sin(a)) + Math.abs(height * Math.cos(a));
+      t = ((x - width / 2) * dx + (y - height / 2) * dy) / len + 0.5;
+    } else {
+      t = Math.hypot(
+        (x - l.cx * width) / (l.rx * width),
+        (y - l.cy * height) / (l.ry * height),
+      );
+    }
+    const [pr, pg, pb, pa] = sample(l.stops, t);
+    r = pr + r * (1 - pa);
+    g = pg + g * (1 - pa);
+    b = pb + b * (1 - pa);
+  }
+  if (gray) r = g = b = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return [r, g, b];
+}
+
+/** Pixels RVB du fond (`colorAt`) dessiné à l'échelle `scale`. */
 export function paint(
   width: number,
   height: number,
@@ -167,43 +204,40 @@ export function paint(
   const H = Math.round(height * scale);
   const data = new Uint8Array(W * H * 3);
   const rand = noise(0x9e3779b9);
-  const bottomUp = [...layers].reverse();
+  const d = o.dither ? rand : () => 0;
   for (let py = 0; py < H; py++) {
     const y = (py + 0.5) / scale;
     for (let px = 0; px < W; px++) {
-      const x = (px + 0.5) / scale;
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      for (const l of bottomUp) {
-        let t: number;
-        if (l.kind === "linear") {
-          const a = (l.angle * Math.PI) / 180;
-          const dx = Math.sin(a);
-          const dy = -Math.cos(a);
-          const len =
-            Math.abs(width * Math.sin(a)) + Math.abs(height * Math.cos(a));
-          t = ((x - width / 2) * dx + (y - height / 2) * dy) / len + 0.5;
-        } else {
-          t = Math.hypot(
-            (x - l.cx * width) / (l.rx * width),
-            (y - l.cy * height) / (l.ry * height),
-          );
-        }
-        const [pr, pg, pb, pa] = sample(l.stops, t);
-        r = pr + r * (1 - pa);
-        g = pg + g * (1 - pa);
-        b = pb + b * (1 - pa);
-      }
-      if (o.gray) r = g = b = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const c = colorAt(width, height, layers, (px + 0.5) / scale, y, o.gray);
       const i = (py * W + px) * 3;
-      const d = o.dither ? rand : () => 0;
-      data[i] = Math.min(255, Math.max(0, Math.round(r + d())));
-      data[i + 1] = Math.min(255, Math.max(0, Math.round(g + d())));
-      data[i + 2] = Math.min(255, Math.max(0, Math.round(b + d())));
+      for (let k = 0; k < 3; k++)
+        data[i + k] = Math.min(255, Math.max(0, Math.round(c[k]! + d())));
     }
   }
   return { data, width: W, height: H };
+}
+
+/**
+ * Abscisse où un texte de couleur `color`, posé entre `top` et `bottom` à partir de `x0`, passerait sous 4,5:1 sur le
+ * fond (plancher, WCAG 1.4.3) ; `x1` s'il reste lisible jusque-là. Marge de 0,1 pour la compression de l'image.
+ */
+export function legibleUntil(
+  width: number,
+  height: number,
+  layers: Layer[],
+  color: string,
+  x0: number,
+  x1: number,
+  top: number,
+  bottom: number,
+  gray = false,
+): number {
+  const c = rgbOf(color);
+  for (let x = Math.floor(x0); x < x1; x++)
+    for (const y of [top, (top + bottom) / 2, bottom])
+      if (contrast(c, colorAt(width, height, layers, x + 0.5, y, gray)) < 4.6)
+        return x;
+  return x1;
 }
 
 /** Le fond en image : JPEG (PDF) ou PNG (pass Apple). */

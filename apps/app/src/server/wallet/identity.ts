@@ -32,28 +32,48 @@ export interface WalletBrandInput {
   contact: string | null;
 }
 
+/** Place du logo de la marque sur le billet et les pass. */
+export interface LogoPlacement {
+  /** Sur sa pastille ; sinon à même la couleur de l'événement (un logo blanc, par exemple). */
+  chip: boolean;
+  /**
+   * Logo opaque (un JPEG, par exemple) : la pastille prolonge son propre fond, blanc, noir ou en dégradé, au lieu d'un
+   * cadre blanc autour.
+   */
+  opaque: boolean;
+}
+
 /**
  * Logo de la marque sur le billet et les pass (maquette `UIUX/billets-wallet.html`) : sur sa pastille blanche, sauf un
- * logo fait pour un fond foncé (un logo blanc, par exemple), qui ressort à même la couleur de l'événement. null : rien
- * de lisible ni sur le blanc ni sur la couleur, la pastille prend l'initiale.
+ * logo fait pour un fond foncé (un logo blanc, par exemple), qui ressort à même la couleur de l'événement. Un logo
+ * opaque devient lui-même la pastille. null : rien de lisible (ni sur le blanc ni sur la couleur, ou rien sur son
+ * propre fond), la pastille prend l'initiale.
  */
 export function logoPlacement(
   rgba: Uint8Array,
   band: string,
-): { chip: boolean } | null {
+): LogoPlacement | null {
   const onWhite = logoVisibleShare(rgba, WHITE);
   if (onWhite === null) return null;
+  if (opaqueShare(rgba) >= 0.98)
+    return ownBackgroundShare(rgba) > 0 ? { chip: true, opaque: true } : null;
   const onBand = logoVisibleShare(rgba, band) ?? 0;
   if (onWhite >= 0.5 || onWhite >= onBand)
-    return onWhite > 0 ? { chip: true } : null;
-  return { chip: false };
+    return onWhite > 0 ? { chip: true, opaque: false } : null;
+  return { chip: false, opaque: false };
 }
 
 /** Identité du billet PDF et des pass Apple et Google (maquette `UIUX/billets-wallet.html`). */
 export interface WalletIdentity {
   name: string;
   /** Logo de la marque, sur sa pastille blanche (chip) ou à même la couleur ; null : l'initiale ou l'anneau d'Evoly. */
-  logo: { url: string; chip: boolean } | null;
+  logo: {
+    url: string;
+    chip: boolean;
+    opaque: boolean;
+    /** Un logo blanc, à même la couleur, se lit aussi sur l'aplat de la carte Google. */
+    onGoogle: boolean;
+  } | null;
   /** Initiale de la pastille, sans logo. */
   initial: string | null;
   /** Aucune marque réglée : le thème d'Evoly, l'anneau de son logo dans la pastille (RG-BRD-03). */
@@ -138,6 +158,36 @@ const LINEAR = Array.from({ length: 256 }, (_, c) => {
 const luminance = (r: number, g: number, b: number) =>
   0.2126 * LINEAR[r]! + 0.7152 * LINEAR[g]! + 0.0722 * LINEAR[b]!;
 
+/** Part des pixels sans transparence (opaques à 98 % au moins). */
+function opaqueShare(rgba: Uint8Array): number {
+  let n = 0;
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i]! >= 250) n++;
+  return n / (rgba.length / 4);
+}
+
+/**
+ * Part des pixels d'un logo opaque qui ressortent sur son propre fond, la teinte la plus étendue (3:1 au moins) : 0
+ * pour une image unie.
+ */
+function ownBackgroundShare(rgba: Uint8Array): number {
+  const bins = new Array<number>(32).fill(0);
+  const sums = new Array<number>(32).fill(0);
+  const lums: number[] = [];
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    const l = luminance(rgba[i]!, rgba[i + 1]!, rgba[i + 2]!);
+    const b = Math.min(31, Math.floor(l * 32));
+    bins[b]!++;
+    sums[b]! += l;
+    lums.push(l);
+  }
+  const top = bins.indexOf(Math.max(...bins));
+  const lb = sums[top]! / bins[top]!;
+  const visible = lums.filter(
+    (l) => (Math.max(l, lb) + 0.05) / (Math.min(l, lb) + 0.05) >= 3,
+  ).length;
+  return visible / lums.length;
+}
+
 /**
  * Part des pixels visibles du logo (opaques à 50 % au moins) qui ressortent sur un fond, avec un contraste de 3:1 au
  * moins (WCAG 1.4.11, éléments graphiques). null : aucun pixel visible.
@@ -173,7 +223,14 @@ export function walletIdentity(
     b.branded && b.logoUrl && logo ? logoPlacement(logo, colors.from) : null;
   return {
     name: b.name,
-    logo: placement ? { url: b.logoUrl!, chip: placement.chip } : null,
+    logo: placement
+      ? {
+          url: b.logoUrl!,
+          ...placement,
+          onGoogle:
+            (logoVisibleShare(logo!, colors.google.background) ?? 0) >= 0.5,
+        }
+      : null,
     initial: initialOf(b.name),
     evoly: !b.custom,
     iconUrl: b.branded ? b.iconUrl : null,

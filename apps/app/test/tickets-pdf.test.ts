@@ -3,13 +3,25 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LOCALES } from "@evoly/i18n";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
   ticketCopy,
   voidLabel,
   type VoidReason,
 } from "@/server/ticketDesign/copy";
+import {
+  bandLayers,
+  colorAt,
+  legibleUntil,
+  paint,
+} from "@/server/ticketDesign/art";
+import {
+  contrast,
+  oklch,
+  rgbOf,
+  ticketColors,
+} from "@/server/ticketDesign/colors";
 import { ticketWhen } from "@/server/ticketDesign/format";
 import {
   buildTicketsPdf,
@@ -272,6 +284,136 @@ describe("billet PDF : maquette du 22 décembre 2026 (section 9.12)", () => {
     expect(await images(without.bytes)).toBe(1);
     expect(textOf(withLogo.file)).not.toMatch(/^C /);
     expect(textOf(without.file)).toMatch(/^C Cercle des étudiants en droit/);
+  });
+
+  it("RG-BRD-02 : un logo opaque (un JPEG) devient lui-même la pastille : son fond prolongé jusqu'aux coins arrondis, sans cadre blanc", async () => {
+    const sharp = (await import("sharp")).default;
+    // fond noir, contenu jaune au milieu, sans transparence
+    const png = new Uint8Array(
+      await sharp({
+        create: { width: 336, height: 96, channels: 3, background: "#000000" },
+      })
+        .composite([
+          {
+            input: Buffer.from(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="236" height="36"><rect width="236" height="36" fill="#FFD43B"/></svg>',
+            ),
+            left: 50,
+            top: 30,
+          },
+        ])
+        .png()
+        .toBuffer(),
+    );
+    const { file } = await pdf(
+      input({
+        brand: {
+          ...input().brand,
+          logo: { png, width: 336, height: 96, chip: true, opaque: true },
+        },
+      }),
+    );
+    // la page à 96 dpi : un pixel par px de la maquette ; pastille de 143 × 48 px en (56, 44)
+    const out = join(dir, `logo-${Math.random().toString(36).slice(2)}`);
+    execFileSync("pdftoppm", ["-r", "96", "-png", "-singlefile", file, out]);
+    const { data, info } = await sharp(`${out}.png`)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => [
+      ...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3),
+    ];
+    for (const [x, y] of [
+      [60, 68], // marge de gauche : le noir prolongé
+      [127, 47], // marge du haut
+      [195, 68], // marge de droite
+    ] as const)
+      expect(Math.max(...at(x, y)), `${x}, ${y}`).toBeLessThan(24);
+    expect(at(127, 68)[2]).toBeLessThan(100); // le contenu, jaune
+    expect(at(127, 68)[0]).toBeGreaterThan(200);
+    expect(at(57, 45)[2]).toBeGreaterThan(60); // coin arrondi : le bleu du bandeau
+  });
+
+  it("le PDF dit sa langue (lecteurs d'écran) et son titre sépare l'événement et la commande par « · »", async () => {
+    for (const locale of ["fr", "nl"] as const) {
+      const { bytes } = await pdf(input({ locale }));
+      const doc = await PDFDocument.load(bytes);
+      expect(doc.catalog.get(PDFName.of("Lang"))?.toString()).toBe(
+        `(${locale})`,
+      );
+      expect(doc.getTitle()).toBe("Bal des Lumières · EVO-KAE9-U8DS");
+    }
+  });
+
+  it("RG-BRD-01 : un nom de marque très long s'arrête avant la lueur, là où il passerait sous 4,5:1 ; il est en entier au pied", async () => {
+    const name =
+      "Association royale des anciens étudiants de la faculté de philosophie et lettres de Namur";
+    for (const color of ["#ffd43b", "#fff6b0", "#ff5a1f", "#12b76a"]) {
+      const { file } = await pdf(
+        input({ brand: { ...input().brand, name, color, initial: "A" } }),
+      );
+      const row = wordsOf(file).filter((w) => w.y1 < 100);
+      expect(row.at(-1)!.w, color).toMatch(/…$/);
+      expect(row.at(-1)!.x1, color).toBeLessThan(794 - 56 - 60);
+      expect(textOf(file)).toContain(`Organisé par ${name}`);
+    }
+    // thème d'Evoly : la lueur reste sombre, le nom va jusqu'à la marge
+    const { file } = await pdf(
+      input({ brand: { ...input().brand, name, color: null } }),
+    );
+    expect(textOf(file)).toContain("de philosophie et lettres…");
+  });
+
+  it("RG-BRD-01 : limite de lisibilité du bandeau : avant elle, le blanc reste à 4,5:1 ; la lueur claire est au-delà", () => {
+    const white = rgbOf("#ffffff");
+    const layers = bandLayers(ticketColors("#ffd43b", null));
+    const x = legibleUntil(794, 300, layers, "#ffffff", 104, 738, 44, 70);
+    expect(x).toBeGreaterThan(300);
+    expect(x).toBeLessThan(738);
+    for (let i = 104; i < x; i += 3)
+      for (const y of [44, 57, 70])
+        expect(
+          contrast(white, colorAt(794, 300, layers, i + 0.5, y)),
+        ).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(white, colorAt(794, 300, layers, 715, 57))).toBeLessThan(
+      4.5,
+    );
+    expect(
+      legibleUntil(
+        794,
+        300,
+        bandLayers(ticketColors(null, null)),
+        "#ffffff",
+        104,
+        738,
+        44,
+        70,
+      ),
+    ).toBe(738);
+    // en gris (billet qui ne vaut plus), la même mesure sur le fond gris
+    expect(
+      legibleUntil(794, 300, layers, "#ffffff", 104, 738, 44, 70, true),
+    ).toBeGreaterThan(300);
+    // l'image du fond reprend les mêmes couleurs, arrondies
+    const img = paint(10, 6, 1, layers);
+    expect([...img.data.slice(0, 3)]).toEqual(
+      colorAt(10, 6, layers, 0.5, 0.5).map(Math.round),
+    );
+  });
+
+  it("RG-BRD-01 : une couleur très pâle garde une lueur de sa teinte, à 3:1 au moins avec le blanc ; le blanc donne du gris", () => {
+    const pale = oklch(rgbOf("#fff6b0"));
+    const glow = oklch(rgbOf(ticketColors("#fff6b0", null).glow));
+    expect(glow[1]).toBeGreaterThan(0.04);
+    expect(Math.abs(glow[2] - pale[2])).toBeLessThan(15);
+    for (const c of ["#fff6b0", "#ffffff", "#ff0000", "#39ff14", "#0d0d0f"])
+      expect(
+        contrast(rgbOf("#ffffff"), rgbOf(ticketColors(c, null).glow)),
+        c,
+      ).toBeGreaterThanOrEqual(3);
+    expect(oklch(rgbOf(ticketColors("#ffffff", null).glow))[1]).toBeLessThan(
+      0.01,
+    );
   });
 
   it("contenu très long : tout tient sur la page, sans déborder ni toucher le pied ; un billet par page", async () => {

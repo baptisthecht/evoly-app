@@ -2,6 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { createBytesCache } from "@/lib/bytesCache";
 import { brandImageBytes } from "../email/brand";
+import { squircle } from "../ticketDesign/art";
+import { WHITE } from "../ticketDesign/colors";
 
 /**
  * Images des passes Wallet tirées de la marque (RG-BRD-02) : logo et favicon importés par l'organisateur, réduits aux
@@ -92,20 +94,117 @@ export function appleIcon(url: string) {
   );
 }
 
-/** Logo rond de Google Wallet : le favicon, carré de 660 pixels (Google le découpe en cercle). */
-export async function googleRoundLogo(url: string) {
+/**
+ * Logo rond de Google Wallet : le favicon sur un disque blanc (l'encre s'il ne se lit pas sur le blanc), à 22 points
+ * dans 32 comme la maquette, carré de 660 pixels (Google le découpe en cercle).
+ */
+export async function googleRoundLogo(url: string, fill = WHITE) {
+  const side = 660;
+  const box = Math.round((side * 22) / 32);
   return (
     (
-      await variants("google-logo", url, 1, (img) =>
-        png(
-          img().resize({
-            width: 660,
-            height: 660,
+      await variants(`google-logo:${fill}`, url, 1, async (img) => {
+        const sharp = (await import("sharp")).default;
+        const icon = await img()
+          .resize({
+            width: box,
+            height: box,
             fit: "contain",
             background: transparent,
-          }),
-        ),
-      )
+          })
+          .png()
+          .toBuffer();
+        return png(
+          sharp({
+            create: {
+              width: side,
+              height: side,
+              channels: 4,
+              background: fill,
+            },
+          }).composite([
+            { input: icon, left: (side - box) / 2, top: (side - box) / 2 },
+          ]),
+        );
+      })
     )?.[0] ?? null
   );
+}
+
+/**
+ * Logo rond de Google sans favicon : le logo de la marque, dans le plus grand rectangle à ses proportions qui tient
+ * dans le cercle (à 84 %), sur un disque de la couleur donnée (blanc, sa pastille ; l'aplat de la carte, un logo
+ * blanc) ou, sans couleur, sur son propre fond prolongé (un logo opaque). 660 pixels, Google découpe le cercle.
+ */
+export async function googleLogoDisc(url: string, fill: string | null) {
+  const side = 660;
+  return (
+    (
+      await variants(`google-disc:${fill ?? "fond"}`, url, 1, async (img) => {
+        const sharp = (await import("sharp")).default;
+        const meta = await img().metadata();
+        const turn = Math.atan2(meta.height ?? 1, meta.width ?? 1);
+        const logo = await img()
+          .resize({
+            width: Math.round(0.84 * side * Math.cos(turn)),
+            height: Math.round(0.84 * side * Math.sin(turn)),
+            fit: "inside",
+          })
+          .ensureAlpha()
+          .png()
+          .toBuffer({ resolveWithObject: true });
+        const left = Math.floor((side - logo.info.width) / 2);
+        const top = Math.floor((side - logo.info.height) / 2);
+        if (!fill)
+          return png(
+            sharp(logo.data).extend({
+              left,
+              right: side - logo.info.width - left,
+              top,
+              bottom: side - logo.info.height - top,
+              extendWith: "copy",
+            }),
+          );
+        return png(
+          sharp({
+            create: {
+              width: side,
+              height: side,
+              channels: 4,
+              background: fill,
+            },
+          }).composite([{ input: logo.data, left, top }]),
+        );
+      })
+    )?.[0] ?? null
+  );
+}
+
+/**
+ * Pastille d'un logo opaque (un JPEG, par exemple) : son image prolongée de ses propres bords jusqu'à la taille de la
+ * pastille, aux coins de la charte. Son fond, blanc, noir ou en dégradé, devient la pastille : ni cadre blanc autour,
+ * ni bord net sur la couleur. `padX`, `padY` et `radius` en pixels de l'image.
+ */
+export async function opaqueChip(
+  logo: Uint8Array,
+  padX: number,
+  padY: number,
+  radius: number,
+): Promise<Uint8Array> {
+  const sharp = (await import("sharp")).default;
+  const { width, height } = pngSize(logo);
+  const left = Math.round(padX);
+  const top = Math.floor(padY);
+  const bottom = Math.round(2 * padY) - top;
+  const w = width + 2 * left;
+  const h = height + top + bottom;
+  const extended = await sharp(Buffer.from(logo))
+    .ensureAlpha()
+    .extend({ left, right: left, top, bottom, extendWith: "copy" })
+    .png()
+    .toBuffer();
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><path d="${squircle(0, 0, w, h, radius)}"/></svg>`,
+  );
+  return png(sharp(extended).composite([{ input: mask, blend: "dest-in" }]));
 }

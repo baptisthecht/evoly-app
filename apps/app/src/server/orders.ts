@@ -221,7 +221,8 @@ export async function ticketsPdfFor(
   const name = b?.name ?? order.organization.name;
   const color = b?.primary ?? null;
   const accent = b?.accent ?? null;
-  // le logo de la marque, sur sa pastille blanche ou à même la couleur (logo blanc) ; illisible : l'initiale
+  // le logo de la marque, sur sa pastille blanche, à même la couleur (logo blanc) ou en pastille lui-même (logo
+  // opaque) ; illisible : l'initiale
   const logoFile = b?.logoUrl ? await pdfLogo(b.logoUrl) : null;
   const placement =
     logoFile && b?.logoUrl
@@ -236,8 +237,7 @@ export async function ticketsPdfFor(
       name,
       color,
       accent,
-      logo:
-        logoFile && placement ? { ...logoFile, chip: placement.chip } : null,
+      logo: logoFile && placement ? { ...logoFile, ...placement } : null,
       initial: initialOf(name),
       // aucune marque réglée : le thème d'Evoly et son anneau dans la pastille (RG-BRD-03)
       evoly: !b?.custom,

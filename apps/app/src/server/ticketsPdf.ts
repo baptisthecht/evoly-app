@@ -26,6 +26,7 @@ import QRCode from "qrcode";
 import type { Locale } from "@evoly/i18n";
 import {
   bandLayers,
+  legibleUntil,
   paintImage,
   RING_PATH,
   squircle,
@@ -48,6 +49,7 @@ import {
 import { ticketCopy, type VoidReason } from "./ticketDesign/copy";
 import { ticketDayMonth, ticketTime, ticketWhen } from "./ticketDesign/format";
 import { eyebrow, groupCode, seatLong } from "./ticketDesign/model";
+import { opaqueChip } from "./wallet/images";
 import {
   baselineIn,
   ellipsize,
@@ -94,12 +96,16 @@ export interface TicketsPdfInput {
     /** Couleur de l'événement, sinon de la marque ; null : le thème d'Evoly. */
     color: string | null;
     accent: string | null;
-    /** Logo de la marque en PNG, sur sa pastille blanche (chip) ou à même la couleur (logo blanc). */
+    /**
+     * Logo de la marque en PNG, sur sa pastille blanche (chip) ou à même la couleur (logo blanc) ; un logo opaque
+     * devient lui-même la pastille, son fond prolongé (opaque).
+     */
     logo: {
       png: Uint8Array;
       width: number;
       height: number;
       chip: boolean;
+      opaque?: boolean;
     } | null;
     initial: string | null;
     /** Sans marque : l'anneau d'Evoly dans la pastille (RG-BRD-03). */
@@ -166,7 +172,15 @@ type Op =
   | { t: "fill"; d: string; color: string }
   | { t: "rect"; x: number; y: number; w: number; h: number; color: string }
   | { t: "ring"; x: number; y: number; size: number; color: string }
-  | { t: "logo"; x: number; y: number; w: number; h: number }
+  | {
+      t: "logo";
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      /** Logo opaque : la pastille faite de son image, ses marges et son rayon en px de la maquette. */
+      chip?: { x: number; y: number; r: number };
+    }
   | { t: "band"; h: number }
   | { t: "qr"; x: number; y: number; size: number; code: string }
   | { t: "voidIcon"; x: number; y: number };
@@ -257,19 +271,31 @@ function planPage(
     const lw = Math.min(340, 34 * aspect);
     const lh = lw / aspect;
     chipW = lw + 24;
-    if (logo.chip)
+    if (logo.opaque)
+      // un logo opaque devient la pastille : son fond prolongé jusqu'aux bords, sans cadre blanc autour
       ops.push({
-        t: "fill",
-        d: squircle(SIDE, top, chipW, 48, 12),
-        color: WHITE,
+        t: "logo",
+        x: SIDE,
+        y: top,
+        w: chipW,
+        h: 48,
+        chip: { x: 12, y: (48 - lh) / 2, r: 12 },
       });
-    ops.push({
-      t: "logo",
-      x: logo.chip ? SIDE + 12 : SIDE,
-      y: top + (48 - lh) / 2,
-      w: lw,
-      h: lh,
-    });
+    else {
+      if (logo.chip)
+        ops.push({
+          t: "fill",
+          d: squircle(SIDE, top, chipW, 48, 12),
+          color: WHITE,
+        });
+      ops.push({
+        t: "logo",
+        x: logo.chip ? SIDE + 12 : SIDE,
+        y: top + (48 - lh) / 2,
+        w: lw,
+        h: lh,
+      });
+    }
   } else if (o.brand.evoly || o.brand.initial) {
     chipW = 36;
     ops.push({ t: "fill", d: squircle(SIDE, top, 36, 36, 10), color: WHITE });
@@ -294,17 +320,20 @@ function planPage(
       );
     }
   }
+  let brandName: TextOp | null = null;
   if (!logo) {
     const st = style(f.textMedium, 16);
     const x = chipW ? SIDE + chipW + 12 : SIDE;
-    text(
-      ellipsize(o.brand.name, st, PAGE_W - SIDE - x),
-      st,
+    brandName = {
+      t: "text",
+      text: o.brand.name,
+      style: st,
       x,
-      top + (rowH - LH.row) / 2,
-      LH.row,
-      col.text,
-    );
+      top: top + (rowH - LH.row) / 2,
+      lh: LH.row,
+      color: col.text,
+    };
+    ops.push(brandName);
   }
 
   const headTop = top + rowH + fit.head;
@@ -369,6 +398,24 @@ function planPage(
     col.labelOpacity,
   );
   band.h = headTop + headH + fit.bandBottom;
+  // le nom de la marque s'arrête avant la partie de la lueur où il passerait sous 4,5:1 (RG-BRD-01) ; il est en
+  // entier au pied
+  if (brandName)
+    brandName.text = ellipsize(
+      o.brand.name,
+      brandName.style,
+      legibleUntil(
+        PAGE_W,
+        band.h,
+        bandLayers(base),
+        col.text,
+        brandName.x,
+        PAGE_W - SIDE,
+        brandName.top,
+        brandName.top + brandName.lh,
+        !valid,
+      ) - brandName.x,
+    );
 
   // ---------- Champs ----------
   const doors = o.event.doorsOpenAt
@@ -775,15 +822,18 @@ class Painter {
       }
       case "logo": {
         const logo = this.o.brand.logo!;
+        const chip = op.chip;
         const img = await this.image(`logo:${gray}`, async () => {
-          if (!gray) return this.pdf.embedPng(logo.png);
+          // pixels de l'image par px de la maquette, pour les marges de la pastille d'un logo opaque
+          const k = chip ? logo.width / (op.w - 2 * chip.x) : 1;
+          const png = chip
+            ? await opaqueChip(logo.png, chip.x * k, chip.y * k, chip.r * k)
+            : logo.png;
+          if (!gray) return this.pdf.embedPng(png);
           const sharp = (await import("sharp")).default;
           const m: [number, number, number] = [0.2126, 0.7152, 0.0722];
           return this.pdf.embedPng(
-            await sharp(Buffer.from(logo.png))
-              .recomb([m, m, m])
-              .png()
-              .toBuffer(),
+            await sharp(Buffer.from(png)).recomb([m, m, m]).png().toBuffer(),
           );
         });
         return this.page.drawImage(img, {
@@ -843,7 +893,8 @@ class Painter {
 export async function buildTicketsPdf(o: TicketsPdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  pdf.setTitle(`${o.event.title} - ${o.reference}`);
+  pdf.setTitle(`${o.event.title} · ${o.reference}`);
+  pdf.setLanguage(o.locale);
   pdf.setCreator("Evoly");
   pdf.setProducer("Evoly");
   const eventFile = eventFontFile(o.brand.headingFont);

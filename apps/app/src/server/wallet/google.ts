@@ -42,20 +42,33 @@ const text = (value: string, language: string) => ({
 });
 
 /**
- * Logo rond de la carte, servi par Evoly à la taille de Google (api/wallet/images) : le favicon de la marque, sinon la
- * pastille de la maquette (l'initiale sur un disque blanc, l'anneau d'Evoly sans marque).
+ * Logo rond de la carte, servi par Evoly à la taille de Google (api/wallet/images) : le favicon de la marque, sinon son
+ * logo dans le disque, comme sur sa pastille (blanc ; l'aplat de la carte pour un logo blanc ; son propre fond pour un
+ * logo opaque), sinon la pastille de la maquette (l'initiale sur un disque blanc, l'anneau d'Evoly sans marque).
  */
 export function googleImages(
   t: Pick<WalletTicket, "organizationId" | "brand">,
 ) {
   const base = `${env().NEXT_PUBLIC_APP_URL}/api/wallet/images`;
   const b = t.brand;
+  const l = b.logo;
+  const disc = !l
+    ? null
+    : l.opaque
+      ? "fond"
+      : l.chip
+        ? "ffffff"
+        : l.onGoogle
+          ? b.colors.google.background.slice(1).toLowerCase()
+          : null;
   return {
     logo: b.iconUrl
       ? `${base}/${t.organizationId}-logo-${imageVersion(b.iconUrl)}.png`
-      : b.evoly || !b.initial
-        ? `${base}/evoly.png`
-        : `${base}/${initialImageName(b.initial, b.colors.chipInk)}`,
+      : l && disc
+        ? `${base}/${t.organizationId}-disque-${imageVersion(l.url)}-${disc}.png`
+        : b.evoly || !b.initial
+          ? `${base}/evoly.png`
+          : `${base}/${initialImageName(b.initial, b.colors.chipInk)}`,
   };
 }
 
@@ -143,7 +156,8 @@ export function googleWalletClaims(
         {
           id: `${creds.issuerId}.evoly_ticket_${t.ticketId}`,
           classId,
-          state: "ACTIVE",
+          // un billet qui ne vaut plus : Google le range dans ses passes expirées
+          state: valid ? "ACTIVE" : "INACTIVE",
           ...(valid
             ? {
                 barcode: {

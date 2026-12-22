@@ -22,6 +22,7 @@ import {
   type WalletBrandInput,
 } from "@/server/wallet/identity";
 import { imageVersion } from "@/server/wallet/images";
+import { appleThumbnail } from "@/server/wallet/passArt";
 import { walletTicket } from "@/server/wallet/ticket";
 
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -228,7 +229,7 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
         primaryColor: "#0E4D3A",
-        logoUrl: await stored(id, "logo", await image(400, 100, "#FFFFFF")),
+        logoUrl: await stored(id, "logo", await image(400, 100, "#FFFFFF", 10)),
         faviconUrl: await stored(id, "favicon", await image(64, 64, "#FF8A3D")),
         hideEvolyBranding: false,
       }),
@@ -278,7 +279,7 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
         emailFromName: "L'équipe Ondes Nocturnes",
-        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF")),
+        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF", 10)),
         faviconUrl: await stored(id, "favicon", await image(64, 64, "#FF8A3D")),
         primaryColor: "#2B2F8F",
         accentColor: "#FFD43B",
@@ -331,7 +332,7 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       pro: true,
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
-        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF")),
+        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF", 10)),
         primaryColor: "#2B2F8F",
         accentColor: "#FF8A3D",
         hideEvolyBranding: false,
@@ -361,11 +362,83 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
     const soiree = await billet(org.id, { primaryColor: "#0E4D3A" });
     const c = ticketColors("#0E4D3A", "#FF8A3D");
     expect((await pkpass(soiree)).pass.labelColor).toBe(appleRgb(c.labelSolid));
-    // icône : sans favicon, celle d'Evoly ; logo rond de Google : l'initiale de la marque
+    // icône : sans favicon, celle d'Evoly ; logo rond de Google : sans favicon, le logo dans le disque blanc, comme
+    // sur sa pastille
     expect(same(files["icon.png"], await evolyIcon(29))).toBe(true);
-    expect(googleImages(gala).logo).toMatch(
-      new RegExp(`/initial-4f-${c.chipInk.slice(1).toLowerCase()}\\.png$`),
+    const disc = googleImages(gala).logo;
+    expect(disc).toMatch(
+      new RegExp(`/${org.id}-disque-[0-9a-f]{12}-ffffff\\.png$`),
     );
+    const round = await image$(disc.split("/").at(-1)!);
+    expect(round.status).toBe(200);
+    const roundPng = new Uint8Array(await round.arrayBuffer());
+    expect(await size(roundPng)).toEqual([660, 660]);
+    expect((await pixel(roundPng, 330, 330)).color).toBe("#1F3FBF");
+    expect((await pixel(roundPng, 330, 80)).color).toBe("#FFFFFF");
+    expect(
+      (
+        await image$(
+          disc
+            .split("/")
+            .at(-1)!
+            .replace(/-ffffff/, "-fond"),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await image$(
+          `${org.id}-disque-${"0".repeat(12)}-ffffff.png`, // version périmée
+        )
+      ).status,
+    ).toBe(404);
+  });
+
+  it("logo opaque sur fond noir : il devient la pastille, son fond prolongé jusqu'aux coins arrondis, sans cadre blanc ; sur Google, le disque prolonge son fond", async () => {
+    // un logo sans transparence : fond noir, contenu jaune au milieu
+    const logo = new Uint8Array(
+      await sharp({
+        create: { width: 400, height: 100, channels: 3, background: "#000000" },
+      })
+        .composite([
+          {
+            input: Buffer.from(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="40"><rect width="300" height="40" fill="#FFD43B"/></svg>',
+            ),
+            left: 50,
+            top: 30,
+          },
+        ])
+        .png()
+        .toBuffer(),
+    );
+    const org = await organisateur({
+      brand: async (id) => ({
+        displayName: "Nuit Noire",
+        primaryColor: "#2B2F8F",
+        logoUrl: await stored(id, "logo", logo),
+      }),
+    });
+    const t = await billet(org.id);
+    expect(t.brand.logo).toMatchObject({ chip: true, opaque: true });
+    const { files } = await pkpass(t);
+    // pastille de 30 points : le noir du logo jusqu'à ses bords, coins arrondis, aucun blanc
+    const at = (x: number, y: number) => pixel(files["logo@2x.png"]!, x, y);
+    expect(await size(files["logo@2x.png"]!)).toEqual([204, 100]);
+    expect((await at(4, 50)).color).toBe("#000000"); // marge de 7 points : le fond prolongé
+    expect((await at(102, 50)).color).toBe("#FFD43B");
+    expect((await at(0, 20)).alpha).toBe(0); // coin arrondi
+    expect((await at(102, 10)).alpha).toBe(0); // au-dessus de la pastille
+    // Google, sans favicon : le disque prolonge le fond du logo
+    const disc = googleImages(t).logo;
+    expect(disc).toMatch(
+      new RegExp(`/${org.id}-disque-[0-9a-f]{12}-fond\\.png$`),
+    );
+    const round = new Uint8Array(
+      await (await image$(disc.split("/").at(-1)!)).arrayBuffer(),
+    );
+    expect((await pixel(round, 330, 330)).color).toBe("#FFD43B");
+    expect((await pixel(round, 330, 60)).color).toBe("#000000");
   });
 
   it("sans logo, ou logo introuvable : l'initiale du nom affiché dans la pastille, le nom à côté, jamais l'anneau d'Evoly", async () => {
@@ -476,7 +549,7 @@ describe("images Google Wallet servies par Evoly", () => {
     expect((await image$("initial-4f-0B1230.png")).status).toBe(404);
   });
 
-  it("favicon de la marque, aussi pour une organisation en Free (formule unique) ; version périmée, organisation inconnue ou nom invalide : introuvable", async () => {
+  it("favicon de la marque sur un disque blanc (l'encre s'il ne se lit pas sur le blanc), aussi pour une organisation en Free (formule unique) ; version périmée, organisation inconnue ou nom invalide : introuvable", async () => {
     let favicon = "";
     const org = await organisateur({
       pro: true,
@@ -490,9 +563,28 @@ describe("images Google Wallet servies par Evoly", () => {
     const png = new Uint8Array(await ok.arrayBuffer());
     expect(await size(png)).toEqual([660, 660]);
     expect((await pixel(png, 330, 330)).color).toBe("#2B2F8F");
+    // sur un disque blanc, à 22 points dans 32 comme la maquette
+    expect(await pixel(png, 90, 330)).toEqual({ color: "#FFFFFF", alpha: 255 });
+    expect((await pixel(png, 110, 330)).color).toBe("#2B2F8F");
     expect((await image$(`${org.id}-logo-${"0".repeat(12)}.png`)).status).toBe(
       404,
     );
+    // un favicon blanc, illisible sur le blanc : sur l'encre
+    let blanc = "";
+    const sombre = await organisateur({
+      pro: true,
+      brand: async (id) => {
+        blanc = await stored(id, "favicon", await image(64, 64, "#FFFFFF", 8));
+        return { faviconUrl: blanc };
+      },
+    });
+    const surEncre = new Uint8Array(
+      await (
+        await image$(`${sombre.id}-logo-${imageVersion(blanc)}.png`)
+      ).arrayBuffer(),
+    );
+    expect((await pixel(surEncre, 90, 330)).color).toBe("#121216");
+    expect((await pixel(surEncre, 330, 330)).color).toBe("#FFFFFF");
     const free = await organisateur({
       brand: async () => ({ faviconUrl: favicon }),
     });
@@ -507,6 +599,37 @@ describe("images Google Wallet servies par Evoly", () => {
       (await image$(`${org.id}-wide-${imageVersion(favicon)}.png`)).status,
     ).toBe(404); // plus de logo large
     expect((await image$("../../etc/passwd")).status).toBe(404);
+  });
+});
+
+describe("vignette de la date du pass Apple", () => {
+  it("le jour et le mois calés à droite tiennent dans l'image : aucune encre dans la dernière colonne, l'encre à un point du bord", async () => {
+    const c = ticketColors("#1E6BFF", null);
+    const dates = [
+      ["1", "janv."],
+      ["9", "janv."],
+      ["10", "déc."],
+      ["11", "nov."],
+      ["28", "févr."],
+      ["31", "mai"],
+    ] as const;
+    for (const [day, month] of dates)
+      for (const scale of [1, 2, 3]) {
+        const png = await appleThumbnail(day, month, c, scale);
+        const { data, info } = await sharp(Buffer.from(png))
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let right = -1;
+        for (let y = 0; y < info.height; y++)
+          for (let x = info.width - 1; x > right; x--)
+            if (data[(y * info.width + x) * info.channels + 3]! > 8) {
+              right = x;
+              break;
+            }
+        const at = `${day} ${month} @${scale}x`;
+        expect(right, at).toBeLessThan(info.width - 1);
+        expect(right, at).toBeGreaterThanOrEqual(info.width - 1 - scale);
+      }
   });
 });
 
@@ -535,27 +658,44 @@ describe("règle de l'identité du pass", () => {
     expect(logoVisibleShare(px([200, 0, 0, 0]), "#000000")).toBeNull();
   });
 
-  it("place du logo : sur la pastille blanche s'il s'y lit, à même la couleur s'il n'y ressort que là, nulle part sinon", () => {
-    expect(logoPlacement(px([0, 0, 0, 255]), "#1B2A66")).toEqual({
-      chip: true,
-    });
-    expect(logoPlacement(px([255, 255, 255, 255]), "#1B2A66")).toEqual({
-      chip: false,
-    });
+  it("place du logo : sur la pastille blanche s'il s'y lit, à même la couleur s'il n'y ressort que là, nulle part sinon ; un logo opaque devient la pastille", () => {
+    const vide: [number, number, number, number] = [0, 0, 0, 0];
+    const blanc: [number, number, number, number] = [255, 255, 255, 255];
+    const noir: [number, number, number, number] = [0, 0, 0, 255];
+    const pastille = { chip: true, opaque: false };
+    const couleur = { chip: false, opaque: false };
+    expect(logoPlacement(px(noir, vide), "#1B2A66")).toEqual(pastille);
+    expect(logoPlacement(px(blanc, vide), "#1B2A66")).toEqual(couleur);
     // à moitié lisible sur le blanc : la pastille, même s'il ressortait mieux sur la couleur
+    expect(logoPlacement(px(noir, blanc, vide), "#1B2A66")).toEqual(pastille);
+    // un logo blanc sur fond transparent garde la couleur
     expect(
-      logoPlacement(px([0, 0, 0, 255], [255, 255, 255, 255]), "#1B2A66"),
-    ).toEqual({ chip: true });
-    expect(logoPlacement(px([240, 240, 240, 255]), "#DDDDDD")).toBeNull();
-    expect(logoPlacement(px([0, 0, 0, 0]), "#1B2A66")).toBeNull();
+      logoPlacement(px(blanc, blanc, blanc, noir, vide), "#1B2A66"),
+    ).toEqual(couleur);
+    // logo opaque (un JPEG) : il devient la pastille, son fond prolongé, blanc comme noir
+    const opaque = { chip: true, opaque: true };
+    expect(
+      logoPlacement(px(blanc, blanc, blanc, noir, noir), "#1B2A66"),
+    ).toEqual(opaque);
+    expect(
+      logoPlacement(px(noir, noir, noir, blanc, blanc), "#1B2A66"),
+    ).toEqual(opaque);
+    // rien de lisible : ni sur le blanc ni sur la couleur, rien sur son propre fond (une image unie), rien de visible
+    expect(logoPlacement(px([240, 240, 240, 255], vide), "#DDDDDD")).toBeNull();
+    expect(logoPlacement(px(noir, noir, noir), "#1B2A66")).toBeNull();
+    expect(logoPlacement(px(vide), "#1B2A66")).toBeNull();
   });
 
   it("identité : couleur profonde de la couleur principale, logo s'il se lit, initiale, thème d'Evoly sans marque réglée", () => {
-    const sombre = px([10, 10, 10, 255]);
+    const sombre = px([10, 10, 10, 255], [0, 0, 0, 0]);
     const id = walletIdentity(input({ accent: "#FFD43B" }), sombre);
     expect(id).toMatchObject({
       name: "Ondes Nocturnes",
-      logo: { url: "https://files.evoly.me/orgs/o/logo.png", chip: true },
+      logo: {
+        url: "https://files.evoly.me/orgs/o/logo.png",
+        chip: true,
+        opaque: false,
+      },
       initial: "O",
       evoly: false,
       colors: ticketColors("#777777", "#FFD43B"),

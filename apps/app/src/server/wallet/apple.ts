@@ -122,7 +122,7 @@ export function passJson(
     ...(valid ? {} : { voided: true }),
     // RG-BRD-02 : nom, pastille et couleurs de l'organisateur ; le nom n'est pas répété à côté du logo de la marque
     organizationName: t.brand.name,
-    description: `${t.title} - ${t.typeName}`,
+    description: `${t.title} · ${t.typeName}`,
     ...(t.brand.logo ? {} : { logoText: t.brand.name }),
     backgroundColor: appleRgb(col.from),
     foregroundColor: appleRgb(col.text),
@@ -173,12 +173,13 @@ export function passJson(
         {
           key: "organizer",
           label: c.organizer,
+          // sur une ligne, comme le PDF : Apple ne lit que le lien dans attributedValue
           value: t.brand.contact
-            ? `${t.brand.name}\n${t.brand.contact}`
+            ? `${t.brand.name} · ${t.brand.contact}`
             : t.brand.name,
           ...(t.brand.contact
             ? {
-                attributedValue: `${escapeHtml(t.brand.name)}<br><a href="mailto:${escapeHtml(t.brand.contact)}">${escapeHtml(t.brand.contact)}</a>`,
+                attributedValue: `${escapeHtml(t.brand.name)} · <a href="mailto:${escapeHtml(t.brand.contact)}">${escapeHtml(t.brand.contact)}</a>`,
               }
             : {}),
         },
@@ -271,6 +272,7 @@ async function passImages(
             kind: "logo" as const,
             url: t.brand.logo.url,
             chip: t.brand.logo.chip,
+            opaque: t.brand.logo.opaque,
           },
         ]
       : []),

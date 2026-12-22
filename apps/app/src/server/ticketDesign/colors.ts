@@ -120,9 +120,11 @@ const EVOLY: Shades = {
   to: "#0b0b0e",
 };
 
-/** La lueur ne descend jamais sous 3:1 avec le blanc : aucun texte n'y perd sa lisibilité. */
-function capGlow(hex: string): string {
-  let [L, C, H] = oklch(rgbOf(hex));
+/**
+ * La lueur ne descend jamais sous 3:1 avec le blanc : aucun grand texte n'y perd sa lisibilité. Elle fonce en gardant
+ * sa teinte et sa saturation : une couleur très pâle (un jaune presque blanc) garde une lueur de sa couleur, pas grise.
+ */
+function capGlow(L: number, C: number, H: number): string {
   let c = fromOklch(L, C, H);
   while (contrast(W, c) < 3 && L > 0.3) c = fromOklch((L -= 0.005), C, H);
   return hexOf(c);
@@ -132,15 +134,14 @@ function capGlow(hex: string): string {
 function deepShades(color: string): Shades {
   const c = color.toLowerCase();
   const preset = PRESETS[c];
-  if (preset) return { c, ...preset, glow: capGlow(preset.glow) };
+  if (preset)
+    return { c, ...preset, glow: capGlow(...oklch(rgbOf(preset.glow))) };
   const [L, C, H] = oklch(rgbOf(c));
   return {
     c,
     from: hexOf(fromOklch(0.22 + 0.21 * L, Math.min(0.48 * C, 0.13), H)),
     to: hexOf(fromOklch(0.13 + 0.09 * L, Math.min(0.24 * C, 0.06), H)),
-    glow: capGlow(
-      hexOf(fromOklch(Math.max(L + 0.04, 0.56), Math.min(C, 0.2), H)),
-    ),
+    glow: capGlow(Math.max(L + 0.04, 0.56), Math.min(C, 0.2), H),
   };
 }
 

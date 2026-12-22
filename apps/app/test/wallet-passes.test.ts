@@ -160,7 +160,7 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
       serialNumber: "t1",
       passTypeIdentifier: creds.passTypeIdentifier,
       teamIdentifier: creds.teamIdentifier,
-      description: "Gala - Table VIP",
+      description: "Gala · Table VIP",
       relevantDate: "2026-11-20T19:00:00.000Z",
       expirationDate: dayAfter(ticket().endsAt),
       authenticationToken: applePassToken("t1"),
@@ -208,9 +208,9 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
     expect(back.find((f) => f.key === "organizer")).toEqual({
       key: "organizer",
       label: "Organisé par",
-      value: "Club\ncontact@club.example",
+      value: "Club · contact@club.example",
       attributedValue:
-        'Club<br><a href="mailto:contact@club.example">contact@club.example</a>',
+        'Club · <a href="mailto:contact@club.example">contact@club.example</a>',
     });
   });
 
@@ -300,6 +300,8 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
           logo: {
             url: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
             chip: true,
+            opaque: false,
+            onGoogle: false,
           },
           colors: ticketColors("#0E4D3A", "#E8C15A"),
           poweredBy: false,
@@ -514,7 +516,7 @@ describe("carte Google Wallet (US-POST-03)", () => {
     ).toEqual(["type", "entrance", "organizer"]);
   });
 
-  it("billet désactivé : carte grise, sans QR code, son état en tête des détails", () => {
+  it("billet désactivé : carte grise et inactive (Google la range dans ses passes expirées), sans QR code, son état en tête des détails", () => {
     const obj = googleWalletClaims(
       ticket({ valid: false, void: "REFUNDED" }),
       g,
@@ -525,6 +527,11 @@ describe("carte Google Wallet (US-POST-03)", () => {
       hexBackgroundColor?: string;
     };
     expect("barcode" in obj).toBe(false);
+    expect(obj.state).toBe("INACTIVE");
+    expect(
+      googleWalletClaims(ticket(), g, "https://x", now).payload
+        .eventTicketObjects[0]!.state,
+    ).toBe("ACTIVE");
     expect(obj.hexBackgroundColor).toMatch(/^#([0-9a-f]{2})\1\1$/);
     expect(obj.textModulesData[0]).toMatchObject({
       id: "state",
@@ -568,6 +575,8 @@ describe("carte Google Wallet (US-POST-03)", () => {
         logo: {
           url: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
           chip: true,
+          opaque: false,
+          onGoogle: false,
         },
         iconUrl: "https://files.evoly.me/orgs/cmorg0000001/favicon-b.png",
         colors: ticketColors("#0E4D3A", null),
@@ -580,6 +589,35 @@ describe("carte Google Wallet (US-POST-03)", () => {
     expect(pro.logo.sourceUri.uri).toMatch(
       /\/api\/wallet\/images\/cmorg0000001-logo-[0-9a-f]{12}\.png$/,
     );
+    // sans favicon, le logo dans le disque, comme sur sa pastille : blanc, son propre fond s'il est opaque, l'aplat de
+    // la carte pour un logo blanc qui s'y lit ; sinon l'initiale
+    const sansFavicon = (
+      logo: Partial<NonNullable<WalletTicket["brand"]["logo"]>>,
+    ) =>
+      cls({
+        organizationId: "cmorg0000001",
+        brand: {
+          ...ticket().brand,
+          logo: {
+            url: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
+            chip: true,
+            opaque: false,
+            onGoogle: false,
+            ...logo,
+          },
+          colors: ticketColors("#0E4D3A", null),
+        },
+      }).logo.sourceUri.uri;
+    expect(sansFavicon({})).toMatch(
+      /\/cmorg0000001-disque-[0-9a-f]{12}-ffffff\.png$/,
+    );
+    expect(sansFavicon({ opaque: true })).toMatch(
+      /\/cmorg0000001-disque-[0-9a-f]{12}-fond\.png$/,
+    );
+    expect(sansFavicon({ chip: false, onGoogle: true })).toMatch(
+      /\/cmorg0000001-disque-[0-9a-f]{12}-0e4d3a\.png$/,
+    );
+    expect(sansFavicon({ chip: false })).toMatch(/\/initial-[0-9a-f]+-/);
   });
 
   it("mention Evoly dans le détail du billet, dans la langue de l'acheteur ; liste vide sans mention", () => {

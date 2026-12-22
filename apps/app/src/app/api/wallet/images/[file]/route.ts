@@ -1,6 +1,12 @@
 import { db } from "@/lib/db";
-import { walletBrandInput } from "@/server/wallet/identity";
-import { googleRoundLogo, imageVersion } from "@/server/wallet/images";
+import { ENCRE, WHITE } from "@/server/ticketDesign/colors";
+import { logoVisibleShare, walletBrandInput } from "@/server/wallet/identity";
+import {
+  googleLogoDisc,
+  googleRoundLogo,
+  imageVersion,
+  logoPixels,
+} from "@/server/wallet/images";
 import { googleChip } from "@/server/wallet/passArt";
 
 export const runtime = "nodejs";
@@ -16,10 +22,19 @@ const png = (bytes: Uint8Array) =>
     },
   });
 
+/** Disque du favicon : blanc, comme la pastille ; l'encre pour un favicon qui ne se lit que sur le foncé. */
+async function faviconDisc(url: string): Promise<string> {
+  const px = await logoPixels(url);
+  const onWhite = px ? (logoVisibleShare(px, WHITE) ?? 0) : 1;
+  const onInk = px ? (logoVisibleShare(px, ENCRE) ?? 0) : 0;
+  return onWhite < 0.5 && onInk > onWhite ? ENCRE : WHITE;
+}
+
 /**
  * RG-BRD-02 : logo rond de la carte Google Wallet, à la taille de Google, qui le télécharge à l'ajout du billet : le
- * favicon de la marque (une version périmée est refusée), sinon la pastille de la maquette, l'initiale sur un disque
- * blanc (son nom dit la lettre et sa couleur) ou l'anneau d'Evoly.
+ * favicon de la marque sur son disque (une version périmée est refusée), sinon son logo dans le disque (son nom dit la
+ * couleur du disque, ou « fond » pour le propre fond d'un logo opaque), sinon la pastille de la maquette, l'initiale
+ * sur un disque blanc (son nom dit la lettre et sa couleur) ou l'anneau d'Evoly.
  */
 export async function GET(
   _req: Request,
@@ -36,18 +51,26 @@ export async function GET(
       await googleChip({ kind: "initial", initial, ink: `#${ini[2]}` }),
     );
   }
-  const m = /^([a-z0-9]{10,40})-logo-([0-9a-f]{12})\.png$/.exec(file);
+  const icon = /^([a-z0-9]{10,40})-logo-([0-9a-f]{12})\.png$/.exec(file);
+  const mark =
+    /^([a-z0-9]{10,40})-disque-([0-9a-f]{12})-(fond|[0-9a-f]{6})\.png$/.exec(
+      file,
+    );
+  const m = icon ?? mark;
   if (!m) return notFound();
   const [, organizationId, version] = m as unknown as [string, string, string];
+  const disc = mark?.[3] ?? null;
   const exists = await db.organization.findUnique({
     where: { id: organizationId },
     select: { id: true },
   });
   if (!exists) return notFound();
   const brand = await walletBrandInput(organizationId, null);
-  const url = brand.iconUrl;
+  const url = disc ? brand.logoUrl : brand.iconUrl;
   if (!brand.branded || !url || imageVersion(url) !== version)
     return notFound();
-  const bytes = await googleRoundLogo(url);
+  const bytes = disc
+    ? await googleLogoDisc(url, disc === "fond" ? null : `#${disc}`)
+    : await googleRoundLogo(url, await faviconDisc(url));
   return bytes ? png(bytes) : notFound();
 }

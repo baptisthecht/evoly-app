@@ -9,12 +9,14 @@ import {
 import { ROSE, WHITE, type TicketColors } from "../ticketDesign/colors";
 import {
   baselineIn,
+  inkRight,
   measure,
   stackFace,
   svgPaths,
   type TextStyle,
 } from "../ticketDesign/text";
 import { brandImageBytes } from "../email/brand";
+import { opaqueChip } from "./images";
 
 /**
  * Images dessinées des pass (maquette `UIUX/billets-wallet.html`) : le fond en couleur profonde, la date en grand, la
@@ -86,9 +88,18 @@ export function appleThumbnail(
       const monthBase = Math.round(
         top + dayH + 4 + baselineIn(19.5, monthStyle),
       );
+      // calés à droite comme la maquette, où le dernier chiffre déborde de sa boîte (l'interlettrage négatif qui le
+      // suit) ; une image le couperait : jour et mois reculent ensemble jusqu'à laisser un point au bord
+      const dayX = 90 - measure(day, dayStyle);
+      const monthX = 90 - measure(month, monthStyle);
+      const back = Math.max(
+        0,
+        inkRight(day, dayStyle, dayX) - 89,
+        inkRight(month, monthStyle, monthX) - 89,
+      );
       const body =
-        svgPaths(day, dayStyle, 90 - measure(day, dayStyle), dayBase, c.day) +
-        `<g opacity="${c.labelOpacity}">${svgPaths(month, monthStyle, 90 - measure(month, monthStyle), monthBase, c.label)}</g>`;
+        svgPaths(day, dayStyle, dayX - back, dayBase, c.day) +
+        `<g opacity="${c.labelOpacity}">${svgPaths(month, monthStyle, monthX - back, monthBase, c.label)}</g>`;
       return svgPng(svg(90, 90, scale, body));
     },
   );
@@ -126,7 +137,7 @@ async function brandLogo(
 
 /** Ce que porte la pastille : le logo de la marque, l'anneau d'Evoly ou une initiale. */
 export type Chip =
-  | { kind: "logo"; url: string; chip: boolean }
+  | { kind: "logo"; url: string; chip: boolean; opaque?: boolean }
   | { kind: "evoly" }
   | { kind: "initial"; initial: string; ink: string };
 
@@ -149,20 +160,33 @@ export function appleChip(chip: Chip, scale: number) {
             w,
             50,
             scale,
-            chip.chip
+            chip.chip && !chip.opaque
               ? `<path fill="${WHITE}" d="${squircle(0, 10, w, 30, 8)}"/>`
               : "",
           ),
         );
+        // un logo opaque devient la pastille : son fond prolongé jusqu'aux bords, sans cadre blanc autour
+        const layer = chip.opaque
+          ? {
+              input: Buffer.from(
+                await opaqueChip(
+                  logo.png,
+                  7 * scale,
+                  (30 * scale - logo.height) / 2,
+                  8 * scale,
+                ),
+              ),
+              left: 0,
+              top: 10 * scale,
+            }
+          : {
+              input: Buffer.from(logo.png),
+              left: Math.round((chip.chip ? 7 : 0) * scale),
+              top: Math.round(25 * scale - logo.height / 2),
+            };
         return new Uint8Array(
           await sharp(Buffer.from(base))
-            .composite([
-              {
-                input: Buffer.from(logo.png),
-                left: Math.round((chip.chip ? 7 : 0) * scale),
-                top: Math.round(25 * scale - logo.height / 2),
-              },
-            ])
+            .composite([layer])
             .png({ compressionLevel: 9 })
             .toBuffer(),
         );

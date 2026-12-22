@@ -86,13 +86,7 @@ export async function syncWalletPasses(deps: Deps = {}, now = new Date()) {
         await patchGoogle("eventTicketClass", cls.id, cls, token, deps.fetch);
         googlePatches++;
       }
-      await patchGoogle(
-        "eventTicketObject",
-        obj.id,
-        { ...obj, state: t.valid ? "ACTIVE" : "INACTIVE" },
-        token,
-        deps.fetch,
-      );
+      await patchGoogle("eventTicketObject", obj.id, obj, token, deps.fetch);
       googlePatches++;
     }
   }

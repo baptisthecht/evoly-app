@@ -152,6 +152,32 @@ export const measure = (text: string, style: TextStyle) =>
   widthOf(shape(text, style));
 
 /**
+ * Bord droit de l'encre d'un texte posé en x : la dernière lettre peut dépasser sa largeur mesurée, qui compte
+ * l'interlettrage (négatif) qui la suit.
+ */
+export function inkRight(text: string, style: TextStyle, x: number): number {
+  const ls = style.letterSpacing ?? 0;
+  let pen = x;
+  let right = x;
+  for (const piece of shape(text, style)) {
+    if (!piece.face) {
+      pen += piece.width;
+      right = Math.max(right, pen);
+      continue;
+    }
+    const k = style.size / piece.face.font.unitsPerEm;
+    piece.glyphs.forEach((g, i) => {
+      const p = piece.positions[i]!;
+      const box = g.path.bbox;
+      if (box.maxX > box.minX)
+        right = Math.max(right, pen + (p.xOffset + box.maxX) * k);
+      pen += p.xAdvance * k + ls;
+    });
+  }
+  return right;
+}
+
+/**
  * Hauteur de la ligne de base sous le haut d'une ligne de hauteur `lineHeight` : la moitié de l'interligne, puis la
  * hauteur au-dessus de la ligne de base de la première police, arrondies au pixel comme le navigateur.
  */
