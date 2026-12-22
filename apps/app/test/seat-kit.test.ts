@@ -282,6 +282,22 @@ describe("kit d'installation de salle (section 9.33)", () => {
     const guide = pdfText(await seatGuidePdf(s.ctx, s.event.id, opts()));
     expect(guide).toContain("Setup guide");
     expect(guide).toContain("Parterre, row A: seats 5 to 1");
+    // un « Réservé » plus long (néerlandais) à côté d'un nom d'un seul long mot : il se réduit à son point plutôt que
+    // d'écraser le nom du bloc
+    await db.event.update({
+      where: { id: s.event.id },
+      data: { locale: "nl" },
+    });
+    const dutch = () => seatLabelsPdf(s.ctx, s.event.id, opts("format=a4-24"));
+    expect(pdfText(await dutch())).toContain("Gereserveerd");
+    const long = "Orchestrebalconsupérieurgauchecôtécour";
+    await db.seatingBlock.update({
+      where: { id: s.parterre.id },
+      data: { name: long },
+    });
+    const squeezed = pdfText(await dutch());
+    expect(squeezed).toContain(long);
+    expect(squeezed).not.toContain("Gereserveerd");
   });
 
   it("options lues dans l'adresse ; grille impossible refusée ; ouvert à toutes les organisations (RG-ETIQ-01, RG-ETIQ-02, RG-ETIQ-03)", async () => {

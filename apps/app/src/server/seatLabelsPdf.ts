@@ -491,13 +491,31 @@ async function paintLabel(
   const maxN = 0.42 * hb;
   const minN = 0.3 * hb;
   const fits = (room: number) => textW(name, f.textMedium, minN) <= room;
+  // sur deux lignes, le nom se coupe à l'espace qui équilibre le mieux les deux lignes
+  const parts = name.split(" ");
+  let best = { a: "", z: "", wmax: Infinity };
+  for (let i = 1; i < parts.length; i++) {
+    const a = parts.slice(0, i).join(" ");
+    const z = parts.slice(i).join(" ");
+    const wmax = Math.max(textW(a, f.textMedium, 1), textW(z, f.textMedium, 1));
+    if (wmax < best.wmax) best = { a, z, wmax };
+  }
+  const oneLine = (room: number) => fits(room) || parts.length < 2;
+  // corps du nom dans une largeur : sur une ligne s'il y tient au corps minimal, sinon sur deux
+  const nameSize = (room: number) =>
+    oneLine(room)
+      ? fitSize(name, f.textMedium, Math.max(room, 1), maxN)
+      : Math.min(0.36 * hb, Math.max(room, 1) / best.wmax);
   const accW = seat.accessible ? hm + 1.2 : 0;
   let resW = seat.blocked
     ? 0.9 * hm + textW(words.reserved, f.textMedium, resTs) + 0.42 * hm
     : 0;
-  // étiquette très étroite (grille personnalisée) : « Réservé » se réduit à son point plutôt que d'écraser le nom
+  // « Réservé » se réduit à son point plutôt que d'écraser le nom du bloc : sur une étiquette très étroite (grille
+  // personnalisée), ou quand le nom passerait sous son corps minimal (un nom d'un seul long mot, un mot plus long que
+  // « Réservé » dans une autre langue, comme « Gereserveerd »)
+  const nameRoom = edgeR - nameX - side - accW - resW - 1.2;
   const compact =
-    seat.blocked && edgeR - nameX - side - accW - resW - 1.2 < 0.4 * cw;
+    seat.blocked && (nameRoom < 0.4 * cw || nameSize(nameRoom) < minN);
   if (compact) resW = hm;
   const free = edgeR - (seat.blocked ? resW + 1.2 : 0) - accW - nameX - side;
   const chip =
@@ -570,33 +588,21 @@ async function paintLabel(
   }
   // le nom du bloc : sur une ligne s'il y tient au corps minimal, sinon sur deux ; jamais coupé
   const nameInk = fill ? headInk : ENCRE;
-  const parts = name.split(" ");
-  if (fits(room) || parts.length < 2) {
-    const size = fitSize(name, f.textMedium, Math.max(room, 1), maxN);
+  const nameSz = nameSize(room);
+  if (oneLine(room))
     await c.text(
       name,
       nameX,
-      pY + hb / 2 + (capH(f.textMedium) * size) / 2,
-      size,
+      pY + hb / 2 + (capH(f.textMedium) * nameSz) / 2,
+      nameSz,
       f.textMedium,
       nameInk,
     );
-  } else {
-    let best = { a: "", z: "", wmax: Infinity };
-    for (let i = 1; i < parts.length; i++) {
-      const a = parts.slice(0, i).join(" ");
-      const z = parts.slice(i).join(" ");
-      const wmax = Math.max(
-        textW(a, f.textMedium, 1),
-        textW(z, f.textMedium, 1),
-      );
-      if (wmax < best.wmax) best = { a, z, wmax };
-    }
-    const size = Math.min(0.36 * hb, Math.max(room, 1) / best.wmax);
-    const lead = size * 1.08;
-    const y1 = pY + hb / 2 + (capH(f.textMedium) * size - lead) / 2;
-    await c.text(best.a, nameX, y1, size, f.textMedium, nameInk);
-    await c.text(best.z, nameX, y1 + lead, size, f.textMedium, nameInk);
+  else {
+    const lead = nameSz * 1.08;
+    const y1 = pY + hb / 2 + (capH(f.textMedium) * nameSz - lead) / 2;
+    await c.text(best.a, nameX, y1, nameSz, f.textMedium, nameInk);
+    await c.text(best.z, nameX, y1 + lead, nameSz, f.textMedium, nameInk);
   }
   if (!fill) {
     const t = m === "contraste" ? 0.5 : 0.25;

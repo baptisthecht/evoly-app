@@ -99,11 +99,13 @@ exacte, la maquette arrondissait son échelle. Pour le reste, le code concorde a
 (images à 600 points par pouce des quatre modèles, de la page test et des pages du guide).
 
 Ajoutés pour les cas que la maquette ne montrait pas, relus sur 352 PDF d'essai (11 formats, 4 modèles, 4 sortes de
-logo, avec et sans nom d'événement) et sur le guide d'une salle de 1 360 places :
+logo, avec et sans nom d'événement), sur le guide d'une salle de 1 360 places et sur le kit dans les 7 langues :
 
 - Une grille personnalisée aux étiquettes de moins de 30 mm de haut reçoit le dessin d'une étiquette de 30 mm, réduit
   à sa taille, et un peu plus près du bord de la feuille pour garder les 5 mm.
-- Sur une étiquette très étroite, « Réservé » se réduit à son point plutôt que d'écraser le nom du bloc.
+- « Réservé » se réduit à son point plutôt que d'écraser le nom du bloc sous son corps minimal : sur une étiquette
+  très étroite, ou à côté d'un nom fait d'un seul long mot, surtout avec un mot plus long dans une autre langue
+  (« Gereserveerd »).
 - Le nom de l'événement en pied d'étiquette ne descend pas sous 5 points ; trop long, il s'arrête sur « … ».
 - Le repère de feuille (« Feuille 1/3 · Parterre, rangs A et B ») tient dans la marge du haut, à 5 mm du bord, et
   s'arrête sur « … » s'il est trop long.
