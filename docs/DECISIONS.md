@@ -207,6 +207,16 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   antivirus qui ouvre les liens n'annule rien ; la messagerie l'annule en un clic (en-têtes `List-Unsubscribe`).
   L'e-mail est provisoire, à l'ancienne charte comme les autres : la session des e-mails le refait à la nouvelle
   (modèle `start.mollie_reminder`, sans changer ce qu'il reçoit).
+- La clé d'accès (`/start/`, lot 15, RG-AUTH-11), après la publication comme dans la maquette : la fenêtre simulée de
+  la maquette laisse la place à celle du navigateur, et son bouton n'annonce plus de fenêtre de la page ; une ligne
+  dit pourquoi une clé n'a pas été créée (déjà là sur l'appareil, ou impossible), rien quand la fenêtre est fermée.
+  Proposée une fois par appareil, seulement si l'appareil sait garder une clé. Elle appartient au domaine du site
+  (evoly.me) : créée sur `/start/`, elle connecte aussi dans l'app ; seules leurs deux origines sont admises. Pour se
+  connecter, le navigateur la propose dans le champ de l'adresse de `/start/`, sans bouton de plus (la maquette n'en
+  a pas). Le module est celui de Better Auth (`@better-auth/passkey` 1.7.14, du 26 octobre 2026 ; ses dépendances ont
+  toutes plus de 14 jours). Dans l'aperçu en artefact, aucune clé n'est créée : la fenêtre se résume à un instant.
+  Un compte retiré depuis le back-office (RG-ADM-03) perd aussi ses clés : sa ligne reste, anonymisée, et une clé
+  l'aurait reconnecté.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

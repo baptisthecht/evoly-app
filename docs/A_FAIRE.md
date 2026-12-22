@@ -144,8 +144,12 @@ site :
      faits le 22 décembre 2026 sur la branche du nouveau site (lot 12). Le rappel par e-mail sur demande (un seul,
      le lendemain à 18 h, annulable, désabonnement en un clic) : fait le même jour (lot 14, RG-ONB-07), sans étape
      sur le serveur (il part avec la tâche de la publication) ; son e-mail, provisoire, est à refaire à la nouvelle
-     charte (modèle `start.mollie_reminder`). Reste la clé d'accès (WebAuthn) proposée après la publication aux
-     comptes créés par e-mail.
+     charte (modèle `start.mollie_reminder`). La clé d'accès (WebAuthn) proposée après la publication aux comptes
+     créés par un code : faite le même jour (lot 15, RG-AUTH-11). Avant la publication du site : la page de connexion
+     de l'app (`app.evoly.me/login`) ne propose que le mot de passe, Google et Apple ; un compte créé sur `/start/`
+     par un code n'a pas de mot de passe et doit passer par « Mot de passe oublié ». Y ajouter le code par e-mail et
+     la clé d'accès (proposée dans le champ de l'adresse, `autocomplete="email webauthn"`), dans la page actuelle ou
+     dans sa refonte (session de l'appli), à la décision du porteur.
    - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
      l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
      d'Evoly (RG-BRD-03).

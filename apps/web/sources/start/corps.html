@@ -103,7 +103,7 @@
     <p class="pf-legal">En continuant, vous acceptez les <a href="/cgu/" target="_blank" rel="noopener">conditions d’utilisation</a> d’Evoly et son <a href="/sous-traitance/" target="_blank" rel="noopener">accord de sous-traitance</a>.</p>
     <p class="or">ou</p>
     <form class="pf-mail" data-mail-form novalidate>
-      <div class="field"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" inputmode="email" autocomplete="email" data-champ="email" aria-describedby="c-mail-h c-mail-e" /></div>
+      <div class="field"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" inputmode="email" autocomplete="email webauthn" data-champ="email" aria-describedby="c-mail-h c-mail-e" /></div>
       <button class="btn btn-secondary" type="submit">Recevoir un code</button>
       <p class="field-help pf-suggest" data-suggest role="status" hidden>Vouliez-vous dire <button class="link pf-link" type="button" data-suggest-ok></button> ?</p>
       <p class="field-help" id="c-mail-h" style="grid-column: 1 / -1">Pas de mot de passe : un code à 6 chiffres arrive par e-mail.</p>
@@ -245,6 +245,12 @@
                 <div class="pf-legendes"><p class="pf-label" id="pf-leg-t">Deux légendes prêtes à coller</p><div class="pf-legende"><p data-legende="1"></p><button class="btn btn-secondary btn-sm" type="button" data-copier-legende="1" aria-describedby="pf-leg-t">Copier</button></div><div class="pf-legende"><p data-legende="2"></p><button class="btn btn-secondary btn-sm" type="button" data-copier-legende="2" aria-describedby="pf-leg-t">Copier</button></div></div>
               </div>
             </div>
+          </section>
+          <section class="inset pf-next pf-cle" data-cle aria-labelledby="pf-cle-t" hidden>
+            <div class="stack" style="--gap: var(--s-2)"><h2 class="h-block" id="pf-cle-t" tabindex="-1">La prochaine fois, sans code</h2><p class="muted">Une clé d’accès vous connecte d’un regard ou du doigt, sur cet appareil. Le code par <span class="pf-nw">e-mail</span> reste toujours possible.</p></div>
+            <div class="cluster" style="--gap: var(--s-3)" data-cle-choix><button class="btn btn-secondary btn-md" type="button" data-cle-ok>Créer une clé d’accès</button><button class="btn btn-ghost btn-md" type="button" data-cle-x>Plus tard</button></div>
+            <p class="t-k" data-cle-k tabindex="-1" hidden>Clé d’accès enregistrée sur cet appareil : la prochaine connexion se fait sans code.</p>
+            <p class="t-k" data-cle-e role="status"></p>
           </section>
         </div>
         <section class="stack" style="--gap: var(--s-3)" aria-labelledby="pf-chk-t">

@@ -179,7 +179,9 @@ page le dessine en image ; la story Instagram est dessinée par la page sur un c
 aperçu (mêmes mots, mêmes polices, aux couleurs de l'événement), partagée ou téléchargée ; la première vente est lue
 toutes les 20 secondes (`GET /api/start/evenement/:id`) tant que la page est ouverte et visible. Quand la vente
 attend Mollie, « Plus tard » propose un seul rappel par e-mail demain à 18 h, à l'heure de l'appareil
-(`POST /api/start/evenement/:id/rappel`, avec le fuseau du navigateur ; `DELETE` l'annule ; RG-ONB-07).
+(`POST /api/start/evenement/:id/rappel`, avec le fuseau du navigateur ; `DELETE` l'annule ; RG-ONB-07). À qui
+s'est connecté par un code, une clé d'accès est proposée une fois (RG-AUTH-11, `/api/auth/passkey/*`, sans
+bibliothèque dans la page) ; à l'étape du compte, le navigateur la propose dans le champ de l'adresse.
 
 Le parcours est prêt avant le clic : chaque page du site porte, dans un modèle inerte (`<template id="start-prets">`,
 `modele_prets` dans `build.py`), ce que `/start/` de sa langue ajoute à ses fichiers (son script, sa police, son

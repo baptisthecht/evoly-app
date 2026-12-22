@@ -2052,5 +2052,13 @@
   "f422805e73": "The reminder for this event has already been sent.",
   "a429bd9d0e": "The reminder couldn’t be set. Try again.",
   "5bddbbc878": "The reminder couldn’t be cancelled. Try again.",
-  "c7effd3dcc": "Reminder cancelled."
+  "c7effd3dcc": "Reminder cancelled.",
+  "a6a141c564": "Next time, no code",
+  "e431c7880d": "A passkey signs you in with a glance or a fingertip, on this device. The",
+  "d3a2194181": "code is always still an option.",
+  "9fa66f9a80": "Create a passkey",
+  "42a394590e": "Passkey saved on this device: your next sign-in needs no code.",
+  "8ccde2802d": "Signing in with the passkey did not go through. Try again, or get a code.",
+  "1d6a2b3a2b": "This device already has a passkey for this account.",
+  "fd29fe2d74": "The passkey could not be created. The email code still works."
 }

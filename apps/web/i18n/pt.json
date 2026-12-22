@@ -2052,5 +2052,13 @@
   "f422805e73": "O lembrete deste evento já foi enviado.",
   "a429bd9d0e": "Não foi possível marcar o lembrete. Tente novamente.",
   "5bddbbc878": "Não foi possível cancelar o lembrete. Tente novamente.",
-  "c7effd3dcc": "Lembrete cancelado."
+  "c7effd3dcc": "Lembrete cancelado.",
+  "a6a141c564": "Da próxima vez, sem código",
+  "e431c7880d": "Uma chave de acesso inicia a sessão com um olhar ou com o dedo, neste dispositivo. O código por",
+  "d3a2194181": "continua sempre possível.",
+  "9fa66f9a80": "Criar uma chave de acesso",
+  "42a394590e": "Chave de acesso guardada neste dispositivo: o próximo início de sessão é sem código.",
+  "8ccde2802d": "Não foi possível iniciar sessão com a chave de acesso. Tente novamente ou receba um código.",
+  "1d6a2b3a2b": "Este dispositivo já tem uma chave de acesso para esta conta.",
+  "fd29fe2d74": "Não foi possível criar a chave de acesso. O código por e-mail continua possível."
 }

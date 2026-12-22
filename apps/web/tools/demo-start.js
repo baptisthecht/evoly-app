@@ -303,6 +303,16 @@
     });
   const repondre = (chemin, q, corps, methode) => {
     const e = lire();
+    /* la clé d'accès (RG-AUTH-11) : des options et une réponse de démonstration */
+    if (chemin === "/api/auth/passkey/generate-register-options")
+      return reponse(200, {
+        challenge: "ZGVtbw",
+        rp: { id: location.hostname, name: "Evoly" },
+        user: { id: "ZGVtbw", name: e.email || "", displayName: e.email || "" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+      });
+    if (chemin === "/api/auth/passkey/verify-registration")
+      return reponse(200, { verified: true });
     if (chemin === "/api/start/config")
       return reponse(200, {
         google: false,
@@ -418,6 +428,28 @@
     garder(e);
     return reponse(200, { restants: restants(e, ev) });
   };
+  /* La clé d'accès : rien n'est créé dans l'aperçu, la fenêtre de l'appareil se résume à un court instant ; aucune
+     clé n'est proposée dans le champ de l'adresse ; la proposition revient à chaque ouverture de l'aperçu */
+  try {
+    localStorage.removeItem("evoly-cle-proposee");
+    window.PublicKeyCredential = {
+      isUserVerifyingPlatformAuthenticatorAvailable: async () => true,
+      isConditionalMediationAvailable: async () => false,
+    };
+    Object.defineProperty(navigator, "credentials", {
+      configurable: true,
+      value: {
+        create: () =>
+          new Promise((ok) =>
+            setTimeout(
+              () => ok({ id: "demo", toJSON: () => ({ id: "demo" }) }),
+              600,
+            ),
+          ),
+        get: () => new Promise(() => {}),
+      },
+    });
+  } catch {}
   const vrai = window.fetch.bind(window);
   window.fetch = async (url, init = {}) => {
     const u = new URL(typeof url === "string" ? url : url.url, location.href);

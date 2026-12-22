@@ -1098,8 +1098,10 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-[data-partage-k]:empty {
-  display: none;
+/* Une ligne d'état vide (partage, story, rappel, clé d'accès) ne crée pas d'écart sous son bloc : hors du flux, mais
+   toujours lue, pour que son message soit annoncé quand il arrive */
+p[role="status"]:empty {
+  position: absolute;
 }
 
 /* ---------- Réglages de la maquette : un bouton flottant, un panneau qu'on cache ---------- */

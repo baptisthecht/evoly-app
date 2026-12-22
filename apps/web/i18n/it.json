@@ -2052,5 +2052,13 @@
   "f422805e73": "Il promemoria per questo evento è già stato inviato.",
   "a429bd9d0e": "Non è stato possibile programmare il promemoria. Riprova.",
   "5bddbbc878": "Non è stato possibile annullare il promemoria. Riprova.",
-  "c7effd3dcc": "Promemoria annullato."
+  "c7effd3dcc": "Promemoria annullato.",
+  "a6a141c564": "La prossima volta, senza codice",
+  "e431c7880d": "Una passkey ti fa accedere con uno sguardo o con il dito, su questo dispositivo. Il codice via",
+  "d3a2194181": "resta sempre possibile.",
+  "9fa66f9a80": "Crea una passkey",
+  "42a394590e": "Passkey salvata su questo dispositivo: il prossimo accesso è senza codice.",
+  "8ccde2802d": "L’accesso con la passkey non è riuscito. Riprova o ricevi un codice.",
+  "1d6a2b3a2b": "Questo dispositivo ha già una passkey per questo account.",
+  "fd29fe2d74": "Non è stato possibile creare la passkey. Il codice via e-mail resta possibile."
 }

@@ -41,7 +41,7 @@ export const json = (request: Request, body: unknown, status = 200) =>
   withCors(request, Response.json(body, { status }));
 
 /**
- * Connexion par code et Google One Tap : sans cookie, Better Auth n'y vérifie pas l'origine. Un formulaire posé sur un
+ * Connexion par code, par une clé d'accès et Google One Tap : sans cookie, Better Auth n'y vérifie pas l'origine. Un formulaire posé sur un
  * autre site pourrait alors connecter le navigateur d'un visiteur au compte de l'auteur du formulaire (« login CSRF »).
  * Ces connexions, et l'envoi du code (que Better Auth protège déjà, sauf pendant les tests), ne s'acceptent donc que
  * depuis l'app ou le site vitrine (même site : evoly.me).
@@ -50,6 +50,7 @@ const SIGN_IN_PATHS = new Set([
   "/api/auth/email-otp/send-verification-otp",
   "/api/auth/sign-in/email-otp",
   "/api/auth/one-tap/callback",
+  "/api/auth/passkey/verify-authentication",
 ]);
 
 export function crossSiteSignIn(request: Request): boolean {

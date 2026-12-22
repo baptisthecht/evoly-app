@@ -2052,5 +2052,13 @@
   "f422805e73": "De herinnering voor dit evenement is al verstuurd.",
   "a429bd9d0e": "De herinnering kon niet worden gepland. Probeer het opnieuw.",
   "5bddbbc878": "De herinnering kon niet worden geannuleerd. Probeer het opnieuw.",
-  "c7effd3dcc": "Herinnering geannuleerd."
+  "c7effd3dcc": "Herinnering geannuleerd.",
+  "a6a141c564": "De volgende keer zonder code",
+  "e431c7880d": "Een toegangssleutel meldt je aan met een blik of je vinger, op dit apparaat. De code per",
+  "d3a2194181": "blijft altijd mogelijk.",
+  "9fa66f9a80": "Toegangssleutel aanmaken",
+  "42a394590e": "Toegangssleutel bewaard op dit apparaat: de volgende keer meld je je aan zonder code.",
+  "8ccde2802d": "Aanmelden met de toegangssleutel is niet gelukt. Probeer het opnieuw of vraag een code.",
+  "1d6a2b3a2b": "Dit apparaat heeft al een toegangssleutel voor dit account.",
+  "fd29fe2d74": "De toegangssleutel kon niet worden aangemaakt. De code per e-mail blijft mogelijk."
 }

@@ -504,6 +504,8 @@ export async function deleteOrganizationAsStaff(
     await db.$transaction([
       db.session.deleteMany({ where: { userId: u.id } }),
       db.account.deleteMany({ where: { userId: u.id } }),
+      // la ligne du compte reste (anonymisée) : sans cela, une clé d'accès le reconnecterait (RG-AUTH-11)
+      db.passkey.deleteMany({ where: { userId: u.id } }),
       db.user.update({
         where: { id: u.id },
         data: {

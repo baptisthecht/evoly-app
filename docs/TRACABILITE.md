@@ -2,7 +2,7 @@
 
 État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (402 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 239 · fait : 152 · partiel : 2 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 240 · fait : 152 · partiel : 2 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -108,6 +108,7 @@
 | RG-AUTH-08  |          | `?plan=pro` enchaîne sur l'essai Pro après l'onboarding ; `?ref=code` enregistre le parrainage (P2).                      | fait, testé    | launch-gaps.spec.ts, page.tsx, proxy.ts                                                                                                                                                                      |
 | RG-AUTH-09  |          | code de connexion par e-mail : 6 chiffres, valable 10 minutes, 5 essais, une seule utilisation, gardé chiffré ; un renvo  | fait, testé    | auth.ts, codeEmail.ts, start-auth.test.ts                                                                                                                                                                    |
 | RG-AUTH-10  |          | connexion depuis le site vitrine : l'envoi du code, la connexion par code et Google One Tap ne s'acceptent que depuis l'  | fait, testé    | authOrigins.ts, http.ts, route.ts, start-auth.test.ts, start-create.test.ts                                                                                                                                  |
+| RG-AUTH-11  |          | clé d'accès (WebAuthn) : proposée une fois sur l'appareil, après la publication sur `evoly.me/start`, à qui s'est inscri  | fait, testé    | auth.ts, authOrigins.ts, http.ts, platform.ts, start-passkey.test.ts, platform.test.ts, quick-start.spec.ts, la page du parcours dans apps/web (test_site.py)                                                |
 | US-ONB-01   |          | en tant que nouvel utilisateur, je suis guidé pour créer mon organisation en trois étapes.                                | fait           | actions.ts, onboarding.ts                                                                                                                                                                                    |
 | US-ONB-02   |          | en tant que nouvel utilisateur, je peux reporter la liaison de mon compte Mollie.                                         | fait           | « Plus tard » à l'étape paiements                                                                                                                                                                            |
 | US-ONB-03   |          | en tant que visiteur du site, je crée mon événement depuis la page d'accueil (`evoly.me/start`), une question à la fois,  | fait, testé    | create.ts, start-create.test.ts, quick-start.spec.ts, la page du parcours dans apps/web (test_site.py)                                                                                                       |

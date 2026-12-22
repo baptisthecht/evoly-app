@@ -962,6 +962,7 @@
   };
   const connecte = async (box, via) => {
     S.via = via;
+    arreterCle();
     let moi;
     try {
       moi = await lireMoi();
@@ -1111,6 +1112,84 @@
     }
     if (r.ok && r.data.url) return location.assign(r.data.url);
     erreurCompte(box, r.status === 429 ? TROP : "La connexion n’a pas abouti. Réessayez.");
+  };
+  /* RG-AUTH-11 : la clé d'accès (WebAuthn), sans bibliothèque : les options de l'app arrivent en JSON (base64url), le
+     navigateur veut des octets, et l'app reçoit la réponse en JSON */
+  const PKC = window.PublicKeyCredential;
+  const octets = (s) =>
+    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) =>
+      c.charCodeAt(0),
+    ).buffer;
+  const texte64 = (buf) =>
+    btoa(String.fromCharCode(...new Uint8Array(buf)))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+  const pourCreer = (o) =>
+    PKC.parseCreationOptionsFromJSON
+      ? PKC.parseCreationOptionsFromJSON(o)
+      : {
+          ...o,
+          challenge: octets(o.challenge),
+          user: { ...o.user, id: octets(o.user.id) },
+          excludeCredentials: (o.excludeCredentials || []).map((c) => ({ ...c, id: octets(c.id) })),
+        };
+  const pourSeConnecter = (o) =>
+    PKC.parseRequestOptionsFromJSON
+      ? PKC.parseRequestOptionsFromJSON(o)
+      : { ...o, challenge: octets(o.challenge), allowCredentials: (o.allowCredentials || []).map((c) => ({ ...c, id: octets(c.id) })) };
+  const enJson = (c) => {
+    if (typeof c.toJSON === "function") return c.toJSON();
+    const r = c.response;
+    const out = {
+      id: c.id,
+      rawId: texte64(c.rawId),
+      type: c.type,
+      authenticatorAttachment: c.authenticatorAttachment || undefined,
+      clientExtensionResults: c.getClientExtensionResults ? c.getClientExtensionResults() : {},
+      response: { clientDataJSON: texte64(r.clientDataJSON) },
+    };
+    if (r.attestationObject) {
+      out.response.attestationObject = texte64(r.attestationObject);
+      out.response.transports = r.getTransports ? r.getTransports() : [];
+    } else {
+      out.response.authenticatorData = texte64(r.authenticatorData);
+      out.response.signature = texte64(r.signature);
+      if (r.userHandle) out.response.userHandle = texte64(r.userHandle);
+    }
+    return out;
+  };
+  /* Se connecter par une clé : le navigateur la propose dans le champ de l'adresse, rien ne change pour qui n'en a
+     pas ; une seule demande à la fois, arrêtée en quittant la question du compte */
+  let cleEnCours = null;
+  const arreterCle = () => {
+    cleEnCours?.abort();
+    cleEnCours = null;
+  };
+  const connexionParCle = async () => {
+    if (cleEnCours || S.cree || S.enCreation || !PKC?.isConditionalMediationAvailable) return;
+    const arret = (cleEnCours = new AbortController());
+    let cle = null;
+    try {
+      if (!(await PKC.isConditionalMediationAvailable())) throw 0;
+      const r = await appel("/api/auth/passkey/generate-authenticate-options");
+      if (!r.ok || arret.signal.aborted) throw 0;
+      cle = await navigator.credentials.get({ mediation: "conditional", publicKey: pourSeConnecter(r.data), signal: arret.signal });
+    } catch {
+      cle = null;
+    }
+    if (cleEnCours === arret) cleEnCours = null;
+    if (!cle || arret.signal.aborted || S.cree || S.enCreation) return;
+    const box = $(".pf-step:not([hidden]) [data-compte]") || comptes[0];
+    etat(box, "verif");
+    let v;
+    try {
+      v = await appel("/api/auth/passkey/verify-authentication", { response: enJson(cle) });
+    } catch {
+      return erreurCompte(box, PANNE);
+    }
+    if (!v.ok) return erreurCompte(box, v.status === 429 ? TROP : "La connexion par la clé d’accès n’a pas abouti. Réessayez, ou recevez un code.");
+    connecte(box, "cle");
   };
   /* Google One Tap : l'invite de Google paraît avec la question du compte (son script n'est chargé qu'à ce moment) ;
      une touche suffit */
@@ -1304,7 +1383,11 @@
       demanderAdresse();
       lireConfig().then(oneTap);
       sessionConnue();
-    } else fermerOneTap();
+      connexionParCle();
+    } else {
+      fermerOneTap();
+      arreterCle();
+    }
     if (focus) {
       const t = $(".pf-q, .pf-h1", cible);
       t?.setAttribute("tabindex", "-1");
@@ -1705,6 +1788,7 @@
       peindre();
       dessinerQr(r.data.qr);
       guetter();
+      proposerCle();
       $("#pf-ligne-t")?.focus({ preventScroll: true });
       feter(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
     }),
@@ -1722,6 +1806,50 @@
       $("p", reduit).focus();
     }),
   );
+  /* RG-AUTH-11 : la clé d'accès, proposée une fois sur cet appareil après la publication, à qui s'est inscrit ou
+     connecté par un code, si l'appareil sait en garder une ; la fenêtre est celle du navigateur */
+  const CLE_VUE = "evoly-cle-proposee";
+  const proposerCle = async () => {
+    const sec = $("[data-cle]");
+    if (!sec || S.via !== "email" || !PKC?.isUserVerifyingPlatformAuthenticatorAvailable) return;
+    try {
+      if (localStorage.getItem(CLE_VUE) || !(await PKC.isUserVerifyingPlatformAuthenticatorAvailable())) return;
+      localStorage.setItem(CLE_VUE, "1");
+    } catch {
+      return;
+    }
+    sec.hidden = false;
+  };
+  $("[data-cle-ok]")?.addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    const k = $("[data-cle-e]");
+    b.disabled = true;
+    k.textContent = "";
+    try {
+      const r = await appel(`/api/auth/passkey/generate-register-options?name=${encodeURIComponent(S.email || "")}`);
+      if (!r.ok) throw r;
+      const cle = await navigator.credentials.create({ publicKey: pourCreer(r.data) });
+      const v = await appel("/api/auth/passkey/verify-registration", { response: enJson(cle) });
+      if (!v.ok) throw v;
+    } catch (x) {
+      b.disabled = false;
+      /* Fenêtre fermée : rien à dire, le bouton reste là */
+      if (x?.name === "NotAllowedError" || x?.name === "AbortError") return;
+      k.textContent =
+        x?.name === "InvalidStateError"
+          ? "Cet appareil a déjà une clé d’accès pour ce compte."
+          : "La clé d’accès n’a pas pu être créée. Le code par e-mail reste possible.";
+      return;
+    }
+    $("[data-cle-choix]").hidden = true;
+    const ok = $("[data-cle-k]");
+    ok.hidden = false;
+    ok.focus();
+  });
+  $("[data-cle-x]")?.addEventListener("click", () => {
+    $("[data-cle]").hidden = true;
+    $("#pf-chk-t")?.focus();
+  });
   /* RG-ONB-07 : un rappel, un seul, demain à 18 h à l'heure de l'appareil, sur demande, à l'adresse du compte ; il
      s'annule d'une touche */
   const rappelDe = (id) => `/api/start/evenement/${encodeURIComponent(id)}/rappel`;

@@ -297,6 +297,16 @@ describe("suppression d'une organisation depuis le back-office (RG-ADM-03, RG-OR
         expiresAt: new Date(Date.now() + 86_400_000),
       },
     });
+    await db.passkey.create({
+      data: {
+        userId: solo!.id,
+        publicKey: "cle-publique",
+        credentialID: `cle-${id}`,
+        counter: 0,
+        deviceType: "multiDevice",
+        backedUp: true,
+      },
+    });
     const members = await db.organizationMember.findMany({
       where: { organizationId: s.org.id },
       select: { userId: true },
@@ -319,6 +329,8 @@ describe("suppression d'une organisation depuis le back-office (RG-ADM-03, RG-OR
     });
     expect(gone.deletedAt).not.toBeNull();
     expect(await db.session.count({ where: { userId: solo!.id } })).toBe(0);
+    // RG-AUTH-11 : plus de clé d'accès, qui reconnecterait le compte anonymisé
+    expect(await db.passkey.count({ where: { userId: solo!.id } })).toBe(0);
     // l'adresse est de nouveau libre
     await db.user.create({
       data: { name: "Nouveau", email: solo!.email, emailVerified: true },

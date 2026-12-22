@@ -441,6 +441,35 @@ class Start(unittest.TestCase):
             self.assertIn('appel(rappelDe(S.evt.id), {}, "DELETE")', js)
             self.assertIn("resolvedOptions().timeZone", js)
 
+    def test_la_cle_d_acces(self):
+        # RG-AUTH-11, comme dans la maquette : après la publication, une section cachée, que le script propose à qui
+        # s'est connecté par un code ; le champ de l'adresse accepte les clés (le navigateur les y propose) ; la
+        # fenêtre simulée de la maquette n'y est pas, le navigateur montre la sienne
+        boutons = {"fr": "Créer une clé d’accès", "en": "Create a passkey", "nl": "Toegangssleutel aanmaken",
+                   "de": "Passkey erstellen", "es": "Crear una llave de acceso", "it": "Crea una passkey",
+                   "pt": "Criar uma chave de acesso"}
+        self.assertEqual(set(boutons), set(plan.LANGUES))
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            sec = re.search(r'<section class="inset pf-next pf-cle" data-cle aria-labelledby="pf-cle-t" hidden>(.*?)'
+                            r'</section>', h, re.S).group(1)
+            self.assertIn(f'type="button" data-cle-ok>{boutons[lg]}</button>', sec, lg)
+            for x in ('<h2 class="h-block" id="pf-cle-t" tabindex="-1">', "data-cle-x>", '<span class="pf-nw">',
+                      'data-cle-k tabindex="-1" hidden>', 'data-cle-e role="status"></p>'):
+                self.assertEqual(sec.count(x), 1, f"{lg} : {x}")
+            self.assertNotIn("pf-cle-os", h)
+            # vide, la ligne d'état ne crée pas d'écart sous les boutons, et reste annoncée (jamais display: none)
+            css = re.search(r"<style>(.*?)</style>", h, re.S).group(1)
+            self.assertIn('p[role="status"]:empty{position: absolute}', css, lg)
+            self.assertNotIn("]:empty{display: none}", css, lg)
+            self.assertIn('<input id="c-mail" type="email" inputmode="email" autocomplete="email webauthn"', h)
+            js = (self.dossier / re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)).read_text(
+                encoding="utf-8")
+            for x in ("/api/auth/passkey/generate-register-options?name=", "/api/auth/passkey/verify-registration",
+                      "/api/auth/passkey/generate-authenticate-options", "/api/auth/passkey/verify-authentication",
+                      'mediation: "conditional"', 'S.via !== "email"', "proposerCle();"):
+                self.assertIn(x, js, lg)
+
     def test_pret_avant_le_clic(self):
         # chaque page du site précharge ce que /start de sa langue y ajoute (son script, sa police, son image) : un
         # modèle inerte, que scripts/liaison.js pose au premier signe d'intention ; la page /start n'y est qu'indiquée,

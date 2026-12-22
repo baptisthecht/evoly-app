@@ -132,6 +132,81 @@ test.describe("depuis Lisbonne", () => {
   });
 });
 
+/** L'authentificateur de l'appareil, simulé par Chromium (WebAuthn de DevTools) : visage ou doigt toujours reconnus. */
+async function appareil(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  const { authenticatorId } = await cdp.send(
+    "WebAuthn.addVirtualAuthenticator",
+    {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    },
+  );
+  return { cdp, authenticatorId };
+}
+
+test("après la publication, une clé d'accès (RG-AUTH-11) : créée sur l'appareil, elle connecte ensuite sans code", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+  const { cdp, authenticatorId } = await appareil(page);
+  const { email } = await jusquEnLigne(page, "0");
+
+  // proposée une fois à qui s'est inscrit par un code ; la fenêtre est celle du navigateur
+  const cle = page.locator("[data-cle]");
+  await expect(cle).toBeVisible();
+  await cle.getByRole("button", { name: "Créer une clé d’accès" }).click();
+  const ok = page.locator("[data-cle-k]");
+  await expect(ok).toBeVisible();
+  await expect(ok).toBeFocused();
+  await expect(cle.getByRole("button", { name: "Plus tard" })).toBeHidden();
+  expect(
+    sql(
+      `select count(*) from "Passkey" p join "User" u on u.id = p."userId" where u.email = '${email}'`,
+    ),
+  ).toBe("1");
+  const { credentials } = await cdp.send("WebAuthn.getCredentials", {
+    authenticatorId,
+  });
+  expect(credentials).toHaveLength(1);
+  expect(credentials[0]).toMatchObject({
+    rpId: "localhost",
+    isResidentCredential: true,
+  });
+
+  // plus tard, sur le même appareil, sans session : le navigateur propose la clé dans le champ de l'adresse
+  const ailleurs = await (await browser.newContext()).newPage();
+  const second = await appareil(ailleurs);
+  await second.cdp.send("WebAuthn.addCredential", {
+    authenticatorId: second.authenticatorId,
+    credential: credentials[0]!,
+  });
+  await ailleurs.setExtraHTTPHeaders({ "x-forwarded-for": ip() });
+  await ailleurs.route("https://accounts.google.com/**", (r) => r.abort());
+  await ailleurs.goto(
+    `${SITE}/start/?${new URLSearchParams({ evenement: `Gala ${uid()}`, date: dans60Jours(), prix: "0", depuis: "accueil" })}`,
+  );
+  await ailleurs.getByRole("link", { name: "Se connecter" }).first().click();
+  await ailleurs.locator("#c-mail").click();
+  // connecté par la clé, sans code : la question des organisations de ce compte
+  await expect(
+    ailleurs.getByRole("radio", { name: /Club / }).first(),
+  ).toBeVisible();
+  expect(
+    sql(
+      `select counter > 0 from "Passkey" p join "User" u on u.id = p."userId" where u.email = '${email}'`,
+    ),
+  ).toBe("t");
+});
+
 test("l'ancienne adresse de l'app mène à la création rapide du site, dans la langue du visiteur, avec ce que le lien passe", async ({
   page,
   browser,

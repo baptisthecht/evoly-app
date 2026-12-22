@@ -2052,5 +2052,13 @@
   "f422805e73": "El recordatorio de este evento ya se envió.",
   "a429bd9d0e": "No se pudo programar el recordatorio. Inténtalo de nuevo.",
   "5bddbbc878": "No se pudo cancelar el recordatorio. Inténtalo de nuevo.",
-  "c7effd3dcc": "Recordatorio cancelado."
+  "c7effd3dcc": "Recordatorio cancelado.",
+  "a6a141c564": "La próxima vez, sin código",
+  "e431c7880d": "Una llave de acceso te conecta con una mirada o con el dedo, en este dispositivo. El código por",
+  "d3a2194181": "sigue siendo posible.",
+  "9fa66f9a80": "Crear una llave de acceso",
+  "42a394590e": "Llave de acceso guardada en este dispositivo: la próxima vez iniciarás sesión sin código.",
+  "8ccde2802d": "No se ha podido iniciar sesión con la llave de acceso. Vuelve a intentarlo o recibe un código.",
+  "1d6a2b3a2b": "Este dispositivo ya tiene una llave de acceso para esta cuenta.",
+  "fd29fe2d74": "No se ha podido crear la llave de acceso. El código por correo sigue siendo posible."
 }

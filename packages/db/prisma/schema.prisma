@@ -82,6 +82,7 @@ model User {
   importBatchesCreated ImportBatch[]        @relation("ImportBatchCreatedBy")
   importBatchesDeleted ImportBatch[]        @relation("ImportBatchDeletedBy")
   startReminders       StartReminder[]
+  passkeys             Passkey[]
 }
 
 model Session {
@@ -131,6 +132,25 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+}
+
+/// Clé d'accès (WebAuthn, module passkey de Better Auth) : proposée une fois après la publication sur evoly.me/start
+/// aux comptes créés par un code (RG-AUTH-11). Seule la clé publique est gardée ; supprimée avec le compte.
+model Passkey {
+  id           String    @id @default(cuid())
+  name         String?
+  publicKey    String
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+
+  @@index([userId])
 }
 
 // =============================================================================

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { toLocale } from "@evoly/i18n";
 import type { Locale } from "@evoly/i18n";
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
@@ -10,7 +11,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { localeOfStart, signUpMethod, withSocialLocale } from "./socialLocale";
 import { captureFunnelEvent } from "@/server/productAnalytics";
-import { trustedOriginsFor } from "./authOrigins";
+import { passkeyRelyingParty, trustedOriginsFor } from "./authOrigins";
 import { hashPassword, verifyPassword } from "./password";
 import { sendEmail } from "@/server/email/send";
 import { resetPasswordEmail, verifyEmailEmail } from "@/server/email/templates";
@@ -147,6 +148,8 @@ export const auth = betterAuth({
       "/email-otp/send-verification-otp": { window: 15 * 60, max: 5 },
       "/sign-in/email-otp": { window: 15 * 60, max: 10 },
       "/one-tap/callback": { window: 60, max: 10 },
+      // RG-AUTH-11 : connexion par une clé d'accès
+      "/passkey/verify-authentication": { window: 15 * 60, max: 10 },
     },
   },
   plugins: [
@@ -177,6 +180,16 @@ export const auth = betterAuth({
     // US-AUTH-07, RG-AUTH-04 : Google One Tap sur la page du compte du parcours de création (un compte Google, vérifié
     // et relié comme par la redirection)
     oneTap(),
+    // RG-AUTH-11 : clé d'accès (WebAuthn), proposée une fois après la publication sur evoly.me/start aux comptes créés
+    // par un code ; une clé découvrable, pour que le navigateur la propose dans le champ de l'adresse
+    passkey({
+      rpName: "Evoly",
+      ...passkeyRelyingParty(e),
+      authenticatorSelection: {
+        residentKey: "required",
+        userVerification: "preferred",
+      },
+    }),
     nextCookies(),
   ],
 });

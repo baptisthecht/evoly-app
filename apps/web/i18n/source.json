@@ -19362,6 +19362,46 @@
       "start"
     ]
   },
+  "a6a141c564": {
+    "fr": "La prochaine fois, sans code",
+    "genre": "phrase",
+    "ou": "h2.h-block",
+    "pages": [
+      "start"
+    ]
+  },
+  "e431c7880d": {
+    "fr": "Une clé d’accès vous connecte d’un regard ou du doigt, sur cet appareil. Le code par",
+    "genre": "phrase",
+    "ou": "p.muted",
+    "pages": [
+      "start"
+    ]
+  },
+  "d3a2194181": {
+    "fr": "reste toujours possible.",
+    "genre": "phrase",
+    "ou": "p.muted",
+    "pages": [
+      "start"
+    ]
+  },
+  "9fa66f9a80": {
+    "fr": "Créer une clé d’accès",
+    "genre": "phrase",
+    "ou": "button.btn.btn-md.btn-secondary",
+    "pages": [
+      "start"
+    ]
+  },
+  "42a394590e": {
+    "fr": "Clé d’accès enregistrée sur cet appareil : la prochaine connexion se fait sans code.",
+    "genre": "phrase",
+    "ou": "p.t-k",
+    "pages": [
+      "start"
+    ]
+  },
   "0fc9a7f7bc": {
     "fr": "Votre billetterie",
     "genre": "phrase",
@@ -19682,6 +19722,14 @@
       "start"
     ]
   },
+  "8ccde2802d": {
+    "fr": "La connexion par la clé d’accès n’a pas abouti. Réessayez, ou recevez un code.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
   "b79d84ae32": {
     "fr": "La connexion avec Google n’a pas abouti. Réessayez.",
     "genre": "js",
@@ -19956,6 +20004,22 @@
   },
   "3d2edff1d6": {
     "fr": "À faire : relier Mollie",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "1d6a2b3a2b": {
+    "fr": "Cet appareil a déjà une clé d’accès pour ce compte.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "fd29fe2d74": {
+    "fr": "La clé d’accès n’a pas pu être créée. Le code par e-mail reste possible.",
     "genre": "js",
     "ou": "start.js",
     "pages": [
