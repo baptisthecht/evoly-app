@@ -1,62 +1,111 @@
 import { expect, test } from "./fixtures";
 import { appUrl, sql, uid } from "./helpers";
-import { firstLink, lastEmail } from "./outbox";
+import { lastEmail } from "./outbox";
 
-// création rapide (/start) de bout en bout : le tunnel des visiteurs des annonces et du site vitrine
+// création rapide (US-ONB-03, RG-ONB-05, RG-ONB-06, RG-AUTH-10) de bout en bout : la page du site evoly.me/start
+// (apps/web, servie par playwright.config.ts à l'adresse NEXT_PUBLIC_SITE_URL des parcours), qui appelle l'app ;
+// l'ancienne adresse de l'app y mène
+const SITE = "http://localhost:3000";
+const dans60Jours = () =>
+  new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+// adresse IP propre au test : l'envoi du code est limité par adresse (5 par quart d'heure, RG-AUTH-09)
 const ip = () =>
   `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
 
-test("création rapide : événement, compte, rappel de l'événement, vérification de l'adresse, puis l'événement en brouillon", async ({
+// le lieu se choisit parmi les suggestions d'un service extérieur (Photon, ou Geoapify avec une clé) : le parcours en
+// donne une, au format de l'app (PlaceSuggestion de src/server/places.ts), sans quitter la machine
+const MADELEINE = {
+  id: "parcours-madeleine",
+  kind: "venue",
+  name: "La Madeleine",
+  addressLine1: "Rue Duquesnoy 14",
+  postalCode: "1000",
+  city: "Bruxelles",
+  country: "BE",
+  detail: "Rue Duquesnoy 14, 1000 Bruxelles",
+  lat: 50.8459,
+  lon: 4.3554,
+};
+
+test("création rapide : de la barre de l'accueil à l'événement en ligne, avec un code reçu par e-mail", async ({
   page,
 }) => {
   const id = uid();
   const email = `start${id}@exemple.be`;
-  const title = `Soirée de rentrée ${id}`;
+  const titre = `Soirée de rentrée ${id}`;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": ip() });
-  await page.goto(appUrl("/start"));
-
-  // étape 1 : l'événement
-  await page.locator("#qs-title").fill(title);
-  await page
-    .locator("#qs-date")
-    .fill(new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
-  await page.locator("#qs-time").fill("20:00");
-  await page.locator("#qs-place").fill("La Madeleine");
-  await page.keyboard.press("Escape"); // ferme les suggestions d'adresses, s'il y en a
-  await page.locator("#qs-city").fill("Bruxelles");
-  await page.getByRole("button", { name: "Continuer" }).click();
-
-  // étape 2 : le compte
-  await page.locator("#qs-org").fill(`Club ${id}`);
-  await page.locator("#qs-email").fill(email);
-  await page.locator("#qs-password").fill("Motdepasse-2026!");
-  await page.locator('input[name="terms"]').check();
-  await page.getByRole("button", { name: "Créer ma billetterie" }).click();
-
-  // vérification de l'adresse : l'événement enregistré, en attente de publication
-  await page.waitForURL(/\/verify-email/);
-  const notice = page.getByRole("region", {
-    name: "Votre événement est enregistré",
-  });
-  await expect(notice).toContainText(title);
-  await expect(notice).toContainText("20:00");
-  await expect(notice).toContainText("La Madeleine, Bruxelles");
-
-  // lien de l'e-mail : directement dans l'application (l'organisation existe déjà)
+  // ni l'invite de Google (l'identifiant des parcours est factice), ni le service des lieux ; dès qu'un appel est
+  // intercepté, Playwright répond lui-même aux questions préalables (CORS) : la réponse de l'app à celles-ci est
+  // vérifiée dans test/start-auth.test.ts
+  await page.route("https://accounts.google.com/**", (r) => r.abort());
+  await page.route(/\/api\/start\/lieux\?/, (r) =>
+    r.fulfill({
+      headers: {
+        "access-control-allow-origin": SITE,
+        "access-control-allow-credentials": "true",
+        "cache-control": "no-store",
+      },
+      json: { lieux: [MADELEINE] },
+    }),
+  );
   await page.goto(
-    firstLink((await lastEmail(email, "account.verify_email")).text),
+    `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix: "0", depuis: "accueil" })}`,
   );
-  await page.waitForURL(
-    (u) => !/^\/(verify-email|login|register)/.test(u.pathname),
-  );
-  const slug = sql(
-    `select o.slug from "Organization" o join "OrganizationMember" m on m."organizationId" = o.id join "User" u on u.id = m."userId" where u.email = '${email}'`,
-  );
-  expect(slug).not.toBe("");
-  await page.goto(appUrl(`/o/${slug}/events`));
-  await expect(page.getByText(title)).toBeVisible();
-  // la pastille du statut : dans sa colonne sur ordinateur, sous le lieu sur téléphone (l'autre est masquée)
+
+  // une question à la fois : ce que la barre a passé est repris, restent l'heure et le lieu
   await expect(
-    page.getByText("Brouillon", { exact: true }).filter({ visible: true }),
+    page.getByRole("heading", {
+      name: new RegExp(`À quelle heure commence ${titre}`),
+    }),
   ).toBeVisible();
+  await page.locator('[data-step="heure"] [data-v="20:00"]').click();
+  await page.locator("#l-lieu").fill("Madeleine");
+  await page.getByRole("option", { name: /La Madeleine/ }).click();
+
+  // le compte : un code par e-mail, sans mot de passe ; il vérifie aussi l'adresse
+  await page.locator("#c-mail").fill(email);
+  await page.getByRole("button", { name: "Recevoir un code" }).click();
+  const code = (await lastEmail(email, "account.sign_in_code")).subject.replace(
+    /\D/g,
+    "",
+  );
+  expect(code).toMatch(/^\d{6}$/);
+  await page.locator("#c-code").fill(code);
+
+  // l'événement créé en brouillon ; il reste l'organisation, puis la publication, sans Mollie (billets gratuits)
+  await expect(page.getByText("Votre événement est créé.")).toBeVisible();
+  await page.locator("#r-org").fill(`Club ${id}`);
+  await page.getByRole("button", { name: "Confirmer" }).click();
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByText("Votre événement est en ligne.")).toBeVisible();
+
+  // dans l'app : l'événement publié à 20 h, à La Madeleine (Bruxelles), dans l'organisation nommée ; l'adresse vérifiée
+  expect(
+    sql(
+      `select e.status || '|' || o.name || '|' || e."locationName" || '|' || e.city || '|' || to_char((e."startsAt" at time zone 'UTC') at time zone e.timezone, 'HH24:MI') from "Event" e join "Organization" o on o.id = e."organizationId" where e.title = '${titre}'`,
+    ),
+  ).toBe(`PUBLISHED|Club ${id}|La Madeleine|Bruxelles|20:00`);
+  expect(
+    sql(`select "emailVerified" from "User" where email = '${email}'`),
+  ).toBe("t");
+});
+
+test("l'ancienne adresse de l'app mène à la création rapide du site, dans la langue du visiteur, avec ce que le lien passe", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+  // une vraie redirection, que suivent aussi les robots des annonces ; temporaire, la destination dépend de la langue
+  const r = await page.request.get(appUrl("/start?evenement=Gala"), {
+    maxRedirects: 0,
+  });
+  expect(r.status()).toBe(307);
+  expect(r.headers().location).toBe(`${SITE}/start/?evenement=Gala`);
+  await page.goto(appUrl("/start?evenement=Gala&utm_source=annonce"));
+  await expect(page).toHaveURL(
+    `${SITE}/start/?evenement=Gala&utm_source=annonce`,
+  );
+  const en = await (await browser.newContext({ locale: "en-IE" })).newPage();
+  await en.goto(appUrl("/start?evenement=Gala"));
+  await expect(en).toHaveURL(`${SITE}/en/start/?evenement=Gala`);
 });

@@ -32,8 +32,9 @@ n'est accordée qu'une fois son prix payé : voir « Offre payante ».
 
 - **Site vitrine** : `apps/web/offer.js` lit l'offre en cours (`GET /api/public/offer?lang=fr&offre=CODE`) et remplit le
   bandeau, l'encadré Pro et les boutons Pro ; sans offre, les textes habituels restent (essai Pro de 14 jours).
-- **Application** : inscription (`/register`) et création rapide (`/start`) affichent l'offre de la campagne suivie,
-  sinon l'offre publique.
+- **Application** : l'inscription (`/register`) affiche l'offre de la campagne suivie, sinon l'offre publique. La
+  création rapide de l'app (`/start`) ne s'ouvre plus qu'au lien d'une offre en cours ; sinon, elle mène à celle du
+  site (`evoly.me/start/`), qui ne connaît pas les offres (`docs/DECISIONS.md`, nouveau site, lot 13).
 - **Code de campagne** : `?offre=CODE` sur le site ou l'application, mémorisé 60 jours (cookie nécessaire `evoly_offer`).
 
 ## Où elle est attribuée

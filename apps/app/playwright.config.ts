@@ -10,6 +10,14 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   reporter: [["list"]],
+  // le site vitrine (apps/web) : la création rapide evoly.me/start, servie à l'adresse NEXT_PUBLIC_SITE_URL des
+  // parcours (http://localhost:3000), comme evoly.me devant app.evoly.me ; l'app est démarrée avant (ops/e2e.sh, CI)
+  webServer: {
+    command: "python3 ../web/tools/site-des-parcours.py",
+    url: "http://127.0.0.1:3000/start/",
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3001",
     locale: "fr-BE",

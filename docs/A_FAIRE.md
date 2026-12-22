@@ -122,10 +122,11 @@ site :
      partir de la maquette du parcours 2 et reliée à l'app (`apps/web/README.md`, « La création rapide »). La page
      d'accueil et `/start/` ont la même origine : l'en-tête `Supports-Loading-Mode`, prévu quand `/start` était dans
      l'app, n'est plus utile. `/start/` est préchargé depuis la barre et chaque « Créer mon événement » (lot 12 ; dans
-     Chrome, la page elle-même, grâce à l'en-tête `No-Vary-Search` d'`ops/Caddyfile`). Reste pour le lot 13 :
-     renvoyer l'ancien `/start` de l'app vers celui du site, en remplaçant les parcours complets qui l'ouvrent
-     (`e2e/quick-start.spec.ts`, le visiteur de `e2e/promotions-admin.spec.ts`) par celui du nouveau `/start/` ; après
-     la publication, retirer l'ancien formulaire (`QuickStartForm`, `quickStartAction`, `startNotice`) et ses textes.
+     Chrome, la page elle-même, grâce à l'en-tête `No-Vary-Search` d'`ops/Caddyfile`). L'ancien `/start` de l'app
+     mène à celui du site (lot 13), sauf pour un visiteur venu par le lien d'une offre commerciale en cours, qui garde
+     l'ancien formulaire (`QuickStartForm`, `quickStartAction`) ; si les offres ne reviennent pas, le retirer avec ses
+     textes et `e2e/promotions-admin.spec.ts` ; si elles reviennent, les porter dans le nouveau parcours.
+     `e2e/quick-start.spec.ts` parcourt le nouveau `/start/`, servi par Playwright.
    - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil ; sinon un code par e-mail, sans
      mot de passe (US-AUTH-07, RG-AUTH-09). Connexion faite dans l'app le 22 décembre 2026 sur la branche du nouveau
      site. À la publication, par le porteur : ajouter `https://evoly.me` aux origines JavaScript autorisées du client

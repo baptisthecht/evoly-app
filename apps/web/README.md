@@ -185,6 +185,11 @@ image). `scripts/liaison.js` le pose au premier survol, toucher ou focus de la b
 événement » ; dans Chrome, il précharge aussi la page par une règle de spéculation, qu'il sert à toutes ses adresses
 grâce à l'en-tête `No-Vary-Search: params` (bloc du site d'`ops/Caddyfile`).
 
+Les parcours complets de l'app (Playwright) parcourent `/start/` pour de vrai : `tools/site-des-parcours.py` le
+construit pour l'app des parcours (`http://localhost:3001`) et le sert à `http://localhost:3000`, l'adresse du site
+qu'elle connaît (`NEXT_PUBLIC_SITE_URL`) ; Playwright le démarre et l'arrête lui-même (`apps/app/playwright.config.ts`).
+L'ancienne adresse `app.evoly.me/start` mène à `/start/` dans la langue du visiteur.
+
 Pour l'essayer en local : l'app sur le port 3002, sur une base de test, avec `NEXT_PUBLIC_SITE_URL=http://localhost:8081`
 et `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL` à `http://localhost:3002` ; le site construit avec `--app
 http://localhost:3002` et servi sur `http://localhost:8081` (`tools/caddy.py`). Sans clé Resend, les codes arrivent
