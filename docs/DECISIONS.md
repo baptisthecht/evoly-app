@@ -54,6 +54,12 @@ Ajoutés après la relecture des fichiers produits (cas limites : couleurs extr�
   débordait de l'image, qui l'aurait coupé.
 - Au dos du pass Apple, « Organisé par » donne le nom et l'adresse sur une ligne, séparés par « · », comme le PDF.
 
+Essayé sur un vrai iPhone le 22 décembre 2026 (pass de démonstration signé avec le vrai certificat) : conforme à la
+maquette, sauf ce que Wallet impose et qu'un pass ne règle pas. Les libellés et la date d'en-tête sont en capitales
+espacées. Le nom de l'organisateur prend la couleur des libellés (#BABFD1 sur ce bleu) et se coupe plus tôt
+(« Cercle des étudian… »). Les rangées sont plus serrées, « Lieu » se place à gauche de la date en grand (Wallet garde
+la deuxième rangée à côté de la vignette), et le QR code est un peu plus petit, posé en bas.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

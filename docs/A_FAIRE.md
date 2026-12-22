@@ -135,8 +135,8 @@ site :
    16 décembre 2026), nouveau logo compris (l'ancien, celui de `packages/ui`, y est encore).
 6. **Billets PDF et pass Wallet** : refaits dans la nouvelle charte le 22 décembre 2026 (maquette
    `UIUX/billets-wallet.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec le reste de la charte.
-   Reste : le pass essayé sur un vrai iPhone, la carte Google Wallet vue sur un vrai Android (et l'état d'un billet
-   désactivé sur sa face), leurs couleurs (`apps/app/src/server/ticketDesign/colors.ts`) reprises des jetons quand la
+   Pass essayé sur un vrai iPhone le 22 décembre 2026. Reste : la carte Google Wallet vue sur un vrai Android (et
+   l'état d'un billet désactivé sur sa face), leurs couleurs (`apps/app/src/server/ticketDesign/colors.ts`) reprises des jetons quand la
    charte sera dans le design system, et l'étiquetage des PDF pour les lecteurs d'écran (leur langue est déclarée ;
    obligation à vérifier).
 
