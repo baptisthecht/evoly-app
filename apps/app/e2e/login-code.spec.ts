@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 import { appUrl, organizer, sql, uid } from "./helpers";
 import { lastEmail } from "./outbox";
-import { appareil } from "./webauthn";
+import { appareil, enregistrerCle } from "./webauthn";
 
 // connexion de l'app sans mot de passe (US-AUTH-08, RG-AUTH-12), de bout en bout, sur ordinateur et au téléphone : un
 // code reçu par e-mail sous le bouton « Se connecter », une clé d'accès proposée dans le champ de l'adresse
@@ -111,21 +111,7 @@ test("une clé d'accès, proposée dans le champ de l'adresse : connecté sans m
   const email = `orga${id}@exemple.be`;
   const { cdp, authenticatorId } = await appareil(page);
   // une clé enregistrée sur cet appareil (comme après la publication sur evoly.me/start)
-  const status = await page.evaluate(async (name) => {
-    const options = await fetch(
-      `/api/auth/passkey/generate-register-options?name=${encodeURIComponent(name)}`,
-    ).then((r) => r.json());
-    const created = (await navigator.credentials.create({
-      publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
-    })) as PublicKeyCredential;
-    const res = await fetch("/api/auth/passkey/verify-registration", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ response: created.toJSON(), name }),
-    });
-    return res.status;
-  }, email);
-  expect(status).toBe(200);
+  expect(await enregistrerCle(page, email)).toBe(200);
   const { credentials } = await cdp.send("WebAuthn.getCredentials", {
     authenticatorId,
   });

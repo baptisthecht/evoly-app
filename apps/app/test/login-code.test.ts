@@ -1,13 +1,16 @@
 import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { authentificateurLogiciel, cookiesDe } from "./passkey-authenticator";
 
-// la page de connexion de l'app (US-AUTH-08, RG-AUTH-12), sans navigateur : ses actions et ses appels à la connexion,
-// avec les cookies et les en-têtes qu'un navigateur enverrait (un bocal de cookies par navigateur simulé)
+// la page de connexion de l'app (US-AUTH-08, RG-AUTH-12) et les clés d'accès de Compte > Sécurité (RG-AUTH-13), sans
+// navigateur : leurs actions et leurs appels à la connexion, avec les cookies et les en-têtes qu'un navigateur enverrait
+// (un bocal de cookies par navigateur simulé)
 const browser = vi.hoisted(() => ({
   jar: new Map<string, string>(),
   ip: "10.0.0.1",
   language: "fr-BE,fr;q=0.9",
+  userAgent: "",
 }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
@@ -37,6 +40,11 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
+// la page se recharge après un retrait (hors d'une vraie requête, il n'y a rien à recharger)
+vi.mock("next/cache", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/cache")>()),
+  revalidatePath: () => undefined,
+}));
 // le travail lancé après la réponse (`after`) attend ici `afterResponse()` : on voit ce qui précède la réponse et ce
 // qui la suit (RG-AUTH-06)
 const later = vi.hoisted(() => [] as Array<() => unknown>);
@@ -57,6 +65,9 @@ const { sendLoginCodeAction, verifyLoginCodeAction } =
   await import("@/app/(auth)/login/codeActions");
 const { forgotPasswordAction, resendVerificationAction } =
   await import("@/app/(auth)/actions");
+const { removePasskeyAction } =
+  await import("@/app/compte/securite/passkeyActions");
+const { listPasskeys } = await import("@/server/passkeys/passkeys");
 const { getSession, requireUser } = await import("@/server/session");
 const { requireOrgContext } = await import("@/server/context");
 const { requireStaff } = await import("@/server/platform");
@@ -68,6 +79,7 @@ function freshBrowser(language = "fr-BE,fr;q=0.9") {
   browser.jar.clear();
   browser.ip = ip();
   browser.language = language;
+  browser.userAgent = "";
 }
 const keep = (res: Response | Headers) => {
   const h = res instanceof Headers ? res : res.headers;
@@ -156,6 +168,7 @@ const fromLoginPage = () => ({
   "sec-fetch-mode": "cors",
   "sec-fetch-dest": "empty",
   "x-forwarded-for": browser.ip,
+  ...(browser.userAgent ? { "user-agent": browser.userAgent } : {}),
   ...(browser.jar.size
     ? { cookie: [...browser.jar].map(([k, v]) => `${k}=${v}`).join("; ") }
     : {}),
@@ -552,5 +565,157 @@ describe("US-AUTH-06 : après un code ou une clé, la double authentification es
         ).status,
       ).toBe(200);
     }
+  });
+});
+
+/** Connecté par un code, comme depuis la page de connexion. */
+async function signIn(email: string) {
+  await send(email);
+  await expect(check({ email, code: await lastCode(email) })).rejects.toThrow(
+    exactly("/"),
+  );
+}
+const remove = (id: string) => removePasskeyAction(null, form({ id }));
+const IPHONE_SAFARI =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+const WINDOWS_EDGE =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+const passkeyMails = (email: string, kind: "added" | "removed") =>
+  db.emailMessage.findMany({
+    where: { toEmail: email, template: `account.passkey_${kind}` },
+    orderBy: { queuedAt: "asc" },
+    select: { id: true, subject: true, locale: true },
+  });
+/** Le texte d'un e-mail, lu dans la boîte d'envoi locale. */
+async function textOf(mail: { id: string } | undefined) {
+  const dir = process.env.EMAIL_OUTBOX_DIR!;
+  const file = (await readdir(dir)).find(
+    (f) => f.includes(mail!.id) && f.endsWith(".json"),
+  )!;
+  return (
+    JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as { text: string }
+  ).text;
+}
+
+describe("RG-AUTH-13 : les clés d'accès du compte, vues et retirées dans Compte > Sécurité, un e-mail à chaque changement", () => {
+  it("une clé ajoutée porte le nom de l'appareil, lu par le serveur (jamais celui de la page) ; l'e-mail part dans la langue du compte", async () => {
+    freshBrowser();
+    const { email, user } = await account();
+    await db.user.update({ where: { id: user.id }, data: { locale: "nl" } });
+    await signIn(email);
+    browser.userAgent = IPHONE_SAFARI;
+    await registerKey(email); // la page envoie l'adresse comme nom
+    expect(
+      (await db.passkey.findFirstOrThrow({ where: { userId: user.id } })).name,
+    ).toBe("iPhone · Safari");
+    // le texte de l'e-mail est celui de son modèle (passkeys.test.ts) : ici, la langue du compte, l'appareil, le lien
+    const [added] = await passkeyMails(email, "added");
+    expect(added!.locale).toBe("nl");
+    const text = await textOf(added);
+    expect(text).toContain("iPhone · Safari");
+    expect(text).toContain("/compte/securite");
+    // un appareil inconnu : pas de nom, l'e-mail part quand même
+    browser.userAgent = "curl/8.11.1";
+    await registerKey(email);
+    expect(
+      await db.passkey.count({ where: { userId: user.id, name: null } }),
+    ).toBe(1);
+    expect(await passkeyMails(email, "added")).toHaveLength(2);
+  });
+
+  it("la liste et le retrait : ses clés seulement ; un e-mail au retrait ; la clé retirée ne connecte plus", async () => {
+    freshBrowser();
+    const other = await account();
+    await signIn(other.email);
+    browser.userAgent = IPHONE_SAFARI;
+    await registerKey(other.email);
+    const otherKey = await db.passkey.findFirstOrThrow({
+      where: { userId: other.user.id },
+    });
+
+    freshBrowser();
+    const { email, user } = await account();
+    await signIn(email);
+    browser.userAgent = WINDOWS_EDGE;
+    const key = await registerKey(email);
+    const list = await listPasskeys(user.id);
+    expect(list).toEqual([
+      {
+        id: expect.any(String),
+        device: "Windows · Edge",
+        createdAt: expect.any(Date),
+      },
+    ]);
+    // la clé d'un autre compte : même réponse, rien ne change, rien ne part
+    expect(await remove(otherKey.id)).toEqual({ ok: true, data: null });
+    expect(await db.passkey.count({ where: { id: otherKey.id } })).toBe(1);
+    expect(await passkeyMails(other.email, "removed")).toHaveLength(0);
+    // la sienne : retirée, et l'e-mail le dit
+    expect(await remove(list[0]!.id)).toEqual({ ok: true, data: null });
+    expect(await listPasskeys(user.id)).toEqual([]);
+    const [removed] = await passkeyMails(email, "removed");
+    expect(removed!.locale).toBe("fr");
+    expect(await textOf(removed)).toContain("Windows · Edge");
+    // déjà retirée : rien de plus
+    expect(await remove(list[0]!.id)).toEqual({ ok: true, data: null });
+    expect(await passkeyMails(email, "removed")).toHaveLength(1);
+    // le lendemain, la clé ne connecte plus
+    dropSession();
+    expect((await signInWithKey(key)).status).toBe(401);
+    expect(await getSession()).toBeNull();
+  });
+
+  it("après la double authentification seulement, quand elle est activée (validée pour la session)", async () => {
+    freshBrowser();
+    const { email, user, who, secret } = await account({ twoFactor: true });
+    const created = await db.passkey.create({
+      data: {
+        userId: user.id,
+        name: "Mac · Safari",
+        publicKey: "cle-publique",
+        credentialID: `cle-${rid()}`,
+        counter: 0,
+        deviceType: "multiDevice",
+        backedUp: true,
+      },
+    });
+    await signIn(email);
+    await expect(remove(created.id)).rejects.toThrow(exactly("/2fa"));
+    expect(await db.passkey.count({ where: { id: created.id } })).toBe(1);
+    const session = (await getSession())!;
+    expect(
+      await verifyTwoFactor(
+        who,
+        session.session.id,
+        totpFor(secret, email).generate(),
+      ),
+    ).toBe(true);
+    expect(await remove(created.id)).toEqual({ ok: true, data: null });
+    expect(await db.passkey.count({ where: { id: created.id } })).toBe(0);
+    expect(await passkeyMails(email, "removed")).toHaveLength(1);
+  });
+
+  it("aucun appel direct pour voir, renommer ou retirer une clé : tout passe par Compte > Sécurité", async () => {
+    freshBrowser();
+    const { email, user } = await account();
+    await signIn(email);
+    await registerKey(email);
+    const key = await db.passkey.findFirstOrThrow({
+      where: { userId: user.id },
+    });
+    expect((await authGet("/passkey/list-user-passkeys")).status).toBe(404);
+    expect(
+      (await authPost("/passkey/update-passkey", { id: key.id, name: "x" }))
+        .status,
+    ).toBe(404);
+    expect(
+      (await authPost("/passkey/delete-passkey", { id: key.id })).status,
+    ).toBe(404);
+    expect(
+      await db.passkey.findUnique({
+        where: { id: key.id },
+        select: { name: true },
+      }),
+    ).toEqual({ name: null });
   });
 });

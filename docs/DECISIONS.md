@@ -236,6 +236,15 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   tâches), et la recherche du compte et l'écriture du code resteraient avant la réponse. Les demandes de `/login` sont
   marquées sur le serveur, jamais par un en-tête, qu'un appel direct pourrait poser. `/start/` ne montrait pas
   d'erreur d'envoi : Better Auth avalait déjà l'échec d'un e-mail, et rien ne change pour lui.
+- Les clés d'accès dans Compte > Sécurité (lot 18, US-AUTH-09, RG-AUTH-13, demandé par la session principale le 22
+  décembre 2026, avant la publication : qui peut ajouter une clé doit pouvoir la retirer). Un composant à part
+  (`PasskeyPanel.tsx`), dans l'allure actuelle de la page, pour que la refonte de l'application n'en change que
+  l'habillage : une section à filet sous la double authentification, une ligne par clé (l'appareil, « Ajoutée le … »),
+  « Retirer » puis la fenêtre de confirmation habituelle (« Annuler », « Retirer la clé ») ; la section reste là sans
+  clé (« Aucune clé d'accès pour ce compte. »). Pas d'ajout depuis cette page (une clé se crée sur `/start/`, après la
+  publication) ni de renommage : le nom est l'appareil de l'ajout, lu par le serveur. Les deux e-mails de sécurité
+  sont provisoires, dans l'ancienne charte ; à la fusion, ceux de la session des e-mails les remplacent (même
+  signature, avec la réponse vers Evoly).
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

@@ -800,6 +800,19 @@
     "tooManyCodeAttempts": "Demasiados intentos con este código. Pide uno nuevo.",
     "passkeyFailed": "No se ha podido iniciar sesión con la llave de acceso. Vuelve a intentarlo o recibe un código."
   },
+  "passkeys": {
+    "title": "Llaves de acceso",
+    "intro": "Una llave de acceso te permite iniciar sesión sin contraseña ni código, con tu cara, tu huella o el PIN de tu dispositivo. Elimina la de un dispositivo que hayas perdido o que ya no uses.",
+    "empty": "No hay llaves de acceso en esta cuenta.",
+    "unknownDevice": "Llave de acceso",
+    "added": "Añadida el {date}",
+    "remove": "Eliminar",
+    "removeLabel": "Eliminar la llave de acceso {device}",
+    "confirmTitle": "¿Eliminar esta llave de acceso?",
+    "confirmBody": "Ya no te permitirá iniciar sesión en ningún dispositivo. Siempre podrás iniciar sesión con un código recibido por correo.",
+    "confirm": "Eliminar la llave",
+    "removed": "Llave de acceso eliminada."
+  },
   "onboarding": {
     "organizationTitle": "Tu organización",
     "organizationName": "Nombre de la organización",

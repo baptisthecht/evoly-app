@@ -312,9 +312,9 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 
 ## Sécurité et exploitation
 
-- Clés d'accès (RG-AUTH-11, RG-AUTH-12, lots 15 et 16 du nouveau site) : les montrer et les retirer dans Compte >
-  Sécurité (sinon, la clé d'un appareil perdu reste valable jusqu'à la suppression du compte), et prévenir par
-  e-mail quand une clé est ajoutée. Pour la session de l'appli et celle des e-mails ; le moment est au porteur.
+- Clés d'accès dans Compte > Sécurité : faites (lot 18 du nouveau site, RG-AUTH-13 : liste, retrait, un e-mail à
+  chaque ajout et à chaque retrait). Reste, à la fusion avec la branche des e-mails : leurs deux modèles remplacent
+  les e-mails provisoires (`nouveau-site-lot17-18.md` dans les notes des sessions).
 - Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire 180 jours après sa
   génération (date affichée par `ops/apple-client-secret.mjs`, à noter ici à chaque génération) ; le certificat Apple
   Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler

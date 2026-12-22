@@ -171,6 +171,19 @@
     "tooManyCodeAttempts": "Too many attempts with this code. Request a new one.",
     "passkeyFailed": "Signing in with the passkey did not go through. Try again, or get a code."
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "intro": "A passkey signs you in without a password or code, using your face, fingerprint or device PIN. Remove the one from a device you lost or no longer use.",
+    "empty": "No passkeys for this account.",
+    "unknownDevice": "Passkey",
+    "added": "Added on {date}",
+    "remove": "Remove",
+    "removeLabel": "Remove the passkey {device}",
+    "confirmTitle": "Remove this passkey?",
+    "confirmBody": "It will no longer sign you in, on any device. You can always sign in with a code sent by email.",
+    "confirm": "Remove passkey",
+    "removed": "Passkey removed."
+  },
   "onboarding": {
     "organizationTitle": "Your organisation",
     "organizationName": "Organisation name",

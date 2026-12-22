@@ -800,6 +800,19 @@
     "tooManyCodeAttempts": "Demasiadas tentativas com este código. Peça um novo.",
     "passkeyFailed": "Não foi possível iniciar sessão com a chave de acesso. Tente novamente ou receba um código."
   },
+  "passkeys": {
+    "title": "Chaves de acesso",
+    "intro": "Uma chave de acesso permite iniciar sessão sem palavra-passe nem código, com o rosto, a impressão digital ou o PIN do seu dispositivo. Remova a de um dispositivo que perdeu ou que já não usa.",
+    "empty": "Nenhuma chave de acesso nesta conta.",
+    "unknownDevice": "Chave de acesso",
+    "added": "Adicionada em {date}",
+    "remove": "Remover",
+    "removeLabel": "Remover a chave de acesso {device}",
+    "confirmTitle": "Remover esta chave de acesso?",
+    "confirmBody": "Deixará de permitir iniciar sessão, em qualquer dispositivo. Pode sempre iniciar sessão com um código recebido por e-mail.",
+    "confirm": "Remover a chave",
+    "removed": "Chave de acesso removida."
+  },
   "onboarding": {
     "organizationTitle": "A sua organização",
     "organizationName": "Nome da organização",

@@ -800,6 +800,19 @@
     "tooManyCodeAttempts": "Te veel pogingen met deze code. Vraag een nieuwe aan.",
     "passkeyFailed": "Aanmelden met de toegangssleutel is niet gelukt. Probeer het opnieuw of vraag een code."
   },
+  "passkeys": {
+    "title": "Toegangssleutels",
+    "intro": "Met een toegangssleutel log je in zonder wachtwoord of code, met je gezicht, je vingerafdruk of de code van je apparaat. Verwijder de sleutel van een apparaat dat je kwijt bent of niet meer gebruikt.",
+    "empty": "Geen toegangssleutels voor dit account.",
+    "unknownDevice": "Toegangssleutel",
+    "added": "Toegevoegd op {date}",
+    "remove": "Verwijderen",
+    "removeLabel": "Verwijderen: toegangssleutel {device}",
+    "confirmTitle": "Deze toegangssleutel verwijderen?",
+    "confirmBody": "Je kunt er dan op geen enkel apparaat meer mee inloggen. Inloggen met een code per e-mail blijft altijd mogelijk.",
+    "confirm": "Sleutel verwijderen",
+    "removed": "Toegangssleutel verwijderd."
+  },
   "onboarding": {
     "organizationTitle": "Je organisatie",
     "organizationName": "Naam van de organisatie",

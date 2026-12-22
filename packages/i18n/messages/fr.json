@@ -171,6 +171,19 @@
     "tooManyCodeAttempts": "Trop d’essais avec ce code. Demandez-en un nouveau.",
     "passkeyFailed": "La connexion par la clé d’accès n’a pas abouti. Réessayez, ou recevez un code."
   },
+  "passkeys": {
+    "title": "Clés d’accès",
+    "intro": "Une clé d’accès vous connecte sans mot de passe ni code, avec le visage, l’empreinte ou le code de votre appareil. Retirez celle d’un appareil perdu ou que vous n’utilisez plus.",
+    "empty": "Aucune clé d’accès pour ce compte.",
+    "unknownDevice": "Clé d’accès",
+    "added": "Ajoutée le {date}",
+    "remove": "Retirer",
+    "removeLabel": "Retirer la clé d’accès {device}",
+    "confirmTitle": "Retirer cette clé d’accès ?",
+    "confirmBody": "Elle ne permettra plus de vous connecter, sur aucun appareil. Vous pourrez toujours vous connecter avec un code reçu par e-mail.",
+    "confirm": "Retirer la clé",
+    "removed": "Clé d’accès retirée."
+  },
   "onboarding": {
     "organizationTitle": "Votre organisation",
     "organizationName": "Nom de l’organisation",

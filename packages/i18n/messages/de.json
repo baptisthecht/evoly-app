@@ -800,6 +800,19 @@
     "tooManyCodeAttempts": "Zu viele Versuche mit diesem Code. Fordern Sie einen neuen an.",
     "passkeyFailed": "Die Anmeldung mit dem Passkey hat nicht geklappt. Versuchen Sie es erneut oder fordern Sie einen Code an."
   },
+  "passkeys": {
+    "title": "Passkeys",
+    "intro": "Mit einem Passkey melden Sie sich ohne Passwort und ohne Code an, mit Gesicht, Fingerabdruck oder der PIN Ihres Geräts. Entfernen Sie den Passkey eines Geräts, das Sie verloren haben oder nicht mehr nutzen.",
+    "empty": "Für dieses Konto gibt es keine Passkeys.",
+    "unknownDevice": "Passkey",
+    "added": "Hinzugefügt am {date}",
+    "remove": "Entfernen",
+    "removeLabel": "Entfernen: Passkey {device}",
+    "confirmTitle": "Diesen Passkey entfernen?",
+    "confirmBody": "Damit können Sie sich auf keinem Gerät mehr anmelden. Mit einem Code per E-Mail können Sie sich weiterhin jederzeit anmelden.",
+    "confirm": "Passkey entfernen",
+    "removed": "Passkey entfernt."
+  },
   "onboarding": {
     "organizationTitle": "Ihre Organisation",
     "organizationName": "Name der Organisation",

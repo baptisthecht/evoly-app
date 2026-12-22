@@ -27,6 +27,8 @@ import {
 } from "@/server/email/accountMails";
 import { EVOLY_REPLY_TO } from "@/server/email/kit";
 import { hit } from "@/server/rateLimit";
+import { deviceLabel } from "@/server/passkeys/deviceLabel";
+import { notifyPasskeyChange, passkeyDevice } from "@/server/passkeys/passkeys";
 
 const e = env();
 
@@ -80,6 +82,11 @@ export const auth = betterAuth({
     "/email-otp/reset-password",
     "/email-otp/request-email-change",
     "/email-otp/change-email",
+    // RG-AUTH-13 : les clés d'accès se voient et se retirent dans Compte > Sécurité seulement (après la double
+    // authentification, avec l'e-mail de sécurité), jamais par un appel direct ; Evoly ne les renomme pas
+    "/passkey/list-user-passkeys",
+    "/passkey/delete-passkey",
+    "/passkey/update-passkey",
   ],
   database: prismaAdapter(db, { provider: "postgresql" }),
   advanced: { database: { generateId: false }, cookiePrefix: "evoly" },
@@ -174,6 +181,43 @@ export const auth = betterAuth({
           code: "TWO_FACTOR_REQUIRED",
           message: "Double authentification requise",
         });
+      // RG-AUTH-13 : la clé porte le nom de l'appareil de son ajout, lu par le serveur, jamais un nom envoyé par la page
+      if (ctx.path === "/passkey/verify-registration")
+        return {
+          context: {
+            body: {
+              ...ctx.body,
+              name:
+                deviceLabel(
+                  ctx.request?.headers.get("user-agent") ??
+                    ctx.headers?.get("user-agent"),
+                ) ?? "",
+            },
+          },
+        };
+    }),
+    // RG-AUTH-13 : un e-mail prévient de chaque clé ajoutée au compte
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/passkey/verify-registration") return;
+      const added: unknown = ctx.context.returned;
+      if (
+        !added ||
+        typeof added !== "object" ||
+        added instanceof Error ||
+        !("userId" in added) ||
+        typeof added.userId !== "string"
+      )
+        return;
+      const key = added as {
+        userId: string;
+        name?: string | null;
+        aaguid?: string | null;
+      };
+      await notifyPasskeyChange(
+        "added",
+        key.userId,
+        passkeyDevice({ name: key.name ?? null, aaguid: key.aaguid ?? null }),
+      );
     }),
   },
   account: {
