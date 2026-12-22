@@ -14,7 +14,7 @@
     "test:components": "vitest run -c vitest.components.config.ts --coverage"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.14",
+    "@better-auth/passkey": "1.7.30",
     "@evoly/core": "workspace:*",
     "@evoly/db": "workspace:*",
     "@evoly/i18n": "workspace:*",
@@ -30,7 +30,7 @@
     "@tiptap/starter-kit": "^3.31.4",
     "@zxing/library": "0.21.3",
     "aws4fetch": "^1.0.20",
-    "better-auth": "^1.7.14",
+    "better-auth": "^1.7.30",
     "fflate": "^0.8.3",
     "imapflow": "^1.7.8",
     "jsqr": "^1.4.0",
