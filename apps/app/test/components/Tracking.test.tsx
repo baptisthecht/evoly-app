@@ -92,8 +92,9 @@ describe("bandeau de consentement (RGPD, ePrivacy)", () => {
     const root = resolve(__dirname, "../../../..");
     const site = readFileSync(resolve(root, "apps/web/tracking.js"), "utf8");
     const e2e = readFileSync(resolve(root, "apps/app/e2e/fixtures.ts"), "utf8");
-    expect(site).toContain(`c.v === ${CONSENT_VERSION} ?`);
-    expect(site).toContain(`v: ${CONSENT_VERSION},`);
+    expect(site).toContain(`const VERSION = ${CONSENT_VERSION};`);
+    expect(site).toContain("c.v === VERSION");
+    expect(site).toContain("v: VERSION,");
     expect(e2e).toContain(`v: ${CONSENT_VERSION},`);
   });
 
