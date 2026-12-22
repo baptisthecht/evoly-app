@@ -121,9 +121,10 @@ test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US
   await expect(
     page.getByRole("img", { name: /QR code du billet/ }),
   ).toHaveCount(1);
+  // un billet gratuit : rien à rembourser, l'e-mail dit qu'il est annulé
   expect(
     (await lastEmail(`lea.${id}@exemple.be`, "refund.processed")).subject,
-  ).toBe(`Remboursement pour Atelier ${id}`);
+  ).toBe(`Votre billet pour Atelier ${id} est annulé`);
 });
 
 test("annulation d'un événement : double confirmation, page publique, acheteurs prévenus (RG-REF-07)", async ({
@@ -180,7 +181,7 @@ test("annulation d'un événement : double confirmation, page publique, acheteur
   ).toBeVisible();
   expect(
     (await lastEmail(`lea.${id}@exemple.be`, "refund.cancelled")).subject,
-  ).toBe(`Événement annulé : Pique-nique ${id}`);
+  ).toBe(`Événement annulé\u00a0: Pique-nique ${id}`);
   await page.goto(tickets);
   await expect(
     page.getByRole("heading", { name: "Événement annulé" }),

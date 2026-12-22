@@ -66,5 +66,5 @@ test("campagne : modèle, destinataires, aperçu, test, envoi et statistiques (U
 
   const mail = await lastEmail(buyer, "campaign");
   expect(mail.subject).toBe("Léa, une nouvelle date vous attend");
-  expect(mail.text).toContain("Se désinscrire : http");
+  expect(mail.text).toMatch(/Se désinscrire \(http/);
 });

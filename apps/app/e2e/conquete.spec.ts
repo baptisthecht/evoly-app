@@ -46,7 +46,11 @@ test("liste d'attente : tarif complet, inscription, puis désinscription en un c
     ),
   ).toBeVisible();
 
-  await page.goto(firstLink((await lastEmail(email, "waitlist.joined")).text));
+  // le lien du pied de l'e-mail (le premier mène à la page de l'événement)
+  const { text } = await lastEmail(email, "waitlist.joined");
+  await page.goto(
+    /Quitter la liste d’attente \((https?:[^)]+)\)/.exec(text)![1]!,
+  );
   await page
     .getByRole("button", { name: "Quitter la liste d'attente" })
     .click();
