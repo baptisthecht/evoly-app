@@ -1,17 +1,11 @@
 import "server-only";
 import { notify } from "./notifications";
-import {
-  daysBeforeDowngrade,
-  effectivePlan,
-  PAST_DUE_GRACE_DAYS,
-  trialEligible,
-} from "@evoly/core";
+import { daysBeforeDowngrade, effectivePlan, trialEligible } from "@evoly/core";
 import { db } from "@/lib/db";
 import { audit } from "./audit";
 import type { OrgContext } from "./context";
 import { proBillingProvider, proBillingView } from "./proBilling";
 import { pendingPaidOffer } from "./promotions";
-import { notifyOwner } from "./subscriptionMail";
 
 /**
  * Page Abonnement (section 9.21) : offre, statut, prix, droit à l'essai, délai avant rétrogradation, paiements et
@@ -77,61 +71,10 @@ export async function billingState(ctx: OrgContext, now = new Date()) {
 }
 
 /**
- * Rétrogradations dues au temps (impayé au-delà de 7 jours, fin de période résiliée) : le propriétaire est prévenu une
- * seule fois par retour en Free, dans le jour qui suit (tâche lancée chaque minute ; avant le 18 novembre 2026,
- * l'e-mail repartait à chaque passage pendant une heure).
- */
-export async function applyTimedDowngrades(now = new Date()): Promise<number> {
-  const since = new Date(now.getTime() - 86_400_000);
-  const candidates = await db.subscription.findMany({
-    where: {
-      planId: "pro",
-      OR: [
-        {
-          status: { in: ["PAST_DUE", "UNPAID"] },
-          pastDueSince: {
-            lte: new Date(now.getTime() - PAST_DUE_GRACE_DAYS * 86_400_000),
-            gt: new Date(since.getTime() - PAST_DUE_GRACE_DAYS * 86_400_000),
-          },
-        },
-        { status: "CANCELED", currentPeriodEnd: { lte: now, gt: since } },
-      ],
-    },
-  });
-  let n = 0;
-  for (const s of candidates) {
-    if (effectivePlan(s, now) !== "free") continue;
-    const endedAt =
-      s.status === "CANCELED"
-        ? s.currentPeriodEnd!
-        : new Date(
-            s.pastDueSince!.getTime() + PAST_DUE_GRACE_DAYS * 86_400_000,
-          );
-    const marker = `${s.id}:${endedAt.toISOString()}`;
-    if (
-      await db.auditLog.findFirst({
-        where: { action: "subscription.ended_notified", targetId: marker },
-        select: { id: true },
-      })
-    )
-      continue;
-    await audit({
-      action: "subscription.ended_notified",
-      organizationId: s.organizationId,
-      actorType: "SYSTEM",
-      targetType: "Subscription",
-      targetId: marker,
-    });
-    await notifyOwner(s.organizationId, "ENDED");
-    n += 1;
-  }
-  return n;
-}
-
-/**
  * RG-SUB-03 : Pro attribué par Evoly (offre de lancement, parrainage, geste commercial) ou essai sans carte : le
- * propriétaire est prévenu 3 jours avant la fin, une seule fois par période, avec l'invitation à s'abonner. Un
- * abonnement payé par Mollie n'est pas concerné. Tâche lancée chaque heure.
+ * propriétaire est prévenu par une notification 3 jours avant la fin, une seule fois par période, avec l'invitation à
+ * s'abonner (plus d'e-mail depuis le 22 décembre 2026, avec ceux de l'ancien modèle). Un abonnement payé par Mollie n'est
+ * pas concerné. Tâche arrêtée depuis le 13 décembre 2026 (plus d'abonnement), code gardé.
  */
 export async function notifyGrantedProEnding(now = new Date()) {
   const soon = await db.subscription.findMany({
@@ -165,7 +108,6 @@ export async function notifyGrantedProEnding(now = new Date()) {
       })
     )
       continue;
-    await notifyOwner(s.organizationId, "PRO_ENDING");
     await notify(
       s.organizationId,
       "TRIAL_ENDING",

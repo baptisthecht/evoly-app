@@ -359,7 +359,7 @@ describe("lieux partenaires (section 9.32, décisions du 19 octobre 2026)", () =
     expect((await venueSummary(lieu.ctx))!.organizers).toBe(1);
   });
 
-  it("relevé envoyé au lieu à chaque versement réussi, mensuel ou à la demande (RG-LIEU-06) ; l'organisateur sait à quel lieu il est rattaché (US-LIEU-03)", async () => {
+  it("versement au lieu, mensuel ou à la demande (RG-LIEU-06 ; l'e-mail du relevé, de l'ancien modèle, est supprimé) ; l'organisateur sait à quel lieu il est rattaché (US-LIEU-03)", async () => {
     const { lieu, orga, v } = await lieuEtOrganisateur();
     expect(await referringVenueName(orga.org.id)).toBe("Le Hangar");
     expect(await referringVenueName(lieu.org.id)).toBeNull();
@@ -367,19 +367,22 @@ describe("lieux partenaires (section 9.32, décisions du 19 octobre 2026)", () =
     await acheter(ev, 10);
     await setVenueThreshold(lieu.ctx, { enabled: false, amount: "" });
     const transfer = async () => ({ id: `vir_${rid()}` });
-    const releves = () =>
-      db.emailMessage.count({
-        where: { organizationId: lieu.org.id, template: "venue.payout" },
-      });
+    const versements = () =>
+      db.venuePayout.count({ where: { venuePartnerId: v.id, status: "PAID" } });
     expect(
       (await monthlyVenuePayouts(new Date(), transfer)).results.find(
         (r) => r.id === v.id,
       )!.status,
     ).toBe("PAID");
-    expect(await releves()).toBe(1);
+    expect(await versements()).toBe(1);
     await acheter(ev, 10);
     expect((await payVenueNow(lieu.ctx, transfer)).status).toBe("PAID");
-    expect(await releves()).toBe(2);
+    expect(await versements()).toBe(2);
+    expect(
+      await db.emailMessage.count({
+        where: { organizationId: lieu.org.id, template: "venue.payout" },
+      }),
+    ).toBe(0);
     expect(await venueBalance(v.id)).toBe(0);
   });
 
@@ -470,10 +473,5 @@ describe("lieux partenaires (section 9.32, décisions du 19 octobre 2026)", () =
         })
       ).map((p) => p.invoiceNumber),
     ).toEqual([`AF-${v.code}-0001`, `AF-${v.code}-0002`]);
-    expect(
-      await db.emailMessage.count({
-        where: { organizationId: lieu.org.id, template: "venue.payout" },
-      }),
-    ).toBe(2);
   });
 });

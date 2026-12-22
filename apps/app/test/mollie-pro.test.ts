@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,7 +30,7 @@ const {
   startProTrial,
 } = await import("@/server/proBilling");
 const { proInvoicePdf } = await import("@/server/proInvoices");
-const { applyTimedDowngrades, billingState } = await import("@/server/billing");
+const { billingState } = await import("@/server/billing");
 const { POST: webhook } = await import("@/app/api/webhooks/mollie/pro/route");
 const { addBillingInterval, effectivePlan } = await import("@evoly/core");
 
@@ -297,12 +297,6 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
     expect(
       await db.proInvoice.count({ where: { organizationId: o.org.id } }),
     ).toBe(0);
-    const scheduledMail = await db.emailMessage.findFirstOrThrow({
-      where: { organizationId: o.org.id, template: "subscription.scheduled" },
-    });
-    expect(scheduledMail.subject).toBe(
-      "Votre abonnement Evoly Pro est enregistré",
-    );
     let view = await billingState(o.ctx);
     expect(view).toMatchObject({
       provider: "MOLLIE",
@@ -318,20 +312,6 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
     expect(
       calls.filter((c) => c.url.pathname.endsWith("/refunds")),
     ).toHaveLength(1);
-
-    // 7 jours avant la fin de l'essai : rappel du premier prélèvement, une seule fois
-    vi.unstubAllGlobals();
-    mollie();
-    const week = new Date(trialEnd.getTime() - 6 * DAY);
-    expect((await runProBilling(week)).notices).toBe(1);
-    expect((await runProBilling(week)).notices).toBe(0);
-    const notice = await db.emailMessage.findFirstOrThrow({
-      where: {
-        organizationId: o.org.id,
-        template: "subscription.first_charge",
-      },
-    });
-    expect(notice.subject).toMatch(/^Premier prélèvement Evoly Pro le /);
 
     // la veille de la fin de l'essai : premier prélèvement sur le mandat (prélèvement SEPA, quelques jours)
     vi.unstubAllGlobals();
@@ -393,22 +373,15 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
       method: "directdebit",
       interval: "YEAR",
     });
-    const mail = await db.emailMessage.findFirstOrThrow({
-      where: { organizationId: o.org.id, template: "subscription.invoice" },
-    });
-    expect(mail.subject).toContain(invoice.number);
-    // le bonjour reprend le nom entier du compte, pas son premier mot
-    const outbox = process.env.EMAIL_OUTBOX_DIR!;
-    const sent = readdirSync(outbox).find(
-      (f) => f.includes(mail.id) && f.endsWith(".json"),
-    );
+    // plus d'e-mail d'abonnement depuis le 22 décembre 2026 (ancien modèle) : la facture se télécharge
     expect(
-      (
-        JSON.parse(readFileSync(join(outbox, sent!), "utf8")) as {
-          text: string;
-        }
-      ).text,
-    ).toContain("Bonjour Groupe de rock,");
+      await db.emailMessage.count({
+        where: {
+          organizationId: o.org.id,
+          template: { startsWith: "subscription." },
+        },
+      }),
+    ).toBe(0);
     const text = pdfText((await proInvoicePdf(invoice.id)).bytes);
     for (const part of [
       "Facture",
@@ -516,22 +489,16 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
     expect(sub.status).toBe("PAST_DUE");
     expect(sub.pastDueSince).toEqual(now);
     expect(effectivePlan(sub, now)).toBe("pro"); // 7 jours avant le retour en Free
-    expect(
-      await db.emailMessage.count({
-        where: {
-          organizationId: o.org.id,
-          template: "subscription.payment_failed",
-        },
-      }),
-    ).toBe(1);
-    expect(
-      await db.notification.count({
+    // plus d'e-mail d'abonnement depuis le 22 décembre 2026 : le propriétaire est prévenu dans l'application
+    const failedNotices = () =>
+      db.notification.count({
         where: {
           organizationId: o.org.id,
           type: "SUBSCRIPTION_PAYMENT_FAILED",
         },
-      }),
-    ).toBeGreaterThan(0);
+      });
+    const firstNotices = await failedNotices();
+    expect(firstNotices).toBeGreaterThan(0);
 
     // le lendemain : pas encore de nouvelle tentative
     vi.unstubAllGlobals();
@@ -562,14 +529,7 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
     expect(sub.status).toBe("PAST_DUE");
     expect(sub.pastDueSince).toEqual(now);
     expect(effectivePlan(sub, later)).toBe("pro");
-    expect(
-      await db.emailMessage.count({
-        where: {
-          organizationId: o.org.id,
-          template: "subscription.payment_failed",
-        },
-      }),
-    ).toBe(2);
+    expect(await failedNotices()).toBeGreaterThan(firstNotices);
 
     // 3 jours plus tard : dernière tentative, payée ; l'abonnement est de nouveau à jour
     vi.unstubAllGlobals();
@@ -632,13 +592,6 @@ describe("offre Pro payée par Mollie (docs/MOLLIE.md, lot 6)", () => {
     expect(ended.status).toBe("CANCELED");
     expect(ended.currentPeriodEnd).toEqual(new Date(since.getTime() + 7 * DAY));
     expect(effectivePlan(ended, now)).toBe("free");
-    await applyTimedDowngrades(now);
-    await applyTimedDowngrades(new Date(now.getTime() + 60_000)); // tâche lancée chaque minute
-    expect(
-      await db.emailMessage.count({
-        where: { organizationId: o.org.id, template: "subscription.ended" },
-      }),
-    ).toBe(1);
   });
 
   it("résiliation : plus aucun prélèvement, Pro jusqu'à l'échéance, puis terminé ; reprise possible avant cette date", async () => {

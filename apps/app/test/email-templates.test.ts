@@ -17,7 +17,6 @@ import {
   orderConfirmationEmail,
   resetPasswordEmail,
   signInCodeEmail,
-  subscriptionEmail,
   verifyEmailEmail,
 } from "@/server/email/templates";
 
@@ -103,39 +102,6 @@ function all(locale: (typeof LOCALES)[number]) {
             message: "Merci de votre compréhension",
           }),
           [],
-        ] as const,
-    ),
-    ...(
-      [
-        "STARTED",
-        "PRO_ENDING",
-        "PAYMENT_FAILED",
-        "ENDED",
-        "INVOICE",
-        "RENEWAL_NOTICE",
-        "SCHEDULED",
-        "FIRST_CHARGE",
-      ] as const
-    ).map(
-      (kind) =>
-        [
-          `abonnement ${kind}`,
-          subscriptionEmail({
-            kind,
-            locale,
-            organizationName: "Club de Mouscron",
-            firstName: "Camille",
-            url: URL,
-            // facture, préavis du prélèvement, abonnement enregistré (docs/MOLLIE.md, lot 6)
-            vars: {
-              number: "EVO-2026-000042",
-              amount: "295,80 €",
-              nextDate: "18 novembre 2027",
-              nextAmount: "295,80 €",
-              method: "BE68 •••• 7034",
-            },
-          }),
-          [URL],
         ] as const,
     ),
     ...(["REMINDER_J7", "REMINDER_J1", "REMINDER_J0"] as const).map(

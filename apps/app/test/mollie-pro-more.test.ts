@@ -176,8 +176,11 @@ async function alone() {
 
 const subOf = (o: Org) =>
   db.subscription.findUniqueOrThrow({ where: { organizationId: o.org.id } });
-const mails = (o: Org, template: string) =>
-  db.emailMessage.count({ where: { organizationId: o.org.id, template } });
+/** Le propriétaire prévenu d'un paiement échoué, dans l'application (plus d'e-mail d'abonnement depuis le 22 décembre). */
+const failedNotices = (o: Org) =>
+  db.notification.count({
+    where: { organizationId: o.org.id, type: "SUBSCRIPTION_PAYMENT_FAILED" },
+  });
 
 describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)", () => {
   it("moyen de paiement affiché : carte, IBAN, PayPal, ou rien de lisible", () => {
@@ -413,7 +416,6 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
       paymentMethodLabel: null, // mandat illisible pour l'instant : enregistré sans libellé
     });
     expect(effectivePlan(sub, now)).toBe("pro");
-    expect(await mails(o, "subscription.started")).toBe(1);
     expect(
       await db.auditLog.count({
         where: { organizationId: o.org.id, action: "billing.upgraded" },
@@ -606,10 +608,10 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
       ).status,
     ).toBe("CHARGED_BACK");
     expect((await subOf(o)).status).toBe("PAST_DUE");
-    expect(await mails(o, "subscription.payment_failed")).toBe(1);
+    expect(await failedNotices(o)).toBeGreaterThan(0);
   });
 
-  it("tâche horaire : mandat refusé par Mollie, prélèvement sans réponse retrouvé ou refait, facture manquante émise, préavis annuel envoyé une fois, impayé en cours de prélèvement gardé", async () => {
+  it("tâche horaire : mandat refusé par Mollie, prélèvement sans réponse retrouvé ou refait, facture manquante émise, impayé en cours de prélèvement gardé", async () => {
     await alone();
     // mandat révoqué : le renouvellement échoue d'emblée
     const revoked = await organizer();
@@ -635,7 +637,7 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
         })
       ).failureReason,
     ).toContain("mandate is invalid");
-    expect(await mails(revoked, "subscription.payment_failed")).toBe(1);
+    expect(await failedNotices(revoked)).toBeGreaterThan(0);
 
     // prélèvements créés sans réponse de Mollie (il y a plus de 5 minutes)
     await alone();
@@ -649,12 +651,6 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
       status: "PAID",
       molliePaymentId: `tr_sansfacture${lost.id}`,
       paidAt: new Date(),
-    });
-    // abonnement annuel renouvelé dans 5 jours : préavis
-    const yearly = await organizer();
-    await billed(yearly, {
-      interval: "YEAR",
-      currentPeriodEnd: new Date(Date.now() + 5 * DAY),
     });
     // impayé depuis plus de 7 jours, mais un prélèvement est encore en traitement
     const waiting = await organizer();
@@ -708,7 +704,7 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
     );
     await payment(waiting, { status: "PENDING", molliePaymentId: null });
     const out = await runProBilling(later);
-    expect(out).toMatchObject({ recovered: 2, notices: 1, ended: 0 });
+    expect(out).toMatchObject({ recovered: 2, ended: 0 });
     expect(
       await db.subscriptionPayment.findUniqueOrThrow({
         where: { id: found.id },
@@ -728,13 +724,7 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
     expect(
       await db.proInvoice.count({ where: { paymentId: unbilled.id } }),
     ).toBe(1);
-    expect(await mails(yearly, "subscription.renewal_notice")).toBe(1);
     expect((await subOf(waiting)).status).toBe("PAST_DUE");
-    // une heure plus tard : pas de second préavis
-    vi.unstubAllGlobals();
-    mollie();
-    await runProBilling(new Date(later.getTime() + 3_600_000));
-    expect(await mails(yearly, "subscription.renewal_notice")).toBe(1);
   });
 
   it("factures dans la langue de l'organisation, émises une seule fois ; carte enregistrée sans paiement : aucune facture", async () => {
@@ -760,9 +750,9 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
         method: locale === "de" ? "directdebit" : "bancontact",
         paidAt: new Date(),
       });
-      const invoice = await issueProInvoice(paid.id, null);
+      const invoice = await issueProInvoice(paid.id);
       expect(invoice).not.toBeNull();
-      expect((await issueProInvoice(paid.id, null))?.id).toBe(invoice!.id);
+      expect((await issueProInvoice(paid.id))?.id).toBe(invoice!.id);
       const text = pdfText((await proInvoicePdf(invoice!.id)).bytes);
       expect(text).toContain(title);
       expect(text).toContain(invoice!.number);
@@ -778,7 +768,7 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
       periodStart: null,
       periodEnd: null,
     });
-    expect(await issueProInvoice(card.id, null)).toBeNull();
+    expect(await issueProInvoice(card.id)).toBeNull();
   });
 
   it("administration, parrainage, suppression et fin d'essai tiennent compte de l'abonnement Mollie", async () => {
@@ -879,7 +869,6 @@ describe("offre Pro payée par Mollie : cas particuliers (docs/MOLLIE.md, lot 6)
     });
     await notifyGrantedProEnding();
     await notifyGrantedProEnding(new Date(Date.now() + 3_600_000));
-    expect(await mails(trial, "subscription.pro_ending")).toBe(1);
     expect(
       await db.notification.count({
         where: {

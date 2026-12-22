@@ -1,12 +1,9 @@
 import { CoreError, humanCode } from "@evoly/core";
 import { Prisma } from "@evoly/db";
-import { formatDate, formatMoney, type Locale, toLocale } from "@evoly/i18n";
+import { formatDate, formatMoney, type Locale } from "@evoly/i18n";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { EVOLY_REPLY_TO } from "./email/kit";
-import { venuePayoutEmail } from "./email/legacyMails";
-import { sendEmail } from "./email/send";
 import type { OrgContext } from "./context";
 
 /** Lien partenaire du lieu (US-LIEU-01) : l'organisateur qui s'inscrit par ce lien voit le lieu préproposé pour ses événements. */
@@ -298,7 +295,7 @@ export async function payVenue(
     });
     // RG-LIEU-07 : facture d'autofacturation, numérotée pour ce lieu, TVA comprise dans le montant versé
     const vat = venueShareVat(balance, supplier);
-    const payout = await db.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const { invoiceSeq } = await tx.venuePartner.update({
         where: { id: venue.id },
         data: { invoiceSeq: { increment: 1 } },
@@ -320,7 +317,9 @@ export async function payVenue(
         },
       });
     });
-    await mailVenuePayout(payout.id).catch(() => undefined); // le relevé ne bloque jamais le versement
+    // RG-LIEU-06 et 07 : l'e-mail du versement (relevé et facture d'autofacturation jointe) parlait de la commission ;
+    // supprimé le 22 décembre 2026 avec les e-mails de l'ancien modèle. À refaire dans le gabarit des e-mails avant de
+    // reprendre les reversements (docs/A_FAIRE.md) ; la facture reste téléchargeable par le lieu.
     return { status: "PAID" as const, balanceMinor: balance };
   } catch (err) {
     await db.venuePayout.create({
@@ -369,57 +368,6 @@ export async function monthlyVenuePayouts(
     paid: results.filter((r) => r.status === "PAID").length,
     results,
   };
-}
-
-/**
- * RG-LIEU-06 et 07 : relevé envoyé au propriétaire du lieu à chaque versement réussi, avec la facture
- * d'autofacturation, dans la langue de l'organisation ; une réponse arrive au support.
- */
-async function mailVenuePayout(payoutId: string) {
-  const payout = await db.venuePayout.findUniqueOrThrow({
-    where: { id: payoutId },
-    include: { venuePartner: { select: { organizationId: true } } },
-  });
-  const org = await db.organization.findUniqueOrThrow({
-    where: { id: payout.venuePartner.organizationId },
-    include: {
-      members: {
-        where: { role: { systemKey: "OWNER" } },
-        include: { user: { select: { email: true, name: true } } },
-        take: 1,
-      },
-    },
-  });
-  const owner = org.members[0]?.user;
-  if (!owner) return;
-  const locale = toLocale(org.locale);
-  const invoice = await selfBillingPdf(payout.id);
-  await sendEmail({
-    ...venuePayoutEmail({
-      locale,
-      organizationName: org.name,
-      // nom entier du compte, comme les e-mails d'abonnement
-      firstName: owner.name.trim(),
-      amount: formatMoney(payout.amountMinor, payout.currency, locale),
-    }),
-    to: owner.email,
-    template: "venue.payout",
-    category: "SERVICE",
-    organizationId: org.id,
-    locale,
-    replyTo: EVOLY_REPLY_TO,
-    ...(invoice
-      ? {
-          attachments: [
-            {
-              filename: `${invoice.number}.pdf`,
-              content: Buffer.from(invoice.bytes),
-              contentType: "application/pdf",
-            },
-          ],
-        }
-      : {}),
-  });
 }
 
 /** US-LIEU-03 : le lieu partenaire auquel l'organisation est rattachée, pour l'en informer. */

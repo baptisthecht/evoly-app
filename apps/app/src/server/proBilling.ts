@@ -15,7 +15,6 @@ import {
   type BillingInterval,
 } from "@evoly/core";
 import { Prisma, type Subscription, type SubscriptionPayment } from "@evoly/db";
-import { formatDate, formatMoney } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import {
   evolyMollie,
@@ -34,7 +33,7 @@ import { mollieWebhookUrl } from "./molliePayments";
 import { notify } from "./notifications";
 import { issueProInvoice } from "./proInvoices";
 import { pendingPaidOffer, redeemPromotion } from "./promotions";
-import { billingUrl, notifyOwner, subscriptionOwner } from "./subscriptionMail";
+import { billingUrl, subscriptionOwner } from "./subscriptionMail";
 
 /**
  * Offre Pro payée par Mollie (docs/MOLLIE.md, lot 6), sur le compte Mollie d'Evoly : essai de 14 jours sans carte,
@@ -222,7 +221,6 @@ export async function startProTrial(
     targetId: saved.id,
     metadata: { days, provider: "MOLLIE" },
   });
-  await notifyOwner(organizationId, "STARTED");
 }
 
 /** Client Mollie de l'organisation sur le compte d'Evoly, créé au premier paiement. */
@@ -837,17 +835,6 @@ async function paidChanges(
       const fresh = await db.subscription.findUniqueOrThrow({
         where: { id: sub.id },
       });
-      const price = (await proPrices(fresh.currency))[
-        fresh.interval ?? "MONTH"
-      ];
-      await notifyOwner(sub.organizationId, "SCHEDULED", {
-        vars: ({ locale, timezone }) => ({
-          amount: formatMoney(paid.amountMinor, paid.currency, locale),
-          nextDate: formatDate(at, timezone, locale),
-          nextAmount: formatMoney(price, fresh.currency, locale),
-          method: fresh.paymentMethodLabel,
-        }),
-      });
       // période finie entre-temps, ou presque : premier prélèvement tout de suite, comme la tâche horaire l'aurait fait
       if (
         renewsWithMollie(fresh) &&
@@ -864,32 +851,15 @@ async function paidChanges(
         targetId: sub.id,
         metadata: { provider: "MOLLIE" },
       });
-      await notifyOwner(sub.organizationId, "STARTED");
     }
     if (paid.amountMinor > 0 && paid.kind !== "SETUP" && !refund)
       await issueInvoiceFor(paid.id, now);
   };
 }
 
-/** Facture d'un paiement reçu, avec le prochain prélèvement annoncé s'il y en a un. */
+/** Facture d'un paiement reçu. */
 async function issueInvoiceFor(paymentId: string, now: Date) {
-  const payment = await db.subscriptionPayment.findUniqueOrThrow({
-    where: { id: paymentId },
-    include: { subscription: true },
-  });
-  const sub = payment.subscription;
-  const nextInterval = sub.nextInterval ?? sub.interval ?? "MONTH";
-  await issueProInvoice(
-    paymentId,
-    renewsWithMollie(sub) && sub.currentPeriodEnd
-      ? {
-          date: sub.currentPeriodEnd,
-          amountMinor: (await proPrices(sub.currency))[nextInterval],
-          method: sub.paymentMethodLabel,
-        }
-      : null,
-    now,
-  );
+  await issueProInvoice(paymentId, now);
 }
 
 /**
@@ -994,7 +964,6 @@ async function failedChanges(
 }
 
 async function paymentFailedNotice(organizationId: string) {
-  await notifyOwner(organizationId, "PAYMENT_FAILED");
   await notify(
     organizationId,
     "SUBSCRIPTION_PAYMENT_FAILED",
@@ -1320,7 +1289,6 @@ export async function runProBilling(now = new Date()) {
     retried: 0,
     recovered: 0,
     ended: 0,
-    notices: 0,
     refunded: 0,
   };
   const api = evolyMollie();
@@ -1483,66 +1451,6 @@ export async function runProBilling(now = new Date()) {
   });
   out.ended += closing.count;
 
-  // préavis du prélèvement, 7 jours avant : renouvellement annuel, changement de périodicité, ou premier prélèvement à la
-  // fin d'une période en cours (le renouvellement mensuel est annoncé par la facture précédente)
-  const soon = await db.subscription.findMany({
-    where: {
-      billingProvider: "MOLLIE",
-      status: "ACTIVE",
-      cancelAtPeriodEnd: false,
-      mollieMandateId: { not: null },
-      currentPeriodEnd: {
-        gt: new Date(now.getTime() + RENEWAL_LEAD_MS),
-        lte: new Date(now.getTime() + 7 * DAY),
-      },
-      OR: [
-        { interval: "YEAR" },
-        { nextInterval: { not: null } },
-        {
-          AND: [
-            { payments: { none: CHARGED } },
-            { payments: { some: SETUP_PAID } },
-          ],
-        },
-      ],
-    },
-    include: {
-      _count: { select: { payments: { where: CHARGED } } },
-      payments: { where: SETUP_PAID, select: { id: true }, take: 1 },
-    },
-    take: 200,
-  });
-  for (const sub of soon) {
-    if (sub.renewalNoticeFor?.getTime() === sub.currentPeriodEnd!.getTime())
-      continue;
-    const claimed = await db.subscription.updateMany({
-      where: {
-        id: sub.id,
-        currentPeriodEnd: sub.currentPeriodEnd,
-        OR: [
-          { renewalNoticeFor: null },
-          { renewalNoticeFor: { not: sub.currentPeriodEnd! } },
-        ],
-      },
-      data: { renewalNoticeFor: sub.currentPeriodEnd },
-    });
-    if (claimed.count === 0) continue;
-    const interval = sub.nextInterval ?? sub.interval ?? "MONTH";
-    const amount = (await proPrices(sub.currency))[interval];
-    const first = sub._count.payments === 0 && sub.payments.length > 0;
-    await notifyOwner(
-      sub.organizationId,
-      first ? "FIRST_CHARGE" : "RENEWAL_NOTICE",
-      {
-        vars: ({ locale, timezone }) => ({
-          nextDate: formatDate(sub.currentPeriodEnd!, timezone, locale),
-          nextAmount: formatMoney(amount, sub.currency, locale),
-          method: sub.paymentMethodLabel,
-        }),
-      },
-    );
-    out.notices += 1;
-  }
   return out;
 }
 

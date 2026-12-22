@@ -233,7 +233,7 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 
 - **Modèle C** (« la lueur de la page de vente »), choisi parmi six modèles d'un même e-mail (`UIUX/emails-modeles.html`
   : A la charte telle quelle, B à F tirés au sort) : un seul gabarit fait de blocs, au thème d'Evoly, ou à la marque de
-  l'organisateur pour ses acheteurs (RG-BRD-02, RG-BRD-03). Les 26 e-mails et leurs 56 variantes sont dans
+  l'organisateur pour ses acheteurs (RG-BRD-02, RG-BRD-03). Les 24 e-mails et leurs 47 variantes sont dans
   `UIUX/emails.html`, qui fait foi : un test de l'application exécute son moteur et compare le HTML de chaque e-mail
   au caractère près.
 - **En-tête** validé le soir même, sur le modèle d'un e-mail « bilan de l'année » d'une autre marque qu'il adore (essai
@@ -266,6 +266,11 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   cerclées d'un filet de leur couleur éclaircie ; adresse de la page en ligne coupée après une barre oblique. Un test
   vérifie les titres des 7 langues (aucun mot plus large que sa colonne, trois lignes au plus, aucun petit mot seul).
 - **Version texte** : « Libellé : valeur » avec l'espace insécable en français, « Label: value » ailleurs.
+- **Ancien modèle supprimé** (le soir même) : « ya plus d'abonnement pro ni de prélèvement ni de commissions »,
+  puis « supprime les inutiles ». Les e-mails de l'abonnement Pro (six), du relevé de commissions, du versement aux
+  lieux partenaires et de la récompense du parrainage (un mois de Pro) sont retirés de la maquette et du code (textes
+  des 7 langues compris). Le code de l'abonnement, gardé pour une offre payante future, n'envoie plus rien ; le dernier
+  relevé part encore le 1er janvier 2027 par l'ancien chemin, que la session de l'application retire ensuite.
 - **Écart** : « 1er » reste sans exposant, Stack Sans n'ayant pas les lettres « ᵉ » et « ʳ » (et `<sup>` se rend mal
   dans les messageries).
 

@@ -12,10 +12,8 @@ import { LOGO_PATHS, LOGO_VIEWBOX } from "@evoly/ui";
 import { PDFDocument, type PDFFont, rgb } from "pdf-lib";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { safeError } from "@/lib/redact";
 import { clean, MENTIONS } from "./finances";
 import { embedTicketFonts } from "./pdfFonts";
-import { notifyOwner } from "./subscriptionMail";
 
 /** Client figé sur la facture au jour de l'émission. */
 export interface InvoiceCustomer {
@@ -27,14 +25,11 @@ export interface InvoiceCustomer {
 
 /**
  * Facture d'un paiement Pro reçu (docs/MOLLIE.md, lot 6) : émise une seule fois par paiement, avec un numéro de la même
- * série sans trou que les relevés de commissions, la TVA de la commission (RG-FEE-30) et le client du jour. Envoyée au
- * propriétaire, avec la date et le montant du prochain prélèvement s'il y en a un (préavis du prélèvement).
+ * série sans trou que les relevés de commissions, la TVA de la commission (RG-FEE-30) et le client du jour. Plus
+ * envoyée par e-mail depuis le 22 décembre 2026 (e-mails de l'ancien modèle supprimés) : elle se télécharge depuis la page
+ * Abonnement.
  */
-export async function issueProInvoice(
-  paymentId: string,
-  next: { date: Date; amountMinor: number; method: string | null } | null,
-  now = new Date(),
-) {
+export async function issueProInvoice(paymentId: string, now = new Date()) {
   const existing = await db.proInvoice.findUnique({ where: { paymentId } });
   if (existing) return existing;
   const p = await db.subscriptionPayment.findUniqueOrThrow({
@@ -93,9 +88,6 @@ export async function issueProInvoice(
         },
       });
     });
-    await mailProInvoice(invoice.id, next).catch((err) =>
-      console.error("facture Pro non envoyée", invoice.id, safeError(err)),
-    );
     return invoice;
   } catch (err) {
     if (
@@ -105,36 +97,6 @@ export async function issueProInvoice(
       return db.proInvoice.findUnique({ where: { paymentId } });
     throw err;
   }
-}
-
-async function mailProInvoice(
-  invoiceId: string,
-  next: { date: Date; amountMinor: number; method: string | null } | null,
-) {
-  const inv = await db.proInvoice.findUniqueOrThrow({
-    where: { id: invoiceId },
-  });
-  const { bytes, number } = await proInvoicePdf(inv.id);
-  await notifyOwner(inv.organizationId, "INVOICE", {
-    vars: ({ locale, timezone }) => ({
-      number,
-      amount: formatMoney(inv.totalMinor, inv.currency, locale),
-      ...(next
-        ? {
-            nextDate: formatDate(next.date, timezone, locale),
-            nextAmount: formatMoney(next.amountMinor, inv.currency, locale),
-            method: next.method,
-          }
-        : {}),
-    }),
-    attachments: [
-      {
-        filename: `${number}.pdf`,
-        content: Buffer.from(bytes),
-        contentType: "application/pdf",
-      },
-    ],
-  });
 }
 
 /** Libellés de la facture Pro, dans la langue de l'organisation. */

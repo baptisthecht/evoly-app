@@ -69,11 +69,12 @@ describe("parrainage (section 9.22, RG-PAR-01)", () => {
     expect(
       await db.referral.findUniqueOrThrow({ where: { referredOrgId: b.id } }),
     ).toMatchObject({ status: "REWARDED" });
+    // plus d'e-mail de récompense depuis le 22 décembre 2026 (un mois de Pro, sans objet sans abonnement)
     expect(
       await db.emailMessage.count({
         where: { organizationId: a.id, template: "referral.rewarded" },
       }),
-    ).toBe(1);
+    ).toBe(0);
     expect(await referralLink(a.id)).toMatchObject({
       signedUp: 1,
       qualified: 1,

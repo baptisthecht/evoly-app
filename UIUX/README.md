@@ -45,7 +45,7 @@ tableau de bord ; les décisions sont dans [`docs/DECISIONS.md`](../docs/DECISIO
 | `charte-fonds-nuit-3.html`   | Fond de nuit, troisième tour : le nuage de « + » en un seul gros blob, cinq formes, la 1 retenue (16 décembre 2026)                    |
 | `charte-situations.html`     | Le design system en situation, règles d'espacement et d'assemblage, ajustements (16 décembre 2026, validé)                             |
 | `charte-ecarts.html`         | Écart entre deux champs : 16, 20 ou 24 px comparés avec un sélecteur, 16 px retenu (16 décembre 2026)                                  |
-| `emails.html`                | Les 26 e-mails (56 variantes) en modèle C, en-tête validé le 22 décembre 2026 ; fait foi : un test compare chaque e-mail               |
+| `emails.html`                | Les 24 e-mails (47 variantes) en modèle C, en-tête validé le 22 décembre 2026 ; fait foi : un test compare chaque e-mail               |
 | `emails-modeles.html`        | « Vos billets » dans six modèles (A la charte telle quelle, B à F tirés au sort), 22 décembre 2026, le C retenu                        |
 | `emails-entete.html`         | En-tête « bilan », l'essai (réglages) ; retenus le 22 décembre 2026 : rose seul, symbole à 10 %, titre Stack Sans                      |
 

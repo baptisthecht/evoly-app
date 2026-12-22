@@ -109,14 +109,14 @@ la branche `mollie`, partie de `main`, un commit par lot ; la boutique (branche 
   suite (sans prorata). Échec : impayé, propriétaire prévenu à chaque échec, nouvelle tentative 3 jours puis 6 jours
   après ; au bout de 7 jours sans paiement, l'abonnement prend fin (retour en Free, rien n'est supprimé).
   L'organisateur peut régler la période impayée sur la page de Mollie, avec un nouveau moyen de paiement.
-- **Préavis du prélèvement** : la facture de chaque paiement annonce la date et le montant du suivant ; un rappel part
-  7 jours avant un renouvellement annuel, un changement de périodicité ou le premier prélèvement à la fin d'une
-  période en cours.
+- **Préavis du prélèvement** : il partait par e-mail 7 jours avant un renouvellement annuel, un changement de
+  périodicité ou le premier prélèvement. Les e-mails de l'abonnement ne partent plus depuis le 22 décembre 2026 (plus
+  d'abonnement payé en cours) : ce préavis est à refaire avant tout prélèvement d'une offre payante future.
 - **Changer de moyen de paiement** : carte enregistrée sur la page de Mollie sans paiement (0 €, seulement pour une
   carte chez Mollie). **Résilier** : plus aucun prélèvement, Pro jusqu'à l'échéance ; reprise possible d'ici là.
 - **Factures** émises par Evoly à chaque paiement reçu : numéro de la série sans trou des relevés de commissions
   (EVO-année-numéro), TVA de la commission (RG-FEE-30), client figé au jour de l'émission, PDF dans la langue de
-  l'organisation, joint à l'e-mail et téléchargeable depuis la page Abonnement. Paiement contesté : la période
+  l'organisation, téléchargeable depuis la page Abonnement (plus envoyé par e-mail depuis le 22 décembre 2026). Paiement contesté : la période
   redevient due ; l'avoir reste à faire à la main.
 - **Administration** : prolonger l'essai d'un abonné Mollie recule son prochain prélèvement ; lui attribuer une autre
   offre exige de cocher la résiliation (Evoly cesse de prélever). Un parrainage recule aussi le prochain prélèvement

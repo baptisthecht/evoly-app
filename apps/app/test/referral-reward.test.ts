@@ -192,15 +192,4 @@ describe("récompense du parrainage : un mois de Pro au parrain, une seule fois 
     expect(await sub(suspended.parrain.id)).toBeNull();
     expect(await qualifyReferral(`sans-parrain-${rid()}`)).toBe(false);
   });
-
-  it("e-mail au parrain : le nom de l'organisation parrainée ne peut pas injecter de HTML", async () => {
-    const s = await setup({}, "<b>Club piégé</b>");
-    await qualifyReferral(s.filleul.id);
-    const mail = await db.emailMessage.findFirstOrThrow({
-      where: { template: "referral.rewarded", toEmail: s.owner.email },
-    });
-    expect(mail.toEmail).toBe(s.owner.email);
-    const html = (mail as unknown as { html?: string | null }).html;
-    if (html) expect(html).not.toContain("<b>Club piégé</b>");
-  });
 });

@@ -35,9 +35,3 @@ export {
   waitlistOfferEmail,
   waitlistResaleEmail,
 } from "./eventMails";
-/* Abonnement Pro (ancien modèle). */
-export {
-  subscriptionEmail,
-  type SubscriptionEmailKind,
-  type SubVars,
-} from "./legacyMails";

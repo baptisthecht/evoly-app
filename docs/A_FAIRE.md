@@ -177,11 +177,12 @@ site :
    locuteurs natifs (dont « ZDU », l'abréviation allemande de la BCE). Restes connus :
    - l'aperçu des campagnes dans l'espace organisateur (`EventMarketingEmails.tsx`) montre encore l'ancien rendu ;
    - le taux de TVA de chaque ligne manque dans l'e-mail de la boutique (RG-SHOP-10) ;
-   - le relevé de commissions garde l'ancien rendu (`mailStatement`, intouché avant l'envoi du 1er janvier 2027) ;
-   - la récompense du parrainage (un mois de Pro) part encore quand une organisation déjà parrainée fait sa première
-     vente : à trancher (la couper ou offrir autre chose) ;
-   - l'e-mail du lieu partenaire parle de la commission et de la page Abonnement, retirée du menu : à revoir quand les
-     reversements reprennent.
+   - le relevé de commissions part une dernière fois le 1er janvier 2027 dans l'ancien rendu (`mailStatement`, intouché
+     d'ici là), puis la session de l'application retire ce chemin ;
+   - les e-mails de l'ancien modèle sont supprimés (décision du porteur, 22 décembre 2026) : une future offre payante
+     aura ses e-mails à refaire (dont le préavis de prélèvement), le parrainage en sommeil offre encore un mois de Pro
+     sans effet et sans e-mail, et les reversements aux lieux, en pause, n'ont plus d'e-mail : le refaire (relevé et
+     facture d'autofacturation, RG-LIEU-06 et 07) avant de les reprendre.
 
 ## Passage à Mollie
 

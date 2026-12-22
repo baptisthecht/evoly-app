@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { trialEligible } from "@evoly/core";
 import { db } from "@/lib/db";
-import { applyTimedDowngrades } from "@/server/billing";
 import { reserveOrder } from "@/server/checkout";
 import { findOrgContext, type OrgContext } from "@/server/context";
 import { startProTrial } from "@/server/proBilling";
@@ -149,18 +148,9 @@ describe("abonnement Pro géré par Evoly, gardé en place sans être proposé :
     await expect(startProTrial(ctx, "YEAR")).rejects.toMatchObject({
       code: "ALREADY_SUBSCRIBED",
     });
-    expect(
-      await db.emailMessage.count({
-        where: {
-          organizationId: s.org.id,
-          template: "subscription.started",
-          toEmail: s.owner.email,
-        },
-      }),
-    ).toBe(1);
   });
 
-  it("retour en Free : les membres gardent leur accès, formule unique (RG-SUB-08 levée) ; e-mail de fin envoyé une fois", async () => {
+  it("retour en Free : les membres gardent leur accès, formule unique (RG-SUB-08 levée)", async () => {
     const s = await setup();
     const now = new Date();
     await s.mollieBilled({
@@ -183,13 +173,6 @@ describe("abonnement Pro géré par Evoly, gardé en place sans être proposé :
         where: { organizationId: s.org.id },
       }),
     ).toBe(2);
-    await applyTimedDowngrades(now);
-    await applyTimedDowngrades(new Date(now.getTime() + 60_000)); // tâche lancée chaque minute
-    expect(
-      await db.emailMessage.count({
-        where: { organizationId: s.org.id, template: "subscription.ended" },
-      }),
-    ).toBe(1);
     // abonné de nouveau : nouvelle période payée
     await s.mollieBilled({
       status: "ACTIVE",

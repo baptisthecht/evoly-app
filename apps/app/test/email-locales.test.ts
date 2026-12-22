@@ -7,7 +7,6 @@ import {
 import {
   resetPasswordEmail,
   signInCodeEmail,
-  subscriptionEmail,
   verifyEmailEmail,
 } from "@/server/email/templates";
 
@@ -113,25 +112,5 @@ describe("e-mails des acheteurs dans leur langue", () => {
     expect(
       verifyEmailEmail({ url: "https://x.test/v", locale: "nl" }).text,
     ).not.toMatch(FRENCH);
-  });
-
-  it("e-mails d'abonnement des organisateurs dans leur langue", () => {
-    const de = subscriptionEmail({
-      kind: "STARTED",
-      locale: "de",
-      organizationName: "Verein",
-      firstName: "Lena",
-      url: "https://x.test/b",
-    });
-    expect(de.subject).toBe("Willkommen bei Evoly Pro");
-    const nl = subscriptionEmail({
-      kind: "ENDED",
-      locale: "nl",
-      organizationName: "Vereniging",
-      firstName: "Lotte",
-      url: "https://x.test/b",
-    });
-    expect(nl.subject).toBe("Je organisatie zit weer in Free");
-    expect(nl.text).toContain("€ 2,50");
   });
 });

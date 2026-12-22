@@ -1,12 +1,8 @@
 import "server-only";
 import { effectivePlan, humanCode } from "@evoly/core";
-import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
-import { EVOLY_REPLY_TO } from "./email/kit";
-import { referralRewardedEmail } from "./email/legacyMails";
-import { sendEmail } from "./email/send";
 
 export const REFERRAL_COOKIE = "evoly_ref";
 const REWARD_DAYS = 30;
@@ -86,7 +82,8 @@ export async function attachReferral(
 /**
  * Première vente payante de l'organisation parrainée : un mois de Pro au parrain (RG-PAR-01 : serveur uniquement,
  * une seule fois) : abonnement payé par Mollie, le prochain prélèvement recule de 30 jours ; sinon 30 jours de Pro
- * ajoutés.
+ * ajoutés. Parrainage en sommeil depuis le 13 décembre 2026 (plus d'abonnement, code gardé) : la récompense n'est plus
+ * annoncée par e-mail depuis le 22 décembre 2026.
  */
 export async function qualifyReferral(
   referredOrganizationId: string,
@@ -101,15 +98,8 @@ export async function qualifyReferral(
     where: { referredOrgId: referredOrganizationId },
     include: {
       referrerOrg: {
-        select: {
-          id: true,
-          name: true,
-          locale: true,
-          status: true,
-          subscription: true,
-        },
+        select: { id: true, status: true, subscription: true },
       },
-      referredOrg: { select: { name: true } },
     },
   });
   if (r.referrerOrg.status !== "ACTIVE") return false;
@@ -183,26 +173,5 @@ export async function qualifyReferral(
     targetId: r.id,
     metadata: { how },
   });
-  const owner = await db.organizationMember.findFirst({
-    where: { organizationId: r.referrerOrgId, role: { systemKey: "OWNER" } },
-    include: { user: { select: { email: true } } },
-  });
-  if (owner) {
-    // dans la langue du parrain ; une réponse arrive au support
-    const locale = toLocale(r.referrerOrg.locale);
-    await sendEmail({
-      ...referralRewardedEmail({
-        locale,
-        organizationName: r.referrerOrg.name,
-        referredName: r.referredOrg?.name ?? null,
-      }),
-      to: owner.user.email,
-      template: "referral.rewarded",
-      category: "SERVICE",
-      organizationId: r.referrerOrgId,
-      locale,
-      replyTo: EVOLY_REPLY_TO,
-    }).catch(() => undefined);
-  }
   return true;
 }

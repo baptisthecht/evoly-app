@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { applyTimedDowngrades } from "@/server/billing";
 import { finalizeOrder, reserveOrder } from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
 import { sendTicketsLookup } from "@/server/orders";
@@ -123,7 +122,7 @@ describe("remboursements (RG-REF-03)", () => {
   });
 });
 
-describe("billets retrouvés par e-mail et fin d'abonnement", () => {
+describe("billets retrouvés par e-mail", () => {
   it("l'acheteur reçoit ses billets par e-mail à sa demande", async () => {
     const s = await setup();
     const email = `client.${rid()}@exemple.be`;
@@ -132,25 +131,6 @@ describe("billets retrouvés par e-mail et fin d'abonnement", () => {
     await sendTicketsLookup(s.org.id, email, "fr");
     expect(
       await db.emailMessage.count({ where: { toEmail: email } }),
-    ).toBeGreaterThan(avant);
-  });
-
-  it("abonnement Pro résilié : à la fin de la période, le propriétaire est prévenu du passage en Free", async () => {
-    const s = await setup();
-    await db.subscription.create({
-      data: {
-        organizationId: s.org.id,
-        planId: "pro",
-        status: "CANCELED",
-        currentPeriodEnd: new Date(Date.now() - 20 * 60_000),
-      },
-    });
-    const avant = await db.emailMessage.count({
-      where: { toEmail: s.owner.email },
-    });
-    expect(await applyTimedDowngrades()).toBeGreaterThanOrEqual(1);
-    expect(
-      await db.emailMessage.count({ where: { toEmail: s.owner.email } }),
     ).toBeGreaterThan(avant);
   });
 });
