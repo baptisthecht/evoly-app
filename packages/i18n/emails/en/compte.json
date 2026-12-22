@@ -21,6 +21,26 @@
       "preheader": "Valid for 10 minutes.",
       "title": "Your code",
       "outro": "It is valid for 10 minutes. If you didn’t ask for it, ignore this email: no one can sign in without this code."
+    },
+    "passkey": {
+      "device": "Device",
+      "date": "Date",
+      "notYou": "Not you?",
+      "cta": "View my passkeys",
+      "added": {
+        "subject": "A passkey was added to your Evoly account",
+        "preheader": "If this wasn’t you, remove it right away.",
+        "title": "Passkey added",
+        "intro": "A passkey was added to your account. It lets you sign in without a password or an email code.",
+        "advice": "Remove it right away, then reply to this email: we’ll help you protect your account."
+      },
+      "removed": {
+        "subject": "A passkey was removed from your Evoly account",
+        "preheader": "It can no longer be used to sign in.",
+        "title": "Passkey removed",
+        "intro": "A passkey was removed from your account: it can no longer be used to sign in.",
+        "advice": "Reply to this email: we’ll help you protect your account."
+      }
     }
   },
   "member": {

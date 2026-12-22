@@ -233,7 +233,7 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 
 - **Modèle C** (« la lueur de la page de vente »), choisi parmi six modèles d'un même e-mail (`UIUX/emails-modeles.html`
   : A la charte telle quelle, B à F tirés au sort) : un seul gabarit fait de blocs, au thème d'Evoly, ou à la marque de
-  l'organisateur pour ses acheteurs (RG-BRD-02, RG-BRD-03). Les 24 e-mails et leurs 47 variantes sont dans
+  l'organisateur pour ses acheteurs (RG-BRD-02, RG-BRD-03). Les 26 e-mails et leurs 51 variantes sont dans
   `UIUX/emails.html`, qui fait foi : un test de l'application exécute son moteur et compare le HTML de chaque e-mail
   au caractère près.
 - **En-tête** validé le soir même, sur le modèle d'un e-mail « bilan de l'année » d'une autre marque qu'il adore (essai
@@ -271,6 +271,10 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   lieux partenaires et de la récompense du parrainage (un mois de Pro) sont retirés de la maquette et du code (textes
   des 7 langues compris). Le code de l'abonnement, gardé pour une offre payante future, n'envoie plus rien ; le dernier
   relevé part encore le 1er janvier 2027 par l'ancien chemin, que la session de l'application retire ensuite.
+- **Clés d'accès** (le soir même, à la demande de la session principale) : deux e-mails de sécurité, clé ajoutée et
+  clé retirée, faits avec les blocs du modèle C (fiche de l'appareil et de la date, encadré « Ce n'est pas vous ? »,
+  bouton vers Compte > Sécurité). Ils ne conseillent pas de changer de mot de passe, car un compte peut ne pas en
+  avoir (parcours /start) : ils demandent de répondre à l'e-mail. À valider par le porteur.
 - **Écart** : « 1er » reste sans exposant, Stack Sans n'ayant pas les lettres « ᵉ » et « ʳ » (et `<sup>` se rend mal
   dans les messageries).
 

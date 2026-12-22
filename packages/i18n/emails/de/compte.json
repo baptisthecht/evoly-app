@@ -21,6 +21,26 @@
       "preheader": "10 Minuten gültig.",
       "title": "Ihr Code",
       "outro": "Er ist 10 Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail: Ohne diesen Code kann sich niemand anmelden."
+    },
+    "passkey": {
+      "device": "Gerät",
+      "date": "Datum",
+      "notYou": "Waren Sie das nicht?",
+      "cta": "Meine Passkeys ansehen",
+      "added": {
+        "subject": "Neuer Passkey für Ihr Evoly-Konto",
+        "preheader": "Wenn Sie das nicht waren, entfernen Sie ihn sofort.",
+        "title": "Passkey hinzugefügt",
+        "intro": "Ihrem Konto wurde ein Passkey hinzugefügt. Damit melden Sie sich ohne Passwort und ohne Code per E-Mail an.",
+        "advice": "Entfernen Sie ihn sofort und antworten Sie auf diese E-Mail: Wir helfen Ihnen, Ihr Konto zu schützen."
+      },
+      "removed": {
+        "subject": "Passkey aus Ihrem Evoly-Konto entfernt",
+        "preheader": "Sie können sich damit nicht mehr anmelden.",
+        "title": "Passkey entfernt",
+        "intro": "Ein Passkey wurde aus Ihrem Konto entfernt: Sie können sich damit nicht mehr anmelden.",
+        "advice": "Antworten Sie auf diese E-Mail: Wir helfen Ihnen, Ihr Konto zu schützen."
+      }
     }
   },
   "member": {

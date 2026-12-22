@@ -21,6 +21,26 @@
       "preheader": "Valido per 10 minuti.",
       "title": "Il tuo codice",
       "outro": "È valido per 10 minuti. Se non l’hai richiesto, ignora questa e-mail: nessuno può accedere senza questo codice."
+    },
+    "passkey": {
+      "device": "Dispositivo",
+      "date": "Data",
+      "notYou": "Non riconosci questa operazione?",
+      "cta": "Vedi le mie passkey",
+      "added": {
+        "subject": "È stata aggiunta una passkey al tuo account Evoly",
+        "preheader": "Se non riconosci questa operazione, rimuovi subito la passkey.",
+        "title": "Passkey aggiunta",
+        "intro": "È stata aggiunta una passkey al tuo account. Ti permette di accedere senza password né codice via e-mail.",
+        "advice": "Rimuovi subito la passkey e rispondi a questa e-mail: ti aiuteremo a proteggere il tuo account."
+      },
+      "removed": {
+        "subject": "È stata rimossa una passkey dal tuo account Evoly",
+        "preheader": "Non permette più di accedere.",
+        "title": "Passkey rimossa",
+        "intro": "È stata rimossa una passkey dal tuo account: non permette più di accedere.",
+        "advice": "Rispondi a questa e-mail: ti aiuteremo a proteggere il tuo account."
+      }
     }
   },
   "member": {

@@ -21,6 +21,26 @@
       "preheader": "Válido durante 10 minutos.",
       "title": "Tu código",
       "outro": "Es válido durante 10 minutos. Si no lo has pedido, ignora este e-mail: nadie puede iniciar sesión sin este código."
+    },
+    "passkey": {
+      "device": "Dispositivo",
+      "date": "Fecha",
+      "notYou": "¿No has sido tú?",
+      "cta": "Ver mis llaves de acceso",
+      "added": {
+        "subject": "Se ha añadido una llave de acceso a tu cuenta de Evoly",
+        "preheader": "Si no has sido tú, elimínala ahora mismo.",
+        "title": "Llave de acceso añadida",
+        "intro": "Se ha añadido una llave de acceso a tu cuenta. Te permite iniciar sesión sin contraseña ni código por e-mail.",
+        "advice": "Elimínala ahora mismo y responde a este e-mail: te ayudaremos a proteger tu cuenta."
+      },
+      "removed": {
+        "subject": "Se ha eliminado una llave de acceso de tu cuenta de Evoly",
+        "preheader": "Ya no permite iniciar sesión.",
+        "title": "Llave de acceso eliminada",
+        "intro": "Se ha eliminado una llave de acceso de tu cuenta: ya no permite iniciar sesión.",
+        "advice": "Responde a este e-mail: te ayudaremos a proteger tu cuenta."
+      }
     }
   },
   "member": {

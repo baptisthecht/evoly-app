@@ -10,6 +10,8 @@ import {
   type Notice,
   notificationEmail,
   organizationSuspendedEmail,
+  passkeyAddedEmail,
+  passkeyRemovedEmail,
   resetPasswordEmail,
   signInCodeEmail,
   startMollieReminderEmail,
@@ -43,6 +45,8 @@ const APP = "https://app.evoly.me/o/cercle-droit";
 const DOMAIN = "billets.exemple.be";
 const MOLLIE = `${APP}/settings/payments`;
 const UNSUBSCRIBE = "https://app.evoly.me/rappel/Rk4Tz8Wq2Lm6";
+const SECURITY = "https://app.evoly.me/compte/securite";
+const WHEN = "Mardi 22 décembre 2026, 21:14";
 
 const notification = (
   type: Parameters<typeof notificationEmail>[0]["type"],
@@ -125,6 +129,59 @@ describe("e-mails du compte et de l'activité conformes à la maquette validée 
     const mail = signInCodeEmail({ code: "482913", locale: "fr" });
     expectSame(mail.html, maquette("code", 0, EVOLY));
     expect(mail.subject).toBe("482\u00a0913 est votre code Evoly");
+  });
+
+  it("clé d'accès ajoutée, appareil connu ou non", () => {
+    const known = passkeyAddedEmail({
+      locale: "fr",
+      device: "iPhone · Safari",
+      when: WHEN,
+      securityUrl: SECURITY,
+    });
+    expectSame(known.html, maquette("cle-ajoutee", 0, EVOLY));
+    expect(known.subject).toBe(
+      "Une clé d’accès a été ajoutée à votre compte Evoly",
+    );
+    expect(known.text).toContain("Appareil : iPhone · Safari");
+    expect(known.text).toContain(`Date : ${WHEN}`);
+    expect(known.text).toContain(`Voir mes clés d’accès : ${SECURITY}`);
+    const unknown = passkeyAddedEmail({
+      locale: "fr",
+      device: null,
+      when: WHEN,
+      securityUrl: SECURITY,
+    });
+    expectSame(unknown.html, maquette("cle-ajoutee", 1, EVOLY));
+    expect(unknown.text).not.toContain("Appareil");
+  });
+
+  it("clé d'accès retirée, appareil connu ou non ; l'appareil et la date sont échappés", () => {
+    const known = passkeyRemovedEmail({
+      locale: "fr",
+      device: "Mac · Chrome",
+      when: WHEN,
+      securityUrl: SECURITY,
+    });
+    expectSame(known.html, maquette("cle-retiree", 0, EVOLY));
+    expect(known.subject).toBe(
+      "Une clé d’accès a été retirée de votre compte Evoly",
+    );
+    const unknown = passkeyRemovedEmail({
+      locale: "fr",
+      device: null,
+      when: WHEN,
+      securityUrl: SECURITY,
+    });
+    expectSame(unknown.html, maquette("cle-retiree", 1, EVOLY));
+    const odd = passkeyRemovedEmail({
+      locale: "fr",
+      device: '<b>"Pirate"</b>',
+      when: "<i>hier</i>",
+      securityUrl: SECURITY,
+    });
+    expect(odd.html).not.toContain("<b>");
+    expect(odd.html).not.toContain("<i>");
+    expect(odd.html).toContain("&lt;b&gt;&quot;Pirate&quot;&lt;/b&gt;");
   });
 
   it("invitation dans l'équipe", () => {
@@ -377,6 +434,24 @@ describe("e-mails du compte et de l'activité dans les 7 langues", () => {
     ["adresse", verifyEmailEmail({ url: VERIFY, locale })] as const,
     ["mot de passe", resetPasswordEmail({ url: RESET, locale })] as const,
     ["code", signInCodeEmail({ code: "482913", locale })] as const,
+    [
+      "clé ajoutée",
+      passkeyAddedEmail({
+        locale,
+        device: "iPhone · Safari",
+        when: WHEN,
+        securityUrl: SECURITY,
+      }),
+    ] as const,
+    [
+      "clé retirée",
+      passkeyRemovedEmail({
+        locale,
+        device: null,
+        when: WHEN,
+        securityUrl: SECURITY,
+      }),
+    ] as const,
     [
       "invitation",
       memberInvitationEmail({

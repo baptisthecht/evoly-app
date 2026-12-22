@@ -183,6 +183,11 @@ site :
      aura ses e-mails à refaire (dont le préavis de prélèvement), le parrainage en sommeil offre encore un mois de Pro
      sans effet et sans e-mail, et les reversements aux lieux, en pause, n'ont plus d'e-mail : le refaire (relevé et
      facture d'autofacturation, RG-LIEU-06 et 07) avant de les reprendre.
+   - clés d'accès : les deux e-mails (ajoutée, retirée) partent seulement quand Compte > Sécurité liste les clés, avec
+     leur appareil et leur date, et permet de les retirer (session du nouveau site) ; un bouton « Se déconnecter des
+     autres appareils » (`revokeOtherSessions` de better-auth) serait à ajouter, puis à citer dans leur conseil ;
+   - « e-mail » se coupe au trait d'union (« cet e- / mail ») : l'en empêcher dans tous les e-mails, dans le gabarit et
+     la maquette (`white-space:nowrap`), comme le site.
 
 ## Passage à Mollie
 

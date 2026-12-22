@@ -1505,6 +1505,8 @@ Tous les e-mails sont traduits, journalisés (`EmailMessage`) et envoyés par la
 | `account.verify_email`                   | Utilisateur                     | Inscription par e-mail                                 | T    |
 | `account.reset_password`                 | Utilisateur                     | Demande de réinitialisation                            | T    |
 | `account.sign_in_code`                   | Utilisateur                     | Connexion sans mot de passe (parcours /start)          | T    |
+| `account.passkey_added`                  | Utilisateur                     | Clé d'accès ajoutée au compte                          | T    |
+| `account.passkey_removed`                | Utilisateur                     | Clé d'accès retirée (Compte > Sécurité)                | T    |
 | `org.invitation`                         | Invité                          | Invitation d'un membre                                 | T    |
 | `org.ownership_transferred`              | Ancien et nouveau propriétaires | Transfert de propriété                                 | T    |
 | `mollie.action_required`                 | Propriétaire, administrateurs   | Informations demandées par Mollie, compte plus relié   | T    |

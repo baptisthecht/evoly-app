@@ -7,10 +7,10 @@ import { esc, type MailBlock, type MailBrand } from "./render";
 import type { RenderedEmail } from "./templates";
 
 /*
- * Les e-mails d'Evoly aux organisateurs : le compte (adresse, mot de passe, code de connexion), l'équipe (invitation),
- * l'activité de l'organisation (notifications importantes, domaine, suspensions), le rappel de la création rapide, et
- * l'alerte interne au support. Toujours au thème d'Evoly, dans la langue du destinataire (celle du compte pour le
- * compte, celle de l'organisation pour le reste). Maquette validée : `UIUX/emails.html` (« Compte et équipe »,
+ * Les e-mails d'Evoly aux organisateurs : le compte (adresse, mot de passe, code de connexion, clés d'accès), l'équipe
+ * (invitation), l'activité de l'organisation (notifications importantes, domaine, suspensions), le rappel de la création
+ * rapide, et l'alerte interne au support. Toujours au thème d'Evoly, dans la langue du destinataire (celle du compte pour
+ * le compte, celle de l'organisation pour le reste). Maquette validée : `UIUX/emails.html` (« Compte et équipe »,
  * « Activité », « À venir » et « Interne »). Textes : `packages/i18n/emails/<langue>/compte.json`.
  */
 
@@ -101,6 +101,61 @@ export function signInCodeEmail({
     footer: footer(x, "evoly"),
   });
 }
+
+/** Ce que reçoivent les e-mails des clés d'accès. */
+export interface PasskeyMail {
+  locale: Locale;
+  /**
+   * L'appareil d'où la clé a été ajoutée ou retirée (User-Agent de la requête), en noms de produits non traduits
+   * (« iPhone · Safari ») : l'indice utile en cas d'intrusion. null s'il est inconnu (la ligne disparaît).
+   */
+  device: string | null;
+  /** Date et heure dans la langue et le fuseau du compte, comme les autres e-mails : `formatEventWhen`. */
+  when: string;
+  /** La page Compte > Sécurité, où se gèrent les clés d'accès. */
+  securityUrl: string;
+}
+
+/**
+ * E-mail de sécurité d'une clé d'accès ajoutée ou retirée : la fiche (appareil s'il est connu, date), ce qu'il faut
+ * faire si ce n'est pas le titulaire du compte (répondre à l'e-mail : l'envoi met `replyTo: EVOLY_REPLY_TO`), puis le
+ * bouton vers ses clés d'accès. Toujours au thème d'Evoly, sans salutation, comme les autres e-mails du compte.
+ */
+function passkeyEmail(
+  kind: "added" | "removed",
+  { locale, device, when, securityUrl }: PasskeyMail,
+): RenderedEmail {
+  const x = mailText(locale);
+  const k = (key: string) => `account.passkey.${kind}.${key}`;
+  const rows: Array<[string, string]> = [];
+  if (device) rows.push([x.t("account.passkey.device"), esc(device)]);
+  rows.push([x.t("account.passkey.date"), esc(when)]);
+  return renderEmail({
+    lang: locale,
+    subject: x.t(k("subject")),
+    preheader: x.t(k("preheader")),
+    brand: EVOLY,
+    blocks: [
+      { t: "title", text: x.t(k("title")) },
+      { t: "p", html: x.h(k("intro")) },
+      { t: "facts", rows },
+      {
+        t: "notice",
+        lead: x.t("account.passkey.notYou"),
+        html: x.h(k("advice")),
+      },
+      { t: "btn", label: x.t("account.passkey.cta"), href: securityUrl },
+    ],
+    footer: footer(x, "evoly"),
+  });
+}
+
+/** Clé d'accès ajoutée au compte (modèle `account.passkey_added`, catégorie TRANSACTIONAL). */
+export const passkeyAddedEmail = (o: PasskeyMail) => passkeyEmail("added", o);
+
+/** Clé d'accès retirée dans Compte > Sécurité (modèle `account.passkey_removed`, catégorie TRANSACTIONAL). */
+export const passkeyRemovedEmail = (o: PasskeyMail) =>
+  passkeyEmail("removed", o);
 
 /* ---------- L'équipe ---------- */
 

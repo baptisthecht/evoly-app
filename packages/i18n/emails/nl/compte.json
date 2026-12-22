@@ -21,6 +21,26 @@
       "preheader": "10 minuten geldig.",
       "title": "Je code",
       "outro": "Hij is 10 minuten geldig. Heb je hem niet aangevraagd? Negeer deze e-mail dan: niemand kan inloggen zonder deze code."
+    },
+    "passkey": {
+      "device": "Apparaat",
+      "date": "Datum",
+      "notYou": "Was jij dit niet?",
+      "cta": "Mijn toegangssleutels bekijken",
+      "added": {
+        "subject": "Toegangssleutel toegevoegd aan je Evoly-account",
+        "preheader": "Was jij dit niet? Verwijder hem dan meteen.",
+        "title": "Toegangssleutel toegevoegd",
+        "intro": "Er is een toegangssleutel aan je account toegevoegd. Daarmee log je in zonder wachtwoord of code per e-mail.",
+        "advice": "Verwijder hem meteen en antwoord op deze e-mail: we helpen je om je account te beveiligen."
+      },
+      "removed": {
+        "subject": "Toegangssleutel verwijderd van je Evoly-account",
+        "preheader": "Je kunt er niet meer mee inloggen.",
+        "title": "Toegangssleutel verwijderd",
+        "intro": "Er is een toegangssleutel van je account verwijderd: je kunt er niet meer mee inloggen.",
+        "advice": "Antwoord op deze e-mail: we helpen je om je account te beveiligen."
+      }
     }
   },
   "member": {

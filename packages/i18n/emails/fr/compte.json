@@ -21,6 +21,26 @@
       "preheader": "Valable 10 minutes.",
       "title": "Votre code",
       "outro": "Il est valable 10 minutes. Si vous n’avez rien demandé, ignorez cet e-mail : personne ne peut se connecter sans ce code."
+    },
+    "passkey": {
+      "device": "Appareil",
+      "date": "Date",
+      "notYou": "Ce n’est pas vous ?",
+      "cta": "Voir mes clés d’accès",
+      "added": {
+        "subject": "Une clé d’accès a été ajoutée à votre compte Evoly",
+        "preheader": "Si ce n’est pas vous, retirez-la tout de suite.",
+        "title": "Clé d’accès ajoutée",
+        "intro": "Une clé d’accès a été ajoutée à votre compte. Elle permet de vous connecter sans mot de passe ni code par e-mail.",
+        "advice": "Retirez-la tout de suite, puis répondez à cet e-mail : nous vous aiderons à protéger votre compte."
+      },
+      "removed": {
+        "subject": "Une clé d’accès a été retirée de votre compte Evoly",
+        "preheader": "Elle ne permet plus de vous connecter.",
+        "title": "Clé d’accès retirée",
+        "intro": "Une clé d’accès a été retirée de votre compte : elle ne permet plus de vous connecter.",
+        "advice": "Répondez à cet e-mail : nous vous aiderons à protéger votre compte."
+      }
     }
   },
   "member": {

@@ -15,6 +15,8 @@ import {
 } from "@/server/email/eventMails";
 import {
   orderConfirmationEmail,
+  passkeyAddedEmail,
+  passkeyRemovedEmail,
   resetPasswordEmail,
   signInCodeEmail,
   verifyEmailEmail,
@@ -37,6 +39,26 @@ function all(locale: (typeof LOCALES)[number]) {
     ["vérification", verifyEmailEmail({ url: URL, locale }), [URL]],
     ["mot de passe", resetPasswordEmail({ url: URL, locale }), [URL]],
     ["code de connexion", signInCodeEmail({ code: "482913", locale }), []],
+    [
+      "clé d'accès ajoutée",
+      passkeyAddedEmail({
+        locale,
+        device: "iPhone · Safari",
+        when: "Mardi 22 décembre 2026, 21:14",
+        securityUrl: "https://app.evoly.me/compte/securite",
+      }),
+      ["https://app.evoly.me/compte/securite"],
+    ],
+    [
+      "clé d'accès retirée",
+      passkeyRemovedEmail({
+        locale,
+        device: null,
+        when: "Mardi 22 décembre 2026, 21:14",
+        securityUrl: "https://app.evoly.me/compte/securite",
+      }),
+      ["https://app.evoly.me/compte/securite"],
+    ],
     [
       "confirmation",
       orderConfirmationEmail({
