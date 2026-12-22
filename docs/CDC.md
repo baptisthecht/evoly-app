@@ -390,7 +390,7 @@ evoly/
 ### 6.5 Routage des domaines
 
 - **RG-DOM-01** : le middleware lit l'hôte de la requête et oriente vers la bonne route interne : site, app, scanner, sous-domaine d'organisation, sous-domaine d'événement, domaine personnalisé, redirection d'un ancien sous-domaine (`HostRedirect`, 301 pendant 6 mois). Le proxy d'entrée envoie `evoly.me/e/*` et `evoly.me/r/*` vers `apps/app`, le reste de `evoly.me` restant servi par `apps/web`.
-- **RG-DOM-02** : sous-domaines réservés : `app`, `api`, `www`, `scanner`, `admin`, `mail`, `support`, `blog`, `help`, `docs`, `status`, `evoly`, `auth`, `login`, `register`, `static`, `cdn`, `r`, `e`.
+- **RG-DOM-02** : sous-domaines réservés : `app`, `api`, `www`, `scanner`, `admin`, `mail`, `support`, `blog`, `help`, `docs`, `status`, `evoly`, `auth`, `login`, `register`, `start`, `static`, `cdn`, `files`, `domains`, `r`, `e`.
 - **RG-DOM-03** : les certificats des domaines personnalisés sont émis automatiquement à la demande par le proxy d'entrée, uniquement pour les domaines présents en base et actifs.
 - **RG-DOM-04** : le paiement se fait sur la page de paiement de Mollie, quel que soit l'hôte de la page de vente (sous-domaine ou domaine personnalisé) : aucun domaine de paiement n'est à déclarer, pas même pour Apple Pay (que Mollie n'active qu'avec les cartes sur le profil de l'organisateur).
 - **RG-DOM-05** : un domaine inconnu ou désactivé affiche une page d'erreur Evoly avec un lien vers l'adresse par défaut de l'organisation.
@@ -498,6 +498,7 @@ Repris de la charte Evoly et du site. Il est implémenté une seule fois dans `p
 - **RG-RGPD-03** : aucune donnée personnelle dans les journaux techniques et les outils de suivi d'erreurs.
 - **RG-RGPD-04** : bandeau cookies : sans accord, seulement les cookies nécessaires et une mesure d'audience sans cookie ni stockage sur l'appareil (PostHog : visiteurs du jour comptés par une empreinte, sans compte reconnu ni session enregistrée) ; avec accord, la mesure complète (Google Analytics, cookie de PostHog, compte reconnu, sessions enregistrées sans les saisies ni les textes de l'espace organisateur) et la publicité ; jamais sur les pages des acheteurs, la billetterie intégrée, le scanner, le back-office ni les liens à jeton ; adresses transmises réduites aux paramètres de campagne.
 - **RG-RGPD-05** : étapes du parcours d'un organisateur (inscription, adresse vérifiée, organisation créée, événement créé puis publié, Mollie relié puis prêt, premier billet vendu) envoyées par le serveur à PostHog sous l'identifiant interne du compte, jamais son adresse e-mail ni une donnée d'acheteur ; une panne de PostHog ne bloque rien.
+- **RG-RGPD-06** : tests A/B du parcours de création : chaque bras est une version complète du service ; le bras d'une unité (organisation ou brouillon) vient d'une empreinte de la clé du test et de son identifiant, modulo 100, moitié-moitié, toujours le même pour la même unité ; aucune donnée sur la personne n'entre dans le tirage.
 
 ### 7.8 Conformité commerciale
 
@@ -684,6 +685,7 @@ REQUESTED → REJECTED
 - RG-ONB-02 : l'organisation démarre en Free (`Subscription.status = NONE`), ou en essai Pro si l'inscription vient de `?plan=pro`.
 - RG-ONB-03 : sans compte Mollie prêt à encaisser (RG-PAY-01), l'organisateur peut créer et publier des événements gratuits, mais ne peut pas publier de tarif payant. Un bandeau le lui rappelle.
 - RG-ONB-04 : l'onboarding reprend à l'étape en cours s'il est interrompu.
+- RG-ONB-05 : création rapide (`evoly.me/start`) : l'adresse de l'événement vient de son nom (œ, æ et ß transcrits) ; si elle est prise, trop courte ou réservée, son nom suivi de l'année de l'événement, puis d'un numéro de 2 à 9, puis de quatre caractères tirés au hasard.
 
 ### 9.3 Organisations, membres et rôles (P0)
 

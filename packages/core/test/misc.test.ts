@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addressCandidates,
   assertTransition,
   canTransition,
   checkSubdomain,
@@ -46,6 +47,33 @@ describe("sous-domaines et domaines (RG-SDM-01, RG-DOM-02)", () => {
     expect(slugify("Les Soirées Lumière")).toBe("les-soirees-lumiere");
     expect(slugify("  Rock & Roll !! ")).toBe("rock-et-roll");
     expect(slugify("Été", 2)).toBe("et");
+    // ligatures et lettres que la décomposition ne simplifie pas
+    expect(slugify("Œnologie & Cœur")).toBe("oenologie-et-coeur");
+    expect(slugify("Ægir Æsthetics")).toBe("aegir-aesthetics");
+    expect(slugify("Straßenfest ẞ")).toBe("strassenfest-ss");
+    expect(slugify("Øresund Łódź Đakovo")).toBe("oresund-lodz-dakovo");
+  });
+  it("adresses réservées à l'infrastructure (RG-DOM-02)", () => {
+    for (const r of ["start", "files", "domains", "app", "e", "r"])
+      expect(checkSubdomain(r).ok).toBe(false);
+  });
+  it("adresses d'un événement créé en un geste (RG-ONB-05)", () => {
+    expect(addressCandidates("Bal des Lumières", 2027)).toEqual([
+      "bal-des-lumieres",
+      "bal-des-lumieres-2027",
+      ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `bal-des-lumieres-${n}`),
+    ]);
+    // sans année valable : les numéros seuls
+    expect(addressCandidates("Gala", 1999)[1]).toBe("gala-2");
+    expect(addressCandidates("Gala")).toHaveLength(9);
+    // nom trop court ou réservé : directement les variantes
+    expect(addressCandidates("TD", 2027)[0]).toBe("td-2027");
+    expect(addressCandidates("Start", 2027)[0]).toBe("start-2027");
+    expect(addressCandidates("!!!")[0]).toBe("evenement");
+    // 40 caractères au plus pour le nom : la variante tient dans les 50 de RG-SDM-01
+    const long = addressCandidates("a".repeat(80), 2027);
+    expect(long[0]).toHaveLength(40);
+    expect(long.every((s) => checkSubdomain(s).ok)).toBe(true);
   });
   it("normalisation d'un domaine personnalisé", () => {
     expect(normalizeDomain("https://Tickets.MonSite.com/billets")).toBe(
