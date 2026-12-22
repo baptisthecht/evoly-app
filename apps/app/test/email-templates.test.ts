@@ -1,20 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
   latePaymentRefundEmail,
-  orderConfirmationEmail,
   refundEmail,
-  reminderEmail,
   resaleSellerEmail,
-  resetPasswordEmail,
-  salesOpenEmail,
   seatChangedEmail,
-  signInCodeEmail,
-  subscriptionEmail,
   ticketsLookupEmail,
-  verifyEmailEmail,
+} from "@/server/email/afterSaleMails";
+import {
+  reminderEmail,
+  salesOpenEmail,
   waitlistJoinedEmail,
   waitlistOfferEmail,
   waitlistResaleEmail,
+} from "@/server/email/eventMails";
+import {
+  orderConfirmationEmail,
+  resetPasswordEmail,
+  signInCodeEmail,
+  subscriptionEmail,
+  verifyEmailEmail,
 } from "@/server/email/templates";
 
 const LOCALES = ["fr", "en", "nl", "de", "es", "it", "pt"] as const;

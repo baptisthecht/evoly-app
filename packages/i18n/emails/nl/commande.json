@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Je tickets voor {event}",
+    "preheader": "Bestelling {reference} · {count, plural, one {# ticket} other {# tickets}} · {when}",
+    "title": "Je tickets zijn er!",
+    "intro": "Bedankt voor je bestelling. {count, plural, one {Je ticket zit als pdf in de bijlage van deze e-mail en staat ook online voor je klaar.} other {Je # tickets zitten als pdf in de bijlage van deze e-mail en staan ook online voor je klaar.}}",
+    "cta": "Mijn tickets bekijken",
+    "reference": "Bestelling {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Tickets: {line}",
+    "serviceFee": "Servicekosten",
+    "total": "Totaal betaald",
+    "free": "Gratis",
+    "outro": "Toon op de dag zelf de QR-code van elk ticket, op je telefoon of afgedrukt. Deze link is persoonlijk: deel hem niet.",
+    "refund": {
+      "NON_REFUNDABLE": "Terugbetaling: tickets niet terugbetaalbaar, behalve bij annulering van het evenement.",
+      "ON_REQUEST": "Terugbetaling: op aanvraag, die de organisator beoordeelt.",
+      "ALWAYS": "Terugbetaling: mogelijk tot het begin van het evenement.",
+      "UNTIL_DEADLINE": "Terugbetaling: mogelijk tot de uiterste datum die de organisator heeft vastgelegd.",
+      "until": "Terugbetaling: mogelijk tot {deadline}."
+    },
+    "refundFees": {
+      "FULL": "De ticketprijs wordt volledig terugbetaald.",
+      "MINUS_FEES": "Betaal- en servicekosten worden niet terugbetaald."
+    },
+    "feeSeller": "Tickets verkocht door {organization}. Servicekosten verkocht door {seller}: {fee}, waarvan {vat} btw ({rate}). Niet terugbetaalbaar.",
+    "feeSellerNoVat": "Tickets verkocht door {organization}. Servicekosten verkocht door {seller}: {fee}. Niet terugbetaalbaar."
+  }
+}

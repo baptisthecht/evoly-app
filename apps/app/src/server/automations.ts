@@ -19,14 +19,16 @@ import {
   validateEmailDoc,
   type EmailDoc,
 } from "@evoly/core";
-import { formatDateTime, type Locale, toLocale } from "@evoly/i18n";
+import { type Locale, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { audit } from "./audit";
 import { orderAccessToken } from "./checkout";
 import type { OrgContext } from "./context";
 import { emailBrandFor } from "./email/brand";
+import type { CampaignAutomation } from "./email/campaignRender";
+import { eventImage } from "./email/cover";
+import { eventFacts, eventPlace, reminderEmail } from "./email/eventMails";
 import { sendEmail } from "./email/send";
-import { reminderEmail } from "./email/templates";
 import { getPlans } from "./plans";
 import {
   mayReceive,
@@ -34,10 +36,9 @@ import {
   unsubscribeUrl,
 } from "./unsubscribe";
 import type { Prisma } from "@evoly/db";
-import { campaignBase, renderWithBase } from "./campaigns";
-import { renderEventBlock } from "./email/eventBlock";
+import { campaignBase, eventCards, renderWithBase } from "./campaigns";
 import { sanitizeEmailHtml } from "./email/sanitize";
-import { organizationPublicUrl } from "./urls";
+import { eventPublicUrl, organizationPublicUrl } from "./urls";
 import { publiclyVisible } from "./publication";
 import { safeError } from "@/lib/redact";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
@@ -190,12 +191,10 @@ export async function runDueReminders(now = new Date()): Promise<number> {
         )
           continue;
         const locale = toLocale(o.buyerLocale); // langue de l'acheteur : les rappels existent dans les 7 langues
+        const facts = eventFacts(event, locale);
         const mail = reminderEmail({
           brand,
-          custom: renderEventBlock(event.reminderEmailContent, {
-            firstName: o.buyerFirstName,
-            brand,
-          }),
+          custom: event.reminderEmailContent,
           locale,
           type: automation.type as ReminderType,
           organizationName: event.organization.name,
@@ -209,8 +208,12 @@ export async function runDueReminders(now = new Date()): Promise<number> {
             .join(", "),
           firstName: o.buyerFirstName,
           eventTitle: event.title,
-          when: formatDateTime(event.startsAt, event.timezone, locale, "long"),
-          where: [event.locationName, event.city].filter(Boolean).join(", "),
+          eventColor: facts.eventColor,
+          image: eventImage(event),
+          when: facts.when,
+          where: facts.where,
+          // les rappels vont aux détenteurs de billets : le lien d'un événement en ligne y figure, comme dans « Vos billets »
+          online: event.locationType !== "PHYSICAL" ? event.onlineUrl : null,
           tickets: o._count.tickets,
           ticketsUrl: `${siteBase}/billets/${orderAccessToken(o.id, o.accessTokenVersion)}`,
           unsubscribeEventUrl: unsubscribeUrl(
@@ -264,72 +267,72 @@ const DEFAULTS: Record<
 > = {
   fr: {
     POST_EVENT: (t) => ({
-      subject: `Merci d’être venu·e à ${t}`,
-      message: `Bonjour {{prenom}},\nMerci pour votre présence à ${t}. On espère vous revoir très vite !`,
+      subject: `Merci pour votre présence à ${t}`,
+      message: `Bonjour {{prenom}},\n\nOn espère vous revoir très vite !`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Dernières places pour ${t}`,
-      message: `Bonjour {{prenom}},\nIl ne reste que quelques places pour ${t}. Réservez vite la vôtre.`,
+      message: `Bonjour {{prenom}},\n\nIl ne reste que quelques places : réservez vite la vôtre.`,
     }),
   },
   en: {
     POST_EVENT: (t) => ({
-      subject: `Thanks for coming to ${t}`,
-      message: `Hi {{prenom}},\nThanks for being at ${t}. We hope to see you again soon!`,
+      subject: `Thanks for being at ${t}`,
+      message: `Hi {{prenom}},\n\nWe hope to see you again soon!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Last seats for ${t}`,
-      message: `Hi {{prenom}},\nOnly a few seats are left for ${t}. Book yours now.`,
+      message: `Hi {{prenom}},\n\nOnly a few seats are left: book yours now.`,
     }),
   },
   es: {
     POST_EVENT: (t) => ({
-      subject: `Gracias por venir a ${t}`,
-      message: `Hola, {{nombre}}:\nGracias por tu asistencia a ${t}. ¡Esperamos volver a verte muy pronto!`,
+      subject: `Gracias por tu asistencia a ${t}`,
+      message: `Hola, {{nombre}}:\n\n¡Esperamos volver a verte muy pronto!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Últimas plazas para ${t}`,
-      message: `Hola, {{nombre}}:\nSolo quedan unas pocas plazas para ${t}. Reserva la tuya cuanto antes.`,
+      message: `Hola, {{nombre}}:\n\nSolo quedan unas pocas plazas: reserva la tuya cuanto antes.`,
     }),
   },
   de: {
     POST_EVENT: (t) => ({
-      subject: `Danke fürs Kommen zu ${t}`,
-      message: `Hallo {{vorname}},\nvielen Dank, dass Sie bei ${t} dabei waren. Wir hoffen, Sie bald wiederzusehen!`,
+      subject: `Danke, dass Sie bei ${t} dabei waren`,
+      message: `Hallo {{vorname}},\n\nwir hoffen, Sie bald wiederzusehen!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Letzte Plätze für ${t}`,
-      message: `Hallo {{vorname}},\nfür ${t} sind nur noch wenige Plätze frei. Sichern Sie sich schnell Ihren.`,
+      message: `Hallo {{vorname}},\n\nes sind nur noch wenige Plätze frei: Sichern Sie sich schnell Ihren.`,
     }),
   },
   it: {
     POST_EVENT: (t) => ({
-      subject: `Grazie per essere stati a ${t}`,
-      message: `Ciao {{nome}},\ngrazie per la tua presenza a ${t}. Speriamo di rivederti molto presto!`,
+      subject: `Grazie per la tua presenza a ${t}`,
+      message: `Ciao {{nome}},\n\nsperiamo di rivederti molto presto!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Ultimi posti per ${t}`,
-      message: `Ciao {{nome}},\nrestano solo pochi posti per ${t}. Prenota subito il tuo.`,
+      message: `Ciao {{nome}},\n\nrestano solo pochi posti: prenota subito il tuo.`,
     }),
   },
   pt: {
     POST_EVENT: (t) => ({
-      subject: `Obrigado pela presença em ${t}`,
-      message: `Olá {{nome}},\nobrigado por ter estado em ${t}. Esperamos voltar a vê-lo muito em breve!`,
+      subject: `Obrigado pela sua presença em ${t}`,
+      message: `Olá {{nome}},\n\nesperamos voltar a vê-lo muito em breve!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Últimos lugares para ${t}`,
-      message: `Olá {{nome}},\nrestam poucos lugares para ${t}. Reserve já o seu.`,
+      message: `Olá {{nome}},\n\nrestam poucos lugares: reserve já o seu.`,
     }),
   },
   nl: {
     POST_EVENT: (t) => ({
       subject: `Bedankt voor je komst naar ${t}`,
-      message: `Hallo {{voornaam}},\nbedankt dat je erbij was op ${t}. We hopen je snel terug te zien!`,
+      message: `Hallo {{voornaam}},\n\nwe hopen je snel terug te zien!`,
     }),
     LAST_TICKETS: (t) => ({
       subject: `Laatste plaatsen voor ${t}`,
-      message: `Hallo {{voornaam}},\ner zijn nog maar een paar plaatsen voor ${t}. Reserveer de jouwe snel.`,
+      message: `Hallo {{voornaam}},\n\ner zijn nog maar een paar plaatsen: reserveer de jouwe snel.`,
     }),
   },
 };
@@ -461,6 +464,7 @@ async function sendAutomation(
   }>,
   quota: number,
   eventId: string,
+  automation: CampaignAutomation,
 ) {
   const done = new Set(
     (
@@ -483,6 +487,7 @@ async function sendAutomation(
     subject: a.subject,
     previewText: null,
     content: blocks,
+    automation, // l'événement dans l'en-tête, le titre et l'aperçu de l'e-mail automatique
   };
   const base = pending.length ? await campaignBase(campaignLike) : null; // une fois par automatisation
   for (const r of pending.slice(0, quota)) {
@@ -537,6 +542,8 @@ export async function runDueMarketingAutomations(
           organization: {
             select: {
               id: true,
+              slug: true,
+              subdomain: true,
               timezone: true,
               marketingDailyCap: true,
               subscription: { select: PLAN_SUBSCRIPTION_SELECT },
@@ -562,6 +569,7 @@ export async function runDueMarketingAutomations(
       locale: string | null;
     }> = [];
     let blocks: EmailDoc = { type: "doc", content: [] };
+    let url: string | null = null;
     const body = automationDoc(a.content, a.subject);
     if (a.type === "POST_EVENT") {
       if (!postEventDue(effectiveEnd(e.startsAt, e.endsAt), now)) continue;
@@ -614,7 +622,11 @@ export async function runDueMarketingAutomations(
         },
         select: { id: true, email: true, firstName: true, locale: true },
       });
-      blocks = withEventCards(body, [e.id]);
+      // l'événement est dans l'en-tête : « Réserver ma place » mène à sa page (adresse canonique, comme sa carte avant)
+      blocks = body;
+      url =
+        (await eventCards(e.organizationId, [e.id])).get(e.id)?.url ||
+        eventPublicUrl(e.organization, e);
     }
     const quota = await marketingQuota(
       e.organizationId,
@@ -629,6 +641,18 @@ export async function runDueMarketingAutomations(
       recipients,
       quota,
       e.id,
+      {
+        type: a.type as MarketingAutomation,
+        event: {
+          title: e.title,
+          startsAt: e.startsAt,
+          timezone: e.timezone,
+          place: eventPlace(e),
+        },
+        url,
+        color: e.accentColor ?? e.primaryColor,
+        image: eventImage(e),
+      },
     );
     total += sent;
     if (complete)

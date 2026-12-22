@@ -19,8 +19,12 @@ import { captureFunnelEvent } from "@/server/productAnalytics";
 import { passkeyRelyingParty, trustedOriginsFor } from "./authOrigins";
 import { hashPassword, verifyPassword } from "./password";
 import { sendEmail } from "@/server/email/send";
-import { resetPasswordEmail, verifyEmailEmail } from "@/server/email/templates";
-import { signInCodeEmail } from "@/server/start/codeEmail";
+import {
+  resetPasswordEmail,
+  signInCodeEmail,
+  verifyEmailEmail,
+} from "@/server/email/accountMails";
+import { EVOLY_REPLY_TO } from "@/server/email/kit";
 import { hit } from "@/server/rateLimit";
 
 const e = env();
@@ -97,11 +101,14 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
     password: { hash: hashPassword, verify: verifyPassword },
     sendResetPassword: async ({ user, url }) => {
+      const locale = localeOf(user);
       await sendEmail({
         to: user.email,
-        ...resetPasswordEmail({ url, locale: localeOf(user) }),
+        ...resetPasswordEmail({ url, locale }),
         template: "account.reset_password",
         category: "TRANSACTIONAL",
+        replyTo: EVOLY_REPLY_TO,
+        locale,
       });
     },
   },
@@ -113,11 +120,14 @@ export const auth = betterAuth({
     afterEmailVerification: async (user) =>
       captureFunnelEvent("email_verified", user.id, { method: "email" }),
     sendVerificationEmail: async ({ user, url }) => {
+      const locale = localeOf(user);
       await sendEmail({
         to: user.email,
-        ...verifyEmailEmail({ url, locale: localeOf(user) }),
+        ...verifyEmailEmail({ url, locale }),
         template: "account.verify_email",
         category: "TRANSACTIONAL",
+        replyTo: EVOLY_REPLY_TO,
+        locale,
       });
     },
   },
@@ -202,6 +212,7 @@ export const auth = betterAuth({
           ...signInCodeEmail({ code: otp, locale }),
           template: "account.sign_in_code",
           category: "TRANSACTIONAL",
+          replyTo: EVOLY_REPLY_TO,
           locale,
         });
       },

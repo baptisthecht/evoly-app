@@ -424,6 +424,8 @@ describe("e-mail de confirmation : la règle rappelée (RG-REF-11)", () => {
       url: "https://club.evoly.me/billets/x",
       firstName: "Léa",
     };
+    /* Le gabarit pose les espaces insécables du français (avant « : », entre un nombre et « € ») : comparées en espaces. */
+    const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
     const minus = orderConfirmationEmail({
       ...base,
       refund: {
@@ -432,8 +434,8 @@ describe("e-mail de confirmation : la règle rappelée (RG-REF-11)", () => {
         feeMode: "MINUS_FEES",
       },
     });
-    expect(minus.text).toContain(
-      "Remboursement : Remboursables jusqu’au 12 décembre 2026. Les frais de paiement et de service ne sont pas remboursés.",
+    expect(plain(minus.text)).toContain(
+      "Remboursement : possible jusqu’au 12 décembre 2026. Les frais de paiement et de service ne sont pas remboursés.",
     );
     const full = orderConfirmationEmail({
       ...base,
@@ -441,7 +443,7 @@ describe("e-mail de confirmation : la règle rappelée (RG-REF-11)", () => {
       refund: { policy: "ALWAYS", deadline: null, feeMode: "FULL" },
     });
     expect(full.text).toContain(
-      "Refunds : Refundable until the event starts. The ticket price is refunded in full.",
+      "Refunds: possible until the event starts. The ticket price is refunded in full.",
     );
     const none = orderConfirmationEmail({
       ...base,
@@ -451,8 +453,8 @@ describe("e-mail de confirmation : la règle rappelée (RG-REF-11)", () => {
         feeMode: "MINUS_FEES",
       },
     });
-    expect(none.text).toContain(
-      "Remboursement : Billets non remboursables, sauf annulation de l’événement.",
+    expect(plain(none.text)).toContain(
+      "Remboursement : billets non remboursables, sauf annulation de l’événement.",
     );
     expect(none.text).not.toContain("frais de paiement");
     expect(

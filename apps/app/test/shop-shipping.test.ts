@@ -261,7 +261,7 @@ describe("boutique : livraison simple (US-SHOP-08, RG-SHOP-14, RG-SHOP-15)", () 
     const mail = await db.emailMessage.findFirstOrThrow({
       where: { organizationId: org.id, template: "shop.order_shipped" },
     });
-    expect(mail.subject).toBe(`Votre commande est en route : ${org.name}`);
+    expect(mail.subject).toBe(`Votre commande est en route\u00a0: ${org.name}`);
     await expect(
       orders.markShopOrderShipped(ctx as never, o.id, {
         carrier: "bpost",

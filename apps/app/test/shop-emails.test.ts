@@ -58,9 +58,10 @@ describe("e-mails de la boutique (RG-SHOP-08 à RG-SHOP-12, RG-SHOP-15)", () => 
         expect(m.html).toContain(base.url);
         expect(m.html).not.toContain("<du théâtre>");
       }
-      expect(mails[0]!.text).toContain("9,37 €");
+      // en français, l'espace insécable avant « € » (typographie du gabarit)
+      expect(mails[0]!.text).toMatch(/9,37\s€/);
       expect(mails[1]!.text).toContain("Rue Basse 2");
-      expect(mails[4]!.text).toContain("27,00 €");
+      expect(mails[4]!.text).toMatch(/27,00\s€/);
       // expédiée : le bouton mène au suivi du transporteur, le numéro de suivi est rappelé
       expect(mails[5]!.html).toContain(`href="${shipped.trackingUrl}"`);
       expect(mails[5]!.text).toContain(shipped.trackingNumber);
@@ -70,7 +71,7 @@ describe("e-mails de la boutique (RG-SHOP-08 à RG-SHOP-12, RG-SHOP-15)", () => 
 
   it("expédiée, en français : sujet, transporteur, suivi", () => {
     const m = shopOrderShippedEmail({ ...base, locale: "fr", ...shipped });
-    expect(m.subject).toBe("Votre commande est en route : Théâtre & Cie");
+    expect(m.subject).toBe("Votre commande est en route\u00a0: Théâtre & Cie");
     expect(m.text).toContain(
       "Théâtre & Cie a expédié votre commande avec bpost <express>.",
     );
@@ -87,7 +88,7 @@ describe("e-mails de la boutique (RG-SHOP-08 à RG-SHOP-12, RG-SHOP-15)", () => 
       pickup,
     });
     expect(m.subject).toBe("Votre commande chez Théâtre & Cie");
-    expect(m.text).toContain("dont TVA 21 % : 9,37 €");
+    expect(m.text).toContain("dont TVA 21\u00a0%\u00a0: 9,37\u00a0€");
     expect(m.text).toContain("14 jours");
     expect(m.html).toContain("Théâtre &amp; Cie");
   });

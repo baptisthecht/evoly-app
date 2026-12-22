@@ -1,28 +1,19 @@
 import "server-only";
-import {
-  applyMergeTags,
-  inkFor,
-  renderEmailDoc,
-  type EmailDoc,
-} from "@evoly/core";
-import { pick } from "@evoly/i18n";
-import { formatDateTime, type Locale } from "@evoly/i18n";
+import { applyMergeTags, type EmailDoc } from "@evoly/core";
+import { formatEventWhen, type Locale } from "@evoly/i18n";
 import type { EmailBrand } from "./brand";
-import { sanitizeEmailHtml } from "./sanitize";
+import { titledContent } from "./eventMails";
+import { type DocEventCard, footer, mailText } from "./kit";
+import { mailBrand, renderEmail } from "./mail";
+import type { MailBlock } from "./render";
 import type { RenderedEmail } from "./templates";
 
-const esc = (s: string) =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-const PALETTE = {
-  creme: "#FFF6F0",
-  charbon: "#222222",
-  blanc: "#FFFFFF",
-  rose: "#FFB8E8",
-};
+/*
+ * Les e-mails marketing d'un organisateur, à sa marque (RG-BRD-02) : les campagnes (section 9.18, modèles `campaign` et
+ * `campaign.test`) et les e-mails automatiques d'un événement (US-MKT-02 et dernières places, `automation.marketing`).
+ * Le contenu vient de l'éditeur visuel ; le pied obligatoire porte la désinscription et l'adresse de l'organisateur
+ * (RG-MKT-02). Maquette validée : `UIUX/emails.html` (« Rappels et campagnes »).
+ */
 
 export interface CampaignEventCard {
   title: string;
@@ -33,52 +24,28 @@ export interface CampaignEventCard {
   coverImageUrl: string | null;
 }
 
-const COPY = {
-  fr: {
-    reason: (org: string) =>
-      `Vous recevez cet e-mail car vous avez accepté de recevoir les actualités de ${org}.`,
-    unsubscribe: "Se désinscrire",
-    book: "Voir l’événement",
-  },
-  en: {
-    reason: (org: string) =>
-      `You’re receiving this email because you agreed to receive news from ${org}.`,
-    unsubscribe: "Unsubscribe",
-    book: "See the event",
-  },
-  es: {
-    reason: (org: string) =>
-      `Recibes este e-mail porque aceptaste recibir las novedades de ${org}.`,
-    unsubscribe: "Darse de baja",
-    book: "Ver el evento",
-  },
-  de: {
-    reason: (org: string) =>
-      `Sie erhalten diese E-Mail, weil Sie zugestimmt haben, Neuigkeiten von ${org} zu erhalten.`,
-    unsubscribe: "Abmelden",
-    book: "Veranstaltung ansehen",
-  },
-  it: {
-    reason: (org: string) =>
-      `Ricevi questa e-mail perché hai accettato di ricevere le novità di ${org}.`,
-    unsubscribe: "Annulla l’iscrizione",
-    book: "Vedi l’evento",
-  },
-  pt: {
-    reason: (org: string) =>
-      `Recebe este e-mail porque aceitou receber as novidades de ${org}.`,
-    unsubscribe: "Cancelar a subscrição",
-    book: "Ver o evento",
-  },
-  nl: {
-    reason: (org: string) =>
-      `Je ontvangt deze e-mail omdat je ermee hebt ingestemd nieuws van ${org} te ontvangen.`,
-    unsubscribe: "Uitschrijven",
-    book: "Bekijk het evenement",
-  },
-} as const;
+/** Un e-mail automatique d'un événement, rendu comme une campagne avec l'événement dans l'en-tête. */
+export interface CampaignAutomation {
+  type: "POST_EVENT" | "LAST_TICKETS";
+  /** L'événement de l'e-mail (l'événement passé, ou celui qui se remplit). */
+  event: {
+    title: string;
+    startsAt: Date;
+    timezone: string;
+    place: string | null;
+  };
+  /** Dernières places : la page de l'événement, derrière « Réserver ma place ». */
+  url?: string | null;
+  /** La couleur de l'événement, qui passe avant celle de la marque. */
+  color?: string | null;
+  /** L'image de l'événement, assombrie pour l'en-tête (`eventImage` de `cover.ts`). */
+  image?: { dark: string } | null;
+}
 
-/** Section 9.18 : rendu d'une campagne (blocs), avec le pied de page obligatoire (RG-MKT-02). */
+/**
+ * Une campagne (ou un e-mail automatique) : l'objet et l'aperçu avec le prénom, le titre qui ouvre le contenu dans
+ * l'en-tête (sinon l'objet, ou le titre de l'e-mail automatique), le contenu, ses cartes d'événement, puis le pied.
+ */
 export function renderCampaign(o: {
   subject: string;
   previewText?: string | null;
@@ -90,57 +57,82 @@ export function renderCampaign(o: {
   locale: Locale;
   unsubscribeUrl: string;
   events: Map<string, CampaignEventCard>;
+  automation?: CampaignAutomation | null;
 }): RenderedEmail {
-  const c = pick(COPY, o.locale);
+  const x = mailText(o.locale);
+  const a = o.automation ?? null;
   const tag = (s: string) => applyMergeTags(s, { firstName: o.firstName });
-  const cards = new Map(
+  const events = new Map<string, DocEventCard>(
     [...o.events].map(([id, e]) => [
       id,
       {
-        title: e.title,
-        when: formatDateTime(e.startsAt, e.timezone, o.locale, "long"),
-        place: e.place,
-        url: e.url,
-        coverImageUrl: e.coverImageUrl,
+        name: e.title,
+        when: formatEventWhen(e.startsAt, e.timezone, o.locale),
+        where: e.place,
+        href: e.url,
+        cover: e.coverImageUrl,
       },
     ]),
   );
-  // corps de l'e-mail : document riche (ou anciens blocs convertis), blocs HTML nettoyés de nouveau au rendu
-  const body = renderEmailDoc(o.doc, {
+  const { title, blocks } = titledContent(o.doc, {
     firstName: o.firstName,
-    accent: o.brand.accent
+    events,
+    cardCta: x.t(a ? "automation.cardCta" : "campaign.cardCta"),
+  });
+  /* Dernières places : l'événement est dans l'en-tête ; un bouton suffit pour réserver. */
+  const book: MailBlock[] =
+    a?.type === "LAST_TICKETS" && a.url
+      ? [
+          {
+            t: "btn",
+            label: x.t("automation.LAST_TICKETS.cta"),
+            href: a.url,
+          },
+        ]
+      : [];
+  /* L'aperçu d'un e-mail automatique : après l'événement, la prochaine date s'il y en a une. */
+  const preheader = o.previewText
+    ? tag(o.previewText)
+    : a
+      ? x.t(
+          a.type === "POST_EVENT" && !blocks.some((b) => b.t === "card")
+            ? "automation.POST_EVENT.preheaderAlone"
+            : "automation." + a.type + ".preheader",
+        )
+      : undefined;
+  return renderEmail({
+    lang: o.locale,
+    subject: tag(o.subject),
+    preheader,
+    brand: mailBrand(o.brand, {
+      organizationName: o.organizationName,
+      eventColor: a?.color,
+    }),
+    image: a?.image ?? null,
+    event: a
       ? {
-          background: o.brand.accent,
-          ink: o.brand.accentInk ?? inkFor(o.brand.accent),
+          name: a.event.title,
+          lines: [
+            formatEventWhen(a.event.startsAt, a.event.timezone, o.locale),
+            ...(a.event.place ? [a.event.place] : []),
+          ],
         }
       : null,
-    events: cards,
-    labels: { book: c.book },
-    sanitizeHtml: sanitizeEmailHtml,
+    blocks: [
+      {
+        t: "title",
+        text:
+          title ??
+          (a ? x.t("automation." + a.type + ".title") : tag(o.subject)),
+      },
+      ...blocks,
+      ...book,
+    ],
+    footer: footer(x, "marketing", {
+      organization: o.organizationName,
+      address: o.organizationAddress || null,
+      unsubscribeUrl: o.unsubscribeUrl,
+      mention: o.brand.showPoweredBy,
+    }),
   });
-  const text: string[] = [
-    o.organizationName,
-    "",
-    ...(body.text ? [body.text, ""] : []),
-  ];
-  const footer = `${esc(o.organizationName)}${o.organizationAddress ? ` · ${esc(o.organizationAddress)}` : ""}<br>${esc(c.reason(o.organizationName))}<br><a href="${esc(o.unsubscribeUrl)}" style="color:#555">${esc(c.unsubscribe)}</a>`;
-  const header = o.brand.logoUrl
-    ? `<img src="${esc(o.brand.logoUrl)}" alt="${esc(o.organizationName)}" height="40" style="height:40px;width:auto;border:0;display:block">`
-    : esc(o.organizationName);
-  const preheader = o.previewText
-    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(tag(o.previewText))}</div>`
-    : "";
-  const page = `<!doctype html><html><body style="margin:0;background:${PALETTE.creme};font-family:Poppins,Arial,sans-serif;color:${PALETTE.charbon}">${preheader}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PALETTE.creme};padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${PALETTE.blanc};border-radius:20px;padding:32px">
-<tr><td style="font-size:14px;padding-bottom:16px">${header}</td></tr>
-${body.html}
-<tr><td style="border-top:1px solid #eee;padding-top:16px;font-size:12px;line-height:1.6;color:#555">${footer}</td></tr>
-</table></td></tr></table></body></html>`;
-  text.push(
-    "-",
-    c.reason(o.organizationName),
-    `${c.unsubscribe} : ${o.unsubscribeUrl}`,
-  );
-  return { subject: tag(o.subject), html: page, text: text.join("\n") };
 }

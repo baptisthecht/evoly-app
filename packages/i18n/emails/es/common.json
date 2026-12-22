@@ -1,0 +1,32 @@
+{
+  "common": {
+    "hello": "Hola, {name}:",
+    "helloAnonymous": "Hola:",
+    "linkFallback": "¿El botón no funciona? Copia este enlace en tu navegador: {url}",
+    "footer": {
+      "by": "Organizado por {organization}.",
+      "byAddress": "Organizado por {organization}, {address}.",
+      "askEvent": "¿Alguna pregunta sobre el evento? {contact}.",
+      "ticketing": "Venta de entradas de {organization}.",
+      "ask": "¿Alguna pregunta? {contact}.",
+      "soldBy": "Vendido por {organization}.",
+      "soldByAddress": "Vendido por {organization}, {address}.",
+      "askOrder": "¿Alguna pregunta sobre tu pedido? {contact}.",
+      "orgAddress": "{organization}, {address}.",
+      "orgName": "{organization}.",
+      "reminders": "Recibes este e-mail porque tienes una entrada para {event}. <link>Dejar de recibir recordatorios de este evento</link>.",
+      "marketing": "Recibes este e-mail porque aceptaste recibir las novedades de {organization}. <link>Darse de baja</link>.",
+      "waitlist": "Recibes este e-mail porque estás en la lista de espera de {event}. <link>Salir de la lista de espera</link>.",
+      "alert": "Recibes este e-mail porque pediste que te avisáramos de la apertura de la venta de este evento. No recibirás ningún otro mensaje sobre ello. <link>Eliminar mi aviso</link>.",
+      "poweredBy": "Venta de entradas con <link>Evoly</link>.",
+      "create": "¿También organizas eventos? <link>Crea tu ticketing</link>.",
+      "evoly": "Evoly Solutions, Mouscron (Belgique). ¿Alguna pregunta? hello@evoly.me.",
+      "evolyLegal": "Evoly Solutions, Mouscron (Belgique), BCE 1043.315.766. ¿Alguna pregunta? hello@evoly.me.",
+      "admin": "Recibes este e-mail porque administras {organization} en Evoly. <link>Elegir los e-mails que recibes</link>.",
+      "owner": "Recibes este e-mail porque eres propietario de {organization} en Evoly.",
+      "news": "Recibes el boletín de Evoly porque organizas eventos con Evoly. <link>Darse de baja</link>.",
+      "internal": "E-mail interno, enviado a la dirección de soporte de Evoly."
+    },
+    "online": "Online: <link>{url}</link>"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "waitlist": {
+    "joined": {
+      "subject": "{event}: you are on the waiting list",
+      "preheader": "As soon as a place frees up, we will email you.",
+      "title": "You are on the waiting list",
+      "body": "The {ticketType} ticket is sold out. As soon as a place frees up, we will email you, in the order people signed up."
+    },
+    "offer": {
+      "subject": "{event}: {count, plural, one {a place has} other {# places have}} freed up for you",
+      "preheader": "Held for you until {until}.",
+      "title": "{count, plural, one {A place has} other {# places have}} freed up for you",
+      "body": "{count, plural, one {A place at the {ticketType} price is held for you.} other {# places at the {ticketType} price are held for you.}}",
+      "until": "Held until {until}.",
+      "next": "After that, {count, plural, one {it} other {they}} will be offered to the next person.",
+      "cta": "{count, plural, one {Get my place} other {Get my places}}"
+    },
+    "resale": {
+      "subject": "{event}: a place is up for resale for you",
+      "preheader": "The first person on the list to buy it gets it.",
+      "title": "A place is up for resale for you",
+      "body": "A buyer is reselling a place at the {ticketType} price. People on the waiting list see it first: the first to buy it gets it.",
+      "until": "Reserved for the waiting list until {until}.",
+      "cta": "See the place"
+    },
+    "today": "today at {time}",
+    "tomorrow": "tomorrow at {time}"
+  },
+  "alert": {
+    "subject": "{event}: tickets are on sale",
+    "preheader": "You asked us to let you know.",
+    "title": "Tickets are on sale",
+    "body": "You asked us to let you know.",
+    "cta": "See tickets"
+  },
+  "reminder": {
+    "subject": {
+      "REMINDER_J7": "One week to go: {event}",
+      "REMINDER_J1": "It’s tomorrow: {event}",
+      "REMINDER_J0": "It’s today: {event}"
+    },
+    "title": {
+      "REMINDER_J7": "One week to go",
+      "REMINDER_J1": "It’s tomorrow",
+      "REMINDER_J0": "It’s today"
+    },
+    "body": "{count, plural, one {Your ticket is ready: show its QR code at the entrance.} other {Your # tickets are ready: show one QR code per person at the entrance.}}",
+    "cta": "See my tickets"
+  },
+  "automation": {
+    "POST_EVENT": {
+      "title": "Thanks for being there",
+      "preheader": "The next date is coming: be the first to know.",
+      "preheaderAlone": "Thank you for being with us."
+    },
+    "LAST_TICKETS": {
+      "title": "Last seats",
+      "preheader": "Less than 10% of the seats are left. Book yours.",
+      "cta": "Book my seat"
+    },
+    "cardCta": "See the event"
+  },
+  "campaign": {
+    "cardCta": "Book"
+  },
+  "campaignCancelled": {
+    "subject": "Campaign cancelled: {name}",
+    "preheader": "It will not be sent.",
+    "title": "Campaign cancelled",
+    "body": "The campaign “{name}” was scheduled for a cancelled event: it will not be sent.",
+    "cta": "See campaigns"
+  }
+}

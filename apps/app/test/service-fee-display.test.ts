@@ -83,9 +83,11 @@ describe("frais de service montrés à l'acheteur (RG-FEE-22, RG-FEE-23)", () =>
       vat: "0,14 €",
       rate: "21 %",
     };
+    /* Le gabarit pose les espaces insécables du français (avant « : », entre un nombre et « € ») : comparées en espaces. */
+    const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
     for (const locale of ["fr", "en", "es", "de", "it", "pt", "nl"] as const) {
       const mail = orderConfirmationEmail({ ...base, locale, serviceFee: fee });
-      for (const part of [mail.text, mail.html]) {
+      for (const part of [mail.text, mail.html].map(plain)) {
         expect(part).toContain("10,00 €");
         expect(part).toContain("0,79 €");
         expect(part).toContain("10,79 €");
@@ -98,11 +100,11 @@ describe("frais de service montrés à l'acheteur (RG-FEE-22, RG-FEE-23)", () =>
         locale,
         serviceFee: { ...fee, vat: null, rate: null },
       });
-      expect(horsUnion.text).not.toContain("0,14 €");
+      expect(plain(horsUnion.text)).not.toContain("0,14 €");
       expect(horsUnion.text).toContain("Evoly Solutions");
       // sans frais (billet gratuit, offre Partenaire) : ni ligne ni note
       const sans = orderConfirmationEmail({ ...base, locale });
-      expect(sans.text).not.toContain(": 0,79 €"); // « 10,79 € », le total, reste
+      expect(plain(sans.text)).not.toContain(": 0,79 €"); // « 10,79 € », le total, reste
       expect(sans.text).not.toContain("BE0123456789");
     }
     const fr = orderConfirmationEmail({
@@ -110,7 +112,8 @@ describe("frais de service montrés à l'acheteur (RG-FEE-22, RG-FEE-23)", () =>
       locale: "fr",
       serviceFee: fee,
     });
-    expect(fr.text).toContain("Billets : 10,00 €");
-    expect(fr.text).toContain("Frais de service : 0,79 €");
+    // la ligne des billets garde son libellé ; son montant suit entre parenthèses dans la version texte
+    expect(plain(fr.text)).toContain("Billets : 1 × Entrée (10,00 €)");
+    expect(plain(fr.text)).toContain("Frais de service : 0,79 €");
   });
 });

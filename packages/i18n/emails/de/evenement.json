@@ -1,0 +1,73 @@
+{
+  "waitlist": {
+    "joined": {
+      "subject": "{event}: Sie stehen auf der Warteliste",
+      "preheader": "Sobald ein Platz frei wird, schreiben wir Ihnen.",
+      "title": "Sie stehen auf der Warteliste",
+      "body": "Der Tarif {ticketType} ist ausverkauft. Sobald ein Platz frei wird, schreiben wir Ihnen, in der Reihenfolge der Anmeldung."
+    },
+    "offer": {
+      "subject": "{event}: {count, plural, one {Ein Platz ist} other {# Plätze sind}} für Sie frei geworden",
+      "preheader": "Für Sie reserviert bis {until}.",
+      "title": "{count, plural, one {Ein Platz ist} other {# Plätze sind}} für Sie frei geworden",
+      "body": "{count, plural, one {Ein Platz zum Tarif {ticketType} ist für Sie reserviert.} other {# Plätze zum Tarif {ticketType} sind für Sie reserviert.}}",
+      "until": "Reserviert bis {until}.",
+      "next": "Danach {count, plural, one {wird er} other {werden sie}} der nächsten Person angeboten.",
+      "cta": "{count, plural, one {Meinen Platz sichern} other {Meine Plätze sichern}}"
+    },
+    "resale": {
+      "subject": "{event}: Ein Platz wird für Sie weiterverkauft",
+      "preheader": "Wer zuerst kauft, bekommt ihn.",
+      "title": "Ein Platz wird für Sie weiterverkauft",
+      "body": "Ein Käufer bietet einen Platz zum Tarif {ticketType} zum Weiterverkauf an. Die Personen auf der Warteliste sehen ihn zuerst: Wer zuerst kauft, bekommt ihn.",
+      "until": "Bis {until} der Warteliste vorbehalten.",
+      "cta": "Platz ansehen"
+    },
+    "today": "heute um {time}",
+    "tomorrow": "morgen um {time}"
+  },
+  "alert": {
+    "subject": "{event}: Tickets sind im Verkauf",
+    "preheader": "Sie wollten benachrichtigt werden.",
+    "title": "Der Verkauf hat begonnen",
+    "body": "Sie wollten benachrichtigt werden.",
+    "cta": "Tickets ansehen"
+  },
+  "reminder": {
+    "subject": {
+      "REMINDER_J7": "Noch eine Woche: {event}",
+      "REMINDER_J1": "Morgen ist es so weit: {event}",
+      "REMINDER_J0": "Heute ist es so weit: {event}"
+    },
+    "title": {
+      "REMINDER_J7": "Noch eine Woche",
+      "REMINDER_J1": "Morgen ist es so weit",
+      "REMINDER_J0": "Heute ist es so weit"
+    },
+    "body": "{count, plural, one {Ihr Ticket ist bereit: Zeigen Sie seinen QR-Code am Eingang vor.} other {Ihre # Tickets sind bereit: Zeigen Sie am Eingang einen QR-Code pro Person vor.}}",
+    "cta": "Meine Tickets ansehen"
+  },
+  "automation": {
+    "POST_EVENT": {
+      "title": "Danke, dass Sie dabei waren",
+      "preheader": "Der nächste Termin kommt: Erfahren Sie es zuerst.",
+      "preheaderAlone": "Schön, dass Sie da waren."
+    },
+    "LAST_TICKETS": {
+      "title": "Letzte Plätze",
+      "preheader": "Es sind weniger als 10 % der Plätze frei. Sichern Sie sich Ihren.",
+      "cta": "Meinen Platz sichern"
+    },
+    "cardCta": "Veranstaltung ansehen"
+  },
+  "campaign": {
+    "cardCta": "Buchen"
+  },
+  "campaignCancelled": {
+    "subject": "Kampagne abgesagt: {name}",
+    "preheader": "Sie wird nicht versendet.",
+    "title": "Kampagne abgesagt",
+    "body": "Die Kampagne „{name}“ war für eine abgesagte Veranstaltung geplant: Sie wird nicht versendet.",
+    "cta": "Kampagnen ansehen"
+  }
+}

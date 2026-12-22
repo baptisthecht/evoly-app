@@ -112,11 +112,16 @@ export async function notifyPublishedEvents(now = new Date()) {
       data: { publishNotifiedAt: now },
     });
     if (claimed.count === 0) continue; // déjà pris par une exécution parallèle
-    await notify(e.organizationId, "EVENT_PUBLISHED", {
-      title: e.title,
-      body: "Votre événement est maintenant public : sa page est en ligne.",
-      link: `/events/${e.id}`,
-    });
+    await notify(
+      e.organizationId,
+      "EVENT_PUBLISHED",
+      {
+        title: e.title,
+        body: "Votre événement est maintenant public : sa page est en ligne.",
+        link: `/events/${e.id}`,
+      },
+      { notice: { type: "EVENT_PUBLISHED", event: e.title } },
+    );
     notified++;
   }
   return notified;

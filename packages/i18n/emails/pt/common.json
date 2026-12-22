@@ -1,0 +1,32 @@
+{
+  "common": {
+    "hello": "Olá {name},",
+    "helloAnonymous": "Olá,",
+    "linkFallback": "O botão não funciona? Copie este link para o seu navegador: {url}",
+    "footer": {
+      "by": "Organizado por {organization}.",
+      "byAddress": "Organizado por {organization}, {address}.",
+      "askEvent": "Dúvidas sobre o evento? {contact}.",
+      "ticketing": "Bilheteira de {organization}.",
+      "ask": "Dúvidas? {contact}.",
+      "soldBy": "Vendido por {organization}.",
+      "soldByAddress": "Vendido por {organization}, {address}.",
+      "askOrder": "Dúvidas sobre a sua encomenda? {contact}.",
+      "orgAddress": "{organization}, {address}.",
+      "orgName": "{organization}.",
+      "reminders": "Recebe este e-mail porque tem um bilhete para {event}. <link>Deixar de receber lembretes deste evento</link>.",
+      "marketing": "Recebe este e-mail porque aceitou receber as novidades de {organization}. <link>Cancelar a subscrição</link>.",
+      "waitlist": "Recebe este e-mail porque está na lista de espera de {event}. <link>Sair da lista de espera</link>.",
+      "alert": "Recebe este e-mail porque pediu para ser avisado da abertura das vendas deste evento. Não receberá outras mensagens sobre o assunto. <link>Eliminar o meu aviso</link>.",
+      "poweredBy": "Bilheteira com tecnologia <link>Evoly</link>.",
+      "create": "Também organiza eventos? <link>Crie a sua bilheteira</link>.",
+      "evoly": "Evoly Solutions, Mouscron (Belgique). Dúvidas? hello@evoly.me.",
+      "evolyLegal": "Evoly Solutions, Mouscron (Belgique), BCE 1043.315.766. Dúvidas? hello@evoly.me.",
+      "admin": "Recebe este e-mail porque administra {organization} na Evoly. <link>Escolher os e-mails que recebe</link>.",
+      "owner": "Recebe este e-mail porque é proprietário de {organization} na Evoly.",
+      "news": "Recebe a newsletter da Evoly porque organiza eventos com a Evoly. <link>Cancelar a subscrição</link>.",
+      "internal": "E-mail interno, enviado para o endereço de suporte da Evoly."
+    },
+    "online": "Online: <link>{url}</link>"
+  }
+}

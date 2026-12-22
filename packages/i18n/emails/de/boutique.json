@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "Meine Bestellung ansehen",
+    "order": "Bestellung {reference}",
+    "reference": "Referenz",
+    "pickup": "Abholung",
+    "line": "{quantity} × {name}",
+    "shipping": "Versand",
+    "total": "Bezahlt",
+    "vat": "davon {list}",
+    "vatRate": "MwSt. {rate} %: {amount}",
+    "deliverTo": "Lieferung an",
+    "orderConfirmed": {
+      "subject": "Ihre Bestellung bei {organization}",
+      "preheader": "Bestellung {reference} · {total}",
+      "title": "Vielen Dank für Ihre Bestellung",
+      "introPickup": "{organization} bereitet Ihre Bestellung vor. Sie erhalten eine E-Mail, sobald sie zur Abholung bereitliegt.",
+      "introShipping": "{organization} bereitet Ihre Bestellung vor. Beim Versand erhalten Sie den Link zur Sendungsverfolgung per E-Mail.",
+      "withdrawal": "Widerrufsrecht: Sie können innerhalb von 14 Tagen nach Erhalt Ihrer Produkte widerrufen, über die Seite Ihrer Bestellung.",
+      "outroPickup": "Bewahren Sie diese E-Mail auf: Der Link öffnet Ihre Bestellung, den Beleg und den Abholcode.",
+      "outroShipping": "Bewahren Sie diese E-Mail auf: Der Link öffnet Ihre Bestellung, den Beleg und die Sendungsverfolgung."
+    },
+    "orderReady": {
+      "subject": "Ihre Bestellung liegt bereit: {organization}",
+      "preheader": "Abholung: {point}. {instructions}",
+      "preheaderPoint": "Abholung: {point}.",
+      "title": "Ihre Bestellung liegt bereit",
+      "intro": "Sie können sie abholen, indem Sie den QR-Code Ihrer Bestellung zeigen.",
+      "cta": "Meinen Abholcode ansehen"
+    },
+    "orderShipped": {
+      "subject": "Ihre Bestellung ist unterwegs: {organization}",
+      "preheader": "Versandt mit {carrier}.",
+      "title": "Ihre Bestellung ist unterwegs",
+      "intro": "{organization} hat Ihre Bestellung mit {carrier} verschickt.",
+      "cta": "Mein Paket verfolgen",
+      "tracking": "Sendungsnummer",
+      "order": "Ihre Bestellung"
+    },
+    "orderRefunded": {
+      "subject": "Erstattung Ihrer Bestellung {reference}",
+      "preheader": "{amount} erstattet.",
+      "title": "Erstattung erfolgt",
+      "intro": "{organization} hat Ihnen {amount} erstattet. Der Betrag erscheint in einigen Tagen auf Ihrem Konto."
+    },
+    "withdrawal": {
+      "subject": "Widerruf erfasst: {reference}",
+      "preheader": "Erstattung, sobald die Produkte zurück sind.",
+      "title": "Widerruf erfasst",
+      "intro": "Ihr Antrag wurde an {organization} übermittelt. Bringen oder senden Sie die Produkte im Originalzustand zurück: Sie erhalten die Erstattung, sobald sie zurück sind, spätestens nach 14 Tagen."
+    }
+  }
+}

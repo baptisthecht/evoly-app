@@ -1,8 +1,11 @@
 import "server-only";
 import { effectivePlan, humanCode } from "@evoly/core";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
+import { EVOLY_REPLY_TO } from "./email/kit";
+import { referralRewardedEmail } from "./email/legacyMails";
 import { sendEmail } from "./email/send";
 
 export const REFERRAL_COOKIE = "evoly_ref";
@@ -98,7 +101,13 @@ export async function qualifyReferral(
     where: { referredOrgId: referredOrganizationId },
     include: {
       referrerOrg: {
-        select: { id: true, name: true, status: true, subscription: true },
+        select: {
+          id: true,
+          name: true,
+          locale: true,
+          status: true,
+          subscription: true,
+        },
       },
       referredOrg: { select: { name: true } },
     },
@@ -178,15 +187,22 @@ export async function qualifyReferral(
     where: { organizationId: r.referrerOrgId, role: { systemKey: "OWNER" } },
     include: { user: { select: { email: true } } },
   });
-  if (owner)
+  if (owner) {
+    // dans la langue du parrain ; une réponse arrive au support
+    const locale = toLocale(r.referrerOrg.locale);
     await sendEmail({
+      ...referralRewardedEmail({
+        locale,
+        organizationName: r.referrerOrg.name,
+        referredName: r.referredOrg?.name ?? null,
+      }),
       to: owner.user.email,
       template: "referral.rewarded",
       category: "SERVICE",
       organizationId: r.referrerOrgId,
-      subject: "Un mois de Pro offert grâce à votre parrainage",
-      text: `Bonne nouvelle : ${r.referredOrg?.name ?? "l'organisation que vous avez parrainée"} a réalisé sa première vente. Votre organisation profite d'un mois de Pro supplémentaire.\n\nMerci !\nEvoly`,
-      html: `<p>Bonne nouvelle : <strong>${(r.referredOrg?.name ?? "l'organisation que vous avez parrainée").replace(/</g, "&lt;")}</strong> a réalisé sa première vente.</p><p>Votre organisation profite d'un mois de Pro supplémentaire.</p><p>Merci !<br>Evoly</p>`,
+      locale,
+      replyTo: EVOLY_REPLY_TO,
     }).catch(() => undefined);
+  }
   return true;
 }

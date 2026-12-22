@@ -277,11 +277,16 @@ export async function syncMollieAccount(
     mollie = await mollieForOrganization(organizationId);
   } catch (e) {
     if (e instanceof CoreError && e.code === "MOLLIE_RECONNECT_REQUIRED") {
-      await notify(organizationId, "MOLLIE_ACTION_REQUIRED", {
-        title: "Compte Mollie",
-        body: "Votre compte Mollie n'est plus relié à Evoly : reliez-le de nouveau pour continuer à vendre des billets payants.",
-        link: "/settings/payments",
-      });
+      await notify(
+        organizationId,
+        "MOLLIE_ACTION_REQUIRED",
+        {
+          title: "Compte Mollie",
+          body: "Votre compte Mollie n'est plus relié à Evoly : reliez-le de nouveau pour continuer à vendre des billets payants.",
+          link: "/settings/payments",
+        },
+        { notice: { type: "MOLLIE_ACTION_REQUIRED", disconnected: true } },
+      );
       return db.mollieAccount.findUnique({ where: { organizationId } });
     }
     throw e;
@@ -318,11 +323,16 @@ export async function syncMollieAccount(
       { organization_id: organizationId },
     );
   if (mollieReady(before) && !mollieReady(after))
-    await notify(organizationId, "MOLLIE_ACTION_REQUIRED", {
-      title: "Compte Mollie",
-      body: "Mollie demande des informations pour que les paiements et les virements continuent.",
-      link: "/settings/payments",
-    });
+    await notify(
+      organizationId,
+      "MOLLIE_ACTION_REQUIRED",
+      {
+        title: "Compte Mollie",
+        body: "Mollie demande des informations pour que les paiements et les virements continuent.",
+        link: "/settings/payments",
+      },
+      { notice: { type: "MOLLIE_ACTION_REQUIRED" } },
+    );
   return after;
 }
 

@@ -1,4 +1,4 @@
-import { pick, toLocale } from "@evoly/i18n";
+import { toLocale } from "@evoly/i18n";
 import "server-only";
 import { CoreError, generateBlock, type BlockSpec, PALETTE } from "@evoly/core";
 import { db } from "@/lib/db";
@@ -10,7 +10,7 @@ import { uploadImage } from "./brand";
 import { deletePublicFile } from "./storage";
 import { emailBrandFor } from "./email/brand";
 import { sendEmail } from "./email/send";
-import { seatChangedEmail } from "./email/templates";
+import { mailEvent, seatChangedEmail, seatName } from "./email/afterSaleMails";
 import { ticketsUrl } from "./orders";
 
 /** Section 9.9 : éditeur visuel du plan de salle (blocs, places, catégories). */
@@ -514,18 +514,6 @@ function holderOf(t: TicketHolder) {
     entered: t.checkedInAt !== null,
   };
 }
-const SEAT_NAME = {
-  fr: (r: string, l: string) => `rang ${r}, place ${l}`,
-  en: (r: string, l: string) => `row ${r}, seat ${l}`,
-  es: (r: string, l: string) => `fila ${r}, plaza ${l}`,
-  de: (r: string, l: string) => `Reihe ${r}, Platz ${l}`,
-  it: (r: string, l: string) => `fila ${r}, posto ${l}`,
-  pt: (r: string, l: string) => `fila ${r}, lugar ${l}`,
-  nl: (r: string, l: string) => `rij ${r}, plaats ${l}`,
-};
-const seatName = (row: string, label: string, locale: string) =>
-  pick(SEAT_NAME, locale)(row, label);
-
 /**
  * Change un billet de place : place libre de la même catégorie, prise en une transaction (refusée si elle vient
  * d'être prise), ancienne place libérée. Le titulaire reçoit un e-mail avec le lien vers son billet mis à jour.
@@ -577,10 +565,10 @@ export async function moveTicketSeat(
   const locale = toLocale(order.buyerLocale); // langue de l'acheteur : e-mail et noms de places dans les 7 langues
   const brand = await emailBrandFor(order.organizationId);
   const mail = seatChangedEmail({
+    ...mailEvent(order.event, locale),
     brand,
     locale,
     organizationName: order.organization.name,
-    eventTitle: order.event.title,
     firstName: ticket.holderFirstName ?? order.buyerFirstName,
     from: seatName(from.row.name, from.label, locale),
     to: seatName(to.row.name, to.label, locale),

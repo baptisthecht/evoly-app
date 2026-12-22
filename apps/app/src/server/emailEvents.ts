@@ -1,8 +1,11 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { complaintRateExceeded } from "@evoly/core";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { audit } from "./audit";
+import { marketingSuspendedEmail } from "./email/accountMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 
 /** Vérification d'un webhook Resend (format Svix) : HMAC-SHA256 de « id.horodatage.corps », horodatage à 5 minutes près. */
@@ -178,18 +181,25 @@ async function checkComplaintRate(organizationId: string, now: Date) {
       where: { organizationId, role: { systemKey: "OWNER" } },
       include: {
         user: { select: { email: true, name: true } },
-        organization: { select: { name: true } },
+        organization: { select: { name: true, locale: true } },
       },
     });
-    if (owner)
+    if (owner) {
+      const locale = toLocale(owner.organization.locale);
       await sendEmail({
         to: owner.user.email,
+        ...marketingSuspendedEmail({
+          locale,
+          organizationName: owner.organization.name,
+          // nom entier du compte, comme les e-mails de l'abonnement
+          firstName: owner.user.name.trim(),
+        }),
         template: "marketing.suspended",
         category: "SERVICE",
         organizationId,
-        subject: `Envois marketing suspendus pour ${owner.organization.name}`,
-        text: `Bonjour ${owner.user.name},\n\nTrop de destinataires ont signalé vos e-mails marketing comme indésirables (plus de 0,3 % sur 30 jours). Vos campagnes et e-mails automatiques marketing sont suspendus ; les e-mails liés aux achats et les rappels continuent. Répondez à cet e-mail pour faire le point avec nous.\n\nEvoly`,
-        html: `<p>Bonjour ${owner.user.name.replace(/</g, "&lt;")},</p><p>Trop de destinataires ont signalé vos e-mails marketing comme indésirables (plus de 0,3 % sur 30 jours). Vos campagnes et e-mails automatiques marketing sont <strong>suspendus</strong> ; les e-mails liés aux achats et les rappels continuent.</p><p>Répondez à cet e-mail pour faire le point avec nous.</p><p>Evoly</p>`,
+        replyTo: EVOLY_REPLY_TO,
+        locale,
       }).catch(() => undefined);
+    }
   }
 }

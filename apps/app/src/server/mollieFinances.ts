@@ -122,11 +122,21 @@ export async function syncMollieChargebacks(input: {
       update: data,
     });
     if (!existed && !c.reversedAt)
-      await notify(input.organizationId, "DISPUTE_OPENED", {
-        title: "Litige ouvert",
-        body: `Un acheteur conteste un paiement de ${formatMoney(amountMinor, c.amount.currency, "fr")}. Répondez dans Mollie.`,
-        link: "/finances",
-      });
+      await notify(
+        input.organizationId,
+        "DISPUTE_OPENED",
+        {
+          title: "Litige ouvert",
+          body: `Un acheteur conteste un paiement de ${formatMoney(amountMinor, c.amount.currency, "fr")}. Répondez dans Mollie.`,
+          link: "/finances",
+        },
+        {
+          notice: {
+            type: "DISPUTE_OPENED",
+            amount: { minor: amountMinor, currency: c.amount.currency },
+          },
+        },
+      );
   }
 }
 
@@ -155,11 +165,24 @@ export async function notifyFailedSettlements(): Promise<number> {
         (s) => s.status === "failed",
       );
       if (!failed || failed.id === a.failedSettlementNotifiedId) continue;
-      await notify(a.organizationId, "PAYOUT_FAILED", {
-        title: "Virement échoué",
-        body: `Mollie n'a pas pu verser ${formatMoney(Math.abs(fromMollieAmount(failed.amount)), failed.amount.currency, "fr")} sur votre compte bancaire. Vérifiez votre compte bancaire dans Mollie.`,
-        link: "/finances",
-      });
+      await notify(
+        a.organizationId,
+        "PAYOUT_FAILED",
+        {
+          title: "Virement échoué",
+          body: `Mollie n'a pas pu verser ${formatMoney(Math.abs(fromMollieAmount(failed.amount)), failed.amount.currency, "fr")} sur votre compte bancaire. Vérifiez votre compte bancaire dans Mollie.`,
+          link: "/finances",
+        },
+        {
+          notice: {
+            type: "PAYOUT_FAILED",
+            amount: {
+              minor: Math.abs(fromMollieAmount(failed.amount)),
+              currency: failed.amount.currency,
+            },
+          },
+        },
+      );
       await db.mollieAccount.update({
         where: { id: a.id },
         data: { failedSettlementNotifiedId: failed.id },

@@ -1,0 +1,32 @@
+{
+  "common": {
+    "hello": "Hallo {name},",
+    "helloAnonymous": "Hallo,",
+    "linkFallback": "Werkt de knop niet? Kopieer deze link in je browser: {url}",
+    "footer": {
+      "by": "Georganiseerd door {organization}.",
+      "byAddress": "Georganiseerd door {organization}, {address}.",
+      "askEvent": "Vragen over het evenement? {contact}.",
+      "ticketing": "Ticketverkoop van {organization}.",
+      "ask": "Vragen? {contact}.",
+      "soldBy": "Verkocht door {organization}.",
+      "soldByAddress": "Verkocht door {organization}, {address}.",
+      "askOrder": "Vragen over je bestelling? {contact}.",
+      "orgAddress": "{organization}, {address}.",
+      "orgName": "{organization}.",
+      "reminders": "Je ontvangt deze e-mail omdat je een ticket hebt voor {event}. <link>Geen herinneringen meer voor dit evenement</link>.",
+      "marketing": "Je ontvangt deze e-mail omdat je ermee hebt ingestemd nieuws van {organization} te ontvangen. <link>Uitschrijven</link>.",
+      "waitlist": "Je ontvangt deze e-mail omdat je op de wachtlijst staat voor {event}. <link>De wachtlijst verlaten</link>.",
+      "alert": "Je ontvangt deze e-mail omdat je wilde weten wanneer de verkoop voor dit evenement start. Je krijgt hierover geen ander bericht. <link>Mijn melding verwijderen</link>.",
+      "poweredBy": "Ticketverkoop door <link>Evoly</link>.",
+      "create": "Organiseer je ook evenementen? <link>Maak je ticketing aan</link>.",
+      "evoly": "Evoly Solutions, Mouscron (Belgique). Vragen? hello@evoly.me.",
+      "evolyLegal": "Evoly Solutions, Mouscron (Belgique), KBO 1043.315.766. Vragen? hello@evoly.me.",
+      "admin": "Je ontvangt deze e-mail omdat je {organization} beheert op Evoly. <link>Kiezen welke e-mails je ontvangt</link>.",
+      "owner": "Je ontvangt deze e-mail omdat je eigenaar bent van {organization} op Evoly.",
+      "news": "Je ontvangt de nieuwsbrief van Evoly omdat je evenementen organiseert met Evoly. <link>Uitschrijven</link>.",
+      "internal": "Interne e-mail, verstuurd naar het supportadres van Evoly."
+    },
+    "online": "Online: <link>{url}</link>"
+  }
+}

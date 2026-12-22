@@ -2,17 +2,21 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { CoreError } from "@evoly/core";
 import type { Prisma } from "@evoly/db";
-import { formatDateTime, toLocale } from "@evoly/i18n";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { safeError } from "@/lib/redact";
 import { emailBrandFor } from "./email/brand";
-import { sendEmail } from "./email/send";
+import { eventImage } from "./email/cover";
 import {
+  EVENT_FACTS_SELECT,
+  eventFacts,
+  untilText,
   waitlistJoinedEmail,
   waitlistOfferEmail,
   waitlistResaleEmail,
-} from "./email/templates";
+} from "./email/eventMails";
+import { sendEmail } from "./email/send";
 import { resaleShortUrl } from "./resale";
 import { eventPublicUrl } from "./urls";
 import type { OrgContext } from "./context";
@@ -123,6 +127,7 @@ export async function joinWaitlist(
       maxPerOrder: true,
       event: {
         select: {
+          ...EVENT_FACTS_SELECT,
           title: true,
           organizationId: true,
           maxTicketsPerOrder: true,
@@ -179,11 +184,14 @@ export async function joinWaitlist(
           consentAt: now,
         },
       });
+  const brand = await emailBrandFor(tt.event.organizationId).catch(() => null);
   const mail = waitlistJoinedEmail({
-    brand: await emailBrandFor(tt.event.organizationId).catch(() => null),
+    brand,
     locale: lang,
     organizationName: tt.event.organization.name,
     eventTitle: tt.event.title,
+    ...eventFacts(tt.event, lang),
+    image: eventImage(tt.event),
     ticketTypeName: tt.name,
     unsubscribeUrl: unsubscribeUrl(entry.token),
   });
@@ -192,10 +200,12 @@ export async function joinWaitlist(
     subject: mail.subject,
     html: mail.html,
     text: mail.text,
+    locale: lang,
     category: "SERVICE",
     template: "waitlist.joined",
     organizationId: tt.event.organizationId,
     fromName: tt.event.organization.name,
+    replyTo: brand?.replyTo,
   }).catch((err) =>
     console.error(
       "inscription à la liste d'attente : e-mail non envoyé",
@@ -266,10 +276,10 @@ async function sendOffer(entryId: string) {
       ticketType: { select: { name: true } },
       event: {
         select: {
+          ...EVENT_FACTS_SELECT,
           title: true,
           slug: true,
           subdomain: true,
-          timezone: true,
           organizationId: true,
           organization: { select: { name: true, slug: true, subdomain: true } },
         },
@@ -277,14 +287,23 @@ async function sendOffer(entryId: string) {
     },
   });
   const locale = toLocale(e.locale);
+  const brand = await emailBrandFor(e.event.organizationId).catch(() => null);
   const mail = waitlistOfferEmail({
-    brand: await emailBrandFor(e.event.organizationId).catch(() => null),
+    brand,
     locale,
     organizationName: e.event.organization.name,
     eventTitle: e.event.title,
+    ...eventFacts(e.event, locale),
+    image: eventImage(e.event),
     ticketTypeName: e.ticketType.name,
     quantity: e.offeredQuantity ?? e.quantity,
-    until: formatDateTime(e.offerExpiresAt!, e.event.timezone, locale),
+    // « aujourd'hui à 21:44 » : l'offre vient d'être faite, au moment noté dans offeredAt
+    until: untilText(
+      e.offerExpiresAt!,
+      e.offeredAt ?? new Date(),
+      e.event.timezone,
+      locale,
+    ),
     url: `${eventPublicUrl(e.event.organization, e.event)}?attente=${e.token}`,
     unsubscribeUrl: unsubscribeUrl(e.token),
   });
@@ -293,10 +312,12 @@ async function sendOffer(entryId: string) {
     subject: mail.subject,
     html: mail.html,
     text: mail.text,
+    locale,
     category: "TRANSACTIONAL",
     template: "waitlist.offer",
     organizationId: e.event.organizationId,
     fromName: e.event.organization.name,
+    replyTo: brand?.replyTo,
   });
 }
 
@@ -425,8 +446,8 @@ export async function offerResaleToWaitlist(
       },
       event: {
         select: {
+          ...EVENT_FACTS_SELECT,
           title: true,
-          timezone: true,
           organizationId: true,
           resaleWaitlistFirst: true,
           resaleWaitlistMinutes: true,
@@ -460,8 +481,10 @@ export async function offerResaleToWaitlist(
       locale,
       organizationName: l.event.organization.name,
       eventTitle: l.event.title,
+      ...eventFacts(l.event, locale),
+      image: eventImage(l.event),
       ticketTypeName: l.ticket.ticketType.name,
-      until: formatDateTime(until, l.event.timezone, locale),
+      until: untilText(until, now, l.event.timezone, locale),
       url: resaleShortUrl(l.linkCode),
       unsubscribeUrl: unsubscribeUrl(w.token),
     });
@@ -470,10 +493,12 @@ export async function offerResaleToWaitlist(
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
+      locale,
       category: "SERVICE",
       template: "waitlist.resale",
       organizationId: l.event.organizationId,
       fromName: l.event.organization.name,
+      replyTo: brand?.replyTo,
     }).catch((err) =>
       console.error(
         "revente proposée à la liste d'attente : e-mail non envoyé",

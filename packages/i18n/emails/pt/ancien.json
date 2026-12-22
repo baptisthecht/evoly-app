@@ -1,0 +1,61 @@
+{
+  "subscription": {
+    "cta": "Gerir a minha subscrição",
+    "STARTED": {
+      "subject": "Bem-vindo ao Evoly Pro",
+      "lead": "A sua organização está agora no Pro: comissão com um máximo de 1 € por bilhete, preços dinâmicos, marca própria e equipa.",
+      "body": "Pode gerir a sua subscrição a qualquer momento."
+    },
+    "SCHEDULED": {
+      "subject": "A sua subscrição Evoly Pro está registada",
+      "lead": "O seu meio de pagamento está registado{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Nada a pagar antes de {nextDate}: nesse dia serão cobrados {nextAmount}, e depois em cada renovação. Os {amount} de verificação são-lhe reembolsados. Pode mudar a periodicidade ou cancelar a qualquer momento na página Subscrição."
+    },
+    "FIRST_CHARGE": {
+      "subject": "Primeira cobrança Evoly Pro a {nextDate}",
+      "lead": "O seu período atual termina a {nextDate}: serão então cobrados {nextAmount}{withMethod, select, yes { ({method})} other {}}, e depois em cada renovação.",
+      "body": "Para mudar a periodicidade ou cancelar, vá à página Subscrição antes dessa data."
+    },
+    "RENEWAL_NOTICE": {
+      "subject": "A sua subscrição Pro renova-se a {nextDate}",
+      "lead": "Serão cobrados {nextAmount} a {nextDate}{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Para mudar a periodicidade ou cancelar, vá à página Subscrição antes dessa data."
+    },
+    "INVOICE": {
+      "subject": "A sua fatura Evoly Pro {number}",
+      "lead": "Obrigado pelo seu pagamento de {amount}.",
+      "body": "A fatura vai em anexo a este e-mail e continua disponível na página Subscrição.",
+      "next": "Próximo pagamento a {nextDate}: {nextAmount}{withMethod, select, yes { ({method})} other {}}."
+    },
+    "PAYMENT_FAILED": {
+      "subject": "O pagamento da sua subscrição Pro falhou",
+      "lead": "Vamos tentar de novo automaticamente.",
+      "body": "Para evitar o regresso ao Free, 7 dias depois da primeira falha, pague ou mude de meio de pagamento na página Subscrição."
+    },
+    "PRO_ENDING": {
+      "subject": "O seu Pro termina daqui a 3 dias",
+      "lead": "Para manter o Pro, subscreva na página Subscrição: o seu primeiro período pago começará quando este terminar.",
+      "body": "Caso contrário, a sua organização regressa ao Free, sem perder nada."
+    },
+    "ENDED": {
+      "subject": "A sua organização voltou ao Free",
+      "lead": "Nada é eliminado: os seus eventos, as definições da marca e os escalões de preço são mantidos.",
+      "body": "A comissão volta a ter um máximo de 2,50 €, a marca Evoly aparece, os escalões dos eventos publicados continuam a aplicar-se mas já não podem ser alterados, e os membros que não sejam o proprietário perdem o acesso. Tudo volta ao passar de novo a Pro."
+    }
+  },
+  "venue": {
+    "subject": "Espaço parceiro: {amount} transferidos para a sua conta",
+    "preheader": "A sua parte da comissão da Evoly.",
+    "title": "{amount} transferidos para a sua conta",
+    "intro": "Acabámos de lhe transferir {amount}: a sua parte da comissão da Evoly sobre os eventos organizados na sua sala. A fatura de autofaturação vai em anexo; o detalhe por mês está na página Subscrição."
+  },
+  "referral": {
+    "subject": "Um mês de Pro grátis graças à sua recomendação",
+    "preheader": "{name} fez a primeira venda.",
+    "preheaderUnnamed": "A organização que recomendou fez a primeira venda.",
+    "title": "Um mês de Pro grátis",
+    "intro": "Boas notícias: {name} fez a primeira venda. A sua organização recebe um mês de Pro a mais.",
+    "introUnnamed": "Boas notícias: a organização que recomendou fez a primeira venda. A sua organização recebe um mês de Pro a mais.",
+    "thanks": "Obrigado!"
+  }
+}

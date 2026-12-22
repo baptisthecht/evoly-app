@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "Voir ma commande",
+    "order": "Commande {reference}",
+    "reference": "Référence",
+    "pickup": "Retrait",
+    "line": "{quantity} × {name}",
+    "shipping": "Livraison",
+    "total": "Total payé",
+    "vat": "dont {list}",
+    "vatRate": "TVA {rate} % : {amount}",
+    "deliverTo": "Livraison à",
+    "orderConfirmed": {
+      "subject": "Votre commande chez {organization}",
+      "preheader": "Commande {reference} · {total}",
+      "title": "Merci pour votre commande",
+      "introPickup": "{organization} prépare votre commande. Un e-mail vous préviendra dès qu’elle sera prête à retirer.",
+      "introShipping": "{organization} prépare votre commande. Un e-mail vous donnera le lien de suivi à l’expédition.",
+      "withdrawal": "Droit de rétractation : vous pouvez vous rétracter dans les 14 jours qui suivent la réception de vos produits, depuis la page de votre commande.",
+      "outroPickup": "Gardez cet e-mail : le lien ouvre votre commande, son reçu et son code de retrait.",
+      "outroShipping": "Gardez cet e-mail : le lien ouvre votre commande, son reçu et le suivi de sa livraison."
+    },
+    "orderReady": {
+      "subject": "Votre commande est prête : {organization}",
+      "preheader": "Retrait : {point}, {instructionsLower}",
+      "preheaderPoint": "Retrait : {point}.",
+      "title": "Votre commande est prête",
+      "intro": "Vous pouvez la retirer en montrant le QR code de votre commande.",
+      "cta": "Voir mon code de retrait"
+    },
+    "orderShipped": {
+      "subject": "Votre commande est en route : {organization}",
+      "preheader": "Expédiée avec {carrier}.",
+      "title": "Votre commande est en route",
+      "intro": "{organization} a expédié votre commande avec {carrier}.",
+      "cta": "Suivre mon colis",
+      "tracking": "Numéro de suivi",
+      "order": "Votre commande"
+    },
+    "orderRefunded": {
+      "subject": "Remboursement de votre commande {reference}",
+      "preheader": "{count, plural, one {{amount} remboursé.} other {{amount} remboursés.}}",
+      "title": "Remboursement effectué",
+      "intro": "{organization} vous a remboursé {amount}. Le montant apparaîtra sur votre compte d’ici quelques jours."
+    },
+    "withdrawal": {
+      "subject": "Rétractation enregistrée : {reference}",
+      "preheader": "Remboursé dès le retour des produits.",
+      "title": "Rétractation enregistrée",
+      "intro": "Votre demande est transmise à {organization}. Rapportez ou renvoyez les produits dans leur état d’origine : vous serez remboursé dès leur retour, et au plus tard 14 jours après."
+    }
+  }
+}

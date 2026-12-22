@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  refundEmail,
-  reminderEmail,
-  resaleSellerEmail,
-} from "@/server/email/templates";
+import { refundEmail, resaleSellerEmail } from "@/server/email/afterSaleMails";
+import { reminderEmail } from "@/server/email/eventMails";
 
 // modèles d'e-mails : variantes conditionnelles (motif, bloc personnalisé, logo de la marque, caractères spéciaux neutralisés)
 const base = {
@@ -12,7 +9,7 @@ const base = {
   eventTitle: "Gala de printemps",
   firstName: "Léa",
 };
-const reminder = (custom?: { html: string; text: string } | null) =>
+const reminder = (custom?: unknown) =>
   reminderEmail({
     ...base,
     type: "REMINDER_J1",
@@ -63,13 +60,19 @@ describe("e-mail de remboursement", () => {
 
 describe("e-mail de rappel", () => {
   it("bloc personnalisé de l'organisateur inclus en HTML et en texte ; absent sans bloc", () => {
+    // le contenu de l'éditeur visuel, tel qu'enregistré : le gabarit le met à la charte des e-mails
     const custom = {
-      html: "<p>Vestiaire gratuit à l’entrée</p>",
-      text: "Vestiaire gratuit à l’entrée",
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Vestiaire gratuit à l’entrée" }],
+        },
+      ],
     };
     const m = reminder(custom);
-    expect(m.html).toContain(custom.html);
-    expect(m.text).toContain(custom.text);
+    expect(m.html).toMatch(/<p [^>]*>Vestiaire gratuit à l’entrée<\/p>/);
+    expect(m.text).toContain("Vestiaire gratuit à l’entrée");
     const plain = reminder(null);
     expect(plain.html).not.toContain("Vestiaire gratuit");
     expect(plain.text).not.toContain("Vestiaire gratuit");

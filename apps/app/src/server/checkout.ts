@@ -58,7 +58,11 @@ import {
   serviceFeeVat,
   vatIncluded,
 } from "@evoly/core";
-import { latePaymentRefundEmail } from "./email/templates";
+import {
+  latePaymentRefundEmail,
+  MAIL_EVENT,
+  mailEvent,
+} from "./email/afterSaleMails";
 import { emailBrandFor } from "./email/brand";
 import { sendEmail } from "./email/send";
 import { safeError } from "@/lib/redact";
@@ -1423,7 +1427,7 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
       currency: true,
       buyerEmail: true,
       buyerLocale: true,
-      event: { select: { title: true } },
+      event: { select: MAIL_EVENT },
       organization: { select: { name: true } },
     },
   });
@@ -1435,11 +1439,13 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
   });
   // section 10 : order.late_payment_refunded, pour que l'acheteur comprenne le débit puis le remboursement
   const locale = toLocale(order.buyerLocale);
+  const brand = await emailBrandFor(order.organizationId).catch(() => null);
   const mail = latePaymentRefundEmail({
-    brand: await emailBrandFor(order.organizationId).catch(() => null),
+    ...mailEvent(order.event, locale),
+    brand,
     locale,
     organizationName: order.organization.name,
-    eventTitle: order.event.title,
+    // tout ce qui a été payé, frais de service compris (RG-BUY-02, seule exception à RG-FEE-40)
     amount: formatMoney(
       order.totalMinor + order.serviceFeeMinor,
       order.currency,
@@ -1447,15 +1453,15 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
     ),
   });
   await sendEmail({
+    ...mail,
     to: order.buyerEmail,
-    subject: mail.subject,
-    html: mail.html,
-    text: mail.text,
     category: "SERVICE",
     template: "order.late_payment_refunded",
     organizationId: order.organizationId,
     orderId,
-    fromName: order.organization.name,
+    locale,
+    fromName: brand?.fromName ?? order.organization.name,
+    replyTo: brand?.replyTo,
   }).catch((err) =>
     console.error("e-mail de paiement tardif", orderId, safeError(err)),
   );

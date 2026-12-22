@@ -1,0 +1,32 @@
+{
+  "common": {
+    "hello": "Hallo {name},",
+    "helloAnonymous": "Hallo,",
+    "linkFallback": "Funktioniert die Schaltfläche nicht? Kopieren Sie diesen Link in Ihren Browser: {url}",
+    "footer": {
+      "by": "Veranstaltet von {organization}.",
+      "byAddress": "Veranstaltet von {organization}, {address}.",
+      "askEvent": "Fragen zur Veranstaltung? {contact}.",
+      "ticketing": "Ticketverkauf von {organization}.",
+      "ask": "Fragen? {contact}.",
+      "soldBy": "Verkauft von {organization}.",
+      "soldByAddress": "Verkauft von {organization}, {address}.",
+      "askOrder": "Fragen zu Ihrer Bestellung? {contact}.",
+      "orgAddress": "{organization}, {address}.",
+      "orgName": "{organization}.",
+      "reminders": "Sie erhalten diese E-Mail, weil Sie ein Ticket für {event} haben. <link>Keine Erinnerungen mehr für diese Veranstaltung</link>.",
+      "marketing": "Sie erhalten diese E-Mail, weil Sie zugestimmt haben, Neuigkeiten von {organization} zu erhalten. <link>Abmelden</link>.",
+      "waitlist": "Sie erhalten diese E-Mail, weil Sie auf der Warteliste für {event} stehen. <link>Warteliste verlassen</link>.",
+      "alert": "Sie erhalten diese E-Mail, weil Sie über den Verkaufsstart dieser Veranstaltung informiert werden wollten. Sie erhalten dazu keine weitere Nachricht. <link>Meine Benachrichtigung löschen</link>.",
+      "poweredBy": "Ticketing von <link>Evoly</link>.",
+      "create": "Sie organisieren auch Veranstaltungen? <link>Erstellen Sie Ihr Ticketing</link>.",
+      "evoly": "Evoly Solutions, Mouscron (Belgique). Fragen? hello@evoly.me.",
+      "evolyLegal": "Evoly Solutions, Mouscron (Belgique), ZDU 1043.315.766. Fragen? hello@evoly.me.",
+      "admin": "Sie erhalten diese E-Mail, weil Sie {organization} auf Evoly verwalten. <link>Auswählen, welche E-Mails Sie erhalten</link>.",
+      "owner": "Sie erhalten diese E-Mail, weil Sie Inhaber von {organization} auf Evoly sind.",
+      "news": "Sie erhalten den Evoly-Newsletter, weil Sie Veranstaltungen mit Evoly organisieren. <link>Abmelden</link>.",
+      "internal": "Interne E-Mail, gesendet an die Support-Adresse von Evoly."
+    },
+    "online": "Online: <link>{url}</link>"
+  }
+}

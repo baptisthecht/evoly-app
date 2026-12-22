@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Os seus bilhetes para {event}",
+    "preheader": "Encomenda {reference} · {count, plural, one {# bilhete} other {# bilhetes}} · {when}",
+    "title": "Aqui estão os seus bilhetes!",
+    "intro": "Obrigado pela sua encomenda. {count, plural, one {O seu bilhete segue em anexo a este e-mail, em PDF, e também está à sua espera online.} other {Os seus # bilhetes seguem em anexo a este e-mail, em PDF, e também estão à sua espera online.}}",
+    "cta": "Ver os meus bilhetes",
+    "reference": "Encomenda {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Bilhetes: {line}",
+    "serviceFee": "Taxa de serviço",
+    "total": "Total pago",
+    "free": "Grátis",
+    "outro": "No dia do evento, apresente o código QR de cada bilhete, no telemóvel ou impresso. Este link é pessoal: não o partilhe.",
+    "refund": {
+      "NON_REFUNDABLE": "Reembolso: bilhetes não reembolsáveis, exceto em caso de cancelamento do evento.",
+      "ON_REQUEST": "Reembolso: mediante pedido, analisado pelo organizador.",
+      "ALWAYS": "Reembolso: possível até ao início do evento.",
+      "UNTIL_DEADLINE": "Reembolso: possível até à data limite fixada pelo organizador.",
+      "until": "Reembolso: possível até {deadline}."
+    },
+    "refundFees": {
+      "FULL": "O preço dos bilhetes é reembolsado na totalidade.",
+      "MINUS_FEES": "As taxas de pagamento e de serviço não são reembolsadas."
+    },
+    "feeSeller": "Bilhetes vendidos por {organization}. Taxa de serviço vendida por {seller}: {fee}, dos quais {vat} de IVA ({rate}). Não reembolsável.",
+    "feeSellerNoVat": "Bilhetes vendidos por {organization}. Taxa de serviço vendida por {seller}: {fee}. Não reembolsável."
+  }
+}

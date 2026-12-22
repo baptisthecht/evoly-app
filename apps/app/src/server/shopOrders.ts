@@ -10,7 +10,7 @@ import {
   withdrawalOpen,
 } from "@evoly/core";
 import type { Prisma } from "@evoly/db";
-import { formatMoney, toLocale, type Locale } from "@evoly/i18n";
+import { formatMoney, fromMinor, toLocale, type Locale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { toMollieAmount, type MollieRefund } from "@/lib/mollie";
 import { safeError } from "@/lib/redact";
@@ -91,10 +91,11 @@ export async function afterShopOrderPaid(orderId: string): Promise<void> {
     include: { lines: true, organization: { select: { name: true } } },
   });
   const url = await shopOrderUrl(order.id);
-  await mailBuyer(order, "shop.order_confirmed", (brand, locale) =>
+  await mailBuyer(order, "shop.order_confirmed", (brand, locale, address) =>
     shopOrderConfirmedEmail({
       brand,
       locale,
+      address,
       organizationName: order.organization.name,
       firstName: order.buyerFirstName ?? "",
       reference: order.reference,
@@ -125,7 +126,23 @@ export async function afterShopOrderPaid(orderId: string): Promise<void> {
   });
 }
 
-/** E-mail à l'acheteur, au nom de l'organisation (sa marque, son adresse de réponse), dans sa langue. */
+/** L'adresse de l'organisation, vendeur de la boutique : « Rue des Lumières 12, 5000 Namur » (pied des e-mails). */
+function sellerAddress(o: {
+  addressLine1: string | null;
+  postalCode: string | null;
+  city: string | null;
+}): string | null {
+  return (
+    [o.addressLine1, [o.postalCode, o.city].filter(Boolean).join(" ")]
+      .filter(Boolean)
+      .join(", ") || null
+  );
+}
+
+/**
+ * E-mail à l'acheteur, au nom de l'organisation (sa marque, son adresse de réponse), dans sa langue ; le pied nomme le
+ * vendeur et son adresse.
+ */
 async function mailBuyer(
   order: {
     id: string;
@@ -137,16 +154,23 @@ async function mailBuyer(
   render: (
     brand: Awaited<ReturnType<typeof emailBrandFor>>,
     locale: Locale,
+    address: string | null,
   ) =>
     | Promise<{ subject: string; html: string; text: string }>
     | { subject: string; html: string; text: string },
 ): Promise<void> {
   if (!order.buyerEmail) return;
   try {
-    const brand = await emailBrandFor(order.organizationId);
+    const [brand, seller] = await Promise.all([
+      emailBrandFor(order.organizationId),
+      db.organization.findUniqueOrThrow({
+        where: { id: order.organizationId },
+        select: { addressLine1: true, postalCode: true, city: true },
+      }),
+    ]);
     const locale = toLocale(order.locale);
     await sendEmail({
-      ...(await render(brand, locale)),
+      ...(await render(brand, locale, sellerAddress(seller))),
       to: order.buyerEmail,
       template,
       category: "TRANSACTIONAL",
@@ -277,10 +301,11 @@ export async function markShopOrderReady(ctx: OrgContext, orderId: string) {
   });
   await log(ctx, "shop.order_ready", order.id);
   const url = await shopOrderUrl(order.id);
-  await mailBuyer(order, "shop.order_ready", (brand, locale) =>
+  await mailBuyer(order, "shop.order_ready", (brand, locale, address) =>
     shopOrderReadyEmail({
       brand,
       locale,
+      address,
       organizationName: ctx.organization.name,
       firstName: order.buyerFirstName ?? "",
       reference: order.reference,
@@ -338,10 +363,11 @@ export async function markShopOrderShipped(
   if (done.count === 0) throw new CoreError("SHOP_ORDER_STATE");
   await log(ctx, "shop.order_shipped", order.id, { carrier });
   const url = await shopOrderUrl(order.id);
-  await mailBuyer(order, "shop.order_shipped", (brand, locale) =>
+  await mailBuyer(order, "shop.order_shipped", (brand, locale, address) =>
     shopOrderShippedEmail({
       brand,
       locale,
+      address,
       organizationName: ctx.organization.name,
       firstName: order.buyerFirstName ?? "",
       reference: order.reference,
@@ -484,14 +510,16 @@ export async function refundShopOrder(
     shipping: shippingMinor > 0,
   });
   const url = await shopOrderUrl(order.id);
-  await mailBuyer(order, "shop.order_refunded", (brand, locale) =>
+  await mailBuyer(order, "shop.order_refunded", (brand, locale, address) =>
     shopRefundEmail({
       brand,
       locale,
+      address,
       organizationName: ctx.organization.name,
       firstName: order.buyerFirstName ?? "",
       reference: order.reference,
       amount: formatMoney(amount, order.currency, locale),
+      amountValue: fromMinor(amount, order.currency),
       url,
     }),
   );
@@ -552,16 +580,30 @@ export async function requestShopWithdrawal(
     targetType: "ShopOrder",
     targetId: order.id,
   });
-  await notify(order.organizationId, "SHOP_WITHDRAWAL", {
-    title: `Rétractation : ${order.reference}`,
-    body: `${[order.buyerFirstName, order.buyerLastName].filter(Boolean).join(" ")} se rétracte. Remboursez la commande au retour des produits.`,
-    link: `/shop/orders/${order.id}`,
-  });
+  await notify(
+    order.organizationId,
+    "SHOP_WITHDRAWAL",
+    {
+      title: `Rétractation : ${order.reference}`,
+      body: `${[order.buyerFirstName, order.buyerLastName].filter(Boolean).join(" ")} se rétracte. Remboursez la commande au retour des produits.`,
+      link: `/shop/orders/${order.id}`,
+    },
+    {
+      notice: {
+        type: "SHOP_WITHDRAWAL",
+        reference: order.reference,
+        buyer: [order.buyerFirstName, order.buyerLastName]
+          .filter(Boolean)
+          .join(" "),
+      },
+    },
+  );
   const url = await shopOrderUrl(order.id);
-  await mailBuyer(order, "shop.withdrawal", (brand, locale) =>
+  await mailBuyer(order, "shop.withdrawal", (brand, locale, address) =>
     shopWithdrawalEmail({
       brand,
       locale,
+      address,
       organizationName: order.organization.name,
       firstName: order.buyerFirstName ?? "",
       reference: order.reference,

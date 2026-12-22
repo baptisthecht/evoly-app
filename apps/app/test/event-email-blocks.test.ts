@@ -146,7 +146,7 @@ describe("blocs des e-mails de billets et de rappel", () => {
       "reminder",
       para("À demain !"),
     );
-    expect(p.html).toContain("À demain !");
+    expect(p.html).toContain("À demain\u00a0!"); // typographie française des e-mails
     expect(p.html).toContain("Léa");
     const html = await previewEventEmailBlock(s.ctx, s.event.id, "reminder", {
       type: "doc",

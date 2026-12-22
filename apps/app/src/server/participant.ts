@@ -4,6 +4,9 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
+import type { Locale } from "@evoly/i18n";
+import { participantLinkEmail } from "./email/afterSaleMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 import { ticketsUrl } from "./orders";
 import { hit } from "./rateLimit";
@@ -41,7 +44,7 @@ function unpack(
 export async function requestParticipantLink(
   rawEmail: string,
   ip: string,
-  locale: "fr" | "en",
+  locale: Locale,
 ) {
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200)
@@ -58,21 +61,16 @@ export async function requestParticipantLink(
     },
   });
   if (known === 0) return;
-  const url = `${env().NEXT_PUBLIC_APP_URL}/mon-espace/connexion/${pack("participant-link", email, Date.now() + 30 * 60_000)}`;
-  const fr = locale !== "en";
+  /* Un lien valable 30 minutes, dans un e-mail d'Evoly (il mène aux billets de tous les organisateurs). */
+  const minutes = 30;
+  const url = `${env().NEXT_PUBLIC_APP_URL}/mon-espace/connexion/${pack("participant-link", email, Date.now() + minutes * 60_000)}`;
   await sendEmail({
+    ...participantLinkEmail({ locale, url, minutes }),
     to: email,
     template: "participant.magic_link",
     category: "TRANSACTIONAL",
-    subject: fr
-      ? "Votre lien vers vos billets Evoly"
-      : "Your link to your Evoly tickets",
-    text: fr
-      ? `Bonjour,\n\nVoici votre lien pour retrouver tous vos billets (valable 30 minutes) :\n${url}\n\nVous n'avez rien demandé ? Ignorez cet e-mail.\n\nEvoly`
-      : `Hello,\n\nHere is your link to all your tickets (valid for 30 minutes):\n${url}\n\nDidn't ask for it? Ignore this email.\n\nEvoly`,
-    html: fr
-      ? `<p>Bonjour,</p><p>Voici votre lien pour retrouver tous vos billets (valable 30 minutes) :</p><p><a href="${url}">Ouvrir mon espace</a></p><p>Vous n'avez rien demandé ? Ignorez cet e-mail.</p><p>Evoly</p>`
-      : `<p>Hello,</p><p>Here is your link to all your tickets (valid for 30 minutes):</p><p><a href="${url}">Open my space</a></p><p>Didn't ask for it? Ignore this email.</p><p>Evoly</p>`,
+    locale,
+    replyTo: EVOLY_REPLY_TO,
   });
 }
 

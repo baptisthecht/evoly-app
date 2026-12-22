@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "Vos billets",
+    "preheader": "Les liens vers vos billets pour les événements à venir.",
+    "title": "Vos billets",
+    "intro": "Voici les liens vers vos billets pour les événements à venir. Chaque lien est personnel.",
+    "cta": "Voir les billets",
+    "ignore": "Vous n’avez rien demandé ? Ignorez cet e-mail : personne d’autre n’a reçu ces liens."
+  },
+  "participant": {
+    "subject": "Votre lien vers vos billets Evoly",
+    "preheader": "Valable {minutes} minutes.",
+    "title": "Tous vos billets, au même endroit",
+    "intro": "Voici votre lien pour retrouver tous vos billets. Il est valable {minutes} minutes.",
+    "cta": "Ouvrir mon espace",
+    "ignore": "Vous n’avez rien demandé ? Ignorez cet e-mail."
+  },
+  "latePayment": {
+    "subject": "{event} : votre paiement est remboursé",
+    "preheader": "{amount} remboursés sous quelques jours.",
+    "title": "Votre paiement est remboursé",
+    "body": "Votre paiement est arrivé après la fin de votre réservation, et les places n’étaient plus disponibles. Nous vous avons remboursé {amount} : le montant apparaîtra sur votre compte sous quelques jours.",
+    "noAction": "Aucune action n’est nécessaire de votre part."
+  },
+  "refund": {
+    "reference": "Commande {reference}",
+    "message": "Message de l’organisateur",
+    "cta": "Voir mes billets",
+    "processed": {
+      "subject": "Remboursement pour {event}",
+      "preheader": "{amount} sur votre moyen de paiement d’origine.",
+      "title": "Remboursement en cours",
+      "body": "{count, plural, =0 {Vos options vous sont remboursées sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.} one {Votre billet vous est remboursé sur votre moyen de paiement d’origine, sous quelques jours selon votre banque. Il n’est plus valable.} other {Vos # billets vous sont remboursés sur votre moyen de paiement d’origine, sous quelques jours selon votre banque. Ils ne sont plus valables.}}",
+      "total": "Remboursé"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Vos options pour {event} sont annulées} one {Votre billet pour {event} est annulé} other {Vos billets pour {event} sont annulés}}",
+      "preheader": "{count, plural, =0 {Elles ne sont plus valables.} one {Il n’est plus valable.} other {Ils ne sont plus valables.}}",
+      "title": "{count, plural, =0 {Options annulées} one {Billet annulé} other {Billets annulés}}",
+      "body": "{count, plural, =0 {Vos options sont annulées. Elles ne sont plus valables.} one {Votre billet est annulé. Il n’est plus valable.} other {Vos # billets sont annulés. Ils ne sont plus valables.}}"
+    },
+    "rejected": {
+      "subject": "Votre demande de remboursement pour {event}",
+      "preheader": "Vos billets restent valables.",
+      "title": "Votre demande de remboursement",
+      "body": "L’organisateur n’a pas accepté votre demande de remboursement. Vos billets restent valables."
+    },
+    "cancelled": {
+      "subject": "Événement annulé : {event}",
+      "preheader": "{count, plural, one {Le prix de votre billet vous est remboursé, sans rien faire.} other {Le prix de vos billets vous est remboursé, sans rien faire.}}",
+      "title": "Événement annulé",
+      "body": "{count, plural, one {L’organisateur a annulé l’événement. Le prix de votre billet vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.} other {L’organisateur a annulé l’événement. Le prix de vos billets vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.}}",
+      "freePreheader": "{count, plural, one {Votre billet n’est plus valable.} other {Vos billets ne sont plus valables.}}",
+      "freeBody": "{count, plural, one {L’organisateur a annulé l’événement. Votre billet n’est plus valable.} other {L’organisateur a annulé l’événement. Vos billets ne sont plus valables.}}"
+    }
+  },
+  "resale": {
+    "cta": "Voir mes billets",
+    "sold": {
+      "subject": "Votre place pour {event} est revendue",
+      "preheader": "{amount} vous sont remboursés.",
+      "title": "Votre place est revendue",
+      "body": "Elle a trouvé preneur. {amount} vous sont remboursés sur votre moyen de paiement d’origine : comptez quelques jours selon votre banque. Votre ancien billet n’est plus valable.",
+      "freePreheader": "Votre ancien billet n’est plus valable.",
+      "freeBody": "Elle a trouvé preneur. Votre ancien billet n’est plus valable."
+    },
+    "cancelled": {
+      "subject": "Votre annonce de revente pour {event} est retirée",
+      "preheader": "Votre billet reste valable.",
+      "title": "Votre annonce est retirée",
+      "body": "L’organisateur a retiré votre place de la revente. Votre billet reste valable : vous pouvez l’utiliser normalement."
+    },
+    "expired": {
+      "subject": "La revente de votre place pour {event} est terminée",
+      "preheader": "Votre billet reste valable.",
+      "title": "La revente est terminée",
+      "body": "Votre place n’a pas trouvé preneur. Votre billet reste valable : vous pouvez l’utiliser normalement."
+    }
+  },
+  "seat": {
+    "subject": "Votre place a changé : {event}",
+    "preheader": "{to}, au lieu de {from}.",
+    "title": "Votre place a changé",
+    "body": "L’organisateur vous a attribué une nouvelle place. Votre billet est mis à jour : utilisez la nouvelle version.",
+    "label": "Votre place",
+    "was": "au lieu de {from}",
+    "name": "Rang {row}, place {seat}",
+    "cta": "Voir mes billets"
+  }
+}

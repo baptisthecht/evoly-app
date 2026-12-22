@@ -9,11 +9,14 @@ import {
   riskSignals,
   renewsWithMollie,
 } from "@evoly/core";
+import { toLocale } from "@evoly/i18n";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
+import { organizationSuspendedEmail } from "./email/accountMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 import { eraseOrganization } from "./organization";
 import { sendOrderConfirmation } from "./orders";
@@ -451,15 +454,20 @@ export async function suspendOrganization(
     where: { organizationId: id, role: { systemKey: "OWNER" } },
     include: { user: { select: { email: true } } },
   });
+  const locale = toLocale(org.locale);
   if (owner)
     await sendEmail({
       to: owner.user.email,
+      ...organizationSuspendedEmail({
+        locale,
+        organizationName: org.name,
+        reason,
+      }),
       template: "platform.suspended",
       category: "SERVICE",
       organizationId: id,
-      subject: `Organisation suspendue : ${org.name}`,
-      text: `Votre organisation ${org.name} est suspendue par Evoly : les ventes sont interrompues.\n\nMotif : ${reason}\n\nRépondez à cet e-mail pour en discuter.\n\nEvoly`,
-      html: `<p>Votre organisation <strong>${org.name.replace(/</g, "&lt;")}</strong> est suspendue par Evoly : les ventes sont interrompues.</p><p>Motif : ${reason.replace(/</g, "&lt;")}</p><p>Répondez à cet e-mail pour en discuter.</p>`,
+      replyTo: EVOLY_REPLY_TO,
+      locale,
     }).catch(() => undefined);
 }
 

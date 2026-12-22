@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "Your tickets",
+    "preheader": "The links to your tickets for upcoming events.",
+    "title": "Your tickets",
+    "intro": "Here are the links to your tickets for upcoming events. Each link is personal.",
+    "cta": "View tickets",
+    "ignore": "Didn’t ask for this? Ignore this email: nobody else received these links."
+  },
+  "participant": {
+    "subject": "Your link to your Evoly tickets",
+    "preheader": "Valid for {minutes} minutes.",
+    "title": "All your tickets in one place",
+    "intro": "Here is your link to find all your tickets. It is valid for {minutes} minutes.",
+    "cta": "Open my tickets",
+    "ignore": "Didn’t ask for this? Ignore this email."
+  },
+  "latePayment": {
+    "subject": "{event}: your payment has been refunded",
+    "preheader": "{amount} refunded within a few days.",
+    "title": "Your payment has been refunded",
+    "body": "Your payment arrived after your reservation ended, and the tickets were no longer available. We have refunded {amount}: it will appear on your account within a few days.",
+    "noAction": "You don’t need to do anything."
+  },
+  "refund": {
+    "reference": "Order {reference}",
+    "message": "Message from the organiser",
+    "cta": "View my tickets",
+    "processed": {
+      "subject": "Refund for {event}",
+      "preheader": "{amount} to your original payment method.",
+      "title": "Refund on its way",
+      "body": "{count, plural, =0 {Your options are being refunded to your original payment method, within a few days depending on your bank.} one {Your ticket is being refunded to your original payment method, within a few days depending on your bank. It is no longer valid.} other {Your # tickets are being refunded to your original payment method, within a few days depending on your bank. They are no longer valid.}}",
+      "total": "Refunded"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Your options for {event} are cancelled} one {Your ticket for {event} is cancelled} other {Your tickets for {event} are cancelled}}",
+      "preheader": "{count, plural, one {It is no longer valid.} other {They are no longer valid.}}",
+      "title": "{count, plural, =0 {Options cancelled} one {Ticket cancelled} other {Tickets cancelled}}",
+      "body": "{count, plural, =0 {Your options are cancelled. They are no longer valid.} one {Your ticket is cancelled. It is no longer valid.} other {Your # tickets are cancelled. They are no longer valid.}}"
+    },
+    "rejected": {
+      "subject": "Your refund request for {event}",
+      "preheader": "Your tickets are still valid.",
+      "title": "Your refund request",
+      "body": "The organiser didn’t accept your refund request. Your tickets are still valid."
+    },
+    "cancelled": {
+      "subject": "Event cancelled: {event}",
+      "preheader": "{count, plural, one {The price of your ticket is refunded, with nothing to do.} other {The price of your tickets is refunded, with nothing to do.}}",
+      "title": "Event cancelled",
+      "body": "{count, plural, one {The organiser cancelled the event. The price of your ticket is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.} other {The organiser cancelled the event. The price of your tickets is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.}}",
+      "freePreheader": "{count, plural, one {Your ticket is no longer valid.} other {Your tickets are no longer valid.}}",
+      "freeBody": "{count, plural, one {The organiser cancelled the event. Your ticket is no longer valid.} other {The organiser cancelled the event. Your tickets are no longer valid.}}"
+    }
+  },
+  "resale": {
+    "cta": "View my tickets",
+    "sold": {
+      "subject": "Your spot for {event} has been resold",
+      "preheader": "{amount} is being refunded to you.",
+      "title": "Your spot has been resold",
+      "body": "It found a buyer. {amount} is being refunded to your original payment method: allow a few days depending on your bank. Your old ticket is no longer valid.",
+      "freePreheader": "Your old ticket is no longer valid.",
+      "freeBody": "It found a buyer. Your old ticket is no longer valid."
+    },
+    "cancelled": {
+      "subject": "Your resale listing for {event} was withdrawn",
+      "preheader": "Your ticket is still valid.",
+      "title": "Your listing was withdrawn",
+      "body": "The organiser withdrew your spot from resale. Your ticket is still valid: you can use it as usual."
+    },
+    "expired": {
+      "subject": "The resale of your spot for {event} has ended",
+      "preheader": "Your ticket is still valid.",
+      "title": "The resale has ended",
+      "body": "Your spot didn’t find a buyer. Your ticket is still valid: you can use it as usual."
+    }
+  },
+  "seat": {
+    "subject": "Your seat has changed: {event}",
+    "preheader": "{to}, instead of {from}.",
+    "title": "Your seat has changed",
+    "body": "The organiser gave you a new seat. Your ticket has been updated: please use the new version.",
+    "label": "Your seat",
+    "was": "instead of {from}",
+    "name": "Row {row}, seat {seat}",
+    "cta": "View my tickets"
+  }
+}

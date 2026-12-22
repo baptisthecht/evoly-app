@@ -32,7 +32,11 @@ import {
   type Reservation,
 } from "./checkout";
 import { sendEmail } from "./email/send";
-import { resaleSellerEmail } from "./email/templates";
+import {
+  MAIL_EVENT,
+  mailEvent,
+  resaleSellerEmail,
+} from "./email/afterSaleMails";
 import { emailBrandFor } from "./email/brand";
 import { getPlans } from "./plans";
 import { organizationPublicUrl } from "./urls";
@@ -233,9 +237,22 @@ export async function withdrawListing(token: string, listingId: string) {
     );
 }
 
-type CloseReason = "ORGANIZER" | "DISABLED" | "EXPIRED" | "TICKET_USED";
+type CloseReason =
+  "ORGANIZER" | "DISABLED" | "EXPIRED" | "TICKET_USED" | "EVENT_CANCELLED";
 
-/** Fermeture d'annonces actives, avec prévenance des vendeurs (RG-RSL-08, RG-RSL-09). */
+/** La page des billets d'une commande (comme `ticketsUrl`, sans dépendre de `orders`, qui dépend de la revente). */
+const ordersTicketsUrl = (
+  org: { subdomain: string | null; slug: string },
+  orderId: string,
+  version: number,
+) =>
+  `${organizationPublicUrl(org.subdomain ?? org.slug)}/billets/${orderAccessToken(orderId, version)}`;
+
+/**
+ * Fermeture d'annonces actives, avec prévenance des vendeurs (RG-RSL-08, RG-RSL-09). Sans e-mail quand le billet a
+ * servi, ou quand l'événement est annulé : le vendeur reçoit alors l'e-mail d'annulation, et « votre billet reste
+ * valable » serait faux.
+ */
 async function closeListings(
   where: Prisma.ResaleListingWhereInput,
   status: "CANCELLED" | "EXPIRED",
@@ -246,12 +263,19 @@ async function closeListings(
     include: {
       event: {
         select: {
-          title: true,
+          ...MAIL_EVENT,
           organizationId: true,
-          organization: { select: { name: true } },
+          organization: { select: { name: true, subdomain: true, slug: true } },
         },
       },
-      sellerOrder: { select: { buyerLocale: true, buyerFirstName: true } },
+      sellerOrder: {
+        select: {
+          id: true,
+          accessTokenVersion: true,
+          buyerLocale: true,
+          buyerFirstName: true,
+        },
+      },
     },
   });
   for (const l of listings) {
@@ -259,17 +283,28 @@ async function closeListings(
       where: { id: l.id, status: "ACTIVE" },
       data: { status, cancelledAt: status === "CANCELLED" ? new Date() : null },
     });
-    if (done.count === 0 || reason === "TICKET_USED") continue;
+    if (
+      done.count === 0 ||
+      reason === "TICKET_USED" ||
+      reason === "EVENT_CANCELLED"
+    )
+      continue;
     const locale = toLocale(l.sellerOrder.buyerLocale); // e-mails de revente dans les 7 langues
     const brand = await emailBrandFor(l.event.organizationId);
     const mail = resaleSellerEmail({
+      ...mailEvent(l.event, locale),
       brand,
       kind: status === "EXPIRED" ? "EXPIRED" : "CANCELLED",
       locale,
       organizationName: l.event.organization.name,
-      eventTitle: l.event.title,
       firstName: l.sellerOrder.buyerFirstName,
       amount: null,
+      // le billet du vendeur reste valable : un bouton y mène
+      url: ordersTicketsUrl(
+        l.event.organization,
+        l.sellerOrder.id,
+        l.sellerOrder.accessTokenVersion,
+      ),
     });
     await sendEmail({
       locale,
@@ -285,8 +320,11 @@ async function closeListings(
   return listings.length;
 }
 
-export const cancelListingsForEvent = (eventId: string) =>
-  closeListings({ eventId }, "CANCELLED", "DISABLED");
+/** Revente désactivée (RG-RSL-09) ou événement annulé (RG-REF-07, sans e-mail de revente). */
+export const cancelListingsForEvent = (
+  eventId: string,
+  reason: "DISABLED" | "EVENT_CANCELLED" = "DISABLED",
+) => closeListings({ eventId }, "CANCELLED", reason);
 export const cancelListingsForTicketType = (ticketTypeId: string) =>
   closeListings({ ticket: { ticketTypeId } }, "CANCELLED", "DISABLED");
 export const cancelListingsForTicket = (ticketId: string) =>
@@ -563,7 +601,7 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
         include: {
           sellerOrder: true,
           event: {
-            select: { title: true, organization: { select: { name: true } } },
+            select: { ...MAIL_EVENT, organization: { select: { name: true } } },
           },
         },
       },
@@ -646,10 +684,14 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
         listing.id,
         err instanceof Error ? err.message : "erreur",
       );
-      await alertSupport(
-        "remboursement du vendeur impossible",
-        `Annonce ${listing.id}\nCommande du vendeur ${seller.id}\nMontant ${amounts.sellerRefundMinor} (centimes)\nErreur : ${String(err).slice(0, 300)}`,
-      );
+      /* L'identifiant de l'annonce reste dans le journal (resale.seller_refund_failed). */
+      await alertSupport({
+        kind: "SELLER_REFUND_FAILED",
+        reference: seller.reference,
+        organization: listing.event.organization.name,
+        amount: { minor: amounts.sellerRefundMinor, currency: seller.currency },
+        error: String(err).slice(0, 300),
+      });
       return;
     }
   } else {
@@ -660,11 +702,11 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
   }
   const brand = await emailBrandFor(order.organizationId);
   const mail = resaleSellerEmail({
+    ...mailEvent(listing.event, locale),
     brand,
     kind: "SOLD",
     locale,
     organizationName: listing.event.organization.name,
-    eventTitle: listing.event.title,
     firstName: seller.buyerFirstName,
     amount:
       amounts.sellerRefundMinor > 0
@@ -678,6 +720,7 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
     category: "TRANSACTIONAL",
     organizationId: order.organizationId,
     orderId: seller.id,
+    locale,
     fromName: brand.fromName,
     replyTo: brand.replyTo,
   }).catch((err) =>

@@ -1,0 +1,146 @@
+{
+  "account": {
+    "verify": {
+      "subject": "Bevestig je e-mailadres",
+      "preheader": "Eén klik en je ruimte is klaar.",
+      "title": "Welkom bij Evoly!",
+      "intro": "Bevestig je adres om naar je ruimte te gaan en je eerste evenement te maken.",
+      "cta": "Mijn adres bevestigen",
+      "outro": "Deze link is 24 uur geldig. Heb je geen account aangemaakt? Dan kun je deze e-mail negeren."
+    },
+    "reset": {
+      "subject": "Stel je wachtwoord opnieuw in",
+      "preheader": "Link een uur geldig.",
+      "title": "Nieuw wachtwoord",
+      "intro": "Je hebt gevraagd om je wachtwoord opnieuw in te stellen. Kies een nieuw wachtwoord met de knop hieronder.",
+      "cta": "Wachtwoord kiezen",
+      "outro": "Deze link is een uur geldig en werkt maar één keer. Heb je dit niet gevraagd? Dan kun je deze e-mail negeren."
+    },
+    "code": {
+      "subject": "{code} is je Evoly-code",
+      "preheader": "10 minuten geldig.",
+      "title": "Je code",
+      "outro": "Hij is 10 minuten geldig. Heb je hem niet aangevraagd? Negeer deze e-mail dan: niemand kan inloggen zonder deze code."
+    }
+  },
+  "member": {
+    "invitation": {
+      "subject": "{inviter} nodigt je uit om lid te worden van {organization} op Evoly",
+      "subjectNoInviter": "Uitnodiging om lid te worden van {organization} op Evoly",
+      "preheader": "Rol ‘{role}’, uitnodiging 48 uur geldig.",
+      "title": "Word lid van {organization}",
+      "intro": "{inviter} nodigt je uit in het team op Evoly, met de rol ‘{role}’. De uitnodiging is 48 uur geldig.",
+      "introNoInviter": "Het team van {organization} nodigt je uit op Evoly, met de rol ‘{role}’. De uitnodiging is 48 uur geldig.",
+      "cta": "Lid worden van de organisatie",
+      "ignore": "Had je deze uitnodiging niet verwacht? Negeer deze e-mail."
+    }
+  },
+  "notify": {
+    "subject": "{organization}: {title}",
+    "cta": {
+      "MOLLIE_ACTION_REQUIRED": "Betalingen openen",
+      "SUBSCRIPTION_PAYMENT_FAILED": "Abonnement bekijken",
+      "DISPUTE_OPENED": "Financiën bekijken",
+      "PAYOUT_FAILED": "Financiën bekijken",
+      "REFUND_REQUESTED": "Bestelling bekijken",
+      "EVENT_PUBLISHED": "Evenement bekijken",
+      "BUYER_FLAGGED": "Bestelling bekijken",
+      "SHOP_WITHDRAWAL": "Bestelling bekijken",
+      "other": "Melding bekijken"
+    },
+    "MOLLIE_ACTION_REQUIRED": {
+      "title": "Gegevens gevraagd voor je betalingen",
+      "body": "Mollie vraagt gegevens zodat betalingen en uitbetalingen kunnen doorgaan.",
+      "disconnected": {
+        "title": "Mollie-account opnieuw koppelen",
+        "body": "Je Mollie-account is niet meer gekoppeld aan Evoly: koppel het opnieuw om betaalde tickets te blijven verkopen."
+      }
+    },
+    "DISPUTE_OPENED": {
+      "title": "Geschil geopend",
+      "body": "Een koper betwist een betaling van {amount}. Reageer in Mollie."
+    },
+    "PAYOUT_FAILED": {
+      "title": "Uitbetaling mislukt",
+      "body": "Mollie kon {amount} niet op je bankrekening storten. Controleer je bankrekening in Mollie."
+    },
+    "REFUND_REQUESTED": {
+      "title": "Terugbetaling gevraagd voor {event}",
+      "body": "Verzoek om terugbetaling voor bestelling {reference}."
+    },
+    "EVENT_PUBLISHED": {
+      "title": "{event} staat online",
+      "body": "Je evenement is nu openbaar: de pagina staat online."
+    },
+    "BUYER_FLAGGED": {
+      "title": "Bestelling {reference} gemarkeerd",
+      "body": "Geplaatst op naam van {buyer}, zoals iemand die je hebt geblokkeerd. Controleer de bestelling vóór het evenement."
+    },
+    "SHOP_WITHDRAWAL": {
+      "title": "Herroeping van bestelling {reference}",
+      "body": "{buyer} herroept de aankoop. Betaal de bestelling terug wanneer de producten terug zijn.",
+      "bodyNoBuyer": "De koper herroept de aankoop. Betaal de bestelling terug wanneer de producten terug zijn."
+    }
+  },
+  "domain": {
+    "cta": "Configuratie controleren",
+    "stopped": {
+      "subject": "Domein {domain}: configuratie controleren",
+      "preheader": "DNS-record al 48 uur niet gevonden.",
+      "title": "Je domein moet gecontroleerd worden",
+      "body": "We hebben het verwachte DNS-record voor {domain} 48 uur lang niet gevonden. Controleer de CNAME bij je registrar en klik daarna op ‘Nu controleren’."
+    },
+    "certificate": {
+      "subject": "HTTPS-certificaat controleren: {domain}",
+      "title": "HTTPS-certificaat controleren",
+      "EXPIRING": {
+        "preheader": "Het kon niet worden vernieuwd.",
+        "body": "Het HTTPS-certificaat van {domain} kon niet worden vernieuwd en verloopt binnenkort. Controleer of het DNS-record nog naar Evoly verwijst."
+      },
+      "INVALID": {
+        "preheader": "Bezoekers zien een beveiligingswaarschuwing.",
+        "body": "Het HTTPS-certificaat van {domain} is ongeldig: bezoekers zien een beveiligingswaarschuwing. Controleer of het DNS-record nog naar Evoly verwijst."
+      }
+    }
+  },
+  "suspension": {
+    "organization": {
+      "subject": "Organisatie geschorst: {organization}",
+      "preheader": "De verkoop is onderbroken.",
+      "title": "Organisatie geschorst",
+      "body": "Evoly heeft de verkoop van {organization} onderbroken. Je evenementen zijn niet meer te koop.",
+      "reason": "Reden:",
+      "reply": "Antwoord op deze e-mail om erover te praten."
+    },
+    "marketing": {
+      "subject": "Marketingverzending opgeschort voor {organization}",
+      "preheader": "E-mails over aankopen en herinneringen gaan gewoon door.",
+      "title": "Marketingverzending opgeschort",
+      "body": "Te veel ontvangers hebben je marketingmails als spam gemeld (meer dan 0,3 % over 30 dagen). Je campagnes en automatische marketingmails zijn opgeschort; e-mails over aankopen en herinneringen gaan gewoon door.",
+      "reply": "Antwoord op deze e-mail om de situatie met ons te bespreken."
+    }
+  },
+  "startReminder": {
+    "subject": "{event}: Mollie moet nog gekoppeld worden",
+    "preheader": "De herinnering die je gisteren hebt aangevraagd.",
+    "title": "Nog één stap om je tickets te verkopen",
+    "body": "{event} staat online. Koppel je Mollie-account om de betalingen voor je betaalde tickets te ontvangen.",
+    "cta": "Mollie koppelen",
+    "requested": "Je hebt <link>deze herinnering</link> gisteren aangevraagd. Het is de enige die we je sturen.",
+    "footer": "Je ontvangt deze e-mail omdat je deze herinnering hebt aangevraagd."
+  },
+  "support": {
+    "subject": "[Waarschuwing] {title}",
+    "facts": {
+      "order": "Bestelling",
+      "organization": "Organisatie",
+      "amount": "Bedrag",
+      "error": "Fout"
+    },
+    "SELLER_REFUND_FAILED": {
+      "title": "Terugbetaling aan een verkoper onmogelijk",
+      "preheader": "Doorverkoop van bestelling {reference}.",
+      "intro": "Mollie heeft de terugbetaling aan de verkoper van een doorverkocht ticket geweigerd."
+    }
+  }
+}

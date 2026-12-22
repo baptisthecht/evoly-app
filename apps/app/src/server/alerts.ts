@@ -1,12 +1,17 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { CoreError, salesOpeningAt } from "@evoly/core";
-import { formatDateTime, toLocale } from "@evoly/i18n";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { emailBrandFor } from "./email/brand";
+import { eventImage } from "./email/cover";
+import {
+  EVENT_FACTS_SELECT,
+  eventFacts,
+  salesOpenEmail,
+} from "./email/eventMails";
 import { sendEmail } from "./email/send";
-import { salesOpenEmail } from "./email/templates";
 import { eventPublicUrl } from "./urls";
 
 const KEEP_MS = 30 * 86_400_000;
@@ -89,11 +94,10 @@ export async function sendSalesOpenAlerts(now = new Date(), limit = 200) {
     include: {
       event: {
         select: {
+          ...EVENT_FACTS_SELECT,
           title: true,
           slug: true,
           subdomain: true,
-          timezone: true,
-          startsAt: true,
           organizationId: true,
           organization: { select: { name: true, slug: true, subdomain: true } },
         },
@@ -111,12 +115,14 @@ export async function sendSalesOpenAlerts(now = new Date(), limit = 200) {
     if (claimed.count === 0) continue; // déjà pris par une exécution parallèle
     const e = a.event;
     const locale = toLocale(a.locale);
+    const brand = await emailBrandFor(e.organizationId).catch(() => null);
     const mail = salesOpenEmail({
-      brand: await emailBrandFor(e.organizationId).catch(() => null),
+      brand,
       locale,
       organizationName: e.organization.name,
       eventTitle: e.title,
-      when: formatDateTime(e.startsAt, e.timezone, locale),
+      ...eventFacts(e, locale),
+      image: eventImage(e),
       url: eventPublicUrl(e.organization, e),
       unsubscribeUrl: `${env().NEXT_PUBLIC_APP_URL}/alerte/${a.token}`,
     });
@@ -125,10 +131,12 @@ export async function sendSalesOpenAlerts(now = new Date(), limit = 200) {
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
+      locale,
       category: "SERVICE",
       template: "alert.sales_open",
       organizationId: e.organizationId,
       fromName: e.organization.name,
+      replyTo: brand?.replyTo,
     }).catch((err) =>
       console.error(
         "alerte d'ouverture non envoyée",

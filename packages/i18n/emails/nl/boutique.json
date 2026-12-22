@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "Mijn bestelling bekijken",
+    "order": "Bestelling {reference}",
+    "reference": "Referentie",
+    "pickup": "Afhalen",
+    "line": "{quantity} × {name}",
+    "shipping": "Verzending",
+    "total": "Totaal betaald",
+    "vat": "waarvan {list}",
+    "vatRate": "btw {rate} %: {amount}",
+    "deliverTo": "Levering aan",
+    "orderConfirmed": {
+      "subject": "Je bestelling bij {organization}",
+      "preheader": "Bestelling {reference} · {total}",
+      "title": "Bedankt voor je bestelling",
+      "introPickup": "{organization} maakt je bestelling klaar. Je krijgt een e-mail zodra ze klaarligt om af te halen.",
+      "introShipping": "{organization} maakt je bestelling klaar. Bij verzending krijg je de trackinglink per e-mail.",
+      "withdrawal": "Herroepingsrecht: je kunt je bestelling binnen 14 dagen na ontvangst herroepen, via de pagina van je bestelling.",
+      "outroPickup": "Bewaar deze e-mail: de link opent je bestelling, het ontvangstbewijs en de afhaalcode.",
+      "outroShipping": "Bewaar deze e-mail: de link opent je bestelling, het ontvangstbewijs en de tracking van je zending."
+    },
+    "orderReady": {
+      "subject": "Je bestelling ligt klaar: {organization}",
+      "preheader": "Afhalen: {point}, {instructionsLower}",
+      "preheaderPoint": "Afhalen: {point}.",
+      "title": "Je bestelling ligt klaar",
+      "intro": "Je kunt ze afhalen door de QR-code van je bestelling te tonen.",
+      "cta": "Mijn afhaalcode bekijken"
+    },
+    "orderShipped": {
+      "subject": "Je bestelling is onderweg: {organization}",
+      "preheader": "Verstuurd met {carrier}.",
+      "title": "Je bestelling is onderweg",
+      "intro": "{organization} heeft je bestelling verstuurd met {carrier}.",
+      "cta": "Mijn pakket volgen",
+      "tracking": "Trackingnummer",
+      "order": "Je bestelling"
+    },
+    "orderRefunded": {
+      "subject": "Terugbetaling van je bestelling {reference}",
+      "preheader": "{amount} terugbetaald.",
+      "title": "Terugbetaling uitgevoerd",
+      "intro": "{organization} heeft {amount} terugbetaald. Het bedrag verschijnt binnen enkele dagen op je rekening."
+    },
+    "withdrawal": {
+      "subject": "Herroeping geregistreerd: {reference}",
+      "preheader": "Terugbetaald zodra de producten terug zijn.",
+      "title": "Herroeping geregistreerd",
+      "intro": "Je verzoek is doorgegeven aan {organization}. Breng of stuur de producten in hun oorspronkelijke staat terug: je wordt terugbetaald zodra ze terug zijn, uiterlijk binnen 14 dagen."
+    }
+  }
+}

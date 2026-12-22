@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Tus entradas para {event}",
+    "preheader": "Pedido {reference} · {count, plural, one {# entrada} other {# entradas}} · {when}",
+    "title": "¡Ya tienes tus entradas!",
+    "intro": "Gracias por tu pedido. {count, plural, one {Tu entrada va adjunta a este e-mail, en PDF, y también te espera online.} other {Tus # entradas van adjuntas a este e-mail, en PDF, y también te esperan online.}}",
+    "cta": "Ver mis entradas",
+    "reference": "Pedido {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Entradas: {line}",
+    "serviceFee": "Gastos de gestión",
+    "total": "Total pagado",
+    "free": "Gratis",
+    "outro": "El día del evento, muestra el código QR de cada entrada, en el móvil o impreso. Este enlace es personal: no lo compartas.",
+    "refund": {
+      "NON_REFUNDABLE": "Reembolso: entradas no reembolsables, salvo cancelación del evento.",
+      "ON_REQUEST": "Reembolso: bajo solicitud, estudiada por el organizador.",
+      "ALWAYS": "Reembolso: posible hasta el inicio del evento.",
+      "UNTIL_DEADLINE": "Reembolso: posible hasta la fecha límite fijada por el organizador.",
+      "until": "Reembolso: posible hasta el {deadline}."
+    },
+    "refundFees": {
+      "FULL": "Se reembolsa el precio completo de las entradas.",
+      "MINUS_FEES": "Los gastos de pago y de gestión no se reembolsan."
+    },
+    "feeSeller": "Entradas vendidas por {organization}. Gastos de gestión vendidos por {seller}: {fee}, de los cuales {vat} de IVA ({rate}). No reembolsables.",
+    "feeSellerNoVat": "Entradas vendidas por {organization}. Gastos de gestión vendidos por {seller}: {fee}. No reembolsables."
+  }
+}

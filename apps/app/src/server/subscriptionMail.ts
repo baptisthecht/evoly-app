@@ -3,12 +3,13 @@ import { type Locale, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { safeError } from "@/lib/redact";
-import { sendEmail } from "./email/send";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import {
   subscriptionEmail,
   type SubscriptionEmailKind,
   type SubVars,
-} from "./email/templates";
+} from "./email/legacyMails";
+import { sendEmail } from "./email/send";
 
 /** Page Abonnement de l'organisation, dans l'application. */
 export const billingUrl = (slug: string) =>
@@ -24,8 +25,9 @@ export async function subscriptionOwner(organizationId: string) {
 }
 
 /**
- * E-mail d'abonnement au propriétaire, dans la langue de l'organisation (dates et montants mis en forme pour elle). Un
- * échec d'envoi n'interrompt jamais un paiement ni une tâche planifiée.
+ * E-mail d'abonnement au propriétaire, dans la langue de l'organisation (dates et montants mis en forme pour elle), au
+ * thème d'Evoly ; une réponse arrive au support. Un échec d'envoi n'interrompt jamais un paiement ni une tâche
+ * planifiée.
  */
 export async function notifyOwner(
   organizationId: string,
@@ -61,6 +63,8 @@ export async function notifyOwner(
     template: `subscription.${kind.toLowerCase()}`,
     category: "SERVICE",
     organizationId,
+    locale,
+    replyTo: EVOLY_REPLY_TO,
     ...(extra.attachments ? { attachments: extra.attachments } : {}),
   }).catch((err) =>
     console.error("e-mail d'abonnement", organizationId, safeError(err)),

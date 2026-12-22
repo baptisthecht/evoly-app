@@ -7,13 +7,14 @@ import {
   type EmailDoc,
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
-import { formatDateTime, toLocale } from "@evoly/i18n";
+import { formatEventWhen, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import type { OrgContext } from "./context";
 import { emailBrandFor } from "./email/brand";
-import { renderEventBlock } from "./email/eventBlock";
+import { eventImage } from "./email/cover";
+import { reminderEmail } from "./email/eventMails";
 import { inspectEmailHtml, sanitizeEmailHtml } from "./email/sanitize";
-import { orderConfirmationEmail, reminderEmail } from "./email/templates";
+import { orderConfirmationEmail } from "./email/templates";
 
 /** Bloc personnalisé des e-mails d'un événement : e-mail des billets ou e-mails de rappel. */
 export type EventEmailKind = "ticket" | "reminder";
@@ -36,6 +37,9 @@ async function ownEvent(ctx: OrgContext, eventId: string) {
       timezone: true,
       locationName: true,
       city: true,
+      coverImageUrl: true,
+      accentColor: true,
+      primaryColor: true,
       ticketTypes: { take: 1, select: { name: true } },
     },
   });
@@ -102,8 +106,6 @@ export async function previewEventEmailBlock(
   const brand = await emailBrandFor(ctx.organization.id);
   const locale = toLocale(ctx.organization.locale);
   const firstName = ctx.user.name.trim().split(/\s+/)[0] || "Léa";
-  const custom = renderEventBlock(content, { firstName, brand });
-  const when = formatDateTime(e.startsAt, e.timezone, locale, "long");
   const where = [e.locationName, e.city].filter(Boolean).join(", ");
   const mail =
     kind === "ticket"
@@ -112,7 +114,9 @@ export async function previewEventEmailBlock(
           locale,
           organizationName: ctx.organization.name,
           eventTitle: e.title,
-          when,
+          eventColor: e.accentColor ?? e.primaryColor,
+          image: eventImage(e),
+          when: formatEventWhen(e.startsAt, e.timezone, locale),
           where: where || null,
           online: null,
           lines: [{ name: e.ticketTypes[0]?.name ?? "-", quantity: 2 }],
@@ -120,7 +124,7 @@ export async function previewEventEmailBlock(
           reference: "EVO-AB12-CD34",
           url: "https://evoly.me",
           firstName,
-          custom,
+          custom: content,
         })
       : reminderEmail({
           brand,
@@ -130,12 +134,14 @@ export async function previewEventEmailBlock(
           organizationAddress: "",
           firstName,
           eventTitle: e.title,
-          when,
-          where,
+          eventColor: e.accentColor ?? e.primaryColor,
+          image: eventImage(e),
+          when: formatEventWhen(e.startsAt, e.timezone, locale),
+          where: where || null,
           tickets: 2,
           ticketsUrl: "https://evoly.me",
           unsubscribeEventUrl: "https://evoly.me",
-          custom,
+          custom: content,
         });
   return { html: mail.html, subject: mail.subject, warnings: [...warnings] };
 }

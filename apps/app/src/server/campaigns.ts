@@ -20,11 +20,18 @@ import type { Locale } from "@evoly/i18n";
 import { toLocale } from "@evoly/i18n";
 import type { Prisma } from "@evoly/db";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { audit } from "./audit";
 import { canonicalEventUrl } from "./canonical";
 import type { OrgContext } from "./context";
 import { emailBrandFor } from "./email/brand";
-import { renderCampaign, type CampaignEventCard } from "./email/campaignRender";
+import {
+  renderCampaign,
+  type CampaignAutomation,
+  type CampaignEventCard,
+} from "./email/campaignRender";
+import { campaignCancelledEmail } from "./email/eventMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { inspectEmailHtml, sanitizeEmailHtml } from "./email/sanitize";
 import { sendEmail } from "./email/send";
 import { getPublicOrganization } from "./publicEvents";
@@ -193,6 +200,8 @@ type CampaignLike = {
   previewText: string | null;
   content: unknown;
   id?: string | null;
+  /** Un e-mail automatique d'un événement (`automations.ts`) : l'événement dans l'en-tête. */
+  automation?: CampaignAutomation | null;
 };
 
 /** Ce qui ne dépend pas du destinataire (organisation, marque, blocs, cartes d'événement) : chargé une fois par campagne. */
@@ -281,6 +290,7 @@ export function renderWithBase(
       campaign.id ?? null,
     ),
     events,
+    automation: campaign.automation,
   });
   return { mail, brand };
 }
@@ -502,25 +512,35 @@ export async function cancelCampaignsForEvent(eventId: string) {
   const scheduled = await db.emailCampaign.findMany({
     where: { eventId, status: "SCHEDULED" },
     include: {
-      createdBy: { select: { email: true } },
-      organization: { select: { name: true } },
+      createdBy: { select: { email: true, locale: true } },
+      organization: { select: { name: true, slug: true } },
     },
   });
+  const app = env().NEXT_PUBLIC_APP_URL;
   for (const c of scheduled) {
     await db.emailCampaign.update({
       where: { id: c.id },
       data: { status: "CANCELLED" },
     });
-    if (c.createdBy?.email)
+    if (c.createdBy?.email) {
+      const locale = toLocale(c.createdBy.locale);
+      const mail = campaignCancelledEmail({
+        locale,
+        organizationName: c.organization.name,
+        campaignName: c.name,
+        url: `${app}/o/${c.organization.slug}/marketing/campaigns`,
+        preferencesUrl: `${app}/o/${c.organization.slug}/notifications/preferences`,
+      });
       await sendEmail({
+        ...mail,
+        locale,
         to: c.createdBy.email,
         template: "campaign.cancelled",
         category: "SERVICE",
         organizationId: c.organizationId,
-        subject: `Campagne annulée : ${c.name}`,
-        text: `La campagne « ${c.name} » était programmée pour un événement annulé : elle ne sera pas envoyée.\n\nEvoly`,
-        html: `<p>La campagne « ${c.name.replace(/</g, "&lt;")} » était programmée pour un événement annulé : elle ne sera pas envoyée.</p><p>Evoly</p>`,
+        replyTo: EVOLY_REPLY_TO,
       }).catch(() => undefined);
+    }
   }
   return scheduled.length;
 }

@@ -7,10 +7,16 @@ import {
   normalizeDomain,
   secretToken,
 } from "@evoly/core";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
 import type { OrgContext } from "./context";
+import {
+  domainCertificateEmail,
+  domainChecksStoppedEmail,
+} from "./email/accountMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 
 export const MAX_CUSTOM_DOMAINS = 10; // RG-CDM-01
@@ -181,29 +187,37 @@ export async function verifyPendingDomains(
   return pending.length;
 }
 
-async function notifyStopped(organizationId: string, domain: string) {
+/** Le propriétaire d'une organisation, pour les e-mails sur son domaine : son adresse, et la langue, le nom et la page
+ *  Marque de l'organisation. */
+async function domainOwner(organizationId: string) {
   const owner = await db.organizationMember.findFirst({
     where: { organizationId, role: { systemKey: "OWNER" } },
     include: {
-      user: { select: { email: true, name: true } },
-      organization: { select: { slug: true, locale: true } },
+      user: { select: { email: true } },
+      organization: { select: { slug: true, name: true, locale: true } },
     },
   });
+  return owner
+    ? {
+        email: owner.user.email,
+        locale: toLocale(owner.organization.locale),
+        organizationName: owner.organization.name,
+        url: `${env().NEXT_PUBLIC_APP_URL}/o/${owner.organization.slug}/brand`,
+      }
+    : null;
+}
+
+async function notifyStopped(organizationId: string, domain: string) {
+  const owner = await domainOwner(organizationId);
   if (!owner) return;
-  const fr = owner.organization.locale !== "en";
-  const url = `${env().NEXT_PUBLIC_APP_URL}/o/${owner.organization.slug}/brand`;
   await sendEmail({
-    to: owner.user.email,
+    to: owner.email,
+    ...domainChecksStoppedEmail({ ...owner, domain }),
     template: "domain.checks_stopped",
     category: "SERVICE",
     organizationId,
-    subject: fr
-      ? `Domaine ${domain} : configuration à vérifier`
-      : `Domain ${domain}: check the configuration`,
-    text: fr
-      ? `Bonjour ${owner.user.name},\n\nNous n’avons pas trouvé l’enregistrement DNS attendu pour ${domain} pendant 48 heures. Vérifiez le CNAME chez votre registraire, puis cliquez sur « Vérifier maintenant » : ${url}\n\nEvoly`
-      : `Hi ${owner.user.name},\n\nWe couldn't find the expected DNS record for ${domain} for 48 hours. Check the CNAME with your registrar, then click “Check now”: ${url}\n\nEvoly`,
-    html: `<p>${fr ? `Nous n’avons pas trouvé l’enregistrement DNS attendu pour <strong>${domain}</strong> pendant 48 heures.` : `We couldn't find the expected DNS record for <strong>${domain}</strong> for 48 hours.`}</p><p><a href="${url}">${fr ? "Vérifier la configuration" : "Check the configuration"}</a></p>`,
+    replyTo: EVOLY_REPLY_TO,
+    locale: owner.locale,
   });
 }
 
@@ -320,19 +334,16 @@ export async function checkCertificates(
       body,
       link,
     });
-    const owner = await db.organizationMember.findFirst({
-      where: { organizationId: d.organizationId, role: { systemKey: "OWNER" } },
-      include: { user: { select: { email: true } } },
-    });
+    const owner = await domainOwner(d.organizationId);
     if (owner)
       await sendEmail({
-        to: owner.user.email,
+        to: owner.email,
+        ...domainCertificateEmail({ ...owner, domain: d.domain, problem }),
         template: "domain.certificate",
         category: "SERVICE",
         organizationId: d.organizationId,
-        subject: `Certificat HTTPS à vérifier : ${d.domain}`,
-        text: `${body}\n\nEvoly`,
-        html: `<p>${body}</p><p>Evoly</p>`,
+        replyTo: EVOLY_REPLY_TO,
+        locale: owner.locale,
       }).catch(() => undefined);
     alerts += 1;
   }

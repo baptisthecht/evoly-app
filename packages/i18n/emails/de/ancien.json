@@ -1,0 +1,61 @@
+{
+  "subscription": {
+    "cta": "Mein Abo verwalten",
+    "STARTED": {
+      "subject": "Willkommen bei Evoly Pro",
+      "lead": "Ihre Organisation ist jetzt im Pro-Tarif: Gebühr höchstens 1 € pro Ticket, dynamische Preise, eigene Marke und Team.",
+      "body": "Sie können Ihr Abo jederzeit verwalten."
+    },
+    "SCHEDULED": {
+      "subject": "Ihr Evoly-Pro-Abo ist eingerichtet",
+      "lead": "Ihre Zahlungsmethode ist gespeichert{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Vor dem {nextDate} zahlen Sie nichts: An diesem Tag werden {nextAmount} eingezogen, danach bei jeder Verlängerung. Die {amount} der Überprüfung erhalten Sie zurück. Den Abrechnungszeitraum wechseln oder kündigen können Sie jederzeit auf der Seite Abo."
+    },
+    "FIRST_CHARGE": {
+      "subject": "Erste Abbuchung für Evoly Pro am {nextDate}",
+      "lead": "Ihr laufender Zeitraum endet am {nextDate}: Dann werden {nextAmount} eingezogen{withMethod, select, yes { ({method})} other {}}, danach bei jeder Verlängerung.",
+      "body": "Um den Abrechnungszeitraum zu wechseln oder zu kündigen, besuchen Sie vor diesem Datum die Seite Abo."
+    },
+    "RENEWAL_NOTICE": {
+      "subject": "Ihr Pro-Abo verlängert sich am {nextDate}",
+      "lead": "Am {nextDate} werden {nextAmount} eingezogen{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Um den Abrechnungszeitraum zu wechseln oder zu kündigen, besuchen Sie vor diesem Datum die Seite Abo."
+    },
+    "INVOICE": {
+      "subject": "Ihre Rechnung für Evoly Pro {number}",
+      "lead": "Vielen Dank für Ihre Zahlung von {amount}.",
+      "body": "Die Rechnung ist dieser E-Mail beigefügt und bleibt auf der Seite Abo verfügbar.",
+      "next": "Nächste Zahlung am {nextDate}: {nextAmount}{withMethod, select, yes { ({method})} other {}}."
+    },
+    "PAYMENT_FAILED": {
+      "subject": "Die Zahlung Ihres Pro-Abos ist fehlgeschlagen",
+      "lead": "Wir versuchen es automatisch erneut.",
+      "body": "Um nicht 7 Tage nach dem ersten Fehlschlag zu Free zurückzukehren, bezahlen Sie oder ändern Sie Ihr Zahlungsmittel auf der Seite Abo."
+    },
+    "PRO_ENDING": {
+      "subject": "Ihr Pro endet in 3 Tagen",
+      "lead": "Um Pro zu behalten, schließen Sie auf der Seite Abo ein Abo ab: Ihr erster bezahlter Zeitraum beginnt, wenn dieser endet.",
+      "body": "Andernfalls kehrt Ihre Organisation zu Free zurück, ohne dass etwas verloren geht."
+    },
+    "ENDED": {
+      "subject": "Ihre Organisation ist wieder im Free-Tarif",
+      "lead": "Es wird nichts gelöscht: Ihre Veranstaltungen, Markeneinstellungen und Preisstufen bleiben erhalten.",
+      "body": "Die Gebühr ist wieder auf 2,50 € begrenzt, die Marke Evoly wird angezeigt, Preisstufen veröffentlichter Veranstaltungen gelten weiter, sind aber nicht mehr änderbar, und Mitglieder außer dem Inhaber verlieren den Zugang. Alles kommt zurück, wenn Sie wieder zu Pro wechseln."
+    }
+  },
+  "venue": {
+    "subject": "Partner-Location: {amount} auf Ihr Konto überwiesen",
+    "preheader": "Ihr Anteil an der Gebühr von Evoly.",
+    "title": "{amount} auf Ihr Konto überwiesen",
+    "intro": "Wir haben Ihnen soeben {amount} überwiesen: Ihren Anteil an der Gebühr von Evoly für die Veranstaltungen in Ihrem Saal. Die Gutschrift ist beigefügt; die Aufstellung nach Monaten finden Sie auf der Seite Abo."
+  },
+  "referral": {
+    "subject": "Ein Monat Pro geschenkt dank Ihrer Empfehlung",
+    "preheader": "{name} hat den ersten Verkauf erzielt.",
+    "preheaderUnnamed": "Die von Ihnen empfohlene Organisation hat den ersten Verkauf erzielt.",
+    "title": "Ein Monat Pro geschenkt",
+    "intro": "Gute Nachricht: {name} hat den ersten Verkauf erzielt. Ihre Organisation erhält einen zusätzlichen Monat Pro.",
+    "introUnnamed": "Gute Nachricht: Die von Ihnen empfohlene Organisation hat den ersten Verkauf erzielt. Ihre Organisation erhält einen zusätzlichen Monat Pro.",
+    "thanks": "Vielen Dank!"
+  }
+}

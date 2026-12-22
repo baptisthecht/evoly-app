@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "Je tickets",
+    "preheader": "De links naar je tickets voor komende evenementen.",
+    "title": "Je tickets",
+    "intro": "Hier zijn de links naar je tickets voor komende evenementen. Elke link is persoonlijk.",
+    "cta": "Tickets bekijken",
+    "ignore": "Niet aangevraagd? Negeer deze e-mail: niemand anders heeft deze links ontvangen."
+  },
+  "participant": {
+    "subject": "Je link naar je Evoly-tickets",
+    "preheader": "{minutes} minuten geldig.",
+    "title": "Al je tickets op één plek",
+    "intro": "Hier is je link om al je tickets terug te vinden. Hij is {minutes} minuten geldig.",
+    "cta": "Mijn tickets openen",
+    "ignore": "Niet aangevraagd? Negeer deze e-mail."
+  },
+  "latePayment": {
+    "subject": "{event}: je betaling is terugbetaald",
+    "preheader": "{amount} terugbetaald, binnen enkele dagen op je rekening.",
+    "title": "Je betaling is terugbetaald",
+    "body": "Je betaling kwam binnen na het einde van je reservering en de tickets waren niet meer beschikbaar. We hebben {amount} terugbetaald: het bedrag staat binnen enkele dagen op je rekening.",
+    "noAction": "Je hoeft niets te doen."
+  },
+  "refund": {
+    "reference": "Bestelling {reference}",
+    "message": "Bericht van de organisator",
+    "cta": "Mijn tickets bekijken",
+    "processed": {
+      "subject": "Terugbetaling voor {event}",
+      "preheader": "{amount} op je oorspronkelijke betaalmethode.",
+      "title": "Terugbetaling onderweg",
+      "body": "{count, plural, =0 {Je opties worden terugbetaald op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.} one {Je ticket wordt terugbetaald op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank. Het is niet meer geldig.} other {Je # tickets worden terugbetaald op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank. Ze zijn niet meer geldig.}}",
+      "total": "Terugbetaald"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Je opties voor {event} zijn geannuleerd} one {Je ticket voor {event} is geannuleerd} other {Je tickets voor {event} zijn geannuleerd}}",
+      "preheader": "{count, plural, one {Het is niet meer geldig.} other {Ze zijn niet meer geldig.}}",
+      "title": "{count, plural, =0 {Opties geannuleerd} one {Ticket geannuleerd} other {Tickets geannuleerd}}",
+      "body": "{count, plural, =0 {Je opties zijn geannuleerd. Ze zijn niet meer geldig.} one {Je ticket is geannuleerd. Het is niet meer geldig.} other {Je # tickets zijn geannuleerd. Ze zijn niet meer geldig.}}"
+    },
+    "rejected": {
+      "subject": "Je aanvraag tot terugbetaling voor {event}",
+      "preheader": "Je tickets blijven geldig.",
+      "title": "Je aanvraag tot terugbetaling",
+      "body": "De organisator heeft je aanvraag tot terugbetaling niet aanvaard. Je tickets blijven geldig."
+    },
+    "cancelled": {
+      "subject": "Evenement geannuleerd: {event}",
+      "preheader": "{count, plural, one {De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen.} other {De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen.}}",
+      "title": "Evenement geannuleerd",
+      "body": "{count, plural, one {De organisator heeft het evenement geannuleerd. De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.} other {De organisator heeft het evenement geannuleerd. De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.}}",
+      "freePreheader": "{count, plural, one {Je ticket is niet meer geldig.} other {Je tickets zijn niet meer geldig.}}",
+      "freeBody": "{count, plural, one {De organisator heeft het evenement geannuleerd. Je ticket is niet meer geldig.} other {De organisator heeft het evenement geannuleerd. Je tickets zijn niet meer geldig.}}"
+    }
+  },
+  "resale": {
+    "cta": "Mijn tickets bekijken",
+    "sold": {
+      "subject": "Je plaats voor {event} is doorverkocht",
+      "preheader": "{amount} wordt terugbetaald.",
+      "title": "Je plaats is doorverkocht",
+      "body": "Je plaats heeft een koper gevonden. {amount} wordt terugbetaald op je oorspronkelijke betaalmethode: reken op enkele dagen, afhankelijk van je bank. Je oude ticket is niet meer geldig.",
+      "freePreheader": "Je oude ticket is niet meer geldig.",
+      "freeBody": "Je plaats heeft een koper gevonden. Je oude ticket is niet meer geldig."
+    },
+    "cancelled": {
+      "subject": "Je doorverkoopaanbod voor {event} is ingetrokken",
+      "preheader": "Je ticket blijft geldig.",
+      "title": "Je aanbod is ingetrokken",
+      "body": "De organisator heeft je plaats uit de doorverkoop gehaald. Je ticket blijft geldig: je kunt het gewoon gebruiken."
+    },
+    "expired": {
+      "subject": "De doorverkoop van je plaats voor {event} is afgelopen",
+      "preheader": "Je ticket blijft geldig.",
+      "title": "De doorverkoop is afgelopen",
+      "body": "Je plaats heeft geen koper gevonden. Je ticket blijft geldig: je kunt het gewoon gebruiken."
+    }
+  },
+  "seat": {
+    "subject": "Je plaats is gewijzigd: {event}",
+    "preheader": "{to}, in plaats van {from}.",
+    "title": "Je plaats is gewijzigd",
+    "body": "De organisator heeft je een nieuwe plaats gegeven. Je ticket is bijgewerkt: gebruik de nieuwe versie.",
+    "label": "Je plaats",
+    "was": "in plaats van {from}",
+    "name": "Rij {row}, plaats {seat}",
+    "cta": "Mijn tickets bekijken"
+  }
+}

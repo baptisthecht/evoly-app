@@ -59,7 +59,7 @@ export async function lastCode(to: string): Promise<string> {
     text: string;
   };
   const m = /(\d{3})\s(\d{3})/.exec(mail.text)!; // une espace, insécable dans l'e-mail de la nouvelle charte
-  expect(msg.subject).toContain(`${m[1]} ${m[2]}`);
+  expect(msg.subject).toMatch(new RegExp(`${m[1]}\\s${m[2]}`)); // l'objet aussi
   return m[1]! + m[2]!;
 }
 

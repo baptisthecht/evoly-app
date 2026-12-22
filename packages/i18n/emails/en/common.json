@@ -1,0 +1,32 @@
+{
+  "common": {
+    "hello": "Hi {name},",
+    "helloAnonymous": "Hello,",
+    "linkFallback": "Button not working? Copy this link into your browser: {url}",
+    "footer": {
+      "by": "Organised by {organization}.",
+      "byAddress": "Organised by {organization}, {address}.",
+      "askEvent": "Questions about the event? {contact}.",
+      "ticketing": "Ticketing for {organization}.",
+      "ask": "Questions? {contact}.",
+      "soldBy": "Sold by {organization}.",
+      "soldByAddress": "Sold by {organization}, {address}.",
+      "askOrder": "Questions about your order? {contact}.",
+      "orgAddress": "{organization}, {address}.",
+      "orgName": "{organization}.",
+      "reminders": "You’re receiving this email because you have a ticket for {event}. <link>Stop reminders for this event</link>.",
+      "marketing": "You’re receiving this email because you agreed to receive news from {organization}. <link>Unsubscribe</link>.",
+      "waitlist": "You’re receiving this email because you’re on the waiting list for {event}. <link>Leave the waiting list</link>.",
+      "alert": "You’re receiving this email because you asked to be notified when tickets for this event go on sale. You won’t receive any other message about it. <link>Delete my alert</link>.",
+      "poweredBy": "Ticketing powered by <link>Evoly</link>.",
+      "create": "Organising events too? <link>Create your ticketing</link>.",
+      "evoly": "Evoly Solutions, Mouscron (Belgique). Questions? hello@evoly.me.",
+      "evolyLegal": "Evoly Solutions, Mouscron (Belgique), CBE 1043.315.766. Questions? hello@evoly.me.",
+      "admin": "You’re receiving this email because you manage {organization} on Evoly. <link>Choose which emails you receive</link>.",
+      "owner": "You’re receiving this email because you’re the owner of {organization} on Evoly.",
+      "news": "You’re receiving the Evoly newsletter because you organise events with Evoly. <link>Unsubscribe</link>.",
+      "internal": "Internal email, sent to the Evoly support address."
+    },
+    "online": "Online: <link>{url}</link>"
+  }
+}

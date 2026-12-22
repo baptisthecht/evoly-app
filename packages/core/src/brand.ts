@@ -26,6 +26,55 @@ export function sniffImage(
   return null;
 }
 
+/**
+ * Largeur et hauteur d'une image PNG, JPEG ou WebP, lues dans son en-tête : le logo d'une marque garde ainsi ses
+ * proportions dans les e-mails (les messageries ne calculent pas toutes la largeur d'une image sans attribut).
+ */
+export function imageSize(bytes: Uint8Array): { w: number; h: number } | null {
+  const b = bytes;
+  const u16 = (i: number) => (b[i]! << 8) | b[i + 1]!;
+  const le16 = (i: number) => b[i]! | (b[i + 1]! << 8);
+  const le24 = (i: number) => le16(i) | (b[i + 2]! << 16);
+  const size = (w: number, h: number) => (w > 0 && h > 0 ? { w, h } : null);
+  const type = sniffImage(b);
+  if (type === "image/png")
+    return b.length >= 24
+      ? size(u16(16) * 65536 + u16(18), u16(20) * 65536 + u16(22))
+      : null;
+  if (type === "image/jpeg") {
+    let i = 2;
+    while (i + 3 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const m = b[i + 1]!;
+      if (m === 0xff) {
+        i += 1; // octet de remplissage
+        continue;
+      }
+      /* Les marqueurs sans longueur : début de l'image, redémarrages, TEM. */
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      /* Un début de trame (SOF0 à SOF15, sauf DHT, JPG et DAC) porte la hauteur puis la largeur. */
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc)
+        return i + 8 < b.length ? size(u16(i + 7), u16(i + 5)) : null;
+      i += 2 + u16(i + 2);
+    }
+    return null;
+  }
+  if (type === "image/webp" && b.length >= 30) {
+    const chunk = String.fromCharCode(...b.slice(12, 16));
+    if (chunk === "VP8 ") return size(le16(26) & 0x3fff, le16(28) & 0x3fff);
+    if (chunk === "VP8L")
+      return size(
+        1 + (((b[22]! & 0x3f) << 8) | b[21]!),
+        1 + (((b[24]! & 0x0f) << 10) | (b[23]! << 2) | ((b[22]! & 0xc0) >> 6)),
+      );
+    if (chunk === "VP8X") return size(1 + le24(24), 1 + le24(27));
+  }
+  return null;
+}
+
 const hex = (n: number) => n.toString(16).padStart(2, "0");
 
 /**

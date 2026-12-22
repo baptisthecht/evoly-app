@@ -1,8 +1,16 @@
 import "server-only";
 import { can, eventCapacity, type Permission } from "@evoly/core";
 import type { NotificationType } from "@evoly/db";
+import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import {
+  notificationEmail,
+  type Notice,
+  type SupportAlert,
+  supportAlertEmail,
+} from "./email/accountMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 
 /** RG-NTF-01 : permission requise pour voir chaque type de notification. */
@@ -60,13 +68,14 @@ async function recipients(organizationId: string, type: NotificationType) {
 
 /**
  * Notification dans l'app (section 9.20) : un exemplaire par membre autorisé, pour un état « lu » propre à chacun.
- * `email: false` quand un e-mail dédié part déjà (abonnement, par exemple).
+ * `email: false` quand un e-mail dédié part déjà (abonnement, par exemple). `notice` : les valeurs de l'e-mail, pour
+ * l'écrire dans la langue de l'organisation ; sans elles, il reprend le titre et le texte de la notification.
  */
 export async function notify(
   organizationId: string,
   type: NotificationType,
   content: { title: string; body: string; link?: string | null },
-  opts: { email?: boolean } = {},
+  opts: { email?: boolean; notice?: Notice } = {},
 ) {
   try {
     // préférences de chaque membre (P1), indépendantes : types coupés dans l'app, e-mails coupés
@@ -86,22 +95,33 @@ export async function notify(
     if (IMPORTANT.has(type) && opts.email !== false) {
       const org = await db.organization.findUniqueOrThrow({
         where: { id: organizationId },
-        select: { name: true, slug: true },
+        select: { name: true, slug: true, locale: true },
       });
-      const url = `${env().NEXT_PUBLIC_APP_URL}/o/${org.slug}${content.link ?? "/notifications"}`;
+      const base = `${env().NEXT_PUBLIC_APP_URL}/o/${org.slug}`;
+      const locale = toLocale(org.locale);
+      const mail = notificationEmail({
+        locale,
+        organizationName: org.name,
+        type,
+        title: content.title,
+        body: content.body,
+        notice: opts.notice?.type === type ? opts.notice : null,
+        url: `${base}${content.link ?? "/notifications"}`,
+        preferencesUrl: `${base}/notifications/preferences`,
+      });
       for (const m of all.filter(
         (x) =>
           (x.role.systemKey === "OWNER" || x.role.systemKey === "ADMIN") &&
           !x.mutedEmails.includes(type),
       ))
         await sendEmail({
+          ...mail,
           to: m.user.email,
           template: `notification.${type.toLowerCase()}`,
           category: "SERVICE",
           organizationId,
-          subject: `${org.name} : ${content.title}`,
-          text: `${content.body}\n\n${url}\n\nEvoly`,
-          html: `<p>${content.body.replace(/</g, "&lt;")}</p><p><a href="${url}">${url}</a></p><p>Evoly</p>`,
+          replyTo: EVOLY_REPLY_TO,
+          locale,
         }).catch(() => undefined);
     }
   } catch (err) {
@@ -256,17 +276,22 @@ export async function markRead(
   });
 }
 
-/** Alerte au support d'Evoly : remboursement du vendeur d'une revente impossible (section 9.13). */
-export async function alertSupport(subject: string, text: string) {
+/**
+ * Alerte au support d'Evoly : remboursement du vendeur d'une revente impossible (section 9.13). Une alerte connue a sa
+ * phrase et sa fiche (`SupportAlert`) ; une alerte libre, un titre et son texte.
+ */
+export async function alertSupport(alert: SupportAlert | string, text = "") {
   const to = env().SUPPORT_EMAIL;
   if (!to) return;
   await sendEmail({
     to,
+    ...supportAlertEmail(
+      typeof alert === "string" ? { title: alert, text } : alert,
+    ),
     template: "support.alert",
     category: "SERVICE",
-    subject: `[Alerte] ${subject}`,
-    text,
-    html: `<pre style="font-family:monospace">${text.replace(/</g, "&lt;")}</pre>`,
+    replyTo: EVOLY_REPLY_TO,
+    locale: "fr",
   }).catch(() => undefined);
 }
 

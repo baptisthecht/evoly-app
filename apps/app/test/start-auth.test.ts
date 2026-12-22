@@ -17,8 +17,6 @@ const moiRoute = await import("@/app/api/start/moi/route");
 const adresseRoute = await import("@/app/api/start/adresse/route");
 const configRoute = await import("@/app/api/start/config/route");
 const { signUpMethod, withSocialLocale } = await import("@/lib/socialLocale");
-const { groupedCode, signInCodeEmail } =
-  await import("@/server/start/codeEmail");
 
 const sentCount = (to: string) =>
   db.emailMessage.count({
@@ -243,15 +241,6 @@ describe("connexion sans mot de passe du parcours de création (US-AUTH-07, RG-A
       new Request(`${APP}/api/start/moi`, { headers: { origin: SITE } }),
     );
     expect(sansCompte.status).toBe(401);
-  });
-
-  it("e-mail du code : en deux groupes, dans la langue demandée, sans lien", () => {
-    expect(groupedCode("482913")).toBe("482 913");
-    expect(groupedCode("12")).toBe("12");
-    const mail = signInCodeEmail({ code: "482913", locale: "de" });
-    expect(mail.subject).toBe("482 913 ist Ihr Evoly-Code");
-    expect(mail.text).toContain("10 Minuten");
-    expect(mail.html).not.toMatch(/<a\s/);
   });
 
   it("méthode et langue d'une inscription depuis le parcours", () => {

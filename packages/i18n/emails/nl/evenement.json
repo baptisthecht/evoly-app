@@ -1,0 +1,73 @@
+{
+  "waitlist": {
+    "joined": {
+      "subject": "{event}: je staat op de wachtlijst",
+      "preheader": "Zodra er een plaats vrijkomt, mailen we je.",
+      "title": "Je staat op de wachtlijst",
+      "body": "Het tarief {ticketType} is uitverkocht. Zodra er een plaats vrijkomt, mailen we je, in volgorde van inschrijving."
+    },
+    "offer": {
+      "subject": "{event}: {count, plural, one {er is een plaats} other {er zijn # plaatsen}} vrijgekomen voor jou",
+      "preheader": "Voor je gereserveerd tot {until}.",
+      "title": "{count, plural, one {Er is een plaats} other {Er zijn # plaatsen}} vrijgekomen voor jou",
+      "body": "{count, plural, one {Eén plaats aan het tarief {ticketType} is voor je gereserveerd.} other {# plaatsen aan het tarief {ticketType} zijn voor je gereserveerd.}}",
+      "until": "Gereserveerd tot {until}.",
+      "next": "Daarna {count, plural, one {gaat ze} other {gaan ze}} naar de volgende persoon.",
+      "cta": "{count, plural, one {Mijn plaats reserveren} other {Mijn plaatsen reserveren}}"
+    },
+    "resale": {
+      "subject": "{event}: er is een plaats te koop voor jou",
+      "preheader": "Wie ze als eerste koopt, krijgt ze.",
+      "title": "Er is een plaats te koop voor jou",
+      "body": "Een koper biedt een plaats aan het tarief {ticketType} opnieuw te koop aan. Wie op de wachtlijst staat, ziet ze als eerste: wie ze als eerste koopt, krijgt ze.",
+      "until": "Voorbehouden aan de wachtlijst tot {until}.",
+      "cta": "De plaats bekijken"
+    },
+    "today": "vandaag om {time}",
+    "tomorrow": "morgen om {time}"
+  },
+  "alert": {
+    "subject": "{event}: tickets zijn te koop",
+    "preheader": "Je vroeg ons je te verwittigen.",
+    "title": "De verkoop is begonnen",
+    "body": "Je vroeg ons je te verwittigen.",
+    "cta": "Bekijk de tickets"
+  },
+  "reminder": {
+    "subject": {
+      "REMINDER_J7": "Nog een week: {event}",
+      "REMINDER_J1": "Het is morgen: {event}",
+      "REMINDER_J0": "Het is vandaag: {event}"
+    },
+    "title": {
+      "REMINDER_J7": "Nog een week",
+      "REMINDER_J1": "Het is morgen",
+      "REMINDER_J0": "Het is vandaag"
+    },
+    "body": "{count, plural, one {Je ticket staat klaar: toon de QR-code aan de ingang.} other {Je # tickets staan klaar: toon aan de ingang één QR-code per persoon.}}",
+    "cta": "Mijn tickets bekijken"
+  },
+  "automation": {
+    "POST_EVENT": {
+      "title": "Bedankt voor je komst",
+      "preheader": "De volgende datum komt eraan: hoor het als eerste.",
+      "preheaderAlone": "Bedankt dat je erbij was."
+    },
+    "LAST_TICKETS": {
+      "title": "Laatste plaatsen",
+      "preheader": "Er is nog minder dan 10% van de plaatsen over. Reserveer de jouwe.",
+      "cta": "Mijn plaats reserveren"
+    },
+    "cardCta": "Bekijk het evenement"
+  },
+  "campaign": {
+    "cardCta": "Reserveren"
+  },
+  "campaignCancelled": {
+    "subject": "Campagne geannuleerd: {name}",
+    "preheader": "Ze wordt niet verzonden.",
+    "title": "Campagne geannuleerd",
+    "body": "De campagne ‘{name}’ was gepland voor een geannuleerd evenement: ze wordt niet verzonden.",
+    "cta": "Campagnes bekijken"
+  }
+}

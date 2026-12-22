@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "Ver mi pedido",
+    "order": "Pedido {reference}",
+    "reference": "Referencia",
+    "pickup": "Recogida",
+    "line": "{quantity} × {name}",
+    "shipping": "Envío",
+    "total": "Total pagado",
+    "vat": "{list}",
+    "vatRate": "IVA {rate} % incluido: {amount}",
+    "deliverTo": "Envío a",
+    "orderConfirmed": {
+      "subject": "Tu pedido en {organization}",
+      "preheader": "Pedido {reference} · {total}",
+      "title": "Gracias por tu pedido",
+      "introPickup": "{organization} está preparando tu pedido. Recibirás un correo cuando esté listo para recoger.",
+      "introShipping": "{organization} está preparando tu pedido. Al enviarlo, recibirás el enlace de seguimiento por correo.",
+      "withdrawal": "Derecho de desistimiento: puedes desistir en los 14 días siguientes a la recepción de tus productos, desde la página de tu pedido.",
+      "outroPickup": "Guarda este correo: el enlace abre tu pedido, su recibo y su código de recogida.",
+      "outroShipping": "Guarda este correo: el enlace abre tu pedido, su recibo y el seguimiento de su envío."
+    },
+    "orderReady": {
+      "subject": "Tu pedido está listo: {organization}",
+      "preheader": "Recogida: {point}, {instructionsLower}",
+      "preheaderPoint": "Recogida: {point}.",
+      "title": "Tu pedido está listo",
+      "intro": "Puedes recogerlo mostrando el código QR de tu pedido.",
+      "cta": "Ver mi código de recogida"
+    },
+    "orderShipped": {
+      "subject": "Tu pedido está en camino: {organization}",
+      "preheader": "Enviado con {carrier}.",
+      "title": "Tu pedido está en camino",
+      "intro": "{organization} ha enviado tu pedido con {carrier}.",
+      "cta": "Seguir mi paquete",
+      "tracking": "Número de seguimiento",
+      "order": "Tu pedido"
+    },
+    "orderRefunded": {
+      "subject": "Reembolso de tu pedido {reference}",
+      "preheader": "{count, plural, one {{amount} reembolsado.} other {{amount} reembolsados.}}",
+      "title": "Reembolso realizado",
+      "intro": "{organization} te ha reembolsado {amount}. El importe aparecerá en tu cuenta en unos días."
+    },
+    "withdrawal": {
+      "subject": "Desistimiento registrado: {reference}",
+      "preheader": "Reembolso en cuanto se devuelvan los productos.",
+      "title": "Desistimiento registrado",
+      "intro": "Tu solicitud se ha enviado a {organization}. Devuelve los productos en su estado original: se te reembolsará en cuanto vuelvan, y como muy tarde en 14 días."
+    }
+  }
+}

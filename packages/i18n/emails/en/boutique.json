@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "View my order",
+    "order": "Order {reference}",
+    "reference": "Reference",
+    "pickup": "Pickup",
+    "line": "{quantity} × {name}",
+    "shipping": "Shipping",
+    "total": "Total paid",
+    "vat": "incl. {list}",
+    "vatRate": "VAT {rate}%: {amount}",
+    "deliverTo": "Ship to",
+    "orderConfirmed": {
+      "subject": "Your order from {organization}",
+      "preheader": "Order {reference} · {total}",
+      "title": "Thank you for your order",
+      "introPickup": "{organization} is preparing your order. We’ll email you as soon as it’s ready for pickup.",
+      "introShipping": "{organization} is preparing your order. We’ll email you the tracking link when it ships.",
+      "withdrawal": "Right of withdrawal: you can withdraw within 14 days of receiving your products, from your order page.",
+      "outroPickup": "Keep this email: the link opens your order, its receipt and its pickup code.",
+      "outroShipping": "Keep this email: the link opens your order, its receipt and its delivery tracking."
+    },
+    "orderReady": {
+      "subject": "Your order is ready: {organization}",
+      "preheader": "Pickup: {point}. {instructions}",
+      "preheaderPoint": "Pickup: {point}.",
+      "title": "Your order is ready",
+      "intro": "You can collect it by showing your order’s QR code.",
+      "cta": "View my pickup code"
+    },
+    "orderShipped": {
+      "subject": "Your order is on its way: {organization}",
+      "preheader": "Shipped with {carrier}.",
+      "title": "Your order is on its way",
+      "intro": "{organization} has shipped your order with {carrier}.",
+      "cta": "Track my parcel",
+      "tracking": "Tracking number",
+      "order": "Your order"
+    },
+    "orderRefunded": {
+      "subject": "Refund for your order {reference}",
+      "preheader": "{amount} refunded.",
+      "title": "Refund issued",
+      "intro": "{organization} has refunded {amount}. The amount will appear on your account within a few days."
+    },
+    "withdrawal": {
+      "subject": "Withdrawal recorded: {reference}",
+      "preheader": "Refunded as soon as the products are back.",
+      "title": "Withdrawal recorded",
+      "intro": "Your request has been sent to {organization}. Bring back or return the products in their original condition: you’ll be refunded as soon as they’re back, and within 14 days at the latest."
+    }
+  }
+}

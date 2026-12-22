@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Your tickets for {event}",
+    "preheader": "Order {reference} · {count, plural, one {# ticket} other {# tickets}} · {when}",
+    "title": "Your tickets are here!",
+    "intro": "Thanks for your order. {count, plural, one {Your ticket is attached to this email as a PDF and is also waiting for you online.} other {Your # tickets are attached to this email as a PDF and are also waiting for you online.}}",
+    "cta": "View my tickets",
+    "reference": "Order {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Tickets: {line}",
+    "serviceFee": "Service fee",
+    "total": "Total paid",
+    "free": "Free",
+    "outro": "On the day, show each ticket’s QR code, on your phone or printed. This link is personal: don’t share it.",
+    "refund": {
+      "NON_REFUNDABLE": "Refunds: tickets are non-refundable, unless the event is cancelled.",
+      "ON_REQUEST": "Refunds: on request, reviewed by the organiser.",
+      "ALWAYS": "Refunds: possible until the event starts.",
+      "UNTIL_DEADLINE": "Refunds: possible until the deadline set by the organiser.",
+      "until": "Refunds: possible until {deadline}."
+    },
+    "refundFees": {
+      "FULL": "The ticket price is refunded in full.",
+      "MINUS_FEES": "Payment and service fees are not refunded."
+    },
+    "feeSeller": "Tickets sold by {organization}. Service fee sold by {seller}: {fee}, including {vat} VAT ({rate}). Non-refundable.",
+    "feeSellerNoVat": "Tickets sold by {organization}. Service fee sold by {seller}: {fee}. Non-refundable."
+  }
+}

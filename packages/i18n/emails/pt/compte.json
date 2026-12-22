@@ -1,0 +1,146 @@
+{
+  "account": {
+    "verify": {
+      "subject": "Confirme o seu endereço de e-mail",
+      "preheader": "Um clique e o seu espaço fica pronto.",
+      "title": "Bem-vindo à Evoly!",
+      "intro": "Confirme o seu endereço para aceder ao seu espaço e criar o seu primeiro evento.",
+      "cta": "Confirmar o meu endereço",
+      "outro": "Este link é válido durante 24 horas. Se não criou uma conta, pode ignorar este e-mail."
+    },
+    "reset": {
+      "subject": "Redefina a sua palavra-passe",
+      "preheader": "Link válido durante uma hora.",
+      "title": "Nova palavra-passe",
+      "intro": "Pediu para redefinir a sua palavra-passe. Escolha uma nova com o botão abaixo.",
+      "cta": "Escolher uma palavra-passe",
+      "outro": "Este link é válido durante uma hora e só funciona uma vez. Se não foi você que pediu, pode ignorar este e-mail."
+    },
+    "code": {
+      "subject": "{code} é o seu código Evoly",
+      "preheader": "Válido durante 10 minutos.",
+      "title": "O seu código",
+      "outro": "É válido durante 10 minutos. Se não o pediu, ignore este e-mail: ninguém pode iniciar sessão sem este código."
+    }
+  },
+  "member": {
+    "invitation": {
+      "subject": "{inviter} convida-o a juntar-se a {organization} na Evoly",
+      "subjectNoInviter": "Convite para se juntar a {organization} na Evoly",
+      "preheader": "Função «{role}», convite válido durante 48 horas.",
+      "title": "Junte-se a {organization}",
+      "intro": "{inviter} convida-o para a sua equipa na Evoly, com a função «{role}». O convite é válido durante 48 horas.",
+      "introNoInviter": "A equipa de {organization} convida-o para a Evoly, com a função «{role}». O convite é válido durante 48 horas.",
+      "cta": "Juntar-me à organização",
+      "ignore": "Não estava à espera deste convite? Ignore este e-mail."
+    }
+  },
+  "notify": {
+    "subject": "{organization}: {title}",
+    "cta": {
+      "MOLLIE_ACTION_REQUIRED": "Abrir os pagamentos",
+      "SUBSCRIPTION_PAYMENT_FAILED": "Ver a subscrição",
+      "DISPUTE_OPENED": "Ver as finanças",
+      "PAYOUT_FAILED": "Ver as finanças",
+      "REFUND_REQUESTED": "Ver a encomenda",
+      "EVENT_PUBLISHED": "Ver o evento",
+      "BUYER_FLAGGED": "Ver a encomenda",
+      "SHOP_WITHDRAWAL": "Ver a encomenda",
+      "other": "Ver a notificação"
+    },
+    "MOLLIE_ACTION_REQUIRED": {
+      "title": "Informações pedidas para os seus pagamentos",
+      "body": "A Mollie pede informações para que os pagamentos e as transferências continuem.",
+      "disconnected": {
+        "title": "Volte a ligar a sua conta Mollie",
+        "body": "A sua conta Mollie já não está ligada à Evoly: ligue-a novamente para continuar a vender bilhetes pagos."
+      }
+    },
+    "DISPUTE_OPENED": {
+      "title": "Disputa aberta",
+      "body": "Um comprador contesta um pagamento de {amount}. Responda na Mollie."
+    },
+    "PAYOUT_FAILED": {
+      "title": "Transferência falhada",
+      "body": "A Mollie não conseguiu transferir {amount} para a sua conta bancária. Verifique a sua conta bancária na Mollie."
+    },
+    "REFUND_REQUESTED": {
+      "title": "Reembolso pedido para {event}",
+      "body": "Pedido de reembolso da encomenda {reference}."
+    },
+    "EVENT_PUBLISHED": {
+      "title": "{event} está online",
+      "body": "O seu evento já é público: a página está online."
+    },
+    "BUYER_FLAGGED": {
+      "title": "Encomenda {reference} sinalizada",
+      "body": "Feita em nome de {buyer}, como uma pessoa que bloqueou. Verifique-a antes do evento."
+    },
+    "SHOP_WITHDRAWAL": {
+      "title": "Livre resolução da encomenda {reference}",
+      "body": "{buyer} exerce o direito de livre resolução. Reembolse a encomenda quando os produtos forem devolvidos.",
+      "bodyNoBuyer": "O comprador exerce o direito de livre resolução. Reembolse a encomenda quando os produtos forem devolvidos."
+    }
+  },
+  "domain": {
+    "cta": "Verificar a configuração",
+    "stopped": {
+      "subject": "Domínio {domain}: configuração a verificar",
+      "preheader": "Registo DNS não encontrado há 48 horas.",
+      "title": "O seu domínio tem de ser verificado",
+      "body": "Não encontrámos o registo DNS esperado para {domain} durante 48 horas. Verifique o CNAME no seu registador e clique em «Verificar agora»."
+    },
+    "certificate": {
+      "subject": "Certificado HTTPS a verificar: {domain}",
+      "title": "Certificado HTTPS a verificar",
+      "EXPIRING": {
+        "preheader": "Não foi possível renová-lo.",
+        "body": "Não foi possível renovar o certificado HTTPS de {domain}, que expira em breve. Verifique se o registo DNS continua a apontar para a Evoly."
+      },
+      "INVALID": {
+        "preheader": "Os visitantes veem um alerta de segurança.",
+        "body": "O certificado HTTPS de {domain} é inválido: os visitantes veem um alerta de segurança. Verifique se o registo DNS continua a apontar para a Evoly."
+      }
+    }
+  },
+  "suspension": {
+    "organization": {
+      "subject": "Organização suspensa: {organization}",
+      "preheader": "As vendas estão interrompidas.",
+      "title": "Organização suspensa",
+      "body": "A Evoly interrompeu as vendas de {organization}. Os seus eventos já não estão à venda.",
+      "reason": "Motivo:",
+      "reply": "Responda a este e-mail para falarmos sobre o assunto."
+    },
+    "marketing": {
+      "subject": "Envios de marketing suspensos para {organization}",
+      "preheader": "Os e-mails ligados às compras e os lembretes continuam.",
+      "title": "Envios de marketing suspensos",
+      "body": "Demasiados destinatários marcaram os seus e-mails de marketing como spam (mais de 0,3 % em 30 dias). As suas campanhas e e-mails automáticos de marketing estão suspensos; os e-mails ligados às compras e os lembretes continuam.",
+      "reply": "Responda a este e-mail para fazer o ponto da situação connosco."
+    }
+  },
+  "startReminder": {
+    "subject": "{event}: falta ligar a Mollie",
+    "preheader": "O lembrete que pediu ontem.",
+    "title": "Falta um passo para vender os seus bilhetes",
+    "body": "{event} está online. Ligue a sua conta Mollie para receber o pagamento dos seus bilhetes pagos.",
+    "cta": "Ligar a Mollie",
+    "requested": "Pediu <link>este lembrete</link> ontem. É o único que lhe enviaremos.",
+    "footer": "Recebe este e-mail porque pediu este lembrete."
+  },
+  "support": {
+    "subject": "[Alerta] {title}",
+    "facts": {
+      "order": "Encomenda",
+      "organization": "Organização",
+      "amount": "Montante",
+      "error": "Erro"
+    },
+    "SELLER_REFUND_FAILED": {
+      "title": "Reembolso a um vendedor impossível",
+      "preheader": "Revenda da encomenda {reference}.",
+      "intro": "A Mollie recusou o reembolso ao vendedor de um bilhete revendido."
+    }
+  }
+}

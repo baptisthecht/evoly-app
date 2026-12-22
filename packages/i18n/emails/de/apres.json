@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "Ihre Tickets",
+    "preheader": "Die Links zu Ihren Tickets für kommende Veranstaltungen.",
+    "title": "Ihre Tickets",
+    "intro": "Hier sind die Links zu Ihren Tickets für kommende Veranstaltungen. Jeder Link ist persönlich.",
+    "cta": "Tickets ansehen",
+    "ignore": "Sie haben das nicht angefordert? Ignorieren Sie diese E-Mail: Niemand sonst hat diese Links erhalten."
+  },
+  "participant": {
+    "subject": "Ihr Link zu Ihren Evoly-Tickets",
+    "preheader": "{minutes} Minuten gültig.",
+    "title": "Alle Ihre Tickets an einem Ort",
+    "intro": "Hier ist Ihr Link zu all Ihren Tickets. Er ist {minutes} Minuten gültig.",
+    "cta": "Meine Tickets öffnen",
+    "ignore": "Sie haben das nicht angefordert? Ignorieren Sie diese E-Mail."
+  },
+  "latePayment": {
+    "subject": "{event}: Ihre Zahlung wurde erstattet",
+    "preheader": "{amount} erstattet, in wenigen Tagen auf Ihrem Konto.",
+    "title": "Ihre Zahlung wurde erstattet",
+    "body": "Ihre Zahlung ist nach Ablauf Ihrer Reservierung eingegangen, und die Tickets waren nicht mehr verfügbar. Wir haben Ihnen {amount} erstattet: Der Betrag erscheint in wenigen Tagen auf Ihrem Konto.",
+    "noAction": "Sie müssen nichts tun."
+  },
+  "refund": {
+    "reference": "Bestellung {reference}",
+    "message": "Nachricht des Veranstalters",
+    "cta": "Meine Tickets ansehen",
+    "processed": {
+      "subject": "Erstattung für {event}",
+      "preheader": "{amount} auf Ihr ursprüngliches Zahlungsmittel.",
+      "title": "Erstattung unterwegs",
+      "body": "{count, plural, =0 {Ihre Optionen werden auf Ihr ursprüngliches Zahlungsmittel erstattet, je nach Bank innerhalb einiger Tage.} one {Ihr Ticket wird auf Ihr ursprüngliches Zahlungsmittel erstattet, je nach Bank innerhalb einiger Tage. Es ist nicht mehr gültig.} other {Ihre # Tickets werden auf Ihr ursprüngliches Zahlungsmittel erstattet, je nach Bank innerhalb einiger Tage. Sie sind nicht mehr gültig.}}",
+      "total": "Erstattet"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Ihre Optionen für {event} wurden storniert} one {Ihr Ticket für {event} wurde storniert} other {Ihre Tickets für {event} wurden storniert}}",
+      "preheader": "{count, plural, one {Es ist nicht mehr gültig.} other {Sie sind nicht mehr gültig.}}",
+      "title": "{count, plural, =0 {Optionen storniert} one {Ticket storniert} other {Tickets storniert}}",
+      "body": "{count, plural, =0 {Ihre Optionen wurden storniert. Sie sind nicht mehr gültig.} one {Ihr Ticket wurde storniert. Es ist nicht mehr gültig.} other {Ihre # Tickets wurden storniert. Sie sind nicht mehr gültig.}}"
+    },
+    "rejected": {
+      "subject": "Ihre Erstattungsanfrage für {event}",
+      "preheader": "Ihre Tickets bleiben gültig.",
+      "title": "Ihre Erstattungsanfrage",
+      "body": "Der Veranstalter hat Ihre Erstattungsanfrage nicht angenommen. Ihre Tickets bleiben gültig."
+    },
+    "cancelled": {
+      "subject": "Veranstaltung abgesagt: {event}",
+      "preheader": "{count, plural, one {Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.} other {Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.}}",
+      "title": "Veranstaltung abgesagt",
+      "body": "{count, plural, one {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.} other {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.}}",
+      "freePreheader": "{count, plural, one {Ihr Ticket ist nicht mehr gültig.} other {Ihre Tickets sind nicht mehr gültig.}}",
+      "freeBody": "{count, plural, one {Der Veranstalter hat die Veranstaltung abgesagt. Ihr Ticket ist nicht mehr gültig.} other {Der Veranstalter hat die Veranstaltung abgesagt. Ihre Tickets sind nicht mehr gültig.}}"
+    }
+  },
+  "resale": {
+    "cta": "Meine Tickets ansehen",
+    "sold": {
+      "subject": "Ihr Platz für {event} wurde weiterverkauft",
+      "preheader": "{amount} werden Ihnen erstattet.",
+      "title": "Ihr Platz wurde weiterverkauft",
+      "body": "Er hat einen Käufer gefunden. {amount} werden auf Ihr ursprüngliches Zahlungsmittel erstattet: Je nach Bank dauert das einige Tage. Ihr altes Ticket ist nicht mehr gültig.",
+      "freePreheader": "Ihr altes Ticket ist nicht mehr gültig.",
+      "freeBody": "Er hat einen Käufer gefunden. Ihr altes Ticket ist nicht mehr gültig."
+    },
+    "cancelled": {
+      "subject": "Ihr Weiterverkaufsangebot für {event} wurde zurückgezogen",
+      "preheader": "Ihr Ticket bleibt gültig.",
+      "title": "Ihr Angebot wurde zurückgezogen",
+      "body": "Der Veranstalter hat Ihren Platz aus dem Weiterverkauf genommen. Ihr Ticket bleibt gültig: Sie können es wie gewohnt nutzen."
+    },
+    "expired": {
+      "subject": "Der Weiterverkauf Ihres Platzes für {event} ist beendet",
+      "preheader": "Ihr Ticket bleibt gültig.",
+      "title": "Der Weiterverkauf ist beendet",
+      "body": "Ihr Platz hat keinen Käufer gefunden. Ihr Ticket bleibt gültig: Sie können es wie gewohnt nutzen."
+    }
+  },
+  "seat": {
+    "subject": "Ihr Platz hat sich geändert: {event}",
+    "preheader": "{to} statt {from}.",
+    "title": "Ihr Platz hat sich geändert",
+    "body": "Der Veranstalter hat Ihnen einen neuen Platz zugewiesen. Ihr Ticket wurde aktualisiert: Bitte verwenden Sie die neue Version.",
+    "label": "Ihr Platz",
+    "was": "statt {from}",
+    "name": "Reihe {row}, Platz {seat}",
+    "cta": "Meine Tickets ansehen"
+  }
+}

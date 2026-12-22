@@ -1,0 +1,53 @@
+{
+  "shop": {
+    "cta": "Ver a minha encomenda",
+    "order": "Encomenda {reference}",
+    "reference": "Referência",
+    "pickup": "Levantamento",
+    "line": "{quantity} × {name}",
+    "shipping": "Envio",
+    "total": "Total pago",
+    "vat": "{list}",
+    "vatRate": "IVA {rate} % incluído: {amount}",
+    "deliverTo": "Entrega em",
+    "orderConfirmed": {
+      "subject": "A sua encomenda em {organization}",
+      "preheader": "Encomenda {reference} · {total}",
+      "title": "Obrigado pela sua encomenda",
+      "introPickup": "{organization} está a preparar a sua encomenda. Receberá um e-mail assim que estiver pronta para levantar.",
+      "introShipping": "{organization} está a preparar a sua encomenda. No envio, receberá a ligação de seguimento por e-mail.",
+      "withdrawal": "Direito de livre resolução: pode desistir nos 14 dias seguintes à receção dos seus produtos, na página da sua encomenda.",
+      "outroPickup": "Guarde este e-mail: a ligação abre a sua encomenda, o recibo e o código de levantamento.",
+      "outroShipping": "Guarde este e-mail: a ligação abre a sua encomenda, o recibo e o seguimento da entrega."
+    },
+    "orderReady": {
+      "subject": "A sua encomenda está pronta: {organization}",
+      "preheader": "Levantamento: {point}, {instructionsLower}",
+      "preheaderPoint": "Levantamento: {point}.",
+      "title": "A sua encomenda está pronta",
+      "intro": "Pode levantá-la mostrando o código QR da sua encomenda.",
+      "cta": "Ver o meu código de levantamento"
+    },
+    "orderShipped": {
+      "subject": "A sua encomenda está a caminho: {organization}",
+      "preheader": "Enviada com {carrier}.",
+      "title": "A sua encomenda está a caminho",
+      "intro": "{organization} enviou a sua encomenda com {carrier}.",
+      "cta": "Seguir a minha encomenda",
+      "tracking": "Número de seguimento",
+      "order": "A sua encomenda"
+    },
+    "orderRefunded": {
+      "subject": "Reembolso da sua encomenda {reference}",
+      "preheader": "{count, plural, one {{amount} reembolsado.} other {{amount} reembolsados.}}",
+      "title": "Reembolso efetuado",
+      "intro": "{organization} reembolsou-lhe {amount}. O montante aparecerá na sua conta dentro de alguns dias."
+    },
+    "withdrawal": {
+      "subject": "Livre resolução registada: {reference}",
+      "preheader": "Reembolso assim que os produtos forem devolvidos.",
+      "title": "Livre resolução registada",
+      "intro": "O seu pedido foi enviado a {organization}. Devolva os produtos no estado original: será reembolsado assim que forem devolvidos, no máximo em 14 dias."
+    }
+  }
+}

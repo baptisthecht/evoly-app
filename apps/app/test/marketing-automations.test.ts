@@ -155,7 +155,7 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
     const msg = await db.emailMessage.findUniqueOrThrow({
       where: { id: mails[0]!.id },
     });
-    expect(msg.subject).toBe("Merci Anna !");
+    expect(msg.subject).toBe("Merci Anna\u00a0!"); // typographie française des e-mails
     const dir = process.env.EMAIL_OUTBOX_DIR!;
     const file = (await readdir(dir)).find(
       (f) => f.includes(msg.id) && f.endsWith(".json"),

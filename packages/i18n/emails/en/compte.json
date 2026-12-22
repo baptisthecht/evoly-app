@@ -1,0 +1,146 @@
+{
+  "account": {
+    "verify": {
+      "subject": "Confirm your email address",
+      "preheader": "One click, and your space is ready.",
+      "title": "Welcome to Evoly!",
+      "intro": "Confirm your address to access your space and create your first event.",
+      "cta": "Confirm my address",
+      "outro": "This link is valid for 24 hours. If you didn’t create an account, you can ignore this email."
+    },
+    "reset": {
+      "subject": "Reset your password",
+      "preheader": "Link valid for one hour.",
+      "title": "New password",
+      "intro": "You asked to reset your password. Choose a new one with the button below.",
+      "cta": "Choose a password",
+      "outro": "This link is valid for one hour and works only once. If you didn’t ask for this, you can ignore this email."
+    },
+    "code": {
+      "subject": "{code} is your Evoly code",
+      "preheader": "Valid for 10 minutes.",
+      "title": "Your code",
+      "outro": "It is valid for 10 minutes. If you didn’t ask for it, ignore this email: no one can sign in without this code."
+    }
+  },
+  "member": {
+    "invitation": {
+      "subject": "{inviter} invites you to join {organization} on Evoly",
+      "subjectNoInviter": "Invitation to join {organization} on Evoly",
+      "preheader": "“{role}” role, invitation valid for 48 hours.",
+      "title": "Join {organization}",
+      "intro": "{inviter} invites you to their team on Evoly, with the “{role}” role. The invitation is valid for 48 hours.",
+      "introNoInviter": "The {organization} team invites you to Evoly, with the “{role}” role. The invitation is valid for 48 hours.",
+      "cta": "Join the organisation",
+      "ignore": "Weren’t expecting this invitation? Ignore this email."
+    }
+  },
+  "notify": {
+    "subject": "{organization}: {title}",
+    "cta": {
+      "MOLLIE_ACTION_REQUIRED": "Open payments",
+      "SUBSCRIPTION_PAYMENT_FAILED": "See the subscription",
+      "DISPUTE_OPENED": "See finances",
+      "PAYOUT_FAILED": "See finances",
+      "REFUND_REQUESTED": "See the order",
+      "EVENT_PUBLISHED": "See the event",
+      "BUYER_FLAGGED": "See the order",
+      "SHOP_WITHDRAWAL": "See the order",
+      "other": "See the notification"
+    },
+    "MOLLIE_ACTION_REQUIRED": {
+      "title": "Information requested for your payments",
+      "body": "Mollie is asking for information so that payments and payouts can continue.",
+      "disconnected": {
+        "title": "Reconnect your Mollie account",
+        "body": "Your Mollie account is no longer linked to Evoly: link it again to keep selling paid tickets."
+      }
+    },
+    "DISPUTE_OPENED": {
+      "title": "Dispute opened",
+      "body": "A buyer is disputing a payment of {amount}. Respond in Mollie."
+    },
+    "PAYOUT_FAILED": {
+      "title": "Payout failed",
+      "body": "Mollie could not pay {amount} into your bank account. Check your bank account in Mollie."
+    },
+    "REFUND_REQUESTED": {
+      "title": "Refund requested for {event}",
+      "body": "Refund request for order {reference}."
+    },
+    "EVENT_PUBLISHED": {
+      "title": "{event} is live",
+      "body": "Your event is now public: its page is live."
+    },
+    "BUYER_FLAGGED": {
+      "title": "Order {reference} flagged",
+      "body": "Placed under the name {buyer}, matching a person you blocked. Check it before the event."
+    },
+    "SHOP_WITHDRAWAL": {
+      "title": "Withdrawal on order {reference}",
+      "body": "{buyer} is withdrawing from the purchase. Refund the order once the products are returned.",
+      "bodyNoBuyer": "The buyer is withdrawing from the purchase. Refund the order once the products are returned."
+    }
+  },
+  "domain": {
+    "cta": "Check the configuration",
+    "stopped": {
+      "subject": "Domain {domain}: check the configuration",
+      "preheader": "DNS record not found for 48 hours.",
+      "title": "Your domain needs checking",
+      "body": "We couldn’t find the expected DNS record for {domain} for 48 hours. Check the CNAME with your registrar, then click “Check now”."
+    },
+    "certificate": {
+      "subject": "HTTPS certificate needs checking: {domain}",
+      "title": "HTTPS certificate needs checking",
+      "EXPIRING": {
+        "preheader": "It could not be renewed.",
+        "body": "The HTTPS certificate for {domain} could not be renewed and expires soon. Check that the DNS record still points to Evoly."
+      },
+      "INVALID": {
+        "preheader": "Visitors see a security warning.",
+        "body": "The HTTPS certificate for {domain} is invalid: visitors see a security warning. Check that the DNS record still points to Evoly."
+      }
+    }
+  },
+  "suspension": {
+    "organization": {
+      "subject": "Organisation suspended: {organization}",
+      "preheader": "Sales are stopped.",
+      "title": "Organisation suspended",
+      "body": "Evoly has stopped sales for {organization}. Your events are no longer on sale.",
+      "reason": "Reason:",
+      "reply": "Reply to this email to discuss it."
+    },
+    "marketing": {
+      "subject": "Marketing emails suspended for {organization}",
+      "preheader": "Purchase emails and reminders continue.",
+      "title": "Marketing emails suspended",
+      "body": "Too many recipients reported your marketing emails as spam (more than 0.3% over 30 days). Your campaigns and automated marketing emails are suspended; purchase emails and reminders continue.",
+      "reply": "Reply to this email to review it with us."
+    }
+  },
+  "startReminder": {
+    "subject": "{event}: Mollie still needs to be connected",
+    "preheader": "The reminder you asked for yesterday.",
+    "title": "One step left to sell your tickets",
+    "body": "{event} is live. Connect your Mollie account to collect payment for your paid tickets.",
+    "cta": "Connect Mollie",
+    "requested": "You asked for <link>this reminder</link> yesterday. It’s the only one we’ll send you.",
+    "footer": "You’re receiving this email because you asked for this reminder."
+  },
+  "support": {
+    "subject": "[Alert] {title}",
+    "facts": {
+      "order": "Order",
+      "organization": "Organisation",
+      "amount": "Amount",
+      "error": "Error"
+    },
+    "SELLER_REFUND_FAILED": {
+      "title": "Seller refund failed",
+      "preheader": "Resale of order {reference}.",
+      "intro": "Mollie refused the refund to the seller of a resold ticket."
+    }
+  }
+}

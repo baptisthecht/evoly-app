@@ -229,6 +229,36 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   crée un). Après un code ou une clé, `/2fa` comme après le mot de passe ; une session qui n'a pas passé la
   double authentification n'enregistre plus de clé d'accès (vaut aussi pour `/start/`).
 
+## 22 décembre 2026 : les e-mails dans la nouvelle charte
+
+- **Modèle C** (« la lueur de la page de vente »), choisi parmi six modèles d'un même e-mail (`UIUX/emails-modeles.html`
+  : A la charte telle quelle, B à F tirés au sort) : un seul gabarit fait de blocs, au thème d'Evoly, ou à la marque de
+  l'organisateur pour ses acheteurs (RG-BRD-02, RG-BRD-03). Les 26 e-mails et leurs 56 variantes sont dans
+  `UIUX/emails.html`, qui fait foi : un test de l'application exécute son moteur et compare le HTML de chaque e-mail
+  au caractère près.
+- **En-tête** validé le soir même, sur le modèle d'un e-mail « bilan de l'année » d'une autre marque qu'il adore (essai
+  `UIUX/emails-entete.html`, comparaison `UIUX/emails-entete-comparaison.html`) : fond d'encre et deux lueurs roses
+  (« rose seul », pas de violet), titre-phrase très grand en Stack Sans Headline 500 en casse normale (« typo du
+  modèle C », pas le condensé penché de l'exemple), l'événement dessous (nom, date, lieu), logo blanc d'Evoly en bas
+  à droite, symbole blanc d'Evoly à 10 % d'opacité coupé par le coin haut droit (on en voit les 5/8). Écart voulu au
+  guide du logo : le symbole coupé, à sa demande. Taille du titre selon sa longueur et la langue, trois lignes au plus.
+- **Titres** changés avec l'en-tête : « Vos billets sont là ! », « Bienvenue sur Evoly ! », « Plus qu'une semaine »,
+  « C'est demain », « C'est aujourd'hui » (le nom de l'événement passe dessous), « Merci pour votre présence »,
+  « Dernières places ».
+- **Positions prises sans dessin** (à confirmer par le porteur) : pour la marque d'un organisateur, les lueurs à sa
+  couleur (celle qui garde le blanc lisible), le fond de sa teinte sombre, son logo (36 px de haut) ou ses initiales en
+  bas à droite, pas de symbole d'Evoly, le titre sur toute la largeur ; sans logo ni couleur, le thème d'Evoly entier
+  (« Aucune marque » de la maquette), sauf s'il a retiré la mention d'Evoly : alors ses initiales, jamais le logo
+  d'Evoly.
+- **Image de l'événement** (réglage « Avec » de la maquette, position prise) : quand l'événement en a une, elle
+  remplace les lueurs dans l'en-tête de ses e-mails, floutée et assombrie par le serveur (`/api/email/cover`), sous un
+  voile de la couleur sombre de l'en-tête ; une image très claire est assombrie jusqu'à un plafond mesuré (le blanc
+  garde 7:1, le gris des lignes de l'événement 4,8:1).
+- **Écarts avec la maquette**, venus des données : la date au format de l'application (« 20:00 », la maquette écrit
+  « 20 h ») ; les initiales calculées par l'application (« CÉ » pour le Cercle des étudiants en droit, la maquette
+  montre « CD »).
+- « Créez votre billetterie » dans le pied de l'e-mail des billets seulement, jamais sans la mention d'Evoly.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

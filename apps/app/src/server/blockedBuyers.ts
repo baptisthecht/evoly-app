@@ -85,11 +85,22 @@ export async function flagIfNameMatches(orderId: string): Promise<boolean> {
     data: { flaggedAt: new Date(), flaggedBlockedBuyerId: match.id },
   });
   if (count > 0)
-    await notify(order.organizationId, "BUYER_FLAGGED", {
-      title: `Commande ${order.reference} signalée`,
-      body: `Passée au nom de ${order.buyerFirstName} ${order.buyerLastName}, comme une personne que vous avez bloquée. Vérifiez-la avant l’événement.`,
-      link: `/orders/${order.id}`,
-    });
+    await notify(
+      order.organizationId,
+      "BUYER_FLAGGED",
+      {
+        title: `Commande ${order.reference} signalée`,
+        body: `Passée au nom de ${order.buyerFirstName} ${order.buyerLastName}, comme une personne que vous avez bloquée. Vérifiez-la avant l’événement.`,
+        link: `/orders/${order.id}`,
+      },
+      {
+        notice: {
+          type: "BUYER_FLAGGED",
+          reference: order.reference,
+          buyer: `${order.buyerFirstName} ${order.buyerLastName}`,
+        },
+      },
+    );
   return true;
 }
 

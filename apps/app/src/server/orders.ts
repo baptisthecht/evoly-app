@@ -1,5 +1,4 @@
 import "server-only";
-import { renderEventBlock } from "./email/eventBlock";
 import { createHash } from "node:crypto";
 import { notifyNewOrder, notifySalesMilestone } from "./notifications";
 import { qualifyReferral } from "./referrals";
@@ -9,6 +8,7 @@ import { toLocale } from "@evoly/i18n";
 import {
   formatDate,
   formatDateTime,
+  formatEventWhen,
   formatMoney,
   type Locale,
 } from "@evoly/i18n";
@@ -21,7 +21,8 @@ import {
   type FinalizeOutcome,
 } from "./checkout";
 import { sendEmail } from "./email/send";
-import { orderConfirmationEmail, ticketsLookupEmail } from "./email/templates";
+import { orderConfirmationEmail } from "./email/templates";
+import { ticketsLookupEmail } from "./email/afterSaleMails";
 import { eventIcs } from "./calendar";
 import { settleResale } from "./resale";
 import { buildTicketsPdf, type TicketsPdfInput } from "./ticketsPdf";
@@ -40,6 +41,7 @@ import {
 import { logoPlacement, walletBrandInput } from "./wallet/identity";
 import { logoPixels, pdfLogo } from "./wallet/images";
 import { emailBrandFor } from "./email/brand";
+import { eventImage } from "./email/cover";
 import { organizationPublicUrl } from "./urls";
 import { safeError } from "@/lib/redact";
 import { markWaitlistPurchased } from "./waitlist";
@@ -98,14 +100,13 @@ export async function sendOrderConfirmation(
   const brand = await emailBrandFor(order.organizationId);
   const email = orderConfirmationEmail({
     brand,
-    custom: renderEventBlock(e.ticketEmailContent, {
-      firstName: order.buyerFirstName,
-      brand,
-    }),
+    custom: e.ticketEmailContent,
     locale,
     organizationName: order.organization.name,
     eventTitle: e.title,
-    when: formatDateTime(e.startsAt, e.timezone, locale),
+    eventColor: e.accentColor ?? e.primaryColor,
+    image: eventImage(e),
+    when: formatEventWhen(e.startsAt, e.timezone, locale),
     where,
     online: e.locationType !== "PHYSICAL" ? e.onlineUrl : null,
     // options et consommations prépayées listées avec les billets (section 9.29)
@@ -130,6 +131,7 @@ export async function sendOrderConfirmation(
           ),
     serviceFee: serviceFeeReceipt(order, locale),
     reference: order.reference,
+    ticketCount: order.items.reduce((n, i) => n + i.quantity, 0),
     url: ticketsUrl(order.organization, order.id, order.accessTokenVersion),
     firstName: order.buyerFirstName,
     // RG-REF-11 : la règle de remboursement affichée avant l'achat, rappelée (commandes payantes)
@@ -358,7 +360,7 @@ export async function sendTicketsLookup(
     organizationName: first.organization.name,
     orders: upcoming.map((o) => ({
       eventTitle: o.event.title,
-      when: formatDateTime(o.event.startsAt, o.event.timezone, locale),
+      when: formatEventWhen(o.event.startsAt, o.event.timezone, locale),
       url: ticketsUrl(o.organization, o.id, o.accessTokenVersion),
     })),
   });

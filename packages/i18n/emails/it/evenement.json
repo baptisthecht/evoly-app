@@ -1,0 +1,73 @@
+{
+  "waitlist": {
+    "joined": {
+      "subject": "{event}: sei in lista d’attesa",
+      "preheader": "Appena si libera un posto, ti scriviamo.",
+      "title": "Sei in lista d’attesa",
+      "body": "La tariffa {ticketType} è esaurita. Appena si libera un posto, ti scriviamo, in ordine di iscrizione."
+    },
+    "offer": {
+      "subject": "{event}: {count, plural, one {si è liberato un posto} other {si sono liberati # posti}} per te",
+      "preheader": "{count, plural, one {Riservato} other {Riservati}} per te fino a {until}.",
+      "title": "{count, plural, one {Si è liberato un posto} other {Si sono liberati # posti}} per te",
+      "body": "{count, plural, one {Un posto con la tariffa {ticketType} è riservato per te.} other {# posti con la tariffa {ticketType} sono riservati per te.}}",
+      "until": "Prenotazione valida fino a {until}.",
+      "next": "Dopo, {count, plural, one {sarà proposto} other {saranno proposti}} alla persona successiva.",
+      "cta": "{count, plural, one {Prenota il mio posto} other {Prenota i miei posti}}"
+    },
+    "resale": {
+      "subject": "{event}: c’è un posto in rivendita per te",
+      "preheader": "Chi lo compra per primo lo ottiene.",
+      "title": "C’è un posto in rivendita per te",
+      "body": "Un acquirente rimette in vendita un posto con la tariffa {ticketType}. Gli iscritti alla lista d’attesa lo vedono per primi: chi lo compra per primo lo ottiene.",
+      "until": "Riservato alla lista d’attesa fino a {until}.",
+      "cta": "Vedi il posto"
+    },
+    "today": "oggi alle {time}",
+    "tomorrow": "domani alle {time}"
+  },
+  "alert": {
+    "subject": "{event}: i biglietti sono in vendita",
+    "preheader": "Ci hai chiesto di avvisarti.",
+    "title": "I biglietti sono in vendita",
+    "body": "Ci hai chiesto di avvisarti.",
+    "cta": "Vedi i biglietti"
+  },
+  "reminder": {
+    "subject": {
+      "REMINDER_J7": "Manca una settimana: {event}",
+      "REMINDER_J1": "È domani: {event}",
+      "REMINDER_J0": "È oggi: {event}"
+    },
+    "title": {
+      "REMINDER_J7": "Manca una settimana",
+      "REMINDER_J1": "È domani",
+      "REMINDER_J0": "È oggi"
+    },
+    "body": "{count, plural, one {Il tuo biglietto è pronto: mostra il suo codice QR all’ingresso.} other {I tuoi # biglietti sono pronti: mostra un codice QR per persona all’ingresso.}}",
+    "cta": "Vedi i miei biglietti"
+  },
+  "automation": {
+    "POST_EVENT": {
+      "title": "Grazie per la tua presenza",
+      "preheader": "La prossima data arriva: sii tra i primi a saperlo.",
+      "preheaderAlone": "Grazie per essere stati con noi."
+    },
+    "LAST_TICKETS": {
+      "title": "Ultimi posti",
+      "preheader": "Resta meno del 10% dei posti. Prenota il tuo.",
+      "cta": "Prenota il mio posto"
+    },
+    "cardCta": "Vedi l’evento"
+  },
+  "campaign": {
+    "cardCta": "Prenota"
+  },
+  "campaignCancelled": {
+    "subject": "Campagna annullata: {name}",
+    "preheader": "Non sarà inviata.",
+    "title": "Campagna annullata",
+    "body": "La campagna «{name}» era programmata per un evento annullato: non sarà inviata.",
+    "cta": "Vedi le campagne"
+  }
+}

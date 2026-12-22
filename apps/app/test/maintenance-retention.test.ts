@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { reserveOrder, submitBuyer } from "@/server/checkout";
-import { latePaymentRefundEmail } from "@/server/email/templates";
+import { latePaymentRefundEmail } from "@/server/email/afterSaleMails";
 import { aggregateDailyStats, purgeExpiredTokens } from "@/server/maintenance";
 import { applyRetention } from "@/server/retention";
 
@@ -185,8 +185,9 @@ describe("tâches planifiées de maintenance et de conservation (section 11, RG-
       eventTitle: "Gala",
       amount: "24,00 €",
     });
-    expect(fr.subject).toBe("Gala : votre paiement est remboursé");
-    expect(fr.text).toContain("24,00 €");
+    // typographie française du gabarit : espace insécable avant les deux-points, et dans le montant
+    expect(fr.subject).toBe("Gala\u00a0: votre paiement est remboursé");
+    expect(fr.text).toMatch(/24,00[ \u00a0]€/);
     expect(
       latePaymentRefundEmail({
         locale: "nl",

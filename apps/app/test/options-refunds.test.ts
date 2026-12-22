@@ -1,3 +1,4 @@
+import { readdir, readFile } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { finalizeOrder, reserveOrder } from "@/server/checkout";
@@ -364,6 +365,20 @@ describe("remboursement des options (RG-OPT-07)", () => {
           .status,
       ).toBe("REFUNDED");
     }
+    // l'e-mail d'annulation donne le montant rendu, options comprises (31 €), jamais « intégralement » (RG-FEE-40)
+    const { id } = await db.emailMessage.findFirstOrThrow({
+      where: { orderId: a.order.id, template: "refund.cancelled" },
+    });
+    const dir = process.env.EMAIL_OUTBOX_DIR!;
+    const file = (await readdir(dir)).find(
+      (f) => f.includes(id) && f.endsWith(".json"),
+    )!;
+    const { text } = JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as {
+      text: string;
+    };
+    expect(text).toContain("Le prix de vos billets vous est remboursé");
+    expect(text).toMatch(/31,00\s€/);
+    expect(text).not.toMatch(/intégralement/);
   });
 
   it("demande de l'acheteur pour tous ses billets, approuvée : les options non retirées sont comptées au moment du remboursement", async () => {

@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "Tus entradas",
+    "preheader": "Los enlaces a tus entradas para los próximos eventos.",
+    "title": "Tus entradas",
+    "intro": "Aquí tienes los enlaces a tus entradas para los próximos eventos. Cada enlace es personal.",
+    "cta": "Ver las entradas",
+    "ignore": "¿No lo has pedido tú? Ignora este e-mail: nadie más ha recibido estos enlaces."
+  },
+  "participant": {
+    "subject": "Tu enlace a tus entradas de Evoly",
+    "preheader": "Válido durante {minutes} minutos.",
+    "title": "Todas tus entradas, en un mismo lugar",
+    "intro": "Aquí tienes tu enlace para encontrar todas tus entradas. Es válido durante {minutes} minutos.",
+    "cta": "Abrir mis entradas",
+    "ignore": "¿No lo has pedido tú? Ignora este e-mail."
+  },
+  "latePayment": {
+    "subject": "{event}: tu pago ha sido reembolsado",
+    "preheader": "{amount} reembolsados en unos días.",
+    "title": "Tu pago ha sido reembolsado",
+    "body": "Tu pago llegó después del final de tu reserva y las entradas ya no estaban disponibles. Te hemos reembolsado {amount}: aparecerá en tu cuenta en unos días.",
+    "noAction": "No tienes que hacer nada."
+  },
+  "refund": {
+    "reference": "Pedido {reference}",
+    "message": "Mensaje del organizador",
+    "cta": "Ver mis entradas",
+    "processed": {
+      "subject": "Reembolso de {event}",
+      "preheader": "{amount} en tu método de pago original.",
+      "title": "Reembolso en curso",
+      "body": "{count, plural, =0 {Se te reembolsan tus opciones en tu método de pago original, en unos días según tu banco.} one {Se te reembolsa tu entrada en tu método de pago original, en unos días según tu banco. Ya no es válida.} other {Se te reembolsan tus # entradas en tu método de pago original, en unos días según tu banco. Ya no son válidas.}}",
+      "total": "Reembolsado"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Tus opciones para {event} se han cancelado} one {Tu entrada para {event} se ha cancelado} other {Tus entradas para {event} se han cancelado}}",
+      "preheader": "{count, plural, one {Ya no es válida.} other {Ya no son válidas.}}",
+      "title": "{count, plural, =0 {Opciones canceladas} one {Entrada cancelada} other {Entradas canceladas}}",
+      "body": "{count, plural, =0 {Tus opciones se han cancelado. Ya no son válidas.} one {Tu entrada se ha cancelado. Ya no es válida.} other {Tus # entradas se han cancelado. Ya no son válidas.}}"
+    },
+    "rejected": {
+      "subject": "Tu solicitud de reembolso para {event}",
+      "preheader": "Tus entradas siguen siendo válidas.",
+      "title": "Tu solicitud de reembolso",
+      "body": "El organizador no ha aceptado tu solicitud de reembolso. Tus entradas siguen siendo válidas."
+    },
+    "cancelled": {
+      "subject": "Evento cancelado: {event}",
+      "preheader": "{count, plural, one {Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada.} other {Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada.}}",
+      "title": "Evento cancelado",
+      "body": "{count, plural, one {El organizador ha cancelado el evento. Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.} other {El organizador ha cancelado el evento. Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.}}",
+      "freePreheader": "{count, plural, one {Tu entrada ya no es válida.} other {Tus entradas ya no son válidas.}}",
+      "freeBody": "{count, plural, one {El organizador ha cancelado el evento. Tu entrada ya no es válida.} other {El organizador ha cancelado el evento. Tus entradas ya no son válidas.}}"
+    }
+  },
+  "resale": {
+    "cta": "Ver mis entradas",
+    "sold": {
+      "subject": "Tu plaza para {event} se ha revendido",
+      "preheader": "Se te reembolsan {amount}.",
+      "title": "Tu plaza se ha revendido",
+      "body": "Ha encontrado comprador. Se te reembolsan {amount} en tu método de pago original: cuenta unos días según tu banco. Tu entrada antigua ya no es válida.",
+      "freePreheader": "Tu entrada antigua ya no es válida.",
+      "freeBody": "Ha encontrado comprador. Tu entrada antigua ya no es válida."
+    },
+    "cancelled": {
+      "subject": "Tu anuncio de reventa para {event} se ha retirado",
+      "preheader": "Tu entrada sigue siendo válida.",
+      "title": "Tu anuncio se ha retirado",
+      "body": "El organizador ha retirado tu plaza de la reventa. Tu entrada sigue siendo válida: puedes usarla con normalidad."
+    },
+    "expired": {
+      "subject": "La reventa de tu plaza para {event} ha terminado",
+      "preheader": "Tu entrada sigue siendo válida.",
+      "title": "La reventa ha terminado",
+      "body": "Tu plaza no ha encontrado comprador. Tu entrada sigue siendo válida: puedes usarla con normalidad."
+    }
+  },
+  "seat": {
+    "subject": "Tu plaza ha cambiado: {event}",
+    "preheader": "{to}, en lugar de {from}.",
+    "title": "Tu plaza ha cambiado",
+    "body": "El organizador te ha asignado una nueva plaza. Tu entrada se ha actualizado: usa la nueva versión.",
+    "label": "Tu plaza",
+    "was": "en lugar de {from}",
+    "name": "Fila {row}, plaza {seat}",
+    "cta": "Ver mis entradas"
+  }
+}

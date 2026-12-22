@@ -302,6 +302,15 @@ describe("annulation d'un événement (RG-REF-07)", () => {
         where: { orderId: s.orderId, template: "refund.cancelled" },
       }),
     ).toBe(1);
+    // le vendeur reçoit l'annulation, pas « annonce retirée, votre billet reste valable »
+    expect(
+      await db.emailMessage.count({
+        where: {
+          organizationId: s.event.organizationId,
+          template: "resale.cancelled",
+        },
+      }),
+    ).toBe(0);
   });
 });
 

@@ -5,9 +5,10 @@ import { formatDateTime, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { findOrgContext } from "@/server/context";
+import { EVOLY_REPLY_TO } from "@/server/email/kit";
 import { sendEmail } from "@/server/email/send";
+import { startMollieReminderEmail } from "@/server/email/templates";
 import { salesOpenFor } from "./create";
-import { startMollieReminderEmail } from "./reminderEmail";
 import type { StartUser } from "./session";
 
 /** Les rappels traités restent 30 jours (le lien d'annulation de l'e-mail répond encore), puis s'effacent. */
@@ -156,6 +157,7 @@ export async function sendStartReminders(now = new Date(), limit = 100) {
       template: "start.mollie_reminder",
       organizationId: e.organizationId,
       locale,
+      replyTo: EVOLY_REPLY_TO,
       unsubscribeUrl: `${app}/api/start/rappel/${r.token}`,
     }).catch((err) =>
       console.error(

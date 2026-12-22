@@ -15,7 +15,8 @@ const doc: EmailDoc = {
         { type: "text", text: " !" },
       ],
     },
-    { type: "eventCard", attrs: { eventId: "e1" } },
+    // identifiant au format de la base : une carte à l'identifiant invalide est écartée par le gabarit
+    { type: "eventCard", attrs: { eventId: "evgala0001" } },
     {
       type: "rawHtml",
       attrs: {
@@ -44,7 +45,7 @@ const render = (over: Partial<Parameters<typeof renderCampaign>[0]> = {}) =>
     unsubscribeUrl: "https://club.evoly.me/desinscription?t=abc&x=1",
     events: new Map([
       [
-        "e1",
+        "evgala0001",
         {
           title: "Gala de printemps",
           startsAt: new Date("2026-11-20T19:00:00Z"),
@@ -65,7 +66,7 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
     expect(r.html).toContain("Places limitées, Léa");
     expect(r.html).toMatch(/Bonjour\s*Léa\s*!/);
     const anon = render({ firstName: null, subject: "Bonjour {{prenom}} !" });
-    expect(anon.subject).toBe("Bonjour !");
+    expect(anon.subject).toBe("Bonjour\u00a0!"); // typographie française : espace insécable avant « ! »
     expect(anon.html).not.toContain("{{");
     expect(anon.text).not.toContain("{{");
   });
@@ -78,7 +79,7 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
 
   it("pied de page obligatoire, en HTML comme en texte : organisation, adresse, raison et lien de désinscription", () => {
     const r = render();
-    expect(r.html).toContain("Club &lt;Amis&gt; · Rue Haute 1, Bruxelles");
+    expect(r.html).toContain("Club &lt;Amis&gt;, Rue Haute 1, Bruxelles.");
     expect(r.html).toContain(
       "vous avez accepté de recevoir les actualités de Club &lt;Amis&gt;",
     );
@@ -87,10 +88,10 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
     );
     expect(r.html).toContain("Se désinscrire");
     expect(r.text).toContain(
-      "Se désinscrire : https://club.evoly.me/desinscription?t=abc&x=1",
+      "Se désinscrire (https://club.evoly.me/desinscription?t=abc&x=1)",
     );
     expect(render({ organizationAddress: "" }).html).not.toContain(
-      "Club &lt;Amis&gt; · ",
+      "Club &lt;Amis&gt;, ",
     );
   });
 
@@ -102,9 +103,7 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
           logoUrl: "https://cdn.evoly.me/logo.png",
         } as EmailBrand,
       }).html,
-    ).toContain(
-      '<img src="https://cdn.evoly.me/logo.png" alt="Club &lt;Amis&gt;"',
-    );
+    ).toContain('src="https://cdn.evoly.me/logo.png"');
     expect(render().html).not.toContain("cdn.evoly.me/logo.png");
   });
 
@@ -119,13 +118,14 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
     const r = render();
     expect(r.html).toContain("Gala de printemps");
     expect(r.html).toContain("https://club.evoly.me/gala");
-    expect(r.html).toContain("Voir l’événement");
+    expect(r.html).toContain("Réserver");
+    expect(render({ locale: "nl" }).html).toContain("Reserveren");
   });
 
   it("langue du destinataire pour le pied de page ; sans aperçu, pas de bloc caché", () => {
     expect(render({ locale: "nl" }).html).toContain("Uitschrijven");
     expect(render({ locale: "en" }).text).toContain(
-      "Unsubscribe : https://club.evoly.me/desinscription?t=abc&x=1",
+      "Unsubscribe (https://club.evoly.me/desinscription?t=abc&x=1)",
     );
     expect(render({ previewText: null }).html).not.toContain("display:none");
   });

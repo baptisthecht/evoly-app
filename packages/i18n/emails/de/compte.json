@@ -1,0 +1,146 @@
+{
+  "account": {
+    "verify": {
+      "subject": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "preheader": "Ein Klick, und Ihr Bereich ist bereit.",
+      "title": "Willkommen bei Evoly!",
+      "intro": "Bestätigen Sie Ihre Adresse, um auf Ihren Bereich zuzugreifen und Ihre erste Veranstaltung zu erstellen.",
+      "cta": "Meine Adresse bestätigen",
+      "outro": "Dieser Link ist 24 Stunden gültig. Wenn Sie kein Konto erstellt haben, können Sie diese E-Mail ignorieren."
+    },
+    "reset": {
+      "subject": "Setzen Sie Ihr Passwort zurück",
+      "preheader": "Link eine Stunde gültig.",
+      "title": "Neues Passwort",
+      "intro": "Sie haben das Zurücksetzen Ihres Passworts angefordert. Wählen Sie mit der Schaltfläche unten ein neues.",
+      "cta": "Passwort wählen",
+      "outro": "Dieser Link ist eine Stunde gültig und funktioniert nur einmal. Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren."
+    },
+    "code": {
+      "subject": "{code} ist Ihr Evoly-Code",
+      "preheader": "10 Minuten gültig.",
+      "title": "Ihr Code",
+      "outro": "Er ist 10 Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail: Ohne diesen Code kann sich niemand anmelden."
+    }
+  },
+  "member": {
+    "invitation": {
+      "subject": "{inviter} lädt Sie ein, {organization} auf Evoly beizutreten",
+      "subjectNoInviter": "Einladung, {organization} auf Evoly beizutreten",
+      "preheader": "Rolle „{role}“, Einladung 48 Stunden gültig.",
+      "title": "Treten Sie {organization} bei",
+      "intro": "{inviter} lädt Sie in das Team auf Evoly ein, mit der Rolle „{role}“. Die Einladung ist 48 Stunden gültig.",
+      "introNoInviter": "Das Team von {organization} lädt Sie zu Evoly ein, mit der Rolle „{role}“. Die Einladung ist 48 Stunden gültig.",
+      "cta": "Der Organisation beitreten",
+      "ignore": "Sie haben diese Einladung nicht erwartet? Ignorieren Sie diese E-Mail."
+    }
+  },
+  "notify": {
+    "subject": "{organization}: {title}",
+    "cta": {
+      "MOLLIE_ACTION_REQUIRED": "Zahlungen öffnen",
+      "SUBSCRIPTION_PAYMENT_FAILED": "Abonnement ansehen",
+      "DISPUTE_OPENED": "Finanzen ansehen",
+      "PAYOUT_FAILED": "Finanzen ansehen",
+      "REFUND_REQUESTED": "Bestellung ansehen",
+      "EVENT_PUBLISHED": "Veranstaltung ansehen",
+      "BUYER_FLAGGED": "Bestellung ansehen",
+      "SHOP_WITHDRAWAL": "Bestellung ansehen",
+      "other": "Benachrichtigung ansehen"
+    },
+    "MOLLIE_ACTION_REQUIRED": {
+      "title": "Angaben für Ihre Zahlungen angefordert",
+      "body": "Mollie fordert Angaben an, damit Zahlungen und Auszahlungen weiterlaufen.",
+      "disconnected": {
+        "title": "Mollie-Konto erneut verbinden",
+        "body": "Ihr Mollie-Konto ist nicht mehr mit Evoly verbunden: Verbinden Sie es erneut, um weiter kostenpflichtige Tickets zu verkaufen."
+      }
+    },
+    "DISPUTE_OPENED": {
+      "title": "Streitfall eröffnet",
+      "body": "Ein Käufer beanstandet eine Zahlung von {amount}. Antworten Sie in Mollie."
+    },
+    "PAYOUT_FAILED": {
+      "title": "Auszahlung fehlgeschlagen",
+      "body": "Mollie konnte {amount} nicht auf Ihr Bankkonto auszahlen. Prüfen Sie Ihr Bankkonto in Mollie."
+    },
+    "REFUND_REQUESTED": {
+      "title": "Erstattung für {event} beantragt",
+      "body": "Erstattungsantrag für die Bestellung {reference}."
+    },
+    "EVENT_PUBLISHED": {
+      "title": "{event} ist online",
+      "body": "Ihre Veranstaltung ist jetzt öffentlich: Die Veranstaltungsseite ist online."
+    },
+    "BUYER_FLAGGED": {
+      "title": "Bestellung {reference} markiert",
+      "body": "Aufgegeben auf den Namen {buyer}, wie eine Person, die Sie gesperrt haben. Prüfen Sie sie vor der Veranstaltung."
+    },
+    "SHOP_WITHDRAWAL": {
+      "title": "Widerruf der Bestellung {reference}",
+      "body": "{buyer} widerruft den Kauf. Erstatten Sie die Bestellung, sobald die Produkte zurück sind.",
+      "bodyNoBuyer": "Der Käufer widerruft den Kauf. Erstatten Sie die Bestellung, sobald die Produkte zurück sind."
+    }
+  },
+  "domain": {
+    "cta": "Konfiguration prüfen",
+    "stopped": {
+      "subject": "Domain {domain}: Konfiguration prüfen",
+      "preheader": "DNS-Eintrag seit 48 Stunden nicht gefunden.",
+      "title": "Ihre Domain muss geprüft werden",
+      "body": "Wir haben den erwarteten DNS-Eintrag für {domain} 48 Stunden lang nicht gefunden. Prüfen Sie den CNAME bei Ihrem Registrar und klicken Sie dann auf „Jetzt prüfen“."
+    },
+    "certificate": {
+      "subject": "HTTPS-Zertifikat prüfen: {domain}",
+      "title": "HTTPS-Zertifikat prüfen",
+      "EXPIRING": {
+        "preheader": "Es konnte nicht erneuert werden.",
+        "body": "Das HTTPS-Zertifikat von {domain} konnte nicht erneuert werden und läuft bald ab. Prüfen Sie, ob der DNS-Eintrag weiterhin auf Evoly zeigt."
+      },
+      "INVALID": {
+        "preheader": "Besucher sehen eine Sicherheitswarnung.",
+        "body": "Das HTTPS-Zertifikat von {domain} ist ungültig: Besucher sehen eine Sicherheitswarnung. Prüfen Sie, ob der DNS-Eintrag weiterhin auf Evoly zeigt."
+      }
+    }
+  },
+  "suspension": {
+    "organization": {
+      "subject": "Organisation gesperrt: {organization}",
+      "preheader": "Die Verkäufe sind unterbrochen.",
+      "title": "Organisation gesperrt",
+      "body": "Evoly hat die Verkäufe von {organization} unterbrochen. Ihre Veranstaltungen sind nicht mehr im Verkauf.",
+      "reason": "Grund:",
+      "reply": "Antworten Sie auf diese E-Mail, um darüber zu sprechen."
+    },
+    "marketing": {
+      "subject": "Marketing-Versand für {organization} ausgesetzt",
+      "preheader": "E-Mails zu Käufen und Erinnerungen laufen weiter.",
+      "title": "Marketing-Versand ausgesetzt",
+      "body": "Zu viele Empfänger haben Ihre Marketing-E-Mails als Spam gemeldet (mehr als 0,3 % in 30 Tagen). Ihre Kampagnen und automatischen Marketing-E-Mails sind ausgesetzt; E-Mails zu Käufen und Erinnerungen laufen weiter.",
+      "reply": "Antworten Sie auf diese E-Mail, um die Lage mit uns zu besprechen."
+    }
+  },
+  "startReminder": {
+    "subject": "{event}: Mollie muss noch verbunden werden",
+    "preheader": "Die Erinnerung, die Sie gestern angefordert haben.",
+    "title": "Noch ein Schritt, um Ihre Tickets zu verkaufen",
+    "body": "{event} ist online. Verbinden Sie Ihr Mollie-Konto, um die Zahlungen für Ihre kostenpflichtigen Tickets zu erhalten.",
+    "cta": "Mollie verbinden",
+    "requested": "Sie haben <link>diese Erinnerung</link> gestern angefordert. Es ist die einzige, die wir Ihnen senden.",
+    "footer": "Sie erhalten diese E-Mail, weil Sie diese Erinnerung angefordert haben."
+  },
+  "support": {
+    "subject": "[Warnung] {title}",
+    "facts": {
+      "order": "Bestellung",
+      "organization": "Organisation",
+      "amount": "Betrag",
+      "error": "Fehler"
+    },
+    "SELLER_REFUND_FAILED": {
+      "title": "Erstattung an einen Verkäufer nicht möglich",
+      "preheader": "Weiterverkauf der Bestellung {reference}.",
+      "intro": "Mollie hat die Erstattung an den Verkäufer eines weiterverkauften Tickets abgelehnt."
+    }
+  }
+}

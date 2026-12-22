@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Ihre Tickets für {event}",
+    "preheader": "Bestellung {reference} · {count, plural, one {# Ticket} other {# Tickets}} · {when}",
+    "title": "Ihre Tickets sind da!",
+    "intro": "Vielen Dank für Ihre Bestellung. {count, plural, one {Ihr Ticket ist dieser E-Mail als PDF angehängt und wartet auch online auf Sie.} other {Ihre # Tickets sind dieser E-Mail als PDF angehängt und warten auch online auf Sie.}}",
+    "cta": "Meine Tickets ansehen",
+    "reference": "Bestellung {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Tickets: {line}",
+    "serviceFee": "Servicegebühr",
+    "total": "Bezahlt",
+    "free": "Kostenlos",
+    "outro": "Zeigen Sie am Veranstaltungstag den QR-Code jedes Tickets vor, auf dem Handy oder ausgedruckt. Dieser Link ist persönlich: Geben Sie ihn nicht weiter.",
+    "refund": {
+      "NON_REFUNDABLE": "Erstattung: Tickets nicht erstattungsfähig, außer bei Absage der Veranstaltung.",
+      "ON_REQUEST": "Erstattung: auf Anfrage, die der Veranstalter prüft.",
+      "ALWAYS": "Erstattung: möglich bis zum Beginn der Veranstaltung.",
+      "UNTIL_DEADLINE": "Erstattung: möglich bis zu der vom Veranstalter festgelegten Frist.",
+      "until": "Erstattung: möglich bis zum {deadline}."
+    },
+    "refundFees": {
+      "FULL": "Der Ticketpreis wird vollständig erstattet.",
+      "MINUS_FEES": "Zahlungs- und Servicegebühren werden nicht erstattet."
+    },
+    "feeSeller": "Tickets verkauft von {organization}. Servicegebühr verkauft von {seller}: {fee}, darin {vat} MwSt. ({rate}). Nicht erstattungsfähig.",
+    "feeSellerNoVat": "Tickets verkauft von {organization}. Servicegebühr verkauft von {seller}: {fee}. Nicht erstattungsfähig."
+  }
+}

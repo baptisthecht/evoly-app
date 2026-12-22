@@ -13,13 +13,15 @@ import {
   secretToken,
   sha256Hex,
   type Permission,
-  PALETTE,
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
+import { MESSAGES, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { audit } from "./audit";
 import type { OrgContext } from "./context";
+import { memberInvitationEmail } from "./email/accountMails";
+import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 import { getPlans } from "./plans";
 import { effectivePlan } from "@evoly/core";
@@ -92,27 +94,7 @@ export async function teamOverview(ctx: OrgContext, now = new Date()) {
   };
 }
 
-function invitationEmail(o: {
-  orgName: string;
-  inviter: string;
-  role: string;
-  url: string;
-  fr: boolean;
-}) {
-  const subject = o.fr
-    ? `${o.inviter} vous invite à rejoindre ${o.orgName} sur Evoly`
-    : `${o.inviter} invites you to join ${o.orgName} on Evoly`;
-  const body = o.fr
-    ? `Vous êtes invité à rejoindre l’organisation ${o.orgName} avec le rôle « ${o.role} ». L’invitation est valable 48 heures.`
-    : `You're invited to join the organisation ${o.orgName} with the “${o.role}” role. The invitation is valid for 48 hours.`;
-  const cta = o.fr ? "Rejoindre l’organisation" : "Join the organisation";
-  return {
-    subject,
-    text: `${body}\n\n${cta} : ${o.url}\n\nEvoly`,
-    html: `<p>${body.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p><a href="${o.url}" style="display:inline-block;background:${PALETTE.rose};color:${PALETTE.charbon};text-decoration:none;font-weight:600;padding:12px 20px;border-radius:999px">${cta}</a></p><p style="color:#555;font-size:13px">${o.fr ? "Vous n’attendiez pas cette invitation ? Ignorez cet e-mail." : "Weren't expecting this? Ignore this email."}</p>`,
-  };
-}
-
+/** Invitation par e-mail, dans la langue de l'organisation ; un rôle du système porte son nom traduit. */
 async function sendInvitation(
   ctx: OrgContext,
   invitationId: string,
@@ -121,7 +103,7 @@ async function sendInvitation(
   const inv = await db.invitation.findUniqueOrThrow({
     where: { id: invitationId },
     include: {
-      role: { select: { name: true } },
+      role: { select: { name: true, systemKey: true } },
       organization: { select: { name: true, locale: true } },
     },
   });
@@ -129,12 +111,18 @@ async function sendInvitation(
     where: { id: ctx.user.id },
     select: { name: true },
   });
-  const mail = invitationEmail({
-    orgName: inv.organization.name,
-    inviter: inviter?.name ?? "",
-    role: inv.role.name,
+  const locale = toLocale(inv.organization.locale);
+  const roles = MESSAGES[locale].roles as Record<
+    string,
+    { name: string } | undefined
+  >;
+  const mail = memberInvitationEmail({
+    locale,
+    organizationName: inv.organization.name,
+    inviter: inviter?.name ?? null,
+    role:
+      (inv.role.systemKey && roles[inv.role.systemKey]?.name) || inv.role.name,
     url: `${env().NEXT_PUBLIC_APP_URL}/invitations/${token}`,
-    fr: inv.organization.locale !== "en",
   });
   await sendEmail({
     ...mail,
@@ -142,6 +130,8 @@ async function sendInvitation(
     template: "member.invitation",
     category: "SERVICE",
     organizationId: inv.organizationId,
+    replyTo: EVOLY_REPLY_TO,
+    locale,
   });
 }
 

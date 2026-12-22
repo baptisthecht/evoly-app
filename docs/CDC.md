@@ -420,7 +420,7 @@ La liste complète est en section 11. Principes : planificateur unique, verrou p
 
 - Envoi via Resend depuis un domaine authentifié (SPF, DKIM, DMARC).
 - Expéditeur : « Nom de l'organisation via Evoly » en Free et pour les e-mails système, nom défini dans la marque en Pro. Adresse de réponse : l'e-mail de contact de l'organisation.
-- Modèles React Email traduits, avec une version texte.
+- Un seul gabarit HTML pour tous les e-mails (tableaux et styles en ligne, thème sombre et ancien Outlook compris), fait de blocs, au thème d'Evoly ou à la marque de l'organisateur (RG-BRD-02, RG-BRD-03) ; la maquette `UIUX/emails.html` fait foi (un test compare chaque e-mail au caractère près). Textes en 7 langues dans `packages/i18n/emails`, avec une version texte.
 - Chaque envoi est journalisé (`EmailMessage`) ; les événements de délivrabilité (délivré, ouvert, cliqué, rebond, plainte) sont reçus par webhook.
 
 ### 6.10 Temps réel

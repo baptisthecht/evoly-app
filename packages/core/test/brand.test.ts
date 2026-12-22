@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { dominantColors, normalizeHexColor, sniffImage } from "../src";
+import {
+  dominantColors,
+  imageSize,
+  normalizeHexColor,
+  sniffImage,
+} from "../src";
 
 const pixels = (colors: Array<[number, number, number, number, number]>) => {
   const out: number[] = [];
@@ -47,6 +52,58 @@ describe("marque (section 9.19)", () => {
     ).toBe("image/webp");
     expect(sniffImage(new TextEncoder().encode("<svg xmlns"))).toBeNull();
     expect(sniffImage(new TextEncoder().encode("GIF89a"))).toBeNull();
+  });
+  it("taille d'un logo PNG, JPEG ou WebP, lue dans son en-tête (e-mails, RG-BRD-02)", () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    png.set([0, 0, 0x01, 0x2c, 0, 0, 0, 0x64], 16); // 300 × 100
+    expect(imageSize(png)).toEqual({ w: 300, h: 100 });
+    expect(imageSize(png.slice(0, 20))).toBeNull();
+    expect(
+      imageSize(new Uint8Array([...png.slice(0, 16), 0, 0, 0, 0, 0, 0, 0, 1])),
+    ).toBeNull();
+    /* JPEG : début, APP0 de 4 octets, un octet de remplissage, un redémarrage, DHT, puis SOF2 (120 de haut, 480 de large). */
+    const jpeg = Uint8Array.from([
+      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xff, 0xd0, 0xff,
+      0xc4, 0x00, 0x02, 0xff, 0xc2, 0x00, 0x11, 0x08, 0x00, 0x78, 0x01, 0xe0,
+      0x03,
+    ]);
+    expect(imageSize(jpeg)).toEqual({ w: 480, h: 120 });
+    expect(imageSize(jpeg.slice(0, 20))).toBeNull();
+    expect(
+      imageSize(
+        Uint8Array.from([
+          0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02, 0x12, 0x00, 0x00, 0x00,
+        ]),
+      ),
+    ).toBeNull();
+    expect(
+      imageSize(Uint8Array.from([0xff, 0xd8, 0xff, 0x01, 0xff, 0xd9])),
+    ).toBeNull();
+    const webp = (chunk: string, data: number[]) => {
+      const out = new Uint8Array(30);
+      out.set(
+        new TextEncoder().encode("RIFF\u0000\u0000\u0000\u0000WEBP" + chunk),
+      );
+      out.set(data, 20);
+      return out;
+    };
+    expect(
+      imageSize(
+        webp("VP8 ", [0, 0, 0, 0x9d, 0x01, 0x2a, 0x40, 0x01, 0xb4, 0x00]),
+      ),
+    ).toEqual({ w: 320, h: 180 });
+    /* VP8L : largeur 400 et hauteur 200 sur 14 bits chacune, moins un. */
+    expect(imageSize(webp("VP8L", [0x2f, 0x8f, 0xc1, 0x31, 0x00]))).toEqual({
+      w: 400,
+      h: 200,
+    });
+    expect(
+      imageSize(webp("VP8X", [0, 0, 0, 0, 0x7f, 0x02, 0x00, 0x3f, 0x01, 0x00])),
+    ).toEqual({ w: 640, h: 320 });
+    expect(imageSize(webp("ALPH", []))).toBeNull();
+    expect(imageSize(webp("VP8 ", []).slice(0, 20))).toBeNull();
+    expect(imageSize(new TextEncoder().encode("<svg xmlns"))).toBeNull();
   });
   it("couleurs saisies", () => {
     expect(normalizeHexColor("ffb8e8")).toBe("#FFB8E8");

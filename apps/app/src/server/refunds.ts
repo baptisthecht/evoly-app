@@ -22,10 +22,11 @@ import {
 } from "./checkout";
 import type { OrgContext } from "./context";
 import { sendEmail } from "./email/send";
-import { refundEmail } from "./email/templates";
+import { MAIL_EVENT, mailEvent, refundEmail } from "./email/afterSaleMails";
 import { emailBrandFor } from "./email/brand";
 import { findEvent } from "./events";
 import { cancelListingsForEvent, cancelListingsForTicket } from "./resale";
+import { ticketsUrl } from "./orders";
 import { cancelCampaignsForEvent } from "./campaigns";
 import { safeError } from "@/lib/redact";
 
@@ -75,23 +76,26 @@ async function mailBuyer(
   const o = await db.order.findUniqueOrThrow({
     where: { id: orderId },
     include: {
-      event: { select: { title: true } },
-      organization: { select: { name: true } },
+      event: { select: MAIL_EVENT },
+      organization: { select: { name: true, subdomain: true, slug: true } },
     },
   });
   const locale = toLocale(o.buyerLocale); // e-mails de remboursement dans les 7 langues
   const brand = await emailBrandFor(o.organizationId);
   const mail = refundEmail({
+    ...mailEvent(o.event, locale),
     brand,
     kind,
     locale,
     organizationName: o.organization.name,
-    eventTitle: o.event.title,
     firstName: o.buyerFirstName,
     amount:
       amountMinor > 0 ? formatMoney(amountMinor, o.currency, locale) : null,
     count,
     message,
+    reference: o.reference,
+    // demande refusée : les billets restent valables, un bouton y mène
+    url: ticketsUrl(o.organization, o.id, o.accessTokenVersion),
   });
   await sendEmail({
     locale,
@@ -423,11 +427,22 @@ export async function requestRefund(
   });
   if (automatic) await processRefund(refund.id);
   else
-    await notify(order.organizationId, "REFUND_REQUESTED", {
-      title: order.event.title,
-      body: `Demande de remboursement pour la commande ${order.reference}.`,
-      link: `/orders/${orderId}`,
-    });
+    await notify(
+      order.organizationId,
+      "REFUND_REQUESTED",
+      {
+        title: order.event.title,
+        body: `Demande de remboursement pour la commande ${order.reference}.`,
+        link: `/orders/${orderId}`,
+      },
+      {
+        notice: {
+          type: "REFUND_REQUESTED",
+          event: order.event.title,
+          reference: order.reference,
+        },
+      },
+    );
   return { refundId: refund.id, automatic };
 }
 
@@ -623,8 +638,10 @@ export async function refundOptions(
 }
 
 /**
- * RG-REF-07 : annulation d'un événement, après double confirmation. Commandes payées remboursées intégralement,
- * billets gratuits annulés, réservations en cours libérées, annonces de revente retirées, acheteurs prévenus.
+ * RG-REF-07 : annulation d'un événement, après double confirmation. Commandes payées remboursées du prix de leurs
+ * billets (les frais de service restent acquis, RG-FEE-40), billets gratuits annulés, réservations en cours libérées,
+ * annonces de revente retirées (leurs vendeurs reçoivent l'e-mail d'annulation, pas celui de la revente), acheteurs
+ * prévenus.
  */
 export async function cancelEvent(
   ctx: OrgContext,
@@ -652,7 +669,7 @@ export async function cancelEvent(
     targetId: event.id,
     metadata: { reason },
   });
-  await cancelListingsForEvent(event.id);
+  await cancelListingsForEvent(event.id, "EVENT_CANCELLED");
   await cancelCampaignsForEvent(event.id); // RG-MKT-06
   await notify(ctx.organization.id, "EVENT_CANCELLED", {
     title: event.title,
@@ -677,6 +694,7 @@ export async function cancelEvent(
   for (const o of orders) {
     if (o.tickets.length === 0) continue;
     const amount = refundAmount(o.tickets);
+    let returned = amount;
     if (amount === 0) {
       // billets gratuits : rien à rembourser, les billets sont annulés
       await db.$transaction([
@@ -710,8 +728,15 @@ export async function cancelEvent(
       });
       await processRefund(refund.id, { notify: false });
       refunded += 1;
+      // le montant rendu : le prix des billets, et les options non retirées qui partent avec eux (RG-OPT-07)
+      returned = (
+        await db.refund.findUniqueOrThrow({
+          where: { id: refund.id },
+          select: { amountMinor: true },
+        })
+      ).amountMinor;
     }
-    await mailBuyer(o.id, "CANCELLED", amount, o.tickets.length, reason);
+    await mailBuyer(o.id, "CANCELLED", returned, o.tickets.length, reason);
   }
   return { orders: orders.length, refunded };
 }

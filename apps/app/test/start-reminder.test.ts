@@ -24,8 +24,7 @@ const unClic = await import("@/app/api/start/rappel/[token]/route");
 const cron = await import("@/app/api/cron/publications/route");
 const { sendStartReminders, startReminderByToken } =
   await import("@/server/start/reminder");
-const { startMollieReminderEmail } =
-  await import("@/server/start/reminderEmail");
+const { startMollieReminderEmail } = await import("@/server/email/templates");
 
 const madeleine = {
   name: "La Madeleine",
@@ -243,9 +242,7 @@ describe("RG-ONB-07 : le rappel de la création rapide, « Me le rappeler demain
     });
     const { msg, mail } = await mailDuRappel(email);
     expect(msg).toMatchObject({ category: "SERVICE", locale: "nl" });
-    expect(mail.subject).toBe(
-      `Herinnering: open de ticketverkoop van ${titre}`,
-    );
+    expect(mail.subject).toBe(`${titre}: Mollie moet nog gekoppeld worden`);
     const org = await db.event.findUniqueOrThrow({
       where: { id },
       select: { organization: { select: { slug: true, name: true } } },
@@ -253,7 +250,7 @@ describe("RG-ONB-07 : le rappel de la création rapide, « Me le rappeler demain
     expect(mail.text).toContain(
       `${APP}/o/${org.organization.slug}/settings/payments`,
     );
-    expect(mail.text).toContain(`voor ${org.organization.name}`);
+    expect(mail.text).toContain(org.organization.name);
     expect(mail.text).toContain(`${APP}/rappel/${r.token}`);
     expect(mail.headers).toEqual({
       "List-Unsubscribe": `<${APP}/api/start/rappel/${r.token}>`,
@@ -290,7 +287,7 @@ describe("RG-ONB-07 : le rappel de la création rapide, « Me le rappeler demain
     expect((await rappelDe(id, user.id))!.sent).toBe(true);
   });
 
-  it("l'e-mail dans les 7 langues : le titre, la date, le lien vers Mollie et celui d'annulation, avec ou sans prénom ni organisation", async () => {
+  it("l'e-mail dans les 7 langues : le titre, le lien vers Mollie et celui d'annulation, avec ou sans prénom ni organisation", async () => {
     const liens = {
       mollieUrl: `${APP}/o/cercle/settings/payments`,
       unsubscribeUrl: `${APP}/rappel/jeton`,
@@ -317,10 +314,9 @@ describe("RG-ONB-07 : le rappel de la création rapide, « Me le rappeler demain
       expect(plein.subject, locale).toContain("Bal <Lumières> & co");
       for (const m of [plein, nu]) {
         expect(m.html, locale).toContain("Bal &lt;Lumières&gt; &amp; co");
-        expect(m.html, locale).toContain("samedi 8 mai 2027, 21:00");
         for (const url of Object.values(liens)) {
           expect(m.html, locale).toContain(`href="${url}"`);
-          expect(m.text, locale).toContain(`\n${url}`);
+          expect(m.text, locale).toContain(url);
         }
         expect(m.text, locale).not.toMatch(/null|undefined/);
       }
@@ -347,10 +343,8 @@ describe("RG-ONB-07 : le rappel de la création rapide, « Me le rappeler demain
     const due = (await rappelDe(id, user.id))!.dueAt;
     await sendStartReminders(new Date(due.getTime() + 60_000));
     const { mail } = await mailDuRappel(email);
-    expect(mail.text.startsWith("Bonjour,\n")).toBe(true);
-    expect(mail.text).toContain(
-      "Vous avez demandé ce rappel sur evoly.me. Il n’y en aura pas d’autre.",
-    );
+    expect(mail.text).toMatch(/^Bonjour,$/m);
+    expect(mail.text).toContain("C’est le seul que nous vous enverrons.");
   });
 
   it("inutile à l'heure dite : la vente ouverte entre-temps, ou l'événement annulé ; rien ne part", async () => {

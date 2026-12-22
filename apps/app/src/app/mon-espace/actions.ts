@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
+import { toLocale } from "@evoly/i18n";
 import {
   closeParticipantSession,
   participantEmail,
@@ -18,7 +19,7 @@ export async function requestLinkAction(
   await requestParticipantLink(
     String(form.get("email") ?? "").slice(0, 200),
     await clientIp(),
-    (await getLocale()) === "en" ? "en" : "fr",
+    toLocale(await getLocale(), "en"),
   );
   return true;
 }

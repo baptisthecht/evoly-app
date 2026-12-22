@@ -1,5 +1,5 @@
 import "server-only";
-import { effectivePlan, hasFeature, sniffImage } from "@evoly/core";
+import { effectivePlan, hasFeature, imageSize, sniffImage } from "@evoly/core";
 import { BRAND_FONTS, controlRadiusFor, inkOn, isBrandFont } from "@evoly/ui";
 import { db } from "@/lib/db";
 import { getPlans } from "../plans";
@@ -10,6 +10,8 @@ export interface EmailBrand {
   fromName: string;
   replyTo?: string;
   logoUrl: string | null;
+  /** Largeur et hauteur du logo, lues dans le fichier : il garde ses proportions dans l'en-tête des e-mails. */
+  logoSize?: { w: number; h: number } | null;
   accent: string | null;
   accentInk: string | null;
   primary: string | null;
@@ -39,10 +41,16 @@ export async function emailBrandFor(
   ].features;
   const b = hasFeature(features, "BRANDING") ? org.brand : null;
   const accent = b?.accentColor ?? b?.primaryColor ?? null;
+  const logo = await brandImageBytes(b?.logoUrl ?? null, [
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+  ] as const);
   return {
     fromName: b?.emailFromName ?? b?.displayName ?? org.name,
     replyTo: b?.emailReplyTo ?? org.contactEmail ?? undefined,
     logoUrl: b?.logoUrl ?? null,
+    logoSize: logo ? imageSize(logo.bytes) : null,
     accent,
     accentInk: accent ? inkOn(accent) : null,
     primary: b?.primaryColor ?? null,

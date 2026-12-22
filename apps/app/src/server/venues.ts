@@ -1,9 +1,11 @@
 import { CoreError, humanCode } from "@evoly/core";
 import { Prisma } from "@evoly/db";
-import { formatDate, formatMoney, type Locale } from "@evoly/i18n";
+import { formatDate, formatMoney, type Locale, toLocale } from "@evoly/i18n";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { EVOLY_REPLY_TO } from "./email/kit";
+import { venuePayoutEmail } from "./email/legacyMails";
 import { sendEmail } from "./email/send";
 import type { OrgContext } from "./context";
 
@@ -369,7 +371,10 @@ export async function monthlyVenuePayouts(
   };
 }
 
-/** RG-LIEU-06 et 07 : relevé envoyé au propriétaire du lieu à chaque versement réussi, avec la facture d'autofacturation. */
+/**
+ * RG-LIEU-06 et 07 : relevé envoyé au propriétaire du lieu à chaque versement réussi, avec la facture
+ * d'autofacturation, dans la langue de l'organisation ; une réponse arrive au support.
+ */
 async function mailVenuePayout(payoutId: string) {
   const payout = await db.venuePayout.findUniqueOrThrow({
     where: { id: payoutId },
@@ -387,27 +392,22 @@ async function mailVenuePayout(payoutId: string) {
   });
   const owner = org.members[0]?.user;
   if (!owner) return;
-  const fr = org.locale !== "en";
-  const amount = formatMoney(
-    payout.amountMinor,
-    payout.currency,
-    (fr ? "fr" : "en") as Locale,
-  );
+  const locale = toLocale(org.locale);
   const invoice = await selfBillingPdf(payout.id);
   await sendEmail({
+    ...venuePayoutEmail({
+      locale,
+      organizationName: org.name,
+      // nom entier du compte, comme les e-mails d'abonnement
+      firstName: owner.name.trim(),
+      amount: formatMoney(payout.amountMinor, payout.currency, locale),
+    }),
     to: owner.email,
     template: "venue.payout",
     category: "SERVICE",
     organizationId: org.id,
-    subject: fr
-      ? `Lieu partenaire : ${amount} versés sur votre compte`
-      : `Partner venue: ${amount} paid to your account`,
-    text: fr
-      ? `Bonjour ${owner.name},\n\nNous venons de vous verser ${amount} : votre part de la commission d'Evoly sur les événements organisés dans votre salle. La facture d'autofacturation est jointe ; le détail par mois est sur la page Abonnement.\n\nEvoly`
-      : `Hi ${owner.name},\n\nWe have just paid you ${amount}: your share of Evoly's commission on the events held at your venue. The self-billed invoice is attached; the monthly breakdown is on the Billing page.\n\nEvoly`,
-    html: fr
-      ? `<p>Bonjour ${owner.name},</p><p>Nous venons de vous verser <strong>${amount}</strong> : votre part de la commission d'Evoly sur les événements organisés dans votre salle.</p><p>La facture d'autofacturation est jointe ; le détail par mois est sur la page Abonnement.</p><p>Evoly</p>`
-      : `<p>Hi ${owner.name},</p><p>We have just paid you <strong>${amount}</strong>: your share of Evoly's commission on the events held at your venue.</p><p>The self-billed invoice is attached; the monthly breakdown is on the Billing page.</p><p>Evoly</p>`,
+    locale,
+    replyTo: EVOLY_REPLY_TO,
     ...(invoice
       ? {
           attachments: [

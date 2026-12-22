@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "I tuoi biglietti per {event}",
+    "preheader": "Ordine {reference} · {count, plural, one {# biglietto} other {# biglietti}} · {when}",
+    "title": "Ecco i tuoi biglietti!",
+    "intro": "Grazie per il tuo ordine. {count, plural, one {Il tuo biglietto è allegato a questa e-mail, in PDF, e ti aspetta anche online.} other {I tuoi # biglietti sono allegati a questa e-mail, in PDF, e ti aspettano anche online.}}",
+    "cta": "Vedi i miei biglietti",
+    "reference": "Ordine {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Biglietti: {line}",
+    "serviceFee": "Commissioni di servizio",
+    "total": "Totale pagato",
+    "free": "Gratuito",
+    "outro": "Il giorno dell’evento, mostra il codice QR di ogni biglietto, sul telefono o stampato. Questo link è personale: non condividerlo.",
+    "refund": {
+      "NON_REFUNDABLE": "Rimborso: biglietti non rimborsabili, salvo annullamento dell’evento.",
+      "ON_REQUEST": "Rimborso: su richiesta, esaminata dall’organizzatore.",
+      "ALWAYS": "Rimborso: possibile fino all’inizio dell’evento.",
+      "UNTIL_DEADLINE": "Rimborso: possibile fino alla data limite fissata dall’organizzatore.",
+      "until": "Rimborso: possibile fino al {deadline}."
+    },
+    "refundFees": {
+      "FULL": "Il prezzo dei biglietti viene rimborsato per intero.",
+      "MINUS_FEES": "Le commissioni di pagamento e di servizio non sono rimborsate."
+    },
+    "feeSeller": "Biglietti venduti da {organization}. Commissioni di servizio vendute da {seller}: {fee}, di cui {vat} di IVA ({rate}). Non rimborsabili.",
+    "feeSellerNoVat": "Biglietti venduti da {organization}. Commissioni di servizio vendute da {seller}: {fee}. Non rimborsabili."
+  }
+}

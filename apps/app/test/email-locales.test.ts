@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   refundEmail,
-  resetPasswordEmail,
   seatChangedEmail,
+  ticketsLookupEmail,
+} from "@/server/email/afterSaleMails";
+import {
+  resetPasswordEmail,
   signInCodeEmail,
   subscriptionEmail,
-  ticketsLookupEmail,
   verifyEmailEmail,
 } from "@/server/email/templates";
 

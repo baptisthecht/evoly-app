@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "subject": "I tuoi biglietti",
+    "preheader": "I link ai tuoi biglietti per i prossimi eventi.",
+    "title": "I tuoi biglietti",
+    "intro": "Ecco i link ai tuoi biglietti per i prossimi eventi. Ogni link è personale.",
+    "cta": "Vedi i biglietti",
+    "ignore": "Non l’hai richiesto tu? Ignora questa e-mail: nessun altro ha ricevuto questi link."
+  },
+  "participant": {
+    "subject": "Il tuo link ai tuoi biglietti Evoly",
+    "preheader": "Valido {minutes} minuti.",
+    "title": "Tutti i tuoi biglietti, in un unico posto",
+    "intro": "Ecco il tuo link per ritrovare tutti i tuoi biglietti. È valido {minutes} minuti.",
+    "cta": "Apri i miei biglietti",
+    "ignore": "Non l’hai richiesto tu? Ignora questa e-mail."
+  },
+  "latePayment": {
+    "subject": "{event}: il tuo pagamento è stato rimborsato",
+    "preheader": "{amount} rimborsati entro pochi giorni.",
+    "title": "Il tuo pagamento è stato rimborsato",
+    "body": "Il tuo pagamento è arrivato dopo la fine della prenotazione e i biglietti non erano più disponibili. Ti abbiamo rimborsato {amount}: comparirà sul tuo conto entro pochi giorni.",
+    "noAction": "Non devi fare nulla."
+  },
+  "refund": {
+    "reference": "Ordine {reference}",
+    "message": "Messaggio dell’organizzatore",
+    "cta": "Vedi i miei biglietti",
+    "processed": {
+      "subject": "Rimborso per {event}",
+      "preheader": "{amount} sul metodo di pagamento originale.",
+      "title": "Rimborso in corso",
+      "body": "{count, plural, =0 {Le tue opzioni ti vengono rimborsate sul metodo di pagamento originale, entro qualche giorno a seconda della banca.} one {Il tuo biglietto ti viene rimborsato sul metodo di pagamento originale, entro qualche giorno a seconda della banca. Non è più valido.} other {I tuoi # biglietti ti vengono rimborsati sul metodo di pagamento originale, entro qualche giorno a seconda della banca. Non sono più validi.}}",
+      "total": "Rimborsato"
+    },
+    "voided": {
+      "subject": "{count, plural, =0 {Le tue opzioni per {event} sono state annullate} one {Il tuo biglietto per {event} è stato annullato} other {I tuoi biglietti per {event} sono stati annullati}}",
+      "preheader": "{count, plural, =0 {Non sono più valide.} one {Non è più valido.} other {Non sono più validi.}}",
+      "title": "{count, plural, =0 {Opzioni annullate} one {Biglietto annullato} other {Biglietti annullati}}",
+      "body": "{count, plural, =0 {Le tue opzioni sono state annullate. Non sono più valide.} one {Il tuo biglietto è stato annullato. Non è più valido.} other {I tuoi # biglietti sono stati annullati. Non sono più validi.}}"
+    },
+    "rejected": {
+      "subject": "La tua richiesta di rimborso per {event}",
+      "preheader": "I tuoi biglietti restano validi.",
+      "title": "La tua richiesta di rimborso",
+      "body": "L’organizzatore non ha accettato la tua richiesta di rimborso. I tuoi biglietti restano validi."
+    },
+    "cancelled": {
+      "subject": "Evento annullato: {event}",
+      "preheader": "{count, plural, one {Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla.} other {Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla.}}",
+      "title": "Evento annullato",
+      "body": "{count, plural, one {L’organizzatore ha annullato l’evento. Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.} other {L’organizzatore ha annullato l’evento. Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.}}",
+      "freePreheader": "{count, plural, one {Il tuo biglietto non è più valido.} other {I tuoi biglietti non sono più validi.}}",
+      "freeBody": "{count, plural, one {L’organizzatore ha annullato l’evento. Il tuo biglietto non è più valido.} other {L’organizzatore ha annullato l’evento. I tuoi biglietti non sono più validi.}}"
+    }
+  },
+  "resale": {
+    "cta": "Vedi i miei biglietti",
+    "sold": {
+      "subject": "Il tuo posto per {event} è stato rivenduto",
+      "preheader": "Ti vengono rimborsati {amount}.",
+      "title": "Il tuo posto è stato rivenduto",
+      "body": "Ha trovato un acquirente. Ti vengono rimborsati {amount} sul metodo di pagamento originale: calcola qualche giorno a seconda della banca. Il tuo vecchio biglietto non è più valido.",
+      "freePreheader": "Il tuo vecchio biglietto non è più valido.",
+      "freeBody": "Ha trovato un acquirente. Il tuo vecchio biglietto non è più valido."
+    },
+    "cancelled": {
+      "subject": "Il tuo annuncio di rivendita per {event} è stato ritirato",
+      "preheader": "Il tuo biglietto resta valido.",
+      "title": "Il tuo annuncio è stato ritirato",
+      "body": "L’organizzatore ha ritirato il tuo posto dalla rivendita. Il tuo biglietto resta valido: puoi usarlo normalmente."
+    },
+    "expired": {
+      "subject": "La rivendita del tuo posto per {event} è terminata",
+      "preheader": "Il tuo biglietto resta valido.",
+      "title": "La rivendita è terminata",
+      "body": "Il tuo posto non ha trovato acquirenti. Il tuo biglietto resta valido: puoi usarlo normalmente."
+    }
+  },
+  "seat": {
+    "subject": "Il tuo posto è cambiato: {event}",
+    "preheader": "{to}, invece di {from}.",
+    "title": "Il tuo posto è cambiato",
+    "body": "L’organizzatore ti ha assegnato un nuovo posto. Il tuo biglietto è stato aggiornato: usa la nuova versione.",
+    "label": "Il tuo posto",
+    "was": "invece di {from}",
+    "name": "Fila {row}, posto {seat}",
+    "cta": "Vedi i miei biglietti"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "order": {
+    "subject": "Vos billets pour {event}",
+    "preheader": "Commande {reference} · {count, plural, one {# billet} other {# billets}} · {when}",
+    "title": "Vos billets sont là !",
+    "intro": "Merci pour votre commande. {count, plural, one {Votre billet est joint à cet e-mail, en PDF, et vous attend aussi en ligne.} other {Vos # billets sont joints à cet e-mail, en PDF, et vous attendent aussi en ligne.}}",
+    "cta": "Voir mes billets",
+    "reference": "Commande {reference}",
+    "line": "{quantity} × {name}",
+    "ticketsLine": "Billets : {line}",
+    "serviceFee": "Frais de service",
+    "total": "Total payé",
+    "free": "Gratuit",
+    "outro": "Le jour J, présentez le QR code de chaque billet, sur votre téléphone ou imprimé. Ce lien est personnel : ne le partagez pas.",
+    "refund": {
+      "NON_REFUNDABLE": "Remboursement : billets non remboursables, sauf annulation de l’événement.",
+      "ON_REQUEST": "Remboursement : sur demande, étudiée par l’organisateur.",
+      "ALWAYS": "Remboursement : possible jusqu’au début de l’événement.",
+      "UNTIL_DEADLINE": "Remboursement : possible jusqu’à la date limite fixée par l’organisateur.",
+      "until": "Remboursement : possible jusqu’au {deadline}."
+    },
+    "refundFees": {
+      "FULL": "Le prix des billets est remboursé en entier.",
+      "MINUS_FEES": "Les frais de paiement et de service ne sont pas remboursés."
+    },
+    "feeSeller": "Billets vendus par {organization}. Frais de service vendus par {seller} : {fee}, dont {vat} de TVA ({rate}). Non remboursables.",
+    "feeSellerNoVat": "Billets vendus par {organization}. Frais de service vendus par {seller} : {fee}. Non remboursables."
+  }
+}

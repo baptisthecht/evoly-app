@@ -1,0 +1,61 @@
+{
+  "subscription": {
+    "cta": "Mijn abonnement beheren",
+    "STARTED": {
+      "subject": "Welkom bij Evoly Pro",
+      "lead": "Je organisatie zit nu in Pro: commissie met een plafond van € 1 per ticket, dynamische prijzen, eigen merk en team.",
+      "body": "Je kunt je abonnement op elk moment beheren."
+    },
+    "SCHEDULED": {
+      "subject": "Je Evoly Pro-abonnement is geregistreerd",
+      "lead": "Je betaalmethode is opgeslagen{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Vóór {nextDate} betaal je niets: op die dag wordt {nextAmount} afgeschreven, daarna bij elke verlenging. De {amount} van de controle krijg je terug. Je kunt op elk moment van periode wisselen of opzeggen via de pagina Abonnement."
+    },
+    "FIRST_CHARGE": {
+      "subject": "Eerste afschrijving Evoly Pro op {nextDate}",
+      "lead": "Je huidige periode eindigt op {nextDate}: dan wordt {nextAmount} afgeschreven{withMethod, select, yes { ({method})} other {}}, daarna bij elke verlenging.",
+      "body": "Wil je van periode wisselen of opzeggen, ga dan vóór die datum naar de pagina Abonnement."
+    },
+    "RENEWAL_NOTICE": {
+      "subject": "Je Pro-abonnement wordt verlengd op {nextDate}",
+      "lead": "Op {nextDate} wordt {nextAmount} afgeschreven{withMethod, select, yes { ({method})} other {}}.",
+      "body": "Wil je van periode wisselen of opzeggen, ga dan vóór die datum naar de pagina Abonnement."
+    },
+    "INVOICE": {
+      "subject": "Je factuur voor Evoly Pro {number}",
+      "lead": "Bedankt voor je betaling van {amount}.",
+      "body": "De factuur zit als bijlage bij deze e-mail en blijft beschikbaar op de pagina Abonnement.",
+      "next": "Volgende betaling op {nextDate}: {nextAmount}{withMethod, select, yes { ({method})} other {}}."
+    },
+    "PAYMENT_FAILED": {
+      "subject": "De betaling van je Pro-abonnement is mislukt",
+      "lead": "We proberen het automatisch opnieuw.",
+      "body": "Om 7 dagen na de eerste mislukte betaling niet terug te vallen naar Free, betaal je of wijzig je je betaalmethode via de pagina Abonnement."
+    },
+    "PRO_ENDING": {
+      "subject": "Je Pro eindigt over 3 dagen",
+      "lead": "Om Pro te houden, neem je een abonnement via de pagina Abonnement: je eerste betaalde periode begint wanneer deze eindigt.",
+      "body": "Anders valt je organisatie terug naar Free, zonder iets te verliezen."
+    },
+    "ENDED": {
+      "subject": "Je organisatie zit weer in Free",
+      "lead": "Er wordt niets verwijderd: je evenementen, merkinstellingen en prijsniveaus blijven bewaard.",
+      "body": "De commissie heeft weer een plafond van € 2,50, het merk Evoly wordt getoond, prijsniveaus van gepubliceerde evenementen blijven gelden maar zijn niet meer te wijzigen, en leden behalve de eigenaar verliezen hun toegang. Alles komt terug als je opnieuw overstapt naar Pro."
+    }
+  },
+  "venue": {
+    "subject": "Partnerlocatie: {amount} op je rekening gestort",
+    "preheader": "Je deel van de commissie van Evoly.",
+    "title": "{amount} op je rekening gestort",
+    "intro": "We hebben je zonet {amount} gestort: je deel van de commissie van Evoly op de evenementen in je zaal. De factuur via zelffacturatie zit in de bijlage; het detail per maand staat op de pagina Abonnement."
+  },
+  "referral": {
+    "subject": "Een maand Pro cadeau dankzij je doorverwijzing",
+    "preheader": "{name} heeft de eerste verkoop gedaan.",
+    "preheaderUnnamed": "De organisatie die je hebt doorverwezen, heeft de eerste verkoop gedaan.",
+    "title": "Een maand Pro cadeau",
+    "intro": "Goed nieuws: {name} heeft de eerste verkoop gedaan. Je organisatie krijgt een extra maand Pro.",
+    "introUnnamed": "Goed nieuws: de organisatie die je hebt doorverwezen, heeft de eerste verkoop gedaan. Je organisatie krijgt een extra maand Pro.",
+    "thanks": "Bedankt!"
+  }
+}
