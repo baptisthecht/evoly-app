@@ -143,8 +143,8 @@ site :
    - Le partage à la publication (story Instagram, deux légendes, code QR) et la notification de la première vente :
      faits le 22 décembre 2026 sur la branche du nouveau site (lot 12). Le rappel par e-mail sur demande (un seul,
      le lendemain à 18 h, annulable, désabonnement en un clic) : fait le même jour (lot 14, RG-ONB-07), sans étape
-     sur le serveur (il part avec la tâche de la publication) ; son e-mail, provisoire, est à refaire à la nouvelle
-     charte (modèle `start.mollie_reminder`). La clé d'accès (WebAuthn) proposée après la publication aux comptes
+     sur le serveur (il part avec la tâche de la publication) ; son e-mail (modèle `start.mollie_reminder`) est à la
+     nouvelle charte. La clé d'accès (WebAuthn) proposée après la publication aux comptes
      créés par un code : faite le même jour (lot 15, RG-AUTH-11). La page de connexion
      de l'app (`app.evoly.me/login`) propose aussi le code par e-mail et la clé d'accès, dans la page actuelle :
      fait le même jour (lot 16, RG-AUTH-12) ; sa refonte (session de l'appli) n'en change que l'habillage.
@@ -390,8 +390,7 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 ## Sécurité et exploitation
 
 - Clés d'accès dans Compte > Sécurité : faites (lot 18 du nouveau site, RG-AUTH-13 : liste, retrait, un e-mail à
-  chaque ajout et à chaque retrait). Reste, à la fusion avec la branche des e-mails : leurs deux modèles remplacent
-  les e-mails provisoires (`nouveau-site-lot17-18.md` dans les notes des sessions).
+  chaque ajout et à chaque retrait, à la nouvelle charte).
 - Compte > Sécurité, « Se déconnecter des autres appareils » (`revokeOtherSessions` de Better Auth) : retirer une clé
   d'accès ne ferme pas la session d'un intrus (30 jours, prolongée à chaque usage). Proposé par la relecture des
   e-mails des clés le 22 décembre 2026 ; s'il arrive, la session des e-mails l'ajoute au conseil de ces e-mails. À
