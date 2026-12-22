@@ -192,13 +192,21 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   chargé par chaque visiteur : ses fichiers se chargent au premier survol, toucher ou focus de la barre ou d'un « Créer
   mon événement », pas à l'ouverture de chaque page comme dans la maquette ; Chrome précharge aussi la page (règles de
   spéculation et en-tête `No-Vary-Search`), sans prérendu, car la page lit à son ouverture ce que la barre lui passe.
-  Pas encore là : le rappel du lendemain à 18 h et la clé d'accès.
 - L'ancienne adresse (`app.evoly.me/start`, lot 13) mène à la création rapide du site, dans la langue du visiteur,
   avec ce que le lien passe (la barre, les annonces). Seul un visiteur venu par le lien d'une offre commerciale en
   cours (`?offre=`) garde l'ancien formulaire, qui accorde l'offre : le nouveau parcours ne connaît pas les offres,
   plus proposées depuis le 13 décembre 2026 ; si elles reviennent, les y porter. Le parcours complet de `/start`
   remplace celui de l'ancien formulaire : le site y est servi par Playwright (`apps/web/tools/site-des-parcours.py`),
   et le parcours donne lui-même la suggestion du lieu, qui vient sinon d'un service extérieur.
+- Le rappel du lendemain (`/start/`, lot 14, RG-ONB-07), sur la carte de Mollie réduite comme dans la maquette :
+  18 h est l'heure de l'appareil (le fuseau que donne le navigateur), à défaut celle de l'événement. Il part avec la
+  tâche planifiée de la publication, chaque minute, plutôt qu'avec une tâche à lui : rien à ajouter sur le serveur
+  (crontab, Healthchecks), et aucun rappel promis ne se perd si une étape de la mise en ligne est oubliée. L'adresse
+  de la confirmation est celle du compte, où partira l'e-mail, donnée par l'app (la maquette reprenait l'adresse
+  saisie). Le lien « Ne plus recevoir de rappel » de l'e-mail ouvre une page qui demande de confirmer, pour qu'un
+  antivirus qui ouvre les liens n'annule rien ; la messagerie l'annule en un clic (en-têtes `List-Unsubscribe`).
+  L'e-mail est provisoire, à l'ancienne charte comme les autres : la session des e-mails le refait à la nouvelle
+  (modèle `start.mollie_reminder`, sans changer ce qu'il reçoit).
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

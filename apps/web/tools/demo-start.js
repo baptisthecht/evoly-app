@@ -370,9 +370,19 @@
         restants: restants(e, ev),
       });
     }
-    const m = chemin.match(/^\/api\/start\/evenement\/([^/]+)(\/publier)?$/);
+    const m = chemin.match(
+      /^\/api\/start\/evenement\/([^/]+)(\/publier|\/rappel)?$/,
+    );
     const ev = m && e.evts[decodeURIComponent(m[1])];
     if (!ev) return reponse(404, { error: "NOT_FOUND" });
+    /* le rappel du lendemain à 18 h (RG-ONB-07) : rien ne part de l'aperçu */
+    if (m[2] === "/rappel") {
+      if (methode === "DELETE") return reponse(200, { annule: true });
+      const demain = new Date();
+      demain.setDate(demain.getDate() + 1);
+      demain.setHours(18, 0, 0, 0);
+      return reponse(200, { prevu: demain.toISOString(), email: e.email });
+    }
     if (m[2]) {
       if (restants(e, ev).length)
         return reponse(409, {

@@ -65,11 +65,11 @@
 
   /* ---------- Les appels à l'app : JSON, avec le cookie d'app.evoly.me et la langue de la page ---------- */
   class Panne extends Error {}
-  const appel = async (chemin, corps) => {
+  const appel = async (chemin, corps, methode) => {
     let r;
     try {
       r = await fetch(APP + chemin, {
-        method: corps === undefined ? "GET" : "POST",
+        method: methode || (corps === undefined ? "GET" : "POST"),
         credentials: "include",
         headers: Object.assign(
           { "x-evoly-locale": conf.langue },
@@ -1720,6 +1720,71 @@
       const reduit = $("[data-mollie-reduit]", carte);
       reduit.hidden = false;
       $("p", reduit).focus();
+    }),
+  );
+  /* RG-ONB-07 : un rappel, un seul, demain à 18 h à l'heure de l'appareil, sur demande, à l'adresse du compte ; il
+     s'annule d'une touche */
+  const rappelDe = (id) => `/api/start/evenement/${encodeURIComponent(id)}/rappel`;
+  const fuseau = () => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  $$("[data-rappel]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const zone = b.closest("[data-mollie-reduit]");
+      const k = $("[data-rappel-annule]", zone);
+      b.disabled = true;
+      let r;
+      try {
+        r = await appel(rappelDe(S.evt.id), { fuseau: fuseau() });
+      } catch {
+        r = null;
+      }
+      b.disabled = false;
+      if (!r || !r.ok) {
+        k.textContent = !r
+          ? PANNE
+          : r.code === "REMINDER_NOT_NEEDED"
+            ? `La vente est ouverte${nbsp}: pas besoin de rappel.`
+            : r.code === "REMINDER_ALREADY_SENT"
+              ? "Le rappel de cet événement est déjà parti."
+              : r.status === 429
+                ? TROP
+                : "Le rappel n’a pas pu être prévu. Réessayez.";
+        return;
+      }
+      b.hidden = true;
+      k.textContent = "";
+      $("[data-rappel-mail]", zone).textContent = r.data.email || S.email || "";
+      const ok = $("[data-rappel-ok]", zone);
+      ok.hidden = false;
+      ok.focus();
+    }),
+  );
+  $$("[data-rappel-x]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const zone = b.closest("[data-mollie-reduit]");
+      const k = $("[data-rappel-annule]", zone);
+      b.disabled = true;
+      let r;
+      try {
+        r = await appel(rappelDe(S.evt.id), {}, "DELETE");
+      } catch {
+        r = null;
+      }
+      b.disabled = false;
+      if (!r || !r.ok) {
+        k.textContent = !r ? PANNE : "Le rappel n’a pas pu être annulé. Réessayez.";
+        return;
+      }
+      $("[data-rappel-ok]", zone).hidden = true;
+      const bouton = $("[data-rappel]", zone);
+      bouton.hidden = false;
+      k.textContent = "Rappel annulé.";
+      bouton.focus();
     }),
   );
   /* Le partage de la page publiée */

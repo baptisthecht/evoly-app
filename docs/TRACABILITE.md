@@ -2,7 +2,7 @@
 
 État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (402 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 238 · fait : 152 · partiel : 2 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 239 · fait : 152 · partiel : 2 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -117,6 +117,7 @@
 | RG-ONB-04   |          | l'onboarding reprend à l'étape en cours s'il est interrompu.                                                              | fait           | reprise à l'étape en cours                                                                                                                                                                                   |
 | RG-ONB-05   |          | création rapide (`evoly.me/start`) : l'adresse de l'événement vient de son nom (œ, æ et ß transcrits) ; si elle est pris  | fait, testé    | create.ts, misc.test.ts, start-create.test.ts, subdomains.ts                                                                                                                                                 |
 | RG-ONB-06   |          | création rapide (`evoly.me/start`) : le prix, l'heure et le lieu peuvent attendre (« Plus tard ») ; le nom de l'organisa  | fait, testé    | catalog.test.ts, catalog.ts, create.ts, events.ts, organisation.ts, start-create.test.ts                                                                                                                     |
+| RG-ONB-07   |          | création rapide (`evoly.me/start`) : sur la page publiée d'un événement payant dont la vente attend Mollie, après « Plus  | fait, testé    | reminder.ts, startReminder.ts, start-reminder.test.ts, startReminder.test.ts, quick-start.spec.ts, la page du parcours dans apps/web (test_site.py)                                                          |
 | US-ORG-01   |          | en tant que propriétaire, je modifie les informations de mon organisation.                                                | fait           | actions.ts, organization.ts                                                                                                                                                                                  |
 | US-ORG-02   |          | en tant qu'administrateur, j'invite des membres par e-mail avec un rôle.                                                  | fait, testé    | team.spec.ts, team.ts                                                                                                                                                                                        |
 | US-ORG-03   |          | en tant qu'administrateur, je crée des rôles personnalisés en cochant des permissions.                                    | fait           | TeamClient.tsx, team.ts                                                                                                                                                                                      |

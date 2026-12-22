@@ -2042,5 +2042,15 @@
   "87c203d74e": "ingresso gratuito",
   "d97a8b00a7": "la tua organizzazione, nome da scegliere",
   "05dcd44147": "Anteprima della pagina: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizzato da ${org}.",
-  "213e363d45": "L’accesso non è riuscito. Riprova o ricevi un codice via e-mail."
+  "213e363d45": "L’accesso non è riuscito. Riprova o ricevi un codice via e-mail.",
+  "2abb0c24c0": "Ricordamelo domani alle 18:00",
+  "7bd269aeb6": "Promemoria previsto per domani alle 18:00: una sola",
+  "836b62788d": "e-mail",
+  "adbe6c66cb": ", a <b data-rappel-mail></b>.",
+  "61a9be4c81": "Annulla il promemoria",
+  "003f391dc9": "La vendita è aperta: non serve un promemoria.",
+  "f422805e73": "Il promemoria per questo evento è già stato inviato.",
+  "a429bd9d0e": "Non è stato possibile programmare il promemoria. Riprova.",
+  "5bddbbc878": "Non è stato possibile annullare il promemoria. Riprova.",
+  "c7effd3dcc": "Promemoria annullato."
 }

@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "L’application Mollie d’Evoly n’est pas configurée sur ce serveur (MOLLIE_CLIENT_ID et MOLLIE_CLIENT_SECRET).",
     "result_connected": "Votre compte Mollie est relié à Evoly.",
     "result_denied": "Vous avez annulé la liaison avec Mollie : rien n’a changé."
+  },
+  "startReminder": {
+    "title": "Annuler le rappel",
+    "text": "Le rappel de {event} ne partira pas : vous ne recevrez aucun e-mail à son sujet.",
+    "button": "Annuler le rappel",
+    "cancelled": "Le rappel est annulé : aucun e-mail ne partira.",
+    "sent": "Le rappel de {event} est déjà parti, et c’était le seul : aucun autre ne suivra.",
+    "gone": "Ce rappel n’existe plus."
   }
 }

@@ -1257,6 +1257,10 @@
   color: var(--ink);
   cursor: pointer;
 }
+/* « e-mail » ne se coupe pas à son trait d'union (la confirmation du rappel) */
+.pf-nw {
+  white-space: nowrap;
+}
 
 /* Les grilles d'une colonne gardent la largeur de leur parent, même avec un texte très agrandi (relecture) */
 .pf-blk,

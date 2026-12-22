@@ -81,6 +81,7 @@ model User {
   buyerOrders          Order[]              @relation("BuyerAccount")
   importBatchesCreated ImportBatch[]        @relation("ImportBatchCreatedBy")
   importBatchesDeleted ImportBatch[]        @relation("ImportBatchDeletedBy")
+  startReminders       StartReminder[]
 }
 
 model Session {
@@ -736,6 +737,7 @@ model Event {
   previewToken              String?         @unique // lien d'aperçu secret, avant la publication
   publishNotifiedAt         DateTime? // e-mail « événement publié » envoyé à l'organisation
   alerts                    EventAlert[]
+  startReminders            StartReminder[]
   presaleStartsAt           DateTime? // prévente privée : début facultatif ; elle s'arrête à l'ouverture publique des ventes
   presaleCodes              PresaleCode[]
   lastMajorChangeAt         DateTime? // date, heure ou lieu modifiés après publication (RG-EVT-05)
@@ -2010,6 +2012,26 @@ model EventAlert {
 
   @@unique([eventId, email])
   @@index([eventId, notifiedAt])
+}
+
+/// Rappel de la création rapide (RG-ONB-07) : « Me le rappeler demain à 18 h » sur la page publiée d'un événement payant
+/// dont la vente attend Mollie. Un seul e-mail, sur demande, annulable jusqu'à l'envoi ; supprimé 30 jours après.
+model StartReminder {
+  id        String    @id @default(cuid())
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  locale    String    @default("fr")
+  dueAt     DateTime
+  token     String    @unique // lien d'annulation de l'e-mail, sans connexion
+  createdAt DateTime  @default(now())
+  doneAt    DateTime? // l'heure passée : e-mail envoyé, ou inutile (vente ouverte, événement annulé ou passé)
+  sent      Boolean   @default(false)
+
+  @@unique([eventId, userId])
+  @@index([doneAt, dueAt])
 }
 
 /// Prévente privée (RG-PRV-01) : codes qui ouvrent l'achat avant l'ouverture publique ; une utilisation = une commande

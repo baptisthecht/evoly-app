@@ -141,9 +141,11 @@ site :
      la publication (RG-ONB-06) ; création, détails et publication s'appellent depuis le site (`/api/start/*`). Fait
      le 22 décembre 2026 sur la branche du nouveau site, côté serveur puis dans la page (lot 11).
    - Le partage à la publication (story Instagram, deux légendes, code QR) et la notification de la première vente :
-     faits le 22 décembre 2026 sur la branche du nouveau site (lot 12). Restent pour le lot 13 : un seul rappel par
-     e-mail sur demande (le lendemain à 18 h, annulable, désabonnement en un clic) et la clé d'accès (WebAuthn)
-     proposée après la publication aux comptes créés par e-mail.
+     faits le 22 décembre 2026 sur la branche du nouveau site (lot 12). Le rappel par e-mail sur demande (un seul,
+     le lendemain à 18 h, annulable, désabonnement en un clic) : fait le même jour (lot 14, RG-ONB-07), sans étape
+     sur le serveur (il part avec la tâche de la publication) ; son e-mail, provisoire, est à refaire à la nouvelle
+     charte (modèle `start.mollie_reminder`). Reste la clé d'accès (WebAuthn) proposée après la publication aux
+     comptes créés par e-mail.
    - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
      l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
      d'Evoly (RG-BRD-03).

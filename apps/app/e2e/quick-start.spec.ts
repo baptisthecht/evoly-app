@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 import { appUrl, sql, uid } from "./helpers";
 import { lastEmail } from "./outbox";
 
@@ -27,9 +27,8 @@ const MADELEINE = {
   lon: 4.3554,
 };
 
-test("création rapide : de la barre de l'accueil à l'événement en ligne, avec un code reçu par e-mail", async ({
-  page,
-}) => {
+/** De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. */
+async function jusquEnLigne(page: Page, prix: string) {
   const id = uid();
   const email = `start${id}@exemple.be`;
   const titre = `Soirée de rentrée ${id}`;
@@ -49,7 +48,7 @@ test("création rapide : de la barre de l'accueil à l'événement en ligne, ave
     }),
   );
   await page.goto(
-    `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix: "0", depuis: "accueil" })}`,
+    `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix, depuis: "accueil" })}`,
   );
 
   // une question à la fois : ce que la barre a passé est repris, restent l'heure et le lieu
@@ -72,12 +71,21 @@ test("création rapide : de la barre de l'accueil à l'événement en ligne, ave
   expect(code).toMatch(/^\d{6}$/);
   await page.locator("#c-code").fill(code);
 
-  // l'événement créé en brouillon ; il reste l'organisation, puis la publication, sans Mollie (billets gratuits)
+  // l'événement créé en brouillon ; il reste l'organisation, puis la publication, sans Mollie (RG-EVT-02)
   await expect(page.getByText("Votre événement est créé.")).toBeVisible();
   await page.locator("#r-org").fill(`Club ${id}`);
   await page.getByRole("button", { name: "Confirmer" }).click();
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByText("Votre événement est en ligne.")).toBeVisible();
+  return { id, email, titre };
+}
+
+test("création rapide : de la barre de l'accueil à l'événement en ligne, avec un code reçu par e-mail", async ({
+  page,
+}) => {
+  const { id, email, titre } = await jusquEnLigne(page, "0");
+  // billets gratuits : la vente est ouverte, ni Mollie à relier ni rappel
+  await expect(page.locator(".pf-vente")).toBeHidden();
 
   // dans l'app : l'événement publié à 20 h, à La Madeleine (Bruxelles), dans l'organisation nommée ; l'adresse vérifiée
   expect(
@@ -88,6 +96,40 @@ test("création rapide : de la barre de l'accueil à l'événement en ligne, ave
   expect(
     sql(`select "emailVerified" from "User" where email = '${email}'`),
   ).toBe("t");
+});
+
+test.describe("depuis Lisbonne", () => {
+  // l'appareil n'est pas à l'heure de l'événement (Bruxelles) : le rappel suit l'appareil
+  test.use({ timezoneId: "Europe/Lisbon" });
+
+  test("billets payants sans Mollie : « Plus tard », puis un rappel demain à 18 h (RG-ONB-07), annulé d'une touche", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+    const { email, titre } = await jusquEnLigne(page, "15");
+    await page.getByRole("button", { name: "Plus tard" }).click();
+    await page
+      .getByRole("button", { name: "Me le rappeler demain à 18\u00a0h" })
+      .click();
+    const ok = page.locator("[data-rappel-ok]");
+    await expect(ok).toBeVisible();
+    await expect(ok).toBeFocused();
+    await expect(ok.locator("[data-rappel-mail]")).toHaveText(email);
+    const rappel = () =>
+      sql(
+        `select r.email || '|' || r.locale || '|' || to_char((r."dueAt" at time zone 'UTC') at time zone 'Europe/Lisbon', 'HH24:MI') || '|' || ((r."dueAt" at time zone 'UTC') at time zone 'Europe/Lisbon')::date - (now() at time zone 'Europe/Lisbon')::date from "StartReminder" r join "Event" e on e.id = r."eventId" where e.title = '${titre}'`,
+      );
+    expect(rappel()).toBe(`${email}|fr|18:00|1`);
+
+    await ok.getByRole("button", { name: "Annuler le rappel" }).click();
+    await expect(page.locator("[data-rappel-annule]")).toHaveText(
+      "Rappel annulé.",
+    );
+    await expect(
+      page.getByRole("button", { name: "Me le rappeler demain à 18\u00a0h" }),
+    ).toBeFocused();
+    expect(rappel()).toBe("");
+  });
 });
 
 test("l'ancienne adresse de l'app mène à la création rapide du site, dans la langue du visiteur, avec ce que le lien passe", async ({

@@ -2042,5 +2042,15 @@
   "87c203d74e": "Eintritt frei",
   "d97a8b00a7": "Ihre Organisation, Name offen",
   "05dcd44147": "Vorschau der Seite: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, veranstaltet von ${org}.",
-  "213e363d45": "Die Anmeldung hat nicht geklappt. Versuchen Sie es erneut oder erhalten Sie einen Code per E-Mail."
+  "213e363d45": "Die Anmeldung hat nicht geklappt. Versuchen Sie es erneut oder erhalten Sie einen Code per E-Mail.",
+  "2abb0c24c0": "Morgen um 18 Uhr erinnern",
+  "7bd269aeb6": "Erinnerung für morgen um 18 Uhr geplant: eine einzige",
+  "836b62788d": "E-Mail",
+  "adbe6c66cb": ", an <b data-rappel-mail></b>.",
+  "61a9be4c81": "Erinnerung abbrechen",
+  "003f391dc9": "Der Verkauf ist geöffnet: Eine Erinnerung ist nicht nötig.",
+  "f422805e73": "Die Erinnerung für diese Veranstaltung wurde bereits gesendet.",
+  "a429bd9d0e": "Die Erinnerung konnte nicht geplant werden. Versuchen Sie es erneut.",
+  "5bddbbc878": "Die Erinnerung konnte nicht abgebrochen werden. Versuchen Sie es erneut.",
+  "c7effd3dcc": "Erinnerung abgebrochen."
 }

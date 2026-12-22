@@ -418,6 +418,29 @@ class Start(unittest.TestCase):
             self.assertIn("LARGEUR_STORY = 1080", js)
             self.assertIn("/api/start/evenement/${encodeURIComponent(S.evt.id)}`)", js)  # la lecture des ventes
 
+    def test_le_rappel_du_lendemain(self):
+        # RG-ONB-07, comme dans la maquette : sur la carte de Mollie réduite (« Plus tard »), un bouton pour un seul
+        # e-mail demain à 18 h, sa confirmation avec l'adresse du compte et son annulation, annoncée ; le script prévoit
+        # le rappel à l'heure de l'appareil et l'annule par DELETE
+        boutons = {"fr": "Me le rappeler demain à 18\u00a0h", "en": "Remind me tomorrow at 6\u00a0pm",
+                   "nl": "Herinner me morgen om 18\u00a0uur", "de": "Morgen um 18\u00a0Uhr erinnern",
+                   "es": "Recuérdamelo mañana a las 18:00", "it": "Ricordamelo domani alle 18:00",
+                   "pt": "Lembrar-me amanhã às 18h"}
+        self.assertEqual(set(boutons), set(plan.LANGUES))
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            reduit = re.search(r'<div class="pf-later" data-mollie-reduit hidden>(.*?)\n\s*</div>', h, re.S).group(1)
+            self.assertIn(f'type="button" data-rappel>{boutons[lg]}</button>', reduit, lg)
+            for x in ('data-rappel-ok tabindex="-1" hidden>', '<span class="pf-nw">', "<b data-rappel-mail></b>",
+                      'type="button" data-rappel-x>', 'data-rappel-annule role="status"></p>'):
+                self.assertEqual(reduit.count(x), 1, f"{lg} : {x}")
+            js = (self.dossier / re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)).read_text(
+                encoding="utf-8")
+            self.assertIn("/api/start/evenement/${encodeURIComponent(id)}/rappel", js)
+            self.assertIn("appel(rappelDe(S.evt.id), { fuseau: fuseau() })", js)
+            self.assertIn('appel(rappelDe(S.evt.id), {}, "DELETE")', js)
+            self.assertIn("resolvedOptions().timeZone", js)
+
     def test_pret_avant_le_clic(self):
         # chaque page du site précharge ce que /start de sa langue y ajoute (son script, sa police, son image) : un
         # modèle inerte, que scripts/liaison.js pose au premier signe d'intention ; la page /start n'y est qu'indiquée,

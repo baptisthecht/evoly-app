@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "De Mollie-app van Evoly is niet ingesteld op deze server (MOLLIE_CLIENT_ID en MOLLIE_CLIENT_SECRET).",
     "result_connected": "Je Mollie-account is gekoppeld aan Evoly.",
     "result_denied": "Je hebt het koppelen met Mollie geannuleerd: er is niets veranderd."
+  },
+  "startReminder": {
+    "title": "Herinnering annuleren",
+    "text": "De herinnering voor {event} wordt niet verstuurd: je krijgt er geen e-mail over.",
+    "button": "Herinnering annuleren",
+    "cancelled": "De herinnering is geannuleerd: er wordt geen e-mail verstuurd.",
+    "sent": "De herinnering voor {event} is al verstuurd, en het was de enige: er volgt geen andere.",
+    "gone": "Deze herinnering bestaat niet meer."
   }
 }

@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "The Evoly Mollie app is not configured on this server (MOLLIE_CLIENT_ID and MOLLIE_CLIENT_SECRET).",
     "result_connected": "Your Mollie account is linked to Evoly.",
     "result_denied": "You cancelled the link with Mollie: nothing has changed."
+  },
+  "startReminder": {
+    "title": "Cancel the reminder",
+    "text": "The reminder for {event} won’t be sent: you won’t receive any email about it.",
+    "button": "Cancel the reminder",
+    "cancelled": "The reminder is cancelled: no email will be sent.",
+    "sent": "The reminder for {event} has already been sent, and it was the only one: no other will follow.",
+    "gone": "This reminder no longer exists."
   }
 }

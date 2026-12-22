@@ -21,6 +21,13 @@ class Discret(http.server.SimpleHTTPRequestHandler):
         pass  # pas une ligne par fichier servi
 
 
+class Serveur(http.server.ThreadingHTTPServer):
+    # les parcours ouvrent leurs pages en même temps, chacune avec ses fichiers : sur macOS, une connexion de plus que
+    # la file d'attente (5 par défaut) est coupée (ERR_CONNECTION_RESET, le script de la page manquait)
+    request_queue_size = 128
+    daemon_threads = True
+
+
 def main():
     subprocess.run(
         [sys.executable, "-I", str(WEB / "build.py"), "--apercu", str(SORTIE), "--site", SITE, "--app", APP,
@@ -29,7 +36,7 @@ def main():
         stdout=subprocess.DEVNULL,
     )
     # seulement sur cette machine ; le navigateur des parcours essaie aussi l'IPv4 pour « localhost »
-    serveur = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Discret, directory=str(SORTIE)))
+    serveur = Serveur(("127.0.0.1", PORT), functools.partial(Discret, directory=str(SORTIE)))
     print(f"Site des parcours : {SITE}/start/", flush=True)
     serveur.serve_forever()
 

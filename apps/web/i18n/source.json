@@ -19266,6 +19266,46 @@
       "start"
     ]
   },
+  "2abb0c24c0": {
+    "fr": "Me le rappeler demain à 18 h",
+    "genre": "phrase",
+    "ou": "button.btn.btn-ghost.btn-sm",
+    "pages": [
+      "start"
+    ]
+  },
+  "7bd269aeb6": {
+    "fr": "Rappel prévu demain à 18 h : un seul",
+    "genre": "phrase",
+    "ou": "p.t-k",
+    "pages": [
+      "start"
+    ]
+  },
+  "836b62788d": {
+    "fr": "e-mail",
+    "genre": "phrase",
+    "ou": "span.pf-nw",
+    "pages": [
+      "start"
+    ]
+  },
+  "adbe6c66cb": {
+    "fr": ", à <b data-rappel-mail></b>.",
+    "genre": "phrase",
+    "ou": "p.t-k",
+    "pages": [
+      "start"
+    ]
+  },
+  "61a9be4c81": {
+    "fr": "Annuler le rappel",
+    "genre": "phrase",
+    "ou": "button.link.pf-link",
+    "pages": [
+      "start"
+    ]
+  },
   "ba37d4a5a1": {
     "fr": "Partagez la page",
     "genre": "phrase",
@@ -19916,6 +19956,46 @@
   },
   "3d2edff1d6": {
     "fr": "À faire : relier Mollie",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "003f391dc9": {
+    "fr": "La vente est ouverte${nbsp}: pas besoin de rappel.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "f422805e73": {
+    "fr": "Le rappel de cet événement est déjà parti.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "a429bd9d0e": {
+    "fr": "Le rappel n’a pas pu être prévu. Réessayez.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "5bddbbc878": {
+    "fr": "Le rappel n’a pas pu être annulé. Réessayez.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "c7effd3dcc": {
+    "fr": "Rappel annulé.",
     "genre": "js",
     "ou": "start.js",
     "pages": [

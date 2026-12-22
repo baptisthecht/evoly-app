@@ -177,7 +177,9 @@ session reste celui d'app.evoly.me (RG-AUTH-10). Le brouillon est gardé sept jo
 Après la publication, l'app donne le code QR de la page (ses modules, faits par la bibliothèque des billets) et la
 page le dessine en image ; la story Instagram est dessinée par la page sur un canevas de 1080 × 1920 à partir de son
 aperçu (mêmes mots, mêmes polices, aux couleurs de l'événement), partagée ou téléchargée ; la première vente est lue
-toutes les 20 secondes (`GET /api/start/evenement/:id`) tant que la page est ouverte et visible.
+toutes les 20 secondes (`GET /api/start/evenement/:id`) tant que la page est ouverte et visible. Quand la vente
+attend Mollie, « Plus tard » propose un seul rappel par e-mail demain à 18 h, à l'heure de l'appareil
+(`POST /api/start/evenement/:id/rappel`, avec le fuseau du navigateur ; `DELETE` l'annule ; RG-ONB-07).
 
 Le parcours est prêt avant le clic : chaque page du site porte, dans un modèle inerte (`<template id="start-prets">`,
 `modele_prets` dans `build.py`), ce que `/start/` de sa langue ajoute à ses fichiers (son script, sa police, son
@@ -188,6 +190,7 @@ grâce à l'en-tête `No-Vary-Search: params` (bloc du site d'`ops/Caddyfile`).
 Les parcours complets de l'app (Playwright) parcourent `/start/` pour de vrai : `tools/site-des-parcours.py` le
 construit pour l'app des parcours (`http://localhost:3001`) et le sert à `http://localhost:3000`, l'adresse du site
 qu'elle connaît (`NEXT_PUBLIC_SITE_URL`) ; Playwright le démarre et l'arrête lui-même (`apps/app/playwright.config.ts`).
+Sa file d'attente est agrandie : les parcours ouvrent leurs pages en même temps, et macOS coupe les connexions en trop.
 L'ancienne adresse `app.evoly.me/start` mène à `/start/` dans la langue du visiteur.
 
 Pour l'essayer en local : l'app sur le port 3002, sur une base de test, avec `NEXT_PUBLIC_SITE_URL=http://localhost:8081`

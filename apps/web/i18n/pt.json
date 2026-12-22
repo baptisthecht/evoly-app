@@ -2042,5 +2042,15 @@
   "87c203d74e": "entrada grátis",
   "d97a8b00a7": "a sua organização, nome por escolher",
   "05dcd44147": "Pré-visualização da página: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizado por ${org}.",
-  "213e363d45": "Não foi possível iniciar sessão. Tente novamente ou receba um código por e-mail."
+  "213e363d45": "Não foi possível iniciar sessão. Tente novamente ou receba um código por e-mail.",
+  "2abb0c24c0": "Lembrar-me amanhã às 18h",
+  "7bd269aeb6": "Lembrete marcado para amanhã às 18h: um único",
+  "836b62788d": "e-mail",
+  "adbe6c66cb": ", para <b data-rappel-mail></b>.",
+  "61a9be4c81": "Cancelar o lembrete",
+  "003f391dc9": "A venda está aberta: não é preciso lembrete.",
+  "f422805e73": "O lembrete deste evento já foi enviado.",
+  "a429bd9d0e": "Não foi possível marcar o lembrete. Tente novamente.",
+  "5bddbbc878": "Não foi possível cancelar o lembrete. Tente novamente.",
+  "c7effd3dcc": "Lembrete cancelado."
 }

@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "La aplicación de Mollie de Evoly no está configurada en este servidor (MOLLIE_CLIENT_ID y MOLLIE_CLIENT_SECRET).",
     "result_connected": "Tu cuenta de Mollie está vinculada a Evoly.",
     "result_denied": "Has cancelado la vinculación con Mollie: no ha cambiado nada."
+  },
+  "startReminder": {
+    "title": "Cancelar el recordatorio",
+    "text": "El recordatorio de {event} no se enviará: no recibirás ningún correo sobre él.",
+    "button": "Cancelar el recordatorio",
+    "cancelled": "El recordatorio está cancelado: no se enviará ningún correo.",
+    "sent": "El recordatorio de {event} ya se envió y era el único: no habrá otro.",
+    "gone": "Este recordatorio ya no existe."
   }
 }

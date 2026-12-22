@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "A aplicação Mollie da Evoly não está configurada neste servidor (MOLLIE_CLIENT_ID e MOLLIE_CLIENT_SECRET).",
     "result_connected": "A sua conta Mollie está ligada à Evoly.",
     "result_denied": "Cancelou a ligação com a Mollie: nada mudou."
+  },
+  "startReminder": {
+    "title": "Cancelar o lembrete",
+    "text": "O lembrete de {event} não será enviado: não receberá nenhum e-mail sobre ele.",
+    "button": "Cancelar o lembrete",
+    "cancelled": "O lembrete foi cancelado: nenhum e-mail será enviado.",
+    "sent": "O lembrete de {event} já foi enviado e era o único: não haverá outro.",
+    "gone": "Este lembrete já não existe."
   }
 }

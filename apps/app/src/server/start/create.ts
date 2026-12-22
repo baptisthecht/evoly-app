@@ -348,6 +348,16 @@ export async function giveDetails(
 export async function publishFromStart(user: StartUser, eventId: string) {
   const { ctx } = await draftFor(user, eventId, "EVENTS_PUBLISH");
   await publishEvent(ctx, eventId);
+  const adresse = await pageAddress(eventId);
+  return {
+    adresse,
+    venteOuverte: await salesOpenFor(eventId, ctx.organization.id),
+    qr: pageQr(adresse),
+  };
+}
+
+/** La vente d'un événement publié est ouverte (RG-ONB-03) : des billets gratuits seulement, ou Mollie prêt à encaisser. */
+export async function salesOpenFor(eventId: string, organizationId: string) {
   const [paid, mollie] = await Promise.all([
     db.ticketType.count({
       where: {
@@ -359,16 +369,9 @@ export async function publishFromStart(user: StartUser, eventId: string) {
         ],
       },
     }),
-    db.mollieAccount.findUnique({
-      where: { organizationId: ctx.organization.id },
-    }),
+    db.mollieAccount.findUnique({ where: { organizationId } }),
   ]);
-  const adresse = await pageAddress(eventId);
-  return {
-    adresse,
-    venteOuverte: paid === 0 || (!!mollie && mollieReady(mollie)),
-    qr: pageQr(adresse),
-  };
+  return paid === 0 || (!!mollie && mollieReady(mollie));
 }
 
 /**

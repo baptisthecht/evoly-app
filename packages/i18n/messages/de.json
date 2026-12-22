@@ -4184,5 +4184,13 @@
     "notConfiguredBody": "Die Mollie-App von Evoly ist auf diesem Server nicht eingerichtet (MOLLIE_CLIENT_ID und MOLLIE_CLIENT_SECRET).",
     "result_connected": "Ihr Mollie-Konto ist mit Evoly verbunden.",
     "result_denied": "Sie haben die Verbindung mit Mollie abgebrochen: Es hat sich nichts geändert."
+  },
+  "startReminder": {
+    "title": "Erinnerung abbrechen",
+    "text": "Die Erinnerung für {event} wird nicht gesendet: Sie erhalten dazu keine E-Mail.",
+    "button": "Erinnerung abbrechen",
+    "cancelled": "Die Erinnerung ist abgebrochen: Es wird keine E-Mail gesendet.",
+    "sent": "Die Erinnerung für {event} wurde bereits gesendet, und es war die einzige: Es folgt keine weitere.",
+    "gone": "Diese Erinnerung gibt es nicht mehr."
   }
 }

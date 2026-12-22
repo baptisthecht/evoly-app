@@ -231,7 +231,9 @@
                 </div>
                 <div class="pf-later" data-mollie-reduit hidden>
                   <p class="muted" tabindex="-1">C’est noté : vous pourrez relier Mollie depuis Finances. D’ici là, la page reste en ligne, billets « bientôt en vente ».</p>
-                  <div class="cluster" style="--gap: var(--s-3)"><button class="btn btn-secondary btn-sm" type="button" data-mollie>Relier Mollie</button></div>
+                  <div class="cluster" style="--gap: var(--s-3)"><button class="btn btn-secondary btn-sm" type="button" data-mollie>Relier Mollie</button><button class="btn btn-ghost btn-sm" type="button" data-rappel>Me le rappeler demain à 18 h</button></div>
+                  <p class="t-k" data-rappel-ok tabindex="-1" hidden>Rappel prévu demain à 18 h : un seul <span class="pf-nw">e-mail</span>, à <b data-rappel-mail></b>. <button class="link pf-link" type="button" data-rappel-x>Annuler le rappel</button></p>
+                  <p class="t-k" data-rappel-annule role="status"></p>
                 </div>
               </div>
               <div class="stack pf-partager" style="--gap: var(--s-3)">

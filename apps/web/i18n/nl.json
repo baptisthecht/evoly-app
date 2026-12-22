@@ -2042,5 +2042,15 @@
   "87c203d74e": "gratis toegang",
   "d97a8b00a7": "jouw organisatie, naam te kiezen",
   "05dcd44147": "Voorbeeld van de pagina: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, georganiseerd door ${org}.",
-  "213e363d45": "Aanmelden is niet gelukt. Probeer het opnieuw, of ontvang een code per e-mail."
+  "213e363d45": "Aanmelden is niet gelukt. Probeer het opnieuw, of ontvang een code per e-mail.",
+  "2abb0c24c0": "Herinner me morgen om 18 uur",
+  "7bd269aeb6": "Herinnering gepland voor morgen om 18 uur: één",
+  "836b62788d": "e-mail",
+  "adbe6c66cb": ", naar <b data-rappel-mail></b>.",
+  "61a9be4c81": "Herinnering annuleren",
+  "003f391dc9": "De verkoop is open: een herinnering is niet nodig.",
+  "f422805e73": "De herinnering voor dit evenement is al verstuurd.",
+  "a429bd9d0e": "De herinnering kon niet worden gepland. Probeer het opnieuw.",
+  "5bddbbc878": "De herinnering kon niet worden geannuleerd. Probeer het opnieuw.",
+  "c7effd3dcc": "Herinnering geannuleerd."
 }

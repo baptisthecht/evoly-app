@@ -2042,5 +2042,15 @@
   "87c203d74e": "free entry",
   "d97a8b00a7": "your organisation, name to be set",
   "05dcd44147": "Page preview: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organised by ${org}.",
-  "213e363d45": "Sign-in did not go through. Try again, or get a code by email."
+  "213e363d45": "Sign-in did not go through. Try again, or get a code by email.",
+  "2abb0c24c0": "Remind me tomorrow at 6 pm",
+  "7bd269aeb6": "Reminder set for tomorrow at 6 pm: a single",
+  "836b62788d": "email",
+  "adbe6c66cb": ", to <b data-rappel-mail></b>.",
+  "61a9be4c81": "Cancel the reminder",
+  "003f391dc9": "Sales are open: no reminder needed.",
+  "f422805e73": "The reminder for this event has already been sent.",
+  "a429bd9d0e": "The reminder couldn’t be set. Try again.",
+  "5bddbbc878": "The reminder couldn’t be cancelled. Try again.",
+  "c7effd3dcc": "Reminder cancelled."
 }

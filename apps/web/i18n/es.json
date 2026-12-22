@@ -2042,5 +2042,15 @@
   "87c203d74e": "entrada gratis",
   "d97a8b00a7": "tu organización, nombre por elegir",
   "05dcd44147": "Vista previa de la página: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizado por ${org}.",
-  "213e363d45": "No se ha podido iniciar sesión. Vuelve a intentarlo o recibe un código por correo."
+  "213e363d45": "No se ha podido iniciar sesión. Vuelve a intentarlo o recibe un código por correo.",
+  "2abb0c24c0": "Recuérdamelo mañana a las 18:00",
+  "7bd269aeb6": "Recordatorio previsto para mañana a las 18:00: un solo",
+  "836b62788d": "correo",
+  "adbe6c66cb": ", a <b data-rappel-mail></b>.",
+  "61a9be4c81": "Cancelar el recordatorio",
+  "003f391dc9": "La venta está abierta: no hace falta un recordatorio.",
+  "f422805e73": "El recordatorio de este evento ya se envió.",
+  "a429bd9d0e": "No se pudo programar el recordatorio. Inténtalo de nuevo.",
+  "5bddbbc878": "No se pudo cancelar el recordatorio. Inténtalo de nuevo.",
+  "c7effd3dcc": "Recordatorio cancelado."
 }
