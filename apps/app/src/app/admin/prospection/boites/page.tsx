@@ -51,7 +51,7 @@ function Champs({ b }: { b?: ProspectMailbox }) {
           type="email"
           required
           defaultValue={b?.address}
-          placeholder="baptist@baptisthecht.fr"
+          placeholder="prenom@exemple.be"
           className={champ}
         />
       </label>
@@ -61,7 +61,7 @@ function Champs({ b }: { b?: ProspectMailbox }) {
           name="smtpHost"
           required
           defaultValue={b?.smtpHost}
-          placeholder="mail.baptisthecht.fr"
+          placeholder="mail.exemple.be"
           className={champ}
         />
       </label>
@@ -79,7 +79,7 @@ function Champs({ b }: { b?: ProspectMailbox }) {
         <input
           name="imapHost"
           defaultValue={b?.imapHost ?? ""}
-          placeholder="mail.baptisthecht.fr"
+          placeholder="mail.exemple.be"
           className={champ}
         />
       </label>
