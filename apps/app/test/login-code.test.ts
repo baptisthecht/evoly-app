@@ -25,6 +25,7 @@ vi.mock("next/headers", () => ({
     new Headers({
       "x-forwarded-for": browser.ip,
       "accept-language": browser.language,
+      ...(browser.userAgent ? { "user-agent": browser.userAgent } : {}),
       ...(browser.jar.size
         ? {
             cookie: [...browser.jar].map(([k, v]) => `${k}=${v}`).join("; "),
@@ -650,12 +651,15 @@ describe("RG-AUTH-13 : les clés d'accès du compte, vues et retirées dans Comp
     expect(await remove(otherKey.id)).toEqual({ ok: true, data: null });
     expect(await db.passkey.count({ where: { id: otherKey.id } })).toBe(1);
     expect(await passkeyMails(other.email, "removed")).toHaveLength(0);
-    // la sienne : retirée, et l'e-mail le dit
+    // la sienne, retirée depuis un autre appareil : l'e-mail dit lequel (l'indice utile en cas d'intrusion)
+    browser.userAgent = IPHONE_SAFARI;
     expect(await remove(list[0]!.id)).toEqual({ ok: true, data: null });
     expect(await listPasskeys(user.id)).toEqual([]);
     const [removed] = await passkeyMails(email, "removed");
     expect(removed!.locale).toBe("fr");
-    expect(await textOf(removed)).toContain("Windows · Edge");
+    const text = await textOf(removed);
+    expect(text).toContain("iPhone · Safari");
+    expect(text).not.toContain("Windows · Edge");
     // déjà retirée : rien de plus
     expect(await remove(list[0]!.id)).toEqual({ ok: true, data: null });
     expect(await passkeyMails(email, "removed")).toHaveLength(1);

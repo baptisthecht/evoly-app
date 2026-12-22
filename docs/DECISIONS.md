@@ -245,6 +245,13 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   publication) ni de renommage : le nom est l'appareil de l'ajout, lu par le serveur. Les deux e-mails de sécurité
   sont provisoires, dans l'ancienne charte ; à la fusion, ceux de la session des e-mails les remplacent (même
   signature, avec la réponse vers Evoly).
+- Lot 19 (22 décembre 2026) : tests de composants de la connexion par code, de la clé d'accès sur `/login` et de la
+  liste des clés (`LoginCode`, `PasskeySignIn`, `PasskeyPanel` dans `test/components/`), demandés par la session
+  principale : sans eux, la couverture des composants passait sous ses seuils. Les e-mails des clés suivent ceux que
+  le porteur a validés dans la session des e-mails : l'appareil est celui d'où la clé a été ajoutée ou retirée (lu
+  dans la requête : l'indice utile en cas d'intrusion), la date s'écrit comme dans les autres e-mails
+  (`formatEventWhen`). Dans Compte > Sécurité, « sans mot de passe ni code par e-mail » : la double authentification
+  reste demandée avec une clé (RG-AUTH-11).
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

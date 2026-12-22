@@ -12,7 +12,8 @@ import {
 
 /**
  * RG-AUTH-13 : les clés d'accès d'un compte, vues et retirées dans Compte > Sécurité seulement (la page et son action
- * passent par la double authentification de qui l'a activée) ; un e-mail prévient à chaque ajout et à chaque retrait.
+ * passent par la double authentification de qui l'a activée) ; un e-mail prévient à chaque ajout et à chaque retrait,
+ * avec l'appareil d'où il a été fait (l'indice utile en cas d'intrusion).
  */
 
 /** Le nom montré d'une clé : l'appareil de son ajout, sinon son gestionnaire (« Google Password Manager »), sinon rien. */
@@ -37,24 +38,31 @@ export async function listPasskeys(userId: string) {
 }
 
 /**
- * Retire une clé du compte, jamais celle d'un autre, puis prévient par e-mail. Une clé déjà retirée (ou d'un autre
- * compte) ne change rien et n'envoie rien : false.
+ * Retire une clé du compte, jamais celle d'un autre, puis prévient par e-mail, avec l'appareil d'où elle a été retirée
+ * (`device`, lu dans la requête). Une clé déjà retirée (ou d'un autre compte) ne change rien et n'envoie rien : false.
  */
-export async function removePasskey(userId: string, passkeyId: string) {
+export async function removePasskey(
+  userId: string,
+  passkeyId: string,
+  device: string | null,
+) {
   const key = await db.passkey.findFirst({
     where: { id: passkeyId, userId },
-    select: { id: true, name: true, aaguid: true },
+    select: { id: true },
   });
   if (!key) return false;
   const { count } = await db.passkey.deleteMany({
     where: { id: key.id, userId },
   });
   if (!count) return false;
-  await notifyPasskeyChange("removed", userId, passkeyDevice(key));
+  await notifyPasskeyChange("removed", userId, device);
   return true;
 }
 
-/** L'e-mail d'un ajout ou d'un retrait, dans la langue et le fuseau du compte ; un échec d'envoi n'annule rien. */
+/**
+ * L'e-mail d'un ajout ou d'un retrait, dans la langue et le fuseau du compte, avec l'appareil d'où il a été fait (null :
+ * la ligne disparaît) et la date comme dans les autres e-mails ; un échec d'envoi n'annule rien.
+ */
 export async function notifyPasskeyChange(
   kind: "added" | "removed",
   userId: string,

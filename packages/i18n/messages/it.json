@@ -802,7 +802,7 @@
   },
   "passkeys": {
     "title": "Passkey",
-    "intro": "Una passkey ti fa accedere senza password né codice, con il volto, l’impronta o il PIN del tuo dispositivo. Rimuovi quella di un dispositivo che hai perso o che non usi più.",
+    "intro": "Una passkey ti fa accedere senza password né codice via e-mail, con il volto, l’impronta o il PIN del tuo dispositivo. Rimuovi quella di un dispositivo che hai perso o che non usi più.",
     "empty": "Nessuna passkey per questo account.",
     "unknownDevice": "Passkey",
     "added": "Aggiunta il {date}",

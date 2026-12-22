@@ -802,7 +802,7 @@
   },
   "passkeys": {
     "title": "Passkeys",
-    "intro": "Mit einem Passkey melden Sie sich ohne Passwort und ohne Code an, mit Gesicht, Fingerabdruck oder der PIN Ihres Geräts. Entfernen Sie den Passkey eines Geräts, das Sie verloren haben oder nicht mehr nutzen.",
+    "intro": "Mit einem Passkey melden Sie sich ohne Passwort und ohne Code per E-Mail an, mit Gesicht, Fingerabdruck oder der PIN Ihres Geräts. Entfernen Sie den Passkey eines Geräts, das Sie verloren haben oder nicht mehr nutzen.",
     "empty": "Für dieses Konto gibt es keine Passkeys.",
     "unknownDevice": "Passkey",
     "added": "Hinzugefügt am {date}",

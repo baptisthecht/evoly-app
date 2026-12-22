@@ -173,7 +173,7 @@
   },
   "passkeys": {
     "title": "Clés d’accès",
-    "intro": "Une clé d’accès vous connecte sans mot de passe ni code, avec le visage, l’empreinte ou le code de votre appareil. Retirez celle d’un appareil perdu ou que vous n’utilisez plus.",
+    "intro": "Une clé d’accès vous connecte sans mot de passe ni code par e-mail, avec le visage, l’empreinte ou le code de votre appareil. Retirez celle d’un appareil perdu ou que vous n’utilisez plus.",
     "empty": "Aucune clé d’accès pour ce compte.",
     "unknownDevice": "Clé d’accès",
     "added": "Ajoutée le {date}",

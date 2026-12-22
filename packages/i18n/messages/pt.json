@@ -802,7 +802,7 @@
   },
   "passkeys": {
     "title": "Chaves de acesso",
-    "intro": "Uma chave de acesso permite iniciar sessão sem palavra-passe nem código, com o rosto, a impressão digital ou o PIN do seu dispositivo. Remova a de um dispositivo que perdeu ou que já não usa.",
+    "intro": "Uma chave de acesso permite iniciar sessão sem palavra-passe nem código por e-mail, com o rosto, a impressão digital ou o PIN do seu dispositivo. Remova a de um dispositivo que perdeu ou que já não usa.",
     "empty": "Nenhuma chave de acesso nesta conta.",
     "unknownDevice": "Chave de acesso",
     "added": "Adicionada em {date}",

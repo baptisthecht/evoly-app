@@ -802,7 +802,7 @@
   },
   "passkeys": {
     "title": "Llaves de acceso",
-    "intro": "Una llave de acceso te permite iniciar sesión sin contraseña ni código, con tu cara, tu huella o el PIN de tu dispositivo. Elimina la de un dispositivo que hayas perdido o que ya no uses.",
+    "intro": "Una llave de acceso te permite iniciar sesión sin contraseña ni código por correo, con tu cara, tu huella o el PIN de tu dispositivo. Elimina la de un dispositivo que hayas perdido o que ya no uses.",
     "empty": "No hay llaves de acceso en esta cuenta.",
     "unknownDevice": "Llave de acceso",
     "added": "Añadida el {date}",

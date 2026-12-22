@@ -173,7 +173,7 @@
   },
   "passkeys": {
     "title": "Passkeys",
-    "intro": "A passkey signs you in without a password or code, using your face, fingerprint or device PIN. Remove the one from a device you lost or no longer use.",
+    "intro": "A passkey signs you in without a password or an email code, using your face, fingerprint or device PIN. Remove the one from a device you lost or no longer use.",
     "empty": "No passkeys for this account.",
     "unknownDevice": "Passkey",
     "added": "Added on {date}",

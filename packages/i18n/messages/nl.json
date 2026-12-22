@@ -802,7 +802,7 @@
   },
   "passkeys": {
     "title": "Toegangssleutels",
-    "intro": "Met een toegangssleutel log je in zonder wachtwoord of code, met je gezicht, je vingerafdruk of de code van je apparaat. Verwijder de sleutel van een apparaat dat je kwijt bent of niet meer gebruikt.",
+    "intro": "Met een toegangssleutel log je in zonder wachtwoord of code per e-mail, met je gezicht, je vingerafdruk of de code van je apparaat. Verwijder de sleutel van een apparaat dat je kwijt bent of niet meer gebruikt.",
     "empty": "Geen toegangssleutels voor dit account.",
     "unknownDevice": "Toegangssleutel",
     "added": "Toegevoegd op {date}",

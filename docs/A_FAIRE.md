@@ -315,6 +315,10 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 - Clés d'accès dans Compte > Sécurité : faites (lot 18 du nouveau site, RG-AUTH-13 : liste, retrait, un e-mail à
   chaque ajout et à chaque retrait). Reste, à la fusion avec la branche des e-mails : leurs deux modèles remplacent
   les e-mails provisoires (`nouveau-site-lot17-18.md` dans les notes des sessions).
+- Compte > Sécurité, « Se déconnecter des autres appareils » (`revokeOtherSessions` de Better Auth) : retirer une clé
+  d'accès ne ferme pas la session d'un intrus (30 jours, prolongée à chaque usage). Proposé par la relecture des
+  e-mails des clés le 22 décembre 2026 ; s'il arrive, la session des e-mails l'ajoute au conseil de ces e-mails. À
+  décider.
 - Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire 180 jours après sa
   génération (date affichée par `ops/apple-client-secret.mjs`, à noter ici à chaque génération) ; le certificat Apple
   Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler

@@ -212,7 +212,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   guide » numéroté et le numéro au-dessus de chaque partie, un seul signe de vie), posé sur les 27 pages et relu
   (`docs/DECISIONS.md`) ; validé par lui le soir même. Code du nouveau site commencé le 22 décembre 2026 dans
   `apps/web`, sur sa branche (pas sur main tant que le porteur ne publie pas : `ops/deploy.sh` reconstruit le site en
-  ligne) : pages, 7 langues, référencement, suivi et `/start/` (lots 1 à 18 ; l'ancien `/start` de l'app y mène, et
+  ligne) : pages, 7 langues, référencement, suivi et `/start/` (lots 1 à 19 ; l'ancien `/start` de l'app y mène, et
   les parcours complets le servent sur le port 3000, qui doit être libre ; le rappel du lendemain part avec la tâche
   de la publication ; la clé d'accès appartient au domaine du site ; la page de connexion de l'app propose aussi le
   code et la clé, et Compte > Sécurité montre et retire les clés).

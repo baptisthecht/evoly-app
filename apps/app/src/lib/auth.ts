@@ -28,7 +28,7 @@ import {
 import { EVOLY_REPLY_TO } from "@/server/email/kit";
 import { hit } from "@/server/rateLimit";
 import { deviceLabel } from "@/server/passkeys/deviceLabel";
-import { notifyPasskeyChange, passkeyDevice } from "@/server/passkeys/passkeys";
+import { notifyPasskeyChange } from "@/server/passkeys/passkeys";
 
 const e = env();
 
@@ -196,7 +196,7 @@ export const auth = betterAuth({
           },
         };
     }),
-    // RG-AUTH-13 : un e-mail prévient de chaque clé ajoutée au compte
+    // RG-AUTH-13 : un e-mail prévient de chaque clé ajoutée au compte, avec l'appareil d'où elle l'a été
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/passkey/verify-registration") return;
       const added: unknown = ctx.context.returned;
@@ -208,15 +208,13 @@ export const auth = betterAuth({
         typeof added.userId !== "string"
       )
         return;
-      const key = added as {
-        userId: string;
-        name?: string | null;
-        aaguid?: string | null;
-      };
       await notifyPasskeyChange(
         "added",
-        key.userId,
-        passkeyDevice({ name: key.name ?? null, aaguid: key.aaguid ?? null }),
+        added.userId,
+        deviceLabel(
+          ctx.request?.headers.get("user-agent") ??
+            ctx.headers?.get("user-agent"),
+        ),
       );
     }),
   },
