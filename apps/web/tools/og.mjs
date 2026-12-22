@@ -21,6 +21,16 @@ const LANGUES = ["fr", "en", "nl", "de", "es", "it", "pt"];
 const CACHER =
   ".nav-links, .nav-login, .nav-cta, .nav-menu, .hx-out { visibility: hidden !important; }";
 
+// Le bandeau des cookies (tracking.js) n'est dans aucune maquette : un choix déjà fait (tout refusé) le garde fermé
+const CHOIX = encodeURIComponent(
+  JSON.stringify({
+    v: 2,
+    analytics: false,
+    ads: false,
+    at: "2026-12-22T00:00:00.000Z",
+  }),
+);
+
 mkdirSync(join(WEB, "static/og"), { recursive: true });
 const nav = await chromium.launch();
 try {
@@ -30,8 +40,9 @@ try {
       reducedMotion: "reduce",
       deviceScaleFactor: 1,
     });
-    const p = await ctx.newPage();
     const url = `${BASE}/${lg === "fr" ? "" : lg + "/"}`;
+    await ctx.addCookies([{ name: "evoly_consent", value: CHOIX, url }]);
+    const p = await ctx.newPage();
     const r = await p.goto(url, { waitUntil: "load" });
     if (!r || r.status() !== 200)
       throw new Error(`${url} : statut ${r && r.status()}`);

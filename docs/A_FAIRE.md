@@ -80,17 +80,19 @@ site :
    un groupe témoin. Pour le porteur (20 décembre 2026), c'est un gros sujet, pas une idée parmi d'autres : le
    réfléchir à part avant de coder (marches suivies, outil et hébergement, consentement, tests). Premiers tests, contre
    leur absence : « Voir ma page » avant le compte et les trois lignes après le compte, gardés par le porteur après
-   essai le 20 décembre 2026 ; neutres, ils partent. Le lien « Gérer les cookies », promis par la politique cookies en
-   bas de chaque page, est ajouté par `apps/web/tracking.js` dans `.footer__nav` : le pied du nouveau site doit le
-   recevoir. Veille faite le 21 décembre 2026 : rapport « Suivi des visiteurs et tests AB » et notes dans `marketing/`
-   (hors du dépôt), avec les règles des deux premiers tests A/B, fixées d'avance. Choix du porteur le jour même :
+   essai le 20 décembre 2026 ; neutres, ils partent. Veille faite le 21 décembre 2026 : rapport « Suivi des visiteurs
+   et tests AB » et notes dans `marketing/` (hors du dépôt), avec les règles des deux premiers tests A/B, fixées
+   d'avance. Choix du porteur le jour même :
    **PostHog** (région UE), une mesure sans cookie pour tous et la mesure complète après accord. Branché le jour même
    dans l'application (`docs/TRACKING.md`, RG-RGPD-04, RG-RGPD-05) : relais par Caddy sur `app.evoly.me/relais`,
    mode sans cookie sans accord, compte reconnu et sessions rejouées après accord (saisies et textes de l'espace
    organisateur masqués), huit étapes du parcours envoyées par le serveur, choix du bandeau redemandé (version 2).
    Google Analytics 4 et Google Ads restent tels quels (mode de consentement avancé). Reste : le compte PostHog du
    porteur et sa clé (« Comptes à créer » dans `docs/TRACKING.md`), la vérification en production, puis PostHog sur le
-   nouveau site et dans le nouveau parcours de création (chaque marche, tests A/B évalués par le serveur).
+   nouveau site et dans le nouveau parcours de création (chaque marche, tests A/B évalués par le serveur). Nouveau
+   site, 22 décembre 2026, sur sa branche : le bandeau, les textes et les réglages de l'app (`apps/web/tracking.js`),
+   « Gérer les cookies » dans le pied, PostHog relayé sur `evoly.me/relais` ; à sa publication, ajouter
+   `https://evoly.me` aux adresses autorisées du projet PostHog (cartes de clics du site).
 3. **Les autres pages du site** : plan du site du 20 décembre 2026 (« Plan du site » dans `docs/SEO.md`), accepté
    par le porteur le jour même. Son choix pour les maquettes : un gabarit par type de page (le même cadre partout, un
    contenu propre à chaque type), en commençant par le guide et les tarifs (l'accueil et Fonctionnalités existent

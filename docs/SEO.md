@@ -299,6 +299,11 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
 - Accessibilité : `apps/web/tools/axe.mjs` (axe des tests de l'app, règles WCAG 2.2 A et AA, contraste compris),
   aucune violation sur les 130 pages à 1440 et à 375 px, après une correction : au téléphone, la liste des quatre
   supports de l'accueil et de « Votre marque », qui défile de côté, se prend au clavier.
+- Suivi des visiteurs : la balise Google et PostHog se chargent après l'affichage (après « load », quand le
+  navigateur est libre ; vérifié par `tools/suivi.mjs`), pour tous et sans cookie avant l'accord, Google en mode de
+  consentement avancé comme dans l'app. La décision du 21 décembre 2026 (Google tel quel, `docs/A_FAIRE.md`, point 2)
+  remplace le « après le consentement » de la liste ci-dessous. Le bandeau ne décale rien : CLS et LCP mesurés comme
+  ci-dessus, bandeau ouvert ou fermé.
 - Pas encore vérifié (outils à télécharger avec l'accord du porteur) : Lighthouse, html-validate et le validateur
   d'Adobe. Restent aussi la relecture des langues, le `noindex` de `/start` et l'ouverture des outils des moteurs
   (Démarches du porteur).

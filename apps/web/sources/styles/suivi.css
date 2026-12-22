@@ -1,0 +1,79 @@
+/* ---------- Le bandeau des cookies (tracking.js, docs/TRACKING.md) ----------
+   La fenêtre du design system (.dialog, .h-block, .dialog-body, .choice, .dialog-foot), posée en bas de l'écran sans
+   voile, aux marges de la page : la page reste lisible et se parcourt. Au-dessus de la barre de création flottante
+   et de la barre du site. Ses trois boutons sont au même rang : refuser est aussi simple qu'accepter. Plus large que
+   la fenêtre (40 rem au plus, 30 dans le système) pour qu'ils tiennent sur une ligne dans les 7 langues ; sinon ils
+   s'empilent en pleine largeur (.ck-pile, posée par tracking.js), jamais un seul à la ligne. */
+.ck {
+  position: fixed;
+  z-index: 60;
+  right: 0;
+  bottom: calc(var(--marge) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  width: min(100% - 2 * var(--marge), 40rem);
+  max-height: calc(100dvh - 2 * var(--marge));
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ck:focus {
+  outline: none;
+}
+.ck:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ck .dialog-body a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.ck-choix {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+}
+.ck-choix .choice {
+  margin-top: 0;
+}
+.ck-pile .dialog-foot {
+  flex-direction: column;
+  align-items: stretch;
+}
+/* Au téléphone, la règle des fenêtres : marge de 24, boutons empilés en pleine largeur, en taille L */
+@media (width < 30rem) {
+  .ck {
+    padding: var(--s-5);
+  }
+  .ck .dialog-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ck .dialog-foot .btn {
+    min-height: var(--h-l);
+    font-size: 1rem;
+  }
+}
+
+/* « Gérer les cookies », dans le pied : un bouton (il ouvre le bandeau), à l'allure des liens qui l'entourent ; sans
+   script, rien à gérer : il n'est pas affiché */
+.foot-grid ul button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  text-align: start;
+  cursor: pointer;
+}
+.foot-grid ul button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+html:not(.js) .foot-js {
+  display: none;
+}

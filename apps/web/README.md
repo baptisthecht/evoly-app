@@ -43,9 +43,12 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
   autres documents), avec l'éditeur masqué dans un aperçu. `python3 apps/web/legal.py`, encore lancé par
   `ops/deploy.sh`, ne fait plus rien : `build.py` construit les pages légales avec les autres.
 - `traduction.py` et `i18n/` : les langues (voir plus bas).
-- `tracking.js` : le bandeau de consentement et la mesure des visites (`docs/TRACKING.md`).
+- `tracking.js` : le bandeau des cookies et la mesure des visites, ceux de l'app (`docs/TRACKING.md`) ; `build.py` pose
+  sur chaque page son réglage et les textes du bandeau (`#suivi-conf`, bloc « consent » de `packages/i18n`), et
+  « Gérer les cookies » dans le pied ; ses styles : `sources/styles/suivi.css`.
 - `tools/` : le contrôle SEO (`seo.py`), les adresses (`redirections.py`), IndexNow (`indexnow.py`),
-  l'accessibilité (`axe.mjs`), le site servi par Caddy (`caddy.py`), les images d'aperçu des liens (`og.mjs`), la
+  l'accessibilité (`axe.mjs`), le bandeau des cookies et la mesure (`suivi.mjs`), le site servi par Caddy
+  (`caddy.py`), les images d'aperçu des liens (`og.mjs`), la
   comparaison au pixel (`pixels.mjs`), l'aperçu (`apercu.py`, `artefact.py`) et l'import des maquettes
   (`importer.py`).
 

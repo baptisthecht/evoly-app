@@ -2,7 +2,10 @@
 // (contraste compris), sur chaque page du plan du site, à 1440 et à 375 px, avec le Playwright et l'axe des tests de
 // l'app (apps/app). Rien n'est envoyé hors de la machine.
 //
-//   node apps/web/tools/axe.mjs [http://127.0.0.1:8081] [--largeurs 1440,375] [--pages /,/tarifs/]
+//   node apps/web/tools/axe.mjs [http://127.0.0.1:8081] [--largeurs 1440,375] [--pages /,/tarifs/] [--bandeau]
+//
+// Les pages sont analysées le bandeau des cookies fermé (un choix déjà fait) ; avec --bandeau, ouvert, tel qu'à la
+// première visite (tools/suivi.mjs l'analyse aussi ouvert sur ses choix).
 //
 // Le site construit est servi en local (tools/caddy.py ou tools/apercu.py). Sortie : chaque règle enfreinte, ses
 // pages et quelques exemples, puis un bilan ; code de sortie 1 s'il y a au moins une violation.
@@ -22,8 +25,19 @@ const option = (nom) => {
 };
 const largeurs = (option("--largeurs") || "1440,375").split(",").map(Number);
 const choisies = option("--pages");
+const bandeau =
+  args.includes("--bandeau") && args.splice(args.indexOf("--bandeau"), 1);
 const BASE = (args[0] || "http://127.0.0.1:8081").replace(/\/$/, "");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Le bandeau des cookies (tracking.js) n'est dans aucune maquette : un choix déjà fait (tout refusé) le garde fermé
+const CHOIX = encodeURIComponent(
+  JSON.stringify({
+    v: 2,
+    analytics: false,
+    ads: false,
+    at: "2026-12-22T00:00:00.000Z",
+  }),
+);
 
 const plan = await (await fetch(`${BASE}/sitemap.xml`)).text();
 const chemins = choisies
@@ -41,6 +55,8 @@ async function analyser(chemin, largeur) {
     viewport: { width: largeur, height: 900 },
     reducedMotion: "reduce",
   });
+  if (!bandeau)
+    await ctx.addCookies([{ name: "evoly_consent", value: CHOIX, url: BASE }]);
   const page = await ctx.newPage();
   try {
     await page.goto(BASE + chemin, { waitUntil: "load" });

@@ -159,6 +159,13 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   réécrit pour le nouveau site, en liens Markdown ; l'éditeur y est la société, comme dans les données structurées.
   Au téléphone, la liste des quatre supports de l'accueil et de « Votre marque » se prend au clavier quand elle
   défile, avec un nom (axe) ; rien ne change à l'écran.
+- Le bandeau des cookies n'a pas de maquette : c'est la fenêtre du design system (son ombre ; au téléphone, sa marge
+  de 24 et ses boutons empilés en taille L), posée en bas de l'écran sans voile, aux marges de la page, avec les textes
+  et les trois boutons de même forme de l'app (refuser est aussi simple qu'accepter). Il fait 40 rem de large au plus,
+  contre 30 pour une fenêtre, pour que ses trois boutons tiennent sur une ligne dans les 7 langues ; plus étroit, ils
+  s'empilent en pleine largeur, jamais un seul à la ligne. Le pied de chaque page gagne « Gérer les cookies » sous
+  « Cookies » : une ligne de plus dans « Aide et informations », le pied 38 px plus haut, parce que le choix doit
+  pouvoir se changer à tout moment (RG-RGPD-04). Au-dessus du pied, rien ne change.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

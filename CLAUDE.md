@@ -243,6 +243,6 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   l'application le jour même (`docs/TRACKING.md`, RG-RGPD-04 et RG-RGPD-05) : mesure sans cookie pour tous, mesure
   complète (compte reconnu, sessions rejouées) après accord, étapes du parcours envoyées par le serveur, relais
   `app.evoly.me/relais`, clé du projet dans `EVOLY_POSTHOG_KEY`, projet réglé par le connecteur PostHog. Google
-  Analytics et Google Ads restent tels quels. Le site vitrine actuel ne l'a pas ; le nouveau site et le parcours
-  `/start` l'auront.
+  Analytics et Google Ads restent tels quels. Le site vitrine actuel ne l'a pas ; le nouveau site l'a sur sa branche
+  (22 décembre 2026), le parcours `/start` l'aura.
 - **Branches gardées sur GitHub** : `boutique` (à la demande du porteur) et `mollie`, déjà sur main.

@@ -30,6 +30,25 @@
 	@index path_regexp index ^(.*/)index\.html$
 	redir @index {re.index.1} permanent
 	redir /evoly-billetterie.html / permanent
+	# mesure d'audience du site (PostHog, région UE, docs/TRACKING.md), relayée comme celle de l'app : le navigateur
+	# ne parle qu'à evoly.me ; aucun cookie n'est transmis ; l'adresse réelle du visiteur l'est, pour le compter sans
+	# cookie
+	@posthogFichiers path /relais/static/* /relais/array/*
+	handle @posthogFichiers {
+		uri strip_prefix /relais
+		reverse_proxy https://eu-assets.i.posthog.com {
+			header_up Host eu-assets.i.posthog.com
+			header_up -Cookie
+		}
+	}
+	@posthog path /relais/*
+	handle @posthog {
+		uri strip_prefix /relais
+		reverse_proxy https://eu.i.posthog.com {
+			header_up Host eu.i.posthog.com
+			header_up -Cookie
+		}
+	}
 	@app path /e/* /r/*
 	handle @app {
 		import app

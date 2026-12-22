@@ -66,6 +66,33 @@ PRECHARGEES = ["stack-sans-headline", "stack-sans-text"]
 # Les fichiers de static/ copiés tels quels à la racine du site (la clé IndexNow : voir tools/indexnow.py)
 RACINE = ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "logo.png", "bimi-evoly.svg", "robots.txt", "llms.txt"]
 
+# Mesure d'audience et publicité (docs/TRACKING.md, tracking.js) : les identifiants publics de l'app (EVOLY_IDS de
+# Analytics.tsx, EVOLY_POSTHOG_KEY de lib/posthog.ts), utilisés seulement sur evoly.me ; les variables
+# d'environnement les remplacent (vides : l'outil n'est pas chargé). Les textes du bandeau sont ceux de l'app.
+POSTHOG = "phc_y65LjoKyaH87k3eWaPuEy657i4K3a4xewW7ts3bfUw5j"
+SUIVI = {
+    "ga": os.environ.get("EVOLY_GA_ID", "G-CCC58XTQ4D"),
+    "ads": os.environ.get("EVOLY_GOOGLE_ADS_ID", "AW-18525196474"),
+    "posthog": os.environ.get("EVOLY_POSTHOG_KEY", POSTHOG),
+    "base": os.environ.get("EVOLY_BASE_DOMAIN", "evoly.me"),
+}
+MESSAGES = ICI.parent.parent / "packages" / "i18n" / "messages"
+
+
+def suivi_textes(langue):
+    """Les textes du bandeau dans la langue : le bloc « consent » de packages/i18n, celui de l'app (un seul texte pour
+    le site et l'app)."""
+    return json.loads((MESSAGES / f"{langue}.json").read_text(encoding="utf-8"))["consent"]
+
+
+def suivi_poser(corps, langue):
+    """Ce que tracking.js lit dans #suivi-conf (les identifiants et les textes du bandeau) et le texte de « Gérer les
+    cookies », posés après la traduction : ils sont déjà dans la langue."""
+    textes = suivi_textes(langue)
+    conf = json.dumps(dict(SUIVI, textes=textes), ensure_ascii=False).replace("</", "<\\/")
+    corps = corps.replace("<!--suivi:gerer-->", html.escape(textes["manage"], quote=False))
+    return corps.replace("<!--suivi:conf-->", f'<script type="application/json" id="suivi-conf">{conf}</script>')
+
 
 PAGES_LD = ("WebPage", "AboutPage", "CollectionPage", "FAQPage")
 
@@ -434,10 +461,15 @@ def pied(cle, langue="fr"):
     def lien(c):
         return plan.chemin(c, langue) or plan.chemin(c, "fr")
 
+    def entree(n, c):
+        li = f'<li><a href="{lien(c)}">{n}</a></li>'
+        if c == "cookies":  # le choix se change à tout moment (RG-RGPD-04) : le bouton rouvre le bandeau (tracking.js)
+            li += '<li class="foot-js"><button type="button" data-evoly-cookies><!--suivi:gerer--></button></li>'
+        return li
+
     navs = "".join(
         f'<nav aria-labelledby="ft{i + 1}"><h2 class="foot-h" id="ft{i + 1}">{t}</h2><ul>'
-        + "".join(f'<li><a href="{lien(c)}">{n}</a></li>' for n, c in items
-                  if plan.chemin(c, langue) or c in plan.LEGALES)
+        + "".join(entree(n, c) for n, c in items if plan.chemin(c, langue) or c in plan.LEGALES)
         + "</ul></nav>"
         for i, (t, items) in enumerate(PIED)
     )
@@ -710,6 +742,7 @@ class Site:
             parts += [pages_css, lire(f"styles/pages/{m['styles']}.css")]
         else:
             parts.append(_bloc_pied_css(pages_css))
+        parts.append(lire("styles/suivi.css"))
         return "\n".join(parts)
 
     def sections_js(self, cle, lg=None):
@@ -744,7 +777,8 @@ class Site:
 
         js = {"commun": script("commun", lire("scripts/commun.js")), "haut": script("haut", lire("scripts/haut.js")),
               "sections": self.script("sections", self.sections_js(cle, lg)),
-              "liaison": script("liaison", lire("scripts/liaison.js"))}
+              "liaison": script("liaison", lire("scripts/liaison.js")),
+              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"))}
         fin = ""
         if m["clavier"]:
             fin += f'  <script src="{script("clavier", lire("scripts/clavier.js"))}"></script>\n'
@@ -780,11 +814,14 @@ class Site:
     <script type="application/json" id="sx-conf">{lire(f"cadre/sx-conf-{m['sx_conf']}.json").strip()}</script>
     <script src="{js["sections"]}"></script>
   <script src="{js["liaison"]}"></script>
+    <!--suivi:conf-->
+    <script src="{js["suivi"]}"></script>
 {fin}  </body>
 </html>
 """
         if lg:
             corps = lg.liens(lg.html(corps))
+        corps = suivi_poser(corps, langue)
         if cle == "apropos" and not self.apercu:
             corps = editeur(corps)
         # Les styles de la page : ceux que son HTML et ses scripts peuvent utiliser

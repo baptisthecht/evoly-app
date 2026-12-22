@@ -52,6 +52,15 @@ const maquettes = JSON.parse(
 );
 fs.mkdirSync(sortie, { recursive: true });
 const HAUTEUR = 900;
+// Le bandeau des cookies (tracking.js) n'est dans aucune maquette : un choix déjà fait (tout refusé) le garde fermé
+const CHOIX = encodeURIComponent(
+  JSON.stringify({
+    v: 2,
+    analytics: false,
+    ads: false,
+    at: "2026-12-22T00:00:00.000Z",
+  }),
+);
 const { chromium } = playwright();
 const navigateur = await chromium.launch();
 
@@ -61,6 +70,8 @@ async function ouvrir(url, largeur) {
     reducedMotion: "reduce",
     deviceScaleFactor: 1,
   });
+  if (/^https?:/.test(url))
+    await ctx.addCookies([{ name: "evoly_consent", value: CHOIX, url }]);
   const p = await ctx.newPage();
   const erreurs = [];
   p.on("pageerror", (e) => erreurs.push(String(e)));

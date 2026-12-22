@@ -49,8 +49,12 @@ class Cadre(unittest.TestCase):
         self.assertEqual(build.nav("guide").replace(build.START, "/start"), ref)
 
     def test_pied_de_page(self):
+        # celui de la maquette, avec « Gérer les cookies » sous « Cookies » (écart écrit dans docs/DECISIONS.md : le
+        # choix des cookies se change à tout moment, RG-RGPD-04)
         ref = re.search(r"<footer.*?</footer>", (CADRE / "maquette-pied.html").read_text(encoding="utf-8"), re.S)
-        self.assertEqual(build.pied("guide"), ref.group(0))
+        cookies = '<li><a href="/cookies/">Cookies</a></li>'
+        gerer = '<li class="foot-js"><button type="button" data-evoly-cookies><!--suivi:gerer--></button></li>'
+        self.assertEqual(build.pied("guide"), ref.group(0).replace(cookies, cookies + gerer, 1))
 
     def test_pied_de_l_accueil(self):
         p = build.pied("accueil")
@@ -490,6 +494,101 @@ class Prix(unittest.TestCase):
         self.assertIn(f"€{en(self.fixe)} plus {self.taux // 100}% of the price, €{en(self.plafond)} at most", llms)
         montants = re.findall(r"\d+[.,]\d\d(?=\s?€)|(?<=€)\d+[.,]\d\d", llms)
         self.assertEqual(set(montants), {fr(self.fixe), fr(self.plafond), en(self.fixe), en(self.plafond)})
+
+
+class Suivi(unittest.TestCase):
+    """La mesure d'audience et le bandeau des cookies (tracking.js, docs/TRACKING.md, RG-RGPD-04) : ceux de l'app, sur
+    chaque page et dans chaque langue. Le bandeau lui-même s'essaie dans un navigateur : tools/suivi.mjs."""
+
+    DEPOT = ICI.parent.parent
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dossier, cls.pages = site()
+        cls.js = (ICI / "tracking.js").read_text(encoding="utf-8")
+
+    def lire(self, chemin):
+        return (self.DEPOT / chemin).read_text(encoding="utf-8")
+
+    def test_sur_chaque_page(self):
+        # le réglage, le script et « Gérer les cookies », dans la langue de la page : les textes de l'app
+        for cle in plan.CODEES:
+            for lg in plan.langues(cle):
+                h = self.pages[plan.fichier(cle, lg)]
+                textes = json.loads(self.lire(f"packages/i18n/messages/{lg}.json"))["consent"]
+                m = re.search(r'<script type="application/json" id="suivi-conf">(.*?)</script>', h, re.S)
+                self.assertTrue(m, f"{cle} ({lg})")
+                conf = json.loads(m.group(1).replace("<\\/", "</"))
+                self.assertEqual(conf["textes"], textes, f"{cle} ({lg})")
+                self.assertEqual({k: conf[k] for k in build.SUIVI}, build.SUIVI)
+                self.assertEqual(len(re.findall(r'<script src="/js/suivi\.[0-9a-f]{10}\.js"></script>', h)), 1, cle)
+                bouton = f'<button type="button" data-evoly-cookies>{html.escape(textes["manage"], quote=False)}</button>'
+                self.assertEqual(h.count(bouton), 1, f"{cle} ({lg})")
+                self.assertNotIn("<!--suivi:", h)
+                # le bandeau prend les styles du design system, gardés par la purge
+                css = re.search(r"<style>(.*?)</style>", h, re.S).group(1)
+                for sel in (".ck{", ".dialog{", ".dialog-foot{", ".choice{", ".h-block{", ".btn-secondary{"):
+                    self.assertIn(sel, css, f"{cle} ({lg}) : {sel}")
+
+    def test_les_identifiants_de_l_app(self):
+        # Analytics, Google Ads et PostHog : les identifiants publics de l'app, utilisés seulement sur evoly.me
+        analytics = self.lire("apps/app/src/components/tracking/Analytics.tsx")
+        self.assertIn(f'ga: "{build.SUIVI["ga"]}"', analytics)
+        self.assertIn(f'ads: "{build.SUIVI["ads"]}"', analytics)
+        posthog = self.lire("apps/app/src/lib/posthog.ts")
+        self.assertIn(f'"{build.POSTHOG}"', posthog)
+        self.assertEqual(build.SUIVI["base"], "evoly.me")
+        self.assertIn("const surEvoly = hote === base || hote.endsWith(\".\" + base);", self.js)
+        self.assertIn("if (surEvoly && conf.posthog)", self.js)
+        self.assertIn("if (surEvoly && (conf.ga || conf.ads))", self.js)
+
+    def test_le_cookie_de_l_app(self):
+        # un choix vaut pour le site et l'app : mêmes cookies, même version, mêmes durées
+        core = self.lire("packages/core/src/tracking.ts")
+        version = re.search(r"export const CONSENT_VERSION = (\d+);", core).group(1)
+        self.assertIn(f"const VERSION = {version};", self.js)
+        self.assertIn('export const CONSENT_COOKIE = "evoly_consent";', core)
+        self.assertIn('export const SOURCE_COOKIE = "evoly_src";', core)
+        self.assertEqual(re.findall(r'lire\("(evoly_[a-z]+)"\)', self.js).count("evoly_consent"), 1)
+        self.assertIn('ecrire("evoly_consent", ', self.js)
+        self.assertIn("export const CONSENT_MAX_AGE = 365 * 24 * 3600;", core)
+        self.assertIn("export const SOURCE_MAX_AGE = 90 * 24 * 3600;", core)
+        self.assertIn(f"const UN_AN = {365 * 24 * 3600};", self.js)
+        self.assertIn(f"const QUATRE_VINGT_DIX_JOURS = {90 * 24 * 3600};", self.js)
+
+    def test_les_reglages_de_posthog_de_l_app(self):
+        # chaque réglage de posthogConfig, avec la même valeur (le relais, l'interface, la mesure sans cookie avant
+        # l'accord, aucune session enregistrée avant l'accord, saisies masquées)
+        app = self.lire("apps/app/src/components/tracking/posthogClient.ts")
+        lib = self.lire("apps/app/src/lib/posthog.ts")
+        consts = dict(re.findall(r'export const (POSTHOG_[A-Z]+) = ("[^"]*");', lib))
+        bloc = re.search(r"return \{(.*?)\n  \};", app, re.S).group(1)
+        reglages = dict(re.findall(r"^ {4}([a-z_]+): ([^,{\n]+),$", bloc, re.M))
+        self.assertEqual(set(reglages), {"api_host", "ui_host", "defaults", "cookieless_mode",
+                                         "opt_out_capturing_by_default", "person_profiles",
+                                         "disable_session_recording", "enable_recording_console_log", "loaded"})
+        for cle, valeur in reglages.items():
+            if cle == "loaded":
+                continue
+            valeur = consts.get(valeur, valeur)
+            self.assertIn(f"    {cle}: {valeur},", self.js, cle)
+        self.assertIn("maskAllInputs: true,", app)
+        self.assertIn("maskAllInputs: true,", self.js)
+        self.assertIn('s.src = "/relais/static/array.js";', self.js)
+        self.assertIn('`${POSTHOG_RELAY}/static/array.js`', app)
+
+    def test_le_relais_de_posthog(self):
+        # evoly.me/relais, comme app.evoly.me/relais : les fichiers et les envois de PostHog, sans cookie transmis
+        caddy = self.lire("ops/Caddyfile")
+        site = caddy[caddy.index("{$SITE_DOMAIN} {"):]
+        site = site[:site.index("\n}\n")]
+        fichiers = site.index("path /relais/static/* /relais/array/*")
+        envois = site.index("path /relais/*")
+        self.assertLess(fichiers, envois)
+        self.assertLess(envois, site.index("handle {\n"))
+        self.assertEqual(site.count("reverse_proxy https://eu-assets.i.posthog.com"), 1)
+        self.assertEqual(site.count("reverse_proxy https://eu.i.posthog.com"), 1)
+        self.assertEqual(site.count("header_up -Cookie"), 2)
 
 
 class Synchronisation(unittest.TestCase):
