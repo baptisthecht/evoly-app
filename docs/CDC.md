@@ -667,7 +667,7 @@ REQUESTED → REJECTED
 - RG-AUTH-07 : la session mémorise la dernière organisation ouverte (`Session.activeOrganizationId`).
 - RG-AUTH-08 : `?plan=pro` enchaîne sur l'essai Pro après l'onboarding ; `?ref=code` enregistre le parrainage (P2).
 - RG-AUTH-09 : code de connexion par e-mail : 6 chiffres, valable 10 minutes, 5 essais, une seule utilisation, gardé chiffré ; un renvoi redonne le même code (une demande faite par un autre n'annule pas celui qu'on a reçu) ; 5 e-mails au plus par quart d'heure vers une même adresse et 5 demandes par quart d'heure par IP. Le code vérifie l'adresse et crée le compte s'il n'existe pas, dans la langue de la page ; il ne change ni le mot de passe ni l'adresse et ne remplace pas la double authentification. L'e-mail n'a ni bouton ni lien : le code se tape.
-- RG-AUTH-10 : connexion depuis le site vitrine : l'envoi du code, la connexion par code et Google One Tap ne s'acceptent que depuis l'app ou `evoly.me` (même site) ; les réponses de l'app ne sont lisibles que par ces origines ; le cookie de session reste celui d'`app.evoly.me`, jamais posé sur tout `evoly.me` (il partirait aussi vers `files.evoly.me` et les pages des organisateurs).
+- RG-AUTH-10 : connexion depuis le site vitrine : l'envoi du code, la connexion par code et Google One Tap ne s'acceptent que depuis l'app ou `evoly.me` (même site), comme les appels du parcours qui créent, complètent ou publient l'événement ; les réponses de l'app ne sont lisibles que par ces origines ; le cookie de session reste celui d'`app.evoly.me`, jamais posé sur tout `evoly.me` (il partirait aussi vers `files.evoly.me` et les pages des organisateurs).
 
 ### 9.2 Onboarding (P0)
 
@@ -675,6 +675,7 @@ REQUESTED → REJECTED
 
 - US-ONB-01 : en tant que nouvel utilisateur, je suis guidé pour créer mon organisation en trois étapes.
 - US-ONB-02 : en tant que nouvel utilisateur, je peux reporter la liaison de mon compte Mollie.
+- US-ONB-03 : en tant que visiteur du site, je crée mon événement depuis la page d'accueil (`evoly.me/start`), une question à la fois, chaque détail pouvant attendre, et je le publie avant de relier Mollie.
 
 **Étapes**
 
@@ -689,7 +690,7 @@ REQUESTED → REJECTED
 - RG-ONB-03 : sans compte Mollie prêt à encaisser (RG-PAY-01), l'organisateur crée et publie ses événements, gratuits ou payants. En ligne, ses tarifs payants s'affichent « bientôt en vente », sans panier ni commande, jusqu'à ce que Mollie accepte ses paiements : la vente s'ouvre alors d'elle-même. Ses tarifs gratuits sont ouverts, comme la vente sur place en espèces, qui ne passe pas par Mollie. Un bandeau le lui rappelle (décision du 20 décembre 2026 : la page en ligne avant Mollie).
 - RG-ONB-04 : l'onboarding reprend à l'étape en cours s'il est interrompu.
 - RG-ONB-05 : création rapide (`evoly.me/start`) : l'adresse de l'événement vient de son nom (œ, æ et ß transcrits) ; si elle est prise, trop courte ou réservée, son nom suivi de l'année de l'événement, puis d'un numéro de 2 à 9, puis de quatre caractères tirés au hasard.
-- RG-ONB-06 : création rapide (`evoly.me/start`) : le prix, l'heure, le lieu et le nom de l'organisation peuvent attendre (« Plus tard ») ; l'événement est enregistré en brouillon et ne se publie qu'une fois les quatre donnés. Le nom du compte Google ou Apple est proposé pour l'organisation, jamais pris d'office (il s'afficherait en public).
+- RG-ONB-06 : création rapide (`evoly.me/start`) : le prix, l'heure et le lieu peuvent attendre (« Plus tard ») ; le nom de l'organisation créée avec l'événement se demande après le compte. En attendant, l'organisation porte le titre de l'événement et une adresse provisoire, jamais montrée, remplacée par celle de son nom une fois confirmé ; l'heure est 00:00 ; aucun lieu ni tarif. L'événement reste en brouillon et ne se publie qu'une fois les quatre donnés (RG-EVT-02). Dans l'app, l'heure est donnée quand une autre heure que 00:00 est choisie, le lieu dès qu'il est saisi, le nom dès que les paramètres de l'organisation sont enregistrés. Le nom du compte Google ou Apple est proposé pour l'organisation, jamais pris d'office (il s'afficherait en public). L'organisation créée est une association, en Belgique sauf si le lieu est dans un autre pays d'Evoly ; son premier tarif s'appelle « Entrée » dans la langue de la page.
 
 ### 9.3 Organisations, membres et rôles (P0)
 

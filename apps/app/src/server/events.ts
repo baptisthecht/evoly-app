@@ -14,6 +14,7 @@ import {
   salesWindow,
   slugify,
   uniqueSlug,
+  utcToZonedLocal,
   zonedLocalToUtc,
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
@@ -43,6 +44,10 @@ export interface EventEssentials {
   onlineUrl?: string | null;
   /** l'événement a lieu dans la salle du lieu partenaire qui a parrainé l'organisation (section 9.32) */
   atVenue?: boolean;
+  /** RG-ONB-06 : création rapide, heure laissée à plus tard (00:00 en attendant) */
+  startTimePending?: boolean;
+  /** RG-ONB-06 : création rapide, lieu laissé à plus tard (aucun lieu en attendant) */
+  placePending?: boolean;
 }
 
 export interface EventSettingsInput extends EventEssentials {
@@ -96,10 +101,19 @@ function resolveDates(
   return { startsAt, endsAt };
 }
 
-function resolveLocation(e: EventEssentials, defaultCountry: string) {
+function resolveLocation(
+  e: EventEssentials,
+  defaultCountry: string,
+  placePending = false, // RG-ONB-06 : lieu laissé à plus tard, vide en attendant
+) {
   const physical = e.locationType !== "ONLINE";
   const online = e.locationType !== "PHYSICAL";
-  if (physical && !e.locationName?.trim() && !e.addressLine1?.trim())
+  if (
+    physical &&
+    !placePending &&
+    !e.locationName?.trim() &&
+    !e.addressLine1?.trim()
+  )
     throw new CoreError("LOCATION_REQUIRED");
   if (online) {
     // lien nettoyé avant le contrôle : un lien collé avec des espaces autour reste valable
@@ -199,7 +213,8 @@ const venueAddress = (v: {
 export async function createEvent(
   ctx: OrgContext,
   e: EventEssentials,
-  firstTicket: { name: string; price: string; quantity?: number | null },
+  // null : prix laissé à plus tard à la création rapide, aucun tarif (RG-ONB-06)
+  firstTicket: { name: string; price: string; quantity?: number | null } | null,
 ) {
   const o = ctx.organization;
   const { startsAt, endsAt } = resolveDates(e);
@@ -207,11 +222,15 @@ export async function createEvent(
     e.atVenue && e.locationType !== "ONLINE"
       ? await partnerVenueFor(o.id)
       : null; // section 9.32
+  const placePending = !venue && !!e.placePending;
   const location = resolveLocation(
     venue ? { ...e, ...venueAddress(venue) } : e,
     o.country,
+    placePending,
   );
-  const priceMinor = parsePrice(firstTicket.price, o.currency);
+  const priceMinor = firstTicket
+    ? parsePrice(firstTicket.price, o.currency)
+    : 0;
   // RG-REF-09 : le remboursement par défaut de l'organisation, propre à l'événement ensuite
   const defaults = await db.organization.findUnique({
     where: { id: o.id },
@@ -231,19 +250,25 @@ export async function createEvent(
           timezone: e.timezone,
           refundFeeMode: defaults?.refundFeeMode ?? "FULL",
           startsAt,
+          startTimePending: !!e.startTimePending,
           endsAt,
           ...location,
+          placePending,
           ...(venue ? { venuePartnerId: venue.id } : {}),
           createdById: ctx.user.id,
-          ticketTypes: {
-            create: {
-              name: firstTicket.name.trim(),
-              priceMinor,
-              currency: o.currency,
-              quantity: firstTicket.quantity ?? null,
-              sortOrder: 0,
-            },
-          },
+          ...(firstTicket
+            ? {
+                ticketTypes: {
+                  create: {
+                    name: firstTicket.name.trim(),
+                    priceMinor,
+                    currency: o.currency,
+                    quantity: firstTicket.quantity ?? null,
+                    sortOrder: 0,
+                  },
+                },
+              }
+            : {}),
         },
       });
       await audit({
@@ -299,7 +324,16 @@ export async function updateEventSettings(
   const location = resolveLocation(
     venue ? { ...input, ...venueAddress(venue) } : input,
     ctx.organization.country,
+    event.placePending,
   );
+  // RG-ONB-06 : l'heure laissée à plus tard est donnée quand une autre heure que 00:00 est choisie (l'enregistrement
+  // automatique d'un autre réglage ne la confirme pas) ; le lieu, dès qu'il est saisi
+  const timeGiven =
+    event.startTimePending &&
+    utcToZonedLocal(startsAt, input.timezone).slice(11) !== "00:00";
+  const placeGiven =
+    event.placePending &&
+    !!(location.locationName || location.addressLine1 || location.onlineUrl);
   const toUtc = (v?: string | null) =>
     v ? zonedLocalToUtc(v, input.timezone) : null;
   const salesStartAt = toUtc(input.salesStartLocal);
@@ -369,6 +403,8 @@ export async function updateEventSettings(
         ? { resaleWaitlistMinutes: input.resaleWaitlistMinutes }
         : {}),
       showResaleSection: input.showResaleSection,
+      ...(timeGiven ? { startTimePending: false } : {}),
+      ...(placeGiven ? { placePending: false } : {}),
       ...(majorChange ? { lastMajorChangeAt: new Date() } : {}),
     },
   });
@@ -393,15 +429,31 @@ export async function updateEventSettings(
   return Object.assign(updated, { concurrent });
 }
 
-// RG-EVT-02 ; Mollie n'est pas demandé (RG-ONB-03) : ses tarifs payants restent « bientôt en vente » jusque-là
-async function blockersFor(_ctx: OrgContext, eventId: string, startsAt: Date) {
-  const activeTicketTypes = await db.ticketType.count({
-    where: { eventId, status: "ACTIVE" },
-  });
+// RG-EVT-02 ; Mollie n'est pas demandé (RG-ONB-03) : ses tarifs payants restent « bientôt en vente » jusque-là ;
+// RG-ONB-06 : les détails laissés à plus tard à la création rapide
+async function blockersFor(
+  ctx: OrgContext,
+  event: {
+    id: string;
+    startsAt: Date;
+    startTimePending: boolean;
+    placePending: boolean;
+  },
+) {
+  const [activeTicketTypes, org] = await Promise.all([
+    db.ticketType.count({ where: { eventId: event.id, status: "ACTIVE" } }),
+    db.organization.findUnique({
+      where: { id: ctx.organization.id },
+      select: { namePending: true },
+    }),
+  ]);
   return publicationBlockers({
     activeTicketTypes,
-    startsAt,
+    startsAt: event.startsAt,
     now: new Date(),
+    organizationNamePending: !!org?.namePending,
+    startTimePending: event.startTimePending,
+    placePending: event.placePending,
   });
 }
 
@@ -410,14 +462,13 @@ export async function eventPublicationBlockers(
   ctx: OrgContext,
   eventId: string,
 ) {
-  const event = await findEvent(ctx, eventId);
-  return blockersFor(ctx, eventId, event.startsAt);
+  return blockersFor(ctx, await findEvent(ctx, eventId));
 }
 
 export async function publishEvent(ctx: OrgContext, eventId: string) {
   const event = await findEvent(ctx, eventId);
   assertTransition(EVENT_TRANSITIONS, event.status, "PUBLISHED", "événement");
-  const blockers = await blockersFor(ctx, eventId, event.startsAt);
+  const blockers = await blockersFor(ctx, event);
   if (blockers.length > 0) throw new CoreError(`PUBLISH_${blockers[0]}`);
   await db.event.update({
     where: { id: event.id },
@@ -504,6 +555,7 @@ export async function duplicateEvent(ctx: OrgContext, eventId: string) {
           currency: source.currency,
           timezone: source.timezone,
           startsAt: source.startsAt,
+          startTimePending: source.startTimePending, // RG-ONB-06
           endsAt: source.endsAt,
           doorsOpenAt: source.doorsOpenAt,
           locationType: source.locationType,
@@ -518,6 +570,7 @@ export async function duplicateEvent(ctx: OrgContext, eventId: string) {
           latitude: source.latitude,
           longitude: source.longitude,
           onlineUrl: source.onlineUrl,
+          placePending: source.placePending,
           capacity: source.capacity,
           maxTicketsPerOrder: source.maxTicketsPerOrder,
           maxTicketsPerBuyer: source.maxTicketsPerBuyer,

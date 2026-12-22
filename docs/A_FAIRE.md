@@ -129,8 +129,9 @@ site :
      est aussi repris au rechargement et quand on retape le même événement, et effacé, avec la saisie gardée de la
      barre, à la création du compte.
    - Publier ne demande plus Mollie ; en ligne, la vente d'un événement payant s'ouvre quand Mollie accepte les
-     paiements, billets « bientôt en vente » d'ici là (RG-EVT-02, RG-ONB-03 ; fait le 22 décembre 2026 sur la branche du
-     nouveau site). Les détails laissés à plus tard empêchent la publication (RG-ONB-06).
+     paiements, billets « bientôt en vente » d'ici là (RG-EVT-02, RG-ONB-03). Les détails laissés à plus tard empêchent
+     la publication (RG-ONB-06) ; création, détails et publication s'appellent depuis le site (`/api/start/*`). Côté
+     serveur, fait le 22 décembre 2026 sur la branche du nouveau site ; la page vient ensuite.
    - Le partage à la publication (story Instagram, deux légendes), un seul rappel par e-mail sur demande (le
      lendemain à 18 h, annulable, désabonnement en un clic), la clé d'accès (WebAuthn) proposée après la publication
      aux comptes créés par e-mail, la notification du premier billet vendu.

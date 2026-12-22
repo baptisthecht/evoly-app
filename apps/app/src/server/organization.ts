@@ -12,6 +12,7 @@ import { LAUNCH_COUNTRIES } from "@/lib/countries";
 import { audit } from "./audit";
 import type { OrgContext } from "./context";
 import { deletePublicFile } from "./storage";
+import { addressFromConfirmedName } from "./start/organisation";
 
 export interface OrganizationSettingsInput {
   name: string;
@@ -70,7 +71,7 @@ export async function updateOrganizationSettings(
   if (!isValidTimeZone(input.timezone)) throw new CoreError("INVALID_TIMEZONE");
   const org = await db.organization.findUniqueOrThrow({
     where: { id: ctx.organization.id },
-    select: { currency: true },
+    select: { currency: true, namePending: true },
   });
   const currency = input.currency.toUpperCase();
   if (currency !== org.currency) {
@@ -95,6 +96,7 @@ export async function updateOrganizationSettings(
     where: { id: ctx.organization.id },
     data: {
       name: input.name.trim(),
+      namePending: false, // RG-ONB-06 : le nom enregistré ici est confirmé
       legalName: input.legalName?.trim() || null,
       type: input.type,
       description: input.description?.trim() || null,
@@ -120,6 +122,9 @@ export async function updateOrganizationSettings(
     targetType: "Organization",
     targetId: ctx.organization.id,
   });
+  // RG-ONB-06 : l'adresse provisoire de l'organisation née de la création rapide prend celle de son nom
+  if (org.namePending)
+    await addressFromConfirmedName(ctx.organization.id, updated.name);
   return updated;
 }
 

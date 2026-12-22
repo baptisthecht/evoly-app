@@ -1,4 +1,3 @@
-import { readFile, readdir } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 
 // appels du site vitrine (evoly.me/start) vers l'app, rejoués tels quels : requêtes avec leur origine, sans navigateur
@@ -13,6 +12,7 @@ vi.mock("next/headers", () => ({
 
 const { db } = await import("@/lib/db");
 const authRoute = await import("@/app/api/auth/[...all]/route");
+const { APP, SITE, call, lastCode, rid } = await import("./start-session");
 const moiRoute = await import("@/app/api/start/moi/route");
 const adresseRoute = await import("@/app/api/start/adresse/route");
 const configRoute = await import("@/app/api/start/config/route");
@@ -20,56 +20,10 @@ const { signUpMethod, withSocialLocale } = await import("@/lib/socialLocale");
 const { groupedCode, signInCodeEmail } =
   await import("@/server/start/codeEmail");
 
-const APP = process.env.BETTER_AUTH_URL ?? "http://localhost:3001";
-const SITE = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-).origin;
-const rid = () => Math.random().toString(36).slice(2, 10);
-// une adresse IP au hasard par appel : la limite des demandes par IP (RG-AUTH-09) ne mélange ni les tests ni deux
-// séries lancées dans le même quart d'heure
-const ip = () =>
-  `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join(".")}`;
-const call = (path: string, body: unknown, origin = SITE) =>
-  authRoute.POST(
-    new Request(`${APP}/api/auth${path}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        origin,
-        // en-têtes qu'un navigateur ajoute : evoly.me et app.evoly.me sont le même site
-        "sec-fetch-site": origin === SITE ? "same-site" : "cross-site",
-        "sec-fetch-mode": "cors",
-        "sec-fetch-dest": "empty",
-        "x-evoly-locale": "nl",
-        "x-forwarded-for": ip(),
-      },
-      body: JSON.stringify(body),
-    }),
-  );
-
 const sentCount = (to: string) =>
   db.emailMessage.count({
     where: { toEmail: to, template: "account.sign_in_code" },
   });
-
-/** Le dernier code envoyé à une adresse, lu dans la boîte d'envoi locale. */
-async function lastCode(to: string): Promise<string> {
-  const msg = await db.emailMessage.findFirstOrThrow({
-    where: { toEmail: to, template: "account.sign_in_code" },
-    orderBy: { queuedAt: "desc" },
-    select: { id: true, subject: true },
-  });
-  const dir = process.env.EMAIL_OUTBOX_DIR!;
-  const file = (await readdir(dir)).find(
-    (f) => f.includes(msg.id) && f.endsWith(".json"),
-  )!;
-  const mail = JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as {
-    text: string;
-  };
-  const m = /(\d{3}) (\d{3})/.exec(mail.text)!;
-  expect(msg.subject).toContain(`${m[1]} ${m[2]}`);
-  return m[1]! + m[2]!;
-}
 
 describe("connexion sans mot de passe du parcours de création (US-AUTH-07, RG-AUTH-09)", () => {
   it("un code par e-mail crée le compte, adresse vérifiée, dans la langue de la page", async () => {

@@ -52,12 +52,20 @@ export default async function EventOverview({
       : [];
   const canPublish = can(ctx.membership, "EVENTS_PUBLISH") && !ctx.readOnly;
   const sold = event.ticketTypes.reduce((n, tt) => n + tt.quantitySold, 0);
+  // RG-ONB-06 : les détails laissés à plus tard à la création rapide, montrés seulement tant qu'ils manquent
+  const pending = (
+    key: "ORGANIZATION_NAME_MISSING" | "TIME_MISSING" | "PLACE_MISSING",
+    href: string,
+  ) => (blockers.includes(key) ? [{ key, done: false, href }] : []);
   const checks = [
+    ...pending("ORGANIZATION_NAME_MISSING", `/o/${orgSlug}/settings`),
     {
       key: "NO_TICKET_TYPE",
       done: !blockers.includes("NO_TICKET_TYPE"),
       href: `/o/${orgSlug}/events/${eventId}/tickets`,
     },
+    ...pending("TIME_MISSING", `/o/${orgSlug}/events/${eventId}/settings`),
+    ...pending("PLACE_MISSING", `/o/${orgSlug}/events/${eventId}/settings`),
     {
       key: "IN_THE_PAST",
       done: !blockers.includes("IN_THE_PAST"),

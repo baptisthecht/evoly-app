@@ -21,6 +21,8 @@ export interface CreateOrganizationInput {
   subdomain: string;
   country: string;
   type: "INDIVIDUAL" | "ASSOCIATION" | "COMPANY" | "PUBLIC_BODY";
+  /** RG-ONB-06 : création rapide, nom provisoire à confirmer avant de publier */
+  namePending?: boolean;
 }
 
 /** Création d'une organisation par son futur propriétaire (US-ONB-01, RG-ONB-01, RG-ONB-02, RG-ORG-04). */
@@ -63,6 +65,7 @@ export async function createOrganization(
           ? { acquisition: acquisition as unknown as Prisma.InputJsonValue }
           : {}),
         name: input.name.trim(),
+        namePending: !!input.namePending,
         slug: availability.value,
         subdomain: availability.value,
         type: input.type,

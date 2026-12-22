@@ -55,6 +55,14 @@ const SIGN_IN_PATHS = new Set([
 export function crossSiteSignIn(request: Request): boolean {
   if (request.method !== "POST") return false;
   if (!SIGN_IN_PATHS.has(new URL(request.url).pathname)) return false;
+  return foreignOrigin(request);
+}
+
+/**
+ * Appel venu d'ailleurs que l'app ou le site vitrine : un autre site, ou une page d'organisateur (même site, autre
+ * origine). Les appels du parcours qui changent quelque chose le refusent.
+ */
+export function foreignOrigin(request: Request): boolean {
   if (request.headers.get("sec-fetch-site") === "cross-site") return true;
   const origin = request.headers.get("origin");
   if (origin === null) return false; // pas un navigateur : rien à détourner

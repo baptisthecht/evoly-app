@@ -367,6 +367,7 @@ model Organization {
   subdomainChangedAt DateTime?
   termsVersion       String? // version des conditions d'utilisation et de l'accord de sous-traitance acceptée
   termsAcceptedAt    DateTime?
+  namePending        Boolean            @default(false) // création rapide : nom provisoire, à confirmer avant de publier (RG-ONB-06)
   marketingDailyCap  Int                @default(5000) // e-mails marketing par jour (RG-MKT-07)
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
@@ -682,6 +683,7 @@ model Event {
   currency                  String          @db.Char(3)
   timezone                  String
   startsAt                  DateTime
+  startTimePending          Boolean         @default(false) // création rapide : heure laissée à plus tard (00:00 en attendant, RG-ONB-06)
   endsAt                    DateTime?
   doorsOpenAt               DateTime?
   locationType              LocationType    @default(PHYSICAL)
@@ -696,6 +698,7 @@ model Event {
   latitude                  Float?
   longitude                 Float?
   onlineUrl                 String? // révélé seulement après achat
+  placePending              Boolean         @default(false) // création rapide : lieu laissé à plus tard (RG-ONB-06)
   capacity                  Int? // jauge globale, tous tarifs confondus
   seatingMode               SeatingMode     @default(GENERAL_ADMISSION)
   allowSeatChoice           Boolean         @default(true)
