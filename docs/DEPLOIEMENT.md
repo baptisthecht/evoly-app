@@ -11,6 +11,7 @@ Installation sur un seul serveur, sans outil de déploiement tiers : **Caddy** (
 | `ops/new-env.sh`, `ops/env.production.example` | fichier d'environnement, secrets générés                                                             |
 | `ops/first-start.sh`                           | premier démarrage : migration initiale, contraintes, données de départ                               |
 | `ops/deploy.sh`                                | mises à jour                                                                                         |
+| `apps/web/build.py`, `apps/web/tools/`         | site vitrine, construit sur le serveur par `ops/deploy.sh` ; contrôle des adresses, IndexNow         |
 | `ops/cron.sh`, `ops/crontab`                   | tâches planifiées                                                                                    |
 | `ops/backup.sh`, `ops/restore.sh`              | sauvegarde quotidienne vers R2, restauration                                                         |
 | `ops/apple-client-secret.mjs`                  | secret de la connexion avec Apple (180 jours), à générer sur un poste de confiance                   |
@@ -122,6 +123,18 @@ nano .env          # compléter les valeurs « A_REMPLIR » et les services util
 
 Les variables publiques (`NEXT_PUBLIC_…`) sont figées dans le code envoyé au navigateur à la construction de l'image : après les avoir modifiées, relancer `ops/deploy.sh`. Changer `BETTER_AUTH_SECRET` déconnecte tout le monde et oblige à réactiver la double authentification.
 
+`NEXT_PUBLIC_SITE_URL` est l'adresse du site vitrine, `https://evoly.me`. L'app n'accepte que de cette origine les
+appels de la création rapide (`evoly.me/start`), et les clés d'accès appartiennent à son domaine (RG-AUTH-11) : fausse
+ou absente (l'app prend alors `http://localhost:3000`), elle bloque les deux. Pour vérifier les adresses et la
+connexion avec Google sans afficher de secret :
+
+```
+awk -F= 'BEGIN { split("NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_APP_URL NEXT_PUBLIC_BASE_DOMAIN BETTER_AUTH_URL AUTH_GOOGLE_ID AUTH_GOOGLE_SECRET", n, " ") } { v = substr($0, index($0, "=") + 1); gsub(/"/, "", v); val[$1] = v; vu[$1] = 1 } END { for (i = 1; i <= 6; i++) { k = n[i]; if (!(k in vu)) s = "absent"; else if (val[k] == "") s = "vide"; else if (k ~ /^(NEXT_PUBLIC_|BETTER_AUTH_URL)/) s = val[k]; else s = "renseigné"; print k " : " s } }' .env
+```
+
+Attendu, dans l'ordre : `https://evoly.me`, `https://app.evoly.me`, `evoly.me`, `https://app.evoly.me`, puis
+`renseigné` deux fois.
+
 ## 8. Premier démarrage
 
 ```
@@ -146,6 +159,48 @@ ops/deploy.sh
 ```
 
 Récupère le code, reconstruit l'image, applique les migrations, redémarre l'app (coupure de quelques secondes) et vérifie qu'elle répond. À éviter pendant un événement (scanner, ouverture des ventes).
+
+### Le site vitrine
+
+`ops/deploy.sh` construit aussi le site vitrine sur le serveur (`apps/web/build.py`, Python seul, sans dépendance :
+une minute environ), avant l'image de l'app. Caddy sert `apps/web/dist`, que la construction met à jour sans jamais
+remplacer le dossier : les nouvelles pages sont en ligne aussitôt, quelques minutes avant la nouvelle app. Une
+construction qui échoue (« Site non construit ») arrête le déploiement sans rien changer en ligne. Quand
+`ops/Caddyfile` change, le script vérifie le nouveau fichier avant de recréer Caddy (une ou deux secondes de
+coupure) ; refusé, l'ancien reste en service et le script le dit.
+
+Après un déploiement qui change des pages, les signaler aux moteurs qui suivent IndexNow (Bing, Yandex, Seznam,
+Naver, Yep), à partir d'une copie du plan du site faite avant :
+
+```
+cp apps/web/dist/sitemap.xml ~/sitemap-avant.xml        # avant ops/deploy.sh
+python3 -I apps/web/tools/indexnow.py ~/sitemap-avant.xml apps/web/dist/sitemap.xml    # après
+```
+
+### Revenir à la version précédente
+
+Avant une mise à jour importante, garder de quoi revenir en arrière (en tant qu'evoly, dans `/opt/evoly`) :
+
+```
+git log --oneline -1                               # noter la version en ligne (les 7 premiers caractères)
+docker tag evoly-app:latest evoly-app:precedente   # l'image en ligne, que le nettoyage de deploy.sh garde alors
+cp -aT apps/web/dist ~/site-precedent              # le site en ligne
+```
+
+Pour y revenir (coupure de quelques secondes), avec la version notée :
+
+```
+find apps/web/dist -mindepth 1 -delete && cp -aT ~/site-precedent apps/web/dist
+git checkout --detach <version notée>
+docker tag evoly-app:precedente evoly-app:latest
+docker compose up -d --no-deps --force-recreate app caddy
+```
+
+Une minute plus tard, `curl -fsS http://127.0.0.1:3000/api/health` répond `{"status":"ok"}`. La base ne revient
+pas en arrière : les migrations ne font que des ajouts, que l'ancienne version ignore. Pour repartir ensuite de la
+version corrigée : `git checkout main`, puis `ops/deploy.sh` ; s'il signale que Caddy ne lit pas le Caddyfile du
+dépôt, lancer la commande qu'il donne. Quand tout va bien, libérer la place : `docker image rm evoly-app:precedente`
+et `rm -r ~/site-precedent`.
 
 ### Après le déploiement du lot 7
 
@@ -190,6 +245,11 @@ Le lot 7 du passage à Mollie (`docs/MOLLIE.md`) retire l'ancien prestataire de 
 - Domaine personnalisé de test : CNAME, vérification, certificat émis, page servie.
 - Campagne de test à soi-même, puis statistiques de délivrabilité remontées par Resend.
 - Tâches planifiées : chaque adresse répond 200 avec le secret, 401 sans.
+- Site vitrine, depuis un poste qui a le dépôt : `python3 -I apps/web/tools/redirections.py https://evoly.me` ne
+  trouve aucun défaut (chaque page du plan du site en 200, chaque ancienne adresse connue des moteurs en un seul saut
+  permanent, une page inconnue en 404).
+- Création rapide : `https://app.evoly.me/api/start/config` répond avec `Access-Control-Allow-Origin: https://evoly.me`
+  à une demande venue de `https://evoly.me` ; `https://app.evoly.me/start` mène à `https://evoly.me/start/`.
 
 ## 14. Logo dans les boîtes de réception (BIMI, Apple)
 
@@ -203,6 +263,18 @@ Le lot 7 du passage à Mollie (`docs/MOLLIE.md`) retire l'ancien prestataire de 
 - Créer une clé sur console.anthropic.com, avec une limite de dépense mensuelle (une analyse coûte quelques centimes ; 20 au plus par organisation et par jour).
 - Ajouter `ANTHROPIC_API_KEY="…"` au `.env` du serveur, puis `ops/deploy.sh`. Sans clé, la carte « D’après une photo » indique que la fonction n’est pas activée.
 - L’image est envoyée à Anthropic pour l’analyse puis oubliée ; Anthropic figure parmi les sous-traitants de la politique de confidentialité. Si des organisateurs utilisent déjà Evoly, les prévenir 30 jours avant d’activer la fonction (accord de sous-traitance, article 4).
+
+## Connexion avec Google
+
+Les boutons « Continuer avec Google » de l'app et d'evoly.me/start, et l'invite Google One Tap d'evoly.me/start,
+n'apparaissent que si `AUTH_GOOGLE_ID` et `AUTH_GOOGLE_SECRET` sont définis. Console Google Cloud, « API et services »
+› « Identifiants », client OAuth « Application Web » d'Evoly :
+
+- URI de redirection autorisé : `https://app.evoly.me/api/auth/callback/google` (la connexion revient toujours à
+  l'app, même partie d'evoly.me/start) ;
+- origine JavaScript autorisée : `https://evoly.me`, pour One Tap, qui s'affiche dans la page du site. Sans elle,
+  l'invite ne paraît pas (les boutons marchent quand même). Google prévient qu'un changement prend de 5 minutes à
+  quelques heures.
 
 ## Connexion avec Apple
 

@@ -184,6 +184,88 @@ site :
    - clés d'accès : les deux e-mails partent avec la liste des clés de Compte > Sécurité (lot 18 du nouveau site) ; si
      « Se déconnecter des autres appareils » arrive (à décider, « Sécurité et exploitation »), le citer dans leur conseil.
 
+## Le jour J : mise en ligne du nouveau site et de la nouvelle charte
+
+Préparé le 22 décembre 2026 par la session du nouveau site : le pas à pas du porteur, que Claude guide une étape à la
+fois. Tout sort ensemble, depuis main, quand Claude y a placé la branche commune `nouvelle-charte` et le dit. Ce qui
+dure est dans `docs/DEPLOIEMENT.md` (sections 7, 9 et 13, « Connexion avec Google ») ; ici, ce qui ne sert qu'une
+fois. Rien de nouveau sur le serveur : ni variable, ni tâche planifiée, ni service.
+
+### Avant, quelques jours plus tôt
+
+1. **Google** (sans effet sur le site actuel ; Google compte de 5 minutes à quelques heures) :
+   1. ouvrir `https://console.cloud.google.com/apis/credentials` avec le compte Google qui gère la connexion d'Evoly ;
+   2. en haut, choisir le projet d'Evoly ;
+   3. sous « ID clients OAuth 2.0 », cliquer sur le client d'Evoly (son URI de redirection est
+      `https://app.evoly.me/api/auth/callback/google`) ;
+   4. sous « Origines JavaScript autorisées », cliquer « Ajouter un URI » et taper `https://evoly.me` ;
+   5. cliquer « Enregistrer ».
+2. **Serveur**, en tant qu'evoly dans `/opt/evoly` :
+   1. lancer la commande qui affiche les adresses sans secret (`docs/DEPLOIEMENT.md`, section 7 ; Claude la donne) ;
+      la première ligne doit dire `NEXT_PUBLIC_SITE_URL : https://evoly.me` ;
+   2. si elle dit `absent`, `vide` ou une autre adresse : `nano .env`, y mettre la ligne
+      `NEXT_PUBLIC_SITE_URL="https://evoly.me"` (à la place de l'ancienne s'il y en a une), puis Ctrl+O, Entrée,
+      Ctrl+X ; le déploiement du jour J la prendra ;
+   3. `df -h /` : au moins 5 Go libres dans la colonne « Avail » (l'image précédente est gardée ce jour-là).
+3. **Moteurs de recherche** (`docs/SEO.md`, « Démarches du porteur », 1 à 3) : Search Console, Bing Webmaster Tools
+   et Ahrefs Webmaster Tools vérifiés avant la bascule. Puis la mesure de référence : dans la Search Console,
+   « Performances », période « 3 derniers mois », « Exporter », « Télécharger au format CSV » ; garder le fichier.
+4. **Vos réponses** :
+   1. votre accord pour que Claude ajoute `https://evoly.me` aux adresses autorisées du projet PostHog après la
+      bascule (cartes de clics du site) ;
+   2. la relecture des six autres langues par des personnes qui les parlent (point 3 de la section précédente), ou
+      votre décision de publier sans ;
+   3. les restes des points 5 à 8 de la section précédente (application, billets, kit de salle, e-mails), que leurs
+      sessions suivent.
+5. **Le moment** : une heure creuse, sans événement d'un organisateur ni ouverture de ventes ce jour-là, et pas
+   pendant une mise à jour principale de Google (`https://status.search.google.com`, lu le jour même). Prévoir une
+   heure en tout.
+
+### Pendant, sur le serveur
+
+En tant qu'evoly dans `/opt/evoly`, quand Claude dit que main est prêt :
+
+1. `ops/backup.sh` (quelques minutes ; il doit finir sans erreur).
+2. De quoi revenir en arrière (`docs/DEPLOIEMENT.md`, section 9) : `git log --oneline -1` (noter les 7 premiers
+   caractères), puis `docker tag evoly-app:latest evoly-app:precedente`, puis `cp -aT apps/web/dist ~/site-precedent`.
+3. `ops/deploy.sh`. Durée : celle d'un déploiement habituel, plus une minute pour le site. Le script récupère main,
+   construit le site (en ligne aussitôt), construit l'image de l'app (le plus long : pendant ce temps, la création
+   rapide ne peut pas encore créer d'événement, l'ancienne app ne la connaît pas), applique trois migrations
+   (seulement des ajouts : les détails laissés à plus tard, le rappel du lendemain, les clés d'accès), bascule sans
+   coupure, puis vérifie et recrée Caddy (une ou deux secondes de coupure). Fin attendue : « Déployé sans coupure :
+   Evoly répond. »
+4. Toute autre fin (« Caddyfile refusé », « La nouvelle version ne démarre pas », une erreur) : copier les dernières
+   lignes à Claude, sans rien relancer. Si le site a déjà changé, Claude dit s'il faut revenir en arrière.
+5. `python3 -I apps/web/tools/indexnow.py ~/site-precedent/sitemap.xml apps/web/dist/sitemap.xml` (attendu :
+   « IndexNow : … pages signalées »).
+
+### Après
+
+1. Dire à Claude « déployé ». Il vérifie de l'extérieur : santé, toutes les pages et les anciennes adresses
+   (`apps/web/tools/redirections.py`), en-têtes (cache, sécurité, CSP de l'app), relais de mesure, création rapide
+   reliée à l'app, `app.evoly.me/start`, une tâche planifiée à 401 sans secret, les webhooks Mollie ; puis, avec votre
+   accord, il règle PostHog.
+2. Search Console (`https://search.google.com/search-console`, propriété `evoly.me`) :
+   1. « Sitemaps », taper `sitemap.xml` sous « Ajouter un sitemap », « Envoyer » ;
+   2. « Inspection de l'URL » (barre du haut), coller `https://evoly.me/`, Entrée, « Demander une indexation » ;
+   3. pareil pour `https://evoly.me/tarifs/` et `https://evoly.me/creer-une-billetterie-gratuite/`.
+3. Essai sur de vrais appareils, ce que les tests ne peuvent pas faire :
+   1. sur un ordinateur, dans Chrome, connecté à Google mais pas à Evoly : evoly.me, « Créer mon événement » ; à
+      l'étape du compte, l'invite Google doit paraître (la fermer) ;
+   2. sur votre iPhone, avec une adresse qui n'a pas encore de compte Evoly (par exemple un alias « +essai » de la
+      vôtre) : créer un événement d'essai avec le code reçu par e-mail, le publier, accepter la clé d'accès ; puis,
+      sur app.evoly.me, vous déconnecter et vous reconnecter par la clé (proposée en touchant le champ de l'adresse) ;
+   3. supprimer le compte et l'organisation d'essai depuis leur fiche du back-office.
+4. Les jours suivants, Search Console, « Pages » : « Introuvable (404) » ne monte pas (les anciennes adresses passent
+   dans « Page avec redirection » : c'est normal).
+5. Une semaine plus tard, si tout va bien : `docker image rm evoly-app:precedente` et `rm -r ~/site-precedent`.
+
+### Retour en arrière
+
+Si quelque chose ne va pas et que Claude ne le corrige pas vite : `docs/DEPLOIEMENT.md`, section 9, « Revenir à la
+version précédente », avec la version notée à l'étape 2. La base reste telle quelle (seulement des ajouts) ; les
+comptes, événements et clés créés entre-temps y restent, et l'ancienne version ignore les clés.
+
 ## Passage à Mollie
 
 Depuis le 18 novembre 2026, Evoly encaisse avec Mollie Connect pour plateformes. Règles, historique et points à
