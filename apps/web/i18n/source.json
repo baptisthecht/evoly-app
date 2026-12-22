@@ -1083,8 +1083,8 @@
   },
   "d4ce08a03d": {
     "fr": "Couleur de l’événement",
-    "genre": "attribut",
-    "ou": "aria-label de form.e-sw",
+    "genre": "phrase",
+    "ou": "legend.sr-only",
     "pages": [
       "accueil",
       "fonctionnalites",
@@ -3084,8 +3084,8 @@
       "accueil"
     ]
   },
-  "ee9b1c7e3c": {
-    "fr": "Soirée Jazz & Vin",
+  "3c0fcfd117": {
+    "fr": "Soirée Jazz &amp; Vin",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
@@ -3647,8 +3647,8 @@
       "fonctionnalites"
     ]
   },
-  "82ffa4a1eb": {
-    "fr": "Jetons boisson, vestiaire, <span class='d-nw'><span class=\"sx-nw\">t-shirt</span></span>, retirés au scanner.",
+  "3c0f3228f8": {
+    "fr": "Jetons boisson, vestiaire, <span class=\"d-nw\"><span class=\"sx-nw\">t-shirt</span></span>, retirés au scanner.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -8436,8 +8436,8 @@
       "prix-dynamiques"
     ]
   },
-  "b54bf47130": {
-    "fr": "Jetons boisson, vestiaire, <span class='d-nw'><span class=\"sx-nw\">t-shirt</span></span> : ajoutés au billet, retirés au bar.",
+  "9c2c209384": {
+    "fr": "Jetons boisson, vestiaire, <span class=\"d-nw\"><span class=\"sx-nw\">t-shirt</span></span> : ajoutés au billet, retirés au bar.",
     "genre": "phrase",
     "ou": "span",
     "pages": [

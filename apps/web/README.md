@@ -47,10 +47,10 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
   sur chaque page son réglage et les textes du bandeau (`#suivi-conf`, bloc « consent » de `packages/i18n`), et
   « Gérer les cookies » dans le pied ; ses styles : `sources/styles/suivi.css`.
 - `tools/` : le contrôle SEO (`seo.py`), les adresses (`redirections.py`), IndexNow (`indexnow.py`),
-  l'accessibilité (`axe.mjs`), le bandeau des cookies et la mesure (`suivi.mjs`), le site servi par Caddy
-  (`caddy.py`), les images d'aperçu des liens (`og.mjs`), la
-  comparaison au pixel (`pixels.mjs`), l'aperçu (`apercu.py`, `artefact.py`) et l'import des maquettes
-  (`importer.py`).
+  l'accessibilité (`axe.mjs`), le HTML et les données structurées (`html.mjs`), Lighthouse (`lighthouse.mjs`), le
+  bandeau des cookies et la mesure (`suivi.mjs`), le site servi par Caddy (`caddy.py`), les images d'aperçu des liens
+  (`og.mjs`), la comparaison au pixel (`pixels.mjs`), l'aperçu (`apercu.py`, `artefact.py`) et l'import des maquettes
+  (`importer.py`) ; `tools/package.json`, les outils de `html.mjs` et `lighthouse.mjs` (voir « Référencement »).
 
 ## Reprendre une maquette
 
@@ -122,6 +122,26 @@ node apps/web/tools/axe.mjs http://127.0.0.1:8081                               
 python3 -I apps/web/tools/indexnow.py ANCIEN_SITEMAP NOUVEAU_SITEMAP --essai    # pages à signaler aux moteurs
 python3 -I apps/web/tools/caddy.py --arreter
 ```
+
+La validité du HTML et Lighthouse demandent les outils de `tools/package.json` : installés à part, hors du workspace
+pnpm et de l'image de production (111 Mo), avec Lighthouse 13.7.0, html-validate 11.26.0 et le validateur d'Adobe
+1.7.1. `html.mjs` passe html-validate (ses règles recommandées, d'accessibilité et de document, avec les choix écrits
+dans le script) et le validateur d'Adobe (vocabulaire de schema.org, téléchargé une fois, et exigences de Google) sur
+le site construit. `lighthouse.mjs` exige 100 en SEO, Accessibilité et Bonnes pratiques sur chaque page, sur mobile et
+sur ordinateur, et au moins 90 en Performances sur mobile pour cinq gabarits (médiane de trois passages) ; il lit un
+aperçu construit pour l'adresse où il est servi (`--site` : l'audit des canoniques refuse une canonique sur un autre
+domaine), dans `apps/web/essai/`, que Git ignore, comme les rapports :
+
+```
+npm ci --prefix apps/web/tools --ignore-scripts
+node apps/web/tools/html.mjs                                                      # 0 remarque, 0 problème
+python3 apps/web/build.py --apercu apps/web/essai/site --site http://127.0.0.1:8081
+python3 -I apps/web/tools/caddy.py apps/web/essai/site
+node apps/web/tools/lighthouse.mjs                                                # rapports dans apps/web/essai
+```
+
+Une version des outils ne change qu'avec des paquets de plus de 14 jours, dépendances comprises :
+`npm install --prefix apps/web/tools --ignore-scripts --before=<date d'il y a 15 jours> <paquet>@<version>`.
 
 Les tests (`test_site.py`, classes `Referencement` et `Prix`) vérifient le plan du site, les données structurées,
 l'image d'aperçu, les polices, et que chaque montant des frais de service affiché (dans chaque langue, dans

@@ -1,0 +1,12 @@
+{
+  "name": "@evoly/web-outils",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Outils de vérification du site vitrine, hors du workspace pnpm et de l'image de production (voir apps/web/README.md).",
+  "dependencies": {
+    "@adobe/structured-data-validator": "1.7.1",
+    "@marbec/web-auto-extractor": "2.2.1",
+    "html-validate": "11.26.0",
+    "lighthouse": "13.7.0"
+  }
+}

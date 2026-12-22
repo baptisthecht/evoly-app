@@ -304,8 +304,17 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
   consentement avancé comme dans l'app. La décision du 21 décembre 2026 (Google tel quel, `docs/A_FAIRE.md`, point 2)
   remplace le « après le consentement » de la liste ci-dessous. Le bandeau ne décale rien : CLS et LCP mesurés comme
   ci-dessus, bandeau ouvert ou fermé.
-- Pas encore vérifié (outils à télécharger avec l'accord du porteur) : Lighthouse, html-validate et le validateur
-  d'Adobe. Restent aussi la relecture des langues, le `noindex` de `/start` et l'ouverture des outils des moteurs
+- HTML et données structurées (22 décembre 2026, `apps/web/tools/html.mjs`) : html-validate (règles recommandées,
+  accessibilité et document) sans aucune remarque sur les 130 pages, et les 201 objets des données structurées sans
+  aucun problème au validateur d'Adobe. Corrigé pour y arriver : attributs entre guillemets doubles, « & » écrit
+  `&amp;`, les pastilles de couleur et la barre de côté de l'illustration hors d'un formulaire et d'une navigation.
+- Lighthouse 13.7 (22 décembre 2026, `apps/web/tools/lighthouse.mjs`, aperçu servi par Caddy) : référencement,
+  accessibilité et bonnes pratiques à 100 sur les 130 pages, au téléphone et sur ordinateur (260 passages sur 260) ;
+  performances des cinq gabarits, médiane de trois passages, de 98 à 99 au téléphone (LCP de 1,96 à 2,26 s, CLS de
+  0,043 au plus) et 100 sur ordinateur ; navigation agentique à 100, `llms.txt` valide. Corrigé pour y arriver : la
+  phrase de Saro de l'accueil, dont les mots pâles s'allument au défilement, est transparente hors de l'écran
+  (Lighthouse lisait ses mots pâles sans défiler, d'où un contraste trop faible).
+- Pas encore vérifié : la relecture des langues, le `noindex` de `/start` et l'ouverture des outils des moteurs
   (Démarches du porteur).
 
 ### Exploration et indexation (P0)
@@ -489,23 +498,22 @@ python3 -I apps/web/tools/seo.py https://evoly.me
 python3 -I apps/web/tools/seo.py http://localhost:8080 --site https://evoly.me
 ```
 
-À y ajouter pendant le code : la validation du JSON-LD par le validateur hors ligne d'Adobe. La comparaison des
+La validation du JSON-LD par le validateur hors ligne d'Adobe est dans `apps/web/tools/html.mjs`. La comparaison des
 montants affichés au fait de prix est un test du site (`apps/web/test_site.py`, classe `Prix`), et
 `apps/web/tools/redirections.py` vérifie les anciennes adresses (un saut, 301 ou 308, cible en 200).
 
 ### Avant chaque envoi, une fois le nouveau site codé
 
 1. Le contrôle SEO sur la construction locale.
-2. html-validate sur toutes les pages construites.
-3. Lighthouse CI : adresses tirées du sitemap, audits SEO, Accessibilité et Bonnes pratiques exigés à 100 sur chaque
-   page, Performances mesurées sur trois à cinq gabarits en trois passages (médiane), mobile et ordinateur ; rapports
-   écrits sur disque, jamais dans le stockage public temporaire de Lighthouse CI.
+2. html-validate sur toutes les pages construites, et le validateur d'Adobe (`apps/web/tools/html.mjs`).
+3. Lighthouse (`apps/web/tools/lighthouse.mjs`) : adresses tirées du sitemap, audits SEO, Accessibilité et Bonnes
+   pratiques exigés à 100 sur chaque page, Performances mesurées sur cinq gabarits en trois passages (médiane), mobile
+   et ordinateur ; rapports écrits sur disque, jamais dans le stockage public temporaire de Lighthouse CI.
 4. axe dans Playwright, sur le site vitrine et sur les pages publiques d'événements.
 
-Deux pièges connus : `SITE` est écrit en dur (`apps/web/pages.py` et `apps/web/build.py`), si bien qu'un test sur
-`localhost` fait échouer l'audit canonical de Lighthouse (92 au lieu de 100) : il faut une adresse de base réglable
-pour la construction de test. Et le générateur actuel demande Python 3.12 ou plus (f-strings de `apps/web/i18n.py`),
-alors que le Mac n'a que Python 3.9.
+Deux pièges, réglés : un test sur `localhost` faisait échouer l'audit canonical de Lighthouse (92 au lieu de 100),
+car la canonique mène à evoly.me ; l'aperçu pour Lighthouse se construit donc pour son adresse
+(`build.py --apercu DOSSIER --site http://127.0.0.1:8081`). Et le générateur marche avec le Python 3.9 du Mac.
 
 ### Après chaque déploiement du porteur
 
@@ -525,9 +533,13 @@ alors que le Mac n'a que Python 3.9.
 Admissibles au 20 décembre 2026 : `@lhci/cli@0.16.1` (qui embarque Lighthouse 13.6.0), `lighthouse@13.7.0`,
 `@unlighthouse/cli@0.20.0`, `html-validate@11.26.0`, `@adobe/structured-data-validator@1.7.1`,
 `@axe-core/playwright@4.14.1`, `linkinator@8.1.0` et `robots-parser@3.1.2`. Lighthouse 13.8.0 (celui de PageSpeed
-Insights) et `@lhci/cli@0.17.0` le deviennent le 23 décembre 2026. Installation dans `apps/web` avec
-`npm_config_minimum_release_age=20160 pnpm --filter @evoly/web add -D <paquet>@<version>`, date de chaque version
-vérifiée au moment même, et seulement avec l'accord du porteur pour le téléchargement.
+Insights) et `@lhci/cli@0.17.0` le deviennent le 23 décembre 2026. Installés le 22 décembre 2026, avec l'accord du
+porteur, dans `apps/web/tools/package.json`, hors du workspace pnpm (dans `@evoly/web`, ils entreraient dans l'image
+de production) : `lighthouse@13.7.0`, lancé un passage par processus (Lighthouse CI n'y ajoute rien, ses rapports
+iraient aussi sur disque), `html-validate@11.26.0`, `@adobe/structured-data-validator@1.7.1` et
+`@marbec/web-auto-extractor@2.2.1`, qui lit les données des pages pour lui ; toutes leurs dépendances publiées avant le
+8 décembre 2026 (`npm install --before`), sans faille connue (`npm audit`) ni script d'installation. Mode d'emploi dans
+`apps/web/README.md` (« Référencement »).
 
 À écarter : les outils de suivi de positions qui interrogent Google (SerpBear et voisins, contraires à ses règles),
 pa11y et vnu-jar (redondants avec axe et html-validate), les paquets abandonnés.

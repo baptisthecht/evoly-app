@@ -127,6 +127,16 @@ class Pages(unittest.TestCase):
             for url in re.findall(r'(?:src|href)="(/(?:js|fonts|img)/[^"]+)"', html_):
                 self.assertTrue((self.dossier / url.lstrip("/")).is_file(), f"{nom} : {url}")
 
+    def test_html_sans_les_defauts_vus_par_html_validate(self):
+        # tools/html.mjs passe html-validate (il faut les outils de tools/package.json) ; ces défauts déjà corrigés
+        # sont aussi vérifiés ici : guillemets simples, gestionnaire d'événement écrit dans la page, « & » brut
+        for nom, html_ in self.pages.items():
+            sans_code = re.sub(r"<(script|style)\b.*?</\1>", "", html_, flags=re.S)
+            self.assertIsNone(re.search(r"\s[\w:-]+='", sans_code), nom)
+            self.assertIsNone(re.search(r"\son[a-z]+=", sans_code), nom)
+            brut = re.search(r"&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)", sans_code)
+            self.assertIsNone(brut, f"{nom} : {sans_code[brut.start() - 40:brut.end() + 20] if brut else ''}")
+
     def test_liens(self):
         for nom, html_ in self.pages.items():
             self.assertNotRegex(html_, r'(?:href|action|src)="[^"#]*\.html', nom)
@@ -589,6 +599,26 @@ class Suivi(unittest.TestCase):
         self.assertEqual(site.count("reverse_proxy https://eu-assets.i.posthog.com"), 1)
         self.assertEqual(site.count("reverse_proxy https://eu.i.posthog.com"), 1)
         self.assertEqual(site.count("header_up -Cookie"), 2)
+
+
+class AdresseDEssai(unittest.TestCase):
+    """Un aperçu servi en local pour Lighthouse (--site) : les adresses absolues du site y mènent."""
+
+    def test_les_adresses_du_site_menent_a_l_apercu(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            build.construire(d, apercu=True, cles=["tarifs"], langues=["fr"], adresse="http://127.0.0.1:8081")
+            page = (d / "tarifs" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<link rel="canonical" href="http://127.0.0.1:8081/tarifs/" />', page)
+            for f in ("tarifs/index.html", "sitemap.xml", "robots.txt", "llms.txt"):
+                self.assertNotIn(plan.SITE, (d / f).read_text(encoding="utf-8"), f)
+            self.assertIn("<loc>http://127.0.0.1:8081/</loc>", (d / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_pour_un_apercu_seulement(self):
+        # jamais dans apps/web/dist (le site déployé), et une adresse sans chemin
+        for argv in (["--site", "http://127.0.0.1:8081"], ["--apercu", "x", "--site", "http://127.0.0.1:8081/x"]):
+            with self.assertRaises(SystemExit):
+                build.main(argv)
 
 
 class Synchronisation(unittest.TestCase):

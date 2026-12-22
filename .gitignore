@@ -16,6 +16,8 @@ playwright-report
 next-env.d.ts
 # site vitrine généré (reconstruit par ops/first-start.sh et ops/deploy.sh sur le serveur)
 apps/web/dist
+# aperçu servi en local et rapports des vérifications du site (apps/web/README.md)
+apps/web/essai
 __pycache__/
 # marqueur créé sur le serveur au premier démarrage
 .constraints-applied

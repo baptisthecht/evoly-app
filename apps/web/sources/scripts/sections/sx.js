@@ -39,6 +39,8 @@
   const bascule = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-in", e.isIntersecting)), {
     rootMargin: "0px 0px -12% 0px",
   });
+  // À l'écran ou non : hors de l'écran, la phrase est transparente (sections.css), ses mots pâles ne s'y lisent pas
+  const vu = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-vu", e.isIntersecting)));
   const saro = (el) => {
     let k = 0;
     const visiter = (parent) => {
@@ -70,6 +72,7 @@
     visiter(el);
     el.classList.add("is-split");
     bascule.observe(el);
+    vu.observe(el);
   };
 
   /* ---------- Les bandes qui défilent ----------

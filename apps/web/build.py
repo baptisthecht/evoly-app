@@ -3,6 +3,10 @@
     python3 apps/web/build.py               le site dans apps/web/dist (ops/deploy.sh le lance à chaque déploiement)
     python3 apps/web/build.py --apercu DIR  un aperçu dans DIR : les mêmes pages, avec les données personnelles des
                                             pages légales masquées (pour un artefact ou un aperçu servi en local)
+    python3 apps/web/build.py --apercu DIR --site http://127.0.0.1:8081
+                                            un aperçu servi à cette adresse : https://evoly.me y est remplacée dans les
+                                            pages, le plan du site et les fichiers texte (pour Lighthouse, dont l'audit
+                                            des adresses canoniques refuse une canonique sur un autre domaine)
     python3 apps/web/build.py --catalogue   i18n/source.json : les textes français à traduire, avec leur contexte
 
 Python 3.9 sans dépendance : le Mac du porteur a Python 3.9, le serveur un Python récent.
@@ -948,7 +952,7 @@ class Incomplet(Exception):
     """Une langue a des textes sans traduction : la construire mettrait du français dans ses pages."""
 
 
-def construire(sortie, apercu=False, cles=None, langues=None):
+def construire(sortie, apercu=False, cles=None, langues=None, adresse=None):
     site = Site(apercu=apercu)
     pages = {}
     for cle in cles or plan.CODEES:
@@ -974,6 +978,11 @@ def construire(sortie, apercu=False, cles=None, langues=None):
                 shutil.copy(STATIC / nom, tmp / nom)
         # le plan du site pour les moteurs, avec la date de la dernière modification du contenu de chaque page
         (tmp / "sitemap.xml").write_text(sitemap.sitemap(sitemap.dates()), encoding="utf-8")
+        # un aperçu servi à une autre adresse (--site) : les adresses absolues du site y mènent
+        if adresse:
+            for p in tmp.rglob("*"):
+                if p.suffix in (".html", ".xml", ".txt"):
+                    p.write_text(p.read_text(encoding="utf-8").replace(plan.SITE, adresse), encoding="utf-8")
         # une partie des pages seulement (--pages) : les autres pages déjà construites restent
         synchroniser(tmp, sortie, retirer=cles is None)
     finally:
@@ -1013,8 +1022,11 @@ def main(argv=None):
     ap.add_argument("--apercu", metavar="DOSSIER", help="un aperçu, données personnelles des pages légales masquées")
     ap.add_argument("--pages", help="clés des pages à construire, séparées par des virgules (toutes par défaut)")
     ap.add_argument("--langues", help="langues à construire, séparées par des virgules (toutes par défaut)")
+    ap.add_argument("--site", metavar="ADRESSE", help="avec --apercu : l'adresse où l'aperçu est servi")
     ap.add_argument("--catalogue", action="store_true", help="écrire i18n/source.json, les textes à traduire")
     a = ap.parse_args(argv)
+    if a.site and not (a.apercu and re.fullmatch(r"https?://[^/\s]+", a.site)):
+        ap.error("--site ne sert qu'à un aperçu (--apercu DOSSIER), avec une adresse sans chemin (http://127.0.0.1:8081)")
     if a.catalogue:
         entrees = catalogue()
         ecrire_json(I18N / "source.json", entrees)
@@ -1025,7 +1037,7 @@ def main(argv=None):
     cles = a.pages.split(",") if a.pages else None
     langues = a.langues.split(",") if a.langues else None
     try:
-        pages = construire(sortie, apercu=bool(a.apercu), cles=cles, langues=langues)
+        pages = construire(sortie, apercu=bool(a.apercu), cles=cles, langues=langues, adresse=a.site)
     except Incomplet as e:
         raise SystemExit(f"Site non construit : {e}")
     print(f"{len(pages)} pages dans {sortie}")

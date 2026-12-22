@@ -166,6 +166,10 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   s'empilent en pleine largeur, jamais un seul à la ligne. Le pied de chaque page gagne « Gérer les cookies » sous
   « Cookies » : une ligne de plus dans « Aide et informations », le pied 38 px plus haut, parce que le choix doit
   pouvoir se changer à tout moment (RG-RGPD-04). Au-dessus du pied, rien ne change.
+- Invisibles, pour html-validate et Lighthouse (`docs/SEO.md`) : les pastilles de couleur de l'accueil et de « Votre
+  marque » ne sont plus dans un formulaire, ni la barre de côté de l'illustration dans une navigation ; la phrase de
+  Saro est transparente tant qu'elle est hors de l'écran (ses mots pâles s'allument quand elle y entre, comme avant).
+  Aucun pixel ne change, aux quatre largeurs.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

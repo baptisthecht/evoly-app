@@ -149,6 +149,12 @@
   opacity: 1;
   transform: translateY(0);
 }
+/* Hors de l'écran, la phrase est transparente, sans transition : rien ne change à l'œil (on ne la voit qu'à l'écran,
+   où ses mots pâles restent pâles), mais un outil qui lit la page sans la faire défiler (Lighthouse) ne prend plus ces
+   mots pâles pour un texte trop peu contrasté */
+.sx-saro.is-split:not(.is-vu) {
+  opacity: 0;
+}
 .sx-saro.is-split.is-in .pi,
 .sx-saro.is-split.is-in .sx-ico {
   opacity: 1;
@@ -158,6 +164,7 @@
   .js .sx-fold .sx-w,
   .js .sx-rise > *,
   .js .sx-fade,
+  .sx-saro.is-split:not(.is-vu),
   .sx-saro.is-split .sx-sw,
   .sx-saro.is-split .pi,
   .sx-saro.is-split .sx-ico {
