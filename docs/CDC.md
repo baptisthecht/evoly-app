@@ -1216,10 +1216,10 @@ Retour automatique au scan après 1,5 seconde.
 
 - Accès réservé aux comptes `platformRole` SUPPORT ou ADMIN, avec double authentification obligatoire.
 - Recherche : organisations, utilisateurs, événements, commandes, billets, annonces de revente.
-- Fiche organisation : offre, abonnement, compte Mollie, événements, volumes, remboursements, litiges, journal d'audit.
-- Actions (ADMIN) : suspendre ou réactiver une organisation, prolonger un essai, attribuer une offre, renvoyer des e-mails, traiter une revente en échec, activer une fonctionnalité (`FeatureFlag`).
+- Fiche organisation : offre (formule gratuite ou Partenaire), compte Mollie, événements, volumes et frais de service, remboursements, litiges, journal d'audit.
+- Actions (ADMIN) : suspendre ou réactiver une organisation, attribuer l'offre Partenaire ou rendre la formule gratuite, renvoyer des e-mails, traiter une revente en échec, activer une fonctionnalité (`FeatureFlag`). Depuis le nouveau modèle, plus d'essai à prolonger ni de page des offres commerciales (23 décembre 2026).
 - Consultation en lecture seule de l'app d'un organisateur, journalisée.
-- Tableau de bord : volume de ventes, commissions, organisations actives, abonnements, taux de litiges et de remboursements.
+- Tableau de bord : volume de ventes, frais de service payés par les acheteurs (TVA comprise), organisations actives et celles dont le compte Mollie est relié, taux de litiges et de remboursements.
 - Frais de service (`/admin/frais`, ADMIN) : grille réglable sans redéploiement (taux commun, part fixe et plafond par devise, dans les bornes de `SERVICE_FEE_LIMITS`), appliquée aux offres Free et Pro et journalisée ; l'offre Partenaire reste sans frais et s'attribue depuis la fiche d'une organisation (RG-FEE-04).
 - TVA des frais de service par trimestre et par pays d'événement, avec export CSV (`/admin/frais/export?trimestre=2026-T4`, RG-FEE-34).
 - Signaux de risque : nouvelle organisation avec un événement à prix élevé, taux de litiges anormal, nombreux remboursements.

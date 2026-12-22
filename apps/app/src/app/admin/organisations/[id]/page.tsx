@@ -1,4 +1,4 @@
-import { renewsWithMollie } from "@evoly/core";
+import { effectivePlan, renewsWithMollie } from "@evoly/core";
 import { formatDateTime, formatMoney } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { organizationSheet, requireStaff } from "@/server/platform";
 import {
   assignPlanAction,
-  extendTrialAction,
   featureFlagAction,
   deleteOrganizationAction,
   reactivateAction,
@@ -36,11 +35,8 @@ const RISK: Record<string, string> = {
 const ERREURS: Record<string, string> = {
   PLAN_MANAGED_BY_MOLLIE:
     "Cette organisation a un abonnement Mollie en cours : cochez « Résilier l'abonnement Mollie en cours » pour lui attribuer une autre offre (Evoly cessera de prélever).",
-  TRIAL_DAYS_INVALID: "Le nombre de jours doit être compris entre 1 et 90.",
   PLAN_UNTIL_PAST: "La date de fin doit être dans le futur.",
   PLAN_UNTIL_INVALID: "La date de fin n'est pas valide.",
-  PLAN_UNLIMITED:
-    "Cette organisation a déjà son offre sans limite de durée : il n'y a rien à prolonger. Pour la limiter, attribuez l'offre avec une date de fin.",
   DELETE_CONFIRMATION_MISMATCH:
     "Le nom saisi ne correspond pas à celui de l'organisation : rien n'a été supprimé.",
   DELETE_BLOCKED_UPCOMING_SALES:
@@ -67,6 +63,8 @@ export default async function OrganizationSheetPage({
   const admin = st.user.platformRole === "ADMIN";
   const eur = (v: number) => formatMoney(v, org.currency, "fr");
   const sub = org.subscription;
+  // nouveau modèle : une seule formule, gratuite, ou l'offre Partenaire attribuée par Evoly (RG-FEE-04)
+  const partner = effectivePlan(sub, new Date()) === "partner";
   return (
     <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
       <div className="mx-auto grid min-w-0 max-w-6xl gap-5">
@@ -114,7 +112,7 @@ export default async function OrganizationSheetPage({
           {[
             ["Commandes payées", String(sheet.sales.orders)],
             ["Ventes brutes", eur(sheet.sales.grossMinor)],
-            ["Commissions", eur(sheet.sales.commissionMinor)],
+            ["Frais de service", eur(sheet.sales.serviceFeeMinor)],
             [
               "Remboursements",
               `${sheet.refunds.count} · ${eur(sheet.refunds.amountMinor)}`,
@@ -125,22 +123,18 @@ export default async function OrganizationSheetPage({
             ],
             [
               "Offre",
-              sub
-                ? [
-                    `${sub.planId} · ${sub.status}`,
-                    sub.trialEndsAt
-                      ? `essai jusqu’au ${formatDateTime(sub.trialEndsAt, org.timezone, "fr", "short")}`
-                      : null,
-                    sub.currentPeriodEnd
-                      ? `période jusqu’au ${formatDateTime(sub.currentPeriodEnd, org.timezone, "fr", "short")}`
-                      : null,
-                    sub.billingProvider === "MOLLIE"
-                      ? `abonnement Mollie${sub.cancelAtPeriodEnd ? " résilié" : ""}`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "free",
+              [
+                partner
+                  ? "Partenaire (sans frais de service pour ses acheteurs)"
+                  : "Formule gratuite",
+                partner && sub?.currentPeriodEnd
+                  ? `jusqu’au ${formatDateTime(sub.currentPeriodEnd, org.timezone, "fr", "short")}`
+                  : null,
+                // ancien modèle : un abonnement encore prélevé par Mollie bloque l'attribution (RG-ADM-02)
+                renewsWithMollie(sub) ? "abonnement Mollie en cours" : null,
+              ]
+                .filter(Boolean)
+                .join(" · "),
             ],
             [
               "Mollie",
@@ -155,14 +149,6 @@ export default async function OrganizationSheetPage({
                     .filter(Boolean)
                     .join(" · ")
                 : "non relié",
-            ],
-            [
-              "Abonnement Mollie",
-              sub?.mollieCustomerId
-                ? [sub.mollieCustomerId, sub.paymentMethodLabel]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "aucun",
             ],
           ].map(([k, v]) => (
             <div key={k} className={card}>
@@ -218,23 +204,6 @@ export default async function OrganizationSheetPage({
               </p>
             ) : null}
             <form
-              action={extendTrialAction.bind(null, org.id)}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <input
-                name="days"
-                type="number"
-                min={1}
-                max={90}
-                defaultValue={14}
-                aria-label="Jours d’essai"
-                className={`${input} w-24`}
-              />
-              <button type="submit" className={btn}>
-                Prolonger l’essai Pro
-              </button>
-            </form>
-            <form
               action={assignPlanAction.bind(null, org.id)}
               className="flex flex-wrap items-center gap-2"
             >
@@ -243,11 +212,10 @@ export default async function OrganizationSheetPage({
                 aria-label="Offre attribuée"
                 className={input}
               >
-                <option value="pro">Pro</option>
-                <option value="free">Free</option>
                 <option value="partner">
-                  Partenaire (Pro offert, sans commission)
+                  Partenaire (sans frais de service pour ses acheteurs)
                 </option>
+                <option value="free">Formule gratuite</option>
               </select>
               <input
                 name="until"

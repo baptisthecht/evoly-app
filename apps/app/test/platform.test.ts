@@ -11,6 +11,7 @@ import {
   extendTrial,
   featureEnabled,
   organizationSheet,
+  platformDashboard,
   reactivateOrganization,
   setFeatureFlag,
   suspendOrganization,
@@ -201,6 +202,66 @@ describe("back-office Evoly (section 9.24)", () => {
     });
     expect(view).toMatchObject({ readOnly: true, supportView: true });
     expect(await findOrgContext(s.st.user.id, s.org.slug)).toBeNull(); // hors consultation : pas membre, aucune action possible
+  });
+
+  it("nouveau modèle : frais de service payés par les acheteurs (TVA comprise) au lieu des commissions, Mollie relié parmi les organisations actives", async () => {
+    const before = await platformDashboard();
+    const paid = async (
+      s: Awaited<ReturnType<typeof setup>>,
+      serviceFeeMinor: number,
+    ) =>
+      db.order.create({
+        data: {
+          reference: `EVO-${rid()}`,
+          organizationId: s.org.id,
+          eventId: s.event.id,
+          buyerEmail: `lea.${rid()}@exemple.be`,
+          buyerFirstName: "Léa",
+          buyerLastName: "Martin",
+          currency: "EUR",
+          subtotalMinor: 2000,
+          totalMinor: 2000,
+          serviceFeeMinor,
+          applicationFeeMinor: 0,
+          status: "PAID",
+          paidAt: new Date(),
+          feeSnapshot: {},
+          accessTokenHash: rid(),
+        },
+      });
+    const mollie = (organizationId: string, disconnectedAt: Date | null) =>
+      db.mollieAccount.create({
+        data: {
+          organizationId,
+          mollieOrganizationId: `org_${rid()}`,
+          refreshToken: "jeton-chiffre",
+          profileId: `pfl_${rid()}`,
+          profileStatus: "verified",
+          methods: ["bancontact"],
+          onboardingStatus: "COMPLETED",
+          canReceivePayments: true,
+          disconnectedAt,
+        },
+      });
+    const [linked, gone, none] = await Promise.all([setup(), setup(), setup()]);
+    await mollie(linked.org.id, null);
+    await mollie(gone.org.id, new Date()); // autorisation retirée : plus reliée
+    await paid(linked, 109);
+    await paid(linked, 149);
+    await paid(gone, 0); // offre Partenaire : aucun frais de service
+    await paid(none, 109);
+    const after = await platformDashboard();
+    expect(after).not.toHaveProperty("commissionMinor");
+    expect(after).not.toHaveProperty("subscriptions");
+    expect(after.serviceFeeMinor - before.serviceFeeMinor).toBe(367);
+    expect(after.grossMinor - before.grossMinor).toBe(8000);
+    expect(after.activeOrganizations - before.activeOrganizations).toBe(3);
+    expect(after.mollieLinked - before.mollieLinked).toBe(1);
+    expect((await organizationSheet(linked.org.id))?.sales).toEqual({
+      orders: 2,
+      grossMinor: 4000,
+      serviceFeeMinor: 258,
+    });
   });
 });
 

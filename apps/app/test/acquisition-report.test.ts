@@ -30,7 +30,7 @@ async function org(acquisition: Record<string, string> | null) {
 }
 
 describe("rapport d'acquisition de l'administration", () => {
-  it("entonnoir par source : organisations, publication, première vente, Pro ; conversions Google Ads : celles avec un identifiant de clic", async () => {
+  it("entonnoir par source : organisations, publication, première vente ; conversions Google Ads : celles avec un identifiant de clic", async () => {
     await db.promotion.updateMany({ data: { active: false } }); // les organisations naissent en Free
     const since = new Date(Date.now() - 1000);
     const campaign = `lancement-${rid()}`;
@@ -85,11 +85,6 @@ describe("rapport d'acquisition de l'administration", () => {
         },
       },
     });
-    await db.subscription.update({
-      where: { organizationId: a.id },
-      data: { planId: "pro", status: "ACTIVE" },
-    });
-
     const { rows, detail } = await acquisitionFunnel(since);
     expect(rows.find((r) => r.campaign === campaign)).toEqual({
       source: "google",
@@ -98,7 +93,6 @@ describe("rapport d'acquisition de l'administration", () => {
       organizations: 2,
       published: 1,
       firstSale: 1,
-      pro: 1,
     });
     const mine = detail.filter((d) => [a.id, b.id, c.id].includes(d.id));
     expect(mine.find((d) => d.id === c.id)).toMatchObject({
@@ -107,12 +101,10 @@ describe("rapport d'acquisition de l'administration", () => {
       campaign: "-",
       published: false,
       firstSaleAt: null,
-      pro: false,
       gclid: null,
     });
     expect(mine.find((d) => d.id === a.id)).toMatchObject({
       published: true,
-      pro: true,
       gclid,
     });
 

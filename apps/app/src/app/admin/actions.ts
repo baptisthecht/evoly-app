@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import {
   assignPlan,
   deleteOrganizationAsStaff,
-  extendTrial,
   reactivateOrganization,
   requireStaff,
   resendOrderEmail,
@@ -75,11 +74,6 @@ export async function reactivateAction(id: string) {
   revalidatePath(orgPath(id));
 }
 
-export async function extendTrialAction(id: string, form: FormData) {
-  const st = await requireStaff("ADMIN");
-  await tenter(id, () => extendTrial(st, id, Number(form.get("days"))));
-}
-
 export async function assignPlanAction(id: string, form: FormData) {
   const until = text(form, "until", 10);
   const st = await requireStaff("ADMIN");
@@ -87,11 +81,8 @@ export async function assignPlanAction(id: string, form: FormData) {
     assignPlan(
       st,
       id,
-      form.get("plan") === "free"
-        ? "free"
-        : form.get("plan") === "partner"
-          ? "partner"
-          : "pro",
+      // nouveau modèle : la formule gratuite, ou l'offre Partenaire (sans frais de service pour ses acheteurs)
+      form.get("plan") === "partner" ? "partner" : "free",
       until ? new Date(`${until}T23:59:59Z`) : null,
       {
         resilier: form.get("resilier") === "on",

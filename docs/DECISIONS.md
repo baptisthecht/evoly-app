@@ -256,6 +256,19 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   (`formatEventWhen`). Dans Compte > Sécurité, « sans mot de passe ni code par e-mail » : la double authentification
   reste demandée avec une clé (RG-AUTH-11).
 
+## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
+
+Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-office » de `UIUX/appli-charte/index.html`
+(branche de l'application), et le point 8 du nouveau modèle.
+
+- **Back-office, nouveau modèle** : « Frais de service (30 j) » (payés par les acheteurs, TVA comprise) à la place des
+  commissions, au tableau de bord comme sur la fiche ; « Mollie relié » compte, parmi les organisations actives, celles
+  dont le compte Mollie est relié et pas déconnecté ; plus d'abonnés Pro, d'essais ni d'impayés. La fiche propose
+  « Partenaire (sans frais de service pour ses acheteurs) » ou « Formule gratuite », sans essai à prolonger ; un
+  abonnement encore prélevé par Mollie reste signalé, parce qu'il bloque l'attribution (RG-ADM-02). Plus de colonne
+  « Pro » à l'acquisition. Les pages Offres sont retirées ; le code serveur des offres reste (`docs/OFFRES.md`).
+- Les signaux de risque gardent leurs trois règles (RG du 9.24) : les deux phrases de la maquette sont des exemples.
+
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 
 - **Modèle C** (« la lueur de la page de vente »), choisi parmi six modèles d'un même e-mail (`UIUX/emails-modeles.html`

@@ -12,7 +12,7 @@ const code = (secret: string, label: string) =>
     secret: OTPAuth.Secret.fromBase32(secret),
   }).generate();
 
-test("back-office : offre Partenaire d'une organisation abonnée par Mollie (message, pas de plantage), jours Pro offerts toujours là après rechargement (RG-ADM-02)", async ({
+test("back-office : offre Partenaire d'une organisation abonnée par Mollie (message, pas de plantage), puis attribuée et toujours là après rechargement (RG-ADM-02)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
@@ -48,14 +48,34 @@ test("back-office : offre Partenaire d'une organisation abonnée par Mollie (mes
     ),
   ).toBe("pro");
 
-  // sans abonnement payé : les jours Pro offerts restent après rechargement
+  // sans abonnement payé : l'offre Partenaire (sans frais de service pour ses acheteurs) reste après rechargement ;
+  // nouveau modèle : plus d'essai Pro ni d'offre Pro à attribuer
   sql(
     `update "Subscription" set "planId" = 'free', status = 'NONE', interval = null, "billingProvider" = null, "mollieCustomerId" = null, "mollieMandateId" = null, "trialEndsAt" = null, "currentPeriodEnd" = null where "organizationId" = '${orgId}'`,
   );
   await page.goto(appUrl(`/admin/organisations/${orgId}`));
-  await page.getByLabel("Jours d’essai").fill("14");
-  await page.getByRole("button", { name: "Prolonger l’essai Pro" }).click();
-  await expect(page.getByText(/pro · TRIALING · essai jusqu’au/)).toBeVisible();
+  const volumes = page.getByRole("region", { name: "Volumes" });
+  await expect(
+    volumes.getByText("Formule gratuite", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Offre attribuée").locator("option")).toHaveText(
+    [
+      "Partenaire (sans frais de service pour ses acheteurs)",
+      "Formule gratuite",
+    ],
+  );
+  await page.getByLabel("Offre attribuée").selectOption("partner");
+  await page.getByRole("button", { name: "Attribuer l’offre" }).click();
+  const offer = volumes.getByText(
+    "Partenaire (sans frais de service pour ses acheteurs)",
+    { exact: true },
+  );
+  await expect(offer).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/pro · TRIALING · essai jusqu’au/)).toBeVisible();
+  await expect(offer).toBeVisible();
+  expect(
+    sql(
+      `select "planId" from "Subscription" where "organizationId" = '${orgId}'`,
+    ),
+  ).toBe("partner");
 });

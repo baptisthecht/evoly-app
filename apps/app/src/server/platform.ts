@@ -180,7 +180,7 @@ export async function platformSearch(q: string) {
 
 const COUNTED = ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
 
-/** Fiche organisation : offre, abonnement, compte Mollie, événements, volumes, remboursements, litiges, journal d'audit. */
+/** Fiche organisation : offre, compte Mollie, événements, volumes, frais de service, remboursements, litiges, journal d'audit. */
 export async function organizationSheet(id: string, now = new Date()) {
   const org = await db.organization.findUnique({
     where: { id },
@@ -206,7 +206,7 @@ export async function organizationSheet(id: string, now = new Date()) {
     db.order.aggregate({
       where: { organizationId: id, status: { in: [...COUNTED] } },
       _count: true,
-      _sum: { totalMinor: true, applicationFeeMinor: true },
+      _sum: { totalMinor: true, serviceFeeMinor: true },
     }),
     db.refund.aggregate({
       where: {
@@ -276,7 +276,7 @@ export async function organizationSheet(id: string, now = new Date()) {
     sales: {
       orders: sales._count,
       grossMinor: sales._sum.totalMinor ?? 0,
-      commissionMinor: sales._sum.applicationFeeMinor ?? 0,
+      serviceFeeMinor: sales._sum.serviceFeeMinor ?? 0,
     },
     refunds: {
       count: refunds._count,
@@ -290,33 +290,22 @@ export async function organizationSheet(id: string, now = new Date()) {
   };
 }
 
-/** Tableau de bord : volumes, commissions, organisations actives, abonnements, taux de litiges et de remboursements. */
+/**
+ * Tableau de bord : volumes, frais de service payés par les acheteurs (TVA comprise), organisations actives et celles
+ * dont le compte Mollie est relié, taux de litiges et de remboursements.
+ */
 export async function platformDashboard(now = new Date()) {
   const d30 = new Date(now.getTime() - 30 * 86_400_000);
   const d90 = new Date(now.getTime() - 90 * 86_400_000);
-  const [
-    sales30,
-    active,
-    pro,
-    trialing,
-    pastDue,
-    paid90,
-    disputes90,
-    refunded90,
-  ] = await Promise.all([
+  const [sales30, active, paid90, disputes90, refunded90] = await Promise.all([
     db.order.aggregate({
       where: { status: { in: [...COUNTED] }, paidAt: { gte: d30 } },
-      _sum: { totalMinor: true, applicationFeeMinor: true },
+      _sum: { totalMinor: true, serviceFeeMinor: true },
       _count: true,
     }),
     db.order.groupBy({
       by: ["organizationId"],
       where: { status: { in: [...COUNTED] }, paidAt: { gte: d30 } },
-    }),
-    db.subscription.count({ where: { planId: "pro", status: "ACTIVE" } }),
-    db.subscription.count({ where: { planId: "pro", status: "TRIALING" } }),
-    db.subscription.count({
-      where: { planId: "pro", status: { in: ["PAST_DUE", "UNPAID"] } },
     }),
     db.order.count({
       where: { status: { in: [...COUNTED] }, paidAt: { gte: d90 } },
@@ -328,8 +317,14 @@ export async function platformDashboard(now = new Date()) {
         paidAt: { gte: d90 },
       },
     }),
-    Promise.resolve(null),
   ]);
+  // compte Mollie relié (autorisation donnée, pas retirée) parmi les organisations actives
+  const mollieLinked = await db.mollieAccount.count({
+    where: {
+      organizationId: { in: active.map((a) => a.organizationId) },
+      disconnectedAt: null,
+    },
+  });
   // signaux de risque : candidats trouvés par requêtes ciblées (exhaustif), puis règles de riskSignals (source unique)
   const [newHighPrice, paidBy, refundedBy, disputesBy] = await Promise.all([
     db.organization.findMany({
@@ -412,10 +407,10 @@ export async function platformDashboard(now = new Date()) {
     .filter((r) => r.risks.length > 0);
   return {
     grossMinor: sales30._sum.totalMinor ?? 0,
-    commissionMinor: sales30._sum.applicationFeeMinor ?? 0,
+    serviceFeeMinor: sales30._sum.serviceFeeMinor ?? 0,
     orders30: sales30._count,
     activeOrganizations: active.length,
-    subscriptions: { pro, trialing, pastDue },
+    mollieLinked,
     disputeRate: ratePercent(disputes90, paid90),
     refundRate: ratePercent(refunded90, paid90),
     risky,

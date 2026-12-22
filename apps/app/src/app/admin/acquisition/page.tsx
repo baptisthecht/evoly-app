@@ -27,13 +27,11 @@ export default async function AcquisitionPage({
       o: t.o + r.organizations,
       p: t.p + r.published,
       s: t.s + r.firstSale,
-      pro: t.pro + r.pro,
     }),
     {
       o: 0,
       p: 0,
       s: 0,
-      pro: 0,
     },
   );
   return (
@@ -66,8 +64,7 @@ export default async function AcquisitionPage({
       </header>
       <p className="text-sm">
         {total.o} organisations · {total.p} ont publié ({pct(total.p, total.o)})
-        · {total.s} ont vendu ({pct(total.s, total.o)}) · {total.pro} en Pro (
-        {pct(total.pro, total.o)})
+        · {total.s} ont vendu ({pct(total.s, total.o)})
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -79,7 +76,6 @@ export default async function AcquisitionPage({
               <th className="text-right">Organisations</th>
               <th className="text-right">Ont publié</th>
               <th className="text-right">Ont vendu</th>
-              <th className="text-right">Pro</th>
             </tr>
           </thead>
           <tbody>
@@ -97,9 +93,6 @@ export default async function AcquisitionPage({
                 </td>
                 <td className="text-right tabular-nums">
                   {r.firstSale} · {pct(r.firstSale, r.organizations)}
-                </td>
-                <td className="text-right tabular-nums">
-                  {r.pro} · {pct(r.pro, r.organizations)}
                 </td>
               </tr>
             ))}

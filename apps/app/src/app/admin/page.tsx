@@ -43,12 +43,6 @@ export default async function AdminHome({
               Back-office Evoly
             </h1>
             <Link
-              href="/admin/offres"
-              className="text-sm underline underline-offset-4"
-            >
-              Offres
-            </Link>
-            <Link
               href="/admin/acquisition"
               className="text-sm underline underline-offset-4"
             >
@@ -200,24 +194,26 @@ export default async function AdminHome({
             ) : null}
           </section>
         ) : null}
-        <section
-          className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6"
-          aria-label="Indicateurs"
-        >
+        <section className="grid gap-3 sm:grid-cols-3" aria-label="Indicateurs">
           {[
             ["Ventes (30 j)", eur(dash.grossMinor)],
-            ["Commissions (30 j)", eur(dash.commissionMinor)],
+            [
+              "Frais de service (30 j)",
+              eur(dash.serviceFeeMinor),
+              "payés par les acheteurs, TVA comprise",
+            ],
             ["Organisations actives", String(dash.activeOrganizations)],
             [
-              "Pro · essais · impayés",
-              `${dash.subscriptions.pro} · ${dash.subscriptions.trialing} · ${dash.subscriptions.pastDue}`,
+              "Mollie relié",
+              `${dash.mollieLinked} sur ${dash.activeOrganizations}`,
             ],
             ["Taux de litiges (90 j)", `${dash.disputeRate} %`],
             ["Taux de remboursements (90 j)", `${dash.refundRate} %`],
-          ].map(([k, v]) => (
+          ].map(([k, v, note]) => (
             <div key={k} className={card}>
               <p className="text-xs font-bold text-ink-muted">{k}</p>
               <p className="font-display text-2xl tabular-nums">{v}</p>
+              {note ? <p className="text-sm text-ink-muted">{note}</p> : null}
             </div>
           ))}
         </section>

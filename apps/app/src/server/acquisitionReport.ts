@@ -8,10 +8,9 @@ export interface AcquisitionRow {
   organizations: number;
   published: number;
   firstSale: number;
-  pro: number;
 }
 
-/** Organisations par source de leur première visite, et jusqu'où elles sont allées : publication, première vente, Pro. */
+/** Organisations par source de leur première visite, et jusqu'où elles sont allées : publication, première vente. */
 export async function acquisitionFunnel(since: Date) {
   const orgs = await db.organization.findMany({
     where: { deletedAt: null, createdAt: { gte: since } },
@@ -21,7 +20,6 @@ export async function acquisitionFunnel(since: Date) {
       slug: true,
       createdAt: true,
       acquisition: true,
-      subscription: { select: { planId: true, status: true } },
       events: {
         where: { status: { not: "DRAFT" } },
         select: { id: true },
@@ -57,15 +55,10 @@ export async function acquisitionFunnel(since: Date) {
       organizations: 0,
       published: 0,
       firstSale: 0,
-      pro: 0,
     };
-    const pro =
-      o.subscription?.planId === "pro" &&
-      ["TRIALING", "ACTIVE", "PAST_DUE"].includes(o.subscription.status);
     r.organizations += 1;
     r.published += o.events.length ? 1 : 0;
     r.firstSale += firstSale.has(o.id) ? 1 : 0;
-    r.pro += pro ? 1 : 0;
     rows.set(key, r);
     return {
       id: o.id,
@@ -77,7 +70,6 @@ export async function acquisitionFunnel(since: Date) {
       campaign,
       published: o.events.length > 0,
       firstSaleAt: firstSale.get(o.id) ?? null,
-      pro,
       gclid: a?.gclid ?? null,
     };
   });
