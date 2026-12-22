@@ -1,10 +1,11 @@
 import "server-only";
 import { effectivePlan, hasFeature } from "@evoly/core";
-import { inkOn, palette, readableAgainst } from "@evoly/ui";
 import { db } from "@/lib/db";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
 import { themeForEvent } from "../brand";
 import { getPlans } from "../plans";
+import { WHITE, ticketColors, type TicketColors } from "../ticketDesign/colors";
+import { initialOf } from "../ticketDesign/model";
 import { logoPixels } from "./images";
 
 /** Ce que la marque donne au pass, avec la règle de la page des billets et du PDF (RG-BRD-02, RG-BRD-03). */
@@ -21,23 +22,48 @@ export interface WalletBrandInput {
   page: string | null;
   /** Faux en Free : thème et logo d'Evoly. */
   branded: boolean;
+  /** Une marque est réglée (nom affiché, logo ou couleur, de la marque ou de l'événement) ; sinon le thème d'Evoly. */
+  custom: boolean;
   /** Mention « Billetterie Evoly », comme sur la page et le PDF. */
   poweredBy: boolean;
+  /** Police des titres de l'événement, sinon de la marque : sur le nom de l'événement seulement. */
+  headingFont: string | null;
+  /** Adresse de contact de l'organisation, affichée aux participants. */
+  contact: string | null;
 }
 
-/** Identité affichée par le pass Apple et le pass Google. */
+/**
+ * Logo de la marque sur le billet et les pass (maquette `UIUX/billets-wallet.html`) : sur sa pastille blanche, sauf un
+ * logo fait pour un fond foncé (un logo blanc, par exemple), qui ressort à même la couleur de l'événement. null : rien
+ * de lisible ni sur le blanc ni sur la couleur, la pastille prend l'initiale.
+ */
+export function logoPlacement(
+  rgba: Uint8Array,
+  band: string,
+): { chip: boolean } | null {
+  const onWhite = logoVisibleShare(rgba, WHITE);
+  if (onWhite === null) return null;
+  const onBand = logoVisibleShare(rgba, band) ?? 0;
+  if (onWhite >= 0.5 || onWhite >= onBand)
+    return onWhite > 0 ? { chip: true } : null;
+  return { chip: false };
+}
+
+/** Identité du billet PDF et des pass Apple et Google (maquette `UIUX/billets-wallet.html`). */
 export interface WalletIdentity {
   name: string;
-  /** Texte à côté du logo : le nom, sauf quand le logo de la marque le porte déjà. */
-  logoText: string | null;
-  /** Logo de la marque sur le pass ; null : celui d'Evoly (Free) ou aucun (Pro sans logo lisible). */
-  logoUrl: string | null;
-  evolyLogo: boolean;
-  /** Favicon de la marque ; null : l'icône d'Evoly (comme l'onglet du navigateur). */
+  /** Logo de la marque, sur sa pastille blanche (chip) ou à même la couleur ; null : l'initiale ou l'anneau d'Evoly. */
+  logo: { url: string; chip: boolean } | null;
+  /** Initiale de la pastille, sans logo. */
+  initial: string | null;
+  /** Aucune marque réglée : le thème d'Evoly, l'anneau de son logo dans la pastille (RG-BRD-03). */
+  evoly: boolean;
+  /** Favicon de la marque ; null : l'icône d'Evoly. */
   iconUrl: string | null;
-  background: string;
-  foreground: string;
-  label: string;
+  /** Couleur profonde tirée de la couleur de l'événement, ses libellés et l'aplat de Google. */
+  colors: TicketColors;
+  headingFont: string | null;
+  contact: string | null;
   poweredBy: boolean;
 }
 
@@ -50,6 +76,7 @@ export async function walletBrandInput(
     where: { id: organizationId },
     select: {
       name: true,
+      contactEmail: true,
       brand: {
         select: {
           displayName: true,
@@ -58,6 +85,7 @@ export async function walletBrandInput(
           primaryColor: true,
           accentColor: true,
           backgroundColor: true,
+          headingFont: true,
           hideEvolyBranding: true,
         },
       },
@@ -76,6 +104,7 @@ export async function walletBrandInput(
             primaryColor: true,
             accentColor: true,
             backgroundColor: true,
+            headingFont: true,
           },
         })
       : null;
@@ -89,10 +118,15 @@ export async function walletBrandInput(
     accent: theme?.accentColor ?? null,
     page: theme?.backgroundColor ?? null,
     branded,
+    custom:
+      branded &&
+      !!(brand?.displayName || brand?.logoUrl || theme?.primaryColor),
     poweredBy: !(
       hasFeature(features, "REMOVE_EVOLY_BRANDING") &&
       (org.brand?.hideEvolyBranding ?? false) // sans marque réglée, la mention Evoly reste (formule unique)
     ),
+    headingFont: theme?.headingFont ?? null,
+    contact: org.contactEmail ?? null,
   };
 }
 
@@ -126,38 +160,26 @@ export function logoVisibleShare(
 }
 
 /**
- * Couleurs et logo du pass. Fond : la couleur principale (charbon sans réglage) ; si moins de la moitié du logo y ressort,
- * le fond de la page, s'il y ressort mieux : le logo y est fait pour être lu. Texte charbon ou blanc (RG-BRD-01). Libellés :
- * la couleur d'accent (sinon principale, rose Evoly sans réglage), ajustée jusqu'à 4,5:1 sur le fond.
- * `logo` : pixels du logo de la marque, null s'il n'y en a pas ou s'il est illisible.
+ * Identité d'un billet : la couleur de l'événement (sinon de la marque, sinon le thème d'Evoly) en couleur profonde, le
+ * logo de la marque sur sa pastille s'il se lit, sinon l'initiale, sinon l'anneau d'Evoly sans marque (RG-BRD-02,
+ * RG-BRD-03). `logo` : pixels du logo de la marque, null s'il n'y en a pas ou s'il est illisible.
  */
 export function walletIdentity(
   b: WalletBrandInput,
   logo: Uint8Array | null,
 ): WalletIdentity {
-  const primary = (b.primary ?? palette.charbon).toUpperCase();
-  const page = (b.page ?? palette.creme).toUpperCase();
-  const onPrimary = logo ? logoVisibleShare(logo, primary) : null;
-  const logoUrl = b.branded && onPrimary !== null ? b.logoUrl : null;
-  const background =
-    logoUrl &&
-    onPrimary! < 0.5 &&
-    (logoVisibleShare(logo!, page) ?? 0) > onPrimary!
-      ? page
-      : primary;
+  const colors = ticketColors(b.primary, b.accent);
+  const placement =
+    b.branded && b.logoUrl && logo ? logoPlacement(logo, colors.from) : null;
   return {
     name: b.name,
-    logoText: logoUrl ? null : b.name,
-    logoUrl,
-    evolyLogo: !b.branded,
+    logo: placement ? { url: b.logoUrl!, chip: placement.chip } : null,
+    initial: initialOf(b.name),
+    evoly: !b.custom,
     iconUrl: b.branded ? b.iconUrl : null,
-    background,
-    foreground: inkOn(background),
-    label: readableAgainst(
-      b.accent ?? b.primary ?? palette.rose,
-      background,
-      4.5,
-    ),
+    colors,
+    headingFont: b.headingFont,
+    contact: b.contact,
     poweredBy: b.poweredBy,
   };
 }

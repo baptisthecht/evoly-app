@@ -1,6 +1,8 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { LOCALES } from "@evoly/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { appleRgb, ticketColors } from "@/server/ticketDesign/colors";
+import { ticketCopy } from "@/server/ticketDesign/copy";
 import type { WalletTicket } from "@/server/wallet/ticket";
 
 const conf = vi.hoisted(() => ({
@@ -16,44 +18,56 @@ const { googleCredentials, googleSaveUrl, googleWalletClaims } =
   await import("@/server/wallet/google");
 
 const b64 = (s: string) => Buffer.from(s).toString("base64");
+const nb = "\u00a0";
 const ticket = (over: Partial<WalletTicket> = {}): WalletTicket => ({
   ticketId: "t1",
   code: "CODE-QR",
-  shortCode: "AB12CD",
+  shortCode: "AB12CD34",
   typeName: "Table VIP",
+  priceMinor: 2200,
+  currency: "EUR",
   holder: "Léa Martin",
-  seat: "Rang C · 12",
+  seat: { row: "C", label: "12" },
+  table: null,
   reference: "EVO-ABC",
   eventId: "e1",
   title: "Gala",
   startsAt: new Date("2026-11-20T19:00:00Z"),
   endsAt: new Date("2026-11-21T01:00:00Z"),
-  when: "20 nov. 2026, 20:00",
-  place: "Salle des fêtes",
-  address: {
-    line: "Rue Haute 1",
+  doorsOpenAt: new Date("2026-11-20T18:30:00Z"),
+  timezone: "Europe/Brussels",
+  venue: {
+    locationType: "PHYSICAL",
+    locationName: "Salle des fêtes",
+    addressLine1: "Rue Haute 1",
     postalCode: "1000",
     city: "Bruxelles",
     country: "BE",
   },
+  refund: `Remboursable jusqu’au 13${nb}novembre 2026.`,
   organizationId: "org1",
   locale: "fr",
   brand: {
     name: "Club",
-    logoText: "Club",
-    logoUrl: null,
-    evolyLogo: true,
+    logo: null,
+    initial: "C",
+    evoly: false,
     iconUrl: null,
-    background: "#1B4D8C",
-    foreground: "#FFFFFF",
-    label: "#FFB8E8",
+    colors: ticketColors("#1B4D8C", null),
+    headingFont: null,
+    contact: "contact@club.example",
     poweredBy: true,
   },
+  valid: true,
+  void: null,
   ...over,
 });
 const dayAfter = (d: Date) =>
   new Date(d.getTime() + 24 * 3_600_000).toISOString();
 const keys = (fields: Array<{ key: string }>) => fields.map((f) => f.key);
+const field = (fields: Array<{ key: string }>, key: string) =>
+  fields.find((f) => f.key === key) as
+    { label?: string; value: string; textAlignment?: string } | undefined;
 const creds = {
   passTypeIdentifier: "pass.me.evoly.ticket",
   teamIdentifier: "TEAM123",
@@ -115,81 +129,248 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
     expect(applePassToken("t2")).not.toBe(applePassToken("t1"));
   });
 
-  it("billet complet : lieu, place et titulaire affichés, couleurs, dates et QR code justes", () => {
+  it("billet complet (maquette `UIUX/billets-wallet.html`) : la date en tête, le nom, l'heure, la ville et la place, puis le tarif, le prix et le titulaire", () => {
     const p = passJson(ticket(), creds);
-    expect(keys(p.eventTicket.secondaryFields)).toEqual(["when", "where"]);
-    expect(keys(p.eventTicket.auxiliaryFields)).toEqual([
-      "type",
-      "seat",
-      "holder",
+    const e = p.eventTicket;
+    expect(e.headerFields).toEqual([
+      { key: "date", label: "Date", value: `20${nb}nov.` },
     ]);
-    expect(
-      p.eventTicket.auxiliaryFields.find((f) => f.key === "seat"),
-    ).toMatchObject({ label: "PLACE", value: "Rang C · 12" });
+    expect(e.primaryFields).toEqual([{ key: "event", value: "Gala" }]);
+    expect(e.secondaryFields).toEqual([
+      { key: "time", label: "Heure", value: `20${nb}h` },
+      { key: "venue", label: "Lieu", value: "Bruxelles" },
+      {
+        key: "seat",
+        label: "Place",
+        value: "C · 12",
+        textAlignment: "PKTextAlignmentRight",
+      },
+    ]);
+    expect(e.auxiliaryFields).toEqual([
+      { key: "type", label: "Tarif", value: "Table VIP" },
+      { key: "price", label: "Prix", value: `22,00${nb}€` },
+      {
+        key: "holder",
+        label: "Titulaire",
+        value: "Léa Martin",
+        textAlignment: "PKTextAlignmentRight",
+      },
+    ]);
     expect(p).toMatchObject({
       serialNumber: "t1",
       passTypeIdentifier: creds.passTypeIdentifier,
       teamIdentifier: creds.teamIdentifier,
-      backgroundColor: "rgb(27, 77, 140)",
-      foregroundColor: "rgb(255, 255, 255)",
+      description: "Gala - Table VIP",
       relevantDate: "2026-11-20T19:00:00.000Z",
       expirationDate: dayAfter(ticket().endsAt),
       authenticationToken: applePassToken("t1"),
     });
-    expect(p.barcodes[0]).toMatchObject({
+    // le code groupé par quatre, comme sur le PDF
+    expect(p.barcodes![0]).toMatchObject({
       message: "CODE-QR",
-      altText: "AB12CD",
+      altText: `AB12${nb}CD34`,
       format: "PKBarcodeFormatQR",
     });
     expect(p.webServiceURL).toMatch(/\/api\/wallet\/apple$/);
     expect("voided" in p).toBe(false);
   });
 
-  it("billet minimal : sans lieu, place ni titulaire, ces lignes n'apparaissent pas", () => {
-    const p = passJson(ticket({ place: "", seat: null, holder: null }), creds);
-    expect(keys(p.eventTicket.secondaryFields)).toEqual(["when"]);
-    expect(keys(p.eventTicket.auxiliaryFields)).toEqual(["type"]);
+  it("le dos : tout en entier, dans l'ordre de la maquette, de l'événement à la mention d'Evoly", () => {
+    const back = passJson(ticket({ table: "Table 4" }), creds).eventTicket
+      .backFields;
+    expect(keys(back)).toEqual([
+      "event-back",
+      "when",
+      "doors",
+      "address",
+      "seat-back",
+      "table",
+      "type-back",
+      "holder-back",
+      "code",
+      "order",
+      "entrance",
+      "refund",
+      "organizer",
+      "evoly",
+    ]);
+    expect(field(back, "when")!.value).toBe(
+      `Vendredi 20${nb}novembre 2026, 20${nb}h`,
+    );
+    expect(field(back, "doors")!.value).toBe(`19${nb}h${nb}30`);
+    expect(field(back, "address")!.value).toBe(
+      "Salle des fêtes, Rue Haute 1, 1000 Bruxelles",
+    );
+    expect(field(back, "seat-back")!.value).toBe("Rang C · Place 12");
+    expect(field(back, "type-back")!.value).toBe(`Table VIP · 22,00${nb}€`);
+    expect(field(back, "code")!.value).toBe(`AB12${nb}CD34`);
+    expect(field(back, "refund")!.value).toBe(ticket().refund);
+    expect(back.find((f) => f.key === "organizer")).toEqual({
+      key: "organizer",
+      label: "Organisé par",
+      value: "Club\ncontact@club.example",
+      attributedValue:
+        'Club<br><a href="mailto:contact@club.example">contact@club.example</a>',
+    });
   });
 
-  it("billet désactivé : carte annulée", () => {
-    expect(passJson(ticket({ valid: false }), creds)).toMatchObject({
-      voided: true,
+  it("billet minimal : sans lieu, place, titulaire, portes ni conditions, ces lignes n'apparaissent pas ; gratuit, sans remboursement", () => {
+    const p = passJson(
+      ticket({
+        venue: {
+          locationType: "PHYSICAL",
+          locationName: null,
+          addressLine1: null,
+          postalCode: null,
+          city: null,
+          country: null,
+        },
+        seat: null,
+        holder: null,
+        doorsOpenAt: null,
+        priceMinor: 0,
+        brand: { ...ticket().brand, contact: null },
+      }),
+      creds,
+    );
+    const e = p.eventTicket;
+    expect(keys(e.secondaryFields)).toEqual(["time"]);
+    expect(e.secondaryFields[0]).not.toHaveProperty("textAlignment");
+    expect(keys(e.auxiliaryFields)).toEqual(["type", "price"]);
+    expect(field(e.auxiliaryFields, "price")!.value).toBe("Gratuit");
+    expect(keys(e.backFields)).toEqual([
+      "event-back",
+      "when",
+      "type-back",
+      "code",
+      "order",
+      "entrance",
+      "organizer",
+      "evoly",
+    ]);
+    expect(field(e.backFields, "organizer")).toEqual({
+      key: "organizer",
+      label: "Organisé par",
+      value: "Club",
     });
+  });
+
+  it("lieu : la ville, sinon le nom du lieu ; en ligne, pas de lieu ; au dos, l'adresse ou le lieu", () => {
+    const v = ticket().venue;
+    const sansVille = passJson(
+      ticket({ venue: { ...v, city: null } }),
+      creds,
+    ).eventTicket;
+    expect(field(sansVille.secondaryFields, "venue")!.value).toBe(
+      "Salle des fêtes",
+    );
+    const enLigne = passJson(
+      ticket({ venue: { ...v, locationType: "ONLINE" } }),
+      creds,
+    ).eventTicket;
+    expect(keys(enLigne.secondaryFields)).toEqual(["time", "seat"]);
+  });
+
+  it("billet désactivé : pass annulé, en gris, sans QR code, son état à la place du tarif et en tête du dos", () => {
+    const p = passJson(ticket({ valid: false, void: "RESOLD" }), creds);
+    expect(p).toMatchObject({ voided: true });
+    expect("barcodes" in p || "barcode" in p).toBe(false);
+    expect(p.eventTicket.auxiliaryFields).toEqual([
+      { key: "state", label: "État", value: "Billet désactivé · Revendu" },
+    ]);
+    expect(keys(p.eventTicket.backFields)[0]).toBe("state-back");
+    expect(keys(p.eventTicket.backFields)).not.toContain("entrance");
+    expect(keys(p.eventTicket.backFields)).not.toContain("refund");
+    // gris : rouge, vert et bleu égaux
+    const [r, g, b] = p.backgroundColor.match(/\d+/g)!.map(Number);
+    expect(r === g && g === b).toBe(true);
+    expect(
+      passJson(ticket({ valid: false, void: "MANUAL" }), creds).eventTicket
+        .auxiliaryFields[0]!.value,
+    ).toBe("Billet désactivé");
     expect("voided" in passJson(ticket({ valid: true }), creds)).toBe(false);
   });
 
-  it("marque (RG-BRD-02) : nom de l'organisateur, libellés dans sa couleur, rien à côté de son logo ; sans logo, son nom", () => {
-    const p = passJson(
+  it("marque (RG-BRD-02) : nom de l'organisateur, sa couleur en fond, libellés lisibles ; rien à côté de son logo, son nom sinon", () => {
+    const withLogo = passJson(
       ticket({
         brand: {
           ...ticket().brand,
           name: "Ondes Nocturnes",
-          logoText: null,
-          logoUrl: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
-          evolyLogo: false,
-          background: "#0E4D3A",
-          label: "#E8C15A",
+          logo: {
+            url: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
+            chip: true,
+          },
+          colors: ticketColors("#0E4D3A", "#E8C15A"),
           poweredBy: false,
         },
       }),
       creds,
     );
-    expect(p).toMatchObject({
+    expect(withLogo).toMatchObject({
       organizationName: "Ondes Nocturnes",
-      backgroundColor: "rgb(14, 77, 58)",
+      backgroundColor: appleRgb(ticketColors("#0E4D3A", "#E8C15A").from),
       foregroundColor: "rgb(255, 255, 255)",
-      labelColor: "rgb(232, 193, 90)",
+      labelColor: "rgb(232, 193, 90)", // l'accent de la marque, assez contrasté
     });
-    expect("logoText" in p).toBe(false);
-    expect(keys(p.eventTicket.backFields)).toEqual(["order", "code", "info"]);
+    expect("logoText" in withLogo).toBe(false);
+    expect(keys(withLogo.eventTicket.backFields)).not.toContain("evoly");
     expect(passJson(ticket(), creds)).toMatchObject({
       organizationName: "Club",
       logoText: "Club",
-      labelColor: "rgb(255, 184, 232)",
     });
+    // sans marque : l'encre d'Evoly et les libellés en rose
+    expect(
+      passJson(
+        ticket({
+          brand: { ...ticket().brand, colors: ticketColors(null, null) },
+        }),
+        creds,
+      ),
+    ).toMatchObject({ labelColor: "rgb(255, 61, 139)" });
   });
 
-  it("mention « Billetterie Evoly » au verso, comme sur la page et le PDF : dans les 7 langues, avec un lien", () => {
+  it("chaque libellé contraste à 4,5:1 au moins avec le fond, dans toutes les couleurs", () => {
+    const lum = (rgb: string) => {
+      const [r, g, b] = rgb
+        .match(/\d+/g)!
+        .map(Number)
+        .map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+      return (x! + 0.05) / (y! + 0.05);
+    };
+    for (const color of [
+      null,
+      "#1B4D8C",
+      "#FFD43B",
+      "#FFFFFF",
+      "#000000",
+      "#FF3D8B",
+      "#7C4DFF",
+      "#2E7D32",
+    ]) {
+      const p = passJson(
+        ticket({
+          brand: { ...ticket().brand, colors: ticketColors(color, null) },
+        }),
+        creds,
+      );
+      expect(ratio(p.labelColor, p.backgroundColor)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        ratio(p.foregroundColor, p.backgroundColor),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("mention « Propulsée par Evoly » au dos, comme sur la page et le PDF : dans les 7 langues, avec un lien", () => {
     const mentions = LOCALES.map(
       (locale) =>
         passJson(ticket({ locale }), creds).eventTicket.backFields.find(
@@ -202,18 +383,32 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
         '<a href="https://evoly.me">evoly.me</a>',
       );
     }
-    expect(mentions[0]!.value).toBe("Billetterie Evoly · evoly.me");
-    expect(new Set(mentions.map((m) => m.value)).size).toBe(LOCALES.length);
+    expect(mentions.map((m) => m.value)).toEqual(
+      LOCALES.map((l) => `${ticketCopy(l).poweredBy} · evoly.me`),
+    );
+    expect(mentions[0]!.value).toBe("Propulsée par Evoly · evoly.me");
+    // « Con Evoly » se dit pareil en espagnol et en italien
+    expect(new Set(mentions.map((m) => m.value)).size).toBe(LOCALES.length - 1);
   });
 
-  it("libellés dans la langue de l'acheteur, et toujours un libellé pour une autre langue", () => {
-    expect(
-      passJson(ticket({ locale: "en" }), creds).eventTicket.auxiliaryFields[1],
-    ).toMatchObject({ label: "SEAT" });
-    expect(
-      typeof passJson(ticket({ locale: "de" }), creds).eventTicket
-        .auxiliaryFields[1]!.label,
-    ).toBe("string");
+  it("libellés dans la langue de l'acheteur, dans les 7 langues, sans capitales forcées", () => {
+    const labels = LOCALES.map((locale) =>
+      passJson(ticket({ locale }), creds).eventTicket.secondaryFields.map(
+        (f) => f.label,
+      ),
+    );
+    expect(labels[1]).toEqual(["Time", "Venue", "Seat"]);
+    for (const l of labels) {
+      expect(l.every((x) => typeof x === "string" && x.length > 0)).toBe(true);
+      expect(l.some((x) => x === x!.toUpperCase())).toBe(false);
+    }
+    expect(new Set(labels.map((l) => l.join())).size).toBeGreaterThan(4);
+  });
+
+  it("pass de démonstration : sans service de mise à jour", () => {
+    const p = passJson(ticket(), creds, { webService: false });
+    expect("webServiceURL" in p).toBe(false);
+    expect("authenticationToken" in p).toBe(false);
   });
 });
 
@@ -221,12 +416,10 @@ describe("carte Google Wallet (US-POST-03)", () => {
   const g = { issuerId: "3388", serviceAccountEmail: "wallet@evoly.iam" };
   const now = new Date("2026-10-18T12:00:00Z");
 
-  it("billet complet : lieu et adresse composée, titulaire, place numérotée, QR code et expiration", () => {
+  it("billet complet : lieu, adresse, portes, titulaire, place, QR code, détails et expiration", () => {
     const c = googleWalletClaims(ticket(), g, "https://club.evoly.me", now);
     const cls = c.payload.eventTicketClasses[0]!;
-    const obj = c.payload.eventTicketObjects[0]! as Record<string, unknown> & {
-      seatInfo?: { seat: { defaultValue: { value: string } } };
-    };
+    const obj = c.payload.eventTicketObjects[0]!;
     expect(c).toMatchObject({
       iss: g.serviceAccountEmail,
       aud: "google",
@@ -237,99 +430,155 @@ describe("carte Google Wallet (US-POST-03)", () => {
     expect(cls).toMatchObject({
       id: "3388.evoly_event_e1",
       issuerName: "Club",
-      hexBackgroundColor: "#1B4D8C",
+      hexBackgroundColor: ticketColors("#1B4D8C", null).google.background,
+      eventName: { defaultValue: { language: "fr", value: "Gala" } },
+      // heures locales de l'événement : Google les affiche telles quelles
+      dateTime: {
+        start: "2026-11-20T20:00:00+01:00",
+        end: "2026-11-21T02:00:00+01:00",
+        doorsOpen: "2026-11-20T19:30:00+01:00",
+      },
     });
     expect(cls.venue).toMatchObject({
-      name: { defaultValue: { value: "Salle des fêtes" } },
-      address: { defaultValue: { value: "Rue Haute 1, 1000 Bruxelles, BE" } },
+      name: { defaultValue: { value: "Salle des fêtes, Bruxelles" } },
+      address: {
+        defaultValue: { value: "Salle des fêtes, Rue Haute 1, 1000 Bruxelles" },
+      },
     });
     expect(obj).toMatchObject({
       id: "3388.evoly_ticket_t1",
       classId: "3388.evoly_event_e1",
       state: "ACTIVE",
       ticketHolderName: "Léa Martin",
-      barcode: { type: "QR_CODE", value: "CODE-QR", alternateText: "AB12CD" },
+      ticketType: { defaultValue: { value: "Table VIP" } },
+      seatInfo: {
+        row: { defaultValue: { value: "C" } },
+        seat: { defaultValue: { value: "12" } },
+      },
+      barcode: {
+        type: "QR_CODE",
+        value: "CODE-QR",
+        alternateText: `AB12${nb}CD34`,
+      },
       reservationInfo: { confirmationCode: "EVO-ABC" },
       validTimeInterval: { end: { date: dayAfter(ticket().endsAt) } },
     });
-    expect(obj.seatInfo!.seat.defaultValue.value).toBe("Rang C · 12"); // comme sur la carte Apple
+    expect(obj.textModulesData).toEqual([
+      { id: "type", header: "Tarif", body: `Table VIP · 22,00${nb}€` },
+      {
+        id: "entrance",
+        header: "À l’entrée",
+        body: `Chaque QR code n’est accepté qu’une fois${nb}: ne le partagez pas.`,
+      },
+      { id: "refund", header: "Remboursement", body: ticket().refund },
+      {
+        id: "organizer",
+        header: "Organisé par",
+        body: "Club · contact@club.example",
+      },
+    ]);
   });
 
-  it("adresse incomplète : ce qui est connu, sinon le nom du lieu ; sans lieu, pas de lieu", () => {
+  it("adresse incomplète : ce qui est connu ; sans lieu, pas de lieu ; gratuit, sans remboursement", () => {
+    const v = ticket().venue;
     const partial = googleWalletClaims(
-      ticket({
-        address: {
-          line: null,
-          postalCode: "1000",
-          city: "Bruxelles",
-          country: null,
-        },
-      }),
+      ticket({ venue: { ...v, addressLine1: null } }),
       g,
       "https://x",
       now,
     );
     expect(
       partial.payload.eventTicketClasses[0]!.venue!.address.defaultValue.value,
-    ).toBe("1000 Bruxelles");
+    ).toBe("Salle des fêtes, 1000 Bruxelles");
     const none = googleWalletClaims(
       ticket({
-        address: { line: null, postalCode: null, city: null, country: null },
+        venue: {
+          locationType: "PHYSICAL",
+          locationName: null,
+          addressLine1: null,
+          postalCode: null,
+          city: null,
+          country: null,
+        },
+        priceMinor: 0,
+        doorsOpenAt: null,
       }),
       g,
       "https://x",
       now,
-    );
+    ).payload;
+    expect("venue" in none.eventTicketClasses[0]!).toBe(false);
+    expect("doorsOpen" in none.eventTicketClasses[0]!.dateTime).toBe(false);
     expect(
-      none.payload.eventTicketClasses[0]!.venue!.address.defaultValue.value,
-    ).toBe("Salle des fêtes");
-    expect(
-      "venue" in
-        googleWalletClaims(ticket({ place: "" }), g, "https://x", now).payload
-          .eventTicketClasses[0]!,
-    ).toBe(false);
+      none.eventTicketObjects[0]!.textModulesData.map((m) => m.id),
+    ).toEqual(["type", "entrance", "organizer"]);
   });
 
-  it("marque (RG-BRD-02) : nom, couleur, logo rond et logo large de l'organisateur ; sans marque, le logo rond d'Evoly", () => {
-    const free = googleWalletClaims(ticket(), g, "https://x", now).payload
-      .eventTicketClasses[0]!;
-    expect(free).toMatchObject({
+  it("billet désactivé : carte grise, sans QR code, son état en tête des détails", () => {
+    const obj = googleWalletClaims(
+      ticket({ valid: false, void: "REFUNDED" }),
+      g,
+      "https://x",
+      now,
+    ).payload.eventTicketObjects[0]! as Record<string, unknown> & {
+      textModulesData: Array<{ id: string; body: string }>;
+      hexBackgroundColor?: string;
+    };
+    expect("barcode" in obj).toBe(false);
+    expect(obj.hexBackgroundColor).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    expect(obj.textModulesData[0]).toMatchObject({
+      id: "state",
+      body: "Billet désactivé · Remboursé",
+    });
+    expect(obj.textModulesData.map((m) => m.id)).not.toContain("entrance");
+    expect(obj.textModulesData.map((m) => m.id)).not.toContain("refund");
+  });
+
+  it("marque (RG-BRD-02) : nom, couleur et logo rond de l'organisateur (son favicon, sinon son initiale) ; sans marque, l'anneau d'Evoly", () => {
+    const cls = (over: Partial<WalletTicket>) =>
+      googleWalletClaims(ticket(over), g, "https://x", now).payload
+        .eventTicketClasses[0]!;
+    const initial = cls({});
+    expect(initial).toMatchObject({
       issuerName: "Club",
-      hexBackgroundColor: "#1B4D8C",
       logo: {
-        sourceUri: {
-          uri: expect.stringMatching(/\/api\/wallet\/images\/evoly\.png$/),
-        },
         contentDescription: { defaultValue: { language: "fr", value: "Club" } },
       },
     });
-    expect("wideLogo" in free).toBe(false);
-    const pro = googleWalletClaims(
-      ticket({
-        organizationId: "cmorg0000001",
+    expect(initial.logo.sourceUri.uri).toMatch(
+      new RegExp(
+        `/api/wallet/images/initial-43-${ticketColors("#1B4D8C", null).chipInk.slice(1).toLowerCase()}\\.png$`,
+      ),
+    );
+    expect("wideLogo" in initial).toBe(false);
+    expect(
+      cls({
         brand: {
           ...ticket().brand,
-          name: "Ondes Nocturnes",
-          logoText: null,
-          logoUrl: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
-          iconUrl: "https://files.evoly.me/orgs/cmorg0000001/favicon-b.png",
-          evolyLogo: false,
-          background: "#0E4D3A",
+          evoly: true,
+          colors: ticketColors(null, null),
         },
-      }),
-      g,
-      "https://x",
-      now,
-    ).payload.eventTicketClasses[0]!;
+      }).logo.sourceUri.uri,
+    ).toMatch(/\/api\/wallet\/images\/evoly\.png$/);
+    const pro = cls({
+      organizationId: "cmorg0000001",
+      brand: {
+        ...ticket().brand,
+        name: "Ondes Nocturnes",
+        logo: {
+          url: "https://files.evoly.me/orgs/cmorg0000001/logo-a.png",
+          chip: true,
+        },
+        iconUrl: "https://files.evoly.me/orgs/cmorg0000001/favicon-b.png",
+        colors: ticketColors("#0E4D3A", null),
+      },
+    });
     expect(pro).toMatchObject({
       issuerName: "Ondes Nocturnes",
-      hexBackgroundColor: "#0E4D3A",
+      hexBackgroundColor: "#0e4d3a", // la couleur exacte, assez sombre pour le texte blanc de Google
     });
     expect(pro.logo.sourceUri.uri).toMatch(
       /\/api\/wallet\/images\/cmorg0000001-logo-[0-9a-f]{12}\.png$/,
-    );
-    expect(pro.wideLogo!.sourceUri.uri).toMatch(
-      /\/api\/wallet\/images\/cmorg0000001-wide-[0-9a-f]{12}\.png$/,
     );
   });
 
@@ -341,11 +590,11 @@ describe("carte Google Wallet (US-POST-03)", () => {
       {
         id: "evoly",
         uri: "https://evoly.me",
-        description: "Billetterie Evoly",
+        description: "Propulsée par Evoly · evoly.me",
       },
     ]);
-    expect(links({ locale: "nl" })[0]!.description).toBe(
-      "Ticketverkoop door Evoly",
+    expect(links({ locale: "nl" })[0]!.description).toMatch(
+      /Evoly · evoly\.me$/,
     );
     expect(links({ brand: { ...ticket().brand, poweredBy: false } })).toEqual(
       [],

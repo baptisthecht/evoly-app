@@ -1,9 +1,17 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { effectiveEnd } from "@evoly/core";
-import { formatDateTime, toLocale, type Locale } from "@evoly/i18n";
+import { toLocale, type Locale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { findOrderIdByToken } from "../checkout";
+import type { VoidReason } from "../ticketDesign/copy";
+import {
+  holderName,
+  refundText,
+  voidReasonOf,
+  type Seat,
+  type Venue,
+} from "../ticketDesign/model";
 import { walletIdentityFor, type WalletIdentity } from "./identity";
 
 export interface WalletTicket {
@@ -11,27 +19,30 @@ export interface WalletTicket {
   code: string;
   shortCode: string;
   typeName: string;
+  /** Prix payé pour le billet, sans frais de service ; 0 : gratuit. */
+  priceMinor: number;
+  currency: string;
   holder: string | null;
-  seat: string | null;
+  seat: Seat | null;
+  table: string | null;
   reference: string;
   eventId: string;
   title: string;
   startsAt: Date;
   endsAt: Date;
-  when: string;
-  place: string;
-  address: {
-    line: string | null;
-    postalCode: string | null;
-    city: string | null;
-    country: string | null;
-  };
+  doorsOpenAt: Date | null;
+  timezone: string;
+  venue: Venue & { country: string | null };
+  /** Conditions de remboursement de l'événement, comme sa page les annonce. */
+  refund: string | null;
   organizationId: string;
   locale: Locale;
   /** Nom, logo, icône et couleurs de l'organisateur, comme la page des billets et le PDF (RG-BRD-02). */
   brand: WalletIdentity;
   /** faux : billet désactivé, son pass est annulé (RG-POST-04) */
   valid?: boolean;
+  /** Raison pour laquelle le billet ne vaut plus (celle du scanner). */
+  void?: VoidReason | null;
 }
 
 /** US-POST-03 : données d'un billet valable, trouvé par le lien personnel de l'acheteur (jamais par son seul identifiant). */
@@ -61,6 +72,7 @@ export async function walletTicketById(
           buyerLocale: true,
           organizationId: true,
           status: true,
+          currency: true,
         },
       },
       event: {
@@ -69,12 +81,16 @@ export async function walletTicketById(
           title: true,
           startsAt: true,
           endsAt: true,
+          doorsOpenAt: true,
           timezone: true,
+          locationType: true,
           locationName: true,
           city: true,
           addressLine1: true,
           postalCode: true,
           country: true,
+          refundPolicy: true,
+          refundDeadlineAt: true,
         },
       },
     },
@@ -82,34 +98,41 @@ export async function walletTicketById(
   if (!t) return null;
   const brand = await walletIdentityFor(t.order.organizationId, t.event.id);
   const locale = toLocale(t.order.buyerLocale); // langue de l'acheteur, comme ses billets en PDF
+  const valid =
+    ["VALID", "CHECKED_IN"].includes(t.status) &&
+    ["PAID", "PARTIALLY_REFUNDED"].includes(t.order.status);
+  const e = t.event;
   return {
     ticketId: t.id,
     code: t.code,
     shortCode: t.shortCode,
     typeName: t.ticketType.name,
-    holder: t.holderFirstName
-      ? `${t.holderFirstName} ${t.holderLastName ?? ""}`.trim()
-      : null,
-    seat: t.seat ? `${t.seat.row.name} · ${t.seat.label}` : null,
+    priceMinor: t.faceValueMinor,
+    currency: t.order.currency,
+    holder: holderName(t.holderFirstName, t.holderLastName),
+    seat: t.seat ? { row: t.seat.row.name, label: t.seat.label } : null,
+    table: t.tableLabel ?? null,
     reference: t.order.reference,
-    eventId: t.event.id,
-    title: t.event.title,
-    startsAt: t.event.startsAt,
-    endsAt: effectiveEnd(t.event.startsAt, t.event.endsAt),
-    when: formatDateTime(t.event.startsAt, t.event.timezone, locale, "long"),
-    place: [t.event.locationName, t.event.city].filter(Boolean).join(", "),
-    address: {
-      line: t.event.addressLine1,
-      postalCode: t.event.postalCode,
-      city: t.event.city,
-      country: t.event.country,
+    eventId: e.id,
+    title: e.title,
+    startsAt: e.startsAt,
+    endsAt: effectiveEnd(e.startsAt, e.endsAt),
+    doorsOpenAt: e.doorsOpenAt,
+    timezone: e.timezone,
+    venue: {
+      locationType: e.locationType,
+      locationName: e.locationName,
+      addressLine1: e.addressLine1,
+      postalCode: e.postalCode,
+      city: e.city,
+      country: e.country,
     },
+    refund: refundText(e.refundPolicy, e.refundDeadlineAt, e.timezone, locale),
     organizationId: t.order.organizationId,
     locale,
     brand,
-    valid:
-      ["VALID", "CHECKED_IN"].includes(t.status) &&
-      ["PAID", "PARTIALLY_REFUNDED"].includes(t.order.status),
+    valid,
+    void: valid ? null : (voidReasonOf(t.status, t.voidReason) ?? "OTHER"),
   };
 }
 
@@ -120,17 +143,24 @@ export function walletFingerprint(
   return createHash("sha256")
     .update(
       JSON.stringify([
+        2, // version du dessin : la nouvelle charte (22 décembre 2026) renvoie chaque pass une fois
         t.title,
         t.startsAt.toISOString(),
         t.endsAt.toISOString(),
-        t.when,
-        t.place,
-        t.address,
+        t.doorsOpenAt?.toISOString() ?? null,
+        t.timezone,
+        t.venue,
         t.typeName,
+        t.priceMinor,
+        t.currency,
         t.holder,
         t.seat,
+        t.table,
+        t.refund,
+        t.locale,
         t.brand,
         t.valid,
+        t.void ?? null,
       ]),
     )
     .digest("hex");

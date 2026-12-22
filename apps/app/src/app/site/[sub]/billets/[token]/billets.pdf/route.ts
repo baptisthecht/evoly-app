@@ -20,6 +20,11 @@ export async function GET(
         include: {
           organization: { select: { name: true } },
           event: true,
+          // options achetées sans billet : listées sur leur page de retrait, comme dans le PDF joint à l'e-mail
+          options: {
+            include: { option: { select: { name: true } } },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          },
           tickets: {
             include: {
               ticketType: { select: { name: true } },

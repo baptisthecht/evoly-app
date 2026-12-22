@@ -12,6 +12,7 @@ tableau de bord ; les décisions sont dans [`docs/DECISIONS.md`](../docs/DECISIO
 | `pages-a3.html`              | A3 sur Événements, vue d'ensemble d'un événement, Commandes, Tarifs avec une fenêtre, Réglages, téléphone                              |
 | `pages-a3-suite.html`        | A3 sur Finances, Marketing (campagnes), Équipe (membres et rôles)                                                                      |
 | `wallet-pass.html`           | Pass Apple Wallet et Google Wallet aux couleurs de l'organisateur (21 novembre 2026, option B retenue)                                 |
+| `billets-wallet.html`        | Billets PDF, pass Apple Wallet et Google Wallet dans la nouvelle charte (22 décembre 2026, validée ; remplace `wallet-pass.html`)      |
 | `facture.html`               | Facture Pro en PDF : feuille blanche, filets fins, vrai logo (13 décembre 2026, variante sobre retenue)                                |
 | `frais-de-service.html`      | Frais de service payés par l'acheteur : achat, e-mail, organisateur, site (13 décembre 2026, à valider)                                |
 | `page-accueil.html`          | Page d'accueil complète, validée le 19 décembre 2026 : haut de page (17 décembre), sections dans l'ordre allégé                        |

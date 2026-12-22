@@ -99,14 +99,23 @@ describe("Apple Wallet et Google Wallet (US-POST-03)", () => {
     const p = await purchase();
     const t = (await walletTicket(p.token, p.tickets[0]!.id))!;
     const files = unzipSync(await buildPkpass(t, apple));
-    // organisation sans marque réglée : pas de logo, son nom en texte sur le pass (formule unique)
+    // organisation sans marque réglée : le fond, la date en grand, l'anneau d'Evoly en pastille et son nom à côté
     expect(Object.keys(files).sort()).toEqual([
+      "background.png",
+      "background@2x.png",
+      "background@3x.png",
       "icon.png",
       "icon@2x.png",
       "icon@3x.png",
+      "logo.png",
+      "logo@2x.png",
+      "logo@3x.png",
       "manifest.json",
       "pass.json",
       "signature",
+      "thumbnail.png",
+      "thumbnail@2x.png",
+      "thumbnail@3x.png",
     ]);
     const manifest = JSON.parse(strFromU8(files["manifest.json"]!)) as Record<
       string,

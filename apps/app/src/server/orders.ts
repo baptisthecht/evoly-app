@@ -5,7 +5,7 @@ import { notifyNewOrder, notifySalesMilestone } from "./notifications";
 import { qualifyReferral } from "./referrals";
 import { effectiveEnd, optionLineName, vatIncluded } from "@evoly/core";
 import { env } from "@/lib/env";
-import { pick, toLocale } from "@evoly/i18n";
+import { toLocale } from "@evoly/i18n";
 import {
   formatDate,
   formatDateTime,
@@ -24,15 +24,27 @@ import { sendEmail } from "./email/send";
 import { orderConfirmationEmail, ticketsLookupEmail } from "./email/templates";
 import { eventIcs } from "./calendar";
 import { settleResale } from "./resale";
-import { buildTicketsPdf } from "./ticketsPdf";
-import { emailBrandFor, logoBytes } from "./email/brand";
+import { buildTicketsPdf, type TicketsPdfInput } from "./ticketsPdf";
+import { ticketColors } from "./ticketDesign/colors";
+import type { RefundPolicy } from "./ticketDesign/copy";
+import {
+  holderName,
+  initialOf,
+  priceText,
+  refundText,
+  venueAddress,
+  venueShort,
+  voidReasonOf,
+  type Venue,
+} from "./ticketDesign/model";
+import { logoPlacement, walletBrandInput } from "./wallet/identity";
+import { logoPixels, pdfLogo } from "./wallet/images";
+import { emailBrandFor } from "./email/brand";
 import { organizationPublicUrl } from "./urls";
 import { safeError } from "@/lib/redact";
 import { markWaitlistPurchased } from "./waitlist";
 import { flagIfNameMatches } from "./blockedBuyers";
 import { createBytesCache } from "@/lib/bytesCache";
-import { themeForEvent } from "./brand";
-import { inkOn } from "@evoly/ui";
 import {
   captureFunnelEvent,
   organizationCreator,
@@ -159,93 +171,22 @@ export async function sendOrderConfirmation(
   });
 }
 
-/** Page de retrait des options achetées sans billet (RG-OPT-03). */
-const OPTIONS_PASS: Record<Locale, string> = {
-  fr: "Retrait des options",
-  en: "Add-ons pickup",
-  nl: "Afhalen van opties",
-  de: "Abholung der Optionen",
-  es: "Recogida de opciones",
-  it: "Ritiro delle opzioni",
-  pt: "Levantamento das opções",
-};
-
-const PDF_LABELS = {
-  fr: {
-    ticket: (i: number, n: number) => `Billet ${i} sur ${n}`,
-    holder: "Titulaire",
-    reference: "Commande",
-    entrance:
-      "Présentez ce billet à l’entrée, imprimé ou sur votre téléphone. Chaque QR code n’est accepté qu’une fois : ne le partagez pas.",
-    poweredBy: "Billetterie Evoly",
-  },
-  en: {
-    ticket: (i: number, n: number) => `Ticket ${i} of ${n}`,
-    holder: "Holder",
-    reference: "Order",
-    entrance:
-      "Show this ticket at the entrance, printed or on your phone. Each QR code is accepted only once: don’t share it.",
-    poweredBy: "Evoly ticketing",
-  },
-  es: {
-    ticket: (i: number, n: number) => `Entrada ${i} de ${n}`,
-    holder: "Titular",
-    reference: "Pedido",
-    entrance:
-      "Presenta esta entrada en el acceso, impresa o en tu móvil. Cada código QR solo se acepta una vez: no lo compartas.",
-    poweredBy: "Venta de entradas Evoly",
-  },
-  de: {
-    ticket: (i: number, n: number) => `Ticket ${i} von ${n}`,
-    holder: "Inhaber",
-    reference: "Bestellung",
-    entrance:
-      "Zeigen Sie dieses Ticket am Eingang vor, ausgedruckt oder auf dem Handy. Jeder QR-Code wird nur einmal akzeptiert: Geben Sie ihn nicht weiter.",
-    poweredBy: "Ticketing von Evoly",
-  },
-  it: {
-    ticket: (i: number, n: number) => `Biglietto ${i} di ${n}`,
-    holder: "Titolare",
-    reference: "Ordine",
-    entrance:
-      "Mostra questo biglietto all’ingresso, stampato o sul telefono. Ogni codice QR viene accettato una sola volta: non condividerlo.",
-    poweredBy: "Biglietteria Evoly",
-  },
-  pt: {
-    ticket: (i: number, n: number) => `Bilhete ${i} de ${n}`,
-    holder: "Titular",
-    reference: "Encomenda",
-    entrance:
-      "Apresente este bilhete à entrada, impresso ou no telemóvel. Cada código QR só é aceite uma vez: não o partilhe.",
-    poweredBy: "Bilheteira Evoly",
-  },
-  nl: {
-    ticket: (i: number, n: number) => `Ticket ${i} van ${n}`,
-    holder: "Houder",
-    reference: "Bestelling",
-    entrance:
-      "Toon dit ticket aan de ingang, afgedrukt of op je telefoon. Elke QR-code wordt maar één keer aanvaard: deel hem niet.",
-    poweredBy: "Ticketverkoop door Evoly",
-  },
-} as const;
-
-/** PDF des billets d'une commande payée (une page par billet). */
+/** PDF des billets d'une commande : une page par billet, et la page de retrait des options achetées sans billet. */
 export async function ticketsPdfFor(
   order: {
     reference: string;
-    /** Style propre à l'événement (Pro) appliqué aux billets. */
+    currency: string;
+    /** Style propre à l'événement appliqué aux billets. */
     eventId?: string;
     organizationId?: string;
     organization: { name: string };
-    event: {
+    event: Venue & {
       title: string;
       startsAt: Date;
       timezone: string;
-      locationType: string;
-      locationName: string | null;
-      addressLine1: string | null;
-      postalCode: string | null;
-      city: string | null;
+      doorsOpenAt?: Date | null;
+      refundPolicy?: RefundPolicy;
+      refundDeadlineAt?: Date | null;
     };
     tickets: Array<{
       code: string;
@@ -253,6 +194,9 @@ export async function ticketsPdfFor(
       holderFirstName: string | null;
       holderLastName: string | null;
       ticketType: { name: string };
+      /** Prix payé pour le billet, sans frais de service. */
+      faceValueMinor: number;
+      tableLabel?: string | null;
       status?: string;
       voidReason?: string | null;
       seat?: { label: string; row: { name: string } } | null;
@@ -271,110 +215,101 @@ export async function ticketsPdfFor(
   locale: Locale,
 ): Promise<Uint8Array> {
   const e = order.event;
-  const brand = order.organizationId
-    ? await emailBrandFor(order.organizationId)
+  const b = order.organizationId
+    ? await walletBrandInput(order.organizationId, order.eventId ?? null)
     : null;
-  // style des billets (Pro) : celui de l'événement, réglage par réglage, sinon celui de la marque
-  const theme =
-    brand && order.organizationId
-      ? themeForEvent(
-          await db.organizationBrand.findUnique({
-            where: { organizationId: order.organizationId },
-            select: { primaryColor: true, headingFont: true, bodyFont: true },
-          }),
-          order.eventId
-            ? await db.event.findUnique({
-                where: { id: order.eventId },
-                select: {
-                  primaryColor: true,
-                  headingFont: true,
-                  bodyFont: true,
-                },
-              })
-            : null,
+  const name = b?.name ?? order.organization.name;
+  const color = b?.primary ?? null;
+  const accent = b?.accent ?? null;
+  // le logo de la marque, sur sa pastille blanche ou à même la couleur (logo blanc) ; illisible : l'initiale
+  const logoFile = b?.logoUrl ? await pdfLogo(b.logoUrl) : null;
+  const placement =
+    logoFile && b?.logoUrl
+      ? await logoPixels(b.logoUrl).then((px) =>
+          px ? logoPlacement(px, ticketColors(color, accent).from) : null,
         )
       : null;
-  const primary = theme?.primaryColor ?? brand?.primary ?? null;
-  const input: Parameters<typeof buildTicketsPdf>[0] = {
-    brand: brand
-      ? {
-          primary,
-          primaryInk: primary ? inkOn(primary) : brand.primaryInk,
-          logo: await logoBytes(brand.logoUrl),
-          showPoweredBy: brand.showPoweredBy,
-        }
-      : undefined,
-    fonts: theme
-      ? { heading: theme.headingFont, body: theme.bodyFont }
-      : undefined,
-    organizationName: order.organization.name,
-    eventTitle: e.title,
-    when: formatDateTime(e.startsAt, e.timezone, locale),
-    where:
-      e.locationType === "ONLINE"
-        ? null
-        : [
-            e.locationName,
-            e.addressLine1,
-            [e.postalCode, e.city].filter(Boolean).join(" "),
-          ]
-            .filter(Boolean)
-            .join(", "),
+  const nb = "\u00a0";
+  const input: TicketsPdfInput = {
+    locale,
+    brand: {
+      name,
+      color,
+      accent,
+      logo:
+        logoFile && placement ? { ...logoFile, chip: placement.chip } : null,
+      initial: initialOf(name),
+      // aucune marque réglée : le thème d'Evoly et son anneau dans la pastille (RG-BRD-03)
+      evoly: !b?.custom,
+      headingFont: b?.headingFont ?? null,
+      poweredBy: b?.poweredBy ?? true,
+      contact: b?.contact ?? null,
+    },
+    event: {
+      title: e.title,
+      startsAt: e.startsAt,
+      timezone: e.timezone,
+      doorsOpenAt: e.doorsOpenAt ?? null,
+      venue: venueShort(e),
+      address: venueAddress(e),
+      refund: e.refundPolicy
+        ? refundText(
+            e.refundPolicy,
+            e.refundDeadlineAt ?? null,
+            e.timezone,
+            locale,
+          )
+        : null,
+    },
     reference: order.reference,
-    tickets: order.tickets
-      .map((t) => ({
+    pages: [
+      ...order.tickets.map((t, i, all) => ({
+        kind: "ticket" as const,
         code: t.code,
         shortCode: t.shortCode,
-        typeName: t.seat
-          ? `${t.ticketType.name} · ${locale === "en" ? "Row" : "Rang"} ${t.seat.row.name} · ${locale === "en" ? "Seat" : "Place"} ${t.seat.label}`
-          : t.ticketType.name,
-        holder: t.holderFirstName
-          ? `${t.holderFirstName} ${t.holderLastName ?? ""}`.trim()
-          : null,
-        invalidLabel:
-          t.status && !["VALID", "CHECKED_IN"].includes(t.status)
-            ? invalidTicketLabel(t.voidReason ?? t.status, locale)
-            : null,
-      }))
-      .concat(
-        order.optionsCode
-          ? [
-              {
-                code: order.optionsCode,
-                shortCode: order.optionsShortCode ?? "",
-                typeName: [
-                  OPTIONS_PASS[locale],
-                  (order.options ?? [])
-                    .map(
-                      (o) =>
-                        `${o.quantity} × ${optionLineName(o.option.name, o.variantLabel)}`,
-                    )
-                    .join(", "),
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
-                holder:
-                  [order.buyerFirstName, order.buyerLastName]
-                    .filter(Boolean)
-                    .join(" ") || null,
-                invalidLabel: null,
-              },
-            ]
-          : [],
-      ),
-    labels: pick(PDF_LABELS, locale),
+        type: `${t.ticketType.name} · ${priceText(t.faceValueMinor, order.currency, locale)}`,
+        free: t.faceValueMinor === 0,
+        holder: holderName(t.holderFirstName, t.holderLastName),
+        seat: t.seat ? { row: t.seat.row.name, label: t.seat.label } : null,
+        table: t.tableLabel ?? null,
+        void: voidReasonOf(t.status, t.voidReason),
+        index: [i + 1, all.length] as [number, number],
+      })),
+      ...(order.optionsCode
+        ? [
+            {
+              kind: "options" as const,
+              code: order.optionsCode,
+              shortCode: order.optionsShortCode ?? "",
+              options: (order.options ?? [])
+                .map(
+                  (o) =>
+                    `${o.quantity}${nb}× ${optionLineName(o.option.name, o.variantLabel)}`,
+                )
+                .join(", "),
+              holder: holderName(order.buyerFirstName, order.buyerLastName),
+            },
+          ]
+        : []),
+    ],
   };
   // RG-FILE-02 : PDF gardé en mémoire, indexé par l'empreinte de tout ce qui le compose (marque, logo, événement,
   // billets, langue) : un billet revendu, un titulaire changé ou un événement déplacé donnent un nouveau PDF
-  const logoHash = input.brand?.logo
-    ? createHash("sha256").update(input.brand.logo.bytes).digest("hex")
-    : null;
   const key = createHash("sha256")
     .update(
       JSON.stringify({
         ...input,
-        brand: input.brand ? { ...input.brand, logo: logoHash } : null,
-        labels: locale,
+        brand: {
+          ...input.brand,
+          logo: input.brand.logo
+            ? {
+                ...input.brand.logo,
+                png: createHash("sha256")
+                  .update(input.brand.logo.png)
+                  .digest("hex"),
+              }
+            : null,
+        },
       }),
     )
     .digest("hex");
@@ -558,57 +493,6 @@ export async function getBuyerOrder(orderId: string) {
       },
     },
   });
-}
-
-const INVALID_TICKET = {
-  fr: {
-    RESOLD: "BILLET REVENDU · NON VALABLE",
-    REFUNDED: "BILLET REMBOURSÉ · NON VALABLE",
-    EVENT_CANCELLED: "ÉVÉNEMENT ANNULÉ · NON VALABLE",
-    other: "BILLET NON VALABLE",
-  },
-  en: {
-    RESOLD: "TICKET RESOLD · NOT VALID",
-    REFUNDED: "TICKET REFUNDED · NOT VALID",
-    EVENT_CANCELLED: "EVENT CANCELLED · NOT VALID",
-    other: "TICKET NOT VALID",
-  },
-  es: {
-    RESOLD: "ENTRADA REVENDIDA · NO VÁLIDA",
-    REFUNDED: "ENTRADA REEMBOLSADA · NO VÁLIDA",
-    EVENT_CANCELLED: "EVENTO CANCELADO · NO VÁLIDA",
-    other: "ENTRADA NO VÁLIDA",
-  },
-  de: {
-    RESOLD: "TICKET WEITERVERKAUFT · UNGÜLTIG",
-    REFUNDED: "TICKET ERSTATTET · UNGÜLTIG",
-    EVENT_CANCELLED: "VERANSTALTUNG ABGESAGT · UNGÜLTIG",
-    other: "TICKET UNGÜLTIG",
-  },
-  it: {
-    RESOLD: "BIGLIETTO RIVENDUTO · NON VALIDO",
-    REFUNDED: "BIGLIETTO RIMBORSATO · NON VALIDO",
-    EVENT_CANCELLED: "EVENTO ANNULLATO · NON VALIDO",
-    other: "BIGLIETTO NON VALIDO",
-  },
-  pt: {
-    RESOLD: "BILHETE REVENDIDO · NÃO VÁLIDO",
-    REFUNDED: "BILHETE REEMBOLSADO · NÃO VÁLIDO",
-    EVENT_CANCELLED: "EVENTO CANCELADO · NÃO VÁLIDO",
-    other: "BILHETE NÃO VÁLIDO",
-  },
-  nl: {
-    RESOLD: "TICKET DOORVERKOCHT · NIET GELDIG",
-    REFUNDED: "TICKET TERUGBETAALD · NIET GELDIG",
-    EVENT_CANCELLED: "EVENEMENT GEANNULEERD · NIET GELDIG",
-    other: "TICKET NIET GELDIG",
-  },
-};
-
-/** Mention d'un billet qui n'est plus valable, dans le PDF (section 9.12). */
-function invalidTicketLabel(reason: string, locale: string): string {
-  const c: Record<string, string> = pick(INVALID_TICKET, locale);
-  return c[reason] ?? c.other!;
 }
 
 /**

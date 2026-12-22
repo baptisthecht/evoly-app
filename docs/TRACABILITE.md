@@ -9,7 +9,7 @@
 - **Kit d'installation de salle** (section 9.33) : livré (étiquettes, guide de pose, page test) ; « Commander l'impression » (RG-ETIQ-09) pour plus tard, avec l'impression à la demande.
 - **Lieux partenaires** (section 9.32) : inscrits au cahier des charges le 13 octobre 2026, à développer ; décisions en section 17.
 - **Lot Conquête** (sections 9.26 à 9.31) : développé et testé le 12 octobre 2026, vestiaire seul compris (RG-OPT-03). Hors du premier livrable : tables sur demande avec acompte (RG-TAB-05).
-- **RG-POST-04** : sur une carte Google Wallet déjà ajoutée, un logo retiré de la marque (ou une offre Pro terminée) reste affiché en haut de la carte : la mise à jour remplace le logo large, elle ne sait pas l'effacer.
+- **RG-POST-04** : une carte Google Wallet ajoutée avant le 22 décembre 2026 avec le logo large de la marque le garde après la mise à jour, qui ne sait pas l'effacer ; les cartes ajoutées depuis n'en ont plus (maquette `UIUX/billets-wallet.html`).
 - **Nouveau modèle économique** (13 décembre 2026) : frais de service payés par l'acheteur et formule unique codés (lots 1 à 5), pas encore en production ; limites connues et points à confirmer dans `docs/FRAIS_DE_SERVICE.md`. RG-FEE-12 et RG-STAT-03 ne sont plus des écarts : les frais bancaires et le net ne sont plus affichés à l'organisateur. RG-FEE-24 et les conditions de vente de RG-FEE-41 sont dans le site vitrine (`apps/web`), hors du contrôle `pnpm traceability`.
 - **RG-LIEU-06** (partiel) : reversements aux lieux partenaires en pause depuis le 18 novembre 2026, en attendant la réponse de Mollie sur les transferts entre comptes Connect ; la part de chaque lieu reste due.
 

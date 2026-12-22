@@ -110,7 +110,7 @@ describe("entrées et PDF des billets", () => {
     expect(log[1]!.note).toBe("Scanné par erreur à la place d'un autre");
   });
 
-  it("PDF : un billet revendu est barré, sans QR code, les autres restent valables (section 9.12)", async () => {
+  it("PDF : un billet revendu porte le nom du scanner, sans QR code ni consignes d'entrée, les autres restent valables (section 9.12)", async () => {
     const s = await setup();
     await db.ticket.update({
       where: { id: s.tickets[1]!.id },
@@ -129,9 +129,24 @@ describe("entrées et PDF des billets", () => {
     });
     const file = `/tmp/billets-${s.id}.pdf`;
     writeFileSync(file, await ticketsPdfFor(order, "fr"));
-    const text = execFileSync("pdftotext", [file, "-"], { encoding: "utf8" });
-    expect(text).toContain("BILLET REVENDU · NON VALABLE");
-    expect(text.split("BILLET REVENDU").length - 1).toBe(1);
-    expect(text).toContain(s.tickets[0]!.shortCode.split("").join(" "));
+    const page = (n: number) =>
+      execFileSync("pdftotext", ["-f", `${n}`, "-l", `${n}`, file, "-"], {
+        encoding: "utf8",
+      });
+    const pages = [page(1), page(2)];
+    const resold = pages.findIndex((t) => t.includes("Billet désactivé"));
+    const valid = pages[1 - resold]!;
+    // le billet revendu : le nom du scanner, la case « plus valable » à la place du QR code, ni consignes ni remboursement
+    expect(pages[resold]).toContain("Billet désactivé · Revendu");
+    expect(pages[resold]).toContain("Ce billet n’est\nplus valable.");
+    expect(pages[resold]).not.toContain("À l’entrée");
+    expect(pages[resold]).not.toContain("Remboursement");
+    // l'autre billet reste valable : son numéro, son code en deux groupes, les consignes d'entrée
+    expect(valid).toMatch(/Billet [12] sur 2/);
+    expect(valid).toContain("À l’entrée");
+    const code = s.tickets.find((t) => valid.includes(t.shortCode.slice(4)))!;
+    expect(valid).toContain(
+      `${code.shortCode.slice(0, 4)} ${code.shortCode.slice(4)}`,
+    );
   });
 });

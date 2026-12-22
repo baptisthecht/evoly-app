@@ -1,6 +1,5 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { O_PATH, palette } from "@evoly/ui";
 import { createBytesCache } from "@/lib/bytesCache";
 import { brandImageBytes } from "../email/brand";
 
@@ -57,17 +56,26 @@ export async function logoPixels(url: string): Promise<Uint8Array | null> {
   return out?.[0] ?? null;
 }
 
-/** Logo du pass Apple : dans 160 × 50 points, en 1x, 2x et 3x, proportions gardées. */
-export function appleLogo(url: string) {
-  return variants("apple-logo", url, 3, (img, i) =>
+/** Largeur et hauteur d'une image PNG (en-tête IHDR). */
+export function pngSize(bytes: Uint8Array): { width: number; height: number } {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: v.getUint32(16), height: v.getUint32(20) };
+}
+
+/** Logo du billet PDF : 34 px de haut et 340 px de large au plus sur la page, dessiné en 4x, proportions gardées. */
+export async function pdfLogo(url: string) {
+  const out = await variants("pdf-logo", url, 1, (img) =>
     png(
       img().resize({
-        width: 160 * (i + 1),
-        height: 50 * (i + 1),
+        width: 1360,
+        height: 136,
         fit: "inside",
+        withoutEnlargement: true,
       }),
     ),
   );
+  const bytes = out?.[0];
+  return bytes ? { png: bytes, ...pngSize(bytes) } : null;
 }
 
 /** Icône du pass Apple (écran verrouillé, Mail, notifications) : le favicon, carré de 29 points, en 1x, 2x et 3x. */
@@ -100,40 +108,4 @@ export async function googleRoundLogo(url: string) {
       )
     )?.[0] ?? null
   );
-}
-
-/** Logo large de Google Wallet : le logo dans 1 280 × 400 pixels transparents, calé à gauche (haut de la carte). */
-export async function googleWideLogo(url: string) {
-  return (
-    (
-      await variants("google-wide", url, 1, async (img) => {
-        const { data, info } = await img()
-          .resize({ width: 1280, height: 400, fit: "inside" })
-          .png()
-          .toBuffer({ resolveWithObject: true });
-        const sharp = (await import("sharp")).default;
-        const top = Math.floor((400 - info.height) / 2);
-        return png(
-          sharp(data).extend({
-            top,
-            bottom: 400 - info.height - top,
-            left: 0,
-            right: 1280 - info.width,
-            background: transparent,
-          }),
-        );
-      })
-    )?.[0] ?? null
-  );
-}
-
-/** Logo rond d'Evoly pour Google Wallet (sans marque) : le O rose sur charbon, dans la zone sûre du cercle. */
-export async function evolyRoundLogo(): Promise<Uint8Array> {
-  const hit = cache.get("evoly-round");
-  if (hit) return hit;
-  const sharp = (await import("sharp")).default;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="660" viewBox="-96 -96 192 192"><rect x="-96" y="-96" width="192" height="192" fill="${palette.charbon}"/><path fill="${palette.rose}" d="${O_PATH}"/></svg>`;
-  const out = await png(sharp(Buffer.from(svg)));
-  cache.set("evoly-round", out);
-  return out;
 }

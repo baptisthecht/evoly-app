@@ -3,7 +3,6 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Locale } from "@evoly/i18n";
-import { contrastRatio, readableAgainst } from "@evoly/ui";
 import { strFromU8, unzipSync } from "fflate";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,9 +11,11 @@ import { db } from "@/lib/db";
 import { reserveOrder, submitBuyer } from "@/server/checkout";
 import { putPublicFile } from "@/server/storage";
 import { buildPkpass } from "@/server/wallet/apple";
-import { ICON, ICON_2X, ICON_3X, LOGO } from "@/server/wallet/assets";
+import { appleRgb, ticketColors } from "@/server/ticketDesign/colors";
+import { evolyIcon } from "@/server/wallet/assets";
 import { googleImages, googleWalletClaims } from "@/server/wallet/google";
 import {
+  logoPlacement,
   logoVisibleShare,
   walletBrandInput,
   walletIdentity,
@@ -83,8 +84,27 @@ const size = async (png: Uint8Array) => {
   const m = await sharp(png).metadata();
   return [m.width, m.height];
 };
-const rgb = (hex: string) =>
-  `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
+const same = (a: Uint8Array | undefined, b: Uint8Array) =>
+  !!a && Buffer.from(a).equals(Buffer.from(b));
+/** Fichiers d'un pass : toujours le fond, la date en grand, la pastille et l'icône, en 1x, 2x et 3x. */
+const FILES = [
+  "background.png",
+  "background@2x.png",
+  "background@3x.png",
+  "icon.png",
+  "icon@2x.png",
+  "icon@3x.png",
+  "logo.png",
+  "logo@2x.png",
+  "logo@3x.png",
+  "manifest.json",
+  "pass.json",
+  "signature",
+  "thumbnail.png",
+  "thumbnail@2x.png",
+  "thumbnail@3x.png",
+];
+const ROSE = "#FF3D8B";
 
 /** Une organisation, en Pro ou non, avec sa marque. */
 async function organisateur(
@@ -170,39 +190,40 @@ const image$ = (file: string) =>
   });
 
 describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", () => {
-  it("sans marque réglée (Free) : nom de l'organisation en texte, icône d'Evoly, couleurs par défaut ; la marque d'une organisation Free s'applique comme en Pro (formule unique)", async () => {
-    // aucun réglage de marque : pas de logo sur le pass, le nom en texte, l'icône et les couleurs par défaut d'Evoly
+  it("aucune marque réglée : le thème d'Evoly (encre, libellés roses), l'anneau dans la pastille, l'icône d'Evoly, le nom de l'organisation à côté", async () => {
     const nu = await organisateur();
     const t0 = await billet(nu.id);
-    const sans = await pkpass(t0);
-    expect(Object.keys(sans.files).sort()).toEqual([
-      "icon.png",
-      "icon@2x.png",
-      "icon@3x.png",
-      "manifest.json",
-      "pass.json",
-      "signature",
-    ]);
-    expect(Buffer.from(sans.files["icon.png"]!).equals(ICON)).toBe(true);
-    expect(Buffer.from(sans.files["icon@2x.png"]!).equals(ICON_2X)).toBe(true);
-    expect(Buffer.from(sans.files["icon@3x.png"]!).equals(ICON_3X)).toBe(true);
-    expect(sans.pass).toMatchObject({
+    expect(t0.brand).toMatchObject({ evoly: true, logo: null, iconUrl: null });
+    const { files, pass } = await pkpass(t0);
+    expect(Object.keys(files).sort()).toEqual(FILES);
+    expect(same(files["icon.png"], await evolyIcon(29))).toBe(true);
+    expect(same(files["icon@2x.png"], await evolyIcon(58))).toBe(true);
+    expect(same(files["icon@3x.png"], await evolyIcon(87))).toBe(true);
+    // la pastille blanche de 30 points, centrée dans la hauteur du haut du pass, avec l'anneau rose
+    expect(await size(files["logo@3x.png"]!)).toEqual([90, 150]);
+    expect((await pixel(files["logo@3x.png"]!, 4, 75)).color).toBe("#FFFFFF");
+    expect((await pixel(files["logo@3x.png"]!, 26, 75)).color).toBe(ROSE);
+    expect((await pixel(files["logo@3x.png"]!, 45, 10)).alpha).toBe(0);
+    const evoly = ticketColors(null, null);
+    expect(pass).toMatchObject({
       organizationName: nu.name,
       logoText: nu.name,
-      backgroundColor: "rgb(34, 34, 34)",
+      backgroundColor: appleRgb(evoly.from),
       foregroundColor: "rgb(255, 255, 255)",
-      labelColor: "rgb(255, 184, 232)",
+      labelColor: "rgb(255, 61, 139)",
     });
-    const cls0 = googleWalletClaims(t0, google, "https://x").payload
+    // le fond du pass, à la taille d'Apple
+    expect(await size(files["background@2x.png"]!)).toEqual([360, 440]);
+    const cls = googleWalletClaims(t0, google, "https://x").payload
       .eventTicketClasses[0]!;
-    expect(cls0).toMatchObject({
+    expect(cls).toMatchObject({
       issuerName: nu.name,
-      hexBackgroundColor: "#222222",
+      hexBackgroundColor: "#121216",
     });
-    expect(cls0.logo.sourceUri.uri).toMatch(/\/evoly\.png$/);
-    expect("wideLogo" in cls0).toBe(false);
+    expect(cls.logo.sourceUri.uri).toMatch(/\/evoly\.png$/);
+  });
 
-    // marque réglée, sans abonnement Pro : nom affiché, logo, favicon et couleurs sont repris
+  it("marque réglée sans abonnement (formule unique) : nom affiché, logo, favicon et couleur de l'événement repris ; un logo blanc ressort à même la couleur", async () => {
     const org = await organisateur({
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
@@ -213,61 +234,65 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       }),
     });
     const t = await billet(org.id, { primaryColor: "#2B2F8F" });
+    expect(t.brand).toMatchObject({
+      evoly: false,
+      logo: { chip: false }, // blanc : illisible sur la pastille blanche, lisible sur la couleur
+    });
     const { files, pass } = await pkpass(t);
-    expect(Object.keys(files).sort()).toEqual([
-      "icon.png",
-      "icon@2x.png",
-      "icon@3x.png",
-      "logo.png",
-      "logo@2x.png",
-      "logo@3x.png",
-      "manifest.json",
-      "pass.json",
-      "signature",
-    ]);
-    expect(await size(files["logo.png"]!)).toEqual([160, 40]);
-    expect(Buffer.from(files["logo.png"]!).equals(LOGO)).toBe(false);
+    expect(Object.keys(files).sort()).toEqual(FILES);
+    // le logo à 22 points de haut, sans pastille : ses pixels blancs, rien autour
+    expect(await size(files["logo.png"]!)).toEqual([88, 50]);
+    expect(await size(files["logo@2x.png"]!)).toEqual([176, 100]);
+    expect(await pixel(files["logo@2x.png"]!, 88, 50)).toEqual({
+      color: "#FFFFFF",
+      alpha: 255,
+    });
+    expect((await pixel(files["logo@2x.png"]!, 88, 10)).alpha).toBe(0);
     expect((await pixel(files["icon@2x.png"]!, 29, 29)).color).toBe("#FF8A3D");
     expect(pass).toMatchObject({
       organizationName: "Ondes Nocturnes",
-      backgroundColor: "rgb(43, 47, 143)", // la couleur propre à l'événement
+      backgroundColor: appleRgb(ticketColors("#2B2F8F", null).from), // la couleur propre à l'événement
       foregroundColor: "rgb(255, 255, 255)",
     });
     expect("logoText" in pass).toBe(false);
-    // mention gardée par l'organisateur : au verso
+    // mention gardée par l'organisateur : au dos
     expect(pass.eventTicket.backFields.at(-1)).toMatchObject({
       key: "evoly",
-      value: "Billetterie Evoly · evoly.me",
+      value: "Propulsée par Evoly · evoly.me",
     });
     const cls = googleWalletClaims(t, google, "https://x").payload
       .eventTicketClasses[0]!;
     expect(cls).toMatchObject({
       issuerName: "Ondes Nocturnes",
-      hexBackgroundColor: "#2B2F8F",
+      hexBackgroundColor: ticketColors("#2B2F8F", null).google.background,
     });
-    expect(cls.logo.sourceUri.uri).not.toMatch(/\/evoly\.png$/);
-    expect("wideLogo" in cls).toBe(true);
+    expect(cls.logo.sourceUri.uri).toMatch(
+      new RegExp(`/${org.id}-logo-[0-9a-f]{12}\\.png$`),
+    );
+    expect("wideLogo" in cls).toBe(false);
   });
 
-  it("marque (Pro) : nom affiché, logo et favicon réduits aux tailles d'Apple, couleur principale, libellés dans l'accent, mention retirée", async () => {
+  it("marque (Pro) : nom affiché, logo sur sa pastille blanche, favicon en icône, couleur principale en couleur profonde, libellés dans l'accent, mention retirée", async () => {
     const org = await organisateur({
       pro: true,
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
         emailFromName: "L'équipe Ondes Nocturnes",
-        logoUrl: await stored(id, "logo", await image(400, 100, "#FFFFFF")),
+        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF")),
         faviconUrl: await stored(id, "favicon", await image(64, 64, "#FF8A3D")),
         primaryColor: "#2B2F8F",
-        accentColor: "#FF8A3D",
+        accentColor: "#FFD43B",
       }),
     });
     const t = await billet(org.id);
+    const c = ticketColors("#2B2F8F", "#FFD43B");
+    expect(c.labelSolid).toBe("#ffd43b"); // l’accent se lit sur ce fond
     const { files, pass } = await pkpass(t);
     expect(pass).toMatchObject({
       organizationName: "Ondes Nocturnes", // le nom affiché, pas le nom d'expéditeur des e-mails
-      backgroundColor: "rgb(43, 47, 143)",
+      backgroundColor: appleRgb(c.from),
       foregroundColor: "rgb(255, 255, 255)",
-      labelColor: "rgb(255, 138, 61)",
+      labelColor: "rgb(255, 212, 59)",
     });
     expect("logoText" in pass).toBe(false); // le logo porte déjà le nom
     expect(
@@ -275,22 +300,23 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
         (f: { key: string }) => f.key === "evoly",
       ),
     ).toBe(false);
-    // logo de la marque : 160 × 50 points au plus, proportions gardées, en 1x, 2x et 3x
-    expect(await size(files["logo.png"]!)).toEqual([160, 40]);
-    expect(await size(files["logo@2x.png"]!)).toEqual([320, 80]);
-    expect(await size(files["logo@3x.png"]!)).toEqual([480, 120]);
-    expect((await pixel(files["logo@2x.png"]!, 160, 40)).color).toBe("#FFFFFF");
-    expect(Buffer.from(files["logo.png"]!).equals(LOGO)).toBe(false);
+    // pastille blanche de 30 points, le logo à 22 points de haut et 7 points de marge, en 1x, 2x et 3x
+    expect(await size(files["logo.png"]!)).toEqual([102, 50]);
+    expect(await size(files["logo@2x.png"]!)).toEqual([204, 100]);
+    expect(await size(files["logo@3x.png"]!)).toEqual([306, 150]);
+    expect((await pixel(files["logo@2x.png"]!, 102, 50)).color).toBe("#1F3FBF");
+    expect((await pixel(files["logo@2x.png"]!, 6, 50)).color).toBe("#FFFFFF");
+    expect((await pixel(files["logo@2x.png"]!, 102, 10)).alpha).toBe(0);
     // icône : le favicon
     expect(await size(files["icon.png"]!)).toEqual([29, 29]);
     expect(await size(files["icon@3x.png"]!)).toEqual([87, 87]);
     expect((await pixel(files["icon@2x.png"]!, 29, 29)).color).toBe("#FF8A3D");
-    // carte Google : même nom, même couleur, logos de la marque servis par Evoly aux tailles de Google
+    // carte Google : même nom, couleur exacte, logo rond de la marque servi par Evoly à la taille de Google
     const cls = googleWalletClaims(t, google, "https://x").payload
       .eventTicketClasses[0]!;
     expect(cls).toMatchObject({
       issuerName: "Ondes Nocturnes",
-      hexBackgroundColor: "#2B2F8F",
+      hexBackgroundColor: c.google.background,
     });
     const round = await image$(cls.logo.sourceUri.uri.split("/").at(-1)!);
     expect(round.status).toBe(200);
@@ -298,11 +324,6 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
     const roundPng = new Uint8Array(await round.arrayBuffer());
     expect(await size(roundPng)).toEqual([660, 660]);
     expect((await pixel(roundPng, 330, 330)).color).toBe("#FF8A3D");
-    const wide = await image$(cls.wideLogo!.sourceUri.uri.split("/").at(-1)!);
-    expect(wide.status).toBe(200);
-    expect(await size(new Uint8Array(await wide.arrayBuffer()))).toEqual([
-      1280, 400,
-    ]);
   });
 
   it("style propre de l'événement (Pro) : ses couleurs remplacent celles de la marque, réglage par réglage ; le logo reste celui de l'organisation", async () => {
@@ -310,7 +331,7 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       pro: true,
       brand: async (id) => ({
         displayName: "Ondes Nocturnes",
-        logoUrl: await stored(id, "logo", await image(400, 100, "#FFFFFF")),
+        logoUrl: await stored(id, "logo", await image(400, 100, "#1F3FBF")),
         primaryColor: "#2B2F8F",
         accentColor: "#FF8A3D",
         hideEvolyBranding: false,
@@ -323,67 +344,49 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
     const { files, pass } = await pkpass(gala);
     expect(pass).toMatchObject({
       organizationName: "Ondes Nocturnes",
-      backgroundColor: "rgb(14, 77, 58)",
+      backgroundColor: appleRgb(ticketColors("#0E4D3A", "#E8C15A").from),
       labelColor: "rgb(232, 193, 90)",
     });
-    expect(await size(files["logo.png"]!)).toEqual([160, 40]);
-    // mention gardée par l'organisateur : au verso, comme sur sa page
+    expect(await size(files["logo.png"]!)).toEqual([102, 50]);
+    // mention gardée par l'organisateur : au dos, comme sur sa page
     expect(pass.eventTicket.backFields.at(-1)).toMatchObject({ key: "evoly" });
     expect(
       googleWalletClaims(gala, google, "https://x").payload
         .eventTicketClasses[0],
-    ).toMatchObject({ hexBackgroundColor: "#0E4D3A" });
-    // seule la couleur principale est propre à l'événement : l'accent de la marque, ajusté pour rester lisible sur ce fond
+    ).toMatchObject({
+      hexBackgroundColor: ticketColors("#0E4D3A", null).google.background,
+    });
+    // seule la couleur principale est propre à l'événement : l'accent de la marque s'il se lit sur ce fond, sinon
+    // un blanc adouci
     const soiree = await billet(org.id, { primaryColor: "#0E4D3A" });
-    const accent = readableAgainst("#FF8A3D", "#0E4D3A", 4.5);
-    expect(accent).not.toBe("#FF8A3D");
-    expect((await pkpass(soiree)).pass.labelColor).toBe(rgb(accent));
-    // icône : sans favicon, celle d'Evoly
-    expect(Buffer.from(files["icon.png"]!).equals(ICON)).toBe(true);
-    expect(googleImages(gala).logo).toMatch(/\/evoly\.png$/);
+    const c = ticketColors("#0E4D3A", "#FF8A3D");
+    expect((await pkpass(soiree)).pass.labelColor).toBe(appleRgb(c.labelSolid));
+    // icône : sans favicon, celle d'Evoly ; logo rond de Google : l'initiale de la marque
+    expect(same(files["icon.png"], await evolyIcon(29))).toBe(true);
+    expect(googleImages(gala).logo).toMatch(
+      new RegExp(`/initial-4f-${c.chipInk.slice(1).toLowerCase()}\\.png$`),
+    );
   });
 
-  it("logo qui se voit mal sur la couleur principale : le fond de la page, où il ressort ; texte et libellés lisibles", async () => {
-    const org = await organisateur({
-      pro: true,
-      brand: async (id) => ({
-        displayName: "Atelier Cobalt",
-        logoUrl: await stored(id, "logo", await image(300, 100, "#1F3FBF", 10)),
-        primaryColor: "#1F3FBF", // proposée à partir du logo
-        accentColor: "#FF6B5A",
-      }),
-    });
-    const t = await billet(org.id);
-    const { files, pass } = await pkpass(t);
-    expect(pass).toMatchObject({
-      backgroundColor: "rgb(255, 246, 240)", // le crème Evoly : la page n'a pas de fond propre
-      foregroundColor: "rgb(34, 34, 34)",
-    });
-    expect("logoText" in pass).toBe(false);
-    expect(files["logo.png"]).toBeDefined();
-    const label = t.brand.label;
-    expect(contrastRatio(label, "#FFF6F0")).toBeGreaterThanOrEqual(4.5);
-    expect(pass.labelColor).toBe(rgb(label));
-    expect(
-      googleWalletClaims(t, google, "https://x").payload.eventTicketClasses[0],
-    ).toMatchObject({ hexBackgroundColor: "#FFF6F0" });
-    // fond de page propre à l'événement : celui-là
-    const clair = await billet(org.id, { backgroundColor: "#F4F1EA" });
-    expect((await pkpass(clair)).pass.backgroundColor).toBe(rgb("#F4F1EA"));
-  });
-
-  it("Pro sans logo, ou logo illisible : le nom affiché en texte, jamais le logo d'Evoly", async () => {
+  it("sans logo, ou logo introuvable : l'initiale du nom affiché dans la pastille, le nom à côté, jamais l'anneau d'Evoly", async () => {
     const org = await organisateur({
       pro: true,
       brand: async () => ({ displayName: "Ondes Nocturnes" }),
     });
-    const { files, pass } = await pkpass(await billet(org.id));
+    const sans = await billet(org.id);
+    expect(sans.brand).toMatchObject({
+      evoly: false,
+      logo: null,
+      initial: "O",
+    });
+    const { files, pass } = await pkpass(sans);
     expect(pass).toMatchObject({
       logoText: "Ondes Nocturnes",
-      backgroundColor: "rgb(34, 34, 34)",
-      labelColor: "rgb(255, 184, 232)",
+      backgroundColor: appleRgb(ticketColors(null, null).from), // sans couleur réglée, l'encre d'Evoly
     });
-    expect(files["logo.png"]).toBeUndefined();
+    // pastille blanche sans anneau rose : l'initiale
+    expect((await pixel(files["logo@3x.png"]!, 26, 75)).color).not.toBe(ROSE);
+    expect(googleImages(sans).logo).toMatch(/\/initial-4f-[0-9a-f]{6}\.png$/);
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("introuvable", { status: 404 })),
@@ -396,11 +399,10 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       }),
     });
     const t = await billet(perdu.id);
-    expect(t.brand).toMatchObject({
-      logoUrl: null,
-      logoText: "Ondes Nocturnes",
-    });
-    expect((await pkpass(t)).files["logo.png"]).toBeUndefined();
+    expect(t.brand).toMatchObject({ logo: null, evoly: false, initial: "O" });
+    const p = await pkpass(t);
+    expect(p.pass.logoText).toBe("Ondes Nocturnes");
+    expect(await size(p.files["logo.png"]!)).toEqual([30, 50]);
   });
 
   it("langue de l'acheteur, comme ses billets en PDF (7 langues)", async () => {
@@ -409,9 +411,11 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       brand: async () => ({ hideEvolyBranding: false }),
     });
     const { pass } = await pkpass(await billet(org.id, {}, "de"));
-    expect(pass.eventTicket.primaryFields[0].label).toBe("VERANSTALTUNG");
+    expect(pass.eventTicket.secondaryFields[0]).toMatchObject({
+      label: "Uhrzeit",
+    });
     expect(pass.eventTicket.backFields.at(-1).value).toBe(
-      "Ticketing von Evoly · evoly.me",
+      "Bereitgestellt von Evoly · evoly.me",
     );
   });
 
@@ -439,52 +443,69 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       accent: null,
       page: null,
       branded: true,
+      custom: true,
       poweredBy: false,
+      headingFont: null,
+      contact: null,
     });
   });
 });
 
 describe("images Google Wallet servies par Evoly", () => {
-  it("logo rond d'Evoly : 660 × 660, gardé en cache par Google", async () => {
+  it("anneau d'Evoly sur un disque blanc : 660 × 660, gardé en cache par Google", async () => {
     const res = await image$("evoly.png");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toContain("immutable");
     const png = new Uint8Array(await res.arrayBuffer());
     expect(await size(png)).toEqual([660, 660]);
-    expect((await pixel(png, 5, 5)).color).toBe("#222222");
+    expect((await pixel(png, 5, 5)).color).toBe("#FFFFFF");
+    expect((await pixel(png, 186, 330)).color).toBe(ROSE);
   });
 
-  it("logo large calé à gauche, servi aussi pour une organisation en Free (formule unique) ; version périmée, organisation inconnue ou nom invalide : introuvable", async () => {
-    let logo = "";
+  it("initiale sur un disque blanc, à la couleur demandée ; lettre invalide : introuvable", async () => {
+    const res = await image$("initial-4f-0b1230.png");
+    expect(res.status).toBe(200);
+    const png = new Uint8Array(await res.arrayBuffer());
+    expect(await size(png)).toEqual([660, 660]);
+    expect((await pixel(png, 5, 5)).color).toBe("#FFFFFF");
+    const { channels } = await sharp(png).stats();
+    expect(channels[0]!.min).toBeLessThanOrEqual(0x0b + 2); // l'encre de la lettre
+    expect((await image$("initial-20-0b1230.png")).status).toBe(404); // une espace
+    expect((await image$("initial-110000-0b1230.png")).status).toBe(404);
+    expect((await image$("initial-4f-0b12.png")).status).toBe(404);
+    expect((await image$("initial-4f-0B1230.png")).status).toBe(404);
+  });
+
+  it("favicon de la marque, aussi pour une organisation en Free (formule unique) ; version périmée, organisation inconnue ou nom invalide : introuvable", async () => {
+    let favicon = "";
     const org = await organisateur({
       pro: true,
       brand: async (id) => {
-        logo = await stored(id, "logo", await image(200, 100, "#2B2F8F"));
-        return { logoUrl: logo };
+        favicon = await stored(id, "favicon", await image(64, 64, "#2B2F8F"));
+        return { faviconUrl: favicon };
       },
     });
-    const wide = await image$(`${org.id}-wide-${imageVersion(logo)}.png`);
-    const png = new Uint8Array(await wide.arrayBuffer());
-    expect(await size(png)).toEqual([1280, 400]);
-    expect(await pixel(png, 10, 200)).toEqual({ color: "#2B2F8F", alpha: 255 });
-    expect((await pixel(png, 1200, 200)).alpha).toBe(0);
-    expect((await image$(`${org.id}-wide-${"0".repeat(12)}.png`)).status).toBe(
+    const ok = await image$(`${org.id}-logo-${imageVersion(favicon)}.png`);
+    expect(ok.status).toBe(200);
+    const png = new Uint8Array(await ok.arrayBuffer());
+    expect(await size(png)).toEqual([660, 660]);
+    expect((await pixel(png, 330, 330)).color).toBe("#2B2F8F");
+    expect((await image$(`${org.id}-logo-${"0".repeat(12)}.png`)).status).toBe(
       404,
     );
-    expect(
-      (await image$(`${org.id}-logo-${imageVersion(logo)}.png`)).status,
-    ).toBe(404); // pas de favicon
     const free = await organisateur({
-      brand: async () => ({ logoUrl: logo }),
+      brand: async () => ({ faviconUrl: favicon }),
     });
-    const freeWide = await image$(`${free.id}-wide-${imageVersion(logo)}.png`);
-    expect(freeWide.status).toBe(200);
-    expect(await size(new Uint8Array(await freeWide.arrayBuffer()))).toEqual([
-      1280, 400,
-    ]);
     expect(
-      (await image$(`inconnue${rid()}-wide-${imageVersion(logo)}.png`)).status,
+      (await image$(`${free.id}-logo-${imageVersion(favicon)}.png`)).status,
+    ).toBe(200);
+    expect(
+      (await image$(`inconnue${rid()}-logo-${imageVersion(favicon)}.png`))
+        .status,
     ).toBe(404);
+    expect(
+      (await image$(`${org.id}-wide-${imageVersion(favicon)}.png`)).status,
+    ).toBe(404); // plus de logo large
     expect((await image$("../../etc/passwd")).status).toBe(404);
   });
 });
@@ -498,7 +519,10 @@ describe("règle de l'identité du pass", () => {
     accent: null,
     page: null,
     branded: true,
+    custom: true,
     poweredBy: false,
+    headingFont: null,
+    contact: null,
     ...over,
   });
   const px = (...colors: Array<[number, number, number, number]>) =>
@@ -511,16 +535,53 @@ describe("règle de l'identité du pass", () => {
     expect(logoVisibleShare(px([200, 0, 0, 0]), "#000000")).toBeNull();
   });
 
-  it("logo invisible sur la couleur principale et sur la page : la couleur principale reste ; sans accent, une teinte lisible de la principale", () => {
-    const gris = px([128, 128, 128, 255]);
-    const id = walletIdentity(input({ page: "#7A7A7A" }), gris);
-    expect(id.background).toBe("#777777");
-    expect(id.label).not.toBe("#777777");
-    expect(contrastRatio(id.label, "#777777")).toBeGreaterThanOrEqual(4.5);
+  it("place du logo : sur la pastille blanche s'il s'y lit, à même la couleur s'il n'y ressort que là, nulle part sinon", () => {
+    expect(logoPlacement(px([0, 0, 0, 255]), "#1B2A66")).toEqual({
+      chip: true,
+    });
+    expect(logoPlacement(px([255, 255, 255, 255]), "#1B2A66")).toEqual({
+      chip: false,
+    });
+    // à moitié lisible sur le blanc : la pastille, même s'il ressortait mieux sur la couleur
+    expect(
+      logoPlacement(px([0, 0, 0, 255], [255, 255, 255, 255]), "#1B2A66"),
+    ).toEqual({ chip: true });
+    expect(logoPlacement(px([240, 240, 240, 255]), "#DDDDDD")).toBeNull();
+    expect(logoPlacement(px([0, 0, 0, 0]), "#1B2A66")).toBeNull();
+  });
+
+  it("identité : couleur profonde de la couleur principale, logo s'il se lit, initiale, thème d'Evoly sans marque réglée", () => {
+    const sombre = px([10, 10, 10, 255]);
+    const id = walletIdentity(input({ accent: "#FFD43B" }), sombre);
+    expect(id).toMatchObject({
+      name: "Ondes Nocturnes",
+      logo: { url: "https://files.evoly.me/orgs/o/logo.png", chip: true },
+      initial: "O",
+      evoly: false,
+      colors: ticketColors("#777777", "#FFD43B"),
+    });
     // logo entièrement transparent : comme sans logo
     expect(walletIdentity(input(), px([0, 0, 0, 0]))).toMatchObject({
-      logoUrl: null,
-      logoText: "Ondes Nocturnes",
+      logo: null,
+      initial: "O",
+    });
+    // rien de réglé : le thème d'Evoly et son anneau ; favicon ignoré sans la marque
+    expect(
+      walletIdentity(
+        input({
+          primary: null,
+          logoUrl: null,
+          custom: false,
+          iconUrl: "https://x/f.png",
+          branded: false,
+        }),
+        null,
+      ),
+    ).toMatchObject({
+      evoly: true,
+      logo: null,
+      iconUrl: null,
+      colors: ticketColors(null, null),
     });
   });
 });

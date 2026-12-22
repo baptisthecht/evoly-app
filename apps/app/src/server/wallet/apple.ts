@@ -1,12 +1,28 @@
-import { pick } from "@evoly/i18n";
 import "server-only";
 import { createHash, createHmac } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
 import forge from "node-forge";
 import { env } from "@/lib/env";
-import { ICON, ICON_2X, ICON_3X, LOGO, LOGO_2X } from "./assets";
-import { appleIcon, appleLogo } from "./images";
-import { rgb, type WalletTicket } from "./ticket";
+import { appleRgb, grayColors } from "../ticketDesign/colors";
+import { ticketCopy, voidLabel } from "../ticketDesign/copy";
+import { ticketDayMonth, ticketTime, ticketWhen } from "../ticketDesign/format";
+import {
+  groupCode,
+  priceText,
+  seatLong,
+  seatShort,
+  venueAddress,
+  venueShort,
+} from "../ticketDesign/model";
+import { evolyIcon } from "./assets";
+import { appleIcon } from "./images";
+import {
+  appleBackground,
+  appleChip,
+  appleThumbnail,
+  type Chip,
+} from "./passArt";
+import type { WalletTicket } from "./ticket";
 
 export interface AppleCredentials {
   passTypeIdentifier: string;
@@ -40,114 +56,6 @@ export function appleCredentials(): AppleCredentials | null {
   };
 }
 
-const LABELS = {
-  fr: {
-    seat: "PLACE",
-    date: "DATE",
-    event: "ÉVÉNEMENT",
-    when: "QUAND",
-    where: "OÙ",
-    type: "TARIF",
-    holder: "TITULAIRE",
-    order: "Commande",
-    code: "Code du billet",
-    info: "À savoir",
-    infoText:
-      "Présentez ce QR code à l’entrée. Il n’est valable qu’une fois : ne le partagez pas.",
-    poweredBy: "Billetterie Evoly",
-  },
-  en: {
-    seat: "SEAT",
-    date: "DATE",
-    event: "EVENT",
-    when: "WHEN",
-    where: "WHERE",
-    type: "TICKET",
-    holder: "HOLDER",
-    order: "Order",
-    code: "Ticket code",
-    info: "Good to know",
-    infoText:
-      "Show this QR code at the entrance. It works only once: don't share it.",
-    poweredBy: "Evoly ticketing",
-  },
-  es: {
-    seat: "PLAZA",
-    date: "FECHA",
-    event: "EVENTO",
-    when: "CUÁNDO",
-    where: "DÓNDE",
-    type: "TARIFA",
-    holder: "TITULAR",
-    order: "Pedido",
-    code: "Código de la entrada",
-    info: "Información",
-    infoText:
-      "Muestra este código QR en el acceso. Solo vale una vez: no lo compartas.",
-    poweredBy: "Venta de entradas Evoly",
-  },
-  de: {
-    seat: "PLATZ",
-    date: "DATUM",
-    event: "VERANSTALTUNG",
-    when: "WANN",
-    where: "WO",
-    type: "TARIF",
-    holder: "INHABER",
-    order: "Bestellung",
-    code: "Ticketcode",
-    info: "Gut zu wissen",
-    infoText:
-      "Zeigen Sie diesen QR-Code am Eingang vor. Er gilt nur einmal: Geben Sie ihn nicht weiter.",
-    poweredBy: "Ticketing von Evoly",
-  },
-  it: {
-    seat: "POSTO",
-    date: "DATA",
-    event: "EVENTO",
-    when: "QUANDO",
-    where: "DOVE",
-    type: "TARIFFA",
-    holder: "TITOLARE",
-    order: "Ordine",
-    code: "Codice del biglietto",
-    info: "Da sapere",
-    infoText:
-      "Mostra questo codice QR all’ingresso. Vale una sola volta: non condividerlo.",
-    poweredBy: "Biglietteria Evoly",
-  },
-  pt: {
-    seat: "LUGAR",
-    date: "DATA",
-    event: "EVENTO",
-    when: "QUANDO",
-    where: "ONDE",
-    type: "TARIFA",
-    holder: "TITULAR",
-    order: "Encomenda",
-    code: "Código do bilhete",
-    info: "A saber",
-    infoText:
-      "Apresente este código QR à entrada. Só é válido uma vez: não o partilhe.",
-    poweredBy: "Bilheteira Evoly",
-  },
-  nl: {
-    seat: "PLAATS",
-    date: "DATUM",
-    event: "EVENEMENT",
-    when: "WANNEER",
-    where: "WAAR",
-    type: "TARIEF",
-    holder: "HOUDER",
-    order: "Bestelling",
-    code: "Ticketcode",
-    info: "Goed om te weten",
-    infoText:
-      "Toon deze QR-code aan de ingang. Hij is maar één keer geldig: deel hem niet.",
-    poweredBy: "Ticketverkoop door Evoly",
-  },
-} as const;
-
 /** Contenu du pass (format Apple « eventTicket »). */
 /** Jeton du service de mise à jour d'un pass (RG-POST-04) : dérivé du billet, rien à stocker. */
 export function applePassToken(ticketId: string): string {
@@ -162,64 +70,126 @@ export function applePassToken(ticketId: string): string {
 export function passJson(
   t: WalletTicket,
   creds: Pick<AppleCredentials, "passTypeIdentifier" | "teamIdentifier">,
+  o: { webService?: boolean } = {},
 ) {
-  const L = pick(LABELS, t.locale);
+  const c = ticketCopy(t.locale);
+  const valid = t.valid !== false;
+  const col = valid ? t.brand.colors : grayColors(t.brand.colors);
+  const { day, month } = ticketDayMonth(t.startsAt, t.timezone, t.locale);
+  const price = priceText(t.priceMinor, t.currency, t.locale);
+  const city =
+    t.venue.locationType === "ONLINE"
+      ? null
+      : (t.venue.city ?? t.venue.locationName);
+  const doors = t.doorsOpenAt
+    ? ticketTime(t.doorsOpenAt, t.timezone, t.locale)
+    : null;
+  type Field = {
+    key: string;
+    label?: string;
+    value: string;
+    attributedValue?: string;
+    textAlignment?: string;
+  };
+  const f = (key: string, label: string, value: string | null): Field[] =>
+    value ? [{ key, label, value }] : [];
+  // comme la maquette : sur une rangée, le dernier champ calé à droite
+  const row = (fields: Field[]) =>
+    fields.map((x, i) =>
+      i === fields.length - 1 && i > 0
+        ? { ...x, textAlignment: "PKTextAlignmentRight" }
+        : x,
+    );
+  const state = t.void ? voidLabel(t.void, t.locale) : null;
+  const barcode = {
+    format: "PKBarcodeFormatQR",
+    message: t.code,
+    messageEncoding: "iso-8859-1",
+    altText: groupCode(t.shortCode),
+  };
   return {
     formatVersion: 1,
     passTypeIdentifier: creds.passTypeIdentifier,
     teamIdentifier: creds.teamIdentifier,
     serialNumber: t.ticketId,
     // RG-POST-04 : service de mise à jour du pass ; un billet désactivé donne un pass annulé
-    webServiceURL: `${env().NEXT_PUBLIC_APP_URL}/api/wallet/apple`,
-    authenticationToken: applePassToken(t.ticketId),
-    ...(t.valid === false ? { voided: true } : {}),
-    // RG-BRD-02 : nom, logo et couleurs de l'organisateur ; le nom n'est pas répété à côté d'un logo de marque
+    ...(o.webService === false
+      ? {}
+      : {
+          webServiceURL: `${env().NEXT_PUBLIC_APP_URL}/api/wallet/apple`,
+          authenticationToken: applePassToken(t.ticketId),
+        }),
+    ...(valid ? {} : { voided: true }),
+    // RG-BRD-02 : nom, pastille et couleurs de l'organisateur ; le nom n'est pas répété à côté du logo de la marque
     organizationName: t.brand.name,
     description: `${t.title} - ${t.typeName}`,
-    ...(t.brand.logoText ? { logoText: t.brand.logoText } : {}),
-    backgroundColor: rgb(t.brand.background),
-    foregroundColor: rgb(t.brand.foreground),
-    labelColor: rgb(t.brand.label),
+    ...(t.brand.logo ? {} : { logoText: t.brand.name }),
+    backgroundColor: appleRgb(col.from),
+    foregroundColor: appleRgb(col.text),
+    labelColor: appleRgb(col.labelSolid),
     relevantDate: t.startsAt.toISOString(),
     expirationDate: new Date(t.endsAt.getTime() + 24 * 3_600_000).toISOString(),
-    barcodes: [
-      {
-        format: "PKBarcodeFormatQR",
-        message: t.code,
-        messageEncoding: "iso-8859-1",
-        altText: t.shortCode,
-      },
-    ],
-    barcode: {
-      format: "PKBarcodeFormatQR",
-      message: t.code,
-      messageEncoding: "iso-8859-1",
-      altText: t.shortCode,
-    },
+    // un billet qui ne vaut plus n'a plus de code : son état à la place
+    ...(valid ? { barcodes: [barcode], barcode } : {}),
     eventTicket: {
-      primaryFields: [{ key: "event", label: L.event, value: t.title }],
-      secondaryFields: [
-        { key: "when", label: L.when, value: t.when },
-        ...(t.place ? [{ key: "where", label: L.where, value: t.place }] : []),
+      // la date en tête : seule visible quand les pass sont empilés
+      headerFields: [
+        { key: "date", label: c.date, value: `${day}\u00a0${month}` },
       ],
-      auxiliaryFields: [
-        { key: "type", label: L.type, value: t.typeName },
-        ...(t.seat ? [{ key: "seat", label: L.seat, value: t.seat }] : []),
-        ...(t.holder
-          ? [{ key: "holder", label: L.holder, value: t.holder }]
-          : []),
-      ],
+      primaryFields: [{ key: "event", value: t.title }],
+      secondaryFields: row([
+        ...f("time", c.time, ticketTime(t.startsAt, t.timezone, t.locale)),
+        ...f("venue", c.venue, city),
+        ...f("seat", c.seat, t.seat ? seatShort(t.seat) : null),
+      ]),
+      auxiliaryFields: row(
+        valid
+          ? [
+              ...f("type", c.type, t.typeName),
+              ...f("price", c.price, price),
+              ...f("holder", c.holder, t.holder),
+            ]
+          : f("state", c.state, state),
+      ),
+      // le dos : tout ce que la face peut couper, en entier
       backFields: [
-        { key: "order", label: L.order, value: t.reference },
-        { key: "code", label: L.code, value: t.shortCode },
-        { key: "info", label: L.info, value: L.infoText },
+        ...f("state-back", c.state, state),
+        ...f("event-back", c.event, t.title),
+        ...f("when", c.dateTime, ticketWhen(t.startsAt, t.timezone, t.locale)),
+        ...f("doors", c.doorsOpening, doors),
+        ...f(
+          "address",
+          c.address,
+          venueAddress(t.venue) ?? venueShort(t.venue),
+        ),
+        ...f("seat-back", c.seat, t.seat ? seatLong(t.seat, t.locale) : null),
+        ...f("table", c.table, t.table),
+        ...f("type-back", c.type, `${t.typeName} · ${price}`),
+        ...f("holder-back", c.holder, t.holder),
+        ...f("code", c.code, groupCode(t.shortCode)),
+        ...f("order", c.order, t.reference),
+        ...(valid ? f("entrance", c.entrance, c.entranceShort) : []),
+        ...(valid && t.priceMinor > 0 ? f("refund", c.refund, t.refund) : []),
+        {
+          key: "organizer",
+          label: c.organizer,
+          value: t.brand.contact
+            ? `${t.brand.name}\n${t.brand.contact}`
+            : t.brand.name,
+          ...(t.brand.contact
+            ? {
+                attributedValue: `${escapeHtml(t.brand.name)}<br><a href="mailto:${escapeHtml(t.brand.contact)}">${escapeHtml(t.brand.contact)}</a>`,
+              }
+            : {}),
+        },
         // RG-BRD-03 : mention d'Evoly quand la page et le PDF l'affichent
         ...(t.brand.poweredBy
           ? [
               {
                 key: "evoly",
-                value: `${L.poweredBy} · evoly.me`,
-                attributedValue: `${L.poweredBy} · <a href="https://evoly.me">evoly.me</a>`,
+                label: c.ticketing,
+                value: `${c.poweredBy} · evoly.me`,
+                attributedValue: `${escapeHtml(c.poweredBy)} · <a href="https://evoly.me">evoly.me</a>`,
               },
             ]
           : []),
@@ -227,6 +197,13 @@ export function passJson(
     },
   };
 }
+
+const escapeHtml = (v: string) =>
+  v
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 const sha1 = (data: Uint8Array) =>
   createHash("sha1").update(data).digest("hex");
@@ -263,37 +240,73 @@ function signManifest(
   );
 }
 
-/** Images du pass : logo et favicon de la marque (Pro), sinon logo et icône d'Evoly ; Pro sans logo : le nom seul. */
+/**
+ * Images du pass (maquette `UIUX/billets-wallet.html`) : le fond en couleur profonde, la date en grand à côté du nom, la
+ * pastille (logo de la marque, initiale ou anneau d'Evoly), l'icône (favicon de la marque, sinon celle d'Evoly).
+ */
 async function passImages(
   t: WalletTicket,
-): Promise<Record<string, Uint8Array>> {
-  const scale = ["", "@2x", "@3x"];
-  const icon: Uint8Array[] = (t.brand.iconUrl &&
-    (await appleIcon(t.brand.iconUrl))) || [ICON, ICON_2X, ICON_3X];
-  const logo: Uint8Array[] | null = t.brand.logoUrl
-    ? await appleLogo(t.brand.logoUrl)
-    : t.brand.evolyLogo
-      ? [LOGO, LOGO_2X]
-      : null;
+): Promise<{ files: Record<string, Uint8Array>; brandLogo: boolean }> {
+  const scales = [1, 2, 3];
+  const suffix = (s: number) => (s === 1 ? "" : `@${s}x`);
+  const valid = t.valid !== false;
+  const col = valid ? t.brand.colors : grayColors(t.brand.colors);
+  const { day, month } = ticketDayMonth(t.startsAt, t.timezone, t.locale);
   const files: Record<string, Uint8Array> = {};
-  icon.forEach((b, i) => (files[`icon${scale[i]}.png`] = new Uint8Array(b)));
-  logo?.forEach((b, i) => (files[`logo${scale[i]}.png`] = new Uint8Array(b)));
-  return files;
+  const icon = t.brand.iconUrl ? await appleIcon(t.brand.iconUrl) : null;
+  for (const s of scales) {
+    files[`icon${suffix(s)}.png`] = icon?.[s - 1] ?? (await evolyIcon(29 * s));
+    files[`background${suffix(s)}.png`] = await appleBackground(col, s);
+    files[`thumbnail${suffix(s)}.png`] = await appleThumbnail(
+      day,
+      month,
+      col,
+      s,
+    );
+  }
+  const chips: Chip[] = [
+    ...(t.brand.logo
+      ? [
+          {
+            kind: "logo" as const,
+            url: t.brand.logo.url,
+            chip: t.brand.logo.chip,
+          },
+        ]
+      : []),
+    t.brand.evoly || !t.brand.initial
+      ? { kind: "evoly" as const }
+      : {
+          kind: "initial" as const,
+          initial: t.brand.initial,
+          ink: col.chipInk,
+        },
+  ];
+  // logo de la marque devenu illisible entre-temps : l'initiale (ou l'anneau), jamais un pass sans pastille
+  for (const chip of chips) {
+    const logo = await Promise.all(scales.map((s) => appleChip(chip, s)));
+    if (logo.every(Boolean)) {
+      scales.forEach((s, i) => (files[`logo${suffix(s)}.png`] = logo[i]!));
+      return { files, brandLogo: chip.kind === "logo" };
+    }
+  }
+  return { files, brandLogo: false };
 }
 
 /** US-POST-03 : fichier .pkpass (archive signée : pass.json, images, manifest.json, signature). */
 export async function buildPkpass(
   t: WalletTicket,
   creds: AppleCredentials,
+  options: { webService?: boolean } = {},
 ): Promise<Uint8Array> {
-  const images = await passImages(t);
-  // logo de la marque devenu illisible entre-temps : le nom à sa place, jamais un pass sans nom ni logo
+  const { files: images, brandLogo } = await passImages(t);
+  // logo de la marque devenu illisible entre-temps : la pastille de l'initiale, avec le nom à côté
   const brand =
-    t.brand.logoUrl && !images["logo.png"]
-      ? { ...t.brand, logoUrl: null, logoText: t.brand.name }
-      : t.brand;
+    t.brand.logo && !brandLogo ? { ...t.brand, logo: null } : t.brand;
   const files: Record<string, Uint8Array> = {
-    "pass.json": strToU8(JSON.stringify(passJson({ ...t, brand }, creds))),
+    "pass.json": strToU8(
+      JSON.stringify(passJson({ ...t, brand }, creds, options)),
+    ),
     ...images,
   };
   const manifest = strToU8(

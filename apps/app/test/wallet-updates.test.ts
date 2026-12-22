@@ -2,6 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { finalizeOrder, reserveOrder } from "@/server/checkout";
+import { ticketColors } from "@/server/ticketDesign/colors";
 import {
   applePassToken,
   passJson,
@@ -126,13 +127,12 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
   it("marque ou style de l'événement modifiés : empreinte changée, les passes déjà ajoutés prennent la nouvelle identité", async () => {
     const { event, ticket } = await billet();
     const t0 = (await walletTicketById(ticket.id))!;
-    // sans réglage de marque : nom de l'organisation en texte, couleurs par défaut
+    // sans réglage de marque : le thème d'Evoly, l'anneau dans la pastille, le nom de l'organisation
     expect(t0.brand).toMatchObject({
-      logoUrl: null,
-      evolyLogo: false,
-      background: "#222222",
+      logo: null,
+      evoly: true,
+      colors: ticketColors(null, null),
     });
-    expect(t0.brand.logoText).toBe(t0.brand.name);
     // la marque s'applique sans abonnement Pro (formule unique)
     await db.organizationBrand.create({
       data: {
@@ -144,8 +144,9 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
     const t1 = (await walletTicketById(ticket.id))!;
     expect(t1.brand).toMatchObject({
       name: "Ondes Nocturnes",
-      evolyLogo: false,
-      background: "#2B2F8F",
+      evoly: false,
+      initial: "O",
+      colors: ticketColors("#2B2F8F", null),
     });
     expect(walletFingerprint(t1)).not.toBe(walletFingerprint(t0));
     await db.event.update({
@@ -153,7 +154,7 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
       data: { primaryColor: "#0E4D3A" },
     });
     const t2 = (await walletTicketById(ticket.id))!;
-    expect(t2.brand.background).toBe("#0E4D3A");
+    expect(t2.brand.colors).toEqual(ticketColors("#0E4D3A", null));
     expect(walletFingerprint(t2)).not.toBe(walletFingerprint(t1));
   });
 
@@ -237,7 +238,7 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
       JSON.parse(calls.find((c) => c.url.includes("/eventTicketClass/"))!.body),
     ).toMatchObject({
       issuerName: expect.stringMatching(/^Club /),
-      hexBackgroundColor: "#222222",
+      hexBackgroundColor: "#121216", // sans marque réglée, l'encre d'Evoly
       logo: { sourceUri: { uri: expect.stringMatching(/\/evoly\.png$/) } },
     });
     expect(

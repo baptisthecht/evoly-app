@@ -133,6 +133,10 @@ site :
 
 5. **L'application (back-office)** : l'adapter au nouveau design system et à la nouvelle charte (validés le
    16 décembre 2026), nouveau logo compris (l'ancien, celui de `packages/ui`, y est encore).
+6. **Billets PDF et pass Wallet** : refaits dans la nouvelle charte le 22 décembre 2026 (maquette
+   `UIUX/billets-wallet.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec le reste de la charte.
+   Reste : le pass essayé sur un vrai iPhone, la carte Google Wallet vue sur un vrai Android, et leurs couleurs
+   (`apps/app/src/server/ticketDesign/colors.ts`) reprises des jetons quand la charte sera dans le design system.
 
 ## Passage à Mollie
 

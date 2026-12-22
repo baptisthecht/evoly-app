@@ -1,11 +1,7 @@
 import { db } from "@/lib/db";
 import { walletBrandInput } from "@/server/wallet/identity";
-import {
-  evolyRoundLogo,
-  googleRoundLogo,
-  googleWideLogo,
-  imageVersion,
-} from "@/server/wallet/images";
+import { googleRoundLogo, imageVersion } from "@/server/wallet/images";
+import { googleChip } from "@/server/wallet/passArt";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,33 +17,37 @@ const png = (bytes: Uint8Array) =>
   });
 
 /**
- * RG-BRD-02 : images de la carte Google Wallet aux tailles de Google, qui les télécharge à l'ajout du billet. Logo rond
- * (favicon de la marque, sinon Evoly) et logo large (logo de la marque), en Pro seulement ; une version périmée est refusée.
+ * RG-BRD-02 : logo rond de la carte Google Wallet, à la taille de Google, qui le télécharge à l'ajout du billet : le
+ * favicon de la marque (une version périmée est refusée), sinon la pastille de la maquette, l'initiale sur un disque
+ * blanc (son nom dit la lettre et sa couleur) ou l'anneau d'Evoly.
  */
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ file: string }> },
 ) {
   const { file } = await params;
-  if (file === "evoly.png") return png(await evolyRoundLogo());
-  const m = /^([a-z0-9]{10,40})-(logo|wide)-([0-9a-f]{12})\.png$/.exec(file);
+  if (file === "evoly.png") return png(await googleChip({ kind: "evoly" }));
+  const ini = /^initial-([0-9a-f]{1,6})-([0-9a-f]{6})\.png$/.exec(file);
+  if (ini) {
+    const cp = Number.parseInt(ini[1]!, 16);
+    const initial = cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    if (!/^[\p{L}\p{N}]$/u.test(initial)) return notFound();
+    return png(
+      await googleChip({ kind: "initial", initial, ink: `#${ini[2]}` }),
+    );
+  }
+  const m = /^([a-z0-9]{10,40})-logo-([0-9a-f]{12})\.png$/.exec(file);
   if (!m) return notFound();
-  const [, organizationId, kind, version] = m as unknown as [
-    string,
-    string,
-    "logo" | "wide",
-    string,
-  ];
+  const [, organizationId, version] = m as unknown as [string, string, string];
   const exists = await db.organization.findUnique({
     where: { id: organizationId },
     select: { id: true },
   });
   if (!exists) return notFound();
   const brand = await walletBrandInput(organizationId, null);
-  const url = kind === "logo" ? brand.iconUrl : brand.logoUrl;
+  const url = brand.iconUrl;
   if (!brand.branded || !url || imageVersion(url) !== version)
     return notFound();
-  const bytes =
-    kind === "logo" ? await googleRoundLogo(url) : await googleWideLogo(url);
+  const bytes = await googleRoundLogo(url);
   return bytes ? png(bytes) : notFound();
 }

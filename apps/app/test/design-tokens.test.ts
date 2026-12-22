@@ -12,10 +12,13 @@ const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /**
  * Exceptions justifiées : e-mails (les messageries imposent des couleurs en ligne), couleurs proposées pour le contenu
- * des e-mails dans l'éditeur, et images d'aperçu générées.
+ * des e-mails dans l'éditeur, images d'aperçu générées, et couleurs des billets PDF et des pass Wallet (dessinés hors
+ * CSS, dans la nouvelle charte de la maquette `UIUX/billets-wallet.html`, que les jetons du design system n'ont pas
+ * encore ; leurs contrastes sont vérifiés par les tests des billets et des pass).
  */
 const ALLOWED = [
   /\/server\/email\//,
+  /\/server\/ticketDesign\//,
   /\/components\/email\//,
   /\/api\/og\//,
   /opengraph-image/,

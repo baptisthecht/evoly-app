@@ -1,8 +1,15 @@
 import "server-only";
-import { pick, toLocale } from "@evoly/i18n";
-import type { Locale } from "@evoly/i18n";
+import { toLocale } from "@evoly/i18n";
 import { createSign } from "node:crypto";
 import { env } from "@/lib/env";
+import { googleBackground, gray } from "../ticketDesign/colors";
+import { ticketCopy, voidLabel } from "../ticketDesign/copy";
+import {
+  groupCode,
+  priceText,
+  venueAddress,
+  venueShort,
+} from "../ticketDesign/model";
 import { imageVersion } from "./images";
 import type { WalletTicket } from "./ticket";
 
@@ -34,33 +41,47 @@ const text = (value: string, language: string) => ({
   defaultValue: { language, value },
 });
 
-/** Mention d'Evoly dans le détail du billet (mêmes mots que les billets en PDF et le pass Apple). */
-const POWERED_BY: Record<Locale, string> = {
-  fr: "Billetterie Evoly",
-  en: "Evoly ticketing",
-  es: "Venta de entradas Evoly",
-  de: "Ticketing von Evoly",
-  it: "Biglietteria Evoly",
-  pt: "Bilheteira Evoly",
-  nl: "Ticketverkoop door Evoly",
-};
-
 /**
- * Images de la carte, servies par Evoly aux tailles de Google (api/wallet/images) : logo rond (favicon de la marque,
- * sinon Evoly) et, en Pro avec un logo, logo large à la place du logo rond et du nom en haut de la carte.
+ * Logo rond de la carte, servi par Evoly à la taille de Google (api/wallet/images) : le favicon de la marque, sinon la
+ * pastille de la maquette (l'initiale sur un disque blanc, l'anneau d'Evoly sans marque).
  */
 export function googleImages(
   t: Pick<WalletTicket, "organizationId" | "brand">,
 ) {
   const base = `${env().NEXT_PUBLIC_APP_URL}/api/wallet/images`;
+  const b = t.brand;
   return {
-    logo: t.brand.iconUrl
-      ? `${base}/${t.organizationId}-logo-${imageVersion(t.brand.iconUrl)}.png`
-      : `${base}/evoly.png`,
-    wideLogo: t.brand.logoUrl
-      ? `${base}/${t.organizationId}-wide-${imageVersion(t.brand.logoUrl)}.png`
-      : null,
+    logo: b.iconUrl
+      ? `${base}/${t.organizationId}-logo-${imageVersion(b.iconUrl)}.png`
+      : b.evoly || !b.initial
+        ? `${base}/evoly.png`
+        : `${base}/${initialImageName(b.initial, b.colors.chipInk)}`,
   };
+}
+
+/** Nom de l'image d'une initiale : son point de code et la couleur de la lettre, rien d'autre à retrouver. */
+export const initialImageName = (initial: string, ink: string) =>
+  `initial-${initial.codePointAt(0)!.toString(16)}-${ink.slice(1).toLowerCase()}.png`;
+
+/** Date et heure locales de l'événement avec leur décalage : Google les affiche telles quelles (« 20:00 »). */
+export function localIso(date: Date, timeZone: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "longOffset",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  const offset = /GMT([+-]\d{2}:\d{2})/.exec(parts.timeZoneName ?? "")?.[1];
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset ?? "Z"}`;
 }
 
 /** Contenu du jeton « Enregistrer dans Google Wallet » : classe de l'événement et billet (format eventTicket). */
@@ -71,12 +92,19 @@ export function googleWalletClaims(
   now = new Date(),
 ) {
   const lang = toLocale(t.locale); // étiquette de langue des textes de l'événement
+  const c = ticketCopy(t.locale);
+  const valid = t.valid !== false;
   const classId = `${creds.issuerId}.evoly_event_${t.eventId}`;
   const images = googleImages(t);
   const image = (uri: string) => ({
     sourceUri: { uri },
     contentDescription: text(t.brand.name, lang),
   });
+  const venue = venueShort(t.venue);
+  const address = venueAddress(t.venue);
+  const price = priceText(t.priceMinor, t.currency, t.locale);
+  const module = (id: string, header: string, body: string | null) =>
+    body ? [{ id, header, body }] : [];
   return {
     iss: creds.serviceAccountEmail,
     aud: "google",
@@ -87,36 +115,28 @@ export function googleWalletClaims(
       eventTicketClasses: [
         {
           id: classId,
-          // RG-BRD-02 : nom, logo et couleur de l'organisateur (style propre de l'événement en Pro)
+          // RG-BRD-02 : nom, logo et couleur de l'organisateur (style propre de l'événement)
           issuerName: t.brand.name,
           logo: image(images.logo),
-          ...(images.wideLogo ? { wideLogo: image(images.wideLogo) } : {}),
           reviewStatus: "UNDER_REVIEW",
           eventName: text(t.title, lang),
-          ...(t.place
+          ...(venue
             ? {
                 venue: {
-                  name: text(t.place, lang),
-                  address: text(
-                    [
-                      t.address.line,
-                      [t.address.postalCode, t.address.city]
-                        .filter(Boolean)
-                        .join(" "),
-                      t.address.country,
-                    ]
-                      .filter(Boolean)
-                      .join(", ") || t.place,
-                    lang,
-                  ),
+                  name: text(venue, lang),
+                  address: text(address ?? venue, lang),
                 },
               }
             : {}),
           dateTime: {
-            start: t.startsAt.toISOString(),
-            end: t.endsAt.toISOString(),
+            start: localIso(t.startsAt, t.timezone),
+            end: localIso(t.endsAt, t.timezone),
+            ...(t.doorsOpenAt
+              ? { doorsOpen: localIso(t.doorsOpenAt, t.timezone) }
+              : {}),
           },
-          hexBackgroundColor: t.brand.background,
+          // Google n'accepte qu'un aplat : la couleur exacte, ajustée si ses libellés passaient sous 4,5:1
+          hexBackgroundColor: t.brand.colors.google.background,
         },
       ],
       eventTicketObjects: [
@@ -124,15 +144,50 @@ export function googleWalletClaims(
           id: `${creds.issuerId}.evoly_ticket_${t.ticketId}`,
           classId,
           state: "ACTIVE",
-          barcode: {
-            type: "QR_CODE",
-            value: t.code,
-            alternateText: t.shortCode,
-          },
+          ...(valid
+            ? {
+                barcode: {
+                  type: "QR_CODE",
+                  value: t.code,
+                  alternateText: groupCode(t.shortCode),
+                },
+              }
+            : {
+                // billet qui ne vaut plus : la carte en gris, son état en tête des détails
+                hexBackgroundColor: googleBackground(
+                  gray(t.brand.colors.google.background),
+                ),
+              }),
           ticketType: text(t.typeName, lang),
           ...(t.holder ? { ticketHolderName: t.holder } : {}),
-          ...(t.seat ? { seatInfo: { seat: text(t.seat, lang) } } : {}), // comme sur la carte Apple : la place numérotée sur le billet
+          ...(t.seat
+            ? {
+                seatInfo: {
+                  row: text(t.seat.row, lang),
+                  seat: text(t.seat.label, lang),
+                },
+              }
+            : {}),
           reservationInfo: { confirmationCode: t.reference },
+          // les détails sous la carte : tout ce qu'elle peut couper, en entier, prix compris
+          textModulesData: [
+            ...module(
+              "state",
+              c.state,
+              t.void ? voidLabel(t.void, t.locale) : null,
+            ),
+            ...module("type", c.type, `${t.typeName} · ${price}`),
+            ...module("table", c.table, t.table),
+            ...(valid ? module("entrance", c.entrance, c.entranceShort) : []),
+            ...(valid && t.priceMinor > 0
+              ? module("refund", c.refund, t.refund)
+              : []),
+            ...module(
+              "organizer",
+              c.organizer,
+              [t.brand.name, t.brand.contact].filter(Boolean).join(" · "),
+            ),
+          ],
           // RG-BRD-03 : mention d'Evoly quand la page et le PDF l'affichent (liste vide sinon : retirée à la mise à jour)
           linksModuleData: {
             uris: t.brand.poweredBy
@@ -140,7 +195,7 @@ export function googleWalletClaims(
                   {
                     id: "evoly",
                     uri: "https://evoly.me",
-                    description: pick(POWERED_BY, t.locale),
+                    description: `${c.poweredBy} · evoly.me`,
                   },
                 ]
               : [],

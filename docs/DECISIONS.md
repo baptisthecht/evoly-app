@@ -3,6 +3,38 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 22 décembre 2026 : billets PDF et pass Wallet dans la nouvelle charte
+
+Maquette validée par le porteur le 22 décembre (« Je valide », avec les réglages par défaut) :
+`UIUX/billets-wallet.html`, avec ses sources, ses écarts et sa relecture dans `UIUX/charte/billets-wallet-sources.zip`.
+Pour le billet PDF et les pass, elle remplace l'entrée du 21 novembre 2026 là où elles diffèrent.
+
+- **Couleur profonde**, comme le billet du Wallet de l'accueil : un dégradé tiré de la couleur de l'événement, avec
+  une lueur plafonnée pour que le texte blanc reste lisible. La carte Google garde la couleur exacte (Google n'accepte
+  qu'un aplat), à peine plus foncée ou plus claire, dans la même teinte, si ses libellés passaient sous 4,5:1.
+- **Billet PDF** : un bandeau en couleur en haut de la page (pas le billet entier) ; au-dessus du nom, ce qu'est la
+  page (« Billet », « Billet 1 sur 2 », « Retrait des options », « Billet désactivé · Revendu ») ; le jour en grand
+  en Stack Sans Notch ; la police du style de l'événement sur son nom seulement, tout le reste en Stack Sans.
+- **Pass Apple** : la date en grand à côté du nom ; sur la face, la date en tête, puis l'heure, la ville, la place, le
+  tarif, le prix et le titulaire ; tout en entier au dos. **Carte Google** : date, heure, portes, tarif, rang, place
+  et titulaire, l'heure écrite comme Android (« 20:00 »), tout en entier dans les détails.
+- **Logo** sur une pastille blanche, sur les trois supports. **Sans marque** : le thème d'Evoly, l'anneau du logo dans
+  la pastille, les libellés en rose sur l'encre.
+- Un champ n'est montré que s'il a une valeur ; un prix, une heure ou une place ne se coupent jamais.
+- Un billet qui ne vaut plus porte le nom du scanner (« Billet désactivé · » puis la raison), sans QR code, sans
+  consignes d'entrée ni conditions de remboursement.
+
+Écarts du code avec la maquette, et leur raison :
+
+- Une rangée « Table » sur le PDF et au dos du pass quand le billet a une table : la maquette n'en avait pas d'exemple.
+- Un contenu plus long que les exemples : le QR code passe de 212 à 196 puis 180 px et le lieu se coupe sur deux
+  lignes, pour que tout tienne sur la page.
+- Le logo de la marque fait au plus 340 px de large sur le PDF et 146 points dans la pastille du pass Apple.
+- Un caractère absent de Stack Sans (µ, ƒ, №) s'écrit en Helvetica plutôt que de disparaître.
+- Pass Apple : sans ville, la face donne le nom du lieu ; sans adresse, le dos donne le lieu.
+- L'anneau d'Evoly seulement quand aucune marque n'est réglée (ni nom affiché, ni logo, ni couleur, RG-BRD-03) : une
+  organisation qui n'a réglé que son nom a son initiale dans la pastille.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

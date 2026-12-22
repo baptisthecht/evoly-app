@@ -1,8 +1,17 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { GET as billetsPdf } from "@/app/site/[sub]/billets/[token]/billets.pdf/route";
 import { db } from "@/lib/db";
-import { finalizeOrder, reserveOrder } from "@/server/checkout";
+import {
+  finalizeOrder,
+  orderAccessToken,
+  reserveOrder,
+} from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
 import {
   createOption,
@@ -20,6 +29,9 @@ import {
 } from "@/server/scanner";
 import { sellCash } from "@/server/boxOffice";
 import { refundOptions } from "@/server/refunds";
+
+// la page des billets hors du proxy qui réécrit l'hôte : le contrôle du site laissé passer
+vi.mock("@/server/siteGuard", () => ({ assertSiteRequest: async () => {} }));
 
 const rid = () => Math.random().toString(36).slice(2, 10);
 const DAY = 86_400_000;
@@ -337,6 +349,24 @@ describe("options achetées sans billet (RG-OPT-03)", () => {
     expect(
       (await PDFDocument.load(await ticketsPdfFor(full, "fr"))).getPageCount(),
     ).toBe(1);
+  });
+
+  it("page des billets : le PDF téléchargé liste les options achetées sans billet, comme celui de l'e-mail", async () => {
+    const s = await setup();
+    const o = await payer((await seules(s, s.vestiaire.id, 2)).orderId);
+    const order = await db.order.findUniqueOrThrow({ where: { id: o.id } });
+    const res = await billetsPdf(new Request("http://x/billets.pdf"), {
+      params: Promise.resolve({
+        sub: "x",
+        token: orderAccessToken(o.id, order.accessTokenVersion),
+      }),
+    });
+    expect(res.status).toBe(200);
+    const file = join(mkdtempSync(join(tmpdir(), "options-pdf-")), "b.pdf");
+    writeFileSync(file, new Uint8Array(await res.arrayBuffer()));
+    const text = execFileSync("pdftotext", [file, "-"], { encoding: "utf8" });
+    expect(text).toContain("Retrait des options");
+    expect(text).toMatch(/2\s×\sVestiaire/);
   });
 
   it("vente sur place : seules les options vendables sans billet au catalogue ; en espèces, sans commission ni frais de service, aucun billet, un code de retrait qui retrouve la commande au bar", async () => {
