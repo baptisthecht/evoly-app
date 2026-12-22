@@ -22,12 +22,15 @@ export type PasskeyRow = {
  */
 export function PasskeyPanel({ keys }: { keys: PasskeyRow[] }) {
   const t = useTranslations("passkeys");
-  const [removed, setRemoved] = useState(0);
+  const [removed, setRemoved] = useState<string[]>([]);
   const status = useRef<HTMLParagraphElement>(null);
-  // la ligne retirée disparaît avec son bouton : l'annonce reçoit la sélection
+  // la ligne retirée part aussitôt, sans attendre la page renvoyée par le serveur, avec son bouton et sa fenêtre :
+  // l'annonce reçoit la sélection, et la fenêtre, déjà partie, ne la rend plus au bouton « Retirer » à la fin de son
+  // glissement
   useEffect(() => {
-    if (removed) status.current?.focus();
+    if (removed.length) status.current?.focus();
   }, [removed]);
+  const shown = keys.filter((key) => !removed.includes(key.id));
   return (
     <section
       aria-labelledby="passkeys-title"
@@ -37,7 +40,7 @@ export function PasskeyPanel({ keys }: { keys: PasskeyRow[] }) {
         {t("title")}
       </h2>
       <p className="text-sm text-ink-muted">{t("intro")}</p>
-      {removed ? (
+      {removed.length ? (
         <p
           ref={status}
           role="status"
@@ -47,13 +50,13 @@ export function PasskeyPanel({ keys }: { keys: PasskeyRow[] }) {
           {t("removed")}
         </p>
       ) : null}
-      {keys.length ? (
+      {shown.length ? (
         <ul className="grid divide-y divide-line" data-testid="passkeys">
-          {keys.map((key) => (
+          {shown.map((key) => (
             <PasskeyItem
               key={key.id}
               item={key}
-              onRemoved={() => setRemoved((n) => n + 1)}
+              onRemoved={() => setRemoved((ids) => [...ids, key.id])}
             />
           ))}
         </ul>

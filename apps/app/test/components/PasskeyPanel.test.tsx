@@ -99,6 +99,41 @@ describe("Compte > Sécurité, les clés d'accès (RG-AUTH-13)", () => {
     expect(document.activeElement).toBe(status);
   });
 
+  it("fenêtre animée et serveur plus lent qu'elle : la ligne part aussitôt, l'annonce garde la sélection", async () => {
+    // sans préférence pour moins de mouvement, la fenêtre glisse et, 260 ms après sa fermeture, rend la sélection à ce
+    // qui l'a ouverte : le bouton « Retirer » de la ligne, s'il est encore là (la page du serveur pas encore revenue)
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: false,
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    try {
+      show();
+      // un clic donne la sélection au bouton (Chrome) : c'est à lui que la fenêtre la rendrait
+      const opener = removeButton("iPhone · Safari");
+      opener.focus();
+      fireEvent.click(opener);
+      const confirm = await within(dialog()).findByRole("button", {
+        name: p.confirm,
+      });
+      await act(async () => void fireEvent.click(confirm));
+      const status = await screen.findByRole("status");
+      await waitFor(() => expect(document.activeElement).toBe(status));
+      await act(() => new Promise((r) => setTimeout(r, 400)));
+      expect(document.activeElement).toBe(status);
+      expect(screen.getAllByRole("listitem")).toHaveLength(1);
+      expect(
+        screen.queryByRole(
+          "button",
+          named(fill(p.removeLabel, { device: "iPhone · Safari" })),
+        ),
+      ).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("refusé par le serveur : la raison dans la fenêtre, qui reste ouverte", async () => {
     actions.removePasskeyAction.mockResolvedValue({
       ok: false,
