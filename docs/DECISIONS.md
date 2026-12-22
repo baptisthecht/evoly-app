@@ -132,7 +132,25 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 - Le guide à 375 px : 865 pixels de lissage dans le téléphone de l'étape 3, à moins d'un pixel ; positions, tailles et
   styles y sont ceux de la maquette, vérifiés élément par élément : l'écart vient du dessin du navigateur.
 - Invisibles : le parcours de création n'est plus préchargé tant qu'il reste dans l'app (une autre adresse) ;
-  canonical, hreflang et Open Graph ajoutés à l'accueil et à Fonctionnalités ; icônes du nouveau logo en fichiers.
+  canonical, hreflang et Open Graph ajoutés à l'accueil et à Fonctionnalités ; icônes du nouveau logo en fichiers ;
+  Fonctionnalités a sa propre meta description (la maquette reprenait celle de l'accueil, `docs/SEO.md` en veut une
+  par page).
+- À propos : en ligne, le nom de l'éditeur et ses initiales, tirés des mentions légales (`apps/web/legal/legal.md`),
+  remplacent « [Prénom Nom] » et « PN » de la maquette ; un aperçu garde la maquette.
+- Les 6 autres langues (17 pages chacune) partent des pages françaises, à la même mise en page. Evoly ou HelloAsso
+  n'existant qu'en français, ses liens sont retirés des autres langues (pied de page, page des comparatifs et ses
+  sources 6 et 7, « Pour aller plus loin » de Billetweb), et HelloAsso des textes qui le citaient. Les exemples de
+  démonstration (le bal, ses organisateurs, les personnes, les villes, les adresses) sont adaptés au pays principal de
+  chaque langue (`apps/web/i18n/exemples.md`).
+- Les prix, heures et grands nombres prennent le format de chaque langue, celui des navigateurs (« €22.00 » et
+  « 8 pm » en anglais, « 22,00 € » et « 20 Uhr » en allemand) ; le français garde celui des maquettes. Quelques
+  traductions sont raccourcies pour garder la mise en page des maquettes (un titre ou un bouton qui passerait sur deux
+  lignes) ; les mots longs des pieds de page allemand et néerlandais se coupent à 768 px. Restent sur deux lignes,
+  comme un texte plus long le veut : « Revendu au prix payé » en néerlandais, en italien et en portugais, « Quand
+  choisir … ? » des comparatifs (déjà sur deux lignes en français pour Eventbrite), « Non listée » à 375 px (le mot de
+  l'application) et quelques questions de la FAQ. Dans l'éventail de billets du bas de l'accueil, un nom trop long
+  finit par des points de suspension, comme « Cercle des étudiants … » en français ; et la pastille « Billet valide »
+  de la revente s'allonge quand la légende d'en face passe sur deux lignes, comme dans la maquette française à 768 px.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

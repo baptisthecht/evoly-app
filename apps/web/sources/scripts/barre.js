@@ -387,4 +387,8 @@
   });
   addEventListener("scroll", placerDp, { passive: true });
   rendreDate();
+  /* Les polices changent la largeur de la date : le mois s'abrège encore si elle ne tient plus, une fois chaque police
+     chargée */
+  document.fonts?.ready.then(rendreDate);
+  document.fonts?.addEventListener("loadingdone", rendreDate);
 })();

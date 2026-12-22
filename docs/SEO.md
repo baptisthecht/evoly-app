@@ -96,6 +96,13 @@ Adresses des nouvelles pages P0 dans les autres langues (à faire relire avec le
 - Fonctionnalités : `/en/features/`, `/es/funcionalidades/`, `/de/funktionen/`, `/it/funzionalita/`,
   `/pt/funcionalidades/`, `/nl/functies/`.
 - Tarifs : `/en/pricing/`, `/es/precios/`, `/de/preise/`, `/it/prezzi/`, `/pt/precos/`, `/nl/prijzen/`.
+- Pages P1 codées dans les 7 langues le 22 décembre 2026 (`apps/web/plan.py`) : scanner `/en/ticket-scanner/`,
+  `/es/control-de-acceso/`, `/de/ticket-scanner/`, `/it/controllo-accessi/`, `/pt/bilhetes-com-qr-code/`,
+  `/nl/ticket-scanner/` ; billetterie sur votre site `/en/sell-tickets-on-your-website/`, `/es/vender-entradas-en-tu-web/`,
+  `/de/tickets-auf-ihrer-website/`, `/it/vendere-biglietti-sul-tuo-sito/`, `/pt/vender-bilhetes-no-seu-site/`,
+  `/nl/tickets-verkopen-op-je-website/` ; comparatifs `/en/compare/`, `/es/comparativas/`, `/de/vergleich/`,
+  `/it/confronti/`, `/pt/comparacoes/`, `/nl/vergelijken/` ; aide `/en/help/`, `/es/ayuda/`, `/de/hilfe/`,
+  `/it/aiuto/`, `/pt/ajuda/`, `/nl/hulp/`.
 
 ### La page guide, page de conquête
 

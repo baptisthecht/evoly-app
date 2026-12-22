@@ -8,9 +8,12 @@ gabarits et les pages du 21 décembre 2026). Il reste sur sa branche jusqu'à ce
 
 ```
 python3 apps/web/build.py                     # le site, dans apps/web/dist
-python3 apps/web/build.py --apercu DOSSIER    # un aperçu (données personnelles des pages légales masquées)
+python3 apps/web/build.py --apercu DOSSIER    # un aperçu (données personnelles masquées : pages légales, À propos)
 python3 -I apps/web/tools/apercu.py DOSSIER   # le sert sur http://127.0.0.1:8081, comme Caddy en ligne
 python3 -I apps/web/test_site.py              # les tests
+python3 apps/web/build.py --catalogue         # i18n/source.json : les textes français à traduire
+python3 apps/web/build.py --langues fr        # le français seul (--pages accueil,tarifs : quelques pages)
+python3 -I apps/web/tools/artefact.py DOSSIER # un aperçu aux liens relatifs, prêt pour un artefact claude.ai
 ```
 
 Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulement mis à jour : Caddy le monte tel quel.
@@ -37,6 +40,7 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
 - `legal/*.md` : le texte des pages légales ; `legal.py` le rend dans le cadre des maquettes (haut, sommaire, texte,
   autres documents), avec l'éditeur masqué dans un aperçu. `python3 apps/web/legal.py`, encore lancé par
   `ops/deploy.sh`, ne fait plus rien : `build.py` construit les pages légales avec les autres.
+- `traduction.py` et `i18n/` : les langues (voir plus bas).
 - `tracking.js` : le bandeau de consentement et la mesure des visites (`docs/TRACKING.md`).
 - `tools/seo.py` : le contrôle SEO (`docs/SEO.md`) ; `tools/og.mjs` : les images de partage.
 
@@ -53,6 +57,34 @@ node apps/web/tools/pixels.mjs <dossier UIUX> http://127.0.0.1:8081/ <sortie> [c
 
 Pour chaque page et chaque largeur, l'outil donne le nombre de pixels qui diffèrent et la première ligne touchée,
 à comparer au haut du pied de page ; chaque écran qui diffère est écrit dans `<sortie>` (maquette, site, différence).
+
+## Les langues
+
+Le français est écrit dans les sources ; les 6 autres langues en partent, page par page (`build.py`, classe
+`Langue`) :
+
+- `traduction.py` repère les textes de chaque page : les phrases (le texte et ses balises de mise en forme : liens,
+  gras, insécables, notes de source, textes pour les lecteurs d'écran), les titres coupés en mots (`sx-fold`, recoupés
+  dans la langue), le grand titre de l'accueil, les attributs lus ou affichés (`aria-label`, `alt`, `placeholder`,
+  `abbr`, quelques `data-*`), les chaînes des scripts (et leur langue des nombres et des dates, `plan.LOCALES`), les
+  noms de `themes.json`, le title, la description et les noms du JSON-LD. Un texte de 3 signes au plus (une initiale,
+  « 7 j ») se traduit selon l'endroit où il est.
+- `i18n/source.json` : chaque texte, son identifiant (tiré du français : un texte modifié est un nouveau texte), son
+  genre, l'endroit où on le lit et ses pages ; `python3 apps/web/build.py --catalogue` le réécrit. `i18n/<langue>.json`
+  : `{identifiant: traduction}`. `traduction.verifier()` contrôle chaque traduction (mêmes balises, mêmes `${…}`,
+  ponctuation de la langue, longueur du title et de la description) ; un texte sans traduction arrête la construction.
+- Les liens d'une page mènent à la même page dans la langue ; ce qui mène à une page sans version dans la langue est
+  retiré (Evoly ou HelloAsso, en français seulement), sources devenues inutiles comprises. Les pages légales, les
+  pages par type d'événement et HelloAsso n'existent qu'en français.
+- Les prix, pourcentages et grands nombres seuls (« 18,00 € », « −15 % ») n'ont pas de traduction :
+  `traduction.nombres()` les écrit au format de la langue, celui d'`Intl.NumberFormat`. Les scripts font de même avec
+  `EVF` (`sources/scripts/commun.js`) : prix, heure (« 8 pm », « 20 Uhr », « 20:00 ») et date courte d'un billet.
+- Les exemples de démonstration (bal, organisateurs, personnes, villes) sont adaptés au pays principal de chaque
+  langue : `i18n/exemples.md`, à reprendre à l'identique dans un texte nouveau.
+- Un texte nouveau ou modifié : `python3 apps/web/build.py --catalogue`, puis sa traduction dans chaque
+  `i18n/<langue>.json` ; la construction s'arrête tant qu'il en manque une.
+- Les traductions de décembre 2026 sont faites par Claude : à faire relire par une personne de la langue avant la mise
+  en ligne (`docs/SEO.md`), avec les doutes des traducteurs, listés dans `i18n/relecture.md`.
 
 ## Liens vers l'app
 

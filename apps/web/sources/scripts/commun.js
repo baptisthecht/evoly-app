@@ -1,3 +1,35 @@
+      /* Les formats de la langue de la page (prix, heure) : le français tel que l'écrivent les maquettes, les autres
+         langues par Intl, et l'heure à la façon du pays ; « fr-BE » devient la langue de la page à la construction
+         (apps/web/plan.py, LOCALES) */
+      window.EVF = (() => {
+        const L = "fr-BE";
+        const H = {
+          en: (h) => `${h % 12 || 12}\u00a0${h < 12 ? "am" : "pm"}`,
+          nl: (h) => `${h}\u00a0uur`,
+          de: (h) => `${h}\u00a0Uhr`,
+          es: (h) => `${h}:00`,
+          it: (h) => `${h}:00`,
+          pt: (h) => `${h}h`,
+        };
+        const euros = (c, court) =>
+          new Intl.NumberFormat(L, {
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: court && c % 100 === 0 ? 0 : 2,
+            maximumFractionDigits: 2,
+          }).format(c / 100);
+        /* La date courte d'un billet (« Sat 9 Jan ») ; en portugais, Intl écrit « sábado, 9/01 » : « sáb., 9 jan. » */
+        const court = (x) =>
+          L === "pt-PT"
+            ? `${x.toLocaleDateString(L, { weekday: "long" }).slice(0, 3)}., ${x.getDate()} ${x.toLocaleDateString(L, { month: "short" })}`
+            : x.toLocaleDateString(L, { weekday: "short", day: "numeric", month: "short" });
+        return {
+          fr: L.startsWith("fr"),
+          eur: euros,
+          heure: (h) => (H[L.slice(0, 2)] || ((x) => `${x}\u00a0h`))(Number(h)),
+          court,
+        };
+      })();
       (() => {
         "use strict";
         const d = document;

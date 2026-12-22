@@ -3,6 +3,7 @@
     python3 apps/web/build.py               le site dans apps/web/dist (ops/deploy.sh le lance à chaque déploiement)
     python3 apps/web/build.py --apercu DIR  un aperçu dans DIR : les mêmes pages, avec les données personnelles des
                                             pages légales masquées (pour un artefact ou un aperçu servi en local)
+    python3 apps/web/build.py --catalogue   i18n/source.json : les textes français à traduire, avec leur contexte
 
 Python 3.9 sans dépendance : le Mac du porteur a Python 3.9, le serveur un Python récent.
 
@@ -11,6 +12,10 @@ Les sources sont dans apps/web/sources (tools/importer.py les a tirées des maqu
 Chaque page reçoit, dans un seul <style>, les règles qu'elle peut utiliser : celles dont les classes et les
 identifiants se trouvent dans la page ou dans ses scripts. Polices, images et scripts sont des fichiers servis par
 evoly.me, nommés d'après leur contenu.
+
+Les autres langues partent de la page française : ses textes sont remplacés par ceux de i18n/<langue>.json (repérés
+par traduction.py, chacun par un identifiant tiré du français), ses liens mènent aux pages de la langue, et ce qui
+mène à une page sans version dans la langue est retiré (Evoly ou HelloAsso, en français seulement).
 """
 
 import argparse
@@ -29,10 +34,12 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import legal  # noqa: E402
 import plan  # noqa: E402
+import traduction  # noqa: E402
 
 SOURCES = ICI / "sources"
 STATIC = ICI / "static"
 DIST = ICI / "dist"
+I18N = ICI / "i18n"
 
 # Le parcours de création rapide : dans l'app jusqu'à ce que evoly.me/start le serve (dernier lot du nouveau site)
 START = plan.APP + "/start"
@@ -380,7 +387,8 @@ def pied(cle, langue="fr"):
 
     navs = "".join(
         f'<nav aria-labelledby="ft{i + 1}"><h2 class="foot-h" id="ft{i + 1}">{t}</h2><ul>'
-        + "".join(f'<li><a href="{lien(c)}">{n}</a></li>' for n, c in items)
+        + "".join(f'<li><a href="{lien(c)}">{n}</a></li>' for n, c in items
+                  if plan.chemin(c, langue) or c in plan.LEGALES)
         + "</ul></nav>"
         for i, (t, items) in enumerate(PIED)
     )
@@ -406,6 +414,191 @@ def pied(cle, langue="fr"):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Les langues
+
+# Les descriptions écrites pour le référencement, là où la maquette reprenait celle d'une autre page (docs/SEO.md :
+# une description unique par page)
+DESCRIPTIONS = {
+    "fonctionnalites": "Toutes les fonctions d’Evoly, sans abonnement ni commission\u00a0: paliers de prix, codes promo, "
+                       "liste d’attente, tables, plan de salle, scanner et rappels.",
+}
+
+# Le chemin de chaque page française, vers sa clé (pour les liens écrits dans les pages)
+CHEMINS_FR = {plan.chemin(k): k for k in plan.SLUGS}
+# Des noms qui ne se traduisent pas (l'éditeur de la page À propos : rempli à la construction, voir editeur())
+MARQUES = {"Evoly", "Evoly Solutions", "[Prénom Nom]", "PN"}
+# La personne de la page À propos, telle que dans la maquette (le nom n'est écrit dans aucun fichier du site)
+PERSONNE = '<span class="avatar " aria-hidden="true">PN</span><p><b>[Prénom Nom]</b>'
+
+
+def editeur(page):
+    """La page À propos avec le nom de l'éditeur (celui des mentions légales, legal/legal.md) et ses initiales."""
+    nom = legal._editeur()[0]
+    initiales = "".join(w[0] for w in nom.split()[:2]).upper()
+    if page.count(PERSONNE) != 1:
+        raise SystemExit("À propos : la personne de la maquette n'est plus trouvée, revoir build.py (PERSONNE)")
+    return page.replace(PERSONNE, f'<span class="avatar " aria-hidden="true">{html.escape(initiales)}</span>'
+                                  f'<p><b>{html.escape(nom)}</b>')
+
+
+def tables():
+    """Les traductions de chaque langue : {langue: {texte français: traduction}} (i18n/source.json et <langue>.json)."""
+    source = json.loads((I18N / "source.json").read_text(encoding="utf-8")) if (I18N / "source.json").exists() else {}
+    out = {}
+    for lg in plan.LANGUES[1:]:
+        f = I18N / f"{lg}.json"
+        trad = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        out[lg] = {cle_source(source[i]): t for i, t in trad.items() if i in source}
+    return out
+
+
+def cle_source(e):
+    """La clé d'une traduction pour une entrée de i18n/source.json : son texte, et son sens s'il en a un."""
+    return e["fr"] + (traduction.SENS + e["sens"] if "sens" in e else "")
+
+
+class Langue:
+    """Ce qui change une page française en page d'une autre langue : ses textes, ses liens, ses données structurées.
+    Un texte sans traduction reste en français et s'ajoute à `manques` : (genre, texte, où)."""
+
+    def __init__(self, langue, table):
+        self.langue, self.table, self.manques = langue, table, []
+
+    def _manque(self, genre, texte, ou):
+        self.manques.append((genre, texte, ou))
+
+    def texte(self, t, genre, ou=""):
+        if t in MARQUES or not traduction.a_traduire(t):
+            return t
+        r = self.table.get(t)
+        if r is None:
+            self._manque(genre, t, ou)
+            return t
+        return traduction.nombres(r, self.langue)
+
+    def html(self, fragment):
+        m = []
+        out = traduction.traduire(fragment, self.table, m, garder=MARQUES)
+        for x in m:
+            self._manque(*x)
+        return traduction.nombres(out, self.langue)
+
+    def js(self, texte, nom):
+        m = []
+        out = traduction.traduire_js(texte, self.table, plan.LOCALES[self.langue], m)
+        for _, t in m:
+            self._manque("js", t, nom)
+        return out
+
+    def json(self, texte, cles, ou):
+        """Un réglage en JSON (themes.json) : les textes de ses clés `cles` traduits."""
+        def walk(o, k=None):
+            if isinstance(o, dict):
+                return {kk: walk(v, kk) for kk, v in o.items()}
+            if isinstance(o, list):
+                return [walk(v, k) for v in o]
+            if isinstance(o, str) and k in cles:
+                return self.texte(o, "json", f"{ou}, {k}")
+            return o
+        return json.dumps(walk(json.loads(texte)), ensure_ascii=False).replace("</", "<\\/")
+
+    def absente(self, url):
+        """Une adresse de page française sans version dans la langue (les pages légales, en français partout, non)."""
+        if not url:
+            return False
+        chemin = url[len(plan.SITE):] if url.startswith(plan.SITE) else url
+        cle = CHEMINS_FR.get(chemin.split("#")[0].split("?")[0])
+        return cle is not None and cle not in plan.LEGALES and plan.chemin(cle, self.langue) is None
+
+    def adresse(self, chemin):
+        """Le chemin d'une page française dans la langue (le même s'il n'y en a pas)."""
+        base, sep, suite = re.match(r"([^#?]*)([#?]?)(.*)", chemin).groups()
+        cle = CHEMINS_FR.get(base)
+        nouveau = plan.chemin(cle, self.langue) if cle else None
+        return chemin if nouveau is None else nouveau + sep + suite
+
+    def liens(self, fragment):
+        """Les liens vers les pages françaises mènent à la même page dans la langue (sauf ceux du sélecteur de langue,
+        qui portent hreflang) ; ceux d'une page en français seulement (les pages légales) le disent par hreflang."""
+        def balise(m):
+            t = m.group(0)
+            h = re.search(r'\shref="(/[^"]*)"', t)
+            if "hreflang=" in t or not h:
+                return t
+            nouveau = self.adresse(h.group(1))
+            t = t[:h.start(1)] + nouveau + t[h.end(1):]
+            if CHEMINS_FR.get(re.split(r"[#?]", nouveau)[0]) not in (None, "accueil"):
+                t = t[:-1] + ' hreflang="fr">'
+            return t
+
+        return re.sub(r"<a\b[^>]*>", balise, fragment)
+
+    def sans_pages_absentes(self, fragment):
+        """Les éléments de liste qui mènent à une page sans version dans la langue sont retirés, puis les sources que
+        plus rien ne cite."""
+        racine = traduction.lire(fragment)
+
+        def nettoyer(el):
+            garde = []
+            for c in el.enfants:
+                if isinstance(c, traduction.Element) and c.nom == "li":
+                    a = next((x for x in [c] + traduction.descendants(c) if x.nom == "a"), None)
+                    h = re.search(r'\shref="([^"]*)"', a.debut) if a is not None else None
+                    if h and self.absente(h.group(1)):
+                        continue
+                if isinstance(c, traduction.Element):
+                    nettoyer(c)
+                garde.append(c)
+            el.enfants = garde
+
+        nettoyer(racine)
+        out = racine.html()
+        cites = set(re.findall(r'href="#(source-\d+)"', out))
+        racine = traduction.lire(out)
+
+        def sources(el):
+            el.enfants = [c for c in el.enfants if not (
+                isinstance(c, traduction.Element) and c.nom == "li"
+                and (re.search(r'\sid="(source-\d+)"', c.debut) or [None, None])[1] not in cites | {None})]
+            for c in el.enfants:
+                if isinstance(c, traduction.Element):
+                    sources(c)
+
+        sources(racine)
+        return racine.html()
+
+    def jsonld(self, ld):
+        def url(u, fixe=False):
+            if fixe or not u.startswith(plan.SITE):
+                return u
+            return plan.SITE + self.adresse(u[len(plan.SITE):])
+
+        def walk(o, k=None, fixe=False):
+            if isinstance(o, dict):
+                fixe_ici = o.get("@type") in ("Organization", "WebSite")
+                out = {}
+                for kk, v in o.items():
+                    if kk == "hasPart" and isinstance(v, list):
+                        v = [x for x in v if not (isinstance(x, dict) and self.absente(x.get("url")))]
+                    out[kk] = walk(v, kk, fixe_ici)
+                return out
+            if isinstance(o, list):
+                return [walk(v, k, fixe) for v in o]
+            if isinstance(o, str):
+                if k == "@id":  # le site et l'organisation sont les mêmes dans toutes les langues
+                    return o if o.endswith(("#site", "#organisation")) else url(o)
+                if k in ("url", "item"):
+                    return url(o, fixe)
+                if k == "inLanguage":
+                    return self.langue
+                if k in ("name", "description"):
+                    return self.texte(o, "jsonld", k)
+            return o
+
+        return walk(ld)
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Une page
 
 
@@ -417,11 +610,14 @@ def _bloc_pied_css(pages_css):
 
 
 class Site:
-    def __init__(self, apercu=False):
+    def __init__(self, apercu=False, tables_langues=None, purger=True):
         self.apercu = apercu
         self.maquettes = json.loads(lire("maquettes.json"))
         self.fichiers = Fichiers()
         self.js = {}
+        self.tables = tables() if tables_langues is None else tables_langues
+        self.purger = purger  # sans purge des styles : pour le catalogue, qui ne lit que les textes
+        self.manques = {}  # {langue: [(genre, texte, où, page)]}
 
     def script(self, nom, texte):
         texte = texte.replace('const CIBLE = "creation-rapide-tour-2-1.html";', f"const CIBLE = {json.dumps(START)};")
@@ -440,11 +636,10 @@ class Site:
             parts.append(_bloc_pied_css(pages_css))
         return "\n".join(parts)
 
-    def sections_js(self, cle):
+    def sections_js(self, cle, lg=None):
         m = self.maquettes[cle]
-        parts = [lire("scripts/sections/sx.js")]
-        parts += [lire(f"scripts/sections/{k}.js") for k in m["sujets_js"]]
-        parts += [lire(f"scripts/pages/{b}.js") for b in m["scripts"]]
+        noms = ["sections/sx.js"] + [f"sections/{k}.js" for k in m["sujets_js"]] + [f"pages/{b}.js" for b in m["scripts"]]
+        parts = [lg.js(lire(f"scripts/{n}"), n) if lg else lire(f"scripts/{n}") for n in noms]
         parts.append("SX.start();\n")
         return "\n".join(parts)
 
@@ -462,24 +657,31 @@ class Site:
 
     def page(self, cle, langue="fr"):
         m = self.maquettes[cle]
+        lg = None if langue == "fr" else Langue(langue, self.tables.get(langue, {}))
         contenu = self.contenu(cle, langue)
         contenu = contenu.replace('href="/start"', f'href="{START}"').replace('action="/start"', f'action="{START}"')
-        js = {
-            "commun": self.script("commun", lire("scripts/commun.js")),
-            "haut": self.script("haut", lire("scripts/haut.js")),
-            "sections": self.script("sections", self.sections_js(cle)),
-            "liaison": self.script("liaison", lire("scripts/liaison.js")),
-        }
+        if lg:
+            contenu = lg.sans_pages_absentes(contenu)
+
+        def script(nom, texte):
+            return self.script(nom, lg.js(texte, f"{nom}.js") if lg else texte)
+
+        js = {"commun": script("commun", lire("scripts/commun.js")), "haut": script("haut", lire("scripts/haut.js")),
+              "sections": self.script("sections", self.sections_js(cle, lg)),
+              "liaison": script("liaison", lire("scripts/liaison.js"))}
         fin = ""
         if m["clavier"]:
-            fin += f'  <script src="{self.script("clavier", lire("scripts/clavier.js"))}"></script>\n'
+            fin += f'  <script src="{script("clavier", lire("scripts/clavier.js"))}"></script>\n'
         if m["barre"]:
-            fin += f'  <script src="{self.script("barre", lire("scripts/barre.js"))}"></script>\n'
+            fin += f'  <script src="{script("barre", lire("scripts/barre.js"))}"></script>\n'
+        themes = lire("cadre/themes.json").strip()
+        if lg:
+            themes = lg.json(themes, ("n", "nom", "cover"), "themes.json")
         couleurs = ""
         if not m["styles"]:
             c = lire("cadre/couleurs.html").rstrip("\n")
-            if cle != "accueil":
-                c = c.replace('href="#marque"', f'href="{plan.chemin("accueil", langue)}#marque"')
+            if cle != "accueil":  # le lien français : liens() le mène ensuite à l'accueil de la langue
+                c = c.replace('href="#marque"', f'href="{plan.chemin("accueil")}#marque"')
             couleurs = "\n    " + c
         corps = f"""  <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
@@ -496,7 +698,7 @@ class Site:
 
     <script src="{js["commun"]}"></script>
   {lire("cadre/calendrier.html").rstrip(chr(10))}{couleurs}
-    <script type="application/json" id="hx-conf">{lire("cadre/themes.json").strip()}</script>
+    <script type="application/json" id="hx-conf">{themes}</script>
     <script src="{js["haut"]}"></script>
 
     <script type="application/json" id="sx-conf">{lire(f"cadre/sx-conf-{m['sx_conf']}.json").strip()}</script>
@@ -505,6 +707,10 @@ class Site:
 {fin}  </body>
 </html>
 """
+        if lg:
+            corps = lg.liens(lg.html(corps))
+        if cle == "apropos" and not self.apercu:
+            corps = editeur(corps)
         # Les styles de la page : ceux que son HTML et ses scripts peuvent utiliser
         textes_js = [self.fichiers.contenus[u].decode("utf-8") for u in js.values()]
         if m["clavier"]:
@@ -512,7 +718,9 @@ class Site:
         if m["barre"]:
             textes_js.append(lire("scripts/barre.js"))
         presents = Presents(corps, lire("scripts/tete.js"), *textes_js)
-        if os.environ.get("EVOLY_CSS_BRUT"):  # vérification : les styles entiers, tels que dans les maquettes
+        if not self.purger:
+            css = ""
+        elif os.environ.get("EVOLY_CSS_BRUT"):  # vérification : les styles entiers, tels que dans les maquettes
             css = self.styles(cle)
         else:
             noeuds, _ = css_lire(self.styles(cle))
@@ -520,15 +728,19 @@ class Site:
             gardes = _sans_keyframes_inutiles(gardes, _animations(gardes, set()) | presents.mots)
             css = css_ecrire(gardes)
         css = polices_en_fichiers(images_en_fichiers(css, self.fichiers), self.fichiers)
-        tete = self.tete(cle, langue, css)
+        tete = self.tete(cle, langue, css, lg)
+        if lg:
+            self.manques.setdefault(langue, []).extend(x + (cle,) for x in lg.manques)
         return f"""<!doctype html>
 <html lang="{langue}">
 {tete}
 {corps}"""
 
-    def tete(self, cle, langue, css):
+    def tete(self, cle, langue, css, lg=None):
         m = self.maquettes[cle]
-        titre, desc = m["title"], m["description"]
+        titre, desc = m["title"], DESCRIPTIONS.get(cle, m["description"])
+        if lg:
+            titre, desc = lg.texte(titre, "title"), lg.texte(desc, "description")
         lignes = [
             '<meta charset="utf-8" />',
             '<meta name="viewport" content="width=device-width, initial-scale=1" />',
@@ -545,8 +757,8 @@ class Site:
         canon = plan.adresse(cle, langue)
         lignes.append(f'<link rel="canonical" href="{canon}" />')
         if len(plan.langues(cle)) > 1:
-            for lg in plan.langues(cle):
-                lignes.append(f'<link rel="alternate" hreflang="{lg}" href="{plan.adresse(cle, lg)}" />')
+            for autre in plan.langues(cle):
+                lignes.append(f'<link rel="alternate" hreflang="{autre}" href="{plan.adresse(cle, autre)}" />')
             lignes.append(
                 f'<link rel="alternate" hreflang="x-default" href="{plan.adresse(cle, plan.X_DEFAULT)}" />')
         lignes += [
@@ -558,6 +770,8 @@ class Site:
             '<meta property="og:site_name" content="Evoly" />',
         ]
         for ld in m["jsonld"]:
+            if lg:
+                ld = lg.jsonld(ld)
             texte = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
             lignes.append(f'<script type="application/ld+json">{texte}</script>')
         return "  <head>\n" + "".join(f"    {x}\n" for x in lignes) + "  </head>"
@@ -567,12 +781,54 @@ class Site:
 # Construction
 
 
-def construire(sortie, apercu=False, cles=None):
+def catalogue():
+    """Les textes à traduire : ceux des pages qui existent dans d'autres langues, dans l'ordre du plan du site, avec
+    leur genre, l'endroit où on les lit et les pages qui les portent ({identifiant: {...}})."""
+    site = Site(tables_langues={}, purger=False)
+    for cle in plan.CODEES:
+        for lg in plan.langues(cle)[1:]:
+            site.page(cle, lg)
+    # dans chaque page : son titre et sa description, ses textes dans l'ordre de lecture, puis ses données et scripts
+    rang = {"title": 0, "description": 1, "jsonld": 3, "json": 4, "js": 5}
+    entrees = {}
+    for manques in site.manques.values():
+        manques = sorted(manques, key=lambda x: (plan.CODEES.index(x[3]), rang.get(x[0], 2)))
+        for genre, texte, ou, cle in manques:
+            i = traduction.ident(texte)
+            e = entrees.get(i)
+            if e is None:
+                fr, _, sens = texte.partition(traduction.SENS)
+                entrees[i] = e = {"fr": fr, "genre": genre, "ou": ou or {"title": "balise title",
+                                                                          "description": "meta description"}[genre],
+                                  "pages": []}
+                if sens:
+                    e["sens"] = sens
+            elif cle_source(e) != texte:
+                raise ValueError(f"deux textes français pour l'identifiant {i} : {e['fr'][:60]!r}, {texte[:60]!r}")
+            if cle not in e["pages"]:
+                e["pages"].append(cle)
+    return entrees
+
+
+def ecrire_json(chemin, donnees):
+    chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+class Incomplet(Exception):
+    """Une langue a des textes sans traduction : la construire mettrait du français dans ses pages."""
+
+
+def construire(sortie, apercu=False, cles=None, langues=None):
     site = Site(apercu=apercu)
     pages = {}
     for cle in cles or plan.CODEES:
-        for lg in ["fr"]:
-            pages[plan.fichier(cle, lg)] = site.page(cle, lg)
+        for lg in plan.langues(cle):
+            if langues is None or lg in langues:
+                pages[plan.fichier(cle, lg)] = site.page(cle, lg)
+    n = {lg: len({t for _, t, _, _ in x}) for lg, x in site.manques.items() if x}
+    if n:
+        raise Incomplet("textes sans traduction : " + ", ".join(f"{lg} {k}" for lg, k in n.items())
+                        + " (python3 apps/web/build.py --catalogue, puis i18n/<langue>.json)")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="evoly-site-"))
     try:
         for nom, texte in pages.items():
@@ -624,10 +880,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--apercu", metavar="DOSSIER", help="un aperçu, données personnelles des pages légales masquées")
     ap.add_argument("--pages", help="clés des pages à construire, séparées par des virgules (toutes par défaut)")
+    ap.add_argument("--langues", help="langues à construire, séparées par des virgules (toutes par défaut)")
+    ap.add_argument("--catalogue", action="store_true", help="écrire i18n/source.json, les textes à traduire")
     a = ap.parse_args(argv)
+    if a.catalogue:
+        entrees = catalogue()
+        ecrire_json(I18N / "source.json", entrees)
+        mots = sum(len(traduction.texte_brut(e["fr"]).split()) for e in entrees.values())
+        print(f"{len(entrees)} textes, {mots} mots dans {I18N / 'source.json'}")
+        return
     sortie = pathlib.Path(a.apercu).resolve() if a.apercu else DIST
     cles = a.pages.split(",") if a.pages else None
-    pages = construire(sortie, apercu=bool(a.apercu), cles=cles)
+    langues = a.langues.split(",") if a.langues else None
+    try:
+        pages = construire(sortie, apercu=bool(a.apercu), cles=cles, langues=langues)
+    except Incomplet as e:
+        raise SystemExit(f"Site non construit : {e}")
     print(f"{len(pages)} pages dans {sortie}")
 
 

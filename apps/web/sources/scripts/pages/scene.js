@@ -11,7 +11,7 @@ SX.def("pg-haut", (v) => {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const nb = (s) => s.replace(/(\d) (?=\D)/g, "$1 ");
   const eur = (c) =>
-    (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, " ") + " €";
+    !EVF.fr ? EVF.eur(c) : (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, " ") + " €";
   const h = vis.dataset.evH || "20";
   const decrire = () => {
     const modele = vis.dataset.evAria;
@@ -33,8 +33,8 @@ SX.def("pg-haut", (v) => {
       let val = null;
       if (k === "n") val = nom || null;
       else if (k === "d" && x)
-        val = cap(x.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + ", " + h + " h";
-      else if (k === "c" && x) val = cap(x.toLocaleDateString("fr-BE", { weekday: "short", day: "numeric", month: "short" })) + ", " + h + " h";
+        val = cap(x.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + ", " + (EVF.fr ? h + " h" : EVF.heure(h));
+      else if (k === "c" && x) val = cap(EVF.fr ? x.toLocaleDateString("fr-BE", { weekday: "short", day: "numeric", month: "short" }) : EVF.court(x)) + ", " + (EVF.fr ? h + " h" : EVF.heure(h));
       else if (k === "a" && x) val = x.toLocaleDateString("fr-BE", { day: "numeric", month: "long", year: "numeric" });
       else if (k === "l" && x) val = x.toLocaleDateString("fr-BE", { day: "numeric", month: "long" });
       else if (k === "j" && x) val = String(x.getDate());

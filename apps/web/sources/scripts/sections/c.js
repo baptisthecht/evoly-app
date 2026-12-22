@@ -172,7 +172,8 @@ SX.def("C3", (v, SX) => {
     const li = document.createElement("li");
     li.className = "is-new";
     const hh = "21:" + String(heure).padStart(2, "0");
-    li.innerHTML = `<time class="num">${hh}</time><span class="c3-n"></span><span class="c3-d">${PORTES[p]}</span><span class="state state-${etat}"><i class="state-pt"></i>${etat === "ok" ? "Valide" : "Déjà scanné"}</span>`;
+    const etatTexte = etat === "ok" ? "Valide" : "Déjà scanné";
+    li.innerHTML = `<time class="num">${hh}</time><span class="c3-n"></span><span class="c3-d">${PORTES[p]}</span><span class="state state-${etat}"><i class="state-pt"></i>${etatTexte}</span>`;
     li.querySelector(".c3-n").textContent = nom;
     feed.prepend(li);
     while (feed.children.length > 4) feed.lastElementChild.remove();

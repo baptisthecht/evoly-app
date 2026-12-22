@@ -320,7 +320,7 @@
     const live = v.querySelector("[data-g3-live]");
     if (!list || !btns.length) return;
     const OBJ = 40;
-    const eur = (n) => nombre(n) + NB + "€";
+    const eur = (n) => (!EVF.fr ? EVF.eur(Math.round(n * 100), true) : nombre(n) + NB + "€");
     const montrer = (mode) => {
       btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g3 === mode)));
       list.setAttribute("data-g3-mode", mode);

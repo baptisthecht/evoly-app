@@ -75,9 +75,9 @@
   const prixOk = (v) => /^\d+([.,]\d{1,2})?$/.test(prixNet(v));
   const cents = (v) => Math.round(parseFloat(prixNet(v).replace(",", ".")) * 100);
   const eur = (c) =>
-    (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + nbsp + "€";
+    !EVF.fr ? EVF.eur(c) : (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + nbsp + "€";
   const eurCourt = (c) =>
-    (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) +
+    !EVF.fr ? EVF.eur(c, true) : (c / 100).toLocaleString("fr-BE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) +
     nbsp +
     "€";
   /* RG-FEE-01 : 0,49 € + 3 % du prix, arrondis au centime le plus proche, plafonnés à 1,49 € ; RG-FEE-03 : rien sur
@@ -133,7 +133,7 @@
     set("dateCourte", fmtBarre(x));
     set("jour", fmt(x, { day: "numeric" }));
     set("mois", fmt(x, { month: "short" }));
-    set("datePass", cap(fmt(x, { weekday: "short", day: "numeric", month: "short" })) + ", 20" + nbsp + "h");
+    set("datePass", cap(EVF.fr ? fmt(x, { weekday: "short", day: "numeric", month: "short" }) : EVF.court(x)) + ", " + (EVF.fr ? "20" + nbsp + "h" : EVF.heure(20)));
     /* Les trois tarifs de la page : le prix tapé est le tarif normal, les deux autres en suivent les proportions de la
        maquette (18 et 15 € pour 22 €) */
     const prev18 = p ? Math.min(p, Math.max(100, Math.round((p * 0.82) / 100) * 100)) : 0;

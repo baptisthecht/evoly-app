@@ -62,7 +62,7 @@
     const nouvelle = v.querySelector("[data-b2-new]");
     const somme = v.querySelector("[data-b2-sum]");
     const reduit = SX.reduce();
-    const euros = (n) => n.toFixed(2).replace(".", ",") + " €";
+    const euros = (n) => (!EVF.fr ? EVF.eur(Math.round(n * 100)) : n.toFixed(2).replace(".", ",") + " €");
     let actif = 0;
     let t0 = performance.now();
     let ecoule = 0;

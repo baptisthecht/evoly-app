@@ -15,6 +15,8 @@ NOMS = {"fr": "Français", "en": "English", "nl": "Nederlands", "de": "Deutsch",
 # Open Graph : la langue et le pays d'où Evoly part (Belgique pour le français et le néerlandais)
 OG = {"fr": "fr_BE", "en": "en_GB", "nl": "nl_BE", "de": "de_DE", "es": "es_ES", "it": "it_IT", "pt": "pt_PT"}
 X_DEFAULT = "en"
+# La langue des nombres, des prix et des dates dans les scripts des pages (un pays de l'euro pour chaque langue)
+LOCALES = {"fr": "fr-BE", "en": "en-IE", "nl": "nl-BE", "de": "de-DE", "es": "es-ES", "it": "it-IT", "pt": "pt-PT"}
 
 # Les pages, dans l'ordre du plan du site (sitemap) ; adresse de chaque page dans chaque langue où elle existe
 SLUGS = {
@@ -35,8 +37,11 @@ SLUGS = {
                    pt="a-sua-marca", nl="jouw-merk"),
     "plan-de-salle": dict(fr="plan-de-salle", en="seating-plan", es="plano-de-sala", de="saalplan",
                           it="mappa-dei-posti", pt="planta-da-sala", nl="zaalplan"),
-    "scanner": dict(fr="scanner-de-billets"),
-    "site": dict(fr="billetterie-sur-votre-site"),
+    "scanner": dict(fr="scanner-de-billets", en="ticket-scanner", es="control-de-acceso", de="ticket-scanner",
+                    it="controllo-accessi", pt="bilhetes-com-qr-code", nl="ticket-scanner"),
+    "site": dict(fr="billetterie-sur-votre-site", en="sell-tickets-on-your-website", es="vender-entradas-en-tu-web",
+                 de="tickets-auf-ihrer-website", it="vendere-biglietti-sul-tuo-sito", pt="vender-bilhetes-no-seu-site",
+                 nl="tickets-verkopen-op-je-website"),
     "eventbrite": dict(fr="evoly-ou-eventbrite", en="evoly-vs-eventbrite", es="evoly-o-eventbrite",
                        de="evoly-oder-eventbrite", it="evoly-o-eventbrite", pt="evoly-ou-eventbrite",
                        nl="evoly-of-eventbrite"),
@@ -46,7 +51,8 @@ SLUGS = {
     "billetweb": dict(fr="evoly-ou-billetweb", en="evoly-vs-billetweb", es="evoly-o-billetweb",
                       de="evoly-oder-billetweb", it="evoly-o-billetweb", pt="evoly-ou-billetweb",
                       nl="evoly-of-billetweb"),
-    "comparatifs": dict(fr="comparatifs"),
+    "comparatifs": dict(fr="comparatifs", en="compare", es="comparativas", de="vergleich", it="confronti",
+                        pt="comparacoes", nl="vergelijken"),
     "helloasso": dict(fr="evoly-ou-helloasso"),
     "cercles": dict(fr="billetterie-cercles-et-td"),
     "souper": dict(fr="billetterie-souper-asbl"),
@@ -54,7 +60,7 @@ SLUGS = {
     "gala": dict(fr="billetterie-gala-etudiant"),
     "apropos": dict(fr="a-propos", en="about", es="sobre-nosotros", de="ueber-uns", it="chi-siamo", pt="sobre-nos",
                     nl="over-ons"),
-    "aide": dict(fr="aide"),
+    "aide": dict(fr="aide", en="help", es="ayuda", de="hilfe", it="aiuto", pt="ajuda", nl="hulp"),
     "cgu": dict(fr="cgu"),
     "conditions-de-vente": dict(fr="conditions-de-vente"),
     "privacy": dict(fr="privacy"),
