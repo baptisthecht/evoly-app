@@ -274,7 +274,7 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 - **Clés d'accès** (le soir même, à la demande de la session principale) : deux e-mails de sécurité, clé ajoutée et
   clé retirée, faits avec les blocs du modèle C (fiche de l'appareil et de la date, encadré « Ce n'est pas vous ? »,
   bouton vers Compte > Sécurité). Ils ne conseillent pas de changer de mot de passe, car un compte peut ne pas en
-  avoir (parcours /start) : ils demandent de répondre à l'e-mail. À valider par le porteur.
+  avoir (parcours /start) : ils demandent de répondre à l'e-mail. Validés par le porteur le soir même (« Oui »).
 - **Écart** : « 1er » reste sans exposant, Stack Sans n'ayant pas les lettres « ᵉ » et « ʳ » (et `<sup>` se rend mal
   dans les messageries).
 
