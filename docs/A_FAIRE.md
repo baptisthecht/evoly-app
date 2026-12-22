@@ -114,11 +114,15 @@ site :
    par une animation, 26 propositions pour convertir plus. Son verdict le 20 décembre : toutes retenues, oui aux six
    décisions, intégré le jour même (détail dans `docs/DECISIONS.md`) ; après essai, il garde « Voir ma page » avant le
    compte et les trois lignes après le compte. Pour la production, dans cet ordre :
-   - `/start` sous evoly.me (transition native entre les pages, prérendu par Chrome), avec sa session : un cookie
-     posé sur evoly.me, ou un jeton à usage unique vers app.evoly.me. C'est aussi ce qui permet à la page d'accueil
-     de lire le brouillon (localStorage de la même origine) ; sinon, un cookie posé sur `.evoly.me`. Au moins,
-     renvoyer l'en-tête `Supports-Loading-Mode: credentialed-prerender` sur `/start`.
-   - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil.
+   - `/start` sous evoly.me (transition native entre les pages, prérendu par Chrome) : une page du site vitrine, qui
+     appelle l'app (evoly.me et app.evoly.me sont le même site). Le cookie de session reste celui d'app.evoly.me,
+     jamais posé sur tout evoly.me, où il partirait aussi vers `files.evoly.me` et les pages des organisateurs
+     (RG-AUTH-10). La page d'accueil lit le brouillon (localStorage de la même origine). Renvoyer l'en-tête
+     `Supports-Loading-Mode: credentialed-prerender` sur `/start`.
+   - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil ; sinon un code par e-mail, sans
+     mot de passe (US-AUTH-07, RG-AUTH-09). Connexion faite dans l'app le 22 décembre 2026 sur la branche du nouveau
+     site. À la publication, par le porteur : ajouter `https://evoly.me` aux origines JavaScript autorisées du client
+     OAuth Google (console Google Cloud, « Identifiants »), sans quoi One Tap ne s'affiche pas.
    - « Voir ma page » avant le compte (la page de vente en brouillon) ; après le compte, les trois lignes qui se
      cochent, chacune quand l'étape est vraiment faite.
    - Le brouillon gardé sept jours sur l'appareil, « Reprendre » sur la page d'accueil, une croix qui le supprime ; il
@@ -135,10 +139,9 @@ site :
    - Plus tard : proposer d'abord les heures les plus choisies, quand il y aura des données.
 
    Déjà connu : `/start` ne lit encore aucun des champs envoyés par la barre (`evenement`, `date`, `prix`), la barre
-   n'envoie pas la couleur choisie sur l'aperçu (ses boutons sont hors du formulaire), et `slugify` (`packages/core`)
-   supprime « Œ » (« Œnologique » donne « nologique »). À demander à Mollie : l'accès aux liens clients (Client Links),
-   qui préremplissent l'inscription chez Mollie ; leur documentation les réserve aux partenaires enregistrés et demande
-   un jeton d'accès avancé.
+   n'envoie pas la couleur choisie sur l'aperçu (ses boutons sont hors du formulaire). À demander à Mollie : l'accès aux
+   liens clients (Client Links), qui préremplissent l'inscription chez Mollie ; leur documentation les réserve aux
+   partenaires enregistrés et demande un jeton d'accès avancé.
 
 5. **L'application (back-office)** : l'adapter au nouveau design system et à la nouvelle charte (validés le
    16 décembre 2026), nouveau logo compris (l'ancien, celui de `packages/ui`, y est encore).

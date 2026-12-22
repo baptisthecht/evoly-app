@@ -1,17 +1,21 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { toLocale } from "@evoly/i18n";
 import type { Locale } from "@evoly/i18n";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { emailOTP, oneTap } from "better-auth/plugins";
 import { db } from "./db";
 import { env } from "./env";
-import { withSocialLocale } from "./socialLocale";
+import { localeOfStart, signUpMethod, withSocialLocale } from "./socialLocale";
 import { captureFunnelEvent } from "@/server/productAnalytics";
 import { trustedOriginsFor } from "./authOrigins";
 import { hashPassword, verifyPassword } from "./password";
 import { sendEmail } from "@/server/email/send";
 import { resetPasswordEmail, verifyEmailEmail } from "@/server/email/templates";
+import { signInCodeEmail } from "@/server/start/codeEmail";
+import { hit } from "@/server/rateLimit";
 
 const e = env();
 
@@ -37,8 +41,19 @@ const localeOf = (user: unknown): Locale =>
 export const auth = betterAuth({
   baseURL: e.BETTER_AUTH_URL,
   secret: e.BETTER_AUTH_SECRET,
-  // connexion avec Apple : son retour arrive par un formulaire envoyé depuis appleid.apple.com
+  // connexion avec Apple : son retour arrive par un formulaire envoyé depuis appleid.apple.com ; le parcours de
+  // création (evoly.me/start) appelle la connexion depuis le site vitrine
   trustedOrigins: trustedOriginsFor(e),
+  // le code par e-mail ne sert qu'à se connecter (RG-AUTH-09) : ni mot de passe ni adresse changés par un code
+  disabledPaths: [
+    "/email-otp/verify-email",
+    "/email-otp/check-verification-otp",
+    "/email-otp/request-password-reset",
+    "/forget-password/email-otp",
+    "/email-otp/reset-password",
+    "/email-otp/request-email-change",
+    "/email-otp/change-email",
+  ],
   database: prismaAdapter(db, { provider: "postgresql" }),
   advanced: { database: { generateId: false }, cookiePrefix: "evoly" },
   // RG-AUTH-03 : identifiants des jetons stockés hachés
@@ -100,12 +115,10 @@ export const auth = betterAuth({
         // inscription par Google ou Apple : la langue de l'interface, pas le
         // français par défaut (e-mails dans la langue de l'organisateur)
         before: async (user, ctx) => ({ data: withSocialLocale(user, ctx) }),
-        // parcours (docs/TRACKING.md) : inscription par e-mail, Google ou Apple ; l'adresse d'un compte Google ou
-        // Apple est déjà vérifiée
+        // parcours (docs/TRACKING.md) : inscription par e-mail, Google, Apple, One Tap ou code ; l'adresse d'un compte
+        // Google ou Apple, ou vérifiée par le code, l'est déjà
         after: async (user, ctx) => {
-          const method = ctx?.path?.startsWith("/callback")
-            ? ctx.path.split("/")[2] || "social"
-            : "email";
+          const method = signUpMethod(ctx?.path);
           captureFunnelEvent("sign_up", user.id, { method });
           if (user.emailVerified)
             captureFunnelEvent("email_verified", user.id, { method });
@@ -130,9 +143,42 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 60 * 60, max: 10 },
       "/request-password-reset": { window: 60 * 60, max: 3 },
       "/send-verification-email": { window: 60 * 60, max: 3 },
+      // RG-AUTH-09 : un code toutes les 30 secondes au plus côté page, 5 envois par quart d'heure côté serveur
+      "/email-otp/send-verification-otp": { window: 15 * 60, max: 5 },
+      "/sign-in/email-otp": { window: 15 * 60, max: 10 },
+      "/one-tap/callback": { window: 60, max: 10 },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    // US-AUTH-07, RG-AUTH-09 : connexion sans mot de passe (evoly.me/start), le code vérifie aussi l'adresse
+    // le code est gardé chiffré (un code de 6 chiffres haché se retrouve en un instant) ; un renvoi redonne le même
+    // code, si bien qu'une demande faite par un autre n'annule pas celui que la personne a reçu
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 10 * 60,
+      allowedAttempts: 5,
+      storeOTP: "encrypted",
+      resendStrategy: "reuse",
+      sendVerificationOTP: async ({ email, otp, type }, ctx) => {
+        if (type !== "sign-in") return;
+        // pas plus de 5 e-mails par quart d'heure vers une même adresse, d'où que viennent les demandes
+        const key = createHash("sha256").update(email).digest("base64url");
+        if ((await hit(`sign-in-code:${key}`, 15 * 60)) > 5) return;
+        const locale = localeOfStart(ctx?.request?.headers ?? ctx?.headers);
+        await sendEmail({
+          to: email,
+          ...signInCodeEmail({ code: otp, locale }),
+          template: "account.sign_in_code",
+          category: "TRANSACTIONAL",
+          locale,
+        });
+      },
+    }),
+    // US-AUTH-07, RG-AUTH-04 : Google One Tap sur la page du compte du parcours de création (un compte Google, vérifié
+    // et relié comme par la redirection)
+    oneTap(),
+    nextCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

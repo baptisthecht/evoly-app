@@ -652,6 +652,7 @@ REQUESTED → REJECTED
 - US-AUTH-04 : en tant qu'utilisateur, je peux réinitialiser mon mot de passe.
 - US-AUTH-05 : en tant qu'utilisateur, je choisis la langue de mon interface.
 - US-AUTH-06 (P1) : en tant que propriétaire ou administrateur, j'active la double authentification.
+- US-AUTH-07 : en tant que visiteur du parcours de création (`evoly.me/start`), je crée mon compte ou je me connecte sans mot de passe : un code reçu par e-mail, Google (One Tap compris) ou Apple.
 
 **Routes** : `/login`, `/register` (accepte `?plan=pro` et `?ref=code`), `/verify-email`, `/forgot-password`, `/reset-password`.
 
@@ -665,6 +666,8 @@ REQUESTED → REJECTED
 - RG-AUTH-06 : la réinitialisation ne révèle jamais si une adresse possède un compte.
 - RG-AUTH-07 : la session mémorise la dernière organisation ouverte (`Session.activeOrganizationId`).
 - RG-AUTH-08 : `?plan=pro` enchaîne sur l'essai Pro après l'onboarding ; `?ref=code` enregistre le parrainage (P2).
+- RG-AUTH-09 : code de connexion par e-mail : 6 chiffres, valable 10 minutes, 5 essais, une seule utilisation, gardé chiffré ; un renvoi redonne le même code (une demande faite par un autre n'annule pas celui qu'on a reçu) ; 5 e-mails au plus par quart d'heure vers une même adresse et 5 demandes par quart d'heure par IP. Le code vérifie l'adresse et crée le compte s'il n'existe pas, dans la langue de la page ; il ne change ni le mot de passe ni l'adresse et ne remplace pas la double authentification. L'e-mail n'a ni bouton ni lien : le code se tape.
+- RG-AUTH-10 : connexion depuis le site vitrine : l'envoi du code, la connexion par code et Google One Tap ne s'acceptent que depuis l'app ou `evoly.me` (même site) ; les réponses de l'app ne sont lisibles que par ces origines ; le cookie de session reste celui d'`app.evoly.me`, jamais posé sur tout `evoly.me` (il partirait aussi vers `files.evoly.me` et les pages des organisateurs).
 
 ### 9.2 Onboarding (P0)
 

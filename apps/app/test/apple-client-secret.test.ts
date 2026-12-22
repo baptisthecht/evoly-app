@@ -70,5 +70,9 @@ describe("origines de confiance de la connexion", () => {
       ["https://appleid.apple.com"],
     );
     expect(trustedOriginsFor({})).toEqual([]);
+    // le parcours de création appelle la connexion depuis le site vitrine
+    expect(
+      trustedOriginsFor({ NEXT_PUBLIC_SITE_URL: "https://evoly.me/start" }),
+    ).toEqual(["https://evoly.me"]);
   });
 });

@@ -26,19 +26,40 @@ export function localeFromRequest(headers: Headers | null | undefined): Locale {
   );
 }
 
+/** Langue d'une page du parcours de création (evoly.me/start) : elle la donne par l'en-tête x-evoly-locale. */
+export function localeOfStart(headers: Headers | null | undefined): Locale {
+  const asked = headers?.get("x-evoly-locale");
+  return isLocale(asked) ? asked : localeFromRequest(headers);
+}
+
+/** Chemins de la connexion du parcours de création : Google One Tap et le code par e-mail. */
+const START_PATHS = new Set(["/one-tap/callback", "/sign-in/email-otp"]);
+
 /**
  * Données d'un nouvel utilisateur : au retour de Google ou d'Apple
- * (« /callback/… »), la langue de la requête ; sinon inchangées (inscription
- * par e-mail : langue du formulaire).
+ * (« /callback/… »), la langue de la requête ; depuis le parcours de création,
+ * celle de sa page ; sinon inchangées (inscription par e-mail : langue du
+ * formulaire).
  */
 export function withSocialLocale<U extends object>(
   user: U,
   ctx:
     { path?: string; headers?: Headers; request?: Request } | null | undefined,
 ): U {
+  const headers = ctx?.headers ?? ctx?.request?.headers;
+  if (START_PATHS.has(ctx?.path ?? ""))
+    return { ...user, locale: localeOfStart(headers) };
   if (!ctx?.path?.startsWith("/callback")) return user;
   return {
     ...user,
-    locale: localeFromRequest(ctx.headers ?? ctx.request?.headers),
+    locale: localeFromRequest(headers),
   };
+}
+
+/** Méthode d'inscription notée dans le parcours (docs/TRACKING.md). */
+export function signUpMethod(path: string | undefined): string {
+  if (path?.startsWith("/callback")) return path.split("/")[2] || "social";
+  if (path === "/one-tap/callback") return "google_one_tap";
+  if (path === "/sign-in/email-otp") return "email_code";
+  return "email";
 }

@@ -21,7 +21,8 @@ de passe) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
 | Export pour Google Ads               | Conversions hors ligne « Organisation créée » et « Premier billet vendu »                                                                                                                                | `/admin/acquisition/export`      |
 
 Étapes envoyées par le serveur (`apps/app/src/server/productAnalytics.ts`), après la réponse (une panne de PostHog ne
-bloque rien) : `sign_up` (méthode : e-mail, Google, Apple), `email_verified`, `organization_created` (pays, type,
+bloque rien) : `sign_up` (méthode : `email`, `google`, `apple`, et depuis `evoly.me/start` `google_one_tap` ou
+`email_code`), `email_verified`, `organization_created` (pays, type,
 source, support et campagne de la première visite), `event_created` (payant ou non), `event_published` (première de
 l'organisation ou non), `payments_connected` (Mollie relié), `payments_ready` (Mollie prêt à encaisser),
 `first_ticket_sold` (première commande payée de l'organisation, toutes sources). Les étapes qui ne viennent pas d'un clic
