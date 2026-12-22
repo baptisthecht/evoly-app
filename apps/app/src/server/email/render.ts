@@ -56,7 +56,8 @@ export type MailBlock =
       t: "sum";
       key?: string;
       event?: { name: string; lines: MailLine[] } | null;
-      rows?: Array<[string, string | null]>;
+      /** Libellé (HTML), montant, et une précision en petit sous le libellé (le taux de TVA d'un produit). */
+      rows?: Array<[string, string | null, string?]>;
       total?: [string, string];
       totalNote?: string;
     }
@@ -587,12 +588,20 @@ function summary(blk: Extract<MailBlock, { t: "sum" }>, c: Ctx): string {
         .map((l) => "<br>" + (typeof l === "string" ? esc(l) : l.html))
         .join("") +
       "</td></tr>";
-  for (const [label, value] of blk.rows || [])
+  /* Une ligne peut porter une précision en petit sous son libellé : le taux de TVA d'un produit (reçu de la boutique). */
+  for (const [label, value, note] of blk.rows || [])
     h +=
       '<tr><td class="ei el" ' +
       TD() +
       ">" +
       label +
+      (note
+        ? '<span class="es" style="display:block;font-size:13px;line-height:1.5;color:' +
+          DAY.soft +
+          '">' +
+          esc(note) +
+          "</span>"
+        : "") +
       '</td><td class="ei el" align="right" ' +
       TD(
         "padding-left:16px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums",
@@ -1661,9 +1670,10 @@ export function renderMailText(msg: Mail): string {
               typeof l === "string" ? l : htmlToText(l.html),
             ),
           );
-        for (const [label, value] of b.rows || []) {
-          /* « Billets : 2 × Normal (44,00 €) » : un libellé qui a déjà ses deux-points garde le montant entre parenthèses. */
-          const l = htmlToText(label);
+        for (const [label, value, note] of b.rows || []) {
+          /* « Billets : 2 × Normal (44,00 €) » : un libellé qui a déjà ses deux-points garde le montant entre parenthèses ;
+           * la précision suit le libellé (« 1 × Sweat, TVA 21 % : 35,00 € »). */
+          const l = htmlToText(label) + (note ? ", " + note : "");
           out.push(
             value == null
               ? l

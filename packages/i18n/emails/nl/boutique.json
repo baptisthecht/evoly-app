@@ -9,6 +9,7 @@
     "total": "Totaal betaald",
     "vat": "waarvan {list}",
     "vatRate": "btw {rate} %: {amount}",
+    "lineVat": "Btw {rate} %",
     "deliverTo": "Levering aan",
     "orderConfirmed": {
       "subject": "Je bestelling bij {organization}",

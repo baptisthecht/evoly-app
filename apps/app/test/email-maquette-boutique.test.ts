@@ -33,8 +33,8 @@ const PICKUP = {
 };
 const RECEIPT = {
   lines: [
-    { name: "Sweat du cercle", quantity: 1, total: "35,00 €" },
-    { name: "Gobelet", quantity: 2, total: "6,00 €" },
+    { name: "Sweat du cercle", quantity: 1, total: "35,00 €", vatRate: "21" },
+    { name: "Gobelet", quantity: 2, total: "6,00 €", vatRate: "21" },
   ],
   subtotal: "41,00 €",
   shipping: null,
@@ -96,6 +96,7 @@ describe("e-mails de la boutique : cas hors maquette", () => {
       brand: brandOf({ brand: "logo" }),
       receipt: {
         ...RECEIPT,
+        lines: [RECEIPT.lines[0]!, { ...RECEIPT.lines[1]!, vatRate: "6" }],
         shipping: "4,90 €",
         total: "45,90 €",
         vat: [
@@ -113,6 +114,12 @@ describe("e-mails de la boutique : cas hors maquette", () => {
       "Cercle des étudiants en droit prépare votre commande. Un e-mail vous donnera le lien de suivi à l’expédition.",
     );
     expect(m.text).toContain("Livraison : 4,90\u00a0€");
+    // le taux de TVA de chaque produit, sous son nom (RG-SHOP-10) ; la livraison n'est pas une ligne de la commande
+    expect(m.text).toContain(
+      "1 × Sweat du cercle, TVA 21\u00a0% : 35,00\u00a0€",
+    );
+    expect(m.text).toContain("2 × Gobelet, TVA 6\u00a0% : 6,00\u00a0€");
+    expect(m.html).toContain(">TVA 6\u00a0%</span>");
     expect(m.text).toContain(
       "dont TVA 21\u00a0%\u00a0: 7,97\u00a0€ et TVA 6\u00a0%\u00a0: 0,34\u00a0€",
     );

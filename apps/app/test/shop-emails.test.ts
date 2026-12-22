@@ -11,7 +11,9 @@ import {
 // Boutique, lots 3b et 3d (section 9.35) : chaque e-mail de la boutique, dans les 7 langues, aux couleurs de
 // l'organisation
 const receipt = {
-  lines: [{ name: "T-shirt (M)", quantity: 2, total: "54,00 €" }],
+  lines: [
+    { name: "T-shirt (M)", quantity: 2, total: "54,00 €", vatRate: "21" },
+  ],
   subtotal: "54,00 €",
   shipping: null,
   total: "54,00 €",
@@ -89,6 +91,8 @@ describe("e-mails de la boutique (RG-SHOP-08 à RG-SHOP-12, RG-SHOP-15)", () => 
     });
     expect(m.subject).toBe("Votre commande chez Théâtre & Cie");
     expect(m.text).toContain("dont TVA 21\u00a0%\u00a0: 9,37\u00a0€");
+    // chaque produit avec son taux de TVA (RG-SHOP-10)
+    expect(m.text).toContain("2 × T-shirt (M), TVA 21\u00a0% : 54,00\u00a0€");
     expect(m.text).toContain("14 jours");
     expect(m.html).toContain("Théâtre &amp; Cie");
   });

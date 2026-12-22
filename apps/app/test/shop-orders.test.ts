@@ -910,9 +910,9 @@ describe("commandes de la boutique : suivi, retrait, remboursement, rétractatio
   it("reçu : lignes, total et TVA de chaque taux, dans la langue de l'acheteur (RG-SHOP-10)", async () => {
     const { order } = await paidOrder();
     const receipt = orders.shopReceipt(order, "fr");
-    expect(receipt.lines.map((l) => [l.name, l.quantity])).toEqual([
-      ["T-shirt (S)", 2],
-      ["T-shirt (M)", 1],
+    expect(receipt.lines.map((l) => [l.name, l.quantity, l.vatRate])).toEqual([
+      ["T-shirt (S)", 2, "21"],
+      ["T-shirt (M)", 1, "21"],
     ]);
     expect(receipt.vat).toEqual([
       { rate: "21", amount: expect.stringMatching(/^13,36\s€$/) },

@@ -176,7 +176,6 @@ site :
    et les couleurs pâles d'un organisateur à confirmer sur un envoi réel ; les traductions à faire relire par des
    locuteurs natifs (dont « ZDU », l'abréviation allemande de la BCE). Restes connus :
    - l'aperçu des campagnes dans l'espace organisateur (`EventMarketingEmails.tsx`) montre encore l'ancien rendu ;
-   - le taux de TVA de chaque ligne manque dans l'e-mail de la boutique (RG-SHOP-10) ;
    - le relevé de commissions part une dernière fois le 1er janvier 2027 dans l'ancien rendu (`mailStatement`, intouché
      d'ici là), puis la session de l'application retire ce chemin ;
    - les e-mails de l'ancien modèle sont supprimés (décision du porteur, 22 décembre 2026) : une future offre payante

@@ -9,6 +9,7 @@
     "total": "Bezahlt",
     "vat": "davon {list}",
     "vatRate": "MwSt. {rate} %: {amount}",
+    "lineVat": "MwSt. {rate} %",
     "deliverTo": "Lieferung an",
     "orderConfirmed": {
       "subject": "Ihre Bestellung bei {organization}",

@@ -299,6 +299,11 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   clé retirée, faits avec les blocs du modèle C (fiche de l'appareil et de la date, encadré « Ce n'est pas vous ? »,
   bouton vers Compte > Sécurité). Ils ne conseillent pas de changer de mot de passe, car un compte peut ne pas en
   avoir (parcours /start) : ils demandent de répondre à l'e-mail. Validés par le porteur le soir même (« Oui »).
+- **Reçu de la boutique** (ajout à la maquette validée, le soir même) : le taux de TVA de chaque produit, en petit sous
+  son nom, comme sur la page de la commande (RG-SHOP-10, obligatoire sur un reçu). La livraison n'en porte pas : ce
+  n'est pas une ligne de la commande, sa TVA est comprise dans celle de chaque taux, comme sur la page. Pas encore vu
+  par le porteur.
+- **« e-mail »** ne se coupe jamais au trait d'union, dans aucun bloc (encadrés, fiches, listes, citations compris).
 - **Écart** : « 1er » reste sans exposant, Stack Sans n'ayant pas les lettres « ᵉ » et « ʳ » (et `<sup>` se rend mal
   dans les messageries).
 

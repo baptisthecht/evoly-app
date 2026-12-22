@@ -9,6 +9,7 @@
     "total": "Total payé",
     "vat": "dont {list}",
     "vatRate": "TVA {rate} % : {amount}",
+    "lineVat": "TVA {rate} %",
     "deliverTo": "Livraison à",
     "orderConfirmed": {
       "subject": "Votre commande chez {organization}",

@@ -70,6 +70,7 @@ export function shopReceipt(
         : l.productName,
       quantity: l.quantity,
       total: money(l.unitPriceMinor * l.quantity),
+      vatRate: formatVatRate(l.vatRateBps, locale),
     })),
     subtotal: money(order.subtotalMinor),
     shipping: order.shippingMinor > 0 ? money(order.shippingMinor) : null,

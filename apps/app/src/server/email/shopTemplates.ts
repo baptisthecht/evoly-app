@@ -68,7 +68,13 @@ const pickupHtml = (p: PickupPlace) =>
   htmlLines([p.name, p.address, p.instructions]);
 
 export interface ShopReceipt {
-  lines: Array<{ name: string; quantity: number; total: string }>;
+  /** Chaque produit, avec son taux de TVA (« 21 ») sous son nom (RG-SHOP-10). */
+  lines: Array<{
+    name: string;
+    quantity: number;
+    total: string;
+    vatRate: string;
+  }>;
   subtotal: string;
   shipping: string | null;
   total: string;
@@ -101,9 +107,10 @@ export function shopOrderConfirmedEmail(
   const ship = o.shipping ?? null;
   const k = (key: string) => "shop.orderConfirmed." + key;
   const r = o.receipt;
-  const rows: Array<[string, string | null]> = r.lines.map((l) => [
+  const rows: Array<[string, string | null, string?]> = r.lines.map((l) => [
     esc(x.t("shop.line", { quantity: l.quantity, name: l.name })),
     l.total,
+    x.t("shop.lineVat", { rate: l.vatRate }),
   ]);
   if (r.shipping) rows.push([esc(x.t("shop.shipping")), r.shipping]);
   const blocks: MailBlock[] = [

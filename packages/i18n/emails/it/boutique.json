@@ -9,6 +9,7 @@
     "total": "Totale pagato",
     "vat": "di cui {list}",
     "vatRate": "IVA {rate} %: {amount}",
+    "lineVat": "IVA {rate} %",
     "deliverTo": "Consegna a",
     "orderConfirmed": {
       "subject": "Il tuo ordine da {organization}",
