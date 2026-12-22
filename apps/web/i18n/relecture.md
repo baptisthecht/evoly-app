@@ -122,3 +122,13 @@ soon », « Draft »…). Points à relire :
   área ».
 - « À choisir », « À fixer » : « to be set », « te kiezen » ou « te bepalen », « offen », « por elegir » ou « por
   fijar », « da scegliere » ou « da fissare », « por escolher » ou « por definir ».
+
+Après la publication (lot 12, le même jour), les noms d’Instagram sont à vérifier dans l’application de chaque langue :
+
+- « Story Instagram » (`990e41008b`) : « Instagram story », « Instagram-story », « Instagram-Story », « Historia de
+  Instagram », « Storia Instagram », « Story do Instagram ».
+- L’autocollant « Lien » (`8648c91bb2`) : « sticker » partout, « autocolante » en portugais, et le nom du bouton
+  (« Link », « Enlace » en espagnol).
+- « places » d’un événement gratuit (`5c7f3694b4`, `8d79f0c231`) : « spots » en anglais, plutôt que « seats » (pas
+  forcément assis) ; « affiches » (`6dbeca3678`) : « posters », « affiches », « Plakaten », « carteles »,
+  « locandine », « cartazes ».

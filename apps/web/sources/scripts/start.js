@@ -1703,6 +1703,8 @@
       $$("[data-mollie-plein], [data-mollie-reduit]").forEach((el) => (el.hidden = el.matches("[data-mollie-reduit]") || S.vente));
       $$("[data-encaissement]").forEach((el) => (el.textContent = S.vente ? "Relié à Mollie : la vente est ouverte" : "À faire : relier Mollie"));
       peindre();
+      dessinerQr(r.data.qr);
+      guetter();
       $("#pf-ligne-t")?.focus({ preventScroll: true });
       feter(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
     }),
@@ -1746,6 +1748,13 @@
       if (k === "whatsapp") return void open("https://wa.me/?text=" + encodeURIComponent(texte), "_blank", "noopener");
       if (k === "email")
         location.href = `mailto:?subject=${encodeURIComponent(S.nom.trim())}&body=${encodeURIComponent(texte)}`;
+      if (k === "qr") {
+        const q = $("#pf-qr");
+        const ouvrir = q.hidden;
+        q.hidden = !ouvrir;
+        b.setAttribute("aria-expanded", String(ouvrir));
+        dire(b, "");
+      }
     }),
   );
   $$("[data-copier-legende]").forEach((b) =>
@@ -1757,6 +1766,231 @@
       setTimeout(() => (b.textContent = "Copier"), 1800);
     }),
   );
+
+  /* Le code QR de la page, tiré de son adresse par l'app (la bibliothèque des billets) : une image à fond blanc, deux
+     modules de marge comme sur les billets, assez grande pour une affiche ; elle s'enregistre d'un appui long ou d'un
+     clic droit. Sans code reçu, le bouton n'est pas proposé. */
+  const dessinerQr = (qr) => {
+    const img = $("[data-qr-page]");
+    const n = qr?.taille;
+    const ok = !!img && Number.isInteger(n) && typeof qr.modules === "string" && qr.modules.length === n * n;
+    $$('[data-partage="qr"]').forEach((b) => (b.hidden = !ok));
+    if (!ok) return;
+    const marge = 2;
+    const px = Math.max(8, Math.ceil(640 / (n + 2 * marge)));
+    const c = d.createElement("canvas");
+    c.width = c.height = (n + 2 * marge) * px;
+    const g = c.getContext("2d");
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#121216";
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) if (qr.modules[y * n + x] === "1") g.fillRect((x + marge) * px, (y + marge) * px, px, px);
+    img.src = c.toDataURL("image/png");
+    img.alt = `Code QR de la page ${adresse()}`;
+  };
+
+  /* La story Instagram : l'image de l'aperçu, en 1080 × 1920, aux couleurs de l'événement. Chaque mot est posé là où
+     l'aperçu l'affiche (mêmes coupures de ligne, mêmes polices) ; le haut et le bas laissent la place de l'interface
+     d'Instagram (le nom du compte, la barre de réponse). Sur un téléphone, elle part par le partage de l'appareil
+     (« Enregistrer l'image », Instagram) ; sinon, elle se télécharge. Préparée à l'ouverture de la fenêtre : le
+     partage doit suivre le geste sans attendre. */
+  const story = $("#pf-story");
+  const LARGEUR_STORY = 1080;
+  /* une couleur de la page, rendue transparente (la fin de la lueur et du voile) : lue par le canevas, qui la donne en
+     « #rrggbb » ou en « rgba(…) » quelle que soit son écriture dans les styles */
+  const sansCouleur = (g, c) => {
+    g.fillStyle = "#000000";
+    g.fillStyle = c;
+    const s = String(g.fillStyle);
+    const [r, v, b] = s.startsWith("#")
+      ? [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16))
+      : (s.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    return `rgba(${r}, ${v}, ${b}, 0)`;
+  };
+  const motsDe = (el) => {
+    const out = [];
+    const r = d.createRange();
+    const marche = d.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = marche.nextNode(); n; n = marche.nextNode())
+      for (const m of n.textContent.matchAll(/\S+/g)) {
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const rects = r.getClientRects();
+        if (rects.length === 1) out.push({ mot: m[0], b: rects[0], el: n.parentElement });
+        else
+          /* un mot coupé sur deux lignes (une adresse longue) : lettre par lettre */
+          for (let i = 0; i < m[0].length; i++) {
+            r.setStart(n, m.index + i);
+            r.setEnd(n, m.index + i + 1);
+            const b = r.getClientRects()[0];
+            if (b) out.push({ mot: m[0][i], b, el: n.parentElement });
+          }
+      }
+    return out;
+  };
+  const dessinerStory = async () => {
+    await d.fonts.ready;
+    const box = $(".pf-story-img", story);
+    const R = box.getBoundingClientRect();
+    if (!R.width) throw new Error();
+    const k = LARGEUR_STORY / R.width;
+    const W = LARGEUR_STORY;
+    const H = Math.round(R.height * k);
+    const c = d.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    const v = (n) => getComputedStyle(box).getPropertyValue(n).trim();
+    /* le fond, de bas en haut : le dégradé à 160°, la lueur en haut à droite, le voile sous le texte */
+    const a = (160 * Math.PI) / 180;
+    const L = Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a));
+    const [dx, dy] = [(Math.sin(a) * L) / 2, (-Math.cos(a) * L) / 2];
+    const fond = g.createLinearGradient(W / 2 - dx, H / 2 - dy, W / 2 + dx, H / 2 + dy);
+    fond.addColorStop(0, v("--c-from"));
+    fond.addColorStop(1, v("--c-to"));
+    g.fillStyle = fond;
+    g.fillRect(0, 0, W, H);
+    const [rx, ry] = [1.2 * W, 0.9 * H];
+    g.save();
+    g.translate(0.85 * W, 0.1 * H);
+    g.scale(1, ry / rx);
+    const lueur = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    lueur.addColorStop(0, v("--c-glow"));
+    lueur.addColorStop(0.6, sansCouleur(g, v("--c-glow")));
+    g.fillStyle = lueur;
+    g.fillRect(-0.85 * W, (-0.1 * H * rx) / ry, W, (H * rx) / ry);
+    g.restore();
+    const teinte = v("--c-voile");
+    if (teinte && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(teinte)) {
+      const voile = g.createLinearGradient(0, H, 0, 0);
+      voile.addColorStop(0, teinte);
+      voile.addColorStop(0.4, teinte);
+      voile.addColorStop(0.8, sansCouleur(g, teinte));
+      g.fillStyle = voile;
+      g.fillRect(0, 0, W, H);
+    }
+    const ici = (b) => [(b.left - R.left) * k, (b.top - R.top) * k, b.width * k, b.height * k];
+    /* le logo : ses tracés, sans image (le dessin reste lisible par la page) */
+    const logo = $(".pf-story-logo", box);
+    const sym = d.getElementById("logo");
+    if (logo && sym?.viewBox?.baseVal) {
+      const [x, y, w, h] = ici(logo.getBoundingClientRect());
+      const vb = sym.viewBox.baseVal;
+      const s = Math.min(w / vb.width, h / vb.height);
+      const st = getComputedStyle(logo);
+      const anneau = st.getPropertyValue("--logo-anneau").trim() || st.color;
+      g.save();
+      g.translate(x + (w - vb.width * s) / 2, y + (h - vb.height * s) / 2);
+      g.scale(s, s);
+      for (const t of sym.querySelectorAll("path")) {
+        g.fillStyle = (t.getAttribute("style") || "").includes("--logo-anneau") ? anneau : st.color;
+        g.fill(new Path2D(t.getAttribute("d")));
+      }
+      g.restore();
+    }
+    /* l'adresse, sur sa pastille blanche */
+    const pastille = $(".pf-story-u", box);
+    if (pastille) {
+      const [x, y, w, h] = ici(pastille.getBoundingClientRect());
+      g.fillStyle = getComputedStyle(pastille).backgroundColor;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, parseFloat(getComputedStyle(pastille).borderTopLeftRadius) * k);
+      else g.rect(x, y, w, h);
+      g.fill();
+    }
+    /* les textes, mot par mot */
+    for (const { mot, b, el } of motsDe(box)) {
+      const st = getComputedStyle(el);
+      g.font = `${st.fontStyle} ${st.fontWeight} ${parseFloat(st.fontSize) * k}px ${st.fontFamily}`;
+      if ("letterSpacing" in g) g.letterSpacing = st.letterSpacing === "normal" ? "0px" : parseFloat(st.letterSpacing) * k + "px";
+      g.fillStyle = st.color;
+      const [x, y] = ici(b);
+      g.fillText(mot, x, y + g.measureText(mot).fontBoundingBoxAscent);
+    }
+    const blob = await new Promise((ok, ko) => c.toBlob((x) => (x ? ok(x) : ko(new Error())), "image/png"));
+    return new File([blob], `${adresse().split(".")[0] || "evoly"}-story.png`, { type: "image/png" });
+  };
+  let storyPrete = null;
+  const direStory = (texte) => {
+    const k = $("[data-story-k]", story);
+    if (k) k.textContent = texte;
+  };
+  const telecharger = (f) => {
+    const u = URL.createObjectURL(f);
+    const a = Object.assign(d.createElement("a"), { href: u, download: f.name });
+    d.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    direStory("L’image est dans vos téléchargements, prête pour la story.");
+  };
+  $$("[data-story]").forEach((b) =>
+    b.addEventListener("click", () => {
+      direStory("");
+      story.showModal();
+      storyPrete = dessinerStory().catch(() => null);
+    }),
+  );
+  story?.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-story-x]")) return story.close();
+    const ok = e.target.closest("[data-story-ok]");
+    if (!ok) return;
+    ok.disabled = true;
+    const f = await (storyPrete || (storyPrete = dessinerStory().catch(() => null)));
+    ok.disabled = false;
+    if (!f) return direStory("L’image n’a pas pu être créée. Réessayez.");
+    if (navigator.canShare?.({ files: [f] }))
+      try {
+        await navigator.share({ files: [f] });
+        return direStory(`C’est fait${nbsp}: l’image est prête pour votre story.`);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    telecharger(f);
+  });
+
+  /* La première vente (ou réservation), fêtée une fois : la page restée ouverte après la publication la guette toutes
+     les 20 secondes, tant qu'elle est visible et que la vente est ouverte */
+  const toast = $("[data-premier-toast]");
+  let guet = 0;
+  const montrerPremiere = (v) => {
+    if (!toast) return;
+    const nom = S.nom.trim() || "votre événement";
+    const qui = [v.prenom, v.nom].filter(Boolean).join(" ") || "Quelqu’un";
+    const n = Number(v.billets) || 1;
+    const vendu = p() > 0;
+    $("[data-premier-t]", toast).textContent = vendu ? "Première vente" : "Première réservation";
+    $("[data-premier-k]", toast).textContent = vendu
+      ? n > 1
+        ? `${qui} a pris ${n}${nbsp}billets pour ${nom}.`
+        : `${qui} a pris un billet pour ${nom}.`
+      : n > 1
+        ? `${qui} a réservé ${n}${nbsp}places pour ${nom}.`
+        : `${qui} a réservé une place pour ${nom}.`;
+    toast.hidden = false;
+    const ic = $(".state-ic", toast).getBoundingClientRect();
+    feter(ic.left + ic.width / 2, ic.top + ic.height / 2);
+  };
+  const guetter = () => {
+    if (guet || !S.vente || !S.evt?.id || !toast) return;
+    guet = setInterval(async () => {
+      if (d.hidden) return;
+      let r;
+      try {
+        r = await appel(`/api/start/evenement/${encodeURIComponent(S.evt.id)}`);
+      } catch {
+        return;
+      }
+      if (!r.ok || !r.data.premiere) return;
+      clearInterval(guet);
+      montrerPremiere(r.data.premiere);
+    }, 20000);
+  };
+  $("[data-premier-x]", toast || d)?.addEventListener("click", () => {
+    toast.hidden = true;
+    $("#pf-ligne-t")?.focus({ preventScroll: true });
+  });
 
   /* Une gerbe de « + » roses, moins d'une seconde, une fois par moment (retenue le 20 décembre) ; rien sous
      « mouvement réduit » */

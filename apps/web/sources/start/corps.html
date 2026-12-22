@@ -237,8 +237,9 @@
               <div class="stack pf-partager" style="--gap: var(--s-3)">
                 <p class="pf-label" data-partage-t>Partagez la page</p>
                 <div class="pf-share"><span class="affix"><svg class="ic" aria-hidden="true"><use href="#i-link" /></svg><input type="text" readonly aria-label="Adresse de la page" data-url-champ value="" /></span><button class="btn btn-secondary" type="button" data-copier>Copier le lien</button></div>
-                <div class="pf-share-k"><button class="btn btn-secondary btn-sm" type="button" data-partage="whatsapp"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button><button class="btn btn-secondary btn-sm" type="button" data-partage="email"><svg class="ic" aria-hidden="true"><use href="#i-mail" /></svg>E-mail</button></div>
+                <div class="pf-share-k"><button class="btn btn-secondary btn-sm" type="button" data-partage="whatsapp"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button><button class="btn btn-secondary btn-sm" type="button" data-partage="email"><svg class="ic" aria-hidden="true"><use href="#i-mail" /></svg>E-mail</button><button class="btn btn-secondary btn-sm" type="button" data-story aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-share" /></svg>Story Instagram</button><button class="btn btn-secondary btn-sm" type="button" data-partage="qr" aria-expanded="false" aria-controls="pf-qr"><svg class="ic" aria-hidden="true"><use href="#i-scan" /></svg>Code QR</button></div>
                 <p class="t-k" data-partage-k role="status"></p>
+                <div class="pf-qr" id="pf-qr" hidden><img data-qr-page width="96" height="96" alt="" /><p class="t-k">À imprimer sur vos affiches : il ouvre <b data-o="url"></b>.</p></div>
                 <div class="pf-legendes"><p class="pf-label" id="pf-leg-t">Deux légendes prêtes à coller</p><div class="pf-legende"><p data-legende="1"></p><button class="btn btn-secondary btn-sm" type="button" data-copier-legende="1" aria-describedby="pf-leg-t">Copier</button></div><div class="pf-legende"><p data-legende="2"></p><button class="btn btn-secondary btn-sm" type="button" data-copier-legende="2" aria-describedby="pf-leg-t">Copier</button></div></div>
               </div>
             </div>
@@ -257,6 +258,7 @@
     </main>
     <nav class="pf-tabs" aria-label="Espace organisateur"><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg><span>Accueil</span></a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg><span>Événements</span></a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg><span>Commandes</span></a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg><span>Finances</span></a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-more" /></svg><span>Plus</span></a></nav>
   </div>
+  <div class="pf-toast" data-premier-toast role="status" hidden><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><p><b data-premier-t>Premier billet vendu</b><span class="t-k" data-premier-k></span></p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-premier-x aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
 </div>
     <input type="hidden" id="pf-date-v" />
     <dialog class="dp" id="dp" aria-label="Choisir une date">
@@ -280,6 +282,15 @@
     <p class="sr-only" data-voir-resume></p>
     <div class="pf-voir-ecran" data-voir-ecran inert></div>
     <button class="btn btn-primary btn-full" type="button" data-voir-x>Continuer</button>
+  </div>
+</dialog>
+    <dialog class="pf-prov pf-story" id="pf-story" aria-labelledby="pf-story-t">
+  <div class="pf-prov-in">
+    <div class="pf-voir-h"><p class="h-block" id="pf-story-t">Story Instagram</p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-story-x aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
+    <div class="pf-story-img" role="img" aria-label="Aperçu de l’image de la story"><p class="pf-story-o" data-o="org">Votre organisation</p><p class="pf-story-n" data-o="nom">Votre événement</p><p class="pf-story-d" data-o="dateLong"></p><p class="pf-story-l" data-o="lieu"></p><p class="pf-story-u" data-story-u><span data-story-etat>Billets</span> sur <b data-o="url"></b></p><svg class="logo pf-story-logo" aria-hidden="true"><use href="#logo" /></svg></div>
+    <p class="t-k">Dans Instagram, ajoutez l’autocollant « Lien » avec l’adresse de la page.</p>
+    <button class="btn btn-primary btn-full" type="button" data-story-ok>Enregistrer l’image</button>
+    <p class="t-k" data-story-k role="status"></p>
   </div>
 </dialog>
     

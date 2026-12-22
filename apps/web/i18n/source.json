@@ -19290,6 +19290,30 @@
       "start"
     ]
   },
+  "990e41008b": {
+    "fr": "Story Instagram",
+    "genre": "phrase",
+    "ou": "button.btn.btn-secondary.btn-sm",
+    "pages": [
+      "start"
+    ]
+  },
+  "c68d52fcad": {
+    "fr": "Code QR",
+    "genre": "phrase",
+    "ou": "button.btn.btn-secondary.btn-sm",
+    "pages": [
+      "start"
+    ]
+  },
+  "6dbeca3678": {
+    "fr": "À imprimer sur vos affiches : il ouvre <b data-o=\"url\"></b>.",
+    "genre": "phrase",
+    "ou": "p.t-k",
+    "pages": [
+      "start"
+    ]
+  },
   "a74eb110e9": {
     "fr": "Deux légendes prêtes à coller",
     "genre": "phrase",
@@ -19362,6 +19386,22 @@
       "start"
     ]
   },
+  "44df57b2aa": {
+    "fr": "Premier billet vendu",
+    "genre": "phrase",
+    "ou": "b",
+    "pages": [
+      "start"
+    ]
+  },
+  "2877c21169": {
+    "fr": "Fermer la notification",
+    "genre": "attribut",
+    "ou": "aria-label de button.btn.btn-ghost.btn-icon.btn-sm",
+    "pages": [
+      "start"
+    ]
+  },
   "eb292042d2": {
     "fr": "Votre page, comme vos acheteurs la verront",
     "genre": "phrase",
@@ -19374,6 +19414,38 @@
     "fr": "Brouillon : rien n’est visible tant que vous ne publiez pas.",
     "genre": "phrase",
     "ou": "p.pf-voir-k",
+    "pages": [
+      "start"
+    ]
+  },
+  "c7a553e769": {
+    "fr": "Aperçu de l’image de la story",
+    "genre": "attribut",
+    "ou": "aria-label de div.pf-story-img",
+    "pages": [
+      "start"
+    ]
+  },
+  "51cbe58be1": {
+    "fr": "<span data-story-etat>Billets</span> sur <b data-o=\"url\"></b>",
+    "genre": "phrase",
+    "ou": "p.pf-story-u",
+    "pages": [
+      "start"
+    ]
+  },
+  "8648c91bb2": {
+    "fr": "Dans Instagram, ajoutez l’autocollant « Lien » avec l’adresse de la page.",
+    "genre": "phrase",
+    "ou": "p.t-k",
+    "pages": [
+      "start"
+    ]
+  },
+  "76ac4548dd": {
+    "fr": "Enregistrer l’image",
+    "genre": "phrase",
+    "ou": "button.btn.btn-full.btn-primary",
     "pages": [
       "start"
     ]
@@ -19892,6 +19964,102 @@
   },
   "8bbfac51bc": {
     "fr": "La légende est copiée.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "49b84fa0dd": {
+    "fr": "Code QR de la page ${adresse()}",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "b8866b6775": {
+    "fr": "L’image est dans vos téléchargements, prête pour la story.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "51c6d855d5": {
+    "fr": "L’image n’a pas pu être créée. Réessayez.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "ba5e86e6af": {
+    "fr": "C’est fait${nbsp}: l’image est prête pour votre story.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "c2e435db7c": {
+    "fr": "votre événement",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "e2b133aa5a": {
+    "fr": "Quelqu’un",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "d772273f3f": {
+    "fr": "Première vente",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "e3725cfba7": {
+    "fr": "Première réservation",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "10bb3841e5": {
+    "fr": "${qui} a pris ${n}${nbsp}billets pour ${nom}.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "95e2e4e034": {
+    "fr": "${qui} a pris un billet pour ${nom}.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "5c7f3694b4": {
+    "fr": "${qui} a réservé ${n}${nbsp}places pour ${nom}.",
+    "genre": "js",
+    "ou": "start.js",
+    "pages": [
+      "start"
+    ]
+  },
+  "8d79f0c231": {
+    "fr": "${qui} a réservé une place pour ${nom}.",
     "genre": "js",
     "ou": "start.js",
     "pages": [

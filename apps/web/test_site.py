@@ -401,6 +401,53 @@ class Start(unittest.TestCase):
             self.assertEqual('<span class="affix-t">€</span><input id="e-prix"' in h, devant, lg)
             self.assertEqual('<span class="t-k" id="p-ap-u">€</span><input id="p-autre-prix"' in h, devant, lg)
 
+    def test_apres_la_publication(self):
+        # comme dans la maquette : quatre partages (WhatsApp, e-mail, story Instagram, code QR), le code QR sous les
+        # boutons, la story dans sa fenêtre et la notification de la première vente ; le code QR (ses modules) et la
+        # première vente viennent de l'app, la page les dessine
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            self.assertEqual(re.findall(r'data-partage="([a-z]+)"', h), ["whatsapp", "email", "qr"], lg)
+            for x in ('data-story aria-haspopup="dialog"', 'aria-controls="pf-qr"', '<div class="pf-qr" id="pf-qr" hidden>',
+                      "<img data-qr-page", '<dialog class="pf-prov pf-story" id="pf-story"', "data-story-ok",
+                      "data-story-k", 'data-premier-toast role="status" hidden', "data-premier-x"):
+                self.assertEqual(h.count(x), 1, f"{lg} : {x}")
+            js = (self.dossier / re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)).read_text(
+                encoding="utf-8")
+            self.assertIn("dessinerQr(r.data.qr)", js)
+            self.assertIn("LARGEUR_STORY = 1080", js)
+            self.assertIn("/api/start/evenement/${encodeURIComponent(S.evt.id)}`)", js)  # la lecture des ventes
+
+    def test_pret_avant_le_clic(self):
+        # chaque page du site précharge ce que /start de sa langue y ajoute (son script, sa police, son image) : un
+        # modèle inerte, que scripts/liaison.js pose au premier signe d'intention ; la page /start n'y est qu'indiquée,
+        # Chrome la précharge pour toutes ses adresses (No-Vary-Search, dans le bloc du site d'ops/Caddyfile)
+        for cle in ("accueil", "tarifs", "guide"):
+            for lg in plan.langues(cle):
+                page = self.pages[build.fichier_de(cle, lg)]
+                modeles = re.findall(r'<template id="start-prets">(.*?)</template>', page)
+                self.assertEqual(len(modeles), 1, f"{cle} {lg}")
+                liens = re.findall(r'<link [^>]*>', modeles[0])
+                self.assertEqual(liens[0], f'<link rel="prefetch" data-page href="{build.start_de(lg)}" />')
+                script = re.search(r'<script src="(/js/start\.[0-9a-f]{10}\.js)"', self.page(lg)).group(1)
+                self.assertIn(f'<link rel="prefetch" href="{script}" as="script" />', liens, f"{cle} {lg}")
+                for lien in liens[1:]:
+                    u = re.search(r'href="(/[^"]+)"', lien).group(1)
+                    self.assertTrue((self.dossier / u.lstrip("/")).is_file(), u)
+                    self.assertIn('rel="prefetch"', lien)
+                    if u.endswith(".woff2"):
+                        self.assertIn("crossorigin", lien)
+                        self.assertNotIn("stack-sans-text", u)  # déjà dans toutes les pages
+        caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
+        site = caddy[caddy.index("{$SITE_DOMAIN} {"):]
+        site = site[:site.index("\n}\n")]
+        self.assertIn("@start path_regexp start ^(/[a-z]{2})?/start/$", site)
+        self.assertIn('header @start No-Vary-Search "params"', site)
+        self.assertTrue(all(re.match(r"^(/[a-z]{2})?/start/$", build.start_de(lg)) for lg in plan.LANGUES))
+        liaison = (ICI / "sources" / "scripts" / "liaison.js").read_text(encoding="utf-8")
+        self.assertIn('expects_no_vary_search: "params"', liaison)
+        self.assertIn("navigator.connection?.saveData", liaison)
+
     def test_l_app_d_un_apercu(self):
         # --app : l'aperçu appelle une app de développement (le parcours se teste en local, contre localhost:3002)
         with tempfile.TemporaryDirectory() as d:

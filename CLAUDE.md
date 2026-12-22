@@ -210,7 +210,10 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   page Cercles et TD (`UIUX/archives/essai-couleurs-et-vie.html`), il valide le soir même un haut « en guide » (iPhone
   incliné seul aux couleurs d'un événement, sans section de nuit, barre de création visible dès l'arrivée, « Dans ce
   guide » numéroté et le numéro au-dessus de chaque partie, un seul signe de vie), posé sur les 27 pages et relu
-  (`docs/DECISIONS.md`) ; validé par lui le soir même. Prochaine étape : le code du nouveau site.
+  (`docs/DECISIONS.md`) ; validé par lui le soir même. Code du nouveau site commencé le 22 décembre 2026 dans
+  `apps/web`, sur sa branche (pas sur main tant que le porteur ne publie pas : `ops/deploy.sh` reconstruit le site en
+  ligne) : pages, 7 langues, référencement, suivi et `/start/` (lots 1 à 12) ; restent le rappel, la clé d'accès,
+  l'ancien `/start` de l'app et le parcours complet (`docs/A_FAIRE.md`).
 - **Logo** : neuf propositions du 15 décembre 2026, dessinées sur les lettres de Stack Sans Headline à partir du
   prototype n° 3 du porteur dans Figma (les 8 et 9 reprennent le 1 et le 5 en plus épais, graisse prolongée
   jusqu'à 900). Le porteur préfère le 8 en rose vif : version travaillée le jour même (coupure de l'anneau de

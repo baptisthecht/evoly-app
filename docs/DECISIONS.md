@@ -179,9 +179,21 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   e-mail reste seul. Dans les autres langues, l'euro se met devant le montant en anglais et en néerlandais, y compris
   dans les champs du prix, et le « ? » qui suit l'adresse proposée perd l'espace du français. Un lieu dont le nom et la
   ville sont les mêmes (« Mouscron - Moeskroen ») ne s'écrit qu'une fois. Le champ de l'adresse à partager est vide
-  dans la page et rempli par le script, comme les autres champs de l'événement. Pas encore là, pour le lot suivant : la
-  story Instagram, le vrai QR code, le rappel du lendemain à 18 h, la clé d'accès et la notification du premier billet
-  vendu.
+  dans la page et rempli par le script, comme les autres champs de l'événement.
+- Après la publication (`/start/`, lot 12) : les quatre partages de la maquette, le code QR, la story Instagram et la
+  notification de la première vente. Le code QR vient de l'app (la bibliothèque et le réglage des billets) et la page
+  le dessine en image, foncé sur blanc avec 2 modules de marge : la maquette le dessinait aux couleurs du thème, donc
+  clair sur foncé de nuit, ce que tous les lecteurs ne lisent pas ; l'image s'enregistre d'un appui long, pour une
+  affiche. Dans l'aperçu de la story et dans son image (1080 × 1920, aux couleurs de l'événement, chaque mot à sa
+  place dans l'aperçu), le haut et le bas laissent la place de l'interface d'Instagram (250 px sur 1920) : le logo
+  descend de 16 px à 23 % de la largeur, la pastille de l'adresse remonte d'autant. Sur un téléphone, l'image part par
+  le partage de l'appareil, ailleurs elle se télécharge. La première vente (ou réservation) est lue toutes les
+  20 secondes tant que la page reste ouverte et visible, la vente ouverte. Le parcours est prêt avant le clic sans être
+  chargé par chaque visiteur : ses fichiers se chargent au premier survol, toucher ou focus de la barre ou d'un « Créer
+  mon événement », pas à l'ouverture de chaque page comme dans la maquette ; Chrome précharge aussi la page (règles de
+  spéculation et en-tête `No-Vary-Search`), sans prérendu, car la page lit à son ouverture ce que la barre lui passe.
+  Pas encore là, pour le lot suivant : le rappel du lendemain à 18 h, la clé d'accès, et l'ancienne adresse
+  `app.evoly.me/start` menée à `evoly.me/start/`, avec les parcours complets qui l'utilisent encore.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

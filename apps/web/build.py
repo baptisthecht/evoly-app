@@ -736,6 +736,8 @@ class Site:
         self.tables = tables() if tables_langues is None else tables_langues
         self.purger = purger  # sans purge des styles : pour le catalogue, qui ne lit que les textes
         self.manques = {}  # {langue: [(genre, texte, où, page)]}
+        self.starts = {}  # {langue: la page /start}, faite une fois : les autres pages préchargent ses fichiers
+        self.prets = {}  # {langue: ce que /start charge en plus des pages du site}
 
     def script(self, nom, texte, langue="fr"):
         cible = start_de(langue)
@@ -825,6 +827,7 @@ class Site:
 
     <script type="application/json" id="sx-conf">{lire(f"cadre/sx-conf-{m['sx_conf']}.json").strip()}</script>
     <script src="{js["sections"]}"></script>
+    {self.modele_prets(langue)}
   <script src="{js["liaison"]}"></script>
     <!--suivi:conf-->
     <script src="{js["suivi"]}"></script>
@@ -929,7 +932,28 @@ class Site:
         parts += [lire("styles/start.css"), lire("styles/suivi.css")]
         return "\n".join(parts)
 
+    def modele_prets(self, langue):
+        """Le parcours prêt avant le clic (proposition retenue le 20 décembre 2026) : ce que /start charge en plus des
+        pages du site (son script, ses images, sa police), dans un modèle inerte que scripts/liaison.js pose dans la page
+        dès que le visiteur s'approche de la barre ou d'un « Créer mon événement ». La page /start elle-même n'y est
+        qu'indiquée (data-page) : seul Chrome la précharge, pour toutes ses adresses (No-Vary-Search, ops/Caddyfile)."""
+        self.page_start(langue)
+        liens = [f'<link rel="prefetch" data-page href="{start_de(langue)}" />']
+        for u in self.prets[langue]:
+            if u.endswith(".js"):
+                liens.append(f'<link rel="prefetch" href="{u}" as="script" />')
+            elif u.endswith(".woff2"):
+                liens.append(f'<link rel="prefetch" href="{u}" as="font" type="font/woff2" crossorigin />')
+            else:
+                liens.append(f'<link rel="prefetch" href="{u}" as="image" />')
+        return '<template id="start-prets">' + "".join(liens) + "</template>"
+
     def page_start(self, langue="fr"):
+        if langue not in self.starts:
+            self.starts[langue] = self._page_start(langue)
+        return self.starts[langue]
+
+    def _page_start(self, langue):
         lg = None if langue == "fr" else Langue(langue, self.tables.get(langue, {}))
         texte = lire("scripts/start.js")
         js = {"start": self.script("start", lg.js(texte, "start.js") if lg else texte, langue),
@@ -970,6 +994,9 @@ class Site:
             gardes = _sans_keyframes_inutiles(gardes, _animations(gardes, set()) | presents.mots)
             css = css_ecrire(gardes)
         css = polices_en_fichiers(images_en_fichiers(css, self.fichiers), self.fichiers)
+        deja = tuple(f"/fonts/{nom}." for nom in PRECHARGEES)  # dans toutes les pages du site
+        fichiers = dict.fromkeys(re.findall(r'url\("(/(?:img|fonts)/[^"]+)"\)', css))
+        self.prets[langue] = [js["start"]] + [u for u in fichiers if not u.startswith(deja)]
         titre = "Créer mon événement"
         titre = (lg.texte(titre, "title") if lg else titre) + " | Evoly"
         lignes = ['<meta charset="utf-8" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />']

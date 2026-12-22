@@ -8,6 +8,7 @@ import {
   zonedLocalToUtc,
   type Permission,
 } from "@evoly/core";
+import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { findCountry } from "@/lib/countries";
@@ -362,8 +363,67 @@ export async function publishFromStart(user: StartUser, eventId: string) {
       where: { organizationId: ctx.organization.id },
     }),
   ]);
+  const adresse = await pageAddress(eventId);
   return {
-    adresse: await pageAddress(eventId),
+    adresse,
     venteOuverte: paid === 0 || (!!mollie && mollieReady(mollie)),
+    qr: pageQr(adresse),
+  };
+}
+
+/**
+ * Le code QR de la page publiée, pour ses affiches et sa story : le réglage des billets (correction M), en modules
+ * (« 1 » foncé, « 0 » clair, ligne après ligne). La page le dessine elle-même, à la taille qu'il lui faut.
+ */
+export function pageQr(adresse: string) {
+  const { modules } = QRCode.create(`https://${adresse}`, {
+    errorCorrectionLevel: "M",
+  });
+  return {
+    taille: modules.size,
+    modules: Array.from(modules.data, (m) => (m ? "1" : "0")).join(""),
+  };
+}
+
+/**
+ * Après la publication, la page reste ouverte et attend la première vente (ou réservation) pour la fêter : le nombre
+ * de commandes payées et la première d'entre elles (l'acheteur et ses billets), pour qui voit les commandes.
+ */
+export async function salesForStart(user: StartUser, eventId: string) {
+  const event = await db.event.findFirst({
+    where: { id: eventId, deletedAt: null },
+    select: { organization: { select: { slug: true } } },
+  });
+  if (!event) throw new CoreError("NOT_FOUND");
+  // une lecture : permise aussi à une organisation suspendue, en lecture seule (section 9.24)
+  const found = await findOrgContext(user.id, event.organization.slug);
+  if (!found || !can(found.membership, "ORDERS_VIEW"))
+    throw new CoreError("FORBIDDEN");
+  // une vente ou une réservation d'un acheteur, en ligne ou sur place : ni les billets offerts par l'organisateur, ni
+  // une liste importée, ni la revente d'une place déjà vendue
+  const where = {
+    eventId,
+    status: { in: ["PAID" as const, "PARTIALLY_REFUNDED" as const] },
+    source: { in: ["ONLINE" as const, "BOX_OFFICE" as const] },
+  };
+  const [commandes, premiere] = await Promise.all([
+    db.order.count({ where }),
+    db.order.findFirst({
+      where,
+      orderBy: [{ paidAt: "asc" }, { createdAt: "asc" }],
+      select: {
+        buyerFirstName: true,
+        buyerLastName: true,
+        items: { select: { quantity: true } },
+      },
+    }),
+  ]);
+  return {
+    commandes,
+    premiere: premiere && {
+      prenom: premiere.buyerFirstName,
+      nom: premiere.buyerLastName,
+      billets: premiere.items.reduce((n, i) => n + i.quantity, 0),
+    },
   };
 }

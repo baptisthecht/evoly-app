@@ -1,6 +1,6 @@
-import { giveDetails } from "@/server/start/create";
+import { giveDetails, salesForStart } from "@/server/start/create";
 import { preflight } from "@/server/start/http";
-import { startPost } from "@/server/start/route";
+import { startGet, startPost } from "@/server/start/route";
 import { detailsSchema } from "@/server/start/schemas";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,15 @@ export async function POST(
   return startPost(request, detailsSchema, (user, input, locale) =>
     giveDetails(user, id, input, locale),
   );
+}
+
+/** Après la publication : la première vente, que la page fête (US-ONB-03). */
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  return startGet(request, (user) => salesForStart(user, id));
 }
 
 export const OPTIONS = preflight;

@@ -53,7 +53,8 @@ const nav = await chromium.launch();
 const sorties = []; // adresses hors de la machine demandées par une page (aucune attendue)
 const erreurs = [];
 
-async function contexte(largeur = 1440) {
+// encadrable : la page servie comme par l'hôte d'un artefact, qui la laisse mettre dans un cadre (sans X-Frame-Options)
+async function contexte(largeur = 1440, encadrable = false) {
   const ctx = await nav.newContext({
     viewport: { width: largeur, height: largeur < 768 ? 812 : 900 },
     reducedMotion: "reduce",
@@ -79,7 +80,9 @@ async function contexte(largeur = 1440) {
       });
       const entetes = Object.fromEntries(
         [...r.headers].filter(
-          ([k]) => !["content-encoding", "content-length"].includes(k),
+          ([k]) =>
+            !["content-encoding", "content-length"].includes(k) &&
+            !(encadrable && k === "x-frame-options"),
         ),
       );
       return route.fulfill({
@@ -88,12 +91,6 @@ async function contexte(largeur = 1440) {
         body: Buffer.from(await r.arrayBuffer()),
       });
     }
-    // la création, dans l'app : la page où mène le lien, sans la demander à l'app
-    if (u.origin === "https://app.evoly.me" && u.pathname === "/start")
-      return route.fulfill({
-        contentType: "text/html",
-        body: "<!doctype html><title>Création</title>",
-      });
     if (u.origin === "https://www.googletagmanager.com") {
       demandes.gtag += 1;
       return route.fulfill({
@@ -604,7 +601,8 @@ async function versLaCreation(chemin, agir) {
   const p = await page(ctx, `${SITE}${chemin}`);
   await bandeau(p).getByRole("button", { name: "Tout accepter" }).click();
   await agir(p);
-  await p.waitForURL(/^https:\/\/app\.evoly\.me\/start/);
+  // la création rapide, sur le site (/start/, lot 11)
+  await p.waitForURL(/^https:\/\/evoly\.me\/start\//);
   await ctx.close();
   return notes.filter((x) => x[0] === "event" && x[1] === "sign_up_start");
 }
@@ -612,8 +610,7 @@ for (const [chemin, quoi, agir] of [
   [
     "/tarifs/",
     "le bouton de la barre du site, sur une page avec la barre de création",
-    (p) =>
-      p.locator('.nav a[href^="https://app.evoly.me/start"]').first().click(),
+    (p) => p.locator('.nav a[href="/start/"]').first().click(),
   ],
   [
     "/",
@@ -626,7 +623,7 @@ for (const [chemin, quoi, agir] of [
 ]) {
   const ev = await versLaCreation(chemin, agir);
   voir(
-    ev.length === 1 && ev[0][2].link_url === "https://app.evoly.me/start",
+    ev.length === 1 && ev[0][2].link_url === `${SITE}/start/`,
     `4. « sign_up_start » : ${quoi}`,
     ev,
   );
@@ -727,9 +724,67 @@ for (const [largeur, lg] of [
   );
   await bandeau(p).getByRole("button", { name: "Tout refuser" }).click();
   voir((await bandeau(p).count()) === 0, "7. et se ferme au choix");
+  // le choix est gardé pour la visite, dans l'onglet : le bandeau ne revient pas à la page suivante
+  await p.goto(`${SITE}/tarifs/`, { waitUntil: "load" });
+  voir(
+    (await bandeau(p).count()) === 0,
+    "7. le choix tient à la page suivante (gardé pour la visite)",
+  );
   await p.locator("footer [data-evoly-cookies]").click();
   voir(await bandeau(p).isVisible(), "7. « Gérer les cookies » le rouvre");
+  voir(
+    (await bandeau(p).locator('[data-ck="analytics"]').isChecked()) === false,
+    "7. avec le choix gardé (mesure non cochée)",
+  );
   voir(erreurs.length === avant, "7. sans erreur", erreurs.slice(avant));
+  await ctx.close();
+}
+
+// ---------- 8. Dans le cadre d'un autre site (l'aperçu en artefact sur claude.ai) : le navigateur ignore les cookies
+// du cadre ; le choix fait sur une page vaut pour les suivantes de la visite, sans rien d'autre sur l'appareil ----------
+{
+  const { ctx } = await contexte(1440, true);
+  const CADRE = "https://cadre.example";
+  await ctx.route(`${CADRE}/**`, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>Cadre</title><iframe src="${SITE}/" style="width:1400px;height:860px;border:0"></iframe>`,
+    }),
+  );
+  const avant = erreurs.length;
+  const p = await page(ctx, `${CADRE}/`);
+  const cadre = () => p.frames().find((f) => f.url().startsWith(SITE));
+  const dansLeCadre = p.frameLocator("iframe");
+  voir(
+    await dansLeCadre.locator("section.ck[role=dialog]").isVisible(),
+    "8. dans le cadre, le bandeau s'ouvre",
+  );
+  await dansLeCadre
+    .locator("section.ck[role=dialog]")
+    .getByRole("button", { name: "Tout refuser" })
+    .click();
+  const garde = await cadre().evaluate(() => ({
+    cookie: document.cookie.includes("evoly_consent="),
+    visite: !!sessionStorage.getItem("evoly_consent"),
+  }));
+  voir(
+    !garde.cookie && garde.visite,
+    "8. le cookie n'y tient pas : le choix est gardé pour la visite",
+    garde,
+  );
+  for (const chemin of ["/start/", "/en/pricing/"]) {
+    await cadre().goto(`${SITE}${chemin}`, { waitUntil: "load" });
+    voir(
+      (await dansLeCadre.locator("section.ck[role=dialog]").count()) === 0,
+      `8. le bandeau ne revient pas sur ${chemin}`,
+    );
+  }
+  voir(
+    (await ctx.cookies(SITE)).length === 0,
+    "8. aucun cookie sur l'appareil",
+    await ctx.cookies(SITE),
+  );
+  voir(erreurs.length === avant, "8. sans erreur", erreurs.slice(avant));
   await ctx.close();
 }
 

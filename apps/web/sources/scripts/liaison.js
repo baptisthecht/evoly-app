@@ -85,6 +85,33 @@
     }
     bar.requestSubmit();
   });
+  /* Le parcours prêt avant le clic (proposition retenue le 20 décembre 2026) : dès que le visiteur s'approche de la
+     barre ou d'un « Créer mon événement » (survol, toucher, focus), le navigateur charge ce que /start ajoute aux pages
+     du site, posé par la construction dans un modèle inerte (build.py, modele_prets) ; Chrome charge aussi la page,
+     qui sert pour toutes ses adresses (No-Vary-Search, ops/Caddyfile). Une fois par page, rien si le visiteur
+     économise ses données. */
+  let prepare = false;
+  const preparer = () => {
+    const modele = d.getElementById("start-prets");
+    if (prepare || !modele || navigator.connection?.saveData) return;
+    prepare = true;
+    const f = d.importNode(modele.content, true);
+    const page = f.querySelector("[data-page]");
+    page?.remove();
+    if (page && HTMLScriptElement.supports?.("speculationrules")) {
+      const s = d.createElement("script");
+      s.type = "speculationrules";
+      s.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [page.href], expects_no_vary_search: "params" }] });
+      d.head.append(s);
+    }
+    d.head.append(f);
+  };
+  for (const type of ["pointerover", "touchstart", "focusin"])
+    d.addEventListener(
+      type,
+      (e) => e.target.closest?.('[data-bar], [data-fbar], a[href="https://app.evoly.me/start"]') && preparer(),
+      { passive: true },
+    );
   /* Retour arrière, page gardée en mémoire par le navigateur : elle revient comme elle était */
   addEventListener("pageshow", () => {
     parti = false;

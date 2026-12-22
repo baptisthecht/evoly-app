@@ -174,6 +174,17 @@ lieux, création, détails, publication) et la connexion (code par e-mail, Googl
 app.evoly.me sont le même site : l'app n'accepte ces appels que du site (`NEXT_PUBLIC_SITE_URL`), et le cookie de
 session reste celui d'app.evoly.me (RG-AUTH-10). Le brouillon est gardé sept jours sur l'appareil.
 
+Après la publication, l'app donne le code QR de la page (ses modules, faits par la bibliothèque des billets) et la
+page le dessine en image ; la story Instagram est dessinée par la page sur un canevas de 1080 × 1920 à partir de son
+aperçu (mêmes mots, mêmes polices, aux couleurs de l'événement), partagée ou téléchargée ; la première vente est lue
+toutes les 20 secondes (`GET /api/start/evenement/:id`) tant que la page est ouverte et visible.
+
+Le parcours est prêt avant le clic : chaque page du site porte, dans un modèle inerte (`<template id="start-prets">`,
+`modele_prets` dans `build.py`), ce que `/start/` de sa langue ajoute à ses fichiers (son script, sa police, son
+image). `scripts/liaison.js` le pose au premier survol, toucher ou focus de la barre ou d'un « Créer mon
+événement » ; dans Chrome, il précharge aussi la page par une règle de spéculation, qu'il sert à toutes ses adresses
+grâce à l'en-tête `No-Vary-Search: params` (bloc du site d'`ops/Caddyfile`).
+
 Pour l'essayer en local : l'app sur le port 3002, sur une base de test, avec `NEXT_PUBLIC_SITE_URL=http://localhost:8081`
 et `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL` à `http://localhost:3002` ; le site construit avec `--app
 http://localhost:3002` et servi sur `http://localhost:8081` (`tools/caddy.py`). Sans clé Resend, les codes arrivent
@@ -182,4 +193,7 @@ dans le dossier des e-mails de l'app (`EMAIL_OUTBOX_DIR`).
 Dans un aperçu en artefact (`tools/artefact.py`), sans app, la page est une démonstration, comme sa maquette :
 `tools/demo-start.js`, posé avant son script, répond à la place de l'app (aucun e-mail n'est envoyé, tout code à
 6 chiffres convient sauf 000 000, rien n'est enregistré hors de l'onglet), et une note remplace ce qui quitterait
-l'aperçu (l'espace organisateur, la page de l'événement, Mollie). Ce script n'est jamais dans le site construit.
+l'aperçu (l'espace organisateur, la page de l'événement, Mollie). Le code QR de la publication y est fait par le
+script, comme celui de l'app (mêmes modules, vérifié avec la bibliothèque des billets et un lecteur de QR), et une
+première vente d'exemple arrive une vingtaine de secondes après la publication d'un événement gratuit. Ce script
+n'est jamais dans le site construit.

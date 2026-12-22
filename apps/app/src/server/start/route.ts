@@ -36,3 +36,21 @@ export async function startPost<T>(
     throw err;
   }
 }
+
+/** Lecture du parcours (RG-AUTH-10) : depuis le site ou l'app seulement, compte connecté ; rien n'y change. */
+export async function startGet(
+  request: Request,
+  run: (user: StartUser) => Promise<unknown>,
+): Promise<Response> {
+  if (foreignOrigin(request))
+    return json(request, { error: "INVALID_ORIGIN" }, 403);
+  const who = await startUser(request);
+  if (!who.ok) return json(request, { error: who.error }, 401);
+  try {
+    return json(request, await run(who.user));
+  } catch (err) {
+    if (err instanceof CoreError)
+      return json(request, { error: err.code }, STATUS[err.code] ?? 409);
+    throw err;
+  }
+}

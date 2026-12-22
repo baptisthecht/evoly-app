@@ -22,6 +22,7 @@ const { findOrgContext } = await import("@/server/context");
 const { updateEventSettings } = await import("@/server/events");
 const { updateOrganizationSettings } = await import("@/server/organization");
 const { loadPublicEvent } = await import("@/server/publicEvents");
+const jsQR = (await import("jsqr")).default;
 
 const BASE = process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "localhost:3001";
 const madeleine = {
@@ -65,6 +66,32 @@ const publish = (cookie: string, id: string) =>
     req(`/api/start/evenement/${id}/publier`, cookie, {}),
     params(id),
   );
+const sales = (cookie: string | null, id: string, origin = SITE) =>
+  evenement.GET(
+    new Request(`${APP}/api/start/evenement/${id}`, {
+      headers: {
+        ...browserHeaders(origin, "fr"),
+        ...(cookie ? { cookie } : {}),
+      },
+    }),
+    params(id),
+  );
+/** Le code QR de la page, lu comme le lirait un téléphone : dessiné avec sa marge, puis décodé. */
+const scan = ({ taille, modules }: { taille: number; modules: string }) => {
+  const marge = 4;
+  const px = 4;
+  const w = (taille + 2 * marge) * px;
+  const img = new Uint8ClampedArray(w * w * 4).fill(255);
+  for (let r = 0; r < taille; r++)
+    for (let c = 0; c < taille; c++)
+      if (modules[r * taille + c] === "1")
+        for (let y = 0; y < px; y++)
+          for (let x = 0; x < px; x++) {
+            const i = (((r + marge) * px + y) * w + (c + marge) * px + x) * 4;
+            img[i] = img[i + 1] = img[i + 2] = 0;
+          }
+  return jsQR(img, w, w)?.data;
+};
 const read = async (res: Response) => ({
   status: res.status,
   body: (await res.json()) as Record<string, unknown> & {
@@ -183,11 +210,23 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
       latitude: 50.8455,
     });
 
-    // en ligne avant Mollie (RG-ONB-03) : la page dit que la vente n'est pas encore ouverte
-    expect(await read(await publish(cookie, id))).toEqual({
+    // en ligne avant Mollie (RG-ONB-03) : la page dit que la vente n'est pas encore ouverte ; le code QR de la page,
+    // pour les affiches et la story, mène à son adresse
+    const enLigne = await read(await publish(cookie, id));
+    expect(enLigne).toEqual({
       status: 200,
-      body: { adresse: `${slugify(titre)}.${BASE}`, venteOuverte: false },
+      body: {
+        adresse: `${slugify(titre)}.${BASE}`,
+        venteOuverte: false,
+        qr: {
+          taille: expect.any(Number),
+          modules: expect.stringMatching(/^[01]+$/),
+        },
+      },
     });
+    const qr = enLigne.body.qr as { taille: number; modules: string };
+    expect(qr.modules).toHaveLength(qr.taille ** 2);
+    expect(scan(qr)).toBe(`https://${slugify(titre)}.${BASE}`);
     expect((await db.event.findUniqueOrThrow({ where: { id } })).status).toBe(
       "PUBLISHED",
     );
@@ -233,6 +272,102 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
     await give(cookie, id, { organisation: `Asso ${rid()}` });
     expect((await read(await publish(cookie, id))).body).toMatchObject({
       venteOuverte: true,
+    });
+  });
+
+  it("la page restée ouverte après la publication fête la première vente : commandes payées des acheteurs et la première, pour qui voit les commandes", async () => {
+    const { cookie } = await signedIn();
+    const titre = `Gala ${rid()}`;
+    const { body } = await read(
+      await create(cookie, {
+        titre,
+        date: "2027-06-12",
+        heure: "20:00",
+        lieu: madeleine,
+        prixCentimes: 0,
+      }),
+    );
+    const id = body.evenement.id;
+    await give(cookie, id, { organisation: `Cercle ${rid()}` });
+    await publish(cookie, id);
+    expect(await read(await sales(cookie, id))).toEqual({
+      status: 200,
+      body: { commandes: 0, premiere: null },
+    });
+
+    const ev = await db.event.findUniqueOrThrow({
+      where: { id },
+      include: { ticketTypes: true },
+    });
+    const order = (
+      status: "PAID" | "PENDING" | "PARTIALLY_REFUNDED",
+      first: string,
+      quantity: number,
+      minutesAgo: number,
+      source: "ONLINE" | "COMPLIMENTARY" | "IMPORT" = "ONLINE",
+    ) =>
+      db.order.create({
+        data: {
+          reference: `EVO-${rid()}`,
+          organizationId: ev.organizationId,
+          eventId: id,
+          buyerEmail: `${rid()}@exemple.be`,
+          buyerFirstName: first,
+          buyerLastName: "Martin",
+          currency: "EUR",
+          subtotalMinor: 0,
+          totalMinor: 0,
+          status,
+          source,
+          paidAt:
+            status === "PENDING"
+              ? null
+              : new Date(Date.now() - minutesAgo * 60_000),
+          feeSnapshot: {},
+          accessTokenHash: rid(),
+          items: {
+            create: [
+              {
+                ticketTypeId: ev.ticketTypes[0]!.id,
+                quantity,
+                unitPriceMinor: 0,
+              },
+            ],
+          },
+        },
+      });
+    // ni une commande en attente, ni des billets offerts par l'organisateur, ni une liste importée ; la première payée
+    // par un acheteur est fêtée, même remboursée en partie depuis
+    await order("PENDING", "Tom", 4, 0);
+    await order("PAID", "Inès", 2, 30, "COMPLIMENTARY");
+    await order("PAID", "Hugo", 3, 20, "IMPORT");
+    expect((await read(await sales(cookie, id))).body).toEqual({
+      commandes: 0,
+      premiere: null,
+    });
+    await order("PAID", "Zoé", 1, 1);
+    await order("PARTIALLY_REFUNDED", "Léa", 2, 5);
+    expect(await read(await sales(cookie, id))).toEqual({
+      status: 200,
+      body: {
+        commandes: 2,
+        premiere: { prenom: "Léa", nom: "Martin", billets: 2 },
+      },
+    });
+
+    // sans compte, depuis un autre site, un autre compte, un événement inconnu
+    expect((await read(await sales(null, id))).status).toBe(401);
+    expect(
+      await read(await sales(cookie, id, "https://attaquant.example")),
+    ).toMatchObject({ status: 403, body: { error: "INVALID_ORIGIN" } });
+    const autre = await signedIn();
+    expect(await read(await sales(autre.cookie, id))).toMatchObject({
+      status: 403,
+      body: { error: "FORBIDDEN" },
+    });
+    expect(await read(await sales(cookie, `inconnu-${rid()}`))).toMatchObject({
+      status: 404,
+      body: { error: "NOT_FOUND" },
     });
   });
 

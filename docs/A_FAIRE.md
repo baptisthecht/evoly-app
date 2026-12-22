@@ -121,8 +121,11 @@ site :
      sur la branche du nouveau site (lot 11) : `/start/` dans les 7 langues, construite par `apps/web/build.py` à
      partir de la maquette du parcours 2 et reliée à l'app (`apps/web/README.md`, « La création rapide »). La page
      d'accueil et `/start/` ont la même origine : l'en-tête `Supports-Loading-Mode`, prévu quand `/start` était dans
-     l'app, n'est plus utile. Reste pour le lot 12 : renvoyer l'ancien `/start` de l'app vers celui du site et
-     précharger `/start/` depuis la barre.
+     l'app, n'est plus utile. `/start/` est préchargé depuis la barre et chaque « Créer mon événement » (lot 12 ; dans
+     Chrome, la page elle-même, grâce à l'en-tête `No-Vary-Search` d'`ops/Caddyfile`). Reste pour le lot 13 :
+     renvoyer l'ancien `/start` de l'app vers celui du site, en remplaçant les parcours complets qui l'ouvrent
+     (`e2e/quick-start.spec.ts`, le visiteur de `e2e/promotions-admin.spec.ts`) par celui du nouveau `/start/` ; après
+     la publication, retirer l'ancien formulaire (`QuickStartForm`, `quickStartAction`, `startNotice`) et ses textes.
    - Google One Tap à l'étape du compte ; Google et Apple dans l'ordre de l'appareil ; sinon un code par e-mail, sans
      mot de passe (US-AUTH-07, RG-AUTH-09). Connexion faite dans l'app le 22 décembre 2026 sur la branche du nouveau
      site. À la publication, par le porteur : ajouter `https://evoly.me` aux origines JavaScript autorisées du client
@@ -136,9 +139,10 @@ site :
      paiements, billets « bientôt en vente » d'ici là (RG-EVT-02, RG-ONB-03). Les détails laissés à plus tard empêchent
      la publication (RG-ONB-06) ; création, détails et publication s'appellent depuis le site (`/api/start/*`). Fait
      le 22 décembre 2026 sur la branche du nouveau site, côté serveur puis dans la page (lot 11).
-   - Le partage à la publication (story Instagram, deux légendes), un seul rappel par e-mail sur demande (le
-     lendemain à 18 h, annulable, désabonnement en un clic), la clé d'accès (WebAuthn) proposée après la publication
-     aux comptes créés par e-mail, la notification du premier billet vendu.
+   - Le partage à la publication (story Instagram, deux légendes, code QR) et la notification de la première vente :
+     faits le 22 décembre 2026 sur la branche du nouveau site (lot 12). Restent pour le lot 13 : un seul rappel par
+     e-mail sur demande (le lendemain à 18 h, annulable, désabonnement en un clic) et la clé d'accès (WebAuthn)
+     proposée après la publication aux comptes créés par e-mail.
    - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
      l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
      d'Evoly (RG-BRD-03).

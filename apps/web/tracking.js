@@ -21,7 +21,8 @@
   const UN_AN = 31536000;
   const QUATRE_VINGT_DIX_JOURS = 7776000;
 
-  // Les cookies peuvent être interdits (un aperçu dans un cadre isolé) : le bandeau marche quand même, sans mémoire
+  // Les cookies peuvent être interdits ou ignorés (un aperçu dans le cadre d'un autre site, comme un artefact sur
+  // claude.ai) : le bandeau marche quand même, et le choix est gardé pour la visite (visite, garder)
   const biscuits = () => {
     try {
       return d.cookie;
@@ -38,9 +39,29 @@
       d.cookie = `${n}=${v}; Max-Age=${age}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}${domaine}`;
     } catch {}
   };
+  // Sans cookie qui tienne, le choix est gardé dans l'onglet (sessionStorage) le temps de la visite, sinon le bandeau
+  // reviendrait à chaque page ; sur evoly.me, le cookie tient et rien d'autre n'est écrit
+  const visite = () => {
+    try {
+      return sessionStorage.getItem("evoly_consent");
+    } catch {
+      return null;
+    }
+  };
+  const garder = (v) => {
+    const tient = biscuits()
+      .split("; ")
+      .includes("evoly_consent=" + v);
+    if (tient) return;
+    try {
+      sessionStorage.setItem("evoly_consent", v);
+    } catch {}
+  };
   const accord = () => {
     try {
-      const c = JSON.parse(decodeURIComponent(lire("evoly_consent") || ""));
+      const c = JSON.parse(
+        decodeURIComponent(lire("evoly_consent") ?? visite() ?? ""),
+      );
       const valable =
         c &&
         c.v === VERSION &&
@@ -294,7 +315,9 @@
   };
   const enregistrer = (analytics, ads) => {
     const c = { v: VERSION, analytics, ads, at: new Date().toISOString() };
-    ecrire("evoly_consent", encodeURIComponent(JSON.stringify(c)), UN_AN);
+    const valeur = encodeURIComponent(JSON.stringify(c));
+    ecrire("evoly_consent", valeur, UN_AN);
+    garder(valeur);
     if (window.gtag) gtag("consent", "update", signaux(c));
     source(c);
     accorder();

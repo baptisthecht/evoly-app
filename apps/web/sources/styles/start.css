@@ -1089,10 +1089,9 @@
   corner-shape: var(--corner);
   background: var(--bg);
 }
-.pf-qr svg {
+.pf-qr img {
   width: 6rem;
   height: 6rem;
-  fill: var(--ink);
 }
 .pf-qr b {
   font-weight: 500;
@@ -1798,7 +1797,10 @@
   box-sizing: border-box;
   width: min(100%, 14rem);
   aspect-ratio: 9 / 16;
-  padding: var(--s-5) var(--s-4);
+  /* le haut et le bas d'une story sont sous l'interface d'Instagram (le nom du compte, la barre de réponse) : 250 px
+     sur 1920 laissés libres, soit 23,15 % de la largeur (écart signalé dans docs/DECISIONS.md) */
+  container-type: inline-size;
+  padding: var(--s-5) var(--s-4) 0;
   border-radius: var(--r-lg);
   corner-shape: var(--corner);
   background:
@@ -1830,6 +1832,7 @@
   align-self: flex-start;
   max-width: 100%;
   margin-top: var(--s-3) !important;
+  margin-bottom: 23.15cqw !important;
   padding: 0.375rem 0.625rem;
   border-radius: 0.625rem;
   background: #ffffff;
@@ -1839,7 +1842,7 @@
 }
 .pf-story-logo {
   position: absolute;
-  top: var(--s-4);
+  top: 23.15cqw;
   left: var(--s-4);
   width: 4.5rem;
   height: 1.25rem;

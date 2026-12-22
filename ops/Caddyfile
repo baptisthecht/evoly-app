@@ -62,6 +62,10 @@
 		header @empreinte Cache-Control "public, max-age=31536000, immutable"
 		@sansEmpreinte not path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
 		header @sansEmpreinte Cache-Control "public, no-cache"
+		# la création rapide est la même page quelle que soit son adresse (elle lit chez le visiteur ce que la barre lui
+		# passe) : préchargée depuis une page du site (apps/web/sources/scripts/liaison.js), elle sert à toutes
+		@start path_regexp start ^(/[a-z]{2})?/start/$
+		header @start No-Vary-Search "params"
 		file_server
 	}
 	header {
