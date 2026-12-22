@@ -779,6 +779,27 @@
     "socialCancelled": "Anmeldung abgebrochen. Sie können es erneut versuchen oder Ihre E-Mail-Adresse verwenden.",
     "socialError": "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail-Adresse."
   },
+  "loginCode": {
+    "ask": "Ohne Passwort?",
+    "askLink": "Code per E-Mail erhalten",
+    "sending": "Code wird gesendet…",
+    "intro": "Kein Passwort: Ein 6-stelliger Code kommt per E-Mail.",
+    "send": "Code erhalten",
+    "title": "Geben Sie den erhaltenen Code ein",
+    "sentTo": "Wenn für <b>{email}</b> ein Konto existiert, wurde gerade ein 6-stelliger Code dorthin gesendet.",
+    "changeEmail": "Adresse ändern",
+    "codeLabel": "6-stelliger Code",
+    "codeHint": "Er kommt in wenigen Sekunden an; schauen Sie auch in Ihren Spam-Ordner.",
+    "verifying": "Code wird geprüft…",
+    "resend": "Code erneut senden",
+    "resendIn": "Code erneut senden ({seconds} s)",
+    "resent": "Ein neuer Code ist unterwegs.",
+    "usePassword": "Mit Passwort anmelden",
+    "invalidCode": "Dieser Code stimmt nicht. Prüfen Sie die zuletzt erhaltene E-Mail oder fordern Sie einen neuen Code an.",
+    "expired": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.",
+    "tooManyCodeAttempts": "Zu viele Versuche mit diesem Code. Fordern Sie einen neuen an.",
+    "passkeyFailed": "Die Anmeldung mit dem Passkey hat nicht geklappt. Versuchen Sie es erneut oder fordern Sie einen Code an."
+  },
   "onboarding": {
     "organizationTitle": "Ihre Organisation",
     "organizationName": "Name der Organisation",

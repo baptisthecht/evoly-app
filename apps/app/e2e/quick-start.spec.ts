@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { appUrl, sql, uid } from "./helpers";
 import { lastEmail } from "./outbox";
+import { appareil } from "./webauthn";
 
 // création rapide (US-ONB-03, RG-ONB-05, RG-ONB-06, RG-AUTH-10) de bout en bout : la page du site evoly.me/start
 // (apps/web, servie par playwright.config.ts à l'adresse NEXT_PUBLIC_SITE_URL des parcours), qui appelle l'app ;
@@ -132,26 +133,6 @@ test.describe("depuis Lisbonne", () => {
   });
 });
 
-/** L'authentificateur de l'appareil, simulé par Chromium (WebAuthn de DevTools) : visage ou doigt toujours reconnus. */
-async function appareil(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  const { authenticatorId } = await cdp.send(
-    "WebAuthn.addVirtualAuthenticator",
-    {
-      options: {
-        protocol: "ctap2",
-        transport: "internal",
-        hasResidentKey: true,
-        hasUserVerification: true,
-        isUserVerified: true,
-        automaticPresenceSimulation: true,
-      },
-    },
-  );
-  return { cdp, authenticatorId };
-}
-
 test("après la publication, une clé d'accès (RG-AUTH-11) : créée sur l'appareil, elle connecte ensuite sans code", async ({
   page,
   browser,
@@ -194,8 +175,9 @@ test("après la publication, une clé d'accès (RG-AUTH-11) : créée sur l'appa
   await ailleurs.goto(
     `${SITE}/start/?${new URLSearchParams({ evenement: `Gala ${uid()}`, date: dans60Jours(), prix: "0", depuis: "accueil" })}`,
   );
+  // la question du compte demande la clé de façon discrète (proposée dans la liste du champ de l'adresse) ;
+  // l'authentificateur virtuel de Chrome y répond de lui-même, sans attendre qu'on la choisisse : pas de clic
   await ailleurs.getByRole("link", { name: "Se connecter" }).first().click();
-  await ailleurs.locator("#c-mail").click();
   // connecté par la clé, sans code : la question des organisations de ce compte
   await expect(
     ailleurs.getByRole("radio", { name: /Club / }).first(),

@@ -779,6 +779,27 @@
     "socialCancelled": "Inicio de sesión cancelado. Puedes volver a intentarlo o usar tu dirección de correo.",
     "socialError": "No se pudo iniciar sesión. Inténtalo de nuevo o usa tu dirección de correo."
   },
+  "loginCode": {
+    "ask": "¿Sin contraseña?",
+    "askLink": "Recibir un código por correo",
+    "sending": "Enviando el código…",
+    "intro": "Sin contraseña: recibirás un código de 6 cifras por correo.",
+    "send": "Recibir un código",
+    "title": "Introduce el código recibido",
+    "sentTo": "Si existe una cuenta para <b>{email}</b>, te acabamos de enviar un código de 6 cifras.",
+    "changeEmail": "Cambiar la dirección",
+    "codeLabel": "Código de 6 cifras",
+    "codeHint": "Llega en unos segundos; revisa también la carpeta de spam.",
+    "verifying": "Comprobando el código…",
+    "resend": "Reenviar el código",
+    "resendIn": "Reenviar el código ({seconds} s)",
+    "resent": "Se ha enviado un código nuevo.",
+    "usePassword": "Iniciar sesión con tu contraseña",
+    "invalidCode": "Este código no coincide. Revisa el último correo recibido o pide un código nuevo.",
+    "expired": "Este código ha caducado. Pide uno nuevo.",
+    "tooManyCodeAttempts": "Demasiados intentos con este código. Pide uno nuevo.",
+    "passkeyFailed": "No se ha podido iniciar sesión con la llave de acceso. Vuelve a intentarlo o recibe un código."
+  },
   "onboarding": {
     "organizationTitle": "Tu organización",
     "organizationName": "Nombre de la organización",

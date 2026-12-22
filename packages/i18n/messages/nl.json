@@ -779,6 +779,27 @@
     "socialCancelled": "Aanmelden geannuleerd. Je kunt het opnieuw proberen of je e-mailadres gebruiken.",
     "socialError": "Aanmelden is niet gelukt. Probeer opnieuw of gebruik je e-mailadres."
   },
+  "loginCode": {
+    "ask": "Geen wachtwoord?",
+    "askLink": "Ontvang een code per e-mail",
+    "sending": "Code wordt verstuurd…",
+    "intro": "Geen wachtwoord: je krijgt een code van 6 cijfers per e-mail.",
+    "send": "Code ontvangen",
+    "title": "Vul de ontvangen code in",
+    "sentTo": "Als er een account bestaat voor <b>{email}</b>, is er net een code van 6 cijfers naartoe gestuurd.",
+    "changeEmail": "Adres wijzigen",
+    "codeLabel": "Code van 6 cijfers",
+    "codeHint": "Hij komt binnen enkele seconden aan; kijk ook bij je ongewenste e-mail.",
+    "verifying": "Code wordt gecontroleerd…",
+    "resend": "Code opnieuw versturen",
+    "resendIn": "Code opnieuw versturen ({seconds} s)",
+    "resent": "Er is een nieuwe code verstuurd.",
+    "usePassword": "Inloggen met je wachtwoord",
+    "invalidCode": "Deze code klopt niet. Controleer de laatste e-mail die je kreeg, of vraag een nieuwe code aan.",
+    "expired": "Deze code is verlopen. Vraag een nieuwe aan.",
+    "tooManyCodeAttempts": "Te veel pogingen met deze code. Vraag een nieuwe aan.",
+    "passkeyFailed": "Aanmelden met de toegangssleutel is niet gelukt. Probeer het opnieuw of vraag een code."
+  },
   "onboarding": {
     "organizationTitle": "Je organisatie",
     "organizationName": "Naam van de organisatie",

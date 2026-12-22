@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import {
   FormError,
   SubmitButton,
@@ -12,7 +13,8 @@ import {
 import { Field, Input } from "@/components/ui/Field";
 import { loginAction } from "../actions";
 
-export function LoginForm() {
+/** `children` : sous le bouton, dans le formulaire (le lien du code par e-mail, RG-AUTH-12). */
+export function LoginForm({ children }: { children?: ReactNode }) {
   const t = useTranslations("auth");
   const { state, pending, formProps } = useActionForm(loginAction, null);
   const next = useSearchParams().get("next") ?? "";
@@ -27,7 +29,7 @@ export function LoginForm() {
           name="email"
           type="email"
           inputMode="email"
-          autoComplete="email"
+          autoComplete="email webauthn"
           required
           invalid={!!fieldError("email")}
         />
@@ -55,6 +57,7 @@ export function LoginForm() {
         </Link>
       </div>
       <SubmitButton pending={pending}>{t("login")}</SubmitButton>
+      {children}
     </form>
   );
 }

@@ -145,11 +145,9 @@ site :
      le lendemain à 18 h, annulable, désabonnement en un clic) : fait le même jour (lot 14, RG-ONB-07), sans étape
      sur le serveur (il part avec la tâche de la publication) ; son e-mail, provisoire, est à refaire à la nouvelle
      charte (modèle `start.mollie_reminder`). La clé d'accès (WebAuthn) proposée après la publication aux comptes
-     créés par un code : faite le même jour (lot 15, RG-AUTH-11). Avant la publication du site : la page de connexion
-     de l'app (`app.evoly.me/login`) ne propose que le mot de passe, Google et Apple ; un compte créé sur `/start/`
-     par un code n'a pas de mot de passe et doit passer par « Mot de passe oublié ». Y ajouter le code par e-mail et
-     la clé d'accès (proposée dans le champ de l'adresse, `autocomplete="email webauthn"`), dans la page actuelle ou
-     dans sa refonte (session de l'appli), à la décision du porteur.
+     créés par un code : faite le même jour (lot 15, RG-AUTH-11). La page de connexion
+     de l'app (`app.evoly.me/login`) propose aussi le code par e-mail et la clé d'accès, dans la page actuelle :
+     fait le même jour (lot 16, RG-AUTH-12) ; sa refonte (session de l'appli) n'en change que l'habillage.
    - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
      l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
      d'Evoly (RG-BRD-03).
@@ -297,6 +295,9 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 
 ## Sécurité et exploitation
 
+- Clés d'accès (RG-AUTH-11, RG-AUTH-12, lots 15 et 16 du nouveau site) : les montrer et les retirer dans Compte >
+  Sécurité (sinon, la clé d'un appareil perdu reste valable jusqu'à la suppression du compte), et prévenir par
+  e-mail quand une clé est ajoutée. Pour la session de l'appli et celle des e-mails ; le moment est au porteur.
 - Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire 180 jours après sa
   génération (date affichée par `ops/apple-client-secret.mjs`, à noter ici à chaque génération) ; le certificat Apple
   Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler

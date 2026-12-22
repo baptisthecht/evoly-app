@@ -217,6 +217,17 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   toutes plus de 14 jours). Dans l'aperçu en artefact, aucune clé n'est créée : la fenêtre se résume à un instant.
   Un compte retiré depuis le back-office (RG-ADM-03) perd aussi ses clés : sa ligne reste, anonymisée, et une clé
   l'aurait reconnecté.
+- La connexion de l'app sans mot de passe (`/login`, lot 16, US-AUTH-08, RG-AUTH-12), décidée par la session
+  principale le 22 décembre 2026 (le porteur la lui a laissée) : les mots et la place de la maquette de
+  l'application (`UIUX/appli-charte`), dans l'allure actuelle de la page, pour que sa refonte n'en change que
+  l'habillage. Sous le bouton, « Sans mot de passe ? Recevoir un code par e-mail », centré comme « Pas encore de
+  compte ? » ; la clé d'accès proposée dans le champ de l'adresse, sans bouton de plus. La maquette n'a pas
+  d'écran du code : il reprend les mots du parcours (`/start/`, « Entrez le code reçu », renvoi après 30
+  secondes) et prend la place du formulaire, gardé caché (ce qui y est tapé reste). Un écart avec le parcours :
+  « Si un compte existe pour … » au lieu de « Envoyé à … », car la connexion ne dit pas si une adresse a un
+  compte (RG-AUTH-06) ; elle n'envoie de code qu'à une adresse qui en a un et n'en crée jamais (le parcours en
+  crée un). Après un code ou une clé, `/2fa` comme après le mot de passe ; une session qui n'a pas passé la
+  double authentification n'enregistre plus de clé d'accès (vaut aussi pour `/start/`).
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

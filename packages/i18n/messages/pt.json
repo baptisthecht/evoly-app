@@ -779,6 +779,27 @@
     "socialCancelled": "Início de sessão cancelado. Pode tentar novamente ou usar o seu endereço de e-mail.",
     "socialError": "Não foi possível iniciar sessão. Tente novamente ou use o seu endereço de e-mail."
   },
+  "loginCode": {
+    "ask": "Sem palavra-passe?",
+    "askLink": "Receber um código por e-mail",
+    "sending": "A enviar o código…",
+    "intro": "Sem palavra-passe: um código de 6 algarismos chega por e-mail.",
+    "send": "Receber um código",
+    "title": "Introduza o código recebido",
+    "sentTo": "Se existir uma conta para <b>{email}</b>, acabámos de enviar um código de 6 algarismos.",
+    "changeEmail": "Alterar o endereço",
+    "codeLabel": "Código de 6 algarismos",
+    "codeHint": "Chega em poucos segundos; veja também a pasta de spam.",
+    "verifying": "A verificar o código…",
+    "resend": "Reenviar o código",
+    "resendIn": "Reenviar o código ({seconds} s)",
+    "resent": "Foi enviado um novo código.",
+    "usePassword": "Entrar com a palavra-passe",
+    "invalidCode": "Este código não corresponde. Veja o último e-mail recebido ou peça um novo código.",
+    "expired": "Este código expirou. Peça um novo.",
+    "tooManyCodeAttempts": "Demasiadas tentativas com este código. Peça um novo.",
+    "passkeyFailed": "Não foi possível iniciar sessão com a chave de acesso. Tente novamente ou receba um código."
+  },
   "onboarding": {
     "organizationTitle": "A sua organização",
     "organizationName": "Nome da organização",

@@ -779,6 +779,27 @@
     "socialCancelled": "Accesso annullato. Puoi riprovare oppure usare il tuo indirizzo e-mail.",
     "socialError": "L’accesso non è riuscito. Riprova oppure usa il tuo indirizzo e-mail."
   },
+  "loginCode": {
+    "ask": "Senza password?",
+    "askLink": "Ricevi un codice via e-mail",
+    "sending": "Invio del codice…",
+    "intro": "Nessuna password: un codice a 6 cifre arriva via e-mail.",
+    "send": "Ricevi un codice",
+    "title": "Inserisci il codice ricevuto",
+    "sentTo": "Se esiste un account per <b>{email}</b>, ti abbiamo appena inviato un codice a 6 cifre.",
+    "changeEmail": "Modifica l’indirizzo",
+    "codeLabel": "Codice a 6 cifre",
+    "codeHint": "Arriva in pochi secondi; controlla anche la cartella dello spam.",
+    "verifying": "Verifica del codice…",
+    "resend": "Invia di nuovo il codice",
+    "resendIn": "Invia di nuovo il codice ({seconds} s)",
+    "resent": "Un nuovo codice è in arrivo.",
+    "usePassword": "Accedi con la password",
+    "invalidCode": "Questo codice non corrisponde. Controlla l’ultima e-mail ricevuta o richiedi un nuovo codice.",
+    "expired": "Questo codice è scaduto. Richiedine uno nuovo.",
+    "tooManyCodeAttempts": "Troppi tentativi con questo codice. Richiedine uno nuovo.",
+    "passkeyFailed": "L’accesso con la passkey non è riuscito. Riprova o ricevi un codice."
+  },
   "onboarding": {
     "organizationTitle": "La tua organizzazione",
     "organizationName": "Nome dell’organizzazione",

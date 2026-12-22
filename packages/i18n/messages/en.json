@@ -150,6 +150,27 @@
     "socialCancelled": "Sign-in cancelled. You can try again, or use your email address.",
     "socialError": "Sign-in did not go through. Try again, or use your email address."
   },
+  "loginCode": {
+    "ask": "No password?",
+    "askLink": "Get a code by email",
+    "sending": "Sending the code…",
+    "intro": "No password: a 6-digit code arrives by email.",
+    "send": "Get a code",
+    "title": "Enter the code you received",
+    "sentTo": "If an account exists for <b>{email}</b>, we’ve just sent a 6-digit code to it.",
+    "changeEmail": "Change the address",
+    "codeLabel": "6-digit code",
+    "codeHint": "It arrives within seconds; check your spam folder too.",
+    "verifying": "Checking the code…",
+    "resend": "Resend the code",
+    "resendIn": "Resend the code ({seconds} s)",
+    "resent": "A new code is on its way.",
+    "usePassword": "Log in with your password",
+    "invalidCode": "This code does not match. Check the latest email you received, or request a new code.",
+    "expired": "This code has expired. Request a new one.",
+    "tooManyCodeAttempts": "Too many attempts with this code. Request a new one.",
+    "passkeyFailed": "Signing in with the passkey did not go through. Try again, or get a code."
+  },
   "onboarding": {
     "organizationTitle": "Your organisation",
     "organizationName": "Organisation name",

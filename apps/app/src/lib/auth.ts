@@ -4,6 +4,11 @@ import { toLocale } from "@evoly/i18n";
 import type { Locale } from "@evoly/i18n";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, oneTap } from "better-auth/plugins";
@@ -19,6 +24,13 @@ import { signInCodeEmail } from "@/server/start/codeEmail";
 import { hit } from "@/server/rateLimit";
 
 const e = env();
+
+// RG-AUTH-11, US-AUTH-06 : ajouter une clé d'accès, c'est ajouter une façon durable de se connecter ; une session qui
+// n'a pas encore passé la double authentification (le mot de passe seul, un code seul) ne le peut pas
+const PASSKEY_REGISTRATION = new Set([
+  "/passkey/generate-register-options",
+  "/passkey/verify-registration",
+]);
 
 const socialProviders = {
   ...(e.AUTH_GOOGLE_ID && e.AUTH_GOOGLE_SECRET
@@ -126,6 +138,23 @@ export const auth = betterAuth({
         },
       },
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (!PASSKEY_REGISTRATION.has(ctx.path)) return;
+      const session = await getSessionFromCtx(ctx);
+      if (!session) return; // le module refuse lui-même une demande sans session
+      const user = await db.user.findUnique({
+        where: { id: session.user.id },
+        select: { id: true, twoFactorEnabled: true },
+      });
+      const { twoFactorSatisfied } = await import("@/server/twoFactor");
+      if (user && !(await twoFactorSatisfied(user, session.session.id)))
+        throw new APIError("FORBIDDEN", {
+          code: "TWO_FACTOR_REQUIRED",
+          message: "Double authentification requise",
+        });
+    }),
   },
   account: {
     accountLinking: { enabled: true, trustedProviders: ["google", "apple"] },

@@ -4,7 +4,9 @@ import { AuthSwitch } from "../AuthSwitch";
 import { SocialButtons } from "../SocialButtons";
 import { SocialError } from "../SocialError";
 import { redirectIfSignedIn } from "../redirectIfSignedIn";
+import { CodeSignIn, CodeSignInLink } from "./CodeSignIn";
 import { LoginForm } from "./LoginForm";
+import { PasskeySignIn } from "./PasskeySignIn";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth");
@@ -43,8 +45,14 @@ export default async function LoginPage({
         </p>
       ) : null}
       <SocialError error={(await searchParams).error} />
-      <LoginForm />
-      <SocialButtons next={next} />
+      {/* US-AUTH-08, RG-AUTH-12 : la clé d'accès dans le champ de l'adresse, le code par e-mail sous le bouton */}
+      <PasskeySignIn next={next} />
+      <CodeSignIn next={next}>
+        <LoginForm>
+          <CodeSignInLink />
+        </LoginForm>
+        <SocialButtons next={next} />
+      </CodeSignIn>
       <AuthSwitch to="register" />
     </div>
   );
