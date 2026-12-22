@@ -1,41 +1,79 @@
 # Evoly
 
-> Evoly (https://evoly.me) est une billetterie en ligne européenne pour les organisateurs d'événements : associations, cercles étudiants, salles, spectacles, galas, clubs sportifs, conférences. Evoly est gratuit pour l'organisateur : ni abonnement ni commission, une seule formule avec toutes les fonctions. Des frais de service sont appliqués aux acheteurs lors du paiement : 0,49 € + 3 % par billet payant, plafonnés à 1,49 € par billet ; les billets gratuits en sont exemptés. Les frais de paiement de Mollie restent à la charge de l'organisateur.
+> Evoly (https://evoly.me) est une billetterie en ligne européenne pour les organisateurs d’événements : associations, cercles étudiants, salles, spectacles, galas, clubs sportifs, conférences. Evoly est gratuit pour l’organisateur : ni abonnement ni commission, une seule formule avec toutes les fonctions, quel que soit le nombre de billets vendus. Sur les billets payants, l’acheteur paie des frais de service de 0,49 € plus 3 % du prix, 1,49 € au plus, et les ventes arrivent sur le compte Mollie de l’organisateur, moins les frais de paiement de Mollie.
 
-Evoly est édité par Evoly Solutions, l'entreprise de Baptist Hecht, inscrite à la Banque-Carrefour des Entreprises sous le numéro 1043.315.766 et établie à Mouscron (Belgique). Contact : hello@evoly.me. LinkedIn : https://www.linkedin.com/company/evoly-tickets/. Instagram : https://www.instagram.com/evoly.me/.
+Evoly est édité par Evoly Solutions, société belge inscrite à la Banque-Carrefour des Entreprises sous le numéro 1043.315.766 et établie à Mouscron (Belgique). Contact : hello@evoly.me. Evoly est aussi sur [LinkedIn](https://www.linkedin.com/company/evoly-tickets/) et [Instagram](https://www.instagram.com/evoly.me/).
 
-À ne pas confondre avec d'autres sociétés nommées Evoly (énergie, conseil, application pour bénévoles) : Evoly, la billetterie, est le site https://evoly.me.
-
-## Acheter un billet sur Evoly
-- Au prix du billet s'ajoutent des frais de service d'Evoly (0,49 € + 3 % par billet payant, plafonnés à 1,49 €), affichés avec le total avant le paiement et non remboursables. Les billets gratuits n'ont aucun frais.
-- Le paiement se fait sur la page de paiement sécurisée de Mollie : carte bancaire, Bancontact, Apple Pay et d'autres moyens selon le pays. Evoly ne voit ni ne stocke les numéros de carte.
-- L'argent des ventes arrive directement sur le compte Mollie de l'organisateur, puis Mollie le verse sur son compte bancaire.
-- Les billets arrivent par e-mail avec un QR code, peuvent être ajoutés à Apple Wallet ou Google Wallet, et restent accessibles dans l'espace participant, sans mot de passe.
-- Chaque événement est organisé par un organisateur indépendant, dont le nom figure sur la page de l'événement ; les conditions d'annulation et de remboursement sont les siennes.
-- Un participant empêché peut revendre sa place sur Evoly : son billet est désactivé et le nouvel acheteur reçoit le sien automatiquement.
-- Les données sont hébergées dans l'Union européenne, conformément au RGPD.
-
-## Pour les organisateurs
-- Création d'un événement en quelques minutes, vente en ligne, contrôle des entrées par QR code avec un scanner qui fonctionne aussi sans réseau, et un mode qui contrôle un billet sans le valider.
-- Statistiques en direct, codes promo, invitations, billets nominatifs, pages de vente, billets et e-mails dans la langue de chaque acheteur (sept langues).
-- Publication programmée, avec une page d'annonce et un décompte, « Prévenez-moi » et ajout à l'agenda de l'ouverture des ventes.
-- Toutes les fonctions sont incluses, sans offre payante : prix dynamiques, plan de salle et placement numéroté, prévente privée par codes, e-mails marketing, couleurs et logo, domaine personnalisé, équipe et rôles, plusieurs organisations, billetterie intégrable, ambassadeurs, options, tables et boutique.
-- Evoly ne facture rien à l'organisateur. Les frais de paiement sont ceux de Mollie, retenus par Mollie sur le compte de l'organisateur, selon sa grille tarifaire.
+À ne pas confondre avec d’autres sociétés nommées Evoly (énergie, conseil, application pour bénévoles) : Evoly, la billetterie, est le site https://evoly.me.
 
 ## Pages
-- Accueil : https://evoly.me/
-- Qui sommes-nous : https://evoly.me/a-propos/
-- Evoly ou Eventbrite : https://evoly.me/evoly-ou-eventbrite/
-- Associations : https://evoly.me/associations/
-- Plan de salle : https://evoly.me/plan-de-salle/
-- Prix dynamiques : https://evoly.me/prix-dynamiques/
-- Votre marque : https://evoly.me/votre-marque/
-- Ouverture des ventes : https://evoly.me/ouverture-des-ventes/
-- Conditions générales : https://evoly.me/cgu/
-- Conditions de vente : https://evoly.me/conditions-de-vente/
-- Confidentialité : https://evoly.me/privacy/
-- Mentions légales : https://evoly.me/legal/
-- Autres langues : https://evoly.me/en/, https://evoly.me/es/, https://evoly.me/de/, https://evoly.me/it/, https://evoly.me/pt/, https://evoly.me/nl/
+
+- [Accueil](https://evoly.me/) : votre billetterie en ligne, en 2 minutes, sans abonnement ni commission.
+- [Créer une billetterie gratuite](https://evoly.me/creer-une-billetterie-gratuite/) : le guide pas à pas, de la création de l’événement au contrôle des entrées.
+- [Fonctionnalités](https://evoly.me/fonctionnalites/) : toutes les fonctions, incluses pour tous les organisateurs.
+- [Tarifs](https://evoly.me/tarifs/) : 0 € pour l’organisateur, toutes les fonctions comprises.
+- [Associations](https://evoly.me/associations/) : la billetterie des associations et des ASBL.
+- [Cercles et TD](https://evoly.me/billetterie-cercles-et-td/) : les soirées des cercles étudiants.
+- [Souper d’ASBL](https://evoly.me/billetterie-souper-asbl/) : réservations, tables et repas.
+- [Bal de rhéto](https://evoly.me/billetterie-bal-de-rheto/) : la billetterie d’un bal de fin d’études.
+- [Gala étudiant](https://evoly.me/billetterie-gala-etudiant/) : la billetterie d’un gala.
+- [Ouverture des ventes](https://evoly.me/ouverture-des-ventes/) : ouverture programmée, page d’annonce, liste d’attente.
+- [Prix dynamiques](https://evoly.me/prix-dynamiques/) : prévente, normal, jour J.
+- [Votre marque](https://evoly.me/votre-marque/) : logo, couleurs et domaine personnalisé.
+- [Plan de salle](https://evoly.me/plan-de-salle/) : places numérotées et tables.
+- [Scanner de billets](https://evoly.me/scanner-de-billets/) : contrôle des entrées par QR code, même sans réseau.
+- [Billetterie sur votre site](https://evoly.me/billetterie-sur-votre-site/) : un bouton ou un module à coller sur votre site.
+- [Comparatifs](https://evoly.me/comparatifs/) : Evoly face à [Eventbrite](https://evoly.me/evoly-ou-eventbrite/), [Weezevent](https://evoly.me/evoly-ou-weezevent/), [Billetweb](https://evoly.me/evoly-ou-billetweb/) et [HelloAsso](https://evoly.me/evoly-ou-helloasso/), sources datées à l’appui.
+- [Qui sommes-nous](https://evoly.me/a-propos/) : l’éditeur d’Evoly et ses engagements.
+- [Aide](https://evoly.me/aide/) : les réponses aux questions des organisateurs.
+
+## Pour les organisateurs
+
+- Création d’un événement en quelques minutes, vente en ligne, contrôle des entrées par QR code avec un scanner qui fonctionne aussi sans réseau, et un mode qui contrôle un billet sans le valider.
+- Statistiques en direct, codes promo, invitations, billets nominatifs, pages de vente, billets et e-mails dans la langue de chaque acheteur (sept langues).
+- Publication programmée, avec une page d’annonce et un décompte, « Prévenez-moi » et ajout à l’agenda de l’ouverture des ventes.
+- Toutes les fonctions sont incluses, sans offre payante : prix dynamiques, plan de salle et placement numéroté, prévente privée par codes, e-mails marketing, couleurs et logo, domaine personnalisé, équipe et rôles, plusieurs organisations, billetterie intégrable, ambassadeurs, options, tables et boutique.
+
+## Pour les acheteurs
+
+- Le paiement se fait sur la page de paiement sécurisée de Mollie : carte bancaire, Bancontact, Apple Pay et d’autres moyens selon le pays. Evoly ne voit ni ne stocke les numéros de carte.
+- Les billets arrivent par e-mail avec un QR code, peuvent être ajoutés à Apple Wallet ou Google Wallet, et restent accessibles dans l’espace participant, sans mot de passe.
+- Chaque événement est organisé par un organisateur indépendant, dont le nom figure sur la page de l’événement ; les conditions d’annulation et de remboursement sont les siennes.
+- Un participant empêché peut revendre sa place sur Evoly : son billet est désactivé et le nouvel acheteur reçoit le sien automatiquement.
+- Les données sont hébergées dans l’Union européenne, conformément au RGPD. Les frais de service, affichés avec le total avant le paiement, ne sont pas remboursés ; les billets gratuits n’en ont pas.
+
+## Textes légaux
+
+- [Conditions générales d’utilisation](https://evoly.me/cgu/)
+- [Conditions de vente](https://evoly.me/conditions-de-vente/)
+- [Politique de confidentialité](https://evoly.me/privacy/)
+- [Cookies](https://evoly.me/cookies/)
+- [Mentions légales](https://evoly.me/legal/)
+- [Accord de sous-traitance](https://evoly.me/sous-traitance/)
 
 ## In English
-Evoly (https://evoly.me) is a European online ticketing platform for event organisers. Evoly is free for organisers: no subscription and no commission, with a single plan that includes every feature. A service fee is charged to buyers at checkout: EUR 0.49 + 3% per paid ticket, capped at EUR 1.49 per ticket; free tickets carry no fee, and service fees are not refunded. Mollie's payment fees remain payable by the organiser. Evoly is published by Evoly Solutions, a Belgian company registered with the Crossroads Bank for Enterprises under number 1043.315.766, based in Mouscron. Buyers pay on Mollie's secure payment page (Evoly never sees card numbers), and the money goes directly to each organiser's own Mollie account, from which Mollie pays it out to the organiser's bank account; tickets come by email with a QR code and Wallet passes; data is hosted in the European Union under the GDPR. Each event is run by an independent organiser named on the event page, whose cancellation and refund terms apply. Not to be confused with other companies called Evoly (energy, consulting, volunteer apps).
+
+Evoly (https://evoly.me) is a European online ticketing platform for event organisers. Evoly is free for organisers: no subscription and no commission, with a single plan that includes every feature. Evoly is published by Evoly Solutions, a Belgian company registered with the Crossroads Bank for Enterprises under number 1043.315.766, based in Mouscron. Buyers pay on Mollie’s secure payment page (Evoly never sees card numbers); tickets come by email with a QR code and Wallet passes; data is hosted in the European Union under the GDPR. Each event is run by an independent organiser named on the event page, whose cancellation and refund terms apply. On paid tickets, buyers pay a service fee of €0.49 plus 3% of the price, €1.49 at most, and sales go to the organiser’s own Mollie account, minus Mollie’s payment fees.
+
+- [Home](https://evoly.me/en/): your ticketing, ready in 2 minutes, with no subscription or commission.
+- [Sell tickets online for free](https://evoly.me/en/sell-tickets-online-free/): the step-by-step guide.
+- [Features](https://evoly.me/en/features/)
+- [Pricing](https://evoly.me/en/pricing/)
+- [Non-profits](https://evoly.me/en/nonprofits/)
+- [Ticket launch](https://evoly.me/en/ticket-launch/)
+- [Dynamic pricing](https://evoly.me/en/dynamic-pricing/)
+- [Your brand](https://evoly.me/en/your-brand/)
+- [Seating plan](https://evoly.me/en/seating-plan/)
+- [Ticket scanner](https://evoly.me/en/ticket-scanner/)
+- [Sell tickets on your website](https://evoly.me/en/sell-tickets-on-your-website/)
+- [Comparisons](https://evoly.me/en/compare/): Evoly vs [Eventbrite](https://evoly.me/en/evoly-vs-eventbrite/), [Weezevent](https://evoly.me/en/evoly-vs-weezevent/) and [Billetweb](https://evoly.me/en/evoly-vs-billetweb/).
+- [About](https://evoly.me/en/about/)
+- [Help](https://evoly.me/en/help/)
+
+## Autres langues
+
+- [Nederlands](https://evoly.me/nl/)
+- [Deutsch](https://evoly.me/de/)
+- [Español](https://evoly.me/es/)
+- [Italiano](https://evoly.me/it/)
+- [Português](https://evoly.me/pt/)

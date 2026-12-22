@@ -34,6 +34,7 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import legal  # noqa: E402
 import plan  # noqa: E402
+import sitemap  # noqa: E402
 import traduction  # noqa: E402
 
 SOURCES = ICI / "sources"
@@ -44,6 +45,54 @@ I18N = ICI / "i18n"
 # Le parcours de création rapide : dans l'app jusqu'à ce que evoly.me/start le serve (dernier lot du nouveau site)
 START = plan.APP + "/start"
 LOGIN = plan.APP + "/login"
+
+# L'éditeur dans les données structurées (docs/SEO.md, « Données structurées ») : ses comptes sur les réseaux, et le
+# symbole rose, carré, comme logo (au moins 112 px)
+RESEAUX = ["https://www.linkedin.com/company/evoly-tickets/", "https://www.instagram.com/evoly.me/"]
+LOGO = {"@type": "ImageObject", "url": f"{plan.SITE}/logo.png", "width": 512, "height": 512}
+# Le site lui-même, sur l'accueil seulement (Google ne lit le nom d'un site que sur la racine du domaine)
+SITE_WEB = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": f"{plan.SITE}/#site",
+    "name": "Evoly",
+    "alternateName": ["Evoly Solutions", "evoly.me"],
+    "url": f"{plan.SITE}/",
+    "inLanguage": list(plan.OG),
+    "publisher": {"@id": f"{plan.SITE}/#organisation"},
+}
+# Les polices du haut des pages, préchargées : les titres et le texte (Stack Sans Notch ne sert que plus bas)
+PRECHARGEES = ["stack-sans-headline", "stack-sans-text"]
+# Les fichiers de static/ copiés tels quels à la racine du site (la clé IndexNow : voir tools/indexnow.py)
+RACINE = ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "logo.png", "bimi-evoly.svg", "robots.txt", "llms.txt"]
+
+
+PAGES_LD = ("WebPage", "AboutPage", "CollectionPage", "FAQPage")
+
+
+def donnees_structurees(maquettes):
+    """Les données structurées de chaque page ({clé: [objets]}) : celles de sa maquette, l'organisation partout la
+    même (avec son logo et ses réseaux), et ce que les maquettes n'ont pas : l'organisation et le logiciel sur
+    l'accueil, le fil d'Ariane de Fonctionnalités."""
+    org = next(o for o in maquettes["apropos"]["jsonld"] if o.get("@type") == "Organization")
+    org = dict(org, logo=LOGO, sameAs=RESEAUX)
+    logiciel = next(o for o in maquettes["tarifs"]["jsonld"] if o.get("@type") == "SoftwareApplication")
+    out = {cle: [org if o.get("@type") == "Organization" else o for o in m["jsonld"]] for cle, m in maquettes.items()}
+    # la description d'une page, dans ses données, est celle de sa tête
+    for cle, desc in DESCRIPTIONS.items():
+        out[cle] = [dict(o, description=desc) if o.get("@type") in PAGES_LD and "description" in o else o
+                    for o in out[cle]]
+    out["accueil"] = out["accueil"] + [org, logiciel]
+    ariane = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{plan.SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Fonctionnalités", "item": plan.adresse("fonctionnalites")},
+        ],
+    }
+    out["fonctionnalites"] = [ariane] + out["fonctionnalites"]
+    return out
 
 
 def lire(chemin):
@@ -416,11 +465,37 @@ def pied(cle, langue="fr"):
 # ---------------------------------------------------------------------------------------------------------------
 # Les langues
 
-# Les descriptions écrites pour le référencement, là où la maquette reprenait celle d'une autre page (docs/SEO.md :
-# une description unique par page)
+# Ce que le référencement change aux titles et descriptions des maquettes (docs/SEO.md, « Titres, extraits » et
+# « Contenu et promesse ») : la requête en tête des comparatifs (« alternative à Eventbrite »), le prix dans la
+# description de chaque page commerciale (« sans abonnement ni commission »), et une description propre à
+# Fonctionnalités (sa maquette reprenait celle de l'accueil)
+TITRES = {
+    "eventbrite": "Alternative à Eventbrite\u00a0: Evoly ou Eventbrite\u00a0? | Evoly",
+    "weezevent": "Alternative à Weezevent\u00a0: Evoly ou Weezevent\u00a0? | Evoly",
+    "billetweb": "Alternative à Billetweb\u00a0: Evoly ou Billetweb\u00a0? | Evoly",
+    "helloasso": "Alternative à HelloAsso\u00a0: Evoly ou HelloAsso\u00a0? | Evoly",
+}
 DESCRIPTIONS = {
     "fonctionnalites": "Toutes les fonctions d’Evoly, sans abonnement ni commission\u00a0: paliers de prix, codes promo, "
                        "liste d’attente, tables, plan de salle, scanner et rappels.",
+    "scanner": "Scannez les billets QR code dans le navigateur d’un téléphone\u00a0: un lien pour votre équipe, sans "
+               "application, même sans réseau. Sans abonnement ni commission.",
+    "plan-de-salle": "Vendez des places numérotées sur votre plan de salle\u00a0: l’acheteur choisit sa place ou Evoly "
+                     "l’attribue. Tables comprises, sans abonnement ni commission.",
+    "site": "Un bouton ou un module sur votre site\u00a0: vos acheteurs choisissent leurs billets et paient sans quitter "
+            "votre page. Sans abonnement ni commission.",
+    "eventbrite": "Evoly ou Eventbrite\u00a0? Une place de marché pour trouver un public, ou une billetterie sans "
+                  "abonnement ni commission\u00a0: un comparatif sourcé et daté.",
+    "comparatifs": "Evoly, sans abonnement ni commission, face à Eventbrite, Weezevent, Billetweb et HelloAsso\u00a0: ce "
+                   "qui change, quand choisir l’autre billetterie, nos sources.",
+    "aide": "Les réponses aux questions des organisateurs\u00a0: créer un événement, tarifs et codes promo, ventes, "
+            "entrées, équipe. Evoly ne facture ni abonnement ni commission.",
+    "ouverture": "Programmez l’ouverture et la fermeture des ventes, pour l’événement ou un tarif\u00a0: aucune "
+                 "survente, puis liste d’attente. Sans abonnement ni commission.",
+    "prix-dynamiques": "Prévente, normal, jour J\u00a0: des paliers de prix qui changent seuls à la date ou au nombre de "
+                       "billets choisis. Sans abonnement ni commission.",
+    "marque": "Votre logo et vos couleurs sur la page de vente, les e-mails, les billets et les pass Wallet, à votre "
+              "adresse. Sans abonnement ni commission.",
 }
 
 # Le chemin de chaque page française, vers sa clé (pour les liens écrits dans les pages)
@@ -613,6 +688,7 @@ class Site:
     def __init__(self, apercu=False, tables_langues=None, purger=True):
         self.apercu = apercu
         self.maquettes = json.loads(lire("maquettes.json"))
+        self.donnees = donnees_structurees(self.maquettes)
         self.fichiers = Fichiers()
         self.js = {}
         self.tables = tables() if tables_langues is None else tables_langues
@@ -738,12 +814,17 @@ class Site:
 
     def tete(self, cle, langue, css, lg=None):
         m = self.maquettes[cle]
-        titre, desc = m["title"], DESCRIPTIONS.get(cle, m["description"])
+        titre, desc = TITRES.get(cle, m["title"]), DESCRIPTIONS.get(cle, m["description"])
         if lg:
             titre, desc = lg.texte(titre, "title"), lg.texte(desc, "description")
         lignes = [
             '<meta charset="utf-8" />',
             '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+        ]
+        for nom in PRECHARGEES:
+            police = self.fichiers.ajouter("fonts", nom, (STATIC / "fonts" / f"{nom}.woff2").read_bytes(), "woff2")
+            lignes.append(f'<link rel="preload" href="{police}" as="font" type="font/woff2" crossorigin />')
+        lignes += [
             f"<title>{titre}</title>",
             f'<meta name="description" content="{desc}" />',
             '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
@@ -756,11 +837,9 @@ class Site:
         ]
         canon = plan.adresse(cle, langue)
         lignes.append(f'<link rel="canonical" href="{canon}" />')
-        if len(plan.langues(cle)) > 1:
-            for autre in plan.langues(cle):
-                lignes.append(f'<link rel="alternate" hreflang="{autre}" href="{plan.adresse(cle, autre)}" />')
-            lignes.append(
-                f'<link rel="alternate" hreflang="x-default" href="{plan.adresse(cle, plan.X_DEFAULT)}" />')
+        # les mêmes liens que dans sitemap.xml, tirés de la même fonction
+        for autre, url in sitemap.alternates(cle):
+            lignes.append(f'<link rel="alternate" hreflang="{autre}" href="{url}" />')
         lignes += [
             '<meta property="og:type" content="website" />',
             f'<meta property="og:title" content="{titre}" />',
@@ -769,7 +848,21 @@ class Site:
             f'<meta property="og:locale" content="{plan.OG[langue]}" />',
             '<meta property="og:site_name" content="Evoly" />',
         ]
-        for ld in m["jsonld"]:
+        # l'image d'aperçu des liens : le haut de l'accueil de la langue (tools/og.mjs)
+        image = STATIC / "og" / f"{langue}.jpg"
+        if image.exists():
+            chemin = self.fichiers.ajouter("img", f"og-{langue}", image.read_bytes(), "jpg")
+            lignes += [
+                f'<meta property="og:image" content="{plan.SITE}{chemin}" />',
+                '<meta property="og:image:type" content="image/jpeg" />',
+                '<meta property="og:image:width" content="1200" />',
+                '<meta property="og:image:height" content="630" />',
+                '<meta name="twitter:card" content="summary_large_image" />',
+            ]
+        donnees = self.donnees[cle]
+        if cle == "accueil" and langue == "fr":
+            donnees = [SITE_WEB] + donnees
+        for ld in donnees:
             if lg:
                 ld = lg.jsonld(ld)
             texte = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
@@ -839,9 +932,11 @@ def construire(sortie, apercu=False, cles=None, langues=None):
             p = tmp / chemin.lstrip("/")
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(donnees)
-        for nom in ("favicon.ico", "favicon.svg", "apple-touch-icon.png", "bimi-evoly.svg", "robots.txt", "llms.txt"):
+        for nom in RACINE + [p.name for p in STATIC.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}\.txt", p.name)]:
             if (STATIC / nom).exists():
                 shutil.copy(STATIC / nom, tmp / nom)
+        # le plan du site pour les moteurs, avec la date de la dernière modification du contenu de chaque page
+        (tmp / "sitemap.xml").write_text(sitemap.sitemap(sitemap.dates()), encoding="utf-8")
         # une partie des pages seulement (--pages) : les autres pages déjà construites restent
         synchroniser(tmp, sortie, retirer=cles is None)
     finally:

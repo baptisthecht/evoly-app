@@ -2,8 +2,9 @@
 
 Construit l'aperçu (éditeur des pages légales masqué), puis rend chaque lien relatif : un artefact sert ses fichiers
 sous sa propre adresse, pas à la racine d'un domaine. L'accueil devient index.html, chaque page <dossier>/index.html.
-Les fichiers qui ne servent pas à voir le site (robots.txt, llms.txt, BIMI) sont laissés de côté, et l'outil s'arrête
-si un fichier contient encore le nom, l'adresse ou le téléphone de l'éditeur.
+Les fichiers qui ne servent pas à voir le site (robots.txt, llms.txt, sitemap.xml, la clé IndexNow, le logo des
+données structurées, les images d'aperçu des liens, BIMI) sont laissés de côté, et l'outil s'arrête si un fichier
+contient encore le nom, l'adresse ou le téléphone de l'éditeur.
 """
 
 import pathlib
@@ -23,7 +24,9 @@ RECHERCHE = (
     "les guides, les comparatifs, l’aide et les pages légales, à parcourir comme en ligne. Pages blanches et roses, "
     "téléphone de démonstration, barre de création d’événement."
 )
-LAISSES = {"robots.txt", "llms.txt", "bimi-evoly.svg"}
+LAISSES = {"robots.txt", "llms.txt", "sitemap.xml", "logo.png", "bimi-evoly.svg"}
+# la clé IndexNow (<32 chiffres hexadécimaux>.txt) et les images d'aperçu des liens (img/og-<langue>.<empreinte>.jpg)
+LAISSES_MOTIF = re.compile(r"^(?:[0-9a-f]{32}\.txt|img/og-[a-z]{2}\.[0-9a-f]{10}\.jpg)$")
 
 
 def relatif(texte, profondeur, pages):
@@ -53,7 +56,7 @@ def main(argv):
             shutil.rmtree(sortie)
         for p in sorted(source.rglob("*")):
             rel = p.relative_to(source)
-            if p.is_dir() or rel.as_posix() in LAISSES:
+            if p.is_dir() or rel.as_posix() in LAISSES or LAISSES_MOTIF.match(rel.as_posix()):
                 continue
             cible = sortie / ("index.html" if rel.as_posix() == "evoly-billetterie.html" else rel)
             cible.parent.mkdir(parents=True, exist_ok=True)

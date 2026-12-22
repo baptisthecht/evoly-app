@@ -281,6 +281,28 @@ d'Eventbrite au Royaume-Uni).
 Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloque la mise en ligne du nouveau site ; le
 « contrôle SEO » désigne `apps/web/tools/seo.py`.
 
+État dans le code du nouveau site (22 décembre 2026, sur sa branche, pas encore en ligne ; détail dans
+`apps/web/README.md`, « Référencement ») :
+
+- Fait et vérifié : contrôle SEO à 0 erreur et 0 avertissement sur les 130 pages ; plan du site (dates tirées de Git,
+  mêmes hreflang que les pages) ; une seule adresse par page et 301 en un saut pour les 76 adresses de l'ancien site et
+  les adresses devinées (`tools/redirections.py`, 0 défaut) ; données structurées (organisation unique avec le logo
+  carré, WebSite sur l'accueil français seulement) ; images d'aperçu par langue ; polices du haut préchargées ;
+  `llms.txt` en liens Markdown ; titres des comparatifs avec la requête en tête et prix dans chaque description ; un
+  seul fait de prix (test qui compare chaque montant affiché, `llms.txt` et la barre de création à la grille des
+  règles).
+- Prêt, à brancher au déploiement : la clé IndexNow et `tools/indexnow.py` (pages nouvelles, changées ou retirées).
+- Mesuré dans Chromium, réseau lent et processeur ralenti (150 ms, 1,6 Mbit/s, quatre fois moins vite) : CLS de
+  0,064 au plus (l'accueil à 375 px, quand la scène du haut prend sa taille ; 0,009 au plus à 1440 px), LCP de 2,3 s
+  au plus (pages intérieures : le chapeau du haut apparaît en fondu quand les scripts sont chargés). Les décalages dus
+  aux polices ne dépassent pas 0,003 : une police de secours aux mêmes métriques n'apporterait presque rien.
+- Accessibilité : `apps/web/tools/axe.mjs` (axe des tests de l'app, règles WCAG 2.2 A et AA, contraste compris),
+  aucune violation sur les 130 pages à 1440 et à 375 px, après une correction : au téléphone, la liste des quatre
+  supports de l'accueil et de « Votre marque », qui défile de côté, se prend au clavier.
+- Pas encore vérifié (outils à télécharger avec l'accord du porteur) : Lighthouse, html-validate et le validateur
+  d'Adobe. Restent aussi la relecture des langues, le `noindex` de `/start` et l'ouverture des outils des moteurs
+  (Démarches du porteur).
+
 ### Exploration et indexation (P0)
 
 - [ ] Contenu, liens `<a href>`, canonical, hreflang, meta robots et JSON-LD dans le HTML initial, identiques sur
@@ -462,8 +484,9 @@ python3 -I apps/web/tools/seo.py https://evoly.me
 python3 -I apps/web/tools/seo.py http://localhost:8080 --site https://evoly.me
 ```
 
-À y ajouter pendant le code : la comparaison des montants affichés au fait de prix, et la validation du JSON-LD par le
-validateur hors ligne d'Adobe.
+À y ajouter pendant le code : la validation du JSON-LD par le validateur hors ligne d'Adobe. La comparaison des
+montants affichés au fait de prix est un test du site (`apps/web/test_site.py`, classe `Prix`), et
+`apps/web/tools/redirections.py` vérifie les anciennes adresses (un saut, 301 ou 308, cible en 200).
 
 ### Avant chaque envoi, une fois le nouveau site codé
 

@@ -23,6 +23,10 @@ Les points ci-dessous sont ceux dont les traducteurs ont douté ; l’identifian
   (lien du menu et étiquette au-dessus des tarifs) et « Billetterie » (onglet de l’accueil et rôle d’une personne de
   l’équipe, nommé autrement dans l’application).
 - « 1<sup>er</sup> décembre » (`5c118c432f`) : la balise reste, vide, là où la langue n’a pas d’exposant.
+- Référencement (`docs/SEO.md`) : le title d’un comparatif commence par la recherche visée (« Eventbrite
+  alternative », « Eventbrite-Alternative », « Eventbrite-alternatief », avec le trait d’union des noms propres en
+  néerlandais, « Alternativa a Eventbrite »), et la description des pages de fonction, des comparatifs et de l’aide
+  finit par le prix (« No subscription, no commission » et ses équivalents) : garder l’un et l’autre en les relisant.
 
 ## Anglais (Irlande)
 

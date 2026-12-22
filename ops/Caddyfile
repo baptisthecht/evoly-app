@@ -20,15 +20,16 @@
 # Site vitrine et documents légaux (apps/web/dist) ; liens courts d'événement (/e/…) et de revente (/r/…) servis par l'app
 {$SITE_DOMAIN} {
 	encode zstd gzip
-	# adresses devinées ou anciennes (« Introuvable (404) » dans la Search Console) : renvoyées vers la bonne page
-	# le français est servi à la racine ; les prix sont une section de l'accueil
+	# adresses devinées ou anciennes (« Introuvable (404) » dans la Search Console) : renvoyées vers la bonne page,
+	# en un seul saut (apps/web/tools/redirections.py les vérifie) ; le français est servi à la racine
 	redir /fr / permanent
 	redir /fr/ / permanent
 	@ancienFr path_regexp ancienFr ^/fr/(.+)$
 	redir @ancienFr /{re.ancienFr.1} permanent
-	redir /index.html / permanent
-	redir /tarifs /#tarifs permanent
-	redir /tarifs/ /#tarifs permanent
+	# une seule adresse par page : le dossier, jamais son index.html ni le fichier de l'accueil
+	@index path_regexp index ^(.*/)index\.html$
+	redir @index {re.index.1} permanent
+	redir /evoly-billetterie.html / permanent
 	@app path /e/* /r/*
 	handle @app {
 		import app
@@ -36,6 +37,12 @@
 	handle {
 		root * /srv/web
 		rewrite / /evoly-billetterie.html
+		# scripts, polices et images portent leur empreinte dans leur nom : gardés un an ; le reste (pages, robots.txt,
+		# sitemap.xml, llms.txt) est revérifié à chaque visite, pour qu'un déploiement se voie tout de suite
+		@empreinte path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
+		header @empreinte Cache-Control "public, max-age=31536000, immutable"
+		@sansEmpreinte not path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
+		header @sansEmpreinte Cache-Control "public, no-cache"
 		file_server
 	}
 	header {

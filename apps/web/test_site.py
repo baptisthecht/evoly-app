@@ -3,6 +3,7 @@
     python3 -I apps/web/test_site.py
 """
 
+import html
 import json
 import pathlib
 import re
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ICI))
 import build  # noqa: E402
 import legal  # noqa: E402
 import plan  # noqa: E402
+import sitemap  # noqa: E402
 import traduction  # noqa: E402
 
 CADRE = ICI / "sources" / "cadre"
@@ -329,6 +331,165 @@ class Legales(unittest.TestCase):
         self.assertIn(f"Version de {legal.version_lisible('cgu')}", h)
         self.assertRegex(legal.version_lisible("cgu"), r"^(janvier|février|mars|avril|mai|juin|juillet|août|"
                                                        r"septembre|octobre|novembre|décembre) 20\d\d$")
+
+
+class Referencement(unittest.TestCase):
+    """La liste de contrôle de docs/SEO.md : plan du site, données structurées, image d'aperçu, polices préchargées."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dossier, cls.pages = site()
+        cls.plan = (cls.dossier / "sitemap.xml").read_text(encoding="utf-8")
+
+    def donnees(self, cle, lg):
+        h = self.pages[plan.fichier(cle, lg)]
+        return [json.loads(x.replace("<\\/", "</"))
+                for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)]
+
+    def test_plan_du_site(self):
+        entrees = re.findall(r"<url>(.*?)</url>", self.plan, re.S)
+        locs = [re.search(r"<loc>([^<]+)</loc>", e).group(1) for e in entrees]
+        self.assertEqual(sorted(locs), sorted(plan.adresse(c, lg) for c in plan.CODEES for lg in plan.langues(c)))
+        par_adresse = {plan.adresse(c, lg): (c, lg) for c in plan.CODEES for lg in plan.langues(c)}
+        for loc, e in zip(locs, entrees):
+            cle, lg = par_adresse[loc]
+            # la date du contenu, tirée de Git (sans priority ni changefreq)
+            self.assertRegex(re.search(r"<lastmod>([^<]+)</lastmod>", e).group(1), r"^20\d\d-\d\d-\d\d$", loc)
+            self.assertNotIn("priority", e)
+            # les mêmes liens hreflang que dans la tête de la page
+            tete = self.pages[plan.fichier(cle, lg)].split("</head>")[0]
+            dans_la_page = re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" />', tete)
+            dans_le_plan = re.findall(r'<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)" />', e)
+            self.assertEqual(dans_le_plan, dans_la_page, loc)
+
+    def test_date_d_une_page_celle_de_son_contenu(self):
+        # une version qui ne change pas le contenu ne change pas la date ; une version illisible est sautée
+        h = sitemap.Historique(aujourdhui="2026-12-22")
+        h._cache["a"] = [("2026-11-01", '{"x": 1}'), ("2026-11-20", '{"x": 1, "y": 2}'), ("2026-12-01", "{"),
+                         ("2026-12-10", '{"x": 2}')]
+        self.assertEqual(h.date("a", lambda t: json.loads(t)["x"]), "2026-12-10")
+        h._cache["a"] = h._cache["a"][:3]
+        self.assertEqual(h.date("a", lambda t: json.loads(t)["x"]), "2026-11-01")
+        self.assertEqual(h.date("a"), "2026-12-01")
+
+    def test_donnees_structurees(self):
+        organisations = set()
+        for cle in plan.CODEES:
+            for lg in plan.langues(cle):
+                objets = self.donnees(cle, lg)
+                types = [o["@type"] for o in objets]
+                # WebSite sur l'accueil français seulement ; l'organisation, son logo carré et ses réseaux partout la
+                # même (avec @id) ; le logiciel sur l'accueil et les tarifs
+                self.assertEqual("WebSite" in types, (cle, lg) == ("accueil", "fr"), (cle, lg))
+                for o in objets:
+                    self.assertEqual(o["@context"], "https://schema.org", (cle, lg))
+                    if o["@type"] == "Organization":
+                        organisations.add(json.dumps({k: v for k, v in o.items() if k != "description"},
+                                                     sort_keys=True))
+                        self.assertGreaterEqual(o["logo"]["width"], 112)
+                        self.assertEqual(o["logo"]["width"], o["logo"]["height"])
+                        self.assertEqual(len(o["areaServed"]), 13)
+                        self.assertTrue((self.dossier / o["logo"]["url"][len(plan.SITE) + 1:]).is_file())
+                if cle == "accueil":
+                    self.assertIn("Organization", types, lg)
+                    self.assertIn("SoftwareApplication", types, lg)
+                if cle in build.DESCRIPTIONS and lg == "fr":
+                    for o in objets:
+                        if o["@type"] in build.PAGES_LD and "description" in o:
+                            self.assertEqual(o["description"], build.DESCRIPTIONS[cle], cle)
+        self.assertEqual(len(organisations), 1, organisations)
+
+    def test_image_d_apercu_et_polices(self):
+        for cle in plan.CODEES:
+            for lg in plan.langues(cle):
+                tete = self.pages[plan.fichier(cle, lg)].split("</head>")[0]
+                m = re.search(r'<meta property="og:image" content="https://evoly\.me(/img/og-([a-z]{2})\.[0-9a-f]{10}'
+                              r'\.jpg)" />', tete)
+                self.assertTrue(m, (cle, lg))
+                self.assertEqual(m.group(2), lg, (cle, lg))
+                self.assertTrue((self.dossier / m.group(1).lstrip("/")).is_file(), (cle, lg))
+                self.assertIn('<meta property="og:image:width" content="1200" />', tete)
+                self.assertIn('<meta name="twitter:card" content="summary_large_image" />', tete)
+                # les polices préchargées sont celles des styles, avant eux dans la tête
+                prechargees = re.findall(r'<link rel="preload" href="(/fonts/[^"]+\.woff2)" as="font" '
+                                         r'type="font/woff2" crossorigin />', tete)
+                self.assertEqual(len(prechargees), len(build.PRECHARGEES), (cle, lg))
+                for p in prechargees:
+                    self.assertIn(f'url("{p}")', tete, (cle, lg))
+                    self.assertLess(tete.index(p), tete.index("<style>"), (cle, lg))
+        for f in ["robots.txt", "llms.txt", "sitemap.xml", "logo.png"]:
+            self.assertTrue((self.dossier / f).is_file(), f)
+        self.assertEqual(len(list(self.dossier.glob("[0-9a-f]" * 32 + ".txt"))), 1)
+
+
+class Prix(unittest.TestCase):
+    """Un seul prix partout (docs/SEO.md, « Contenu et promesse ») : les frais de service que le site montre dans
+    chaque langue, ceux de llms.txt et le calcul de la barre de création sont ceux de la grille de référence des règles
+    (packages/core/src/serviceFees.ts, RG-FEE-05)."""
+
+    MOTS = {"fr": r"frais de service", "en": r"service fee", "nl": r"servicekosten", "de": r"Servicegebühr",
+            "es": r"gastos de gestión", "it": r"commission[ei] di servizio", "pt": r"taxas? de serviço"}
+    # les lignes qui citent les frais d'une autre billetterie
+    AUTRES = re.compile(r"Eventbrite|Weezevent|Billetweb|HelloAsso|Essentials")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dossier, cls.pages = site()
+        ts = (ICI.parent.parent / "packages" / "core" / "src" / "serviceFees.ts").read_text(encoding="utf-8")
+        m = re.search(r"free: \{[^}]*fixedMinor: (\d+),\s*rateBps: (\d+),\s*capMinor: (\d+)", ts)
+        cls.fixe, cls.taux, cls.plafond = (int(x) for x in m.groups())
+
+    def frais(self, prix):
+        """ticketServiceFee : arrondi(part fixe + prix × taux), plafonné ; centimes."""
+        return min(self.plafond, (self.fixe * 10_000 + prix * self.taux + 5_000) // 10_000) if prix else 0
+
+    @staticmethod
+    def montant(centimes, lg):
+        s = f"{centimes // 100},{centimes % 100:02d}"
+        return s.replace(",", ".") if lg == "en" else s
+
+    def lignes(self, h):
+        h = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", h, flags=re.S)
+        h = re.sub(r"<(br|p|li|td|th|div|h[1-6]|dt|dd)\b", r"\n<\1", h)
+        # \s compte aussi les espaces insécables
+        texte = html.unescape(re.sub(r"<[^>]+>", " ", h))
+        return [re.sub(r"\s+", " ", x).strip() for x in texte.split("\n")]
+
+    def test_les_frais_affiches(self):
+        # l'exemple des pages : 2 billets à 22 € (la barre de création et le module de Fonctionnalités)
+        exemple = 2200
+        vus = set()
+        for cle in plan.CODEES:
+            for lg in plan.langues(cle):
+                permis = {self.montant(x, lg) for x in (self.fixe, self.plafond, 2 * self.frais(exemple),
+                                                        2 * (exemple + self.frais(exemple)))}
+                for ligne in self.lignes(self.pages[plan.fichier(cle, lg)]):
+                    if not re.search(self.MOTS[lg], ligne, re.I) or self.AUTRES.search(ligne):
+                        continue
+                    for x in re.findall(r"\d+[.,]\d\d(?!\d)", ligne):
+                        self.assertIn(x, permis, f"{cle} ({lg}) : {ligne[:160]}")
+                    for x in re.findall(r"(\d+(?:[.,]\d+)?) ?%", ligne):
+                        self.assertEqual(x, str(self.taux // 100), f"{cle} ({lg}) : {ligne[:160]}")
+                    if self.montant(self.fixe, lg) in ligne:
+                        self.assertIn(self.montant(self.plafond, lg), ligne, f"{cle} ({lg}) : {ligne[:160]}")
+                        vus.add(lg)
+        self.assertEqual(vus, set(plan.LANGUES))
+
+    def test_le_calcul_de_la_barre(self):
+        js = (ICI / "sources" / "scripts" / "haut.js").read_text(encoding="utf-8")
+        m = re.search(r"Math\.min\((\d+), Math\.floor\(\((\d+) \+ c \* (\d+) \+ 50\) / 100\)\)", js)
+        self.assertEqual((int(m.group(1)), int(m.group(2)), int(m.group(3)) * 100),
+                         (self.plafond, self.fixe * 100, self.taux))
+        accueil = self.pages[plan.fichier("accueil", "fr")]
+        self.assertIn(f">{self.montant(2 * (2200 + self.frais(2200)), 'fr')}&nbsp;€</b>", accueil)
+
+    def test_llms_txt(self):
+        llms = (ICI / "static" / "llms.txt").read_text(encoding="utf-8")
+        fr, en = (lambda x: self.montant(x, "fr")), (lambda x: self.montant(x, "en"))
+        self.assertIn(f"{fr(self.fixe)} € plus {self.taux // 100} % du prix, {fr(self.plafond)} € au plus", llms)
+        self.assertIn(f"€{en(self.fixe)} plus {self.taux // 100}% of the price, €{en(self.plafond)} at most", llms)
+        montants = re.findall(r"\d+[.,]\d\d(?=\s?€)|(?<=€)\d+[.,]\d\d", llms)
+        self.assertEqual(set(montants), {fr(self.fixe), fr(self.plafond), en(self.fixe), en(self.plafond)})
 
 
 class Synchronisation(unittest.TestCase):

@@ -69,7 +69,10 @@ site :
    prix, l'index gardant l'ancien tarif), Bing Webmaster Tools, Ahrefs Webmaster Tools, clés des API de Google dans le
    `.env`, volumes du Keyword Planner. Les deux points laissés à décider (le lien de l'accueil vers la page guide,
    quand une nouvelle organisation devient indexable) suivent les recommandations de `docs/SEO.md` : le porteur s'en
-   remet à Claude, le 20 décembre 2026.
+   remet à Claude, le 20 décembre 2026. Code du nouveau site, 22 décembre 2026 : la liste de contrôle est faite, sauf
+   ce qui demande Lighthouse, html-validate et le validateur d'Adobe (état dans `docs/SEO.md`). À brancher dans
+   `ops/deploy.sh` avec la publication du nouveau site : copier `apps/web/dist/sitemap.xml` avant la construction,
+   puis, après la bascule, `python3 -I apps/web/tools/indexnow.py <copie> apps/web/dist/sitemap.xml || true`.
 2. **Suivi complet des visiteurs**, une fois les pages finies : clics et parcours, pour comprendre les visiteurs et
    améliorer la conversion jusqu'à l'organisation créée (en plus des conversions Google Ads déjà en place). Outil et
    consentement à choisir dans le respect du RGPD. Pour la création rapide : chaque marche, de la barre touchée au

@@ -1816,6 +1816,7 @@
     "pages": [
       "accueil",
       "guide",
+      "fonctionnalites",
       "tarifs",
       "associations",
       "ouverture",
@@ -5333,6 +5334,15 @@
     "ou": "p.cp-k",
     "pages": [
       "accueil"
+    ]
+  },
+  "2b9414b06c": {
+    "fr": "Gratuit pour l’organisateur : ni abonnement ni commission, toutes les fonctions incluses.",
+    "genre": "jsonld",
+    "ou": "description",
+    "pages": [
+      "accueil",
+      "tarifs"
     ]
   },
   "705667eefc": {
@@ -9702,14 +9712,6 @@
       "tarifs"
     ]
   },
-  "2b9414b06c": {
-    "fr": "Gratuit pour l’organisateur : ni abonnement ni commission, toutes les fonctions incluses.",
-    "genre": "jsonld",
-    "ou": "description",
-    "pages": [
-      "tarifs"
-    ]
-  },
   "e8664ce834": {
     "fr": "Billetterie gratuite pour association et ASBL | Evoly",
     "genre": "title",
@@ -10316,8 +10318,8 @@
       "ouverture"
     ]
   },
-  "fdd0e4a1a1": {
-    "fr": "Programmez l’ouverture et la fermeture des ventes, pour l’événement ou un tarif. Places gardées pendant le paiement, aucune survente, puis liste d’attente.",
+  "fc9a4cf4c5": {
+    "fr": "Programmez l’ouverture et la fermeture des ventes, pour l’événement ou un tarif : aucune survente, puis liste d’attente. Sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -11133,8 +11135,8 @@
       "prix-dynamiques"
     ]
   },
-  "5b16251f1f": {
-    "fr": "Prévente, normal, jour J : programmez des paliers de prix qui changent tout seuls à la date ou au nombre de billets choisis. L’acheteur voit le prix suivant.",
+  "d437f76cc1": {
+    "fr": "Prévente, normal, jour J : des paliers de prix qui changent seuls à la date ou au nombre de billets choisis. Sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -12037,8 +12039,8 @@
       "marque"
     ]
   },
-  "7ca85c54b6": {
-    "fr": "Votre logo et vos couleurs sur la page de vente, les e-mails, les billets et les pass Wallet. Une adresse en evoly.me ou votre domaine, sans mention d’Evoly.",
+  "87455cbcbe": {
+    "fr": "Votre logo et vos couleurs sur la page de vente, les e-mails, les billets et les pass Wallet, à votre adresse. Sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -12896,8 +12898,8 @@
       "plan-de-salle"
     ]
   },
-  "cc96295c68": {
-    "fr": "Vendez des places numérotées sur votre plan de salle : l’acheteur choisit sa place ou Evoly l’attribue, et son billet la porte. Tables et étiquettes comprises.",
+  "0264417624": {
+    "fr": "Vendez des places numérotées sur votre plan de salle : l’acheteur choisit sa place ou Evoly l’attribue. Tables comprises, sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -14047,8 +14049,8 @@
       "scanner"
     ]
   },
-  "4bd33b7c6f": {
-    "fr": "Scannez les billets QR code avec le navigateur d’un téléphone : votre équipe reçoit un lien, sans compte ni application, et le contrôle continue sans réseau.",
+  "119f6b2791": {
+    "fr": "Scannez les billets QR code dans le navigateur d’un téléphone : un lien pour votre équipe, sans application, même sans réseau. Sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -14728,8 +14730,8 @@
       "site"
     ]
   },
-  "99b8d67e74": {
-    "fr": "Collez un bouton ou un module sur votre site : vos acheteurs choisissent leurs billets et paient dans une fenêtre posée sur votre page, sans quitter votre site.",
+  "636b86a5aa": {
+    "fr": "Un bouton ou un module sur votre site : vos acheteurs choisissent leurs billets et paient sans quitter votre page. Sans abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -15496,16 +15498,16 @@
       "site"
     ]
   },
-  "1cb8f5e342": {
-    "fr": "Evoly ou Eventbrite : quelle billetterie choisir ? | Evoly",
+  "a57757c295": {
+    "fr": "Alternative à Eventbrite : Evoly ou Eventbrite ? | Evoly",
     "genre": "title",
     "ou": "balise title",
     "pages": [
       "eventbrite"
     ]
   },
-  "42ae980630": {
-    "fr": "Evoly ou Eventbrite ? Une place de marché pour trouver un nouveau public, ou une billetterie pour vendre au vôtre : un comparatif sourcé et daté.",
+  "fbc6d9b2cb": {
+    "fr": "Evoly ou Eventbrite ? Une place de marché pour trouver un public, ou une billetterie sans abonnement ni commission : un comparatif sourcé et daté.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -16132,8 +16134,8 @@
       "eventbrite"
     ]
   },
-  "c2facf5f33": {
-    "fr": "Evoly ou Weezevent : quelle billetterie choisir ? | Evoly",
+  "0f356a5762": {
+    "fr": "Alternative à Weezevent : Evoly ou Weezevent ? | Evoly",
     "genre": "title",
     "ou": "balise title",
     "pages": [
@@ -16608,8 +16610,8 @@
       "weezevent"
     ]
   },
-  "b5d1faff64": {
-    "fr": "Evoly ou Billetweb : quelle billetterie choisir ? | Evoly",
+  "842445dc2e": {
+    "fr": "Alternative à Billetweb : Evoly ou Billetweb ? | Evoly",
     "genre": "title",
     "ou": "balise title",
     "pages": [
@@ -16985,8 +16987,8 @@
       "comparatifs"
     ]
   },
-  "ba6fd8a91a": {
-    "fr": "Evoly face à Eventbrite, Weezevent, Billetweb et HelloAsso : ce qui change, quand choisir l’autre billetterie, et nos sources, datées.",
+  "cdc2cec9c8": {
+    "fr": "Evoly, sans abonnement ni commission, face à Eventbrite, Weezevent, Billetweb et HelloAsso : ce qui change, quand choisir l’autre billetterie, nos sources.",
     "genre": "description",
     "ou": "meta description",
     "pages": [
@@ -17691,8 +17693,8 @@
       "aide"
     ]
   },
-  "c471dddc9c": {
-    "fr": "Les réponses aux questions des organisateurs sur Evoly : créer et publier un événement, tarifs et codes promo, ventes, contrôle des entrées, équipe et compte.",
+  "a1cc451b8c": {
+    "fr": "Les réponses aux questions des organisateurs : créer un événement, tarifs et codes promo, ventes, entrées, équipe. Evoly ne facture ni abonnement ni commission.",
     "genre": "description",
     "ou": "meta description",
     "pages": [

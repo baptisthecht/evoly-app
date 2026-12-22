@@ -36,13 +36,18 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
     pieds de page des maquettes, qui servent de référence aux tests ;
   - `maquettes.json` : pour chaque page, sa maquette, son title, sa description, son JSON-LD et ce qu'elle charge.
 - `static/` : icônes du nouveau logo (`UIUX/logos/final`), polices Stack Sans (`static/fonts/LISEZMOI.md`),
-  `robots.txt`, `llms.txt`.
+  `robots.txt`, `llms.txt`, le logo carré des données structurées (`logo.png`), les images d'aperçu des liens
+  (`og/<langue>.jpg`) et la clé IndexNow (`<clé>.txt`).
+- `sitemap.py` : le plan du site (`sitemap.xml`) et les liens hreflang des pages.
 - `legal/*.md` : le texte des pages légales ; `legal.py` le rend dans le cadre des maquettes (haut, sommaire, texte,
   autres documents), avec l'éditeur masqué dans un aperçu. `python3 apps/web/legal.py`, encore lancé par
   `ops/deploy.sh`, ne fait plus rien : `build.py` construit les pages légales avec les autres.
 - `traduction.py` et `i18n/` : les langues (voir plus bas).
 - `tracking.js` : le bandeau de consentement et la mesure des visites (`docs/TRACKING.md`).
-- `tools/seo.py` : le contrôle SEO (`docs/SEO.md`) ; `tools/og.mjs` : les images de partage.
+- `tools/` : le contrôle SEO (`seo.py`), les adresses (`redirections.py`), IndexNow (`indexnow.py`),
+  l'accessibilité (`axe.mjs`), le site servi par Caddy (`caddy.py`), les images d'aperçu des liens (`og.mjs`), la
+  comparaison au pixel (`pixels.mjs`), l'aperçu (`apercu.py`, `artefact.py`) et l'import des maquettes
+  (`importer.py`).
 
 ## Reprendre une maquette
 
@@ -85,6 +90,41 @@ Le français est écrit dans les sources ; les 6 autres langues en partent, page
   `i18n/<langue>.json` ; la construction s'arrête tant qu'il en manque une.
 - Les traductions de décembre 2026 sont faites par Claude : à faire relire par une personne de la langue avant la mise
   en ligne (`docs/SEO.md`), avec les doutes des traducteurs, listés dans `i18n/relecture.md`.
+
+## Référencement
+
+La liste de contrôle de `docs/SEO.md` est faite à la construction :
+
+- La tête de chaque page : title et description de la maquette, ou ceux de `TITRES` et `DESCRIPTIONS` (en haut de
+  `build.py`) quand le référencement les change ; canonical ; hreflang des 7 langues et x-default (l'anglais), tirés
+  de `sitemap.alternates()` comme dans le plan du site ; Open Graph avec l'image de la langue ; les polices du haut
+  préchargées.
+- Les données structurées des maquettes, avec la même organisation partout (logo carré, réseaux, 13 pays), WebSite
+  sur l'accueil français seulement, le logiciel sur l'accueil et le fil d'Ariane de Fonctionnalités.
+- `sitemap.xml` : chaque page de chaque langue, ses hreflang et la date de son contenu, tirée de Git (texte, title,
+  description, données structurées et traductions de la page ; jamais la date de la construction).
+- À la racine : `robots.txt`, `llms.txt` (liens Markdown), `logo.png` et la clé IndexNow.
+- `ops/Caddyfile`, bloc du site : une seule adresse par page (son `index.html`, le fichier de l'accueil et le français
+  sous `/fr/` renvoient en 301 vers le dossier), un an de cache pour les fichiers à empreinte, revérifiés à chaque
+  visite pour le reste.
+
+Les images d'aperçu se refont quand le haut de l'accueil change : `node apps/web/tools/og.mjs http://127.0.0.1:8081`
+(le site servi en local). Les vérifications, sur le site construit servi par le Caddyfile du dépôt :
+
+```
+python3 -I apps/web/tools/caddy.py [--image caddy:2]                          # http://127.0.0.1:8081
+python3 -I apps/web/tools/seo.py http://127.0.0.1:8081 --site https://evoly.me  # 0 erreur, 0 avertissement
+python3 -I apps/web/tools/redirections.py http://127.0.0.1:8081                 # anciennes adresses : un saut
+node apps/web/tools/axe.mjs http://127.0.0.1:8081                               # accessibilité, WCAG 2.2 AA
+python3 -I apps/web/tools/indexnow.py ANCIEN_SITEMAP NOUVEAU_SITEMAP --essai    # pages à signaler aux moteurs
+python3 -I apps/web/tools/caddy.py --arreter
+```
+
+Les tests (`test_site.py`, classes `Referencement` et `Prix`) vérifient le plan du site, les données structurées,
+l'image d'aperçu, les polices, et que chaque montant des frais de service affiché (dans chaque langue, dans
+`llms.txt` et dans le calcul de la barre de création) est celui de la grille des règles
+(`packages/core/src/serviceFees.ts`). Après un déploiement, `tools/indexnow.py` signale aux moteurs (Bing, Yandex,
+Seznam, Naver, Yep) les pages nouvelles, changées ou retirées.
 
 ## Liens vers l'app
 

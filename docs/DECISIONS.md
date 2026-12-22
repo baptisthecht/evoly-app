@@ -129,8 +129,9 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
 - Les 26 autres pages : identiques au pixel aux quatre largeurs. Les pages légales prennent le texte du dépôt
   (`apps/web/legal`) : la politique cookies et la politique de confidentialité ont changé depuis les maquettes
   (PostHog, 21 décembre 2026), elles sont donc plus longues ; leur mise en page est celle des maquettes.
-- Le guide à 375 px : 865 pixels de lissage dans le téléphone de l'étape 3, à moins d'un pixel ; positions, tailles et
-  styles y sont ceux de la maquette, vérifiés élément par élément : l'écart vient du dessin du navigateur.
+- Le guide à 375 px : 865 pixels de lissage dans le téléphone de l'étape 3 au lot 3, à moins d'un pixel (aucun au
+  lot 4) ; positions, tailles et styles y sont ceux de la maquette, vérifiés élément par élément : l'écart vient du
+  dessin du navigateur.
 - Invisibles : le parcours de création n'est plus préchargé tant qu'il reste dans l'app (une autre adresse) ;
   canonical, hreflang et Open Graph ajoutés à l'accueil et à Fonctionnalités ; icônes du nouveau logo en fichiers ;
   Fonctionnalités a sa propre meta description (la maquette reprenait celle de l'accueil, `docs/SEO.md` en veut une
@@ -151,6 +152,13 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   l'application) et quelques questions de la FAQ. Dans l'éventail de billets du bas de l'accueil, un nom trop long
   finit par des points de suspension, comme « Cercle des étudiants … » en français ; et la pastille « Billet valide »
   de la revente s'allonge quand la légende d'en face passe sur deux lignes, comme dans la maquette française à 768 px.
+- Référencement (`docs/SEO.md`) : le title d'un comparatif commence par la requête (« Alternative à Eventbrite :
+  Evoly ou Eventbrite ? ») ; la description de chaque page de fonction, des comparatifs et de l'aide dit le prix
+  (« Sans abonnement ni commission ») (`TITRES` et `DESCRIPTIONS` dans `apps/web/build.py`). L'image d'aperçu des
+  liens est le haut de l'accueil de chaque langue, sans les liens de la barre (`apps/web/tools/og.mjs`). `llms.txt` est
+  réécrit pour le nouveau site, en liens Markdown ; l'éditeur y est la société, comme dans les données structurées.
+  Au téléphone, la liste des quatre supports de l'accueil et de « Votre marque » se prend au clavier quand elle
+  défile, avec un nom (axe) ; rien ne change à l'écran.
 
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 

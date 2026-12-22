@@ -86,10 +86,9 @@
     mention.addEventListener("change", () => panel.classList.toggle("no-mention", !mention.checked));
   });
 
-  /* E2 : au téléphone, la liste des quatre supports défile de côté ; elle se prend alors au clavier, avec un nom */
-  SX.def("E2", (v) => {
-    const liste = v.querySelector(".e2-list");
-    if (!liste) return;
+  /* E2, E5 : au téléphone, la liste des quatre supports défile de côté ; elle se prend alors au clavier, avec un nom
+     (axe, règle scrollable-region-focusable) */
+  for (const liste of $$(".e2-list")) {
     const regler = () => {
       const defile = liste.scrollWidth > liste.clientWidth + 1;
       if (defile) {
@@ -102,7 +101,7 @@
     };
     regler();
     new ResizeObserver(regler).observe(liste);
-  });
+  }
 
   SX.def("E3", (v) => {
     const boutons = $$("[data-e3-go]", v);
