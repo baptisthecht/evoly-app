@@ -246,7 +246,7 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
     expect(preview.subject).toBe(msg.subject);
   });
 
-  it("aperçu du remerciement avant l'événement : la carte de l'événement qui suivra sa fin ; jamais l'événement d'une autre organisation", async () => {
+  it("aperçu avant l'événement : la carte de l'événement qui suivra sa fin, le HTML collé annoncé ; jamais l'événement d'une autre organisation", async () => {
     const s = await setup();
     const show = await s.mk("spectacle", 10);
     const before = await s.mk("veille", 5); // passé à l'heure du remerciement
@@ -267,6 +267,28 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
     expect(m.html).toContain(show.title); // l'événement dans l'en-tête
     expect(m.html).toContain(after.title);
     expect(m.html).not.toContain(before.title);
+    expect(m.warnings).toEqual([]);
+    // du HTML collé : nettoyé dans l'aperçu comme à l'envoi, et ce qui sera retiré est annoncé
+    const pasted = await previewMarketingAutomation(
+      me,
+      show.id,
+      "LAST_TICKETS",
+      {
+        subject: "Vite",
+        content: {
+          type: "doc",
+          content: [
+            {
+              type: "rawHtml",
+              attrs: { html: "<p>Bloc maison</p><script>alert(1)</script>" },
+            },
+          ],
+        },
+      },
+    );
+    expect(pasted.warnings).toEqual(["SCRIPT"]);
+    expect(pasted.html).toContain("Bloc maison");
+    expect(pasted.html).not.toMatch(/<script/i);
     const t = await setup();
     const foreign = await t.mk("ailleurs", 3);
     await expect(

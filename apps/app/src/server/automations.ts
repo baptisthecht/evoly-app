@@ -39,6 +39,7 @@ import {
 import type { Prisma } from "@evoly/db";
 import {
   campaignBase,
+  draftWarnings,
   eventCards,
   renderCampaignDraft,
   renderWithBase,
@@ -596,11 +597,13 @@ export async function previewMarketingAutomation(
     automationDoc(input.content, input.subject),
     at,
   );
-  return renderCampaignDraft(
+  const mail = await renderCampaignDraft(
     ctx,
     { subject: input.subject, content: blocks },
     automation,
   );
+  // le message rendu est déjà nettoyé : le HTML collé est jugé tel que saisi, comme pour une campagne
+  return { ...mail, warnings: draftWarnings(input.content) };
 }
 
 /**

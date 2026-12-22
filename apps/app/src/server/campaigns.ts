@@ -224,13 +224,8 @@ export async function campaignBase(campaign: CampaignLike) {
   };
 }
 
-/** Aperçu en temps réel d'un brouillon, sans l'enregistrer : même rendu que l'envoi, nettoyage du HTML compris. */
-export async function renderCampaignDraft(
-  ctx: OrgContext,
-  input: { subject: string; previewText?: string | null; content: unknown },
-  /** Un e-mail automatique d'un événement (`previewMarketingAutomation`) : l'événement dans l'en-tête. */
-  automation: CampaignAutomation | null = null,
-) {
+/** Ce que le nettoyage retirera du HTML collé dans un brouillon (scripts, formulaires…), annoncé par l'aperçu. */
+export function draftWarnings(content: unknown): string[] {
   const warnings = new Set<string>();
   const walk = (n: unknown) => {
     if (!n || typeof n !== "object") return;
@@ -243,7 +238,17 @@ export async function renderCampaignDraft(
       for (const w of inspectEmailHtml(r.attrs.html).warnings) warnings.add(w);
     if (Array.isArray(r.content)) r.content.forEach(walk);
   };
-  walk(input.content);
+  walk(content);
+  return [...warnings];
+}
+
+/** Aperçu en temps réel d'un brouillon, sans l'enregistrer : même rendu que l'envoi, nettoyage du HTML compris. */
+export async function renderCampaignDraft(
+  ctx: OrgContext,
+  input: { subject: string; previewText?: string | null; content: unknown },
+  /** Un e-mail automatique d'un événement (`previewMarketingAutomation`) : l'événement dans l'en-tête. */
+  automation: CampaignAutomation | null = null,
+) {
   const campaign = {
     organizationId: ctx.organization.id,
     subject: input.subject,
@@ -259,7 +264,11 @@ export async function renderCampaignDraft(
     firstName,
     locale: ctx.organization.locale,
   });
-  return { html: mail.html, subject: mail.subject, warnings: [...warnings] };
+  return {
+    html: mail.html,
+    subject: mail.subject,
+    warnings: draftWarnings(input.content),
+  };
 }
 
 export function renderWithBase(
