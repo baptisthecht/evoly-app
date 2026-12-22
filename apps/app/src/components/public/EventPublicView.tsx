@@ -111,7 +111,8 @@ export async function EventPublicView({
   ) : null;
   const tickets = ticketTypes.map((tt) => ({
     ...tt,
-    onSale: preview ? tt.remaining > 0 : tt.onSale,
+    // l'aperçu montre aussi les tarifs « bientôt en vente » (RG-ONB-03)
+    onSale: preview ? tt.remaining > 0 && !tt.awaitingPayments : tt.onSale,
     next: tt.next
       ? {
           priceMinor: tt.next.priceMinor,

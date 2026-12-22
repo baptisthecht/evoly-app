@@ -1,3 +1,4 @@
+import { awaitingPayments } from "./catalog";
 import { CoreError } from "./errors";
 import {
   ticketCommission,
@@ -7,7 +8,7 @@ import {
 } from "./fees";
 import { sum, type Minor } from "./money";
 import { promoAppliesTo, unitDiscount, type PromoInput } from "./promo";
-import { allocateTiers, type PriceTierInput } from "./tiers";
+import { allocateTiers, effectivePrice, type PriceTierInput } from "./tiers";
 
 export type TicketTypeStatus = "ACTIVE" | "PAUSED" | "SOLD_OUT" | "ARCHIVED";
 export type TicketVisibility = "VISIBLE" | "HIDDEN" | "CODE_ONLY";
@@ -65,6 +66,7 @@ export type CartError =
   | { code: "TICKET_TYPE_UNAVAILABLE"; ticketTypeId: string }
   | { code: "SALES_NOT_STARTED"; ticketTypeId: string }
   | { code: "SALES_ENDED"; ticketTypeId: string }
+  | { code: "AWAITING_PAYMENTS"; ticketTypeId: string }
   | { code: "BELOW_MIN"; ticketTypeId: string; min: number }
   | { code: "ABOVE_MAX"; ticketTypeId: string; max: number }
   | { code: "ORDER_LIMIT"; max: number }
@@ -124,7 +126,11 @@ export function checkCart(
   ticketTypes: readonly TicketTypeForSale[],
   lines: readonly CartRequestLine[],
   now: Date,
-  options: { unlocksHidden?: boolean } = {},
+  options: {
+    unlocksHidden?: boolean;
+    /** RG-ONB-03 : compte de paiement de l'organisation prêt (sinon, ses tarifs payants sont « bientôt en vente ») */
+    paymentsReady?: boolean;
+  } = {},
 ): CartError[] {
   const errors: CartError[] = [];
   if (event.status !== "PUBLISHED") return [{ code: "EVENT_NOT_ON_SALE" }];
@@ -165,6 +171,15 @@ export function checkCart(
       (tt.visibility === "CODE_ONLY" && !options.unlocksHidden);
     if (tt.status !== "ACTIVE" || hidden) {
       errors.push({ code: "TICKET_TYPE_UNAVAILABLE", ticketTypeId });
+      continue;
+    }
+    if (
+      awaitingPayments(
+        effectivePrice(tt.priceMinor, tt.tiers, now).priceMinor,
+        options.paymentsReady !== false,
+      )
+    ) {
+      errors.push({ code: "AWAITING_PAYMENTS", ticketTypeId });
       continue;
     }
     const w = inWindow(now, tt.salesStartAt, tt.salesEndAt);

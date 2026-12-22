@@ -31,6 +31,7 @@
     "free": "Gratis",
     "fewLeft": "{count, plural, one {Nog maar # plaats} other {Nog maar # plaatsen}}",
     "soldOut": "Uitverkocht",
+    "awaitingPayments": "Binnenkort te koop",
     "nextTier": "Wordt {price} op {date}",
     "quantityFor": "Aantal voor {name}",
     "less": "Eén ticket {name} minder",
@@ -200,6 +201,7 @@
     "error_CART_TICKET_TYPE_UNAVAILABLE": "Dit tarief is niet meer te koop.",
     "error_CART_SALES_NOT_STARTED": "De verkoop van dit tarief is nog niet begonnen.",
     "error_CART_SALES_ENDED": "De verkoop van dit tarief is afgelopen.",
+    "error_CART_AWAITING_PAYMENTS": "Dit ticket is binnenkort te koop.",
     "error_CART_BELOW_MIN": "Voor dit tarief geldt een minimumaantal tickets.",
     "error_CART_ABOVE_MAX": "Te veel tickets voor dit tarief.",
     "error_CART_ORDER_LIMIT": "Te veel tickets voor één bestelling.",
@@ -426,6 +428,7 @@
     "TICKET_TYPE_UNAVAILABLE": "Dit tarief is niet beschikbaar.",
     "SALES_NOT_STARTED": "De verkoop van dit tarief is nog niet begonnen.",
     "SALES_ENDED": "De verkoop van dit tarief is afgelopen.",
+    "AWAITING_PAYMENTS": "Dit ticket is binnenkort te koop.",
     "BELOW_MIN": "Dit tarief wordt verkocht vanaf {min} stuks.",
     "ABOVE_MAX": "Dit tarief is beperkt tot {max} tickets per bestelling.",
     "ORDER_LIMIT": "Hoogstens {max} tickets per bestelling.",
@@ -960,7 +963,7 @@
     "molliePendingCta": "Afronden",
     "mollieActionTitle": "Actie vereist in je Mollie-account",
     "mollieActionCta": "Probleem oplossen",
-    "mollieMissingBody": "Gratis evenementen zijn al mogelijk. Het geld van betaalde tickets komt op je eigen Mollie-rekening, die het op je bankrekening uitbetaalt.",
+    "mollieMissingBody": "Je evenementen kun je al publiceren: betaalde tickets blijven tot dan „binnenkort te koop”. Het geld van betaalde tickets komt op je eigen Mollie-rekening, die het op je bankrekening uitbetaalt.",
     "mollieReviewTitle": "Mollie controleert je account",
     "mollieReviewCta": "Status bekijken"
   },
@@ -1090,9 +1093,7 @@
     "advCancelTitle": "Evenement annuleren",
     "advCancelDesc": "Betaalde bestellingen worden terugbetaald en kopers verwittigd.",
     "exportParticipantsShort": "Deelnemers exporteren",
-    "endsAtEmpty": "Niet opgegeven",
-    "check_MOLLIE_REQUIRED": "Actief Mollie-account voor betaalde tickets",
-    "checkFix_MOLLIE_REQUIRED": "Mollie koppelen"
+    "endsAtEmpty": "Niet opgegeven"
   },
   "tickets": {
     "addTicketType": "Tarief toevoegen",
@@ -1430,7 +1431,6 @@
     "TRIAL_ALREADY_USED": "De gratis proefperiode is voor deze organisatie al gebruikt.",
     "PAYMENT_PENDING": "Er wordt al een betaling verwerkt: probeer het over een paar minuten opnieuw.",
     "NOT_SUBSCRIBED": "Deze organisatie heeft geen lopend abonnement.",
-    "PUBLISH_MOLLIE_REQUIRED": "Koppel een actief Mollie-account om betaalde tickets te verkopen.",
     "OFFER_UNAVAILABLE": "Deze aanbieding is niet meer beschikbaar.",
     "TRIAL_NOT_OFFERED": "De gratis proefperiode wordt voor deze organisatie niet aangeboden: neem in de plaats de getoonde aanbieding."
   },

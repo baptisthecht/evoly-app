@@ -193,10 +193,13 @@ export async function PublicEventPage({
       price: (tt.priceMinor / 100).toFixed(2),
       priceCurrency: e.currency,
       ...(e.salesStartAt ? { validFrom: e.salesStartAt.toISOString() } : {}),
+      // RG-ONB-03 : un tarif payant en attente des paiements de l'organisation est annoncé, pas encore en vente
       availability:
-        tt.remaining > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/SoldOut",
+        tt.remaining <= 0
+          ? "https://schema.org/SoldOut"
+          : tt.awaitingPayments
+            ? "https://schema.org/PreOrder"
+            : "https://schema.org/InStock",
       url,
     })),
   };

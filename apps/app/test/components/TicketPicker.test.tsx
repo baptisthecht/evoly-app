@@ -241,6 +241,33 @@ describe("choix des billets (US-PUB-02)", () => {
     expect(screen.queryByRole("button", { name: p.continue })).toBeNull();
   });
 
+  it("paiements de l'organisation pas encore prêts : le tarif payant est « bientôt en vente », sans choix de quantité ; le gratuit reste ouvert (RG-ONB-03)", () => {
+    draw({
+      tickets: [
+        tk("A", { onSale: false, awaitingPayments: true }),
+        tk("B", { priceMinor: 0 }),
+      ],
+    });
+    expect(screen.getByText(p.awaitingPayments!)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", {
+        name: p.more!.replace("{name}", "Tarif A"),
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: p.more!.replace("{name}", "Tarif B"),
+      }),
+    ).toBeTruthy();
+  });
+
+  it("rien d'autre que des tarifs « bientôt en vente » : ni code promo ni bouton continuer (RG-ONB-03)", () => {
+    draw({ tickets: [tk("A", { onSale: false, awaitingPayments: true })] });
+    expect(screen.getByText(p.awaitingPayments!)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: c.promoToggle })).toBeNull();
+    expect(screen.queryByRole("button", { name: p.continue })).toBeNull();
+  });
+
   it("options : un billet d'abord, sauf les options vendables seules ; plafond du stock ; options seules achetables", async () => {
     actions.reserveAction.mockResolvedValue({ ok: false, error: "INCONNUE" });
     draw({

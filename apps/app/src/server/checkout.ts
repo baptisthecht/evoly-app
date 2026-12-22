@@ -241,6 +241,9 @@ export async function reserveOrder(
     options?: RequestedOption[] | null; // options et consommations prépayées (section 9.29, Pro)
     waitlistToken?: string | null; // lien personnel d'un inscrit à la liste d'attente (section 9.30)
     ambassadorCode?: string | null; // lien d'ambassadeur suivi par l'acheteur (section 9.28, Pro)
+    // RG-ONB-03 : vente en ligne, tarifs payants refusés tant que les paiements de l'organisation ne sont pas prêts
+    // (au guichet, les espèces n'en dépendent pas ; le paiement en ligne reste refusé sans eux, PAYMENTS_UNAVAILABLE)
+    requirePaymentsReady?: boolean;
   },
   now = new Date(),
 ): Promise<Reservation> {
@@ -251,10 +254,17 @@ export async function reserveOrder(
   // section 9.24 : organisation suspendue par Evoly, ventes interrompues
   const owner = await db.event.findUnique({
     where: { id: input.eventId },
-    select: { organization: { select: { status: true } } },
+    select: {
+      organizationId: true,
+      organization: { select: { status: true } },
+    },
   });
   if (owner && owner.organization.status !== "ACTIVE")
     throw new CoreError("SALES_SUSPENDED");
+  // RG-ONB-03 : sans paiements prêts chez l'organisation, ses tarifs payants sont « bientôt en vente »
+  const paymentsReady =
+    !input.requirePaymentsReady ||
+    (!!owner && !!(await paymentAccountFor(owner.organizationId)));
   const { order, event, released, names } = await db.$transaction(
     async (tx) => {
       if (!(await lockEvent(tx, input.eventId)))
@@ -413,7 +423,7 @@ export async function reserveOrder(
         })),
         input.lines,
         now,
-        { unlocksHidden: !!promo?.unlocksHidden },
+        { unlocksHidden: !!promo?.unlocksHidden, paymentsReady },
       );
       // RG-OPT-03 : options seules (vestiaire seul…) : aucun billet, et seulement des options vendables sans billet (contrôlées au chiffrage)
       const optionsOnly =

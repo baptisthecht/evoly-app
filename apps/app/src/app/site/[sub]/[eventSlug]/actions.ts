@@ -218,6 +218,7 @@ export async function reserveAction(
         typeof waitlistToken === "string" ? waitlistToken.slice(0, 60) : null,
       ambassadorCode:
         typeof ambassadorCode === "string" ? ambassadorCode.slice(0, 40) : null,
+      requirePaymentsReady: true, // RG-ONB-03
     });
     const held = await reservationSeats(r.orderId);
     return {

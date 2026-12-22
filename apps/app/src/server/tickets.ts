@@ -48,17 +48,6 @@ async function editableEvent(ctx: OrgContext, eventId: string) {
   return event;
 }
 
-/** RG-EVT-02 : un tarif payant ne peut pas être mis en vente sur un événement publié sans compte Mollie prêt à encaisser. */
-function assertCanSell(
-  ctx: OrgContext,
-  event: { status: string },
-  priceMinor: number,
-) {
-  const live = event.status === "PUBLISHED" || event.status === "SALES_PAUSED";
-  if (live && priceMinor > 0 && !ctx.mollie?.ready)
-    throw new CoreError("PUBLISH_MOLLIE_REQUIRED");
-}
-
 async function findTicketType(eventId: string, ticketTypeId: string) {
   const tt = await db.ticketType.findFirst({
     where: { id: ticketTypeId, eventId },
@@ -105,7 +94,6 @@ export async function createTicketType(
   const event = await editableEvent(ctx, eventId);
   limits(input);
   const priceMinor = parsePrice(input.price, event.currency);
-  assertCanSell(ctx, event, priceMinor);
   const last = await db.ticketType.findFirst({
     where: { eventId },
     orderBy: { sortOrder: "desc" },
@@ -153,7 +141,6 @@ export async function updateTicketType(
   const priceMinor = parsePrice(input.price, event.currency);
   if (priceMinor !== tt.priceMinor && !canEditBasePrice(tt))
     throw new CoreError("PRICE_LOCKED");
-  if (priceMinor !== tt.priceMinor) assertCanSell(ctx, event, priceMinor);
   if (!canSetQuantity(input.quantity ?? null, tt))
     throw new CoreError("QUANTITY_BELOW_SOLD");
   const updated = await db.ticketType.update({
@@ -277,7 +264,6 @@ export async function saveTiers(
       throw new CoreError("TIER_HAS_SALES");
   const rows = tiers.map((t, index) => {
     const priceMinor = parsePrice(t.price, event.currency);
-    assertCanSell(ctx, event, priceMinor);
     const startsAt = t.startsAtLocal
       ? zonedLocalToUtc(t.startsAtLocal, event.timezone)
       : null;

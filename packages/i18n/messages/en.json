@@ -312,9 +312,7 @@
     "advCancelTitle": "Cancel the event",
     "advCancelDesc": "Paid orders are refunded and buyers notified.",
     "exportParticipantsShort": "Export attendees",
-    "endsAtEmpty": "Not set",
-    "check_MOLLIE_REQUIRED": "An active Mollie account for paid tickets",
-    "checkFix_MOLLIE_REQUIRED": "Connect Mollie"
+    "endsAtEmpty": "Not set"
   },
   "tickets": {
     "addTicketType": "Add a ticket type",
@@ -440,6 +438,7 @@
     "error_CART_TICKET_TYPE_UNAVAILABLE": "This ticket type is no longer on sale.",
     "error_CART_SALES_NOT_STARTED": "Sales for this ticket type haven’t started yet.",
     "error_CART_SALES_ENDED": "Sales for this ticket type are over.",
+    "error_CART_AWAITING_PAYMENTS": "This ticket will be on sale soon.",
     "error_CART_BELOW_MIN": "This ticket type requires a minimum number of tickets.",
     "error_CART_ABOVE_MAX": "Too many tickets for this ticket type.",
     "error_CART_ORDER_LIMIT": "Too many tickets for a single order.",
@@ -833,6 +832,7 @@
     "TICKET_TYPE_UNAVAILABLE": "This ticket type isn’t available.",
     "SALES_NOT_STARTED": "Sales for this ticket type haven’t started yet.",
     "SALES_ENDED": "Sales for this ticket type have ended.",
+    "AWAITING_PAYMENTS": "This ticket will be on sale soon.",
     "BELOW_MIN": "This ticket type is sold in groups of at least {min}.",
     "ABOVE_MAX": "This ticket type is limited to {max} per order.",
     "ORDER_LIMIT": "{max} tickets maximum per order.",
@@ -1216,7 +1216,6 @@
     "TRIAL_ALREADY_USED": "The free trial has already been used for this organisation.",
     "PAYMENT_PENDING": "A payment is already being processed: try again in a few minutes.",
     "NOT_SUBSCRIBED": "This organisation has no active subscription.",
-    "PUBLISH_MOLLIE_REQUIRED": "Connect an active Mollie account to sell paid tickets.",
     "OFFER_UNAVAILABLE": "This offer is no longer available.",
     "TRIAL_NOT_OFFERED": "The free trial is not offered to this organisation: take the offer shown instead."
   },
@@ -1303,7 +1302,7 @@
     "molliePendingCta": "Finish",
     "mollieActionTitle": "Action needed on your Mollie account",
     "mollieActionCta": "Fix it",
-    "mollieMissingBody": "Free events already work. Money from paid tickets goes to your own Mollie account, which pays it out to your bank account.",
+    "mollieMissingBody": "Your events can already be published: their paid tickets stay “on sale soon” until then. Money from paid tickets goes to your own Mollie account, which pays it out to your bank account.",
     "mollieReviewTitle": "Mollie is reviewing your account",
     "mollieReviewCta": "See status"
   },
@@ -1440,6 +1439,7 @@
     "free": "Free",
     "fewLeft": "{count, plural, one {Only # spot left} other {Only # spots left}}",
     "soldOut": "Sold out",
+    "awaitingPayments": "On sale soon",
     "nextTier": "Goes up to {price} on {date}",
     "quantityFor": "Quantity for {name}",
     "less": "One less {name} ticket",

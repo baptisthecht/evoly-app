@@ -65,7 +65,7 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   await page.goto(appUrl(`/e/${code}`));
   await expect(page).toHaveURL(siteUrl(slug, `/${eventSlug}`));
 
-  // RG-EVT-02 : pas de tarif payant sur un événement en vente sans compte Mollie prêt
+  // RG-ONB-03 : un tarif payant s'ajoute sans compte Mollie prêt ; sur la page, il est « bientôt en vente »
   await page.goto(`${eventPath}/tickets`);
   // refonte A3 (maquette « Tarifs ») : « Nouveau tarif » ouvre la fenêtre ; un seul champ de prix, celui du billet,
   // sans montant perçu ni frais (RG-FEE-21)
@@ -77,14 +77,16 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   await dialog.getByRole("button", { name: "Plus d’options" }).click();
   await expect(dialog.getByText(/Vous percevez/)).toHaveCount(0);
   await dialog.getByRole("button", { name: "Créer le tarif" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText("VIP", { exact: true })).toBeVisible();
+  await page.goto(siteUrl(slug, `/${eventSlug}`));
+  await expect(page.getByText("Bientôt en vente")).toBeVisible();
   await expect(
-    page.getByText(
-      "Reliez un compte Mollie prêt pour vendre des billets payants.",
-    ),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Un billet VIP de plus" }),
+  ).toHaveCount(0);
 });
 
-test("tarif payant sur un brouillon : publication bloquée tant que Mollie n'est pas prêt", async ({
+test("tarif payant sur un brouillon : publié sans Mollie, ses billets « bientôt en vente » (RG-ONB-03)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
@@ -100,8 +102,13 @@ test("tarif payant sur un brouillon : publication bloquée tant que Mollie n'est
   await page.getByLabel(/^Prix/).fill("24,50");
   await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await page.waitForURL(new RegExp(`/o/${slug}/events/c[a-z0-9]{20,}$`));
-  await expect(page.getByRole("link", { name: "Relier Mollie" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Publier" })).toHaveCount(0);
+  // sans Mollie, la publication passe
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "En vente",
+  );
+  await page.goto(siteUrl(slug, `/concert-${id}`));
+  await expect(page.getByText("Bientôt en vente")).toBeVisible();
 });
 
 test("réglages en sauvegarde automatique, duplication et suppression d'un brouillon", async ({

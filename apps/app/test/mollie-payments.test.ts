@@ -205,18 +205,15 @@ describe("paiement des billets par Mollie : compte qui encaisse", () => {
     expect(await paymentAccountFor(notReady.org.id)).toBeNull();
   });
 
-  it("publication d'un événement payant : un compte Mollie prêt est nécessaire, et suffit", async () => {
+  it("publication d'un événement payant : un compte Mollie prêt n'est plus demandé (RG-ONB-03)", async () => {
     const s = await setup();
     const ctx = (mollieReady: boolean) =>
       ({
         organization: { id: s.org.id },
         mollie: mollieReady ? { ready: true } : null,
       }) as never;
-    expect(await eventPublicationBlockers(ctx(true), s.event.id)).not.toContain(
-      "MOLLIE_REQUIRED",
-    );
-    expect(await eventPublicationBlockers(ctx(false), s.event.id)).toContain(
-      "MOLLIE_REQUIRED",
+    expect(await eventPublicationBlockers(ctx(true), s.event.id)).toEqual(
+      await eventPublicationBlockers(ctx(false), s.event.id),
     );
   });
 });

@@ -11,10 +11,11 @@ import { getPlans } from "./plans";
 import { env } from "@/lib/env";
 import { organizationPublicUrl } from "./urls";
 import { effectivePlan, hasFeature } from "@evoly/core";
-import { isPrepublished, salesOpeningAt } from "@evoly/core";
+import { awaitingPayments, isPrepublished, salesOpeningAt } from "@evoly/core";
 import { publiclyVisible } from "./publication";
 import { presaleUsable } from "./presale";
 import { blockedForPublic } from "./waitlist";
+import { mollieReady } from "./mollieAccounts";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
 
 const VISIBLE_STATUSES = [
@@ -169,6 +170,8 @@ export interface PublicTicketType {
   minPerOrder: number;
   maxPerOrder: number;
   onSale: boolean;
+  /** RG-ONB-03 : tarif payant d'une organisation dont les paiements ne sont pas prêts : « bientôt en vente » */
+  awaitingPayments: boolean;
 }
 
 function toTier(t: {
@@ -276,6 +279,10 @@ async function loadPublicEventUncached(
     event.ticketTypes.map((t) => t.id),
     now,
   ); // section 9.30 : places réservées aux inscrits
+  const mollie = await db.mollieAccount.findUnique({
+    where: { organizationId: event.organizationId },
+  });
+  const paymentsReady = !!mollie && mollieReady(mollie);
   const ticketTypes: PublicTicketType[] = event.ticketTypes.map((t) => {
     const tiers = t.priceTiers.map(toTier);
     const price = effectivePrice(t.priceMinor, tiers, now);
@@ -287,6 +294,7 @@ async function loadPublicEventUncached(
       t.status === "SOLD_OUT" || waitlisted.has(t.id)
         ? 0
         : availableFor(t, eventStock);
+    const waiting = awaitingPayments(price.priceMinor, paymentsReady);
     return {
       id: t.id,
       name: t.name,
@@ -305,7 +313,8 @@ async function loadPublicEventUncached(
       quantity: t.quantity ?? event.capacity,
       minPerOrder: t.minPerOrder,
       maxPerOrder: Math.min(t.maxPerOrder, event.maxTicketsPerOrder),
-      onSale: salesOpen && inWindow && remaining > 0,
+      onSale: salesOpen && inWindow && remaining > 0 && !waiting,
+      awaitingPayments: waiting,
       groupSize: t.groupSize,
       included: includedRows
         .filter((r) => r.ticketTypeId === t.id)

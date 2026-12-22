@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  awaitingPayments,
   canDeleteTicketType,
   canEditBasePrice,
   canEditTierPrice,
@@ -45,35 +46,45 @@ describe("règles du catalogue", () => {
     expect(canEditTierPrice({ quantitySold: 0 })).toBe(true);
     expect(canEditTierPrice({ quantitySold: 3 })).toBe(false);
   });
-  it("conditions de publication (RG-EVT-02)", () => {
+  it("conditions de publication (RG-EVT-02) : sans Mollie (RG-ONB-03), avec les détails laissés à plus tard (RG-ONB-06)", () => {
     const now = new Date("2026-10-20T12:00:00Z");
     const later = new Date("2026-11-14T20:00:00Z");
     expect(
-      publicationBlockers({
-        activeTicketTypes: 1,
-        hasPaidTicketTypes: true,
-        mollieReady: true,
-        startsAt: later,
-        now,
-      }),
+      publicationBlockers({ activeTicketTypes: 1, startsAt: later, now }),
     ).toEqual([]);
+    expect(
+      publicationBlockers({ activeTicketTypes: 0, startsAt: now, now }),
+    ).toEqual(["NO_TICKET_TYPE", "IN_THE_PAST"]);
+    // dans l'ordre de la page de création rapide : qui organise, prix, heure, lieu
     expect(
       publicationBlockers({
         activeTicketTypes: 0,
-        hasPaidTicketTypes: true,
-        mollieReady: false,
-        startsAt: now,
+        startsAt: later,
         now,
+        organizationNamePending: true,
+        startTimePending: true,
+        placePending: true,
       }),
-    ).toEqual(["NO_TICKET_TYPE", "MOLLIE_REQUIRED", "IN_THE_PAST"]);
+    ).toEqual([
+      "ORGANIZATION_NAME_MISSING",
+      "NO_TICKET_TYPE",
+      "TIME_MISSING",
+      "PLACE_MISSING",
+    ]);
     expect(
       publicationBlockers({
         activeTicketTypes: 2,
-        hasPaidTicketTypes: false,
-        mollieReady: false,
         startsAt: later,
         now,
+        organizationNamePending: false,
+        startTimePending: false,
+        placePending: false,
       }),
     ).toEqual([]);
+  });
+  it("billets payants « bientôt en vente » tant que les paiements ne sont pas prêts (RG-ONB-03)", () => {
+    expect(awaitingPayments(1200, false)).toBe(true);
+    expect(awaitingPayments(1200, true)).toBe(false);
+    expect(awaitingPayments(0, false)).toBe(false);
   });
 });

@@ -393,18 +393,13 @@ export async function updateEventSettings(
   return Object.assign(updated, { concurrent });
 }
 
-async function blockersFor(ctx: OrgContext, eventId: string, startsAt: Date) {
-  const active = await db.ticketType.findMany({
+// RG-EVT-02 ; Mollie n'est pas demandé (RG-ONB-03) : ses tarifs payants restent « bientôt en vente » jusque-là
+async function blockersFor(_ctx: OrgContext, eventId: string, startsAt: Date) {
+  const activeTicketTypes = await db.ticketType.count({
     where: { eventId, status: "ACTIVE" },
-    select: { priceMinor: true, priceTiers: { select: { priceMinor: true } } },
   });
   return publicationBlockers({
-    activeTicketTypes: active.length,
-    hasPaidTicketTypes: active.some(
-      (t) => t.priceMinor > 0 || t.priceTiers.some((p) => p.priceMinor > 0),
-    ),
-    // compte qui encaisse : Mollie relié et prêt (docs/MOLLIE.md)
-    mollieReady: !!ctx.mollie?.ready,
+    activeTicketTypes,
     startsAt,
     now: new Date(),
   });

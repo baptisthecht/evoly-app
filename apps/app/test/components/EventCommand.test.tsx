@@ -40,17 +40,17 @@ describe("commandes d'un événement", () => {
     ).toEqual(["club", "e1", "delete"]);
   });
 
-  it("publication refusée par le serveur (compte Mollie pas prêt) : l'erreur s'affiche", async () => {
+  it("publication refusée par le serveur (aucun tarif actif) : l'erreur s'affiche", async () => {
     events.eventCommandAction.mockResolvedValue({
       ok: false,
-      error: "PUBLISH_MOLLIE_REQUIRED",
+      error: "PUBLISH_NO_TICKET_TYPE",
     });
     draw("publish");
     fireEvent.submit(
       screen.getByRole("button", { name: t.command_publish }).closest("form")!,
     );
     expect((await screen.findByRole("alert")).textContent).toBe(
-      fr.formErrors.PUBLISH_MOLLIE_REQUIRED,
+      fr.formErrors.PUBLISH_NO_TICKET_TYPE,
     );
   });
 });

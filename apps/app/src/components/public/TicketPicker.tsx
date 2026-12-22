@@ -40,6 +40,8 @@ export interface PickerTicket {
   minPerOrder: number;
   maxPerOrder: number;
   onSale: boolean;
+  /** RG-ONB-03 : tarif payant d'une organisation dont les paiements ne sont pas prêts */
+  awaitingPayments?: boolean;
 }
 
 /**
@@ -166,6 +168,10 @@ export function TicketPicker({
   // tout est complet : ni code promo ni total, la section Revente prend le relais (RG-EVT-04)
   const allSoldOut =
     tickets.length > 0 && tickets.every((tt) => tt.remaining <= 0);
+  // RG-ONB-03 : rien à acheter tant qu'il ne reste que des tarifs « bientôt en vente » ou complets
+  const nothingOnSale =
+    tickets.length > 0 &&
+    tickets.every((tt) => tt.remaining <= 0 || tt.awaitingPayments);
   const total =
     tickets.reduce((n, tt) => n + (qty[tt.id] ?? 0) * discounted(tt), 0) +
     options.reduce((n, o) => n + (optQty[o.id] ?? 0) * o.priceMinor, 0);
@@ -382,6 +388,10 @@ export function TicketPicker({
                       <span className="font-semibold text-ink-muted">
                         {t("soldOut")}
                       </span>
+                    ) : tt.awaitingPayments ? (
+                      <span className="font-semibold text-ink-muted">
+                        {t("awaitingPayments")}
+                      </span>
                     ) : null}
                     {availability.kind === "SOLD_OUT" &&
                     checkout &&
@@ -535,7 +545,7 @@ export function TicketPicker({
           </ul>
         </section>
       ) : null}
-      {state === "OPEN" && checkout && (!allSoldOut || promo) ? (
+      {state === "OPEN" && checkout && (!nothingOnSale || promo) ? (
         promo ? (
           <p className="flex items-center justify-between gap-3 rounded-md bg-surface-accent px-4 py-2.5 text-sm">
             <span>{tc("promoApplied", { code: promo.code })}</span>
@@ -579,7 +589,8 @@ export function TicketPicker({
           </button>
         )
       ) : null}
-      {allSoldOut && !promo ? null : state === "OPEN" || state === "PREVIEW" ? (
+      {nothingOnSale && !promo ? null : state === "OPEN" ||
+        state === "PREVIEW" ? (
         <div className="grid gap-3 border-t border-line pt-4">
           {canBuy && fees > 0 ? (
             <ul className="grid gap-2">

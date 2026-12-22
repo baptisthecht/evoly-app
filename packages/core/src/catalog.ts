@@ -73,21 +73,40 @@ export function canEditTierPrice(tier: {
   return !tier.lockedAt && tier.quantitySold === 0;
 }
 
-/** RG-EVT-02 : conditions de publication d'un événement. */
+export type PublicationBlocker =
+  | "ORGANIZATION_NAME_MISSING"
+  | "NO_TICKET_TYPE"
+  | "TIME_MISSING"
+  | "PLACE_MISSING"
+  | "IN_THE_PAST";
+
+/**
+ * RG-EVT-02 : conditions de publication d'un événement, dans l'ordre de la page de création rapide (qui organise, prix,
+ * heure, lieu). Mollie n'en fait plus partie (RG-ONB-03) : un tarif payant attend, « bientôt en vente ».
+ */
 export function publicationBlockers(input: {
   activeTicketTypes: number;
-  hasPaidTicketTypes: boolean;
-  /** compte Mollie relié et prêt à encaisser */
-  mollieReady: boolean;
   startsAt: Date;
   now: Date;
-}): Array<"NO_TICKET_TYPE" | "MOLLIE_REQUIRED" | "IN_THE_PAST"> {
-  const blockers: Array<"NO_TICKET_TYPE" | "MOLLIE_REQUIRED" | "IN_THE_PAST"> =
-    [];
+  /** RG-ONB-06 : détails laissés à plus tard à la création rapide */
+  organizationNamePending?: boolean;
+  startTimePending?: boolean;
+  placePending?: boolean;
+}): PublicationBlocker[] {
+  const blockers: PublicationBlocker[] = [];
+  if (input.organizationNamePending) blockers.push("ORGANIZATION_NAME_MISSING");
   if (input.activeTicketTypes === 0) blockers.push("NO_TICKET_TYPE");
-  if (input.hasPaidTicketTypes && !input.mollieReady)
-    blockers.push("MOLLIE_REQUIRED");
+  if (input.startTimePending) blockers.push("TIME_MISSING");
+  if (input.placePending) blockers.push("PLACE_MISSING");
   if (input.startsAt.getTime() <= input.now.getTime())
     blockers.push("IN_THE_PAST");
   return blockers;
+}
+
+/** RG-ONB-03 : un tarif payant ne se vend qu'une fois le compte de paiement prêt ; d'ici là, « bientôt en vente ». */
+export function awaitingPayments(
+  priceMinor: number,
+  paymentsReady: boolean,
+): boolean {
+  return priceMinor > 0 && !paymentsReady;
 }

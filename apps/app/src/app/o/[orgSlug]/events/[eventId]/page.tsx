@@ -59,11 +59,6 @@ export default async function EventOverview({
       href: `/o/${orgSlug}/events/${eventId}/tickets`,
     },
     {
-      key: "MOLLIE_REQUIRED",
-      done: !blockers.includes("MOLLIE_REQUIRED"),
-      href: `/o/${orgSlug}/settings/payments`,
-    },
-    {
       key: "IN_THE_PAST",
       done: !blockers.includes("IN_THE_PAST"),
       href: `/o/${orgSlug}/events/${eventId}/settings`,

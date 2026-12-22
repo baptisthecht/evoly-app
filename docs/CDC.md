@@ -686,9 +686,10 @@ REQUESTED → REJECTED
 
 - RG-ONB-01 : l'utilisateur devient propriétaire (`OWNER`) de l'organisation créée.
 - RG-ONB-02 : l'organisation démarre en Free (`Subscription.status = NONE`), ou en essai Pro si l'inscription vient de `?plan=pro`.
-- RG-ONB-03 : sans compte Mollie prêt à encaisser (RG-PAY-01), l'organisateur peut créer et publier des événements gratuits, mais ne peut pas publier de tarif payant. Un bandeau le lui rappelle.
+- RG-ONB-03 : sans compte Mollie prêt à encaisser (RG-PAY-01), l'organisateur crée et publie ses événements, gratuits ou payants. En ligne, ses tarifs payants s'affichent « bientôt en vente », sans panier ni commande, jusqu'à ce que Mollie accepte ses paiements : la vente s'ouvre alors d'elle-même. Ses tarifs gratuits sont ouverts, comme la vente sur place en espèces, qui ne passe pas par Mollie. Un bandeau le lui rappelle (décision du 20 décembre 2026 : la page en ligne avant Mollie).
 - RG-ONB-04 : l'onboarding reprend à l'étape en cours s'il est interrompu.
 - RG-ONB-05 : création rapide (`evoly.me/start`) : l'adresse de l'événement vient de son nom (œ, æ et ß transcrits) ; si elle est prise, trop courte ou réservée, son nom suivi de l'année de l'événement, puis d'un numéro de 2 à 9, puis de quatre caractères tirés au hasard.
+- RG-ONB-06 : création rapide (`evoly.me/start`) : le prix, l'heure, le lieu et le nom de l'organisation peuvent attendre (« Plus tard ») ; l'événement est enregistré en brouillon et ne se publie qu'une fois les quatre donnés. Le nom du compte Google ou Apple est proposé pour l'organisation, jamais pris d'office (il s'afficherait en public).
 
 ### 9.3 Organisations, membres et rôles (P0)
 
@@ -806,7 +807,7 @@ Paramètres
 **Règles**
 
 - RG-EVT-01 : sauvegarde automatique toutes les secondes d'inactivité, avec indicateur « Enregistré ». Reprise à l'étape en cours.
-- RG-EVT-02 : publication impossible sans au moins un tarif actif. Publication d'un tarif payant impossible sans compte Mollie prêt à encaisser.
+- RG-EVT-02 : publication impossible sans au moins un tarif actif, ni tant qu'un détail laissé à plus tard à la création rapide reste à donner (RG-ONB-06). Mollie n'est pas demandé pour publier : les tarifs payants restent « bientôt en vente » jusque-là (RG-ONB-03).
 - RG-EVT-03 : un brouillon n'est jamais accessible publiquement (page 404).
 - RG-EVT-04 : événement complet (plus aucun billet disponible) : la page affiche « Complet » et met en avant la section Revente si elle contient des places.
 - RG-EVT-05 : changement de date, d'heure ou de lieu d'un événement publié : e-mail automatique aux acheteurs, avec l'ancienne et la nouvelle valeur, et possibilité de demander un remboursement pendant 14 jours ⚠ (motif `EVENT_CHANGED`, à partir de `Event.lastMajorChangeAt`).

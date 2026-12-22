@@ -31,6 +31,7 @@
     "free": "Gratuito",
     "fewLeft": "{count, plural, one {Resta solo # posto} other {Restano solo # posti}}",
     "soldOut": "Esaurito",
+    "awaitingPayments": "Presto in vendita",
     "nextTier": "Passa a {price} il {date}",
     "quantityFor": "Quantità per {name}",
     "less": "Un biglietto {name} in meno",
@@ -200,6 +201,7 @@
     "error_CART_TICKET_TYPE_UNAVAILABLE": "Questa tariffa non è più in vendita.",
     "error_CART_SALES_NOT_STARTED": "La vendita di questa tariffa non è ancora iniziata.",
     "error_CART_SALES_ENDED": "La vendita di questa tariffa è terminata.",
+    "error_CART_AWAITING_PAYMENTS": "Questo biglietto sarà presto in vendita.",
     "error_CART_BELOW_MIN": "Questa tariffa richiede un numero minimo di biglietti.",
     "error_CART_ABOVE_MAX": "Troppi biglietti per questa tariffa.",
     "error_CART_ORDER_LIMIT": "Troppi biglietti per un solo ordine.",
@@ -426,6 +428,7 @@
     "TICKET_TYPE_UNAVAILABLE": "Questa tariffa non è disponibile.",
     "SALES_NOT_STARTED": "La vendita di questa tariffa non è ancora iniziata.",
     "SALES_ENDED": "La vendita di questa tariffa è terminata.",
+    "AWAITING_PAYMENTS": "Questo biglietto sarà presto in vendita.",
     "BELOW_MIN": "Questa tariffa si vende a partire da {min}.",
     "ABOVE_MAX": "Questa tariffa è limitata a {max} biglietti per ordine.",
     "ORDER_LIMIT": "Al massimo {max} biglietti per ordine.",
@@ -960,7 +963,7 @@
     "molliePendingCta": "Completa",
     "mollieActionTitle": "Azione richiesta sul tuo account Mollie",
     "mollieActionCta": "Risolvi il problema",
-    "mollieMissingBody": "Gli eventi gratuiti sono già possibili. I soldi dei biglietti a pagamento arrivano sul tuo conto Mollie, che li versa sul tuo conto bancario.",
+    "mollieMissingBody": "Puoi già pubblicare i tuoi eventi: i biglietti a pagamento restano «presto in vendita» fino ad allora. I soldi dei biglietti a pagamento arrivano sul tuo conto Mollie, che li versa sul tuo conto bancario.",
     "mollieReviewTitle": "Mollie sta verificando il tuo account",
     "mollieReviewCta": "Vedi lo stato"
   },
@@ -1090,9 +1093,7 @@
     "advCancelTitle": "Annulla l’evento",
     "advCancelDesc": "Gli ordini pagati sono rimborsati e gli acquirenti avvisati.",
     "exportParticipantsShort": "Esporta i partecipanti",
-    "endsAtEmpty": "Non indicata",
-    "check_MOLLIE_REQUIRED": "Account Mollie attivo per i biglietti a pagamento",
-    "checkFix_MOLLIE_REQUIRED": "Collega Mollie"
+    "endsAtEmpty": "Non indicata"
   },
   "tickets": {
     "addTicketType": "Aggiungi una tariffa",
@@ -1430,7 +1431,6 @@
     "TRIAL_ALREADY_USED": "La prova gratuita è già stata usata per questa organizzazione.",
     "PAYMENT_PENDING": "Un pagamento è già in elaborazione: riprova tra qualche minuto.",
     "NOT_SUBSCRIBED": "Questa organizzazione non ha un abbonamento in corso.",
-    "PUBLISH_MOLLIE_REQUIRED": "Collega un account Mollie attivo per vendere biglietti a pagamento.",
     "OFFER_UNAVAILABLE": "Questa offerta non è più disponibile.",
     "TRIAL_NOT_OFFERED": "La prova gratuita non è proposta a questa organizzazione: scegli invece la promozione indicata."
   },

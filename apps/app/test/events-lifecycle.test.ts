@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { finalizeOrder, reserveOrder } from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
+import { loadPublicEvent } from "@/server/publicEvents";
 import {
   createEvent,
   deleteDraft,
@@ -104,7 +105,7 @@ describe("prix saisis (RG-TKT-02)", () => {
 });
 
 describe("vie d'un événement (RG-EVT-01, RG-EVT-07, RG-EVT-08)", () => {
-  it("création, publication bloquée sans compte Mollie prêt pour un tarif payant, publication, pause et reprise, réglages", async () => {
+  it("création, publication sans compte Mollie prêt (tarif payant « bientôt en vente », RG-ONB-03), pause et reprise, réglages", async () => {
     const s = await setup();
     const e = await createEvent(s.ctx, essentials, {
       name: "Entrée",
@@ -120,19 +121,32 @@ describe("vie d'un événement (RG-EVT-01, RG-EVT-07, RG-EVT-08)", () => {
         quantity: 200,
       }),
     ]);
-    // tarif payant sans compte Mollie prêt : publication bloquée, avec la raison
-    const blockers = await eventPublicationBlockers(s.ctx, e.id);
-    expect(blockers).toEqual(["MOLLIE_REQUIRED"]);
-    await expect(publishEvent(s.ctx, e.id)).rejects.toMatchObject({
-      code: "PUBLISH_MOLLIE_REQUIRED",
-    });
-    await connectMollie(s.org.id);
-    s.ctx = await s.fresh();
+    // tarif payant sans compte Mollie prêt : la page se publie, le tarif attend, « bientôt en vente »
     expect(await eventPublicationBlockers(s.ctx, e.id)).toEqual([]);
     await publishEvent(s.ctx, e.id);
     expect(
       (await db.event.findUniqueOrThrow({ where: { id: e.id } })).status,
     ).toBe("PUBLISHED");
+    const entree = ev.ticketTypes[0]!;
+    expect((await loadPublicEvent({ id: e.id }))!.ticketTypes).toEqual([
+      expect.objectContaining({ awaitingPayments: true, onSale: false }),
+    ]);
+    await expect(
+      reserveOrder({
+        eventId: e.id,
+        lines: [{ ticketTypeId: entree.id, quantity: 1 }],
+        locale: "fr",
+        requirePaymentsReady: true, // comme la page publique
+      }),
+    ).rejects.toMatchObject({
+      errors: [{ code: "AWAITING_PAYMENTS", ticketTypeId: entree.id }],
+    });
+    // Mollie prêt : la vente s'ouvre d'elle-même
+    await connectMollie(s.org.id);
+    s.ctx = await s.fresh();
+    expect((await loadPublicEvent({ id: e.id }))!.ticketTypes).toEqual([
+      expect.objectContaining({ awaitingPayments: false, onSale: true }),
+    ]);
     await pauseSales(s.ctx, e.id);
     expect(
       (await db.event.findUniqueOrThrow({ where: { id: e.id } })).status,

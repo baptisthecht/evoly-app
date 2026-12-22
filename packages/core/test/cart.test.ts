@@ -163,6 +163,42 @@ describe("contrôle du panier", () => {
       ),
     ).toEqual([]);
   });
+  it("paiements de l'organisation pas encore prêts : les tarifs payants sont « bientôt en vente », les gratuits restent ouverts (RG-ONB-03)", () => {
+    const lines = [
+      { ticketTypeId: "fosse", quantity: 2 },
+      { ticketTypeId: "inv", quantity: 1 },
+    ];
+    expect(
+      checkCart(event, [fosse, invite], lines, now, { paymentsReady: false }),
+    ).toEqual([{ code: "AWAITING_PAYMENTS", ticketTypeId: "fosse" }]);
+    expect(
+      checkCart(event, [fosse, invite], lines, now, { paymentsReady: true }),
+    ).toEqual([]);
+    expect(checkCart(event, [fosse, invite], lines, now)).toEqual([]);
+    // un palier gratuit en cours : le tarif est gratuit à cet instant
+    const offert: TicketTypeForSale = {
+      ...fosse,
+      tiers: [
+        {
+          id: "p0",
+          priceMinor: 0,
+          sortOrder: 0,
+          quantityLimit: 10,
+          quantitySold: 0,
+          quantityHeld: 0,
+        },
+      ],
+    };
+    expect(
+      checkCart(
+        event,
+        [offert],
+        [{ ticketTypeId: "fosse", quantity: 1 }],
+        now,
+        { paymentsReady: false },
+      ),
+    ).toEqual([]);
+  });
   it("fenêtre de vente d'un tarif", () => {
     expect(
       checkCart(
