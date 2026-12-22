@@ -139,6 +139,11 @@ site :
    l'état d'un billet désactivé sur sa face), leurs couleurs (`apps/app/src/server/ticketDesign/colors.ts`) reprises des jetons quand la
    charte sera dans le design system, et l'étiquetage des PDF pour les lecteurs d'écran (leur langue est déclarée ;
    obligation à vérifier).
+7. **Kit d'installation de salle** (étiquettes de places, page test, guide de pose) : refait dans la nouvelle charte le
+   22 décembre 2026 (maquette `UIUX/kit-de-salle.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec
+   le reste de la charte. Reste : l'aperçu des étiquettes dans l'application (page `etiquettes`), encore à l'ancien
+   dessin, et un essai sur une vraie planche d'autocollants, en laser et en jet d'encre. La facture Pro n'est pas
+   refaite : plus émise dans le modèle gratuit.
 
 ## Passage à Mollie
 

@@ -3,7 +3,6 @@ import {
   customFormat,
   hasFeature,
   paginate,
-  PALETTE,
   placementOrder,
   SHEET_PRESETS,
   type LabelSeat,
@@ -13,8 +12,10 @@ import { MESSAGES, toLocale } from "@evoly/i18n";
 import { createTranslator } from "next-intl";
 import { db } from "@/lib/db";
 import type { OrgContext } from "./context";
-import { emailBrandFor, logoBytes } from "./email/brand";
 import { findEvent } from "./events";
+import { ENCRE } from "./ticketDesign/colors";
+import { walletIdentityFor } from "./wallet/identity";
+import { pdfLogo } from "./wallet/images";
 import {
   buildGuidePdf,
   buildLabelsPdf,
@@ -126,8 +127,8 @@ export async function loadKit(
     )
     .map((b) => ({
       name: b.name,
-      color:
-        rows.find((r) => r.blockId === b.id)?.category.color ?? PALETTE.charbon,
+      // une zone sans rang (une zone debout) prend l'encre de la charte
+      color: rows.find((r) => r.blockId === b.id)?.category.color ?? null,
     }));
   const choices = (map?.blocks ?? [])
     .filter((b) => b.kind !== "STANDING" && b.kind !== "SHAPE")
@@ -142,20 +143,24 @@ export async function loadKit(
   return { event, seats: placementOrder(wanted, focus), focus, zones, choices };
 }
 
-async function kitWords(locale: string): Promise<LabelWords> {
-  // traduction hors du rendu d'une page (PDF) : mêmes fichiers de langue que l'app, langue de l'événement
+/** Mots des PDF du kit dans la langue de l'événement (RG-ETIQ-08) : mêmes fichiers de langue que l'app. */
+export function kitWords(locale: string): LabelWords {
   const l = toLocale(locale);
   const t = createTranslator({
     locale: l,
     messages: MESSAGES[l],
     namespace: "seatKit",
   });
+  const list = new Intl.ListFormat(l, { type: "conjunction" });
   return {
+    lang: l,
     row: t("row"),
     seat: t("seat"),
     table: t("table"),
     reserved: t("reserved"),
     sheet: t("sheet"),
+    block: t("block"),
+    labelsTitle: t("labelsTitle"),
     guideTitle: t("guideTitle"),
     stepPrint: t("stepPrint"),
     stepTest: t("stepTest"),
@@ -166,21 +171,61 @@ async function kitWords(locale: string): Promise<LabelWords> {
     placementTitle: t("placementTitle"),
     stage: t("stage"),
     checklistTitle: t("checklistTitle"),
-    chairs: t("chairs"),
+    chairsColumn: t("chairsColumn"),
+    chairsCount: (count) => t("chairsCount", { count }),
     total: t("total"),
     roadmapTitle: t("roadmapTitle"),
-    seatsRange: (from, to) => t("seatsRange", { from, to }),
+    seats: (from, to) =>
+      from === to
+        ? t("seatOne", { seat: from })
+        : t("seatsRange", { from, to }),
+    rowSeats: (block, row, seats) => t("rowSeats", { block, row, seats }),
+    tableSeats: (table, seats) => t("tableSeats", { table, seats }),
+    tableNamed: (name) => t("tableNamed", { name }),
+    sheetBlockRows: (block, rows) =>
+      t("sheetBlockRows", {
+        block,
+        count: rows.length,
+        list: list.format(rows),
+      }),
+    sheetTables: (tables) =>
+      t("sheetTables", { count: tables.length, list: list.format(tables) }),
     testTitle: t("testTitle"),
     testHelp: t("testHelp"),
+    testEdge: t("testEdge"),
     zone: t("zone"),
   };
 }
-async function kitBrand(ctx: OrgContext): Promise<KitBrand> {
-  const b = await emailBrandFor(ctx.organization.id);
+/** Nom du format, comme dans le choix de l'écran : « Planche de 21 étiquettes (63,5 × 38,1 mm) ». */
+function formatName(locale: string, formatId: string) {
+  const l = toLocale(locale);
+  const t = createTranslator({
+    locale: l,
+    messages: MESSAGES[l],
+    namespace: "seatKit",
+  });
+  const key = `format_${formatId.replace(/-/g, "_")}` as
+    | "format_a4_24"
+    | "format_a4_21"
+    | "format_a4_8"
+    | "format_papier_24"
+    | "format_personnalise";
+  return t(key);
+}
+/**
+ * Marque du kit : celle des billets de l'événement (RG-BRD-02, RG-BRD-03), sa couleur en teinte profonde (sinon
+ * l'encre d'Evoly) et son logo, placé comme sur le billet (pastille blanche, à même la couleur ou logo opaque).
+ */
+async function kitBrand(ctx: OrgContext, eventId: string): Promise<KitBrand> {
+  const id = await walletIdentityFor(ctx.organization.id, eventId);
+  const logo = id.logo ? await pdfLogo(id.logo.url) : null;
   return {
-    primary: b.primary,
-    primaryInk: b.primaryInk,
-    logo: await logoBytes(b.logoUrl),
+    name: id.name,
+    band: id.colors.evoly ? ENCRE : id.colors.from,
+    logo:
+      logo && id.logo
+        ? { ...logo, chip: id.logo.chip, opaque: id.logo.opaque }
+        : null,
   };
 }
 
@@ -190,13 +235,15 @@ export async function seatLabelsPdf(
   opts: KitOptions,
 ) {
   const kit = await loadKit(ctx, eventId, opts);
+  const words = kitWords(kit.event.locale);
   return buildLabelsPdf({
     seats: kit.seats,
     format: opts.format,
     model: opts.model,
-    brand: await kitBrand(ctx),
-    words: await kitWords(kit.event.locale),
+    brand: await kitBrand(ctx, eventId),
+    words,
     eventTitle: opts.showEvent ? kit.event.title : null,
+    title: `${words.labelsTitle} · ${kit.event.title}`,
   });
 }
 export async function seatGuidePdf(
@@ -208,9 +255,9 @@ export async function seatGuidePdf(
   return buildGuidePdf({
     seats: kit.seats,
     format: opts.format,
-    brand: await kitBrand(ctx),
-    words: await kitWords(kit.event.locale),
-    title: `${kit.event.title} · ${ctx.organization.name}`,
+    brand: await kitBrand(ctx, eventId),
+    words: kitWords(kit.event.locale),
+    title: kit.event.title,
     focus: kit.focus,
     zones: kit.zones,
     zoneShape: opts.zoneShape,
@@ -224,7 +271,11 @@ export async function seatTestPagePdf(
   if (!hasFeature(ctx.features, "SEATING_MAPS"))
     throw new CoreError("FEATURE_UNAVAILABLE");
   const event = await findEvent(ctx, eventId);
-  return buildTestPagePdf(opts.format, await kitWords(event.locale));
+  return buildTestPagePdf(
+    opts.format,
+    kitWords(event.locale),
+    formatName(event.locale, opts.formatId),
+  );
 }
 /** Récapitulatif pour l'écran : nombre d'étiquettes et de feuilles, première feuille pour l'aperçu. */
 export async function kitPreview(

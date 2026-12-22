@@ -16,6 +16,15 @@ export const SURFACE = "#f5f5f7";
 export const LINE = "#e4e4e9";
 export const INK_SOFT = "#55555f";
 export const DANGER_DEEP = "#b02b27";
+/**
+ * Gris et orange de la charte que le kit d'installation de salle emploie aussi (maquette
+ * `UIUX/etiquettes-et-facture.html`, validée le 22 décembre 2026) : texte discret à 3,65:1, filet fort, fond des
+ * étapes, point des places réservées.
+ */
+export const INK_MUTE = "#85858f";
+export const LINE_STRONG = "#d0d0d7";
+export const SURFACE_2 = "#ececf0";
+export const WARNING = "#dd6b20";
 
 const W: Rgb = [255, 255, 255];
 /** Texte sombre d'Android sur une carte claire. */
@@ -262,3 +271,41 @@ export const appleRgb = (hex: string) => {
   const [r, g, b] = rgbOf(hex);
   return `rgb(${r}, ${g}, ${b})`;
 };
+
+const INK: Rgb = rgbOf(ENCRE);
+
+/**
+ * Couleur d'une zone sur les étiquettes et les panneaux du kit : la couleur exacte, avec l'encre ou le blanc, le plus
+ * lisible des deux ; à peine plus foncée ou plus claire (même teinte) si aucun des deux n'y atteint 4,5:1.
+ */
+export function zoneFill(hex: string): { background: string; ink: string } {
+  const best = (c: Rgb) => (contrast(W, c) >= contrast(INK, c) ? WHITE : ENCRE);
+  const ok = (c: Rgb) => contrast(rgbOf(best(c)), c) >= 4.5;
+  let c = /^#[0-9a-f]{6}$/i.test(hex) ? rgbOf(hex) : INK;
+  if (!ok(c)) {
+    const [L, C, H] = oklch(c);
+    search: for (let d = 0.01; d < 0.6; d += 0.01)
+      for (const l of [L - d, L + d]) {
+        if (l < 0.15 || l > 0.97) continue;
+        const t = fromOklch(l, C, H);
+        if (ok(t)) {
+          c = t;
+          break search;
+        }
+      }
+  }
+  return { background: hexOf(c), ink: best(c) };
+}
+
+/** Liseré d'une pastille trop pâle pour son fond (un jaune sur le blanc) : la même teinte, plus foncée, à 3:1 au moins. */
+export function edgeOn(hex: string, ground: string): string | null {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  const g = rgbOf(ground);
+  if (contrast(rgbOf(hex), g) >= 3) return null;
+  const [L, C, H] = oklch(rgbOf(hex));
+  for (let l = L; l > 0.1; l -= 0.01) {
+    const t = fromOklch(l, C, H);
+    if (contrast(t, g) >= 3) return hexOf(t);
+  }
+  return ENCRE;
+}

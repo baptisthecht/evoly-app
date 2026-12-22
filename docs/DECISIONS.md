@@ -65,6 +65,56 @@ profondes (dégradé de #5A4A12 à #1F1A06, texte blanc), comme les autres coule
 page de vente et les e-mails. L'aplat jaune vif à texte noir, essayé parce que le jaune foncé peut paraître kaki, est
 écarté ; seule la carte Google le garde (Google n'accepte qu'un aplat).
 
+## 22 décembre 2026 : kit d'installation de salle dans la nouvelle charte
+
+Maquette validée par le porteur le 22 décembre (« oui je valide ») : `UIUX/kit-de-salle.html` (étiquettes de places,
+page test, guide de pose), avec ses sources, sa relecture et l'essai des noms longs dans
+`UIUX/charte/kit-de-salle-sources.zip`. La facture Pro, proposée dans la même maquette, n'est pas refaite : Evoly
+devient gratuit pour l'organisateur.
+
+- **Polices** : Stack Sans Notch pour le rang et la place (comme le grand chiffre du billet), Text pour les textes,
+  Headline pour les titres du guide et les panneaux. « Rang », « Place » et le nom du bloc ne sont plus en capitales.
+- **Bandeau** en retrait, à coins arrondis, et l'encre à 5 mm au moins du bord de la feuille : une imprimante de
+  bureau n'imprime pas plus près. **Classique** : la teinte profonde du bandeau du billet, l'encre d'Evoly sans
+  marque. **Couleur de zone** : la couleur exacte de la zone, le texte à l'encre ou en blanc, le plus lisible des
+  deux ; une zone sans couleur prend l'encre. **Économe** et **Contraste** sans aplat ; Contraste toujours sans logo.
+- Un filet sépare le rang de la place (« Table 12 » et « Place 4 » ne se lisent plus « 124 ») ; les chiffres ont le
+  même corps dans tout le document.
+- **Logo** placé comme sur le billet : sur une pastille blanche ; un logo opaque devient sa propre pastille ; un logo
+  blanc se pose à même le bandeau, jamais sur le blanc. Il cède sa place au nom du bloc, jamais coupé (deux lignes au
+  besoin).
+- « Réservé » et le pictogramme des places pour personne à mobilité réduite dans le bandeau, sur des pastilles
+  blanches, cerclés sans aplat ; « Réservé » garde un point orange, à l'encre en Contraste.
+- Papier à découper : un seul trait de coupe entre deux étiquettes.
+- **Page test** : le titre, le format et la consigne dans les deux premiers cadres, sans toucher un trait, avec une
+  phrase sur les traits du bord de la feuille.
+- **Guide** : la page test en première étape ; étapes numérotées dans des carrés gris ; plan sur fond gris clair avec
+  le numéro de chaque table et sa place 1 ; chaises par rang en tableau à cocher ; « places 1 à 12 » en toutes
+  lettres. Les panneaux de zone, affichés au public, ne portent plus le conseil pour le sol, qui reste dans le guide.
+- Les places d'une table se posent dans l'ordre de leurs numéros, en faisant le tour à partir de la place 1, plutôt
+  que de gauche à droite face à la scène (RG-ETIQ-05).
+
+Écart du code avec la maquette : le pictogramme des places pour personne à mobilité réduite est dessiné à sa taille
+exacte, la maquette arrondissait son échelle. Pour le reste, le code concorde avec la maquette à 0,05 mm près
+(images à 600 points par pouce des quatre modèles, de la page test et des pages du guide).
+
+Ajoutés pour les cas que la maquette ne montrait pas, relus sur 352 PDF d'essai (11 formats, 4 modèles, 4 sortes de
+logo, avec et sans nom d'événement) et sur le guide d'une salle de 1 360 places :
+
+- Une grille personnalisée aux étiquettes de moins de 30 mm de haut reçoit le dessin d'une étiquette de 30 mm, réduit
+  à sa taille, et un peu plus près du bord de la feuille pour garder les 5 mm.
+- Sur une étiquette très étroite, « Réservé » se réduit à son point plutôt que d'écraser le nom du bloc.
+- Le nom de l'événement en pied d'étiquette ne descend pas sous 5 points ; trop long, il s'arrête sur « … ».
+- Le repère de feuille (« Feuille 1/3 · Parterre, rangs A et B ») tient dans la marge du haut, à 5 mm du bord, et
+  s'arrête sur « … » s'il est trop long.
+- Page test : ses textes restent à 5 mm du bord de la feuille ; si les deux premiers cadres sont trop petits, ils
+  passent au-dessus de la grille et chaque cadre garde son numéro.
+- Guide sans plan (aucune place positionnée) : la deuxième page s'appelle « Chaises par rang », et les cartes de la
+  feuille de route, plus courtes, vont par huit. Un long tableau des chaises continue sur les pages suivantes avec
+  l'en-tête de ses colonnes ; le texte trop long d'une carte s'arrête sur « … ».
+- Chaque PDF a un titre (« Étiquettes de place · » ou « Guide de pose · » suivi du nom de l'événement, « Page test
+  d'alignement »), sa langue et Evoly comme créateur.
+
 ## 21 décembre 2026 : le haut « en guide » sur toutes les pages
 
 Après un tour des 27 maquettes, le porteur les trouve sages (« ça manque un peu de couleurs et de vie ») et la carte

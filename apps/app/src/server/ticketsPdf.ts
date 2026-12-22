@@ -1,25 +1,10 @@
 import "server-only";
-import fontkit, { type Glyph } from "@pdf-lib/fontkit";
+import fontkit from "@pdf-lib/fontkit";
 import {
   LineCapStyle,
   PDFDocument,
-  PDFHexString,
-  PDFOperator,
-  PDFOperatorNames,
-  StandardFonts,
-  beginText,
-  endText,
-  popGraphicsState,
-  pushGraphicsState,
   rgb,
-  setCharacterSpacing,
-  setFillingRgbColor,
-  setFontAndSize,
-  setGraphicsState,
-  setTextMatrix,
-  type PDFFont,
   type PDFImage,
-  type PDFName,
   type PDFPage,
 } from "pdf-lib";
 import QRCode from "qrcode";
@@ -50,13 +35,13 @@ import { ticketCopy, type VoidReason } from "./ticketDesign/copy";
 import { ticketDayMonth, ticketTime, ticketWhen } from "./ticketDesign/format";
 import { eyebrow, groupCode, seatLong } from "./ticketDesign/model";
 import { opaqueChip } from "./wallet/images";
+import { PdfText } from "./ticketDesign/pdfText";
 import {
   baselineIn,
   ellipsize,
   eventFontFile,
   loadFace,
   measure,
-  shape,
   stackFace,
   wrap,
   type Face,
@@ -637,14 +622,6 @@ function planFoot(o: TicketsPdfInput, f: Faces, top: number): Op[] {
   return ops;
 }
 
-/** Ce que pdf-lib garde d'une police intégrée en sous-ensemble (voir `CustomFontSubsetEmbedder.encodeText`). */
-interface Embedder {
-  subset: { includeGlyph(g: Glyph): number };
-  glyphs: Glyph[];
-  glyphIdMap: Map<number, number>;
-  glyphCache: { invalidate(): void };
-}
-
 const pdfRgb = (hex: string) => {
   const [r, g, b] = rgbOf(hex);
   return rgb(r / 255, g / 255, b / 255);
@@ -652,114 +629,33 @@ const pdfRgb = (hex: string) => {
 
 /** Dessine les pages : vraies polices intégrées, crénage compris (TJ), fond et logo intégrés une fois par document. */
 class Painter {
-  private fonts = new Map<string, Promise<PDFFont>>();
   private images = new Map<string, Promise<PDFImage>>();
-  private keys = new Map<PDFFont, PDFName>();
-  private states = new Map<number, PDFName>();
+  private writer: PdfText;
   private page!: PDFPage;
 
   constructor(
     private pdf: PDFDocument,
     private o: TicketsPdfInput,
     private colors: TicketColors,
-  ) {}
+  ) {
+    this.writer = new PdfText(pdf);
+  }
 
   newPage() {
     this.page = this.pdf.addPage(A4);
-    this.keys.clear();
-    this.states.clear();
-  }
-
-  private font(face: Face | null): Promise<PDFFont> {
-    const key = face?.file ?? "helvetica";
-    let font = this.fonts.get(key);
-    if (!font) {
-      font = face
-        ? this.pdf.embedFont(face.bytes, { subset: true })
-        : Promise.resolve(this.pdf.embedStandardFont(StandardFonts.Helvetica));
-      this.fonts.set(key, font);
-    }
-    return font;
-  }
-
-  private fontKey(font: PDFFont): PDFName {
-    let key = this.keys.get(font);
-    if (!key) {
-      key = this.page.node.newFontDictionary(font.name, font.ref);
-      this.keys.set(font, key);
-    }
-    return key;
-  }
-
-  private opacity(a: number): PDFName {
-    let key = this.states.get(a);
-    if (!key) {
-      const ref = this.pdf.context.register(
-        this.pdf.context.obj({ Type: "ExtGState", ca: a, CA: a }),
-      );
-      key = this.page.node.newExtGState("GS", ref);
-      this.states.set(a, key);
-    }
-    return key;
-  }
-
-  /** Glyphes de la mise en forme ajoutés au sous-ensemble de la police, comme le fait `encodeText` de pdf-lib. */
-  private glyphs(font: PDFFont, glyphs: Glyph[]): PDFHexString[] {
-    const e = (font as unknown as { embedder: Embedder }).embedder;
-    const out = glyphs.map((g) => {
-      const id = e.subset.includeGlyph(g);
-      e.glyphs[id - 1] = g;
-      e.glyphIdMap.set(g.id, id);
-      return PDFHexString.of(id.toString(16).padStart(4, "0"));
-    });
-    e.glyphCache.invalidate();
-    (font as unknown as { modified: boolean }).modified = true;
-    return out;
   }
 
   private async text(op: TextOp) {
-    const pieces = shape(op.text, op.style);
-    if (!pieces.length) return;
     const baseline = op.top + baselineIn(op.lh, op.style);
-    const [r, g, b] = rgbOf(op.color);
-    const ops: PDFOperator[] = [
-      pushGraphicsState(),
-      setFillingRgbColor(r / 255, g / 255, b / 255),
-    ];
-    if (op.opacity !== undefined && op.opacity < 1)
-      ops.push(setGraphicsState(this.opacity(op.opacity)));
-    ops.push(
-      beginText(),
-      setCharacterSpacing((op.style.letterSpacing ?? 0) * K),
-      setTextMatrix(1, 0, 0, 1, X(op.x), Y(baseline)),
+    await this.writer.draw(
+      this.page,
+      op.text,
+      op.style,
+      X(op.x),
+      Y(baseline),
+      op.color,
+      { scale: K, opacity: op.opacity },
     );
-    for (const piece of pieces) {
-      const font = await this.font(piece.face);
-      ops.push(setFontAndSize(this.fontKey(font), op.style.size * K));
-      if (!piece.face) {
-        ops.push(
-          PDFOperator.of(PDFOperatorNames.ShowText, [
-            font.encodeText(piece.text),
-          ]),
-        );
-        continue;
-      }
-      const upm = piece.face.font.unitsPerEm;
-      const hex = this.glyphs(font, piece.glyphs);
-      const items: (PDFHexString | number)[] = [];
-      piece.glyphs.forEach((g, i) => {
-        items.push(hex[i]!);
-        const kern = piece.positions[i]!.xAdvance - g.advanceWidth;
-        if (Math.abs(kern) > 1e-6) items.push((-kern * 1000) / upm);
-      });
-      ops.push(
-        PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [
-          this.pdf.context.obj(items),
-        ]),
-      );
-    }
-    ops.push(endText(), popGraphicsState());
-    this.page.pushOperators(...ops);
   }
 
   private image(key: string, make: () => Promise<PDFImage>) {

@@ -145,7 +145,8 @@ export type LabelSeat = {
 
 /**
  * Ordre de pose (RG-ETIQ-05) : bloc par bloc, rang par rang, puis les places dans leur ordre réel sur le rang, de gauche à droite
- * pour qui fait face à la scène (point focal du plan). Sans positions ou sans scène : l'ordre du plan.
+ * pour qui fait face à la scène (point focal du plan). Sans positions ou sans scène : l'ordre du plan. Une table garde
+ * l'ordre de ses numéros : on en fait le tour à partir de sa place 1, sans aller et retour d'un côté à l'autre.
  */
 export function placementOrder(
   seats: LabelSeat[],
@@ -170,7 +171,7 @@ export function placementOrder(
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder);
     const placed = row.every((s) => s.x !== null && s.y !== null);
-    if (focus && placed && row.length > 1) {
+    if (focus && placed && row.length > 1 && !row[0]!.row.table) {
       const cx = row.reduce((n, s) => n + s.x!, 0) / row.length,
         cy = row.reduce((n, s) => n + s.y!, 0) / row.length;
       // face à la scène : direction (vx, vy) vers le point focal ; à droite (axe y vers le bas) : (-vy, vx)
@@ -208,14 +209,43 @@ export function paginate(seats: LabelSeat[], f: SheetFormat): Sheet[] {
   return sheets;
 }
 
+/** Un rang ou une table, dans une suite de places en ordre de pose. */
+export type RowGroup = {
+  block: string;
+  row: string;
+  table: boolean;
+  /** Première et dernière place de la suite (« places 1 à 12 »). */
+  first: string;
+  last: string;
+  chairs: number;
+};
+
+/**
+ * Rangs d'une suite de places dans l'ordre de pose (RG-ETIQ-06) : un groupe par suite de places du même rang ou de la
+ * même table, avec sa première et sa dernière place et son nombre de chaises. Sert à la liste de contrôle, à la
+ * feuille de route et au repère de chaque feuille.
+ */
+export function rowGroups(seats: LabelSeat[]): RowGroup[] {
+  const groups: RowGroup[] = [];
+  for (const s of seats) {
+    const last = groups[groups.length - 1];
+    if (last && last.block === s.block.name && last.row === s.row.name) {
+      last.last = s.label;
+      last.chairs++;
+    } else
+      groups.push({
+        block: s.block.name,
+        row: s.row.name,
+        table: s.row.table,
+        first: s.label,
+        last: s.label,
+        chairs: 1,
+      });
+  }
+  return groups;
+}
+
 /** Liste de contrôle du plan de pose : chaises par rang et au total. */
 export function chairCounts(seats: LabelSeat[]) {
-  const rows: { block: string; row: string; chairs: number }[] = [];
-  for (const s of seats) {
-    const last = rows[rows.length - 1];
-    if (last && last.block === s.block.name && last.row === s.row.name)
-      last.chairs++;
-    else rows.push({ block: s.block.name, row: s.row.name, chairs: 1 });
-  }
-  return { rows, total: seats.length };
+  return { rows: rowGroups(seats), total: seats.length };
 }

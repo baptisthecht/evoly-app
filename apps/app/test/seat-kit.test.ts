@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { db } from "@/lib/db";
@@ -15,6 +19,15 @@ const DAY = 86_400_000;
 const pages = async (bytes: Uint8Array) =>
   (await PDFDocument.load(bytes)).getPageCount();
 const opts = (q = "") => parseKitOptions(new URLSearchParams(q));
+const dir = mkdtempSync(join(tmpdir(), "kit-salle-"));
+/** Texte imprimé dans un PDF (pdftotext, installé dans la CI), espaces insécables compris. */
+function pdfText(bytes: Uint8Array) {
+  const file = join(dir, `${rid()}.pdf`);
+  writeFileSync(file, bytes);
+  return execFileSync("pdftotext", [file, "-"], { encoding: "utf8" })
+    .replace(/[\u00a0\u202f\u2009]/g, " ")
+    .replace(/\s+/g, " ");
+}
 
 /** Plan : scène en haut ; Parterre (rangs A et B de 5 places numérotées 5 → 1), une zone debout, une table ronde de 4 places. */
 async function setup(pro = true) {
@@ -189,15 +202,13 @@ describe("kit d'installation de salle (section 9.33)", () => {
 
   it("PDF : étiquettes sur le bon nombre de feuilles, guide de pose complet, page test (RG-ETIQ-02 à 07)", async () => {
     const s = await setup();
-    expect(
-      await pages(
-        await seatLabelsPdf(
-          s.ctx,
-          s.event.id,
-          opts("format=a4-24&modele=contraste"),
-        ),
-      ),
-    ).toBe(1);
+    const labels = await seatLabelsPdf(
+      s.ctx,
+      s.event.id,
+      opts("format=a4-24&modele=contraste"),
+    );
+    expect(await pages(labels)).toBe(1);
+    expect(pdfText(labels)).toContain("Réservé");
     expect(
       await pages(
         await seatLabelsPdf(
@@ -207,28 +218,70 @@ describe("kit d'installation de salle (section 9.33)", () => {
         ),
       ),
     ).toBe(2);
-    expect(
-      await pages(
-        await seatLabelsPdf(
-          s.ctx,
-          s.event.id,
-          opts(
-            "format=personnalise&colonnes=2&lignes=3&margeHaut=12&margeGauche=10&traits=1",
-          ),
-        ),
+    const custom = await seatLabelsPdf(
+      s.ctx,
+      s.event.id,
+      opts(
+        "format=personnalise&colonnes=2&lignes=3&margeHaut=12&margeGauche=10&traits=1",
       ),
-    ).toBe(3);
+    );
+    expect(await pages(custom)).toBe(3);
+    // le repère de chaque feuille dit ce qu'elle porte
+    expect(pdfText(custom)).toContain("Feuille 1/3 · Parterre, rangs A et B");
+    expect(pdfText(custom)).toContain(
+      "Feuille 2/3 · Parterre, rang B · Table 12",
+    );
     // démarrage, plan de pose et chaises, feuille de route, panneaux de rang (3 rangs, 2 par feuille), panneaux de zone (Parterre, Fosse, Tables)
-    expect(
-      await pages(
-        await seatGuidePdf(s.ctx, s.event.id, opts("zones=rectangle")),
-      ),
-    ).toBe(1 + 1 + 1 + 2 + 3);
-    expect(
-      await pages(
-        await seatTestPagePdf(s.ctx, s.event.id, opts("format=a4-21")),
-      ),
-    ).toBe(1);
+    const guide = await seatGuidePdf(
+      s.ctx,
+      s.event.id,
+      opts("zones=rectangle"),
+    );
+    expect(await pages(guide)).toBe(1 + 1 + 1 + 2 + 3);
+    const text = pdfText(guide);
+    for (const words of [
+      "14 étiquettes sur 1 feuille · 14 chaises à installer.",
+      // feuille de route : chaque rang avec ses places, dans l'ordre de pose (le rang A est numéroté de droite à gauche)
+      "Parterre, rang A : places 5 à 1",
+      "Table 12 : places 1 à 4",
+      "Parterre, places 5 à 1",
+      "Zone Fosse",
+      // le sol (RG-ETIQ-07) : jamais de papier, un support adapté
+      "imprimez les panneaux de zone sur un support adapté (vinyle antidérapant)",
+    ])
+      expect(text).toContain(words);
+    expect(text).toMatch(/Total (Chaises )?14 chaises/); // l'ordre de lecture de pdftotext peut glisser l'en-tête de la colonne
+    expect(text).not.toMatch(/→|…/);
+    const test = pdfText(
+      await seatTestPagePdf(s.ctx, s.event.id, opts("format=a4-21")),
+    );
+    expect(test).toContain(
+      "Page test d’alignement Planche de 21 étiquettes (63,5 × 38,1 mm)",
+    );
+    expect(test).toContain("Au bord de la feuille, un trait peut manquer");
+  });
+
+  it("quatre modèles d'étiquettes ; mots fixes dans la langue de l'événement (RG-ETIQ-04, RG-ETIQ-08)", async () => {
+    const s = await setup();
+    for (const model of ["classique", "contraste", "zone", "econome"]) {
+      const pdf = await seatLabelsPdf(
+        s.ctx,
+        s.event.id,
+        opts(`format=a4-24&modele=${model}`),
+      );
+      expect(await pages(pdf)).toBe(1);
+      expect(pdfText(pdf)).toMatch(/Rang.*Place.*Réservé/);
+    }
+    await db.event.update({
+      where: { id: s.event.id },
+      data: { locale: "en" },
+    });
+    const labels = pdfText(await seatLabelsPdf(s.ctx, s.event.id, opts()));
+    expect(labels).toMatch(/Row.*Seat.*Reserved/);
+    expect(labels).not.toMatch(/Rang|Place|Réservé/);
+    const guide = pdfText(await seatGuidePdf(s.ctx, s.event.id, opts()));
+    expect(guide).toContain("Setup guide");
+    expect(guide).toContain("Parterre, row A: seats 5 to 1");
   });
 
   it("options lues dans l'adresse ; grille impossible refusée ; ouvert à toutes les organisations (RG-ETIQ-01, RG-ETIQ-02, RG-ETIQ-03)", async () => {

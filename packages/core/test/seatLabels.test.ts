@@ -6,6 +6,7 @@ import {
   hasSheetMarker,
   paginate,
   placementOrder,
+  rowGroups,
   sheetSlots,
   SHEET_PRESETS,
   type LabelSeat,
@@ -171,6 +172,31 @@ describe("kit d'installation de salle : ordre de pose (RG-ETIQ-05)", () => {
       placementOrder(superposees, { x: 10, y: 0 }).map((s) => s.label),
     ).toEqual(["a", "b"]);
   });
+
+  it("une table garde l'ordre de ses numéros : on en fait le tour à partir de la place 1", () => {
+    const table = { name: "12", sortOrder: 0, table: true };
+    // huit places autour d'une table ronde, la place 1 en haut, dans le sens des aiguilles d'une montre
+    const tour = Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * 2 * Math.PI - Math.PI / 2;
+      return seat({
+        label: String(i + 1),
+        sortOrder: i,
+        row: table,
+        x: 100 + 22 * Math.cos(a),
+        y: 200 + 22 * Math.sin(a),
+      });
+    });
+    expect(placementOrder(tour, scene).map((s) => s.label)).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+    ]);
+  });
 });
 
 describe("kit d'installation de salle : feuilles et plan de pose (RG-ETIQ-06)", () => {
@@ -203,11 +229,34 @@ describe("kit d'installation de salle : feuilles et plan de pose (RG-ETIQ-06)", 
     expect(sheets[1]!.slots[0]!.slot).toEqual(sheetSlots(f)[0]);
     expect(chairCounts(seats)).toEqual({
       rows: [
-        { block: "Parterre", row: "A", chairs: 5 },
-        { block: "Parterre", row: "B", chairs: 4 },
+        {
+          block: "Parterre",
+          row: "A",
+          table: false,
+          first: "1",
+          last: "5",
+          chairs: 5,
+        },
+        {
+          block: "Parterre",
+          row: "B",
+          table: false,
+          first: "1",
+          last: "4",
+          chairs: 4,
+        },
       ],
       total: 9,
     });
+    // la deuxième feuille ne porte que la fin du rang B : ses places 2 à 4
+    expect(
+      rowGroups(sheets[1]!.slots.map((x) => x.seat)).map((g) => [
+        g.row,
+        g.first,
+        g.last,
+        g.chairs,
+      ]),
+    ).toEqual([["B", "2", "4", 3]]);
     expect(paginate([], f)).toEqual([]);
   });
 });

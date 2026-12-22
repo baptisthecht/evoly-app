@@ -3,34 +3,57 @@ import {
   chairCounts,
   hasSheetMarker,
   paginate,
-  PALETTE,
+  rowGroups,
   sheetSlots,
   type LabelSeat,
+  type RowGroup,
   type SheetFormat,
-  type Slot,
 } from "@evoly/core";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { PDFDocument, rgb, type PDFImage, type PDFPage } from "pdf-lib";
 import {
-  PDFDocument,
-  rgb,
-  type PDFFont,
-  type PDFImage,
-  type PDFPage,
-} from "pdf-lib";
+  ENCRE,
+  INK_MUTE,
+  INK_SOFT,
+  LINE,
+  LINE_STRONG,
+  SURFACE,
+  SURFACE_2,
+  WARNING,
+  WHITE,
+  edgeOn,
+  rgbOf,
+  zoneFill,
+} from "./ticketDesign/colors";
+import { PdfText } from "./ticketDesign/pdfText";
+import {
+  ellipsize,
+  measure,
+  stackFace,
+  wrap,
+  type Face,
+} from "./ticketDesign/text";
+import { opaqueChip } from "./wallet/images";
 
 /**
- * Kit d'installation de salle (section 9.33) : étiquettes de place, guide de pose et page test, en PDF A4.
- * Les positions viennent du cœur (@evoly/core) au millimètre près ; ce fichier ne fait que dessiner.
+ * Kit d'installation de salle (section 9.33) : étiquettes de place, page test et guide de pose, en PDF A4, dans la
+ * nouvelle charte (maquette `UIUX/etiquettes-et-facture.html`, validée le 22 décembre 2026, reproduite au dixième de
+ * millimètre). Les positions des étiquettes viennent du cœur (@evoly/core) ; tout se dessine ici en millimètres depuis
+ * le coin en haut à gauche de la feuille, comme la maquette, avec les polices de la charte (Stack Sans).
  */
 
+/** Modèles d'étiquettes (RG-ETIQ-04) : Classique, Contraste (noir sur blanc), Couleur de zone, Économe (sans aplat). */
 export type LabelModel = "classique" | "contraste" | "zone" | "econome";
 export type LabelWords = {
+  /** Langue de l'événement : langue du PDF et des listes (« A et B »). */
+  lang: string;
   row: string;
   seat: string;
   table: string;
   reserved: string;
   sheet: string;
+  block: string;
+  /** Titre du PDF des étiquettes : « Étiquettes de place ». */
+  labelsTitle: string;
   guideTitle: string;
   stepPrint: string;
   stepTest: string;
@@ -40,278 +63,660 @@ export type LabelWords = {
   placementTitle: string;
   stage: string;
   checklistTitle: string;
-  chairs: string;
+  chairsColumn: string;
+  chairsCount: (n: number) => string;
   total: string;
   roadmapTitle: string;
-  seatsRange: (from: string, to: string) => string;
+  /** « places 1 à 12 », ou « place 5 » pour une seule. */
+  seats: (from: string, to: string) => string;
+  rowSeats: (block: string, row: string, seats: string) => string;
+  tableSeats: (table: string, seats: string) => string;
+  tableNamed: (name: string) => string;
+  sheetBlockRows: (block: string, rows: string[]) => string;
+  sheetTables: (tables: string[]) => string;
   testTitle: string;
   testHelp: string;
+  testEdge: string;
   zone: string;
 };
-export type KitBrand = {
-  primary: string | null;
-  primaryInk: string | null;
-  logo: { bytes: Uint8Array; type: "image/png" | "image/jpeg" } | null;
+/** Logo de la marque, en PNG, et sa place sur les billets (pastille blanche, à même la couleur, ou opaque). */
+export type KitLogo = {
+  png: Uint8Array;
+  width: number;
+  height: number;
+  /** Lisible sur le blanc : sur sa pastille blanche ; sinon un logo fait pour un fond foncé. */
+  chip: boolean;
+  /** Logo opaque (un JPEG, par exemple) : son propre fond fait la pastille. */
+  opaque: boolean;
 };
+export type KitBrand = {
+  /** Nom affiché de la marque, sinon de l'organisation (en-tête du guide). */
+  name: string;
+  /** Bandeau du modèle Classique : la teinte profonde de la couleur de l'événement, celle du bandeau du billet. */
+  band: string;
+  logo: KitLogo | null;
+};
+type Zone = { name: string; color: string | null };
 
 const PT = 72 / 25.4; // points par millimètre
-/** Couleur #RRGGBB de la palette du design system (contextes sans CSS) en couleur PDF. */
-const hexRgb = (c: string) => {
-  const n = parseInt(c.slice(1), 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-};
 const H = 297 * PT;
-const CHARBON = hexRgb(PALETTE.charbon);
-const GRIS = hexRgb(PALETTE.planEntrance);
-const FILET = hexRgb(PALETTE.seatBlocked);
-const hex = (c: string | null | undefined, fallback = CHARBON) => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(c ?? "");
-  if (!m) return fallback;
-  const n = parseInt(m[1]!, 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-};
-/** Texte lisible sur une couleur : noir ou blanc selon sa luminance. */
-const inkOn = (c: string) => {
-  const n = parseInt(c.replace("#", ""), 16);
-  const l =
-    (0.2126 * ((n >> 16) & 255) +
-      0.7152 * ((n >> 8) & 255) +
-      0.0722 * (n & 255)) /
-    255;
-  return l > 0.6 ? CHARBON : rgb(1, 1, 1);
-};
+const PAGE: [number, number] = [210 * PT, H];
+/** Points typographiques en millimètres. */
+const pt = (v: number) => (v * 25.4) / 72;
+const clamp = (lo: number, v: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
+const n = (v: number) => (Math.round(v * 1000) / 1000).toString();
+const NB = "\u00a0";
 
-type Fonts = { display: PDFFont; regular: PDFFont; semibold: PDFFont };
-async function setup(): Promise<{ pdf: PDFDocument; fonts: Fonts }> {
-  const pdf = await PDFDocument.create();
-  pdf.registerFontkit(fontkit);
-  const dir = join(process.cwd(), "assets/fonts");
-  const font = async (f: string) =>
-    pdf.embedFont(await readFile(join(dir, f)), { subset: true });
-  return {
-    pdf,
-    fonts: {
-      display: await font("ArchivoBlack-Regular.ttf"),
-      regular: await font("Poppins-Regular.ttf"),
-      semibold: await font("Poppins-SemiBold.ttf"),
-    },
-  };
-}
-const embedLogo = async (pdf: PDFDocument, brand: KitBrand | null) =>
-  brand?.logo
-    ? await (
-        brand.logo.type === "image/png"
-          ? pdf.embedPng(brand.logo.bytes)
-          : pdf.embedJpg(brand.logo.bytes)
-      ).catch(() => null)
-    : null;
-
-/** Plus grande taille qui tient dans la largeur, sans dépasser `max`. */
-const fit = (font: PDFFont, text: string, width: number, max: number) =>
-  Math.max(
-    4,
-    Math.min(
-      max,
-      (max * width) / Math.max(1, font.widthOfTextAtSize(text, max)),
-    ),
-  );
-/** Rectangle en millimètres depuis le haut de la feuille (repère du cœur) vers les points PDF (origine en bas). */
-const box = (s: Slot) => ({
-  x: s.x * PT,
-  y: H - (s.y + s.height) * PT,
-  w: s.width * PT,
-  h: s.height * PT,
+type Faces = {
+  text: Face;
+  textMedium: Face;
+  headline: Face;
+  headlineMedium: Face;
+  notch: Face;
+};
+const faces = async (): Promise<Faces> => ({
+  text: await stackFace("text"),
+  textMedium: await stackFace("textMedium"),
+  headline: await stackFace("headline"),
+  headlineMedium: await stackFace("headlineMedium"),
+  notch: await stackFace("notch"),
 });
 
-function drawLogo(
-  page: PDFPage,
-  logo: PDFImage,
-  x: number,
-  y: number,
-  maxW: number,
-  maxH: number,
-) {
-  const ratio = logo.width / logo.height;
-  const w = Math.min(maxW, maxH * ratio),
-    h = w / ratio;
-  page.drawImage(logo, { x, y, width: w, height: h });
+const CAPS = new Map<string, number>();
+/** Hauteur des capitales (lettre H), en em : ce que la maquette lit du navigateur. */
+function capH(face: Face): number {
+  let v = CAPS.get(face.file);
+  if (v === undefined) {
+    v = face.font.glyphForCodePoint(0x48).bbox.maxY / face.font.unitsPerEm;
+    CAPS.set(face.file, v);
+  }
+  return v;
 }
-/** Pictogramme des places pour personne à mobilité réduite, dans un carré de côté `size`. */
-function drawAccessible(
-  page: PDFPage,
-  x: number,
-  y: number,
-  size: number,
-  color = CHARBON,
-) {
-  page.drawRectangle({
-    x,
-    y,
-    width: size,
-    height: size,
-    color: hexRgb(PALETTE.info),
-  });
-  const s = size / 24;
-  page.drawSvgPath(
-    "M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-1 5h2v5h4l3 6-1.8.9L15.8 14H11zM8.5 9.6l.9 1.8A4.5 4.5 0 1 0 15 18h2a6.5 6.5 0 1 1-8.5-8.4z",
-    {
-      x,
-      y: y + size,
-      scale: s,
-      color: rgb(1, 1, 1),
-    },
+const textW = (t: string, face: Face, size: number) =>
+  measure(t, { faces: [face], size });
+/** Plus grand corps, jusqu'à `max`, auquel le texte tient dans la largeur. */
+const fitSize = (t: string, face: Face, maxW: number, max: number) =>
+  Math.min(max, (max * maxW) / Math.max(0.01, textW(t, face, max)));
+const lines = (t: string, face: Face, size: number, maxW: number) =>
+  wrap(t, { faces: [face], size }, maxW);
+
+const pdfRgb = (hex: string) => {
+  const [r, g, b] = rgbOf(hex);
+  return rgb(r / 255, g / 255, b / 255);
+};
+
+function roundRect(x: number, y: number, w: number, h: number, r: number) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  if (!r) return `M${n(x)} ${n(y)}H${n(x + w)}V${n(y + h)}H${n(x)}Z`;
+  const k = 0.5523 * r;
+  return (
+    `M${n(x + r)} ${n(y)}H${n(x + w - r)}` +
+    `C${n(x + w - r + k)} ${n(y)} ${n(x + w)} ${n(y + r - k)} ${n(x + w)} ${n(y + r)}V${n(y + h - r)}` +
+    `C${n(x + w)} ${n(y + h - r + k)} ${n(x + w - r + k)} ${n(y + h)} ${n(x + w - r)} ${n(y + h)}H${n(x + r)}` +
+    `C${n(x + r - k)} ${n(y + h)} ${n(x)} ${n(y + h - r + k)} ${n(x)} ${n(y + h - r)}V${n(y + r)}` +
+    `C${n(x)} ${n(y + r - k)} ${n(x + r - k)} ${n(y)} ${n(x + r)} ${n(y)}Z`
   );
-  void color;
+}
+const circlePath = (cx: number, cy: number, r: number) => {
+  const k = 0.5523 * r;
+  return (
+    `M${n(cx + r)} ${n(cy)}C${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)}` +
+    `C${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)}` +
+    `C${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)}` +
+    `C${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)}Z`
+  );
+};
+
+type Paint = {
+  fill?: string;
+  stroke?: string;
+  width?: number;
+  dash?: number[];
+};
+type Anchor = "start" | "middle" | "end";
+
+/**
+ * Une page dessinée en millimètres, depuis un coin (celui de la feuille, ou celui d'une étiquette), à l'échelle `k`
+ * (1 sauf pour une étiquette basse, dessinée en réduction).
+ */
+class Canvas {
+  constructor(
+    readonly page: PDFPage,
+    private writer: PdfText,
+    private ox = 0,
+    private oy = 0,
+    private k = 1,
+  ) {}
+
+  at(x: number, y: number, k = 1) {
+    return new Canvas(
+      this.page,
+      this.writer,
+      this.ox + x * this.k,
+      this.oy + y * this.k,
+      this.k * k,
+    );
+  }
+
+  async text(
+    t: string,
+    x: number,
+    y: number,
+    size: number,
+    face: Face,
+    color: string,
+    anchor: Anchor = "start",
+  ) {
+    if (!t) return;
+    const style = { faces: [face], size };
+    const w = anchor === "start" ? 0 : measure(t, style);
+    const x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+    await this.writer.draw(
+      this.page,
+      t,
+      style,
+      (this.ox + x0 * this.k) * PT,
+      H - (this.oy + y * this.k) * PT,
+      color,
+      { scale: PT * this.k },
+    );
+  }
+
+  path(d: string, p: Paint) {
+    this.page.drawSvgPath(d, {
+      x: this.ox * PT,
+      y: H - this.oy * PT,
+      scale: PT * this.k,
+      color: p.fill ? pdfRgb(p.fill) : undefined,
+      borderColor: p.stroke ? pdfRgb(p.stroke) : undefined,
+      borderWidth: p.stroke ? (p.width ?? 0.25) : undefined,
+      borderDashArray: p.dash,
+    });
+  }
+
+  rect(x: number, y: number, w: number, h: number, p: Paint & { r?: number }) {
+    this.path(roundRect(x, y, w, h, p.r ?? 0), p);
+  }
+
+  circle(cx: number, cy: number, r: number, p: Paint) {
+    this.path(circlePath(cx, cy, r), p);
+  }
+
+  line(x1: number, y1: number, x2: number, y2: number, p: Paint) {
+    this.path(`M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`, p);
+  }
+
+  /** Un pictogramme de 24 unités, posé en (x, y) à l'échelle `scale` (millimètres par unité). */
+  icon(d: string, x: number, y: number, scale: number, fill: string) {
+    this.page.drawSvgPath(d, {
+      x: (this.ox + x * this.k) * PT,
+      y: H - (this.oy + y * this.k) * PT,
+      scale: scale * PT * this.k,
+      color: pdfRgb(fill),
+    });
+  }
+
+  image(img: PDFImage, x: number, y: number, w: number, h: number) {
+    this.page.drawImage(img, {
+      x: (this.ox + x * this.k) * PT,
+      y: H - (this.oy + (y + h) * this.k) * PT,
+      width: w * this.k * PT,
+      height: h * this.k * PT,
+    });
+  }
 }
 
-function drawLabel(
-  page: PDFPage,
-  s: Slot,
-  seat: LabelSeat,
-  o: {
-    model: LabelModel;
-    fonts: Fonts;
-    brand: KitBrand | null;
-    logo: PDFImage | null;
-    words: LabelWords;
-    eventTitle: string | null;
-    cutMarks: boolean;
-  },
-) {
-  const { x, y, w, h } = box(s);
-  const pad = Math.min(w, h) * 0.08;
-  const { fonts, words } = o;
-  const accent =
-    o.model === "zone"
-      ? hex(seat.category.color)
-      : o.model === "classique"
-        ? hex(o.brand?.primary ?? PALETTE.charbon)
-        : CHARBON;
-  if (o.cutMarks)
-    page.drawRectangle({
-      x,
-      y,
-      width: w,
-      height: h,
-      borderColor: FILET,
-      borderWidth: 0.5,
-      borderDashArray: [3, 3],
-    });
-  // bandeau : couleur de zone (modèle Couleur de zone), couleur de la marque (Classique), rien pour Contraste et Économe
-  const band = o.model === "zone" || o.model === "classique" ? h * 0.2 : 0;
-  if (band)
-    page.drawRectangle({
-      x,
-      y: y + h - band,
-      width: w,
-      height: band,
-      color: accent,
-    });
-  const bandInk =
-    o.model === "zone"
-      ? inkOn(seat.category.color)
-      : o.brand?.primaryInk
-        ? hex(o.brand.primaryInk)
-        : rgb(1, 1, 1);
-  const top = seat.block.name.toUpperCase();
-  const topFont = fonts.semibold;
-  const topSize = fit(
-    topFont,
-    top,
-    w * (o.logo && o.model !== "contraste" ? 0.6 : 0.9) - 2 * pad,
-    band ? band * 0.5 : h * 0.12,
-  );
-  page.drawText(top, {
-    x: x + pad,
-    y: y + h - (band ? band * 0.7 : pad + topSize),
-    size: topSize,
-    font: topFont,
-    color: band ? bandInk : GRIS,
-  });
-  if (o.logo && o.model !== "contraste")
-    drawLogo(
-      page,
-      o.logo,
-      x + w * 0.62,
-      y + h - (band || h * 0.2) + pad * 0.4,
-      w * 0.38 - pad,
-      (band || h * 0.2) - pad * 0.8,
-    );
-  // rang et place en très grand, chacun avec sa légende
-  const caption = (t: string) => t.toUpperCase();
-  const rowCaption = caption(seat.row.table ? words.table : words.row),
-    seatCaption = caption(words.seat);
-  // sans bandeau, le nom du bloc occupe sa propre ligne : les chiffres commencent dessous (plus de chevauchement)
-  const bodyTop = y + h - (band || pad + topSize * 1.5) - pad,
-    bodyBottom = y + pad + (o.eventTitle ? h * 0.1 : 0);
-  const capSize = Math.min(h * 0.09, 9);
-  const half = (w - 3 * pad) / 2;
-  const numMax = (bodyTop - bodyBottom - capSize * 1.6) * 0.95;
-  const numSize = Math.min(
-    fit(fonts.display, seat.row.name, half, numMax),
-    fit(fonts.display, seat.label, half, numMax),
-  );
-  const ink =
-    o.model === "contraste" || o.model === "econome" ? CHARBON : CHARBON;
-  [
-    [rowCaption, seat.row.name, x + pad],
-    [seatCaption, seat.label, x + 2 * pad + half],
-  ].forEach(([cap, value, cx]) => {
-    page.drawText(cap as string, {
-      x: cx as number,
-      y: bodyTop - capSize,
-      size: capSize,
-      font: fonts.semibold,
-      color: GRIS,
-    });
-    page.drawText(value as string, {
-      x: cx as number,
-      y: bodyTop - capSize * 1.4 - numSize * 0.78,
-      size: numSize,
-      font: fonts.display,
-      color: ink,
-    });
-  });
-  if (o.model === "contraste")
-    page.drawLine({
-      start: { x: x + 2 * pad + half - pad / 2, y: bodyBottom },
-      end: { x: x + 2 * pad + half - pad / 2, y: bodyTop },
-      thickness: 1.2,
-      color: CHARBON,
-    });
-  if (o.eventTitle) {
-    const t = o.eventTitle;
-    page.drawText(t, {
-      x: x + pad,
-      y: y + pad,
-      size: fit(fonts.regular, t, w * 0.7, h * 0.07),
-      font: fonts.regular,
-      color: GRIS,
-    });
+async function setup(words: LabelWords, title: string) {
+  const pdf = await PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  pdf.setTitle(title);
+  pdf.setLanguage(words.lang);
+  pdf.setCreator("Evoly");
+  pdf.setProducer("Evoly");
+  const writer = new PdfText(pdf);
+  return {
+    pdf,
+    f: await faces(),
+    page: () => new Canvas(pdf.addPage(PAGE), writer),
+  };
+}
+
+/* ---------- Logo ---------- */
+
+/**
+ * Où va le logo : sur sa pastille blanche (chip), à même le fond (bare), sur sa propre pastille (own, logo opaque), ou
+ * nulle part. Un logo fait pour un fond foncé (un logo blanc) ne se lit que sur le bandeau profond du modèle Classique.
+ */
+type LogoMode = "chip" | "bare" | "own";
+function logoMode(
+  logo: KitLogo | null,
+  ground: "band" | "color" | "white",
+): LogoMode | null {
+  if (!logo) return null;
+  if (logo.opaque) return "own";
+  if (logo.chip) return ground === "white" ? "bare" : "chip";
+  return ground === "band" ? "bare" : null;
+}
+
+/** Le logo intégré une fois par document, et ses pastilles de logo opaque, une par taille. */
+class Logo {
+  private plain: Promise<PDFImage> | null = null;
+  private owns = new Map<string, Promise<PDFImage>>();
+
+  constructor(
+    private pdf: PDFDocument,
+    readonly logo: KitLogo,
+  ) {}
+
+  get ratio() {
+    return this.logo.width / this.logo.height;
   }
-  const icon = Math.min(h * 0.2, 20);
-  if (seat.accessible) drawAccessible(page, x + w - pad - icon, y + pad, icon);
-  if (seat.blocked) {
-    const r = words.reserved.toUpperCase();
-    const size = fit(fonts.semibold, r, w * 0.4, h * 0.09);
-    const tw = fonts.semibold.widthOfTextAtSize(r, size);
-    page.drawRectangle({
-      x: x + w - pad - tw - 6 - (seat.accessible ? icon + 4 : 0),
-      y: y + pad - 2,
-      width: tw + 6,
-      height: size + 4,
-      borderColor: rgb(0.75, 0.1, 0.1),
-      borderWidth: 1,
-    });
-    page.drawText(r, {
-      x: x + w - pad - tw - 3 - (seat.accessible ? icon + 4 : 0),
-      y: y + pad,
-      size,
-      font: fonts.semibold,
-      color: rgb(0.75, 0.1, 0.1),
-    });
+
+  image() {
+    return (this.plain ??= this.pdf.embedPng(this.logo.png));
+  }
+
+  /** Pastille d'un logo opaque de `boxW` × `boxH` mm, le logo de `lw` mm de large en son milieu, coins de `r` mm. */
+  own(boxW: number, boxH: number, lw: number, r: number) {
+    const key = [boxW, boxH, lw, r].map((v) => v.toFixed(3)).join(":");
+    let img = this.owns.get(key);
+    if (!img) {
+      const k = this.logo.width / lw; // pixels de l'image par millimètre
+      const lh = lw / this.ratio;
+      img = opaqueChip(
+        this.logo.png,
+        ((boxW - lw) / 2) * k,
+        ((boxH - lh) / 2) * k,
+        r * k,
+      ).then((png) => this.pdf.embedPng(png));
+      this.owns.set(key, img);
+    }
+    return img;
+  }
+
+  /** Le logo dans une boîte de `boxW` × `boxH` mm en (x, y), sur sa pastille blanche si `mode` le veut. */
+  async draw(
+    c: Canvas,
+    mode: LogoMode,
+    x: number,
+    y: number,
+    boxW: number,
+    boxH: number,
+    lw: number,
+    r: number,
+  ) {
+    const lh = lw / this.ratio;
+    if (mode === "own") {
+      c.image(await this.own(boxW, boxH, lw, r), x, y, boxW, boxH);
+      return;
+    }
+    if (mode === "chip") c.rect(x, y, boxW, boxH, { fill: WHITE, r });
+    c.image(
+      await this.image(),
+      x + (boxW - lw) / 2,
+      y + (boxH - lh) / 2,
+      lw,
+      lh,
+    );
   }
 }
+
+/* ---------- Une étiquette ---------- */
+
+/** Place pour personne à mobilité réduite : le pictogramme de la maquette, ses arcs changés en courbes (pdf-lib les
+ * dessine trop petits). */
+const PMR =
+  "M12 2C13.105 2 14 2.895 14 4C14 5.105 13.105 6 12 6C10.895 6 10 5.105 10 4C10 2.895 10.895 2 12 2Z" +
+  "M11 7L13 7L13 12L17 12L20 18L18.2 18.9L15.8 14L11 14Z" +
+  "M8.5 9.6L9.4 11.4C7.662 12.189 6.61 13.989 6.777 15.891C6.944 17.793 8.293 19.382 10.142 19.857" +
+  "C11.991 20.331 13.938 19.587 15 18L17 18C15.916 20.756 13.106 22.43 10.167 22.072" +
+  "C7.227 21.715 4.901 19.416 4.509 16.481C4.116 13.546 5.758 10.717 8.5 9.6Z";
+
+type LabelCtx = {
+  model: LabelModel;
+  band: string;
+  logo: Logo | null;
+  logoMode: LogoMode | null;
+  eventTitle: string | null;
+  words: LabelWords;
+  f: Faces;
+  /** Largeur du plus long rang ou numéro du document, au corps 1 : tous les chiffres ont le même corps. */
+  numW: number;
+  /** Marges intérieures minimales : 5 mm d'encre au moins depuis le bord de la feuille. */
+  minPX: number;
+  minPY: number;
+  /** Réduction d'une étiquette basse (1 sinon) : les planchers de lisibilité restent en vraie grandeur. */
+  scale: number;
+};
+
+/** Marges intérieures d'une étiquette : l'encre reste à 5 mm au moins du bord de la feuille (imprimantes de bureau). */
+function inset(format: SheetFormat) {
+  const mb =
+    297 -
+    format.marginTop -
+    format.rows * format.labelHeight -
+    (format.rows - 1) * format.gapY;
+  const mr =
+    210 -
+    format.marginLeft -
+    format.columns * format.labelWidth -
+    (format.columns - 1) * format.gapX;
+  return {
+    minPY: Math.max(0, 5 - Math.min(format.marginTop, mb)),
+    minPX: Math.max(0, 5 - Math.min(format.marginLeft, mr)),
+  };
+}
+
+/** Pastille du logo d'une étiquette : sa largeur, celle du logo, selon le bandeau. */
+function labelChip(ratio: number, hm: number, cw: number, fill: boolean) {
+  const lh0 = fill ? hm * 0.66 : hm;
+  const pad = fill ? hm * 0.3 : 0;
+  const lw = Math.max(0.1, Math.min(lh0 * ratio, cw * 0.36 - pad));
+  return { lw, w: lw + pad };
+}
+
+/** Hauteur sous laquelle une étiquette (grille personnalisée) est le même dessin en réduction ; aucun format proposé. */
+const LOW = 30;
+
+/**
+ * Une étiquette dans sa case. Une étiquette plus basse que 30 mm ne laisserait presque plus de place aux chiffres :
+ * elle reçoit le dessin d'une étiquette de 30 mm, réduit, et l'encre d'une étiquette au bord de la feuille se resserre
+ * autour de son centre pour rester à 5 mm du bord.
+ */
+async function drawLabel(
+  c: Canvas,
+  slot: { x: number; y: number; width: number; height: number },
+  seat: LabelSeat,
+  o: LabelCtx,
+) {
+  if (slot.height >= LOW)
+    return paintLabel(c.at(slot.x, slot.y), slot.width, slot.height, seat, o);
+  const s = slot.height / LOW;
+  const wv = slot.width / s;
+  const ix = slot.width / 2 - clamp(4.5, 0.075 * wv, 8) * s;
+  const iy = slot.height / 2 - clamp(3.5, 0.11 * LOW, 6.5) * s;
+  const cx = slot.x + slot.width / 2;
+  const cy = slot.y + slot.height / 2;
+  const k =
+    s *
+    Math.min(
+      1,
+      Math.min(cx - 5, 205 - cx) / ix,
+      Math.min(cy - 5, 292 - cy) / iy,
+    );
+  await paintLabel(
+    c.at(cx - (wv * k) / 2, cy - (LOW * k) / 2, k),
+    wv,
+    LOW,
+    seat,
+    { ...o, minPX: 0, minPY: 0, scale: k },
+  );
+}
+
+async function paintLabel(
+  c: Canvas,
+  w: number,
+  h: number,
+  seat: LabelSeat,
+  o: LabelCtx,
+) {
+  const { f, words } = o;
+  const m = o.model;
+  const fill = m === "classique" || m === "zone";
+  const pX = Math.max(clamp(4.5, 0.075 * w, 8), o.minPX);
+  const pY = Math.max(clamp(3.5, 0.11 * h, 6.5), o.minPY);
+  const cw = w - 2 * pX;
+  const hb = clamp(5.8, 0.2 * h, 12);
+  // bandeau : la teinte profonde de la marque (Classique), la couleur de la zone (Couleur de zone), un filet sinon
+  let headInk = ENCRE;
+  if (m === "classique") {
+    c.rect(pX, pY, cw, hb, { fill: o.band, r: 0.25 * hb });
+    headInk = WHITE;
+  }
+  if (m === "zone") {
+    const z = zoneFill(seat.category.color);
+    c.rect(pX, pY, cw, hb, { fill: z.background, r: 0.25 * hb });
+    headInk = z.ink;
+  }
+  // à droite du bandeau : « Réservé », la place pour personne à mobilité réduite, puis le logo ; le nom du bloc passe
+  // avant le logo, qui cède sa place sur l'étiquette où le nom ne tiendrait pas
+  const hm = fill ? hb - 1.6 : hb * 0.78;
+  const my = pY + (hb - hm) / 2;
+  const edgeR = pX + cw - (fill ? 0.8 : 0);
+  const resTs = 0.46 * hm;
+  const nameX = pX + (fill ? 0.3 * hb : 0);
+  const side = fill ? 0.3 * hb : 1;
+  const name = seat.block.name;
+  const maxN = 0.42 * hb;
+  const minN = 0.3 * hb;
+  const fits = (room: number) => textW(name, f.textMedium, minN) <= room;
+  const accW = seat.accessible ? hm + 1.2 : 0;
+  let resW = seat.blocked
+    ? 0.9 * hm + textW(words.reserved, f.textMedium, resTs) + 0.42 * hm
+    : 0;
+  // étiquette très étroite (grille personnalisée) : « Réservé » se réduit à son point plutôt que d'écraser le nom
+  const compact =
+    seat.blocked && edgeR - nameX - side - accW - resW - 1.2 < 0.4 * cw;
+  if (compact) resW = hm;
+  const free = edgeR - (seat.blocked ? resW + 1.2 : 0) - accW - nameX - side;
+  const chip =
+    o.logo && o.logoMode ? labelChip(o.logo.ratio, hm, cw, fill) : null;
+  const showLogo = !!chip && fits(free - chip.w - 1.2);
+  const room = free - (showLogo ? chip!.w + 1.2 : 0);
+  let right = edgeR;
+  if (showLogo) {
+    right -= chip!.w;
+    await o.logo!.draw(
+      c,
+      o.logoMode!,
+      right,
+      my,
+      chip!.w,
+      hm,
+      chip!.lw,
+      0.24 * hm,
+    );
+    right -= 1.2;
+  }
+  if (seat.accessible) {
+    right -= hm;
+    if (fill) c.rect(right, my, hm, hm, { fill: WHITE, r: 0.24 * hm });
+    else if (m === "econome")
+      c.rect(right + 0.15, my + 0.15, hm - 0.3, hm - 0.3, {
+        stroke: ENCRE,
+        width: 0.3,
+        r: 0.24 * hm,
+      });
+    else c.rect(right, my, hm, hm, { fill: ENCRE, r: 0.24 * hm });
+    c.icon(
+      PMR,
+      right + hm * 0.13,
+      my + hm * 0.13,
+      (hm * 0.74) / 24,
+      m === "contraste" ? WHITE : ENCRE,
+    );
+    right -= 1.2;
+  }
+  if (seat.blocked) {
+    right -= resW;
+    if (fill) c.rect(right, my, resW, hm, { fill: WHITE, r: hm / 2 });
+    else if (m === "econome")
+      c.rect(right + 0.15, my + 0.15, resW - 0.3, hm - 0.3, {
+        stroke: LINE_STRONG,
+        width: 0.3,
+        r: hm / 2,
+      });
+    else
+      c.rect(right + 0.2, my + 0.2, resW - 0.4, hm - 0.4, {
+        stroke: ENCRE,
+        width: 0.4,
+        r: hm / 2,
+      });
+    const dot = m === "contraste" ? ENCRE : WARNING;
+    if (compact)
+      c.circle(right + hm / 2, my + hm / 2, 0.14 * hm, { fill: dot });
+    else {
+      c.circle(right + 0.54 * hm, my + hm / 2, 0.14 * hm, { fill: dot });
+      await c.text(
+        words.reserved,
+        right + 0.9 * hm,
+        my + hm / 2 + (capH(f.textMedium) * resTs) / 2,
+        resTs,
+        f.textMedium,
+        ENCRE,
+      );
+    }
+  }
+  // le nom du bloc : sur une ligne s'il y tient au corps minimal, sinon sur deux ; jamais coupé
+  const nameInk = fill ? headInk : ENCRE;
+  const parts = name.split(" ");
+  if (fits(room) || parts.length < 2) {
+    const size = fitSize(name, f.textMedium, Math.max(room, 1), maxN);
+    await c.text(
+      name,
+      nameX,
+      pY + hb / 2 + (capH(f.textMedium) * size) / 2,
+      size,
+      f.textMedium,
+      nameInk,
+    );
+  } else {
+    let best = { a: "", z: "", wmax: Infinity };
+    for (let i = 1; i < parts.length; i++) {
+      const a = parts.slice(0, i).join(" ");
+      const z = parts.slice(i).join(" ");
+      const wmax = Math.max(
+        textW(a, f.textMedium, 1),
+        textW(z, f.textMedium, 1),
+      );
+      if (wmax < best.wmax) best = { a, z, wmax };
+    }
+    const size = Math.min(0.36 * hb, Math.max(room, 1) / best.wmax);
+    const lead = size * 1.08;
+    const y1 = pY + hb / 2 + (capH(f.textMedium) * size - lead) / 2;
+    await c.text(best.a, nameX, y1, size, f.textMedium, nameInk);
+    await c.text(best.z, nameX, y1 + lead, size, f.textMedium, nameInk);
+  }
+  if (!fill) {
+    const t = m === "contraste" ? 0.5 : 0.25;
+    c.rect(pX, pY + hb - t, cw, t, {
+      fill: m === "contraste" ? ENCRE : LINE_STRONG,
+    });
+  }
+  // rang et place : le chiffre suit son libellé dans tous les formats, l'ensemble au milieu de la hauteur libre
+  const capMm = pt(clamp(6.5, 0.2 * h, 11));
+  const capHt = capH(f.textMedium) * capMm;
+  const gapCN = clamp(1.4, 0.05 * h, 3);
+  const es = o.eventTitle ? clamp(pt(7), 0.07 * h, pt(10)) : 0;
+  const top0 = pY + hb + clamp(1.8, 0.065 * h, 4.5);
+  const bottom0 =
+    h - pY - (o.eventTitle ? es * 1.25 + clamp(1.2, 0.04 * h, 2.5) : 0);
+  const half = cw / 2;
+  const gap = clamp(3, 0.06 * w, 6);
+  const colR = pX + half + gap;
+  const colW = half - gap;
+  const numCap = capH(f.notch);
+  const size = Math.max(
+    1,
+    Math.min((bottom0 - top0 - capHt - gapCN) / numCap, colW / o.numW),
+  );
+  const groupH = capHt + gapCN + numCap * size;
+  const capTop = top0 + Math.max(0, (bottom0 - top0 - groupH) / 2);
+  const capBase = capTop + capHt;
+  const numBase = capBase + gapCN + numCap * size;
+  const capInk = m === "contraste" ? ENCRE : INK_SOFT;
+  await c.text(
+    seat.row.table ? words.table : words.row,
+    pX,
+    capBase,
+    capMm,
+    f.textMedium,
+    capInk,
+  );
+  await c.text(words.seat, colR, capBase, capMm, f.textMedium, capInk);
+  await c.text(seat.row.name, pX - 0.03 * size, numBase, size, f.notch, ENCRE);
+  await c.text(seat.label, colR - 0.03 * size, numBase, size, f.notch, ENCRE);
+  c.rect(pX + half - 0.125, capTop, 0.25, numBase - capTop, {
+    fill: m === "contraste" ? ENCRE : LINE_STRONG,
+  });
+  // pied, seulement avec le nom de l'événement : 7 points au moins, réduit plutôt que coupé ; un nom très long ne
+  // descend pas sous 5 points (en vraie grandeur) et se termine alors par « … »
+  if (o.eventTitle) {
+    const sz = Math.min(
+      es,
+      Math.max(fitSize(o.eventTitle, f.text, cw, es), pt(5) / o.scale),
+    );
+    const title = ellipsize(o.eventTitle, { faces: [f.text], size: sz }, cw);
+    await c.text(title, pX, h - pY - 0.25 * sz, sz, f.text, INK_SOFT);
+  }
+}
+
+/* ---------- Feuilles ---------- */
+
+/** Une seule grille de traits : un trait par bord commun à deux étiquettes, jamais deux pointillés côte à côte. */
+function gridLines(format: SheetFormat): [number, number, number, number][] {
+  const hz = new Map<string, [number, number][]>();
+  const vt = new Map<string, [number, number][]>();
+  const add = (
+    map: Map<string, [number, number][]>,
+    k: number,
+    a: number,
+    z: number,
+  ) => {
+    const key = k.toFixed(2);
+    map.set(key, [...(map.get(key) ?? []), [a, z]]);
+  };
+  for (const s of sheetSlots(format)) {
+    add(hz, s.y, s.x, s.x + s.width);
+    add(hz, s.y + s.height, s.x, s.x + s.width);
+    add(vt, s.x, s.y, s.y + s.height);
+    add(vt, s.x + s.width, s.y, s.y + s.height);
+  }
+  const out: [number, number, number, number][] = [];
+  for (const [map, horizontal] of [
+    [hz, true],
+    [vt, false],
+  ] as const)
+    for (const [key, segs] of map) {
+      segs.sort((p, q) => p[0] - q[0]);
+      let cur: [number, number] | null = null;
+      const push = (s: [number, number]) =>
+        out.push(
+          horizontal ? [s[0], +key, s[1], +key] : [+key, s[0], +key, s[1]],
+        );
+      for (const [a, z] of segs) {
+        if (cur && a <= cur[1] + 0.01) cur[1] = Math.max(cur[1], z);
+        else {
+          if (cur) push(cur);
+          cur = [a, z];
+        }
+      }
+      if (cur) push(cur);
+    }
+  return out;
+}
+
+/** Ce que porte une feuille, en mots : « Parterre, rangs A et B · Table 12 ». */
+function sheetRows(seats: LabelSeat[], words: LabelWords) {
+  const parts: { block: string; table: boolean; rows: string[] }[] = [];
+  for (const g of rowGroups(seats)) {
+    const last = parts[parts.length - 1];
+    if (last && last.block === g.block && last.table === g.table) {
+      if (!last.rows.includes(g.row)) last.rows.push(g.row);
+    } else parts.push({ block: g.block, table: g.table, rows: [g.row] });
+  }
+  return parts
+    .map((p) =>
+      p.table
+        ? words.sheetTables(p.rows)
+        : words.sheetBlockRows(p.block, p.rows),
+    )
+    .join(`${NB}· `);
+}
+
+const rangeOf = (g: RowGroup, words: LabelWords) =>
+  words.seats(g.first, g.last);
 
 /** Étiquettes de place (RG-ETIQ-03 à 06), dans l'ordre de pose déjà calculé par le cœur. */
 export async function buildLabelsPdf(o: {
@@ -321,422 +726,764 @@ export async function buildLabelsPdf(o: {
   brand: KitBrand | null;
   words: LabelWords;
   eventTitle: string | null;
+  title: string;
 }) {
-  const { pdf, fonts } = await setup();
-  const logo = await embedLogo(pdf, o.brand);
-  const sheets = paginate(o.seats, o.format);
+  const { pdf, f, page } = await setup(o.words, o.title);
+  const F = o.format;
+  const logo =
+    o.brand?.logo && o.model !== "contraste"
+      ? new Logo(pdf, o.brand.logo)
+      : null;
+  const ctx: LabelCtx = {
+    model: o.model,
+    band: o.brand?.band ?? ENCRE,
+    logo,
+    logoMode: logo
+      ? logoMode(
+          logo.logo,
+          o.model === "classique"
+            ? "band"
+            : o.model === "zone"
+              ? "color"
+              : "white",
+        )
+      : null,
+    eventTitle: o.eventTitle,
+    words: o.words,
+    f,
+    numW: o.seats.reduce(
+      (m, s) =>
+        Math.max(m, textW(s.row.name, f.notch, 1), textW(s.label, f.notch, 1)),
+      0.01,
+    ),
+    ...inset(F),
+    scale: 1,
+  };
+  const sheets = paginate(o.seats, F);
   for (const sheet of sheets) {
-    const page = pdf.addPage([210 * PT, H]);
-    if (hasSheetMarker(o.format)) {
-      const t = `${o.words.sheet} ${sheet.index}/${sheets.length} · ${sheet.rows.join(", ")}`;
-      page.drawText(t, {
-        x: o.format.marginLeft * PT + 4,
-        y: H - (o.format.marginTop * PT) / 2 - 3,
-        size: fit(
-          fonts.regular,
-          t,
-          (210 - 2 * o.format.marginLeft) * PT - 8,
-          8,
+    const c = page();
+    if (hasSheetMarker(F)) {
+      // repère de feuille : « Feuille 1/5 · Parterre, rangs A et B », dans la marge du haut, à 5 mm au moins du bord
+      // de la feuille ; réduit jusqu'à 6 points pour tenir, puis la liste des rangs se termine par « … »
+      const x =
+        F.marginLeft + Math.max(clamp(4.5, 0.075 * F.labelWidth, 8), ctx.minPX);
+      const a = `${o.words.sheet} ${sheet.index}/${sheets.length}`;
+      let b = `·${NB}${sheetRows(
+        sheet.slots.map((s) => s.seat),
+        o.words,
+      )}`;
+      const avail = 210 - 2 * x;
+      const width = (size: number) =>
+        textW(a + NB, f.textMedium, size) + textW(b, f.text, size);
+      const { ascent, descent, unitsPerEm } = f.textMedium.font;
+      const up = ascent / unitsPerEm;
+      const down = -descent / unitsPerEm;
+      const size = Math.max(
+        pt(6),
+        Math.min(
+          pt(8),
+          (pt(8) * avail) / width(pt(8)),
+          (F.marginTop - 5.3) / (up + down),
         ),
-        font: fonts.regular,
-        color: GRIS,
-      });
+      );
+      if (width(size) > avail)
+        b = ellipsize(
+          b,
+          { faces: [f.text], size },
+          avail - textW(a + NB, f.textMedium, size),
+        );
+      const y = Math.min(
+        Math.max(
+          F.marginTop / 2 + (size * capH(f.textMedium)) / 2,
+          5 + up * size,
+        ),
+        F.marginTop - 0.3 - down * size,
+      );
+      await c.text(a, x, y, size, f.textMedium, ENCRE);
+      await c.text(
+        b,
+        x + textW(a + NB, f.textMedium, size),
+        y,
+        size,
+        f.text,
+        INK_SOFT,
+      );
     }
+    if (F.cutMarks)
+      for (const [x1, y1, x2, y2] of gridLines(F))
+        c.line(x1, y1, x2, y2, {
+          stroke: INK_MUTE,
+          width: 0.2,
+          dash: [1.2, 1.2],
+        });
     for (const { slot, seat } of sheet.slots)
-      drawLabel(page, slot, seat, {
-        ...o,
-        fonts,
-        logo,
-        cutMarks: o.format.cutMarks,
-      });
+      await drawLabel(c, slot, seat, ctx);
   }
   return pdf.save();
 }
 
+/** Un bloc de texte centré dans un cadre ; null s'il n'y tient pas. */
+type TextItem = {
+  t: string;
+  face: Face;
+  size: number;
+  ink: string;
+  /** Espace au-dessus du paragraphe, après le précédent. */
+  before: number;
+};
+function textBlock(w: number, h: number, items: TextItem[]) {
+  const out: { l: string; adv: number; it: TextItem }[] = [];
+  let total = 0;
+  items.forEach((it, i) =>
+    lines(it.t, it.face, it.size, w).forEach((l, k) => {
+      const adv = out.length
+        ? (k === 0 && i > 0 ? it.before : 0) + it.size * 1.4
+        : capH(it.face) * it.size;
+      total += adv;
+      out.push({ l, adv, it });
+    }),
+  );
+  const last = items[items.length - 1]!;
+  if (
+    total + 0.3 * last.size > h ||
+    out.some(({ l, it }) => textW(l, it.face, it.size) > w + 0.01)
+  )
+    return null;
+  return { out, total };
+}
+async function drawBlock(
+  c: Canvas,
+  x0: number,
+  y0: number,
+  h: number,
+  b: NonNullable<ReturnType<typeof textBlock>>,
+) {
+  let y = y0 + (h - b.total) / 2;
+  for (const { l, adv, it } of b.out) {
+    y += adv;
+    await c.text(l, x0, y, it.size, it.face, it.ink);
+  }
+}
+
 /** Page test d'alignement : les contours des étiquettes, à imprimer sur papier normal et à superposer à une planche. */
-export async function buildTestPagePdf(format: SheetFormat, words: LabelWords) {
-  const { pdf, fonts } = await setup();
-  const page = pdf.addPage([210 * PT, H]);
-  sheetSlots(format).forEach((s, i) => {
-    const { x, y, w, h } = box(s);
-    page.drawRectangle({
-      x,
-      y,
-      width: w,
-      height: h,
-      borderColor: CHARBON,
-      borderWidth: 0.6,
-      borderDashArray: [4, 3],
-    });
-    page.drawText(String(i + 1), {
-      x: x + w / 2 - 6,
-      y: y + h / 2 - 6,
-      size: 14,
-      font: fonts.display,
-      color: FILET,
-    });
-  });
-  const help = words.testHelp;
-  page.drawText(words.testTitle, {
-    x: 30,
-    y: H / 2 + 10,
-    size: 16,
-    font: fonts.display,
-    color: CHARBON,
-    opacity: 0.85,
-  });
-  page.drawText(help, {
-    x: 30,
-    y: H / 2 - 10,
-    size: fit(fonts.regular, help, 150 * PT, 10),
-    font: fonts.regular,
-    color: CHARBON,
-  });
+export async function buildTestPagePdf(
+  format: SheetFormat,
+  words: LabelWords,
+  formatName: string,
+) {
+  const { pdf, f, page } = await setup(words, words.testTitle);
+  const c = page();
+  const slots = sheetSlots(format);
+  for (const [x1, y1, x2, y2] of gridLines(format))
+    c.line(x1, y1, x2, y2, { stroke: INK_MUTE, width: 0.3, dash: [2, 1.5] });
+  // le titre et le format dans le cadre 1, la consigne dans le cadre 2 : aucun texte sur un trait, ni à moins de 5 mm
+  // du bord de la feuille
+  const name = formatName.replace(/ (?=×)|(?<=×) | (?=mm\b)/g, NB);
+  const pad = Math.min(5, format.labelWidth * 0.08);
+  const frame = (i: number) => {
+    const s = slots[i]!;
+    const l = Math.max(pad, 5 - s.x);
+    const r = Math.max(pad, 5 - (210 - s.x - s.width));
+    const t = Math.max(pad, 5 - s.y);
+    const b = Math.max(pad, 5 - (297 - s.y - s.height));
+    return { x: s.x + l, y: s.y + t, w: s.width - l - r, h: s.height - t - b };
+  };
+  const title = (k: number): TextItem[] => [
+    {
+      t: words.testTitle,
+      face: f.headline,
+      size: pt(13) * k,
+      ink: ENCRE,
+      before: 0,
+    },
+    { t: name, face: f.textMedium, size: pt(8.5) * k, ink: ENCRE, before: 1.4 },
+  ];
+  const help = (k: number): TextItem[] => [
+    {
+      t: words.testHelp,
+      face: f.text,
+      size: pt(8.5) * k,
+      ink: INK_SOFT,
+      before: 0,
+    },
+    {
+      t: words.testEdge,
+      face: f.text,
+      size: pt(8.5) * k,
+      ink: INK_SOFT,
+      before: 1.4,
+    },
+  ];
+  const SCALES = [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6];
+  const f1 = frame(0);
+  const f2 = slots.length > 1 ? frame(1) : null;
+  let one: ReturnType<typeof textBlock> = null;
+  let two: ReturnType<typeof textBlock> = null;
+  for (const k of SCALES) {
+    if (f2) {
+      one = textBlock(f1.w, f1.h, title(k));
+      two = textBlock(f2.w, f2.h, help(k));
+    } else one = textBlock(f1.w, f1.h, [...title(k), ...help(k)]); // une seule étiquette par feuille : tout dans son cadre
+    if (one && (two || !f2)) break;
+  }
+  // des cadres trop petits (grille personnalisée) : tout le texte au-dessus de la grille, s'il tient dans la marge
+  let above: ReturnType<typeof textBlock> = null;
+  const ax = Math.max(format.marginLeft, 5);
+  if (!one || (f2 && !two))
+    for (const k of SCALES) {
+      above = textBlock(210 - 2 * ax, format.marginTop - 6.5, [
+        ...title(k),
+        ...help(k),
+      ]);
+      if (above) break;
+    }
+  const number = (i: number) =>
+    c.text(
+      String(i + 1),
+      slots[i]!.x + format.labelWidth / 2,
+      slots[i]!.y + format.labelHeight / 2 + (capH(f.textMedium) * pt(12)) / 2,
+      pt(12),
+      f.textMedium,
+      INK_SOFT,
+      "middle",
+    );
+  if (above) {
+    await drawBlock(c, ax, 5, format.marginTop - 6.5, above);
+    for (let i = 0; i < slots.length; i++) await number(i);
+    return pdf.save();
+  }
+  // sinon, un cadre trop petit pour son texte garde son numéro
+  if (one) await drawBlock(c, f1.x, f1.y, f1.h, one);
+  else await number(0);
+  if (f2) {
+    if (two) await drawBlock(c, f2.x, f2.y, f2.h, two);
+    else await number(1);
+  }
+  for (let i = 2; i < slots.length; i++) await number(i);
   return pdf.save();
 }
 
-type Zone = { name: string; color: string };
+/* ---------- Guide de pose (A4, millimètres) ---------- */
 
-/** Guide de pose (RG-ETIQ-06 et 07) : démarrage, plan de pose, liste de contrôle, feuille de route, panneaux de rang et de zone. */
+const GM = 18;
+/** Fond qui porte le plan de pose : le gris clair de la charte. */
+const GROUND = SURFACE;
+
+type Guide = {
+  f: Faces;
+  words: LabelWords;
+  logo: Logo | null;
+  logoMode: LogoMode | null;
+  subtitle: string;
+};
+
+/** Le logo sur le blanc d'une page du guide, de `maxH` mm de haut et `maxW` de large au plus ; sa largeur. */
+function guideLogoW(g: Guide, maxH: number, maxW: number) {
+  return g.logo && g.logoMode ? Math.min(maxH * g.logo.ratio, maxW) : 0;
+}
+async function guideLogo(
+  c: Canvas,
+  g: Guide,
+  x: number,
+  y: number,
+  lw: number,
+) {
+  if (!g.logo || !g.logoMode || !lw) return;
+  const lh = lw / g.logo.ratio;
+  await g.logo.draw(c, g.logoMode, x, y, lw, lh, lw, 0.2 * lh);
+}
+
+async function guideHeader(c: Canvas, g: Guide, title: string) {
+  const lw = guideLogoW(g, 12, 46);
+  const room = 174 - (lw ? lw + 6 : 0);
+  await c.text(
+    title,
+    GM,
+    30,
+    fitSize(title, g.f.headline, room, pt(24)),
+    g.f.headline,
+    ENCRE,
+  );
+  const sub = fitSize(g.subtitle, g.f.text, room, pt(10));
+  const subSize = Math.max(pt(7), sub);
+  await c.text(
+    ellipsize(g.subtitle, { faces: [g.f.text], size: subSize }, room),
+    GM,
+    38,
+    subSize,
+    g.f.text,
+    INK_SOFT,
+  );
+  await guideLogo(c, g, 210 - GM - lw, 20, lw);
+  c.rect(GM, 45, 210 - 2 * GM, 0.25, { fill: LINE });
+}
+
+async function stepChip(c: Canvas, g: Guide, i: number, x: number, y: number) {
+  c.rect(x, y, 8, 8, { fill: SURFACE_2, r: 2.6 });
+  await c.text(
+    String(i),
+    x + 4,
+    y + 4 + (capH(g.f.textMedium) * pt(11)) / 2,
+    pt(11),
+    g.f.textMedium,
+    ENCRE,
+    "middle",
+  );
+}
+
+type Plan = {
+  seats: LabelSeat[];
+  focus: { x: number; y: number } | null;
+};
+
+/** Plan de pose en petit : les places à leurs vraies positions, la scène, et au besoin les rangs et les tables. */
+async function miniPlan(
+  c: Canvas,
+  g: Guide,
+  plan: Plan,
+  box: { x: number; y: number; w: number; h: number },
+  o: {
+    highlight?: Set<string>;
+    color?: string;
+    names?: boolean;
+    ground?: string;
+    stage?: number;
+  },
+) {
+  const placed = plan.seats.filter((s) => s.x !== null && s.y !== null);
+  if (!placed.length) return;
+  const xs = placed.map((s) => s.x!).concat(plan.focus ? [plan.focus.x] : []);
+  const ys = placed.map((s) => s.y!).concat(plan.focus ? [plan.focus.y] : []);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const spanX = Math.max(1, Math.max(...xs) - minX);
+  const spanY = Math.max(1, Math.max(...ys) - minY);
+  const k = Math.min(box.w / spanX, box.h / spanY);
+  const ox = box.x + (box.w - spanX * k) / 2;
+  const oy = box.y + (box.h - spanY * k) / 2;
+  const px = (v: number) => ox + (v - minX) * k;
+  const py = (v: number) => oy + (v - minY) * k;
+  const r = Math.max(0.55, Math.min(1.3, k * 5));
+  for (const s of placed) {
+    if (o.highlight) {
+      c.circle(px(s.x!), py(s.y!), r, {
+        fill: o.highlight.has(s.id) ? o.color! : LINE_STRONG,
+      });
+      continue;
+    }
+    // une pastille trop pâle pour le fond (un jaune) prend un liseré plus foncé de sa teinte
+    const edge = edgeOn(s.category.color, o.ground ?? WHITE);
+    c.circle(px(s.x!), py(s.y!), edge ? r - 0.15 : r, {
+      fill: s.category.color,
+      ...(edge ? { stroke: edge, width: 0.3 } : {}),
+    });
+  }
+  if (plan.focus) {
+    const st = Math.max(pt(7), o.stage ?? pt(8));
+    const stw = textW(g.words.stage, g.f.textMedium, st) + st * 1.6;
+    const sth = st * 1.9;
+    const fx = px(plan.focus.x);
+    const fy = py(plan.focus.y);
+    c.rect(fx - stw / 2, fy - sth / 2, stw, sth, { fill: ENCRE, r: sth / 2 });
+    await c.text(
+      g.words.stage,
+      fx,
+      fy + (capH(g.f.textMedium) * st) / 2,
+      st,
+      g.f.textMedium,
+      WHITE,
+      "middle",
+    );
+  }
+  if (!o.names) return;
+  const lab = pt(7);
+  const lc = (capH(g.f.textMedium) * lab) / 2;
+  const groups = new Map<string, LabelSeat[]>();
+  for (const s of placed) {
+    const key = `${s.block.name}\u0000${s.row.name}`;
+    groups.set(key, [...(groups.get(key) ?? []), s]);
+  }
+  for (const seats of groups.values()) {
+    const cx = px(seats.reduce((a, s) => a + s.x!, 0) / seats.length);
+    const cy = py(seats.reduce((a, s) => a + s.y!, 0) / seats.length);
+    const first = seats[0]!;
+    if (first.row.table) {
+      // le numéro de la table en son centre, et le numéro de sa première place devant elle : on sait par où commencer
+      await c.text(
+        first.row.name,
+        cx,
+        cy + lc,
+        lab,
+        g.f.textMedium,
+        ENCRE,
+        "middle",
+      );
+      const dx = px(first.x!) - cx;
+      const dy = py(first.y!) - cy;
+      const d = Math.hypot(dx, dy) || 1;
+      await c.text(
+        first.label,
+        px(first.x!) + (dx / d) * (r + 1.8),
+        py(first.y!) + (dy / d) * (r + 1.8) + lc,
+        lab,
+        g.f.textMedium,
+        INK_SOFT,
+        "middle",
+      );
+      continue;
+    }
+    // la lettre du rang devant sa première place, du côté où le rang commence
+    let dx = px(first.x!) - cx;
+    let dy = py(first.y!) - cy;
+    const d = Math.hypot(dx, dy);
+    if (seats.length < 2 || d < 0.01) [dx, dy] = [-1, 0];
+    else [dx, dy] = [dx / d, dy / d];
+    const tx = px(first.x!) + dx * (r + 1.6);
+    const ty = py(first.y!) + dy * (r + 1.6);
+    const anchor: Anchor =
+      Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "end" : "start") : "middle";
+    const yOff = anchor === "middle" ? (dy > 0 ? 2 * lc : 0) : lc;
+    await c.text(
+      first.row.name,
+      tx,
+      ty + yOff,
+      lab,
+      g.f.textMedium,
+      INK_SOFT,
+      anchor,
+    );
+  }
+}
+
+/** Guide de pose (RG-ETIQ-06 et 07) : démarrage, plan de pose et chaises par rang, feuille de route, panneaux. */
 export async function buildGuidePdf(o: {
   seats: LabelSeat[];
   format: SheetFormat;
   brand: KitBrand | null;
   words: LabelWords;
+  /** Nom de l'événement. */
   title: string;
   focus: { x: number; y: number } | null;
   zones: Zone[];
   zoneShape: "rond" | "rectangle";
 }) {
-  const { pdf, fonts } = await setup();
-  const logo = await embedLogo(pdf, o.brand);
-  const W = 210 * PT,
-    M = 18 * PT;
-  const accent = hex(o.brand?.primary ?? PALETTE.charbon);
+  const w = o.words;
+  const { pdf, f, page } = await setup(w, `${w.guideTitle} · ${o.title}`);
+  const logo = o.brand?.logo ? new Logo(pdf, o.brand.logo) : null;
+  const g: Guide = {
+    f,
+    words: w,
+    logo,
+    logoMode: logo ? logoMode(logo.logo, "white") : null,
+    subtitle: o.brand ? `${o.title} · ${o.brand.name}` : o.title,
+  };
+  const band = o.brand?.band ?? ENCRE;
   const sheets = paginate(o.seats, o.format);
   const counts = chairCounts(o.seats);
-  const header = (page: PDFPage, title: string) => {
-    page.drawRectangle({
-      x: 0,
-      y: H - 10 * PT,
-      width: W,
-      height: 10 * PT,
-      color: accent,
-    });
-    if (logo)
-      drawLogo(page, logo, W - M - 40 * PT, H - 32 * PT, 40 * PT, 16 * PT);
-    page.drawText(title, {
-      x: M,
-      y: H - 30 * PT,
-      size: fit(fonts.display, title, W - 2 * M - 45 * PT, 22),
-      font: fonts.display,
-      color: CHARBON,
-    });
-    page.drawText(o.title, {
-      x: M,
-      y: H - 38 * PT,
-      size: 10,
-      font: fonts.regular,
-      color: GRIS,
-    });
-  };
-  const para = (
-    page: PDFPage,
-    text: string,
-    x: number,
-    y: number,
-    width: number,
-    size: number,
-    font = fonts.regular,
-  ) => {
-    const words = text.split(" ");
-    let line = "",
-      yy = y;
-    for (const w of words) {
-      const next = line ? `${line} ${w}` : w;
-      if (font.widthOfTextAtSize(next, size) > width && line) {
-        page.drawText(line, { x, y: yy, size, font, color: CHARBON });
-        yy -= size * 1.45;
-        line = w;
-      } else line = next;
-    }
-    if (line) page.drawText(line, { x, y: yy, size, font, color: CHARBON });
-    return yy - size * 1.45;
-  };
+  const plan: Plan = { seats: o.seats, focus: o.focus };
+  const placed = o.seats.some((s) => s.x !== null && s.y !== null);
 
-  // 1. démarrage
-  let page = pdf.addPage([W, H]);
-  header(page, o.words.guideTitle);
-  let y = H - 60 * PT;
-  [o.words.stepPrint, o.words.stepTest, o.words.stepOrder].forEach((t, i) => {
-    page.drawCircle({ x: M + 9, y: y + 4, size: 9, color: accent });
-    page.drawText(String(i + 1), {
-      x: M + 6,
-      y: y,
-      size: 11,
-      font: fonts.display,
-      color: o.brand?.primaryInk ? hex(o.brand.primaryInk) : rgb(1, 1, 1),
-    });
-    y = para(page, t, M + 26, y, W - 2 * M - 26, 11) - 8;
-  });
-  y =
-    para(
-      page,
-      o.words.summary(o.seats.length, sheets.length, counts.total),
-      M,
-      y - 6,
-      W - 2 * M,
-      12,
-      fonts.semibold,
-    ) - 10;
-  para(page, o.words.floorAdvice, M, y, W - 2 * M, 10);
-
-  // 2. plan de pose : les places à leurs vraies positions, la scène, le nom des rangs
-  const placed = o.seats.filter((s) => s.x !== null && s.y !== null);
-  const drawMiniPlan = (
-    pg: PDFPage,
-    x0: number,
-    y0: number,
-    w: number,
-    h: number,
-    highlight: Set<string> | null,
-  ) => {
-    if (!placed.length) return;
-    const xs = placed.map((s) => s.x!).concat(o.focus ? [o.focus.x] : []),
-      ys = placed.map((s) => s.y!).concat(o.focus ? [o.focus.y] : []);
-    const minX = Math.min(...xs),
-      maxX = Math.max(...xs),
-      minY = Math.min(...ys),
-      maxY = Math.max(...ys);
-    const k = Math.min(
-      w / Math.max(1, maxX - minX),
-      h / Math.max(1, maxY - minY),
-    );
-    const px = (v: number) => x0 + (v - minX) * k,
-      py = (v: number) => y0 + h - (v - minY) * k;
-    const r = Math.max(0.8, Math.min(3, k * 6));
-    for (const s of placed)
-      pg.drawCircle({
-        x: px(s.x!),
-        y: py(s.y!),
-        size: r,
-        color: highlight
-          ? highlight.has(s.id)
-            ? accent
-            : FILET
-          : hex(s.category.color, GRIS),
-      });
-    if (o.focus) {
-      pg.drawRectangle({
-        x: px(o.focus.x) - 30,
-        y: py(o.focus.y) - 6,
-        width: 60,
-        height: 12,
-        color: CHARBON,
-      });
-      pg.drawText(o.words.stage.toUpperCase(), {
-        x:
-          px(o.focus.x) -
-          fonts.semibold.widthOfTextAtSize(o.words.stage.toUpperCase(), 7) / 2,
-        y: py(o.focus.y) - 3,
-        size: 7,
-        font: fonts.semibold,
-        color: rgb(1, 1, 1),
-      });
-    }
-    if (!highlight) {
-      const seen = new Set<string>();
-      for (const s of placed) {
-        const key = `${s.block.name}|${s.row.name}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        pg.drawText(s.row.name, {
-          x: px(s.x!) - 10,
-          y: py(s.y!) - 3,
-          size: 6,
-          font: fonts.semibold,
-          color: CHARBON,
-        });
-      }
-    }
-  };
-  page = pdf.addPage([W, H]);
-  header(page, o.words.placementTitle);
-  drawMiniPlan(page, M, H - 60 * PT - 150 * PT, W - 2 * M, 150 * PT, null);
-  // 3. liste de contrôle : chaises par rang et au total
-  y = H - 60 * PT - 165 * PT;
-  page.drawText(o.words.checklistTitle, {
-    x: M,
-    y,
-    size: 13,
-    font: fonts.display,
-    color: CHARBON,
-  });
-  y -= 18;
-  for (const r of counts.rows) {
-    if (y < 20 * PT) {
-      page = pdf.addPage([W, H]);
-      header(page, o.words.checklistTitle);
-      y = H - 55 * PT;
-    }
-    page.drawRectangle({
-      x: M,
-      y: y - 2,
-      width: 8,
-      height: 8,
-      borderColor: CHARBON,
-      borderWidth: 0.8,
-    });
-    page.drawText(`${r.block} · ${r.row}`, {
-      x: M + 16,
-      y,
-      size: 10,
-      font: fonts.regular,
-      color: CHARBON,
-    });
-    const c = `${r.chairs} ${o.words.chairs}`;
-    page.drawText(c, {
-      x: W - M - fonts.semibold.widthOfTextAtSize(c, 10),
-      y,
-      size: 10,
-      font: fonts.semibold,
-      color: CHARBON,
-    });
-    y -= 15;
+  // 1. démarrage : le résumé, les trois étapes dans l'ordre des gestes (la page test d'abord), le conseil pour le sol
+  let c = page();
+  await guideHeader(c, g, w.guideTitle);
+  let y = 60;
+  for (const l of lines(
+    w.summary(o.seats.length, sheets.length, counts.total),
+    f.headline,
+    pt(16),
+    174,
+  )) {
+    await c.text(l, GM, y, pt(16), f.headline, ENCRE);
+    y += pt(16) * 1.3;
   }
-  const t = `${o.words.total} : ${counts.total} ${o.words.chairs}`;
-  page.drawText(t, {
-    x: W - M - fonts.display.widthOfTextAtSize(t, 12),
-    y: y - 4,
-    size: 12,
-    font: fonts.display,
-    color: CHARBON,
+  y += 8;
+  for (const [i, t] of [w.stepTest, w.stepPrint, w.stepOrder].entries()) {
+    await stepChip(c, g, i + 1, GM, y - 5.4);
+    const ls = lines(t, f.text, pt(11), 174 - 13);
+    for (const [k, l] of ls.entries())
+      await c.text(l, GM + 13, y + k * pt(11) * 1.45, pt(11), f.text, ENCRE);
+    y += Math.max(8, ls.length * pt(11) * 1.45) + 6;
+  }
+  y += 2;
+  const adv = lines(w.floorAdvice, f.text, pt(10), 174 - 12);
+  c.rect(GM, y, 174, 12 + (adv.length - 1) * pt(10) * 1.45 + 2, {
+    fill: SURFACE,
+    r: 4,
   });
+  for (const [k, l] of adv.entries())
+    await c.text(
+      l,
+      GM + 6,
+      y + 8 + k * pt(10) * 1.45,
+      pt(10),
+      f.text,
+      INK_SOFT,
+    );
 
-  // 4. feuille de route : chaque feuille d'étiquettes, ses rangs et son mini-plan (6 par page)
-  sheets.forEach((sheet, i) => {
-    if (i % 6 === 0) {
-      page = pdf.addPage([W, H]);
-      header(page, o.words.roadmapTitle);
-    }
-    const col = i % 2,
-      line = Math.floor((i % 6) / 2);
-    const cw = (W - 2 * M - 10) / 2,
-      ch = 72 * PT;
-    const cx = M + col * (cw + 10),
-      cy = H - 50 * PT - (line + 1) * (ch + 6);
-    page.drawRectangle({
-      x: cx,
-      y: cy,
-      width: cw,
-      height: ch,
-      borderColor: FILET,
-      borderWidth: 0.8,
-    });
-    const first = sheet.slots[0]!.seat,
-      last = sheet.slots[sheet.slots.length - 1]!.seat;
-    page.drawText(`${o.words.sheet} ${sheet.index}`, {
-      x: cx + 8,
-      y: cy + ch - 18,
-      size: 13,
-      font: fonts.display,
-      color: CHARBON,
-    });
-    para(
-      page,
-      `${sheet.rows.join(", ")} · ${o.words.seatsRange(`${first.row.name}${first.label}`, `${last.row.name}${last.label}`)}`,
-      cx + 8,
-      cy + ch - 32,
-      cw - 16,
-      8.5,
-    );
-    drawMiniPlan(
-      page,
-      cx + 8,
-      cy + 6,
-      cw - 16,
-      ch - 50,
-      new Set(sheet.slots.map((x) => x.seat.id)),
-    );
-  });
-
-  // 5. panneaux de rang : deux par feuille A4, à poser au bout de chaque rang
-  counts.rows.forEach((r, i) => {
-    if (i % 2 === 0) page = pdf.addPage([W, H]);
-    const yy = i % 2 === 0 ? H / 2 : 0;
-    const rowSeats = o.seats.filter(
-      (s) => s.block.name === r.block && s.row.name === r.row,
-    );
-    page.drawLine({
-      start: { x: 10, y: H / 2 },
-      end: { x: W - 10, y: H / 2 },
-      thickness: 0.4,
-      color: FILET,
-      dashArray: [4, 4],
-    });
-    const big = `${(rowSeats[0]?.row.table ? o.words.table : o.words.row).toUpperCase()} ${r.row}`;
-    page.drawText(big, {
-      x: M,
-      y: yy + H / 4 - 10,
-      size: fit(fonts.display, big, W - 2 * M, 96),
-      font: fonts.display,
-      color: CHARBON,
-    });
-    page.drawText(
-      `${r.block} · ${o.words.seatsRange(rowSeats[0]?.label ?? "", rowSeats[rowSeats.length - 1]?.label ?? "")}`,
+  // 2. plan de pose, avec la lettre de chaque rang, le numéro de chaque table et sa place 1, puis les chaises par rang ;
+  // une salle sans plan commence directement par les chaises par rang
+  c = page();
+  await guideHeader(c, g, placed ? w.placementTitle : w.checklistTitle);
+  y = 54;
+  if (placed) {
+    c.rect(GM, 54, 174, 100, { fill: GROUND, r: 4 });
+    await miniPlan(
+      c,
+      g,
+      plan,
+      { x: GM + 10, y: 60, w: 154, h: 88 },
       {
-        x: M,
-        y: yy + H / 4 - 50,
-        size: 18,
-        font: fonts.semibold,
-        color: GRIS,
+        names: true,
+        ground: GROUND,
       },
     );
-    if (logo)
-      drawLogo(page, logo, W - M - 50 * PT, yy + 14 * PT, 50 * PT, 18 * PT);
-  });
-
-  // 6. panneaux de zone : une feuille A4 par bloc, ronde ou rectangulaire, à la couleur de la zone
-  for (const z of o.zones) {
-    page = pdf.addPage([W, H]);
-    const color = hex(z.color),
-      ink = inkOn(z.color);
-    if (o.zoneShape === "rond")
-      page.drawCircle({ x: W / 2, y: H / 2 + 20, size: 95 * PT, color });
-    else
-      page.drawRectangle({
-        x: M,
-        y: 60 * PT,
-        width: W - 2 * M,
-        height: H - 120 * PT,
-        color,
+    // légende des catégories du plan
+    const cats = new Map<string, string>();
+    for (const s of o.seats)
+      if (!cats.has(s.category.name))
+        cats.set(s.category.name, s.category.color);
+    let lx = GM;
+    let ly = 163;
+    for (const [name, color] of cats) {
+      const tw = textW(name, f.text, pt(9));
+      if (lx > GM && lx + 4 + tw > 210 - GM) {
+        lx = GM;
+        ly += 6;
+      }
+      const e = edgeOn(color, WHITE);
+      c.circle(lx + 1.3, ly, e ? 1.15 : 1.3, {
+        fill: color,
+        ...(e ? { stroke: e, width: 0.3 } : {}),
       });
-    const name = z.name.toUpperCase();
-    page.drawText(name, {
-      x:
-        W / 2 -
-        fonts.display.widthOfTextAtSize(
-          name,
-          fit(fonts.display, name, 150 * PT, 72),
-        ) /
-          2,
-      y: H / 2,
-      size: fit(fonts.display, name, 150 * PT, 72),
-      font: fonts.display,
-      color: ink,
+      await c.text(
+        name,
+        lx + 4,
+        ly + (capH(f.text) * pt(9)) / 2,
+        pt(9),
+        f.text,
+        INK_SOFT,
+      );
+      lx += 4 + tw + 8;
+    }
+    y = ly + 19;
+  }
+  const colB = GM + 9;
+  const colR = GM + 70;
+  const colN = 210 - GM;
+  const hs = pt(9);
+  const rs = pt(10);
+  const heads = async (title: boolean) => {
+    if (title) {
+      await c.text(w.checklistTitle, GM, y, pt(15), f.headline, ENCRE);
+      y += 8;
+    }
+    const hy = y + 4 + (capH(f.textMedium) * hs) / 2;
+    await c.text(w.block, colB, hy, hs, f.textMedium, INK_SOFT);
+    await c.text(w.row, colR, hy, hs, f.textMedium, INK_SOFT);
+    await c.text(w.chairsColumn, colN, hy, hs, f.textMedium, INK_SOFT, "end");
+    y += 8;
+    c.rect(GM, y - 0.125, 174, 0.25, { fill: LINE });
+  };
+  await heads(placed);
+  const BOTTOM = 297 - GM;
+  for (const r of counts.rows) {
+    if (y + 7.2 > BOTTOM) {
+      // la liste continue sur une autre page, qui porte son titre
+      c = page();
+      await guideHeader(c, g, w.checklistTitle);
+      y = 54;
+      await heads(false);
+    }
+    const mid = y + 3.6;
+    const base = mid + (capH(f.text) * rs) / 2;
+    // case à cocher : contour à 3,65:1, visible même en mode économie d'encre
+    c.rect(GM + 0.2, mid - 1.9, 3.8, 3.8, {
+      stroke: INK_MUTE,
+      width: 0.35,
+      r: 1,
     });
-    page.drawText(o.words.zone.toUpperCase(), {
-      x:
-        W / 2 -
-        fonts.semibold.widthOfTextAtSize(o.words.zone.toUpperCase(), 16) / 2,
-      y: H / 2 + 80,
-      size: 16,
-      font: fonts.semibold,
-      color: ink,
+    await c.text(
+      r.block,
+      colB,
+      base,
+      fitSize(r.block, f.text, colR - colB - 4, rs),
+      f.text,
+      ENCRE,
+    );
+    const rowName = r.table ? w.tableNamed(r.row) : r.row;
+    const count = String(r.chairs);
+    await c.text(
+      rowName,
+      colR,
+      base,
+      fitSize(rowName, f.text, colN - colR - textW(count, f.text, rs) - 6, rs),
+      f.text,
+      ENCRE,
+    );
+    await c.text(count, colN, base, rs, f.text, ENCRE, "end");
+    y += 7.2;
+    c.rect(GM, y - 0.125, 174, 0.25, { fill: LINE });
+  }
+  if (y + 10 > 297 - 12) {
+    c = page();
+    await guideHeader(c, g, w.checklistTitle);
+    y = 54;
+  }
+  const ts = pt(11);
+  const tb = y + 5 + (capH(f.textMedium) * ts) / 2;
+  await c.text(w.total, colB, tb, ts, f.textMedium, ENCRE);
+  await c.text(
+    w.chairsCount(counts.total),
+    colN,
+    tb,
+    ts,
+    f.textMedium,
+    ENCRE,
+    "end",
+  );
+
+  // 3. feuille de route : chaque feuille d'étiquettes, ses rangs et ses places, surlignés sur le plan (6 par page ;
+  // sans plan, des cartes plus basses, 8 par page)
+  const cw = (174 - 6) / 2;
+  const ch = placed ? 72 : 50;
+  const perPage = placed ? 6 : 8;
+  for (const [i, sheet] of sheets.entries()) {
+    if (i % perPage === 0) {
+      c = page();
+      await guideHeader(c, g, w.roadmapTitle);
+    }
+    const cx = GM + (i % 2) * (cw + 6);
+    const cy = 54 + Math.floor((i % perPage) / 2) * (ch + 6);
+    c.rect(cx + 0.125, cy + 0.125, cw - 0.25, ch - 0.25, {
+      stroke: LINE,
+      width: 0.25,
+      r: 4,
     });
-    if (logo)
-      drawLogo(page, logo, W / 2 - 25 * PT, H / 2 - 70 * PT, 50 * PT, 20 * PT);
-    para(page, o.words.floorAdvice, M, 30 * PT, W - 2 * M, 8);
+    await c.text(
+      `${w.sheet} ${sheet.index}`,
+      cx + 6,
+      cy + 12,
+      pt(15),
+      f.headline,
+      ENCRE,
+    );
+    // un rang par ligne avec ses places (« Parterre, rang A : places 1 à 12 », « Table 12 : places 1 à 4 ») ; au-delà
+    // de trois rangs, les rangs en une phrase : le plan montre le reste ; un texte plus long que la carte finit par « … »
+    const seats = sheet.slots.map((s) => s.seat);
+    const groups = rowGroups(seats);
+    const texts =
+      groups.length <= 3
+        ? groups.map((gr) =>
+            gr.table
+              ? w.tableSeats(gr.row, rangeOf(gr, w))
+              : w.rowSeats(gr.block, gr.row, rangeOf(gr, w)),
+          )
+        : [sheetRows(seats, w)];
+    let ty = cy + 19.5;
+    const lh = pt(9) * 1.45;
+    let all = texts.flatMap((t) => lines(t, f.text, pt(9), cw - 12));
+    const most = Math.floor((ch - 24.5) / lh) + 1;
+    if (all.length > most)
+      all = [
+        ...all.slice(0, most - 1),
+        ellipsize(
+          `${all[most - 1]} ${all[most]}`,
+          { faces: [f.text], size: pt(9) },
+          cw - 12,
+        ),
+      ];
+    for (const l of all) {
+      await c.text(l, cx + 6, ty, pt(9), f.text, INK_SOFT);
+      ty += lh;
+    }
+    const planTop = Math.max(cy + 36, ty + 2);
+    if (placed && cy + ch - 6 - planTop >= 8)
+      await miniPlan(
+        c,
+        g,
+        plan,
+        { x: cx + 6, y: planTop, w: cw - 12, h: cy + ch - 6 - planTop },
+        {
+          highlight: new Set(seats.map((s) => s.id)),
+          color: band,
+          stage: pt(7),
+        },
+      );
+  }
+
+  // 4. panneaux de rang : deux par feuille A4, à poser au bout de chaque rang
+  for (const [i, r] of counts.rows.entries()) {
+    if (i % 2 === 0) {
+      c = page();
+      c.line(8, 148.5, 202, 148.5, {
+        stroke: INK_MUTE,
+        width: 0.25,
+        dash: [2, 2],
+      });
+    }
+    const y0 = (i % 2) * 148.5;
+    await c.text(
+      r.table ? w.table : w.row,
+      GM,
+      y0 + 34,
+      pt(28),
+      f.textMedium,
+      INK_SOFT,
+    );
+    const size = Math.min(
+      70 / capH(f.notch),
+      fitSize(r.row, f.notch, 174, 999),
+    );
+    await c.text(r.row, GM - 0.06 * size, y0 + 112, size, f.notch, ENCRE);
+    const lw = guideLogoW(g, 12, 46);
+    const line = `${r.block}, ${rangeOf(r, w)}`;
+    await c.text(
+      line,
+      GM,
+      y0 + 128,
+      fitSize(line, f.text, 174 - (lw ? lw + 6 : 0), pt(16)),
+      f.text,
+      INK_SOFT,
+    );
+    if (lw) await guideLogo(c, g, 210 - GM - lw, y0 + 128 - 12 + 1, lw);
+  }
+
+  // 5. panneaux de zone : une feuille A4 par bloc, ronde ou rectangulaire, à la couleur de la zone ; affichés au
+  // public, ils ne portent que ce qui sert au public (le conseil pour le sol reste dans le guide)
+  const zoneLogo = logo ? logoMode(logo.logo, "color") : null;
+  for (const zone of o.zones) {
+    c = page();
+    const z = zoneFill(zone.color ?? ENCRE);
+    if (o.zoneShape === "rond")
+      c.circle(105, 148.5, 84, { fill: z.background });
+    else c.rect(GM, 48.5, 174, 200, { fill: z.background, r: 12 });
+    const cy = 148.5;
+    await c.text(w.zone, 105, cy - 22, pt(18), f.textMedium, z.ink, "middle");
+    const size = fitSize(zone.name, f.headlineMedium, 128, pt(64));
+    await c.text(
+      zone.name,
+      105,
+      cy + (capH(f.headlineMedium) * size) / 2,
+      size,
+      f.headlineMedium,
+      z.ink,
+      "middle",
+    );
+    if (logo && zoneLogo) {
+      const chH = 16;
+      const lw = Math.min(chH * 0.66 * logo.ratio, 60);
+      const chW = lw + chH * 0.3;
+      await logo.draw(
+        c,
+        zoneLogo,
+        105 - chW / 2,
+        cy + 22,
+        chW,
+        chH,
+        lw,
+        chH * 0.24,
+      );
+    }
   }
   return pdf.save();
 }

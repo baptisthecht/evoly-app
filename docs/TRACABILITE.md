@@ -2,7 +2,7 @@
 
 État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (394 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 228 · fait : 156 · partiel : 1 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 232 · fait : 152 · partiel : 1 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -375,11 +375,11 @@
 | RG-ETIQ-01 | P2 | ouvert à toutes les organisations depuis le 13 décembre 2026 ; généré à partir du plan de l'événement, sans ressaisie : | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | RG-ETIQ-02 | P2 | formats : planches d'autocollants de 24 (3 × 8, 70 × 37 mm), 21 (3 × 7, 63,5 × 38,1 mm) et 8 (2 × 4, 105 × 74 mm) étique | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | RG-ETIQ-03 | P2 | contenu : rang et place en très grand, lisibles dans une salle sombre ; nom du bloc ; logo et couleurs de l'organisation | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
-| RG-ETIQ-04 | P2 | modèles au choix, avec un aperçu avant le téléchargement : Classique, Contraste (noir sur blanc), Couleur de zone (bande | fait | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
+| RG-ETIQ-04 | P2 | modèles au choix, avec un aperçu avant le téléchargement : Classique, Contraste (noir sur blanc), Couleur de zone (bande | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | RG-ETIQ-05 | P2 | ordre de pose : bloc par bloc, rang par rang, places dans leur ordre réel sur le rang (positions du plan), de gauche à d | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
-| RG-ETIQ-06 | P2 | deux fichiers pour ne jamais changer de papier en cours d'impression : « Étiquettes » (planches) et « Guide de pose » (p | fait | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
-| RG-ETIQ-07 | P2 | sol : le panneau de zone se colle aux murs et aux portes ; pour le sol, le guide conseille un support adapté (vinyle ant | fait | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
-| RG-ETIQ-08 | P2 | mots fixes (Rang, Place, Zone, Table, Réservé…) dans la langue de l'événement, parmi les 7 langues. | fait | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
+| RG-ETIQ-06 | P2 | deux fichiers pour ne jamais changer de papier en cours d'impression : « Étiquettes » (planches) et « Guide de pose » (p | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
+| RG-ETIQ-07 | P2 | sol : le panneau de zone se colle aux murs et aux portes ; pour le sol, le guide conseille un support adapté (vinyle ant | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
+| RG-ETIQ-08 | P2 | mots fixes (Rang, Place, Zone, Table, Réservé…) dans la langue de l'événement, parmi les 7 langues. | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | US-BLK-01 | P1 | en tant qu'organisateur (droit de gérer les commandes), je bloque une personne depuis l'onglet « Personnes bloquées » des | fait, testé | onglet Personnes bloquées, Bloquer cet acheteur (blockedBuyers.ts, BlockedBuyers.tsx, blocked-buyers.test.ts, BlockedBuyers.test.tsx, blocked-buyers.spec.ts) |
 | RG-BLK-01 | P1 | blocage par adresse e-mail, comparée normalisée (`buyerEmailKey` : casse, points Gmail, suffixes « + » des grands fourni | fait, testé | refus à la saisie des coordonnées, réservation libérée (checkout.ts, blocked-buyers.test.ts, blocked-buyers.spec.ts) |
 | RG-BLK-02 | P1 | blocage par carte, d'après son empreinte donnée par Mollie (jamais un numéro de carte). La page de paiement de Mollie ne | fait, testé | empreinte donnée par Mollie au paiement : carte bloquée, paiement remboursé, places libérées, aucun billet (checkout.ts, orders.ts, blocked-buyers.test.ts, mollie-payments.test.ts) |

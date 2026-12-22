@@ -137,7 +137,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Offre Partenaire** : un client réel l'a ; ne jamais la faire payer. Elle est gardée dans le nouveau modèle (sans
   frais de service pour ses acheteurs).
 - **Billets PDF et pass Wallet** dans la nouvelle charte (22 décembre 2026) : maquette validée, code prêt à sortir
-  avec le reste de la charte, pass essayé sur un vrai iPhone ; carte Google pas encore vue sur un vrai Android.
+  avec le reste de la charte, pass essayé sur un vrai iPhone ; carte Google pas encore vue sur un vrai Android. Le kit
+  de salle (étiquettes, page test, guide de pose) aussi (`UIUX/kit-de-salle.html`) ; la facture Pro n'est pas refaite.
 - **Prospection** : plan des 100 premiers clients, messages et fiche Explee dans `marketing/` (hors dépôt). Le
   démarchage attend le premier vrai paiement d'un organisateur ; cible : cercles et associations étudiantes de Belgique
   francophone, puis organisateurs de soirées, clubs et associations locales ; jamais hors des 13 pays d'Evoly.
