@@ -232,6 +232,14 @@ describe("code de connexion (parcours /start)", () => {
     const fr = signInCodeEmail({ code: "482913", locale: "fr" });
     expect(fr.subject).toBe("482\u00a0913 est votre code Evoly");
     expect(fr.text).toContain("Il est valable 10 minutes.");
+    // dans la langue demandée (ce que vérifiait le test du parcours /start, retiré à la fusion des deux branches)
+    const de = signInCodeEmail({ code: "482913", locale: "de" });
+    expect(de.subject).toBe("482\u00a0913 ist Ihr Evoly-Code");
+    expect(de.text).toContain("10 Minuten");
+    // un code d'une autre longueur reste tel quel
+    expect(signInCodeEmail({ code: "12", locale: "fr" }).subject).toMatch(
+      /^12 est votre code Evoly$/,
+    );
   });
 
   it("chaque langue a son objet, et un code inattendu est échappé tel quel", () => {
