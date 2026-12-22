@@ -58,7 +58,7 @@ export async function lastCode(to: string): Promise<string> {
   const mail = JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as {
     text: string;
   };
-  const m = /(\d{3}) (\d{3})/.exec(mail.text)!;
+  const m = /(\d{3})\s(\d{3})/.exec(mail.text)!; // une espace, insécable dans l'e-mail de la nouvelle charte
   expect(msg.subject).toContain(`${m[1]} ${m[2]}`);
   return m[1]! + m[2]!;
 }

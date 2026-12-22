@@ -41,7 +41,8 @@ describe("connexion sans mot de passe du parcours de création (US-AUTH-07, RG-A
     const mail = await db.emailMessage.findFirstOrThrow({
       where: { toEmail: email, template: "account.sign_in_code" },
     });
-    expect(mail.subject).toMatch(/^\d{3} \d{3} is je Evoly-code$/);
+    // une espace entre les deux groupes, insécable dans l'e-mail de la nouvelle charte
+    expect(mail.subject).toMatch(/^\d{3}\s\d{3} is je Evoly-code$/);
     // le code est gardé chiffré, jamais en clair
     const stored = await db.verification.findMany({
       where: { value: { startsWith: code } },

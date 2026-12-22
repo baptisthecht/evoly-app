@@ -6,9 +6,12 @@ import { appareil } from "./webauthn";
 // connexion de l'app sans mot de passe (US-AUTH-08, RG-AUTH-12), de bout en bout, sur ordinateur et au téléphone : un
 // code reçu par e-mail sous le bouton « Se connecter », une clé d'accès proposée dans le champ de l'adresse
 
-/** Le code du dernier e-mail « code de connexion » reçu à cette adresse (« 123 456 » dans l'e-mail). */
+/**
+ * Le code du dernier e-mail « code de connexion » reçu à cette adresse (« 123 456 » dans l'e-mail ; l'e-mail de la
+ * nouvelle charte sépare les deux groupes par une espace insécable).
+ */
 async function codeFor(email: string) {
-  const m = /(\d{3}) (\d{3})/.exec(
+  const m = /(\d{3})\s(\d{3})/.exec(
     (await lastEmail(email, "account.sign_in_code")).text,
   );
   expect(m).not.toBeNull();
