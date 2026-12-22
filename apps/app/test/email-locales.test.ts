@@ -3,6 +3,7 @@ import {
   refundEmail,
   resetPasswordEmail,
   seatChangedEmail,
+  signInCodeEmail,
   subscriptionEmail,
   ticketsLookupEmail,
   verifyEmailEmail,
@@ -60,7 +61,8 @@ describe("e-mails des acheteurs dans leur langue", () => {
         url: "https://x.test/t",
       });
       expect([l.subject, r.subject, s.subject]).toEqual([lookup, refund, seat]);
-      for (const m of [l, r, s]) expect(m.text).not.toMatch(FRENCH);
+      const c = signInCodeEmail({ code: "482913", locale });
+      for (const m of [l, r, s, c]) expect(m.text).not.toMatch(FRENCH);
     },
   );
 

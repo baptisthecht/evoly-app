@@ -18,6 +18,17 @@ export const escapeHtml = (s: string) =>
       ]!,
   );
 
+/** Cadre commun des e-mails système (thème Evoly) : fond, carte, nom d'Evoly et titre, puis les rangées `rows`. */
+function frame(title: string, rows: string): string {
+  return `<!doctype html><html><body style="margin:0;background:${palette.creme};font-family:Poppins,Arial,sans-serif;color:${palette.charbon}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${palette.creme};padding:32px 16px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${palette.blanc};border-radius:20px;padding:32px">
+<tr><td style="font-family:'Archivo Black',Arial Black,Arial,sans-serif;font-size:22px;letter-spacing:-0.5px;padding-bottom:16px">evoly</td></tr>
+<tr><td style="font-family:'Archivo Black',Arial Black,Arial,sans-serif;font-size:26px;line-height:1.1;letter-spacing:-0.8px;padding-bottom:12px">${escapeHtml(title)}</td></tr>
+${rows}
+</table></td></tr></table></body></html>`;
+}
+
 /** Mise en page commune des e-mails système (thème Evoly). */
 function layout({
   title,
@@ -33,15 +44,12 @@ function layout({
   outro: string;
 }): string {
   const u = escapeHtml(url);
-  return `<!doctype html><html><body style="margin:0;background:${palette.creme};font-family:Poppins,Arial,sans-serif;color:${palette.charbon}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${palette.creme};padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${palette.blanc};border-radius:20px;padding:32px">
-<tr><td style="font-family:'Archivo Black',Arial Black,Arial,sans-serif;font-size:22px;letter-spacing:-0.5px;padding-bottom:16px">evoly</td></tr>
-<tr><td style="font-family:'Archivo Black',Arial Black,Arial,sans-serif;font-size:26px;line-height:1.1;letter-spacing:-0.8px;padding-bottom:12px">${escapeHtml(title)}</td></tr>
-<tr><td style="font-size:15px;line-height:1.6;padding-bottom:24px">${escapeHtml(intro)}</td></tr>
+  return frame(
+    title,
+    `<tr><td style="font-size:15px;line-height:1.6;padding-bottom:24px">${escapeHtml(intro)}</td></tr>
 <tr><td style="padding-bottom:24px"><a href="${u}" style="display:inline-block;background:${palette.rose};color:${palette.charbon};text-decoration:none;font-weight:600;padding:14px 22px;border-radius:999px">${escapeHtml(cta)}</a></td></tr>
-<tr><td style="font-size:13px;line-height:1.6;color:#555">${escapeHtml(outro)}<br><a href="${u}" style="color:${palette.charbon};word-break:break-all">${u}</a></td></tr>
-</table></td></tr></table></body></html>`;
+<tr><td style="font-size:13px;line-height:1.6;color:#555">${escapeHtml(outro)}<br><a href="${u}" style="color:${palette.charbon};word-break:break-all">${u}</a></td></tr>`,
+  );
 }
 
 const COPY = {
@@ -204,6 +212,82 @@ export const resetPasswordEmail = ({
   url: string;
   locale: Locale;
 }) => build("reset", url, locale);
+
+/** Code de connexion du parcours /start : connexion sans mot de passe, six chiffres valables 10 minutes. */
+const SIGN_IN_CODE_COPY = {
+  fr: {
+    subject: (c: string) => `${c} est votre code Evoly`,
+    title: "Votre code",
+    outro:
+      "Il est valable 10 minutes. Si vous n’avez rien demandé, ignorez cet e-mail\u00a0: personne ne peut se connecter sans ce code.",
+  },
+  en: {
+    subject: (c: string) => `${c} is your Evoly code`,
+    title: "Your code",
+    outro:
+      "It is valid for 10 minutes. If you didn’t ask for it, ignore this email: no one can sign in without this code.",
+  },
+  es: {
+    subject: (c: string) => `${c} es tu código de Evoly`,
+    title: "Tu código",
+    outro:
+      "Es válido durante 10 minutos. Si no lo has pedido, ignora este e-mail: nadie puede iniciar sesión sin este código.",
+  },
+  de: {
+    subject: (c: string) => `${c} ist Ihr Evoly-Code`,
+    title: "Ihr Code",
+    outro:
+      "Er ist 10 Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail: Ohne diesen Code kann sich niemand anmelden.",
+  },
+  it: {
+    subject: (c: string) => `${c} è il tuo codice Evoly`,
+    title: "Il tuo codice",
+    outro:
+      "È valido per 10 minuti. Se non l’hai richiesto, ignora questa e-mail: nessuno può accedere senza questo codice.",
+  },
+  pt: {
+    subject: (c: string) => `${c} é o seu código Evoly`,
+    title: "O seu código",
+    outro:
+      "É válido durante 10 minutos. Se não o pediu, ignore este e-mail: ninguém pode iniciar sessão sem este código.",
+  },
+  nl: {
+    subject: (c: string) => `${c} is je Evoly-code`,
+    title: "Je code",
+    outro:
+      "Hij is 10 minuten geldig. Heb je hem niet aangevraagd? Negeer deze e-mail dan: niemand kan inloggen zonder deze code.",
+  },
+} as const;
+
+/**
+ * Code de connexion (modèle « account.sign_in_code », catégorie TRANSACTIONAL), envoyé par le parcours /start (connexion
+ * sans mot de passe) : ni bouton ni lien, le code se tape. Six chiffres en deux groupes de trois ; dans le HTML, l'écart
+ * entre les groupes est un interlettrage, pas un caractère : copié ou lu par le remplissage automatique, le code reste
+ * d'un seul tenant.
+ */
+export function signInCodeEmail({
+  code,
+  locale,
+}: {
+  code: string;
+  locale: Locale;
+}): RenderedEmail {
+  const c = pick(SIGN_IN_CODE_COPY, locale);
+  const six = /^\d{6}$/.test(code);
+  const spaced = six ? `${code.slice(0, 3)}\u00a0${code.slice(3)}` : code;
+  const shown = six
+    ? `${code.slice(0, 2)}<span style="letter-spacing:16px">${code[2]}</span>${code.slice(3)}`
+    : escapeHtml(code);
+  return {
+    subject: c.subject(spaced),
+    html: frame(
+      c.title,
+      `<tr><td style="padding-bottom:24px;font-family:'Archivo Black',Arial Black,Arial,sans-serif;font-size:40px;line-height:1.2;letter-spacing:4px;white-space:nowrap">${shown}</td></tr>
+<tr><td style="font-size:15px;line-height:1.6">${escapeHtml(c.outro)}</td></tr>`,
+    ),
+    text: `${c.title}\n\n${spaced}\n\n${c.outro}`,
+  };
+}
 
 const ORDER_COPY = {
   fr: {

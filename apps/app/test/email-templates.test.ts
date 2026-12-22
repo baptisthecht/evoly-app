@@ -8,6 +8,7 @@ import {
   resetPasswordEmail,
   salesOpenEmail,
   seatChangedEmail,
+  signInCodeEmail,
   subscriptionEmail,
   ticketsLookupEmail,
   verifyEmailEmail,
@@ -32,6 +33,7 @@ function all(locale: (typeof LOCALES)[number]) {
   return [
     ["vérification", verifyEmailEmail({ url: URL, locale }), [URL]],
     ["mot de passe", resetPasswordEmail({ url: URL, locale }), [URL]],
+    ["code de connexion", signInCodeEmail({ code: "482913", locale }), []],
     [
       "confirmation",
       orderConfirmationEmail({
@@ -243,5 +245,32 @@ describe("modèles d'e-mails (section 10)", () => {
         latePaymentRefundEmail({ ...base, locale, amount: "20 €" }).subject,
     );
     expect(new Set(parLangue).size).toBe(LOCALES.length);
+  });
+});
+
+describe("code de connexion (parcours /start)", () => {
+  it("le code en deux groupes de trois dans l'objet et le texte, d'un seul tenant dans le HTML, sans bouton ni lien", () => {
+    for (const locale of LOCALES) {
+      const mail = signInCodeEmail({ code: "482913", locale });
+      expect(mail.subject, locale).toContain("482\u00a0913");
+      expect(mail.text, locale).toContain("482\u00a0913");
+      // l'écart entre les groupes est un interlettrage : copié, le code reste d'un seul tenant
+      expect(mail.html.replace(/<[^>]+>/g, ""), locale).toContain("482913");
+      expect(mail.html, locale).not.toMatch(/<a\b|href=/i);
+      expect(mail.text, locale).not.toMatch(/https?:\/\//);
+    }
+    const fr = signInCodeEmail({ code: "482913", locale: "fr" });
+    expect(fr.subject).toBe("482\u00a0913 est votre code Evoly");
+    expect(fr.text).toContain("Il est valable 10 minutes.");
+  });
+
+  it("chaque langue a son objet, et un code inattendu est échappé tel quel", () => {
+    const objets = LOCALES.map(
+      (locale) => signInCodeEmail({ code: "482913", locale }).subject,
+    );
+    expect(new Set(objets).size).toBe(LOCALES.length);
+    const odd = signInCodeEmail({ code: '<b>"1"</b>', locale: "fr" });
+    expect(odd.html).not.toContain('<b>"1"</b>');
+    expect(odd.html).toContain("&lt;b&gt;&quot;1&quot;&lt;/b&gt;");
   });
 });
