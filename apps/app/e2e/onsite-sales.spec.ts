@@ -107,14 +107,22 @@ test("vente à l'entrée pendant la soirée : la page publique ne vend plus, la 
   const { id, slug } = await organizer(page);
   const eventUrl = await publishedFreeEvent(page, slug, `Bal ${id}`, 4);
   const eventId = eventUrl.split("/").pop()!;
-  await page.goto(`${eventUrl}/entries`);
-  await page.getByRole("button", { name: "Nouveau lien bénévole" }).click();
-  await page.getByLabel("Libellé").fill("Caisse");
-  await page
-    .getByLabel("Autoriser la vente sur place (espèces ou QR code)")
-    .check();
+  // la page de la caisse, encore vide, mène au lien qui l'ouvre : libellé donné, vente sur place déjà cochée
+  await page.goto(`${eventUrl}/cash`);
+  await page.getByRole("link", { name: "Créer un lien de caisse" }).click();
+  await expect(page.getByLabel("Libellé")).toHaveValue("Caisse");
+  await expect(
+    page.getByLabel("Autoriser la vente sur place (espèces ou QR code)"),
+  ).toBeChecked();
   await page.getByRole("button", { name: "Créer le lien" }).click();
+  await expect(page.getByText(/· vente sur place$/)).toBeVisible();
+  await expect(page.getByLabel("Libellé")).toHaveCount(0); // lien créé : le formulaire est refermé
   const url = (await page.getByTestId("scanner-url").textContent())!;
+
+  await page.goto(`${eventUrl}/cash`);
+  await expect(
+    page.getByRole("link", { name: "Voir mes liens" }),
+  ).toBeVisible();
 
   // aucune date de fermeture n'est réglée, et la soirée a commencé il y a une heure
   sql(

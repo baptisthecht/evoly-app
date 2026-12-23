@@ -2970,6 +2970,12 @@
     "cashExport": "Esporta le vendite (CSV)",
     "cashDevice": "dispositivo {device}",
     "cashHandOver": "Contanti da consegnare",
+    "sellBadge": "vendita in loco",
+    "cashDesk": "Cassa",
+    "cashEmptyNew": "Un link di cassa apre la vendita su un telefono, senza account Evoly. Funziona per tutta la durata dell’evento.",
+    "cashEmptyCreate": "Crea un link di cassa",
+    "cashEmptyReady": "Apri il tuo link di cassa sul telefono all’ingresso: le sue vendite appariranno qui.",
+    "cashEmptyLinks": "Vedi i miei link",
     "conflictsTitle": "Ritiri doppi (senza rete)",
     "conflictsHint": "Ritiri fatti senza rete e rifiutati alla sincronizzazione: l'opzione era già stata ritirata su un altro telefono, o rimborsata. Niente è stato ritirato in più.",
     "conflictLine": "{option} · ordine {reference} · {refused} rifiutato/i su {requested}"

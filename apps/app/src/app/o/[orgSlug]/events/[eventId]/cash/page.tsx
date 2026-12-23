@@ -1,4 +1,4 @@
-import { can } from "@evoly/core";
+import { can, effectiveEnd } from "@evoly/core";
 import { BarActions } from "@/components/shell/EventTabs";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Card";
@@ -6,6 +6,7 @@ import { SectionTitle } from "@/components/ui/Controls";
 import { DownloadIcon } from "@/components/ui/icons";
 import { formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireOrgContext } from "@/server/context";
@@ -28,7 +29,7 @@ export default async function EventCashPage({
   const canManage = can(ctx.membership, "CHECKIN_MANAGE");
   const canScan = can(ctx.membership, "CHECKIN_SCAN");
   if (!canManage && !canScan && !can(ctx.membership, "STATS_VIEW")) notFound();
-  await findEvent(ctx, eventId); // l'événement de l'organisation, sinon page introuvable
+  const event = await findEvent(ctx, eventId); // l'événement de l'organisation, sinon page introuvable
   const t = await getTranslations("entries");
   // section 9.27 : rapport de caisse des ventes sur place
   const cashCtx = await requireOrgContext((await params).orgSlug);
@@ -44,13 +45,43 @@ export default async function EventCashPage({
   const row = "flex flex-wrap justify-between gap-3 border-b border-line py-3";
   // nouvelle charte : l'export à droite des onglets en boutons (BarActions), les ventes et la remise de caisse en rangées
   // entre des filets, sous des titres de section
-  if (!cash.length)
+  if (!cash.length) {
+    const now = new Date();
+    // avant ou pendant l'événement, à qui gère les entrées : de quoi ouvrir la caisse, un lien bénévole qui peut vendre
+    const canOpen =
+      canManage &&
+      event.status !== "CANCELLED" &&
+      effectiveEnd(event.startsAt, event.endsAt) > now;
+    const ready =
+      canOpen &&
+      (await db.scannerLink.count({
+        where: {
+          eventId,
+          canSell: true,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+      })) > 0;
+    const entries = `/o/${orgSlug}/events/${eventId}/entries`;
     return (
       <EmptyState
         icon="i-card"
         title={(await getTranslations("nav"))("cashEmpty")}
-      />
+        action={
+          canOpen ? (
+            <Link
+              href={`${entries}${ready ? "" : "?lien=caisse"}#links-title`}
+              className={buttonClass("secondary")}
+            >
+              {t(ready ? "cashEmptyLinks" : "cashEmptyCreate")}
+            </Link>
+          ) : null
+        }
+      >
+        {canOpen ? t(ready ? "cashEmptyReady" : "cashEmptyNew") : null}
+      </EmptyState>
     );
+  }
   return (
     <>
       <BarActions>

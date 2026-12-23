@@ -1756,6 +1756,12 @@
     "cashExport": "Exporter les ventes (CSV)",
     "cashDevice": "appareil {device}",
     "cashHandOver": "Espèces à remettre",
+    "sellBadge": "vente sur place",
+    "cashDesk": "Caisse",
+    "cashEmptyNew": "Un lien de caisse ouvre la vente sur un téléphone, sans compte Evoly. Il fonctionne pendant tout l’événement.",
+    "cashEmptyCreate": "Créer un lien de caisse",
+    "cashEmptyReady": "Ouvrez votre lien de caisse sur le téléphone de l’entrée : ses ventes s’affichent ici.",
+    "cashEmptyLinks": "Voir mes liens",
     "conflictsTitle": "Retraits en double (sans réseau)",
     "conflictsHint": "Retraits faits sans réseau puis refusés à la synchronisation : l'option avait déjà été retirée sur un autre téléphone, ou remboursée. Rien n'a été retiré en trop.",
     "conflictLine": "{option} · commande {reference} · {refused} refusé(s) sur {requested}"

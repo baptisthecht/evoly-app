@@ -44,23 +44,33 @@ export function OpenScanner({
 export function NewScannerLink({
   orgSlug,
   eventId,
+  cash = false,
   centered = false,
 }: {
   orgSlug: string;
   eventId: string;
+  /** Venu de la page de la caisse : formulaire ouvert, libellé donné et vente sur place cochée (RG-POS-02). */
+  cash?: boolean;
   /** Dans l'état vide : le bouton centré sous le texte, le formulaire ouvert aligné à gauche. */
   centered?: boolean;
 }) {
   const t = useTranslations("entries");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(cash);
+  const [forCash, setForCash] = useState(cash); // le premier lien seulement : le suivant repart d'un formulaire vide
   const [duration, setDuration] = useState("EVENT_DAY");
   const { state, pending, formProps } = useActionForm(
     createScannerLinkAction.bind(null, orgSlug, eventId),
     null,
   );
   const error = useFieldError(state);
+  const close = () => {
+    setOpen(false);
+    setForCash(false);
+  };
   useEffect(() => {
-    if (state?.ok) setOpen(false);
+    if (!state?.ok) return;
+    setOpen(false);
+    setForCash(false);
   }, [state]);
   if (!open)
     return (
@@ -95,7 +105,13 @@ export function NewScannerLink({
             hint={t("labelHint")}
             error={error("label")}
           >
-            <Input id="link-label" name="label" maxLength={60} required />
+            <Input
+              id="link-label"
+              name="label"
+              maxLength={60}
+              required
+              defaultValue={forCash ? t("cashDesk") : undefined}
+            />
           </Field>
           <Field label={t("duration")} htmlFor="link-duration">
             <Select
@@ -147,6 +163,7 @@ export function NewScannerLink({
           <input
             type="checkbox"
             name="canSell"
+            defaultChecked={forCash}
             className="size-5 accent-[var(--ink)]"
           />
           {t("canSell")}
@@ -155,7 +172,7 @@ export function NewScannerLink({
           <SubmitButton pending={pending} className="w-full sm:w-auto">
             {t("createLink")}
           </SubmitButton>
-          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          <Button type="button" variant="ghost" onClick={close}>
             {t("cancel")}
           </Button>
         </div>

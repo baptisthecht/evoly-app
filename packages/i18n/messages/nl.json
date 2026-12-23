@@ -2970,6 +2970,12 @@
     "cashExport": "Verkopen exporteren (CSV)",
     "cashDevice": "toestel {device}",
     "cashHandOver": "Af te geven cash",
+    "sellBadge": "verkoop ter plaatse",
+    "cashDesk": "Kassa",
+    "cashEmptyNew": "Een kassalink opent de verkoop op een telefoon, zonder Evoly-account. Hij werkt tijdens het hele evenement.",
+    "cashEmptyCreate": "Kassalink maken",
+    "cashEmptyReady": "Open je kassalink op de telefoon aan de ingang: de verkopen verschijnen hier.",
+    "cashEmptyLinks": "Mijn links bekijken",
     "conflictsTitle": "Dubbele afhalingen (zonder netwerk)",
     "conflictsHint": "Afhalingen zonder netwerk die bij de synchronisatie geweigerd werden: de optie was al op een andere telefoon afgehaald, of terugbetaald. Er is niets te veel afgehaald.",
     "conflictLine": "{option} · bestelling {reference} · {refused} geweigerd van {requested}"

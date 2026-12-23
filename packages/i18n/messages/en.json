@@ -1756,6 +1756,12 @@
     "cashExport": "Export the sales (CSV)",
     "cashDevice": "device {device}",
     "cashHandOver": "Cash to hand over",
+    "sellBadge": "on-site sales",
+    "cashDesk": "Cash desk",
+    "cashEmptyNew": "A cash desk link opens sales on a phone, with no Evoly account. It works throughout the event.",
+    "cashEmptyCreate": "Create a cash desk link",
+    "cashEmptyReady": "Open your cash desk link on the phone at the entrance: its sales will show here.",
+    "cashEmptyLinks": "See my links",
     "conflictsTitle": "Duplicate redemptions (offline)",
     "conflictsHint": "Redemptions made offline and refused at synchronisation: the add-on had already been redeemed on another phone, or refunded. Nothing was redeemed twice.",
     "conflictLine": "{option} · order {reference} · {refused} refused out of {requested}"

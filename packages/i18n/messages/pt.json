@@ -2970,6 +2970,12 @@
     "cashExport": "Exportar as vendas (CSV)",
     "cashDevice": "dispositivo {device}",
     "cashHandOver": "Dinheiro a entregar",
+    "sellBadge": "venda no local",
+    "cashDesk": "Caixa",
+    "cashEmptyNew": "Um link de caixa abre a venda num telemóvel, sem conta Evoly. Funciona durante todo o evento.",
+    "cashEmptyCreate": "Criar um link de caixa",
+    "cashEmptyReady": "Abra o seu link de caixa no telemóvel da entrada: as vendas aparecem aqui.",
+    "cashEmptyLinks": "Ver os meus links",
     "conflictsTitle": "Levantamentos duplicados (sem rede)",
     "conflictsHint": "Levantamentos feitos sem rede e recusados na sincronização: a opção já tinha sido levantada noutro telefone, ou reembolsada. Nada foi levantado a mais.",
     "conflictLine": "{option} · encomenda {reference} · {refused} recusado(s) de {requested}"

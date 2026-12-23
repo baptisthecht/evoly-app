@@ -23,8 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Onglet Entrées : suivi en direct (RG-SCN-09), liens bénévoles (US-SCN-01, US-SCN-05). */
 export default async function EntriesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orgSlug: string; eventId: string }>;
+  searchParams: Promise<{ lien?: string }>;
 }) {
   const { orgSlug, eventId } = await params;
   const ctx = await requireOrgContext(orgSlug);
@@ -43,6 +45,10 @@ export default async function EntriesPage({
   // section 9.27 : rapport de caisse des ventes sur place
   const locale = (await getLocale()) as Locale;
   const now = new Date();
+  // depuis la page de la caisse, encore vide : le formulaire s'ouvre prêt, tant qu'aucun lien ne peut déjà vendre
+  const cash =
+    (await searchParams).lien === "caisse" &&
+    !links.some((l) => l.canSell && !l.revokedAt && l.expiresAt > now);
   const time = (d: Date) =>
     new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
@@ -178,7 +184,12 @@ export default async function EntriesPage({
               icon="i-scan"
               title={t("noLinks")}
               action={
-                <NewScannerLink orgSlug={orgSlug} eventId={eventId} centered />
+                <NewScannerLink
+                  orgSlug={orgSlug}
+                  eventId={eventId}
+                  cash={cash}
+                  centered
+                />
               }
             >
               {t("noLinksBody")}
@@ -219,6 +230,7 @@ export default async function EntriesPage({
                         : ""}
                       {!l.allowManualSearch ? ` · ${t("noManualSearch")}` : ""}
                       {l.checkOnly ? ` · ${t("checkOnlyBadge")}` : ""}
+                      {l.canSell ? ` · ${t("sellBadge")}` : ""}
                     </p>
                     {status === "ACTIVE" ? (
                       <p
@@ -242,7 +254,7 @@ export default async function EntriesPage({
             })}
           </ul>
           {links.filter((l) => !l.personal).length === 0 ? null : (
-            <NewScannerLink orgSlug={orgSlug} eventId={eventId} />
+            <NewScannerLink orgSlug={orgSlug} eventId={eventId} cash={cash} />
           )}
         </section>
       ) : null}

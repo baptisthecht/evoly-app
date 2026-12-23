@@ -1306,7 +1306,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 **Règles de gestion**
 
 - RG-POS-01 : la vente sur place puise dans le même stock que la vente en ligne, dans la même transaction : aucune survente (section 8.5).
-- RG-POS-02 : réservée aux membres qui ont la permission « Vendre sur place » (annexe B).
+- RG-POS-02 : réservée aux membres qui ont la permission « Vendre sur place » (annexe B). La caisse s'ouvre par un lien bénévole où la vente sur place est autorisée ; tant qu'aucune vente n'est faite, la page « Caisse et vente sur place » mène à ce lien, ou à sa création, déjà remplie.
 - RG-POS-03 : frais de service identiques à la vente en ligne pour un paiement en ligne fait sur place (QR code, sans contact), payés par le client ; frais bancaires de Mollie à l'organisateur, selon le mode de paiement ; aucun frais de service sur les ventes en espèces.
 - RG-POS-04 : un billet vendu sur place est marqué entré au moment de la vente, sauf si l'équipe choisit de l'envoyer au client pour plus tard.
 - RG-POS-05 : l'e-mail du client est facultatif ; s'il est donné, le billet et le reçu lui sont envoyés.

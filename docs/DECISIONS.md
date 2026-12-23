@@ -13,6 +13,9 @@ La caisse refusait toute vente dès le début de l'événement, sauf fermeture d
 - **Refus** : sa raison sous les boutons (« Il ne reste que 3 places pour ce tarif. », « Ce tarif se vend par 2 au
   minimum. »), avec les textes déjà écrits pour l'achat en ligne ; plus de « vérifiez les places » pour tout.
 - **Confirmation** d'une vente : effacée dès que la suivante commence, pour ne pas passer pour la sienne.
+- **Page de la caisse, encore vide** : elle ne disait que « Aucune vente sur place ». Elle explique maintenant le lien
+  de caisse et mène à sa création, formulaire ouvert, « Caisse » et la vente déjà cochée ; si un lien peut déjà vendre,
+  elle y mène. Rien de tout cela une fois l'événement passé. Dans la liste, un tel lien porte « vente sur place ».
 - **Textes** : « Fermeture » ne concerne plus que la vente en ligne, et la rangée « Ventes » des réglages le dit ; le
   lien bénévole annonce « espèces ou QR code ». Sur le site, l'aide et les pages gala, souper, cercles et bal de rhéto
   ne demandent plus de régler la fermeture après le début ; leurs maquettes portent le même texte.

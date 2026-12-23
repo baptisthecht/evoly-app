@@ -47,6 +47,20 @@ describe("liens des bénévoles du scanner (RG-SCN-01, RG-SCN-07)", () => {
     expect(document.getElementById("link-expiry")).toBeNull();
   });
 
+  it("venu de la page de la caisse : formulaire ouvert, « Caisse » et vente sur place cochée ; le lien suivant repart de zéro (RG-POS-02)", () => {
+    wrap(<NewScannerLink orgSlug="club" eventId="e1" cash />);
+    const label = () =>
+      (document.getElementById("link-label") as HTMLInputElement).value;
+    expect([
+      label(),
+      box(t.canSell!).checked,
+      box(t.checkOnly!).checked,
+    ]).toEqual(["Caisse", true, false]);
+    fireEvent.click(screen.getByRole("button", { name: t.cancel }));
+    fireEvent.click(screen.getByRole("button", { name: t.newLink }));
+    expect([label(), box(t.canSell!).checked]).toEqual(["", false]);
+  });
+
   it("échéance personnalisée : la date est demandée", () => {
     wrap(<NewScannerLink orgSlug="club" eventId="e1" />);
     fireEvent.click(screen.getByRole("button", { name: t.newLink }));

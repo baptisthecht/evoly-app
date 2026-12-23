@@ -2970,6 +2970,12 @@
     "cashExport": "Verkäufe exportieren (CSV)",
     "cashDevice": "Gerät {device}",
     "cashHandOver": "Abzugebendes Bargeld",
+    "sellBadge": "Verkauf vor Ort",
+    "cashDesk": "Kasse",
+    "cashEmptyNew": "Ein Kassen-Link öffnet den Verkauf auf einem Handy, ohne Evoly-Konto. Er funktioniert während der gesamten Veranstaltung.",
+    "cashEmptyCreate": "Kassen-Link erstellen",
+    "cashEmptyReady": "Öffnen Sie Ihren Kassen-Link auf dem Handy am Eingang: Die Verkäufe erscheinen hier.",
+    "cashEmptyLinks": "Meine Links ansehen",
     "conflictsTitle": "Doppelte Einlösungen (offline)",
     "conflictsHint": "Offline erfolgte Einlösungen, die bei der Synchronisierung abgelehnt wurden: Die Option war bereits auf einem anderen Telefon eingelöst oder erstattet. Nichts wurde doppelt eingelöst.",
     "conflictLine": "{option} · Bestellung {reference} · {refused} von {requested} abgelehnt"

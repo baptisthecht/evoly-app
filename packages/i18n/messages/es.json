@@ -2970,6 +2970,12 @@
     "cashExport": "Exportar las ventas (CSV)",
     "cashDevice": "dispositivo {device}",
     "cashHandOver": "Efectivo a entregar",
+    "sellBadge": "venta in situ",
+    "cashDesk": "Caja",
+    "cashEmptyNew": "Un enlace de caja abre la venta en un móvil, sin cuenta de Evoly. Funciona durante todo el evento.",
+    "cashEmptyCreate": "Crear un enlace de caja",
+    "cashEmptyReady": "Abre tu enlace de caja en el móvil de la entrada: sus ventas aparecerán aquí.",
+    "cashEmptyLinks": "Ver mis enlaces",
     "conflictsTitle": "Canjes duplicados (sin red)",
     "conflictsHint": "Canjes hechos sin red y rechazados al sincronizar: la opción ya se había canjeado en otro teléfono o se había reembolsado. No se canjeó nada de más.",
     "conflictLine": "{option} · pedido {reference} · {refused} rechazado(s) de {requested}"
