@@ -122,11 +122,17 @@ export function TabBar({
   const current = activeTab(tabs, pathname);
   const moreOn = open || current === null;
   // nouvelle charte (« .m-tabbar ») : une barre blanche collée en bas, un filet au-dessus, les onglets et « Plus » en
-  // colonnes égales ; le pictogramme (24 px) au-dessus du libellé (11 px, 10 px sous 375 px) ; l'onglet actif à l'encre,
-  // demi-gras, marqué d'un trait de 3 px en haut. Une seule couleur de texte par onglet : deux classes de
-  // couleur se disputeraient (cn ne les fusionne pas)
+  // maquette « .m-tabbar » : colonnes égales, mais un libellé plus long que sa part (l'allemand, le néerlandais)
+  // élargit sa colonne au lieu de chevaucher son voisin, 4 px au moins entre deux libellés ; le pictogramme (24 px)
+  // au-dessus du libellé (11 px, 10 px quand la barre fait 375 px ou moins, comme celle d'iOS) ; texte très agrandi
+  // ou page zoomée (barre sous 16 rem) : icônes seules, le libellé reste le nom du lien. L'onglet actif à l'encre,
+  // demi-gras, marqué d'un trait de 3 px en haut. Une seule couleur de texte par onglet : deux classes de couleur se
+  // disputeraient (cn ne les fusionne pas). Sa propre colonne (auto) : celle de toute grille, minmax(0, 1fr), donnerait au
+  // lien une largeur minimale nulle, et la colonne de la barre ne s'élargirait jamais. 44 px de haut au moins, en px :
+  // la taille d'un doigt ne suit pas celle du texte
   const item =
-    "relative grid min-h-11 content-start justify-items-center gap-1 pt-1.5 text-[0.6875rem] leading-[normal] font-medium max-[374px]:text-[0.625rem] focus-visible:outline-offset-1";
+    "relative grid min-h-[44px] grid-cols-[auto] content-start justify-items-center gap-1 pt-1.5 text-[0.6875rem] leading-[normal] font-medium [@container(max-width:23.4375rem)]:text-[0.625rem] focus-visible:outline-offset-1";
+  const text = "[@container(max-width:16rem)]:sr-only";
   const on =
     "font-semibold text-ink before:absolute before:top-0 before:left-1/2 before:-ml-3 before:h-[0.1875rem] before:w-6 before:rounded-b-[0.1875rem] before:bg-ink";
   const off = "text-ink-soft";
@@ -134,9 +140,9 @@ export function TabBar({
     <div className="lg:hidden">
       <nav
         aria-label={label}
-        className="fixed inset-x-0 bottom-0 z-40 grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
+        className="@container fixed inset-x-0 bottom-0 z-40 grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
         style={{
-          gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(min-content, 1fr))`,
           paddingBottom: "max(1.75rem, env(safe-area-inset-bottom, 0px))",
         }}
       >
@@ -148,7 +154,7 @@ export function TabBar({
             className={cn(item, tab.key === current && !open ? on : off)}
           >
             <TabGlyph tab={tab} />
-            {tab.label}
+            <span className={text}>{tab.label}</span>
           </Link>
         ))}
         <button
@@ -160,7 +166,7 @@ export function TabBar({
           className={cn(item, moreOn ? on : off)}
         >
           <Picto name="i-more" className="size-6" />
-          {t("tabBarMore")}
+          <span className={text}>{t("tabBarMore")}</span>
         </button>
       </nav>
 

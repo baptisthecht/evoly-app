@@ -75,7 +75,9 @@ ce n'est pas fini.
 - **Jauge de ventes** : toujours `SalesGauge`, qui porte le repère du rythme et le dit en mots (règle dans
   `packages/core/src/pace.ts`).
 - **Téléphone** : la barre d'onglets en bas (Accueil, Événements, Commandes, Finances, Plus), la même dans un
-  événement ; « Plus » ouvre une feuille en lignes par groupe ; le titre de page en 28 px.
+  événement ; un libellé long (l'allemand) élargit sa colonne au lieu de chevaucher son voisin, et sous 16 rem (texte
+  très agrandi) la barre n'a plus que ses icônes ; « Plus » ouvre une feuille en lignes par groupe ; le titre de page
+  en 28 px.
 
 ## Icônes et mouvement
 
