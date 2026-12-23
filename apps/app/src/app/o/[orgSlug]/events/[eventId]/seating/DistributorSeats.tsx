@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { PLAN_PANEL, PLAN_PANEL_TITLE } from "@/components/seating/panel";
 import { Field, Select } from "@/components/ui/Field";
 import type { SeatingEditorState } from "@/server/seatingEditor";
 import { seatingDistributorAction } from "../../actions";
@@ -57,10 +57,8 @@ export function DistributorSeatPanel(props: {
         setNote(next && changedCount(r) === 0 ? t("networkNoneChanged") : null),
     );
   return (
-    <Card className="grid gap-3">
-      <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
-        {t("networkTitle")}
-      </h3>
+    <section className={PLAN_PANEL}>
+      <h3 className={PLAN_PANEL_TITLE}>{t("networkTitle")}</h3>
       <Field
         label={t("soldBy")}
         htmlFor={id}
@@ -85,7 +83,7 @@ export function DistributorSeatPanel(props: {
           {note}
         </p>
       ) : null}
-    </Card>
+    </section>
   );
 }
 
@@ -124,10 +122,8 @@ export function DistributorBlockPanel(props: {
         ),
     );
   return (
-    <Card className="grid gap-3">
-      <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
-        {t("networkTitle")}
-      </h3>
+    <section className={PLAN_PANEL}>
+      <h3 className={PLAN_PANEL_TITLE}>{t("networkTitle")}</h3>
       <Field label={t("networkChoose")} htmlFor={id} hint={t("networkHint")}>
         <Select
           id={id}
@@ -175,6 +171,6 @@ export function DistributorBlockPanel(props: {
           {note}
         </p>
       ) : null}
-    </Card>
+    </section>
   );
 }

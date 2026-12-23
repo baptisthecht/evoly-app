@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { choiceCardClass } from "@/components/ui/Controls";
 import { Input, Select } from "@/components/ui/Field";
+import { PLAN_PANEL, PLAN_PANEL_TITLE } from "@/components/seating/panel";
 import type { SeatSalesHeat, SeatingEditorState } from "@/server/seatingEditor";
 import {
   DistributorBlockPanel,
@@ -1063,11 +1064,8 @@ function Panel({
 }) {
   const id = `panel-${title.replace(/\W+/g, "-").toLowerCase()}`;
   return (
-    <section
-      aria-labelledby={id}
-      className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6"
-    >
-      <h3 id={id} className="text-[1rem] leading-[1.5] font-medium">
+    <section aria-labelledby={id} className={PLAN_PANEL}>
+      <h3 id={id} className={PLAN_PANEL_TITLE}>
         {title}
       </h3>
       {children}
