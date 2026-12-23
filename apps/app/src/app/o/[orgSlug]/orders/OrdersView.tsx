@@ -438,9 +438,11 @@ export async function OrdersView({
         footer={
           total > 0 ? (
             // la pagination de la maquette (« .pager ») : « 1 à 50 sur 486 », puis la page précédente et la suivante en
-            // boutons gris de 34 px à pictogramme ; au bout de la liste, le bouton reste, inactif. Chaque morceau a sa clé :
-            // rendus par le tableau (un composant client), ils arrivent en liste
+            // boutons gris de 34 px à pictogramme ; au bout de la liste, le bouton reste, inactif. La pagination et
+            // chacun de ses morceaux ont leur clé : venus du serveur et rendus par le tableau (un composant client), ils y
+            // arrivent en liste (sinon, l'avertissement de React sur les clés)
             <nav
+              key="pager"
               className="flex flex-wrap items-center justify-between gap-4 text-[0.875rem] text-ink-soft tabular-nums"
               aria-label={t("pagination")}
             >
