@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Picto } from "@/components/ui/Picto";
 
 /** « Copier le lien » (refonte A3, maquettes UIUX/) : copie l'adresse publique, confirmée deux secondes par « Lien copié ». */
 export function CopyLinkButton({ url }: { url: string }) {
@@ -15,16 +16,8 @@ export function CopyLinkButton({ url }: { url: string }) {
   };
   return (
     <Button type="button" variant="secondary" onClick={copy} aria-live="polite">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <rect x="8" y="8" width="12" height="12" rx="2" />
-        <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-      </svg>
+      {/* nouvelle charte (maquette UIUX/appli-charte) : le pictogramme du lien */}
+      <Picto name="i-link" />
       {copied ? t("linkCopied") : t("copyLink")}
     </Button>
   );

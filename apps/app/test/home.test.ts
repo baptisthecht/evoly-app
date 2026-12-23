@@ -221,7 +221,7 @@ async function orgWithActivity() {
 }
 
 describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
-  it("prochain événement en vente (brouillons après les événements publiés), remplissage, dernières commandes, recette des 30 jours et « À faire »", async () => {
+  it("prochain événement en vente (le premier publié, même après un brouillon), remplissage, dernières commandes, recette des 30 jours et « À faire »", async () => {
     const s = await orgWithActivity();
     const now = new Date();
     const home = await homeOverview(s.ctx, now);
@@ -242,12 +242,14 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
     expect(home.next!.pace.elapsedRatio).toBeCloseTo(1 / 3, 3);
     expect(home.next!.pace.soldRatio).toBeCloseTo(40 / 150, 3);
 
-    // les suivants : publiés d'abord, puis les brouillons ; jauge de l'événement, tarifs gratuits
+    // les suivants, dans l'ordre des dates (nouvelle charte) : le brouillon daté (dans 10 jours) avant le concert (dans
+    // 40 jours) ; jauge de l'événement, tarifs gratuits
     expect(home.fill.map((e) => e.title)).toEqual([
-      "Concert",
       "Brouillon daté",
+      "Concert",
     ]);
-    expect(home.fill[0]).toMatchObject({
+    expect(home.fill[0]).toMatchObject({ id: s.dated.id, status: "DRAFT" });
+    expect(home.fill[1]).toMatchObject({
       id: s.concert.id,
       place: "Namur",
       sold: 0,
@@ -255,7 +257,6 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
       free: true,
       collectedMinor: 0,
     });
-    expect(home.fill[1]).toMatchObject({ id: s.dated.id, status: "DRAFT" });
 
     // payées ou remboursées en partie, la plus récente d'abord, avec le nombre de billets
     expect(
@@ -274,11 +275,20 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
         ?.totalMinor;
     expect([day(s.at(-1)), day(s.at(-3))]).toEqual([4000, 1500]);
     expect(home.revenue.reduce((n, r) => n + r.totalMinor, 0)).toBe(5500);
+    // nouvelle charte : les billets vendus jour par jour (valides ou scannés, les remboursés n'y sont pas)
+    expect(home.ticketsPerDay).toHaveLength(30);
+    expect(home.ticketsPerDay.at(-1)!.day).toBe(now.toISOString().slice(0, 10));
+    const sold = (d: Date) =>
+      home.ticketsPerDay.find((r) => r.day === d.toISOString().slice(0, 10))
+        ?.tickets;
+    expect([sold(s.at(-1)), sold(s.at(-2)), sold(s.at(-3))]).toEqual([2, 0, 1]);
 
     // à faire : compte Mollie à relier, image manquante d'un événement en vente, brouillon oublié depuis 10 jours
     expect(home.todo).toEqual({
       mollie: true,
       noCover: [{ id: s.gala.id, title: "Gala" }],
+      // le brouillon daté n'a ni salle ni ville : « Lieu à préciser » dans le tableau, à compléter
+      noPlace: [{ id: s.dated.id, title: "Brouillon daté" }],
       drafts: [{ id: s.stale.id, title: "Vieux brouillon", days: 10 }],
     });
     // relié mais pas encore prêt (inscription en cours chez Mollie) : toujours à faire ; prêt : plus rien
@@ -291,17 +301,28 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
     expect((await homeOverview(withMollie(true), now)).todo.mollie).toBe(false);
   });
 
-  it("indicateurs : recette nette et billets sur 30 jours avec l'écart à la période précédente, événements en vente, brouillons", async () => {
+  it("indicateurs : encaissé et billets sur 30 jours avec l'écart à la période précédente, événements en vente, programmés, brouillons", async () => {
     const s = await orgWithActivity();
-    // recette nette : total moins remboursements, commission et frais de paiement (3 840 + 1 410) ; la période
-    // précédente : 3 000. Billets valides : 3 contre 1. Les commandes remboursées ou en attente ne comptent pas.
+    // encaissé comme aux finances (nouveau modèle) : ventes moins remboursements, sans commission ni frais de
+    // paiement (4 000 + 1 500) ; la période précédente : 3 000. Billets valides : 3 contre 1. Les commandes
+    // remboursées ou en attente ne comptent pas.
     expect(await homeKpis(s.ctx, new Date())).toEqual({
       events: 3,
+      scheduled: 0,
       drafts: 2,
-      netMinor: 5250,
-      netDeltaMinor: 2250,
+      netMinor: 5500,
+      netDeltaMinor: 2500,
       tickets: 3,
       ticketsDelta: 2,
+    });
+    // publié, ventes ouvertes dans une semaine : « programmé », pas encore « en vente »
+    await db.event.update({
+      where: { id: s.concert.id },
+      data: { salesStartAt: s.at(7) },
+    });
+    expect(await homeKpis(s.ctx, new Date())).toMatchObject({
+      events: 2,
+      scheduled: 1,
     });
   });
 });

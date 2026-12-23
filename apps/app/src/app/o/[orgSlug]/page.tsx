@@ -7,11 +7,17 @@ import { EmptyState } from "@/components/ui/Card";
 import { requireOrgContext } from "@/server/context";
 import { homeKpis, homeOverview } from "@/server/home";
 import { eventPublicUrl } from "@/server/urls";
-import { Stat, StatCell, StatRow } from "@/components/ui/Stat";
+import {
+  Stat,
+  StatCell,
+  StatMoney,
+  StatRow,
+  statUp,
+} from "@/components/ui/Stat";
+import { TicketsSpark } from "@/components/events/overview/Widgets";
 import {
   LiveOrders,
   NextEventBand,
-  RevenueSpark,
   TodoList,
   UpcomingTable,
 } from "./HomeWidgets";
@@ -35,76 +41,88 @@ export default async function OrgHome({
   const showMoney = can(ctx.membership, "FINANCE_VIEW");
   const home = await homeOverview(ctx);
   const base = `/o/${ctx.organization.slug}`;
-  const money = (m: number) =>
-    formatMoney(m, ctx.organization.currency, locale);
   const signed = (n: number, text: string) =>
     n > 0 ? `+${text}` : n < 0 ? `\u2212${text.replace(/^-/, "")}` : text;
-  const events = k.events;
+  // l'évolution sur la période d'avant : le nombre en vert foncé quand il monte (« .up »)
+  const delta = (n: number, amount: string) =>
+    t.rich("deltaPreviousUp", {
+      amount: signed(n, amount),
+      up: n > 0 ? statUp : (chunks) => chunks,
+    });
+  // les événements publiés (en vente ou programmés) : sinon, l'état vide
+  const events = k.events + k.scheduled;
 
-  // refonte A3 : trois indicateurs en ligne avec leur évolution sur 30 jours (le taux de présence, jamais calculé, est retiré)
+  // nouvelle charte (maquette UIUX/appli-charte, « Accueil ») : l'encaissé (ventes moins remboursements, comme aux
+  // finances), les billets et les événements en vente sur 30 jours ; au téléphone, les deux premiers en encarts
   const kpis = [
     {
       label: t("kpiNet"),
-      value: showMoney ? money(k.netMinor) : "-",
+      // à l'euro près, comme la maquette (« 6 666 € ») ; le détail au centime est sur la page Finances
+      value: showMoney ? (
+        <StatMoney
+          minor={k.netMinor}
+          currency={ctx.organization.currency}
+          locale={locale}
+        />
+      ) : (
+        "-"
+      ),
       sub:
         showMoney && k.netDeltaMinor !== 0
-          ? t("deltaPrevious", {
-              // comme la maquette : l'évolution à l'euro près (« +1 240 € sur la période d'avant »)
-              amount: signed(
-                k.netDeltaMinor,
-                formatMoney(
-                  Math.abs(k.netDeltaMinor),
-                  ctx.organization.currency,
-                  locale,
-                  { units: true },
-                ),
+          ? // comme la maquette : l'évolution à l'euro près (« +1 247 € sur la période d'avant »)
+            delta(
+              k.netDeltaMinor,
+              formatMoney(
+                Math.abs(k.netDeltaMinor),
+                ctx.organization.currency,
+                locale,
+                { units: true },
               ),
-            })
+            )
           : null,
-      up: k.netDeltaMinor > 0,
     },
     {
       label: t("kpiTickets"),
       value: String(k.tickets),
       sub:
         k.ticketsDelta !== 0
-          ? signed(k.ticketsDelta, String(Math.abs(k.ticketsDelta)))
+          ? delta(k.ticketsDelta, String(Math.abs(k.ticketsDelta)))
           : null,
-      up: k.ticketsDelta > 0,
     },
     {
       label: t("kpiEvents"),
       value: String(k.events),
-      sub: k.drafts ? t("andDrafts", { count: k.drafts }) : null,
-      up: false,
+      sub:
+        [
+          k.scheduled ? t("scheduledCount", { count: k.scheduled }) : null,
+          k.drafts ? t("draftsCount", { count: k.drafts }) : null,
+        ]
+          .filter(Boolean)
+          .join(", ") || null,
     },
   ];
+  const today = home.ticketsPerDay.at(-1)?.tickets ?? 0;
 
-  // refonte A3 (maquette UIUX/propositions-a3.html, option 2) : 24 px entre les blocs, comme sur la maquette
+  // 48 px entre les blocs sur ordinateur, 16 au téléphone (maquette)
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4 sm:gap-8 lg:gap-12">
       <MollieBanner ctx={ctx} />
 
       <StatRow
         label={t("kpisLabel")}
         aside={
-          showMoney ? (
-            <RevenueSpark
-              revenue={home.revenue}
-              currency={ctx.organization.currency}
-              locale={locale}
+          <div className="grid gap-1">
+            <p className="text-[0.875rem] text-ink-soft">{t("ticketsChart")}</p>
+            <TicketsSpark
+              days={home.ticketsPerDay}
+              label={t("ticketsChartLabel", { count: today })}
             />
-          ) : null
+          </div>
         }
       >
-        {kpis.map((k) => (
-          <StatCell key={k.label}>
-            <Stat
-              label={k.label}
-              value={k.value}
-              sub={k.sub}
-              subTone={k.up ? "success" : "muted"}
-            />
+        {kpis.map((k, i) => (
+          <StatCell key={k.label} phone={i < 2}>
+            <Stat label={k.label} value={k.value} sub={k.sub} />
           </StatCell>
         ))}
       </StatRow>
@@ -126,7 +144,7 @@ export default async function OrgHome({
             base={base}
             locale={locale}
           />
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-9">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
             {can(ctx.membership, "ORDERS_VIEW") ? (
               <LiveOrders
                 recent={home.recent}

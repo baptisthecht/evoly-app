@@ -34,8 +34,15 @@ body {
 .bg-surface-sunken .evoly-gauge-m {
   box-shadow: 0 0 0 2px var(--surface-sunken);
 }
+tbody tr:hover .evoly-gauge-m {
+  box-shadow: 0 0 0 2px var(--row-hover);
+}
 :is(.bg-surface-sunken, .bg-surface-soft, tbody tr:hover) .evoly-state {
   --state-bg: var(--surface-2);
+}
+/* la feuille de calendrier, grise, passe au gris suivant sur un fond gris (sinon elle disparaît) */
+:is(.bg-surface-sunken, .bg-surface-soft, tbody tr:hover) .evoly-leaf {
+  background: var(--surface-2);
 }
 :is(.bg-surface-sunken, .bg-surface-soft, tbody tr:hover)
   .evoly-btn-secondary:not(:disabled) {

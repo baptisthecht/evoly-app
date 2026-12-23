@@ -7,7 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
-import { Stat, StatCell, StatRow } from "@/components/ui/Stat";
+import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
 import { requireOrgContext } from "@/server/context";
 import { organizationResaleOverview } from "@/server/resale";
 import { ResaleTable } from "./ResaleTable";
@@ -53,7 +53,16 @@ export default async function OrganizationResalePage({
         {[
           { label: t("statActive"), value: String(totals.open) },
           { label: t("statSold"), value: String(totals.sold) },
-          { label: t("statAmount"), value: money(totals.amountMinor) },
+          {
+            label: t("statAmount"),
+            value: (
+              <StatMoney
+                minor={totals.amountMinor}
+                currency={ctx.organization.currency}
+                locale={locale}
+              />
+            ),
+          },
           { label: t("statFailed"), value: String(totals.failed) },
         ].map((s) => (
           <StatCell key={s.label}>

@@ -44,7 +44,8 @@ export function PageHeader({
         <div
           className={cn(
             "flex w-full flex-wrap justify-between gap-x-5 gap-y-2",
-            detail ? "items-start" : "items-center",
+            // sur ordinateur, le titre en haut, à la hauteur des boutons (maquette : tous deux à 32 px) ; au téléphone, centré
+            detail ? "items-start" : "items-center lg:items-start",
           )}
         >
           <div className={cn("grid min-w-0", detail ? "gap-2" : "gap-0.5")}>
@@ -58,8 +59,8 @@ export function PageHeader({
             {meta}
           </div>
           {actions ? (
-            // sur téléphone, les boutons sans icône (maquette : « Exporter »)
-            <div className="flex flex-wrap items-center gap-3 max-lg:[&_svg]:hidden">
+            // sur téléphone, les boutons sans icône (maquette : « Exporter »), sauf une icône seule (« + », data-keep)
+            <div className="flex flex-wrap items-center gap-3 max-lg:[&_svg:not([data-keep])]:hidden">
               {actions}
             </div>
           ) : null}

@@ -209,8 +209,8 @@ export default async function CampaignPage({
               : t(`status_${campaign.status}`)}{" "}
             · « {campaign.subject} »
           </p>
-          {/* refonte A3 : les chiffres comme ceux de l'accueil, en rangée compacte (sept indicateurs) */}
-          <StatRow label={t("stats")} compact>
+          {/* les chiffres comme ceux de l'accueil (sept indicateurs) */}
+          <StatRow label={t("stats")}>
             {(
               [
                 ["recipientsStat", campaign.recipientCount ?? 0, null],

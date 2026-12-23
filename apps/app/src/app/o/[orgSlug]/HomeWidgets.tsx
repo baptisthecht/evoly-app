@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
 import { buttonClass } from "@/components/ui/Button";
+import { Badge, type BadgeTone } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
 import {
   BandCountdown,
@@ -11,13 +12,15 @@ import {
   BandTitle,
   HighlightBand,
 } from "@/components/ui/HighlightBand";
+import { Picto, type PictoName } from "@/components/ui/Picto";
 import { Gauge } from "@/components/ui/SalesGauge";
 import { EventsTable } from "@/components/events/EventsTable";
 import type { homeOverview } from "@/server/home";
 
 /*
- * Accueil, refonte A3 (docs/DECISIONS.md, maquette UIUX/propositions-a3.html, option 2) : des lignes plutôt que des
- * cartes, le bandeau rose du prochain événement, les feuilles de calendrier et la jauge du rythme.
+ * Accueil, nouvelle charte (maquette UIUX/appli-charte, « Accueil ») : les indicateurs en colonnes à filets, l'encart
+ * gris du prochain événement avec un seul grand chiffre rose, le tableau des événements à venir, puis les dernières
+ * commandes et ce qu'il reste à faire, en listes à filets.
  */
 
 type Home = Awaited<ReturnType<typeof homeOverview>>;
@@ -33,59 +36,14 @@ const daysUntil = (d: Date, tz: string) =>
   Math.round(
     (Date.parse(dayOf(d, tz)) - Date.parse(dayOf(new Date(), tz))) / 86_400_000,
   );
-
-/** La recette des 30 derniers jours, jour par jour, en petit histogramme à côté des indicateurs. */
-export async function RevenueSpark({
-  revenue,
-  currency,
-  locale,
-}: {
-  revenue: Home["revenue"];
-  currency: string;
-  locale: Locale;
-}) {
-  const t = await getTranslations("dashboard");
-  const max = Math.max(1, ...revenue.map((d) => d.totalMinor));
-  const W = 280;
-  const H = 52;
-  const gap = 3;
-  const bw = (W - gap * (revenue.length - 1)) / revenue.length;
-  return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="h-[52px] w-[280px] max-w-full"
-      role="img"
-      aria-label={t("revenueChart")}
-    >
-      {revenue.map((d, i) => {
-        const h = d.totalMinor
-          ? Math.max(3, (d.totalMinor / max) * (H - 4))
-          : 2;
-        return (
-          <rect
-            key={d.day}
-            x={i * (bw + gap)}
-            y={H - h}
-            width={bw}
-            height={h}
-            rx={1.5}
-            fill={
-              i === revenue.length - 1
-                ? "var(--ink-strong)"
-                : "var(--control-off)"
-            }
-          >
-            <title>{`${d.day} : ${formatMoney(d.totalMinor, currency, locale)}`}</title>
-          </rect>
-        );
-      })}
-    </svg>
-  );
-}
+/** La première lettre en capitale (« Mardi 5 janvier », « En avance ») : en tête de ligne ou de badge. */
+const capitalize = (s: string, locale: Locale) =>
+  s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
 /**
- * Bandeau du prochain événement : compte à rebours, jauge du rythme et les deux actions les plus courantes.
- * Le trait rose est un rectangle découpé par l'arrondi du bandeau (arrondi à gauche, droit à droite), pas une bordure.
+ * Encart du prochain événement (« .inset.next ») : le titre, la date et le lieu ; les jours avant les portes en grand
+ * chiffre rose ; les ventes sur la jauge du rythme avec leur badge, et les deux actions les plus courantes. Au
+ * téléphone : le chiffre à droite du titre, la jauge dessous, sans le lieu, le montant ni les actions.
  */
 export async function NextEventBand({
   next,
@@ -105,42 +63,39 @@ export async function NextEventBand({
     getTranslations("pace"),
   ]);
   const days = daysUntil(next.startsAt, next.timezone);
-  const big =
-    days <= 0
-      ? t("countdownToday")
-      : days === 1
-        ? t("countdownTomorrow")
-        : t("countdown", { count: days });
   const date = new Intl.DateTimeFormat(locale, {
     timeZone: next.timezone,
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(next.startsAt);
-  const doors = formatTime(
-    next.doorsOpenAt ?? next.startsAt,
-    next.timezone,
+  const when = capitalize(
+    t("nextOn", {
+      date,
+      time: formatTime(next.startsAt, next.timezone, locale),
+    }),
     locale,
   );
   const word =
     next.pace.pace === "unknown" || next.pace.pace === "notStarted"
       ? null
       : tp(next.pace.pace);
-  const tone =
+  const tone: BadgeTone =
     next.pace.pace === "ahead" || next.pace.pace === "soldOut"
-      ? "text-success"
+      ? "success"
       : next.pace.pace === "behind"
-        ? "text-warning"
-        : "text-ink-muted";
+        ? "warning"
+        : "neutral";
+  // à l'euro près, comme la maquette (« 312 sur 400, 4 998 € ») ; le détail est sur la page de l'événement
   const cash = next.free
     ? t("free")
-    : formatMoney(next.collectedMinor, next.currency, locale);
+    : formatMoney(next.collectedMinor, next.currency, locale, { units: true });
   return (
     <HighlightBand
       aria-labelledby="next-event"
-      className="md:grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1.2fr)]"
+      className="grid-cols-[minmax(0,1fr)_auto] max-md:items-end max-md:gap-x-4 max-md:gap-y-3 md:grid-cols-[minmax(0,1.2fr)_11rem_minmax(0,1fr)] md:gap-8 md:p-8"
     >
-      <div className="min-w-0">
+      <div className="grid min-w-0 gap-2">
         <BandKicker>{t("nextLabel")}</BandKicker>
         <BandTitle>
           <Link
@@ -152,34 +107,47 @@ export async function NextEventBand({
           </Link>
         </BandTitle>
         <BandText>
-          {t("nextWhen", { date, time: doors })}
-          {next.place ? `, ${next.place}` : null}
+          {when}
+          {next.place ? (
+            <span className="max-md:hidden">{`, ${next.place}`}</span>
+          ) : null}
         </BandText>
       </div>
-      <BandCountdown value={big} caption={days > 1 ? t("beforeDoors") : null} />
-      <div>
-        {next.capacity != null ? (
-          <>
-            <p className="mb-[5px] flex justify-between gap-3 text-[13px] tabular-nums">
-              <span>
-                <b className="font-semibold">
-                  {tp("soldOf", { sold: next.sold, capacity: next.capacity })}
-                </b>
-                {money ? `, ${cash}` : null}
-              </span>
-              {word ? (
-                <span className={`text-[12.5px] ${tone}`}>{word}</span>
+      <BandCountdown
+        value={
+          days <= 0
+            ? t("countdownToday")
+            : days === 1
+              ? t("countdownTomorrow")
+              : days
+        }
+        word={days <= 1}
+        unit={days > 1 ? t("daysUnit", { count: days }) : null}
+        caption={days > 1 ? t("daysBeforeDoors", { count: days }) : null}
+      />
+      <div className="grid min-w-0 gap-5 max-md:col-span-2">
+        <div className="grid gap-3">
+          <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[0.875rem] tabular-nums">
+            <span>
+              <b className="font-semibold">
+                {next.capacity != null
+                  ? tp("soldOf", { sold: next.sold, capacity: next.capacity })
+                  : tp("sold", { sold: next.sold })}
+              </b>
+              {money ? (
+                <span className="max-md:hidden">{`, ${cash}`}</span>
               ) : null}
-            </p>
+            </span>
+            {word ? (
+              <Badge tone={tone} dot>
+                {capitalize(word, locale)}
+              </Badge>
+            ) : null}
+          </p>
+          {next.capacity != null ? (
             <Gauge
               ratio={next.pace.soldRatio ?? 0}
-              tone={
-                next.pace.pace === "soldOut"
-                  ? "success"
-                  : next.pace.pace === "behind"
-                    ? "warning"
-                    : "ink"
-              }
+              tone={next.pace.pace === "soldOut" ? "success" : "ink"}
               marker={
                 next.pace.elapsedRatio != null &&
                 next.pace.pace !== "soldOut" &&
@@ -193,19 +161,15 @@ export async function NextEventBand({
                 pace: word ?? "",
               })}
             />
-          </>
-        ) : (
-          <p className="text-[13px] tabular-nums">
-            <b className="font-semibold">{tp("sold", { sold: next.sold })}</b>
-            {money ? `, ${cash}` : null}
-          </p>
-        )}
-        <div className="mt-2.5 flex flex-wrap gap-2">
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-3 max-md:hidden">
           <CopyLinkButton url={url} />
           <Link
             href={`${base}/events/${next.id}`}
             className={buttonClass("secondary")}
           >
+            <Picto name="i-open" className="size-5" />
             {t("open")}
           </Link>
         </div>
@@ -214,7 +178,7 @@ export async function NextEventBand({
   );
 }
 
-/** Les événements suivants (refonte A3) : le tableau des événements, sous son titre. */
+/** Les événements suivants : le tableau des événements, sous son titre (caché au téléphone, comme la maquette). */
 export async function UpcomingTable({
   events,
   base,
@@ -229,7 +193,7 @@ export async function UpcomingTable({
   const t = await getTranslations("dashboard");
   if (events.length === 0) return null;
   return (
-    <section aria-labelledby="upcoming">
+    <section aria-labelledby="upcoming" className="max-sm:hidden">
       <SectionTitle
         id="upcoming"
         title={t("upcomingTitle")}
@@ -241,13 +205,19 @@ export async function UpcomingTable({
         locale={locale}
         money={money}
         withTime={false}
-        salesWidth={280}
       />
     </section>
   );
 }
 
-/** Les dernières commandes : le nom, le nombre de billets et l'événement, le montant. */
+/** Une liste à filets (« .rows ») : 15 px, un filet au-dessus et sous chaque ligne. */
+const rows = "border-t border-line text-[0.9375rem]";
+const row = "border-b border-line";
+
+/**
+ * Les dernières commandes (« .ord ») : le nom, le nombre de billets (ou d'invitations) et l'événement ; le montant
+ * (« Offert » pour une invitation) et depuis quand.
+ */
 export async function LiveOrders({
   recent,
   base,
@@ -259,7 +229,11 @@ export async function LiveOrders({
   locale: Locale;
   money: boolean;
 }) {
-  const t = await getTranslations("dashboard");
+  const [t, tov, tor] = await Promise.all([
+    getTranslations("dashboard"),
+    getTranslations("overview"),
+    getTranslations("ordersAdmin"),
+  ]);
   const rtf = new Intl.RelativeTimeFormat(locale, {
     numeric: "auto",
     style: "short",
@@ -276,35 +250,44 @@ export async function LiveOrders({
       <SectionTitle
         id="recent-orders"
         title={t("liveTitle")}
-        link={{ href: `${base}/orders`, label: t("allOrders") }}
+        link={{ href: `${base}/orders`, label: t("allOrders"), phone: false }}
       />
       {recent.length === 0 ? (
-        <p className="border-b border-line py-[9px] text-ink-muted">
+        <p
+          className={`${rows} flex min-h-14 items-center border-b text-ink-soft`}
+        >
           {t("liveEmpty")}
         </p>
       ) : (
-        <ul role="list">
+        <ul role="list" className={rows}>
           {recent.map((o) => (
-            <li key={o.id} className="border-b border-line">
+            <li key={o.id} className={row}>
               <Link
                 href={`${base}/orders/${o.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-[9px] hover:bg-surface-hover"
+                className="flex items-center gap-3 py-3 transition-colors hover:bg-[var(--row-hover)]"
               >
-                <span className="min-w-0">
-                  <b className="block truncate font-medium">{o.name}</b>
-                  <small className="block truncate text-[12.5px] text-ink-muted">
-                    {t("tickets", { count: o.tickets })}, {o.event}
-                  </small>
+                <span className="min-w-0 flex-1">
+                  <b className="block font-medium">{o.name}</b>
+                  <span className="block text-[0.875rem] text-ink-soft">
+                    {o.complimentary
+                      ? tov("invitations", { count: o.tickets })
+                      : t("tickets", { count: o.tickets })}
+                    , {o.event}
+                  </span>
                 </span>
-                <span className="text-right tabular-nums">
-                  {money
-                    ? o.totalMinor === 0
-                      ? t("free")
-                      : formatMoney(o.totalMinor, o.currency, locale)
-                    : null}
-                  <small className="block text-[12.5px] text-ink-muted">
+                <span className="flex-none text-right">
+                  {money ? (
+                    <b className="block font-medium tabular-nums">
+                      {o.complimentary
+                        ? tor("complimentary")
+                        : o.totalMinor === 0
+                          ? t("free")
+                          : formatMoney(o.totalMinor, o.currency, locale)}
+                    </b>
+                  ) : null}
+                  <span className="block text-[0.875rem] text-ink-soft">
                     {ago(o.paidAt)}
-                  </small>
+                  </span>
                 </span>
               </Link>
             </li>
@@ -315,36 +298,16 @@ export async function LiveOrders({
   );
 }
 
-const TodoIcon = ({ kind }: { kind: "mollie" | "cover" | "draft" }) => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    className="size-4 shrink-0 text-warning"
-  >
-    {kind === "mollie" ? (
-      <>
-        <rect x="3" y="6" width="18" height="13" rx="2" />
-        <path d="M3 10h18" />
-      </>
-    ) : kind === "cover" ? (
-      <>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="9" cy="10" r="2" />
-        <path d="m21 16-5-5-9 9" />
-      </>
-    ) : (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5l3 2" />
-      </>
-    )}
-  </svg>
-);
+const TODO_ICONS: Record<"mollie" | "cover" | "place" | "draft", PictoName> = {
+  mollie: "i-card",
+  cover: "i-image",
+  place: "i-pin",
+  draft: "i-cal",
+};
 
-/** Ce qu'il reste à faire : relier Mollie, les images manquantes, les brouillons oubliés. */
+/**
+ * Ce qu'il reste à faire (« .rows.todo ») : relier Mollie, les images et les lieux manquants, les brouillons oubliés.
+ */
 export async function TodoList({
   todo,
   base,
@@ -385,6 +348,25 @@ export async function TodoList({
             },
           ]
         : []),
+    ...(todo.noPlace.length === 1
+      ? [
+          {
+            href: `${base}/events/${todo.noPlace[0]!.id}/settings/venue`,
+            label: t("todoPlaceOne", { title: todo.noPlace[0]!.title }),
+            action: t("todoActionPlace"),
+            kind: "place" as const,
+          },
+        ]
+      : todo.noPlace.length > 1
+        ? [
+            {
+              href: `${base}/events`,
+              label: t("todoPlace", { count: todo.noPlace.length }),
+              action: t("todoActionPlace"),
+              kind: "place" as const,
+            },
+          ]
+        : []),
     ...todo.drafts.map((d) => ({
       href: `${base}/events/${d.id}`,
       label: t("todoDraft", { title: d.title, count: d.days }),
@@ -396,31 +378,26 @@ export async function TodoList({
     <section aria-labelledby="todo" className="min-w-0">
       <SectionTitle id="todo" title={t("todoTitle")} />
       {items.length === 0 ? (
-        <p className="flex items-center gap-2.5 border-b border-line py-[9px] text-success">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            className="size-4"
-          >
-            <path d="m5 12 5 5 9-10" />
-          </svg>
+        <p className={`${rows} flex min-h-14 items-center gap-3 border-b`}>
+          <span className="text-[var(--positive)]">
+            <Picto name="i-check" className="size-6" />
+          </span>
           {t("todoNone")}
         </p>
       ) : (
-        <ul role="list">
+        <ul role="list" className={rows}>
           {items.map((i) => (
             <li
               key={i.label}
-              className="flex items-center gap-2.5 border-b border-line py-[9px]"
+              className={`${row} flex min-h-14 items-center gap-3 py-3`}
             >
-              <TodoIcon kind={i.kind} />
+              <span className="text-ink-soft">
+                <Picto name={TODO_ICONS[i.kind]} className="size-6" />
+              </span>
               <span className="min-w-0 flex-1">{i.label}</span>
               <Link
                 href={i.href}
-                className="shrink-0 text-[13px] font-medium underline underline-offset-[3px]"
+                className="shrink-0 text-[0.875rem] font-medium underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] hover:decoration-ink"
               >
                 {i.action}
               </Link>

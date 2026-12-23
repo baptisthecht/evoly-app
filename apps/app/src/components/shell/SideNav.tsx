@@ -238,7 +238,7 @@ Object.assign(ICONS, {
   ticket: PICTOS["i-ticket"],
   scan: PICTOS["i-scan"],
   mail: PICTOS["i-mail"],
-  send: PICTOS["i-mail"],
+  send: PICTOS["i-share"], // le marketing (maquette : le pictogramme du partage)
   plus: PICTOS["i-plus"],
   back: PICTOS["i-back"],
   close: PICTOS["i-close"],

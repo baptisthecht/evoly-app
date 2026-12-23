@@ -1,5 +1,5 @@
 import { can } from "@evoly/core";
-import { Stat, StatCell, StatRow } from "@/components/ui/Stat";
+import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,7 +58,16 @@ export default async function ResaleAdminPage({
             value: String(count("ACTIVE") + count("RESERVED")),
           },
           { label: t("statSold"), value: String(count("SOLD")) },
-          { label: t("statAmount"), value: money(soldAmount) },
+          {
+            label: t("statAmount"),
+            value: (
+              <StatMoney
+                minor={soldAmount}
+                currency={event.currency}
+                locale={locale}
+              />
+            ),
+          },
           { label: t("statFailed"), value: String(count("FAILED")) },
         ].map((s) => (
           <StatCell key={s.label}>

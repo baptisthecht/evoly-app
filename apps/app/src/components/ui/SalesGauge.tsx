@@ -34,7 +34,7 @@ export async function SalesGauge({
   const t = await getTranslations("pace");
   if (capacity == null)
     return (
-      <p className={cn("text-[13px] tabular-nums", className)}>
+      <p className={cn("text-[0.875rem] tabular-nums", className)}>
         {t("sold", { sold })}
       </p>
     );
@@ -45,12 +45,13 @@ export async function SalesGauge({
     : pace.pace === "unknown"
       ? null
       : t(pace.pace);
+  // nouvelle charte : le retard se lit au mot, en orange foncé (« .slow ») ; le reste en gris, l'avance en vert foncé
   const tone =
     pace.pace === "ahead" || pace.pace === "soldOut"
       ? "text-success"
       : pace.pace === "behind"
         ? "text-warning"
-        : "text-ink-muted";
+        : "text-ink-soft";
   const showMarker =
     !opensAt &&
     pace.elapsedRatio != null &&
@@ -61,20 +62,19 @@ export async function SalesGauge({
       ? formatDayMonth(pace.soldOutAt, timezone, locale)
       : null;
   return (
-    <div className={className}>
-      {/* refonte A3 (maquettes UIUX/) : « 312 sur 400 » en 13 px, le rythme en 12,5 px, 5 px au-dessus de la jauge */}
-      {/* sur une colonne étroite (téléphone), le rythme passe sous les ventes au lieu de couper les mots */}
-      <p className="mb-[5px] flex flex-wrap justify-between gap-x-3 text-[13px] tabular-nums">
+    <div className={cn("grid gap-2", className)}>
+      {/* nouvelle charte (« .gcell ») : « 128 sur 250 » et le rythme en 14 px, 8 px au-dessus de la jauge fine ; sur
+          une colonne étroite (téléphone), le rythme passe sous les ventes au lieu de couper les mots */}
+      <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[0.875rem] tabular-nums">
         <span className="whitespace-nowrap">
           {t("soldOf", { sold, capacity })}
         </span>
         {word ? (
-          <span className={cn("text-[12.5px] whitespace-nowrap", tone)}>
-            {word}
-          </span>
+          <span className={cn("whitespace-nowrap", tone)}>{word}</span>
         ) : null}
       </p>
       <Gauge
+        thin
         ratio={pace.soldRatio ?? 0}
         tone={
           pace.pace === "soldOut"
@@ -87,7 +87,7 @@ export async function SalesGauge({
         label={t("label", { sold, capacity, pace: word ?? "" })}
       />
       {soldOut ? (
-        <p className="mt-1 text-[12.5px] text-success">
+        <p className="text-[0.875rem] text-success">
           {t("soldOutAt", { date: `${soldOut.day} ${soldOut.month}` })}
         </p>
       ) : null}
@@ -95,7 +95,10 @@ export async function SalesGauge({
   );
 }
 
-/** Feuille de calendrier (refonte A3) : le mois en rose, le jour en Archivo Black. */
+/**
+ * Feuille de calendrier (nouvelle charte, « .dleaf ») : 44 sur 48 px, sur le gris des surfaces (un cran plus foncé sur
+ * un fond gris, globals.css) ; le mois en 11 px gris, le jour en Stack Sans Headline 18 px. Brouillon : vide, cerclée.
+ */
 export function DateLeaf({
   date,
   timezone,
@@ -111,27 +114,21 @@ export function DateLeaf({
   className?: string;
 }) {
   const { day, month } = formatDayMonth(date, timezone, locale);
-  // refonte A3 (maquettes UIUX/, « .leaf », tel que la maquette s'affiche) : 44 px, filet de 1 px (pointillé pour un
-  // brouillon), arrondi 8 px ; le mois en 12,5 px demi-gras gris sur un rose très pâle, le jour en Archivo Black 19 px
-  // graissé (la maquette demande du demi-gras sur cette police à une seule graisse : le navigateur l'épaissit)
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "block w-11 shrink-0 overflow-hidden rounded-[8px] border border-line-strong bg-surface-raised text-center",
-        draft && "border-dashed",
+        "evoly-corner inline-grid h-12 w-11 shrink-0 place-content-center justify-items-center rounded-[var(--r-sm)] leading-none",
+        draft
+          ? "bg-transparent shadow-[inset_0_0_0_1px_var(--line-strong)]"
+          : "evoly-leaf bg-surface-sunken",
         className,
       )}
     >
-      <small
-        className={cn(
-          "block border-b border-line pt-[5px] pb-[3px] text-[12.5px] leading-none font-semibold text-ink-muted",
-          draft ? "bg-surface-soft" : "bg-leaf-head",
-        )}
-      >
+      <small className="text-[0.6875rem] font-medium text-ink-soft">
         {month}
       </small>
-      <b className="block pt-[5px] pb-1.5 font-figures text-[19px] leading-none font-semibold tracking-[-0.04em]">
+      <b className="mt-[0.1875rem] font-display text-[1.125rem] font-medium">
         {day}
       </b>
     </span>

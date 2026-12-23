@@ -51,9 +51,13 @@ export async function SectionHeader({
           title={nav("home")}
           actions={
             canCreate ? (
-              <ButtonLink href={`${base}/events/new`}>
-                <PlusIcon />
-                {td("createEvent")}
+              // au téléphone (maquette) : un carré de 42 px avec le seul « + », le libellé reste pour les lecteurs d'écran
+              <ButtonLink
+                href={`${base}/events/new`}
+                className="max-sm:size-[var(--h-m)] max-sm:rounded-[0.9375rem] max-sm:px-0"
+              >
+                <PlusIcon data-keep="" />
+                <span className="max-sm:sr-only">{td("createEvent")}</span>
               </ButtonLink>
             ) : null
           }
@@ -68,9 +72,13 @@ export async function SectionHeader({
           title={nav("events")}
           actions={
             canCreate ? (
-              <ButtonLink href={`${base}/events/new`}>
-                <PlusIcon />
-                {td("createEvent")}
+              // au téléphone (maquette) : un carré de 42 px avec le seul « + », le libellé reste pour les lecteurs d'écran
+              <ButtonLink
+                href={`${base}/events/new`}
+                className="max-sm:size-[var(--h-m)] max-sm:rounded-[0.9375rem] max-sm:px-0"
+              >
+                <PlusIcon data-keep="" />
+                <span className="max-sm:sr-only">{td("createEvent")}</span>
               </ButtonLink>
             ) : null
           }

@@ -220,7 +220,8 @@ export function SectionTitle({
 }: {
   title: ReactNode;
   id?: string;
-  link?: { href: string; label: ReactNode };
+  /** Le lien à droite ; « phone: false » le cache au téléphone (l'onglet du bas y mène déjà). */
+  link?: { href: string; label: ReactNode; phone?: boolean };
   className?: string;
 }) {
   return (
@@ -239,7 +240,10 @@ export function SectionTitle({
       {link ? (
         <Link
           href={link.href}
-          className="text-[0.875rem] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
+          className={cn(
+            "text-[0.875rem] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink",
+            link.phone === false && "max-sm:hidden",
+          )}
         >
           {link.label}
         </Link>

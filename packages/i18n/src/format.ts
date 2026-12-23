@@ -1,6 +1,7 @@
 import type { Locale } from "./locales";
 
-const INTL_LOCALE: Record<Locale, string> = {
+/** La locale d'Intl de chaque langue (formats belges pour le français et le néerlandais). */
+export const INTL_LOCALE: Record<Locale, string> = {
   fr: "fr-BE",
   en: "en-GB",
   es: "es-ES",

@@ -1,5 +1,10 @@
 import type { SalesPaceResult } from "@evoly/core";
-import { formatMoney, formatTime, type Locale } from "@evoly/i18n";
+import {
+  formatDayMonth,
+  formatMoney,
+  formatTime,
+  type Locale,
+} from "@evoly/i18n";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
@@ -42,15 +47,16 @@ const daysBetween = (d: Date, tz: string) =>
     (Date.parse(dayOf(d, tz)) - Date.parse(dayOf(new Date(), tz))) / 86_400_000,
   );
 
-// refonte A3 (maquettes UIUX/) : en-têtes en 12,5 px gris, cellules à 10 px de marge, un filet fin sous chaque ligne
+// nouvelle charte (maquette UIUX/appli-charte, « .table ») : en-têtes de 40 px en 14 px gris (graisse 500), lignes de
+// 56 px au moins, 16 px de marge de côté, un filet sous chaque ligne, le gris au survol
 const th =
-  "border-b border-line px-2.5 py-[7px] text-left text-[12.5px] leading-[normal] font-medium text-ink-muted";
-const td = "border-b border-line p-2.5 align-middle tabular-nums";
+  "h-10 border-b border-line px-4 text-left font-medium whitespace-nowrap text-ink-soft";
+const td = "h-14 border-b border-line px-4 py-2 align-middle";
 
 /**
- * Tableau des événements (refonte A3, maquettes UIUX/) : feuille de calendrier, date relative, jauge du rythme, encaissé,
- * statut et menu. Le prochain événement peut être mis en avant (fond rose pâle, trait de 4 px). Les événements passés
- * montrent leur bilan (vendus, entrées) à la place de la jauge ; sans en-tête quand ils suivent la liste à venir.
+ * Tableau des événements (nouvelle charte, maquette UIUX/appli-charte, « Accueil ») : feuille de calendrier, date
+ * relative, jauge du rythme, encaissé, statut et menu. Les événements passés montrent leur bilan (vendus, entrées) à la
+ * place de la jauge ; sans en-tête quand ils suivent la liste à venir.
  */
 export async function EventsTable({
   events,
@@ -59,11 +65,10 @@ export async function EventsTable({
   money,
   past = false,
   head = true,
-  highlightFirst = false,
   withTime = true,
   menu = false,
   canDuplicate = false,
-  salesWidth = 270,
+  salesWidth,
 }: {
   events: EventsTableRow[];
   base: string;
@@ -72,13 +77,13 @@ export async function EventsTable({
   past?: boolean;
   /** Ligne des titres de colonnes (absente sous « Récemment passés »). */
   head?: boolean;
-  highlightFirst?: boolean;
   /** L'heure après le jour de la semaine (« samedi, 20:00 »). */
   withTime?: boolean;
   /** Le menu « ⋯ » de chaque ligne (page Événements). */
   menu?: boolean;
   /** « Dupliquer » dans le menu (droit de créer un événement). */
   canDuplicate?: boolean;
+  /** Largeur fixe de la colonne des ventes, pour aligner deux tableaux qui se suivent (sinon, selon le contenu). */
   salesWidth?: number;
 }) {
   const [t, te, tn] = await Promise.all([
@@ -90,7 +95,7 @@ export async function EventsTable({
   return (
     <div className="overflow-x-auto">
       {/* sur téléphone (maquette « Sur téléphone ») : l'événement et ses ventes seulement ; la feuille dit déjà la date */}
-      <table className="w-full border-collapse sm:min-w-[44rem]">
+      <table className="w-full border-collapse text-[0.875rem] leading-[1.4] sm:min-w-[44rem]">
         {head ? (
           <thead>
             <tr>
@@ -102,8 +107,15 @@ export async function EventsTable({
               </th>
               <th
                 scope="col"
-                className={cn(th, "sm:w-[var(--sales-w)]")}
-                style={{ "--sales-w": `${salesWidth}px` } as CSSProperties}
+                className={cn(
+                  th,
+                  salesWidth != null && "sm:w-[var(--sales-w)]",
+                )}
+                style={
+                  salesWidth
+                    ? ({ "--sales-w": `${salesWidth}px` } as CSSProperties)
+                    : undefined
+                }
               >
                 {t("colSales")}
               </th>
@@ -124,7 +136,7 @@ export async function EventsTable({
           </thead>
         ) : null}
         <tbody>
-          {events.map((e, i) => {
+          {events.map((e) => {
             const days = daysBetween(e.startsAt, e.timezone);
             const draft = e.status === "DRAFT";
             const scheduled =
@@ -135,7 +147,7 @@ export async function EventsTable({
               timeZone: e.timezone,
               weekday: "long",
             }).format(e.startsAt);
-            const on = highlightFirst && i === 0;
+            const leaf = formatDayMonth(e.startsAt, e.timezone, locale);
             const sold =
               e.capacity != null
                 ? e.sold >= e.capacity
@@ -145,25 +157,9 @@ export async function EventsTable({
             return (
               <tr
                 key={e.id}
-                className={cn(
-                  "[&>td]:transition-colors",
-                  on
-                    ? "[&>td]:bg-highlight-soft"
-                    : "hover:[&>td]:bg-surface-hover",
-                )}
+                className="transition-colors duration-[var(--motion-base)] hover:bg-[var(--row-hover)]"
               >
-                {/* comme la maquette (« td.evl ») : la première cellule est une rangée flexible ; son rôle reste celui
-                    d'une cellule pour les lecteurs d'écran */}
-                <td
-                  role="cell"
-                  className={cn(td, "relative flex items-center")}
-                >
-                  {on ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-[var(--row-bar)] bg-highlight"
-                    />
-                  ) : null}
+                <td className={td}>
                   <Link
                     href={`${base}/events/${e.id}`}
                     className="flex min-w-0 items-center gap-3"
@@ -174,12 +170,14 @@ export async function EventsTable({
                       locale={locale}
                       draft={draft}
                     />
-                    {/* comme la maquette : le titre en bloc, le lieu en ligne dans une ligne de 14 px */}
+                    {/* la feuille est cachée aux lecteurs d'écran : la date, dite une fois (« .sr » de la maquette) */}
+                    <span className="sr-only">{`${leaf.day} ${leaf.month}`}</span>
+                    {/* comme la maquette (« .evcell ») : le titre en graisse 500, le lieu dessous en gris */}
                     <span className="min-w-0">
-                      <b className="block font-semibold">{e.title}</b>
-                      <small className="text-[12.5px] text-ink-muted">
+                      <b className="block font-medium">{e.title}</b>
+                      <span className="block text-ink-soft">
                         {e.place || te("placeTbd")}
-                      </small>
+                      </span>
                       {/* sur téléphone, la colonne Statut est masquée (écran sans maquette) : la pastille sous le lieu,
                           pour qu'un brouillon, un événement programmé ou annulé se voie dans la liste */}
                       <span className="mt-1 block sm:hidden">
@@ -193,46 +191,48 @@ export async function EventsTable({
                 </td>
                 {past ? (
                   <td className={cn(td, "max-sm:hidden")}>
-                    <small className="text-[12.5px] whitespace-nowrap text-ink-muted">
+                    <span className="whitespace-nowrap text-ink-soft">
                       {t("daysAgo", { count: -days })}
-                    </small>
+                    </span>
                   </td>
                 ) : (
                   <td className={cn(td, "whitespace-nowrap max-sm:hidden")}>
-                    {days >= 0
-                      ? t("inDays", { count: days })
-                      : t("daysAgo", { count: -days })}
-                    <br />
-                    <small className="text-[12.5px] text-ink-muted">
+                    <b className="block font-medium">
+                      {days >= 0
+                        ? t("inDays", { count: days })
+                        : t("daysAgo", { count: -days })}
+                    </b>
+                    <span className="block text-ink-soft">
                       {withTime && !draft
                         ? `${weekday}, ${formatTime(e.startsAt, e.timezone, locale)}`
                         : weekday}
-                    </small>
+                    </span>
                   </td>
                 )}
                 <td
                   className={cn(
                     td,
-                    past && "text-[13px]",
-                    past && !head && "sm:w-[var(--sales-w)]",
+                    "tabular-nums",
+                    past &&
+                      !head &&
+                      salesWidth != null &&
+                      "sm:w-[var(--sales-w)]",
                   )}
                   style={
-                    past && !head
+                    past && !head && salesWidth
                       ? ({ "--sales-w": `${salesWidth}px` } as CSSProperties)
                       : undefined
                   }
                 >
                   {draft ? (
-                    <span className="text-[13px] text-ink-muted">
-                      {t("notOnSale")}
-                    </span>
+                    <span className="text-ink-soft">{t("notOnSale")}</span>
                   ) : past ? (
                     <>
                       {sold}
                       {e.entries != null ? (
                         <>
                           ,{" "}
-                          <b className="font-semibold">
+                          <b className="inline font-medium">
                             {te("entriesCount", { count: e.entries })}
                           </b>
                         </>
@@ -246,6 +246,7 @@ export async function EventsTable({
                       timezone={e.timezone}
                       locale={locale}
                       opensAt={scheduled ? e.salesStartAt : null}
+                      className="sm:min-w-[13rem]"
                     />
                   )}
                 </td>
@@ -253,8 +254,7 @@ export async function EventsTable({
                   <td
                     className={cn(
                       td,
-                      "text-right whitespace-nowrap max-sm:hidden",
-                      draft && "text-ink-muted",
+                      "text-right whitespace-nowrap tabular-nums max-sm:hidden",
                     )}
                   >
                     {draft || scheduled

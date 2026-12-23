@@ -36,7 +36,7 @@ export type BadgeTone =
 /**
  * Badge d'état (nouvelle charte, badges A, UIUX/appli-charte « .state ») : 28 px, coins de 10 px, le fond gris de la
  * charte, le texte à l'encre en 14 px ; un statut porte une pastille de 8 px de la couleur de son état (dot) ; une
- * simple étiquette (canal, « Terminé ») n'en a pas. « live » marque un état en cours par la même pastille, sans
+ * simple étiquette (un canal) n'en a pas. « live » marque un état en cours par la même pastille, sans
  * pulsation (pas de mouvement qui ne répond à aucune action). Sur un encart gris, le fond passe au gris suivant
  * (globals.css, « .evoly-state »).
  */

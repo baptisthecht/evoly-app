@@ -65,13 +65,17 @@ describe("widgets de la vue d'ensemble", () => {
     ).toBe("100%");
   });
 
-  it("histogramme : une barre par jour, la dernière en charbon, décrit pour les lecteurs d'écran", () => {
+  it("histogramme : une barre par jour, celle d'aujourd'hui en rose avec son chiffre, décrit pour les lecteurs d'écran", () => {
     render(<TicketsSpark days={(o as { days: never }).days} label="Billets" />);
-    expect(screen.getByRole("img", { name: "Billets" })).toBeTruthy();
-    const bars = document.querySelectorAll("rect");
+    const chart = screen.getByRole("img", { name: "Billets" });
+    const bars = chart.querySelectorAll("i");
     expect(bars).toHaveLength(2);
-    expect(bars[1]!.getAttribute("fill")).toBe("var(--ink-strong)");
-    expect(bars[0]!.getAttribute("fill")).toBe("var(--control-off)");
+    // nouvelle charte (« .spark ») : les jours en gris, aujourd'hui en rose, à la hauteur de la plus haute barre
+    expect(bars[1]!.className).toContain("bg-[var(--chart-now)]");
+    expect(bars[0]!.className).toContain("bg-[var(--chart-bar)]");
+    expect(bars[1]!.style.height).toBe("100%");
+    expect(bars[0]!.style.height).toBe("60%");
+    expect(chart.querySelector("b")!.textContent).toBe("5");
   });
 
   it("tarifs : complet, limité, illimité ; sans droit d'édition, pas de lien", () => {

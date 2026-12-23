@@ -13,7 +13,7 @@ import {
   HighlightBand,
 } from "@/components/ui/HighlightBand";
 import { Gauge } from "@/components/ui/SalesGauge";
-import { Stat, StatCell, StatRow } from "@/components/ui/Stat";
+import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
 import { cn } from "@/components/ui/cn";
 import { requireOrgContext } from "@/server/context";
 import { eventPublicationBlockers, getEventWithTickets } from "@/server/events";
@@ -195,7 +195,7 @@ export default async function EventOverview({
           aria-labelledby="pace-title"
           className="md:grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1.2fr)]"
         >
-          <div className="min-w-0">
+          <div className="grid min-w-0 gap-2">
             <BandKicker>{ov(`pace_${pace.pace}`)}</BandKicker>
             <BandTitle>
               <span id="pace-title">
@@ -224,9 +224,13 @@ export default async function EventOverview({
                 ? td("countdownToday")
                 : daysLeft === 1
                   ? td("countdownTomorrow")
-                  : td("countdown", { count: daysLeft })
+                  : daysLeft
             }
-            caption={daysLeft > 1 ? td("beforeDoors") : null}
+            word={daysLeft <= 1}
+            unit={daysLeft > 1 ? td("daysUnit", { count: daysLeft }) : null}
+            caption={
+              daysLeft > 1 ? td("daysBeforeDoors", { count: daysLeft }) : null
+            }
           />
           <div>
             {o.capacity !== null ? (
@@ -289,7 +293,13 @@ export default async function EventOverview({
           <StatCell>
             <Stat
               label={ov("collected")}
-              value={formatMoney(o.netMinor, event.currency, locale)}
+              value={
+                <StatMoney
+                  minor={o.netMinor}
+                  currency={event.currency}
+                  locale={locale}
+                />
+              }
               sub={
                 o.weekNetMinor
                   ? ov("weekDelta", {

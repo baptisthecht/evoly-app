@@ -126,7 +126,6 @@ export default async function EventsPage({
           locale={locale}
           money={money}
           past={tab === "past" || tab === "archived"}
-          highlightFirst={tab === "upcoming" && groups.upcoming.length > 0}
           menu
           canDuplicate={canCreate}
         />

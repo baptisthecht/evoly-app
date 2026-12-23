@@ -228,7 +228,12 @@ describe("bandeau mis en avant", () => {
           <BandTitle small>Petit titre</BandTitle>
           <BandText>samedi 21 novembre</BandText>
         </div>
-        <BandCountdown value="14 jours" caption="avant les portes" />
+        <BandCountdown
+          value={14}
+          unit="jours"
+          caption="jours avant les portes"
+        />
+        <BandCountdown value="Demain" word />
       </HighlightBand>,
     );
     expect(
@@ -243,7 +248,18 @@ describe("bandeau mis en avant", () => {
     expect(screen.getByText("Bal folk d’automne").className).toContain(
       "text-[1.125rem]",
     );
-    expect(screen.getByText("14 jours").className).toContain("font-figures");
+    // le grand chiffre : 72 px sur ordinateur avec sa légende dessous, 48 px au téléphone avec son unité à droite ; un mot
+    // (« Demain ») à la taille moyenne
+    const figure = screen.getByText("jours", {
+      selector: "small",
+    }).parentElement!;
+    expect(figure.className).toContain("font-figures");
+    expect(figure.className).toContain("md:text-[4.5rem]");
+    expect(figure.textContent).toBe("14jours");
+    expect(screen.getByText("jours avant les portes").className).toContain(
+      "max-md:hidden",
+    );
+    expect(screen.getByText("Demain").className).toContain("text-[2.75rem]");
     const band = container.querySelector("section")!.className;
     expect([
       band.includes("bg-surface-sunken"),
@@ -301,7 +317,6 @@ describe("tableau des événements (composant serveur)", () => {
           base: "/o/club",
           locale: "fr",
           money: true,
-          highlightFirst: true,
           menu: true,
           canDuplicate: true,
         })}
@@ -315,7 +330,9 @@ describe("tableau des événements (composant serveur)", () => {
     ).toBe("/o/club/events/e1");
     expect(rows[1]!.textContent).toContain("Salle des fêtes, Wépion");
     expect(rows[1]!.textContent).toMatch(/1\s?234,00/);
-    expect(rows[1]!.querySelector(".bg-highlight")).not.toBeNull(); // le premier mis en avant
+    // nouvelle charte : aucune ligne mise en avant, le gris au survol ; la date de la feuille dite aux lecteurs d'écran
+    expect(rows[1]!.className).toContain("hover:bg-[var(--row-hover)]");
+    expect(rows[1]!.querySelector(".sr-only")!.textContent).toMatch(/^\d+ /);
     expect(rows[2]!.textContent).toContain(all.events!.placeTbd);
     expect(rows[2]!.textContent).toContain(all.dashboard!.notOnSale);
     expect(within(rows[3]!).getByTestId("gauge")).toBeTruthy();

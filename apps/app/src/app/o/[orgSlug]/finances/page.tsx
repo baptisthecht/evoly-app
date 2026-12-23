@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
-import { Stat, StatCell, StatRow } from "@/components/ui/Stat";
+import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
 import { requireOrgContext } from "@/server/context";
 import { FinanceEventsTable } from "./FinanceTables";
 import {
@@ -83,7 +83,6 @@ export default async function FinancesPage({
     maximumFractionDigits: 0,
     signDisplay: "exceptZero",
   });
-  const minus = (v: number) => (v ? `\u2212${money(v)}` : money(0));
   return (
     <div className="grid gap-6">
       {!pay.connected ? (
@@ -105,18 +104,30 @@ export default async function FinancesPage({
       ) : null}
 
       {/* les totaux comme un calcul : ventes, remboursements en rouge doux avec un vrai signe moins, total en vert */}
-      <StatRow label={t("totals")} compact>
+      <StatRow label={t("totals")}>
         <StatCell>
           <Stat
             label={t("card_gross")}
-            value={money(tot.grossMinor)}
+            value={
+              <StatMoney
+                minor={tot.grossMinor}
+                currency={overview.currency}
+                locale={locale}
+              />
+            }
             sub={t("ordersCount", { count: tot.orders })}
           />
         </StatCell>
         <StatCell>
           <Stat
             label={t("card_refunded")}
-            value={minus(tot.refundedMinor)}
+            value={
+              <StatMoney
+                minor={-tot.refundedMinor}
+                currency={overview.currency}
+                locale={locale}
+              />
+            }
             valueTone={tot.refundedMinor ? "minus" : undefined}
             sub={t("ordersCount", { count: overview.refundedOrders })}
           />
@@ -124,7 +135,13 @@ export default async function FinancesPage({
         <StatCell>
           <Stat
             label={t("card_net")}
-            value={money(salesMinor)}
+            value={
+              <StatMoney
+                minor={salesMinor}
+                currency={overview.currency}
+                locale={locale}
+              />
+            }
             valueTone="success"
             sub={
               growth != null

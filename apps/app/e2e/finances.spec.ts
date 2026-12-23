@@ -42,10 +42,11 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
   await page.goto(appUrl(`/o/${slug}/finances?period=ALL`));
   await expect(page.getByRole("heading", { name: "Finances" })).toBeVisible();
   const cards = page.getByRole("region", { name: "Totaux de la période" });
-  // trois indicateurs au prix des billets : ventes, remboursements, total ; ni commission, ni frais bancaires, ni net
-  await expect(cards).toContainText(/Ventes\s*48,00/);
-  await expect(cards).toContainText(/Remboursements\s*0,00/);
-  await expect(cards).toContainText(/Total\s*48,00/);
+  // trois indicateurs au prix des billets : ventes, remboursements, total ; ni commission, ni frais bancaires, ni net.
+  // Nouvelle charte : à l'euro près (« 48 € »), suivi du montant exact pour les lecteurs d'écran (« 48,00 € »)
+  await expect(cards).toContainText(/Ventes\s*48\s€\s*48,00\s€/);
+  await expect(cards).toContainText(/Remboursements\s*0\s€\s*0,00\s€/);
+  await expect(cards).toContainText(/Total\s*48\s€\s*48,00\s€/);
   await expect(cards).not.toContainText(/Commission|Frais bancaires|Net/);
   await expect(cards).not.toContainText("47,03");
   const byEvent = page.getByRole("table", { name: "Recettes par événement" });
@@ -111,7 +112,7 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
   await expect(
     page.getByText("Evoly ne prélève plus de commission.", { exact: false }),
   ).toBeVisible();
-  await expect(cards).toContainText(/Total\s*48,00/); // toujours sans commission dans les totaux
+  await expect(cards).toContainText(/Total\s*48\s€\s*48,00\s€/); // toujours sans commission dans les totaux
 
   await page
     .getByRole("link", { name: "Télécharger le relevé" })

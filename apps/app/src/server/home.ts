@@ -15,7 +15,7 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
     status: { in: ["PUBLISHED" as const, "SALES_PAUSED" as const] },
     startsAt: { gte: now },
   };
-  const [upcoming, recent, days, drafts, noCover, collected] =
+  const [upcoming, recent, days, drafts, noCover, collected, ticketDays] =
     await Promise.all([
       db.event.findMany({
         // refonte A3 : les brouillons datés à venir figurent aussi dans le tableau (« Pas encore en vente »)
@@ -59,7 +59,7 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
           paidAt: { not: null },
         },
         orderBy: { paidAt: "desc" },
-        take: 6,
+        take: 5, // cinq, comme la maquette
         select: {
           id: true,
           buyerFirstName: true,
@@ -68,6 +68,7 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
           totalMinor: true,
           currency: true,
           paidAt: true,
+          source: true,
           event: { select: { title: true } },
           _count: { select: { tickets: true } },
         },
@@ -102,6 +103,12 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
         },
         _sum: { totalMinor: true, refundedMinor: true },
       }),
+      // nouvelle charte (maquette UIUX/appli-charte) : les billets vendus jour par jour, comme l'indicateur des billets
+      db.$queryRaw<Array<{ day: Date; n: bigint | number | null }>>`
+      SELECT date_trunc('day', t."createdAt") AS day, COUNT(*) AS n
+      FROM "Ticket" t JOIN "Event" e ON e.id = t."eventId"
+      WHERE e."organizationId" = ${organizationId} AND t.status IN ('VALID', 'CHECKED_IN') AND t."createdAt" >= ${since}
+      GROUP BY 1 ORDER BY 1`,
     ]);
   const collectedBy = new Map(
     collected.map((c) => [c.eventId, netOfSums(c._sum)]),
@@ -146,13 +153,15 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
       .slice(0, 10);
     return { day, totalMinor: byDay.get(day) ?? 0 };
   });
-  // refonte A3 (maquettes UIUX/) : les brouillons après les événements publiés
-  fill.sort(
-    (a, b) => Number(a.status === "DRAFT") - Number(b.status === "DRAFT"),
+  const ticketsBy = new Map(
+    ticketDays.map((d) => [d.day.toISOString().slice(0, 10), Number(d.n ?? 0)]),
   );
-  upcoming.sort(
-    (a, b) => Number(a.status === "DRAFT") - Number(b.status === "DRAFT"),
-  );
+  const ticketsPerDay = revenue.map(({ day }) => ({
+    day,
+    tickets: ticketsBy.get(day) ?? 0,
+  }));
+  // nouvelle charte (maquette UIUX/appli-charte) : les événements dans l'ordre des dates, brouillons compris ; le
+  // prochain en vente a son encart
   const nextIndex = upcoming.findIndex((e) => e.status !== "DRAFT");
   const next = nextIndex >= 0 ? upcoming[nextIndex]! : null;
   return {
@@ -167,13 +176,21 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
       totalMinor: o.totalMinor,
       currency: o.currency,
       paidAt: o.paidAt!,
+      /** Invitation : « Offert » et « 1 invitation » (maquette). */
+      complimentary: o.source === "COMPLIMENTARY",
     })),
     revenue,
+    /** Billets vendus jour par jour sur 30 jours, aujourd'hui en dernier (le petit graphique de l'accueil). */
+    ticketsPerDay,
     /** Les événements à venir, le prochain en vente exclu (il a son bandeau). */
     fill: fill.filter((_, i) => i !== nextIndex),
     todo: {
       mollie: !ctx.mollie?.ready,
       noCover,
+      /** Les événements à venir sans lieu (« Lieu à préciser » dans le tableau), brouillons compris. */
+      noPlace: upcoming
+        .filter((e) => !e.locationName && !e.city)
+        .map((e) => ({ id: e.id, title: e.title })),
       drafts: drafts.map((d) => ({
         id: d.id,
         title: d.title,
@@ -184,8 +201,10 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
 }
 
 /**
- * Indicateurs de l'accueil (refonte A3) : recette nette, billets vendus et événements en vente sur 30 jours, avec la
- * période précédente pour l'évolution, et le nombre de brouillons.
+ * Indicateurs de l'accueil (refonte A3, nouvelle charte) : l'encaissé (ventes moins remboursements, comme aux
+ * finances : ni commission ni frais bancaires depuis le nouveau modèle) et les billets vendus sur 30 jours, avec la
+ * période précédente pour l'évolution ; les événements en vente, programmés (publiés, ventes pas encore ouvertes) et
+ * les brouillons.
  */
 export async function homeKpis(ctx: OrgContext, now = new Date()) {
   const organizationId = ctx.organization.id;
@@ -199,12 +218,7 @@ export async function homeKpis(ctx: OrgContext, now = new Date()) {
         status: { in: ["PAID", "PARTIALLY_REFUNDED"] },
         paidAt: { gte: from, lt: to },
       },
-      _sum: {
-        totalMinor: true,
-        applicationFeeMinor: true,
-        paymentFeeMinor: true,
-        refundedMinor: true,
-      },
+      _sum: { totalMinor: true, refundedMinor: true },
     });
   const tickets = (from: Date, to: Date) =>
     db.ticket.count({
@@ -214,25 +228,36 @@ export async function homeKpis(ctx: OrgContext, now = new Date()) {
         createdAt: { gte: from, lt: to },
       },
     });
-  const [events, drafts, now30, prev30, t30, tPrev] = await Promise.all([
-    db.event.count({
-      where: {
-        organizationId,
-        status: { in: ["PUBLISHED", "SALES_PAUSED"] },
-        deletedAt: null,
-      },
-    }),
-    db.event.count({
-      where: { organizationId, status: "DRAFT", deletedAt: null },
-    }),
-    paid(since, now),
-    paid(before, since),
-    tickets(since, now),
-    tickets(before, since),
-  ]);
+  const [events, scheduled, drafts, now30, prev30, t30, tPrev] =
+    await Promise.all([
+      db.event.count({
+        where: {
+          organizationId,
+          status: { in: ["PUBLISHED", "SALES_PAUSED"] },
+          deletedAt: null,
+          OR: [{ salesStartAt: null }, { salesStartAt: { lte: now } }],
+        },
+      }),
+      db.event.count({
+        where: {
+          organizationId,
+          status: "PUBLISHED",
+          deletedAt: null,
+          salesStartAt: { gt: now },
+        },
+      }),
+      db.event.count({
+        where: { organizationId, status: "DRAFT", deletedAt: null },
+      }),
+      paid(since, now),
+      paid(before, since),
+      tickets(since, now),
+      tickets(before, since),
+    ]);
   const net = netOfSums(now30._sum);
   return {
     events,
+    scheduled,
     drafts,
     netMinor: net,
     netDeltaMinor: net - netOfSums(prev30._sum),

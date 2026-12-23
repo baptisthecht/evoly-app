@@ -9,18 +9,24 @@ export function Gauge({
   tone = "ink",
   marker = null,
   label,
+  thin = false,
 }: {
   ratio: number;
   tone?: "ink" | "warning" | "success";
   marker?: number | null;
   label?: string;
+  /** Dans un tableau (« .gauge.is-thin ») : 6 px. */
+  thin?: boolean;
 }) {
   return (
     <span
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className="relative block h-2 rounded-full bg-surface-2"
+      className={cn(
+        "relative block rounded-full bg-surface-2",
+        thin ? "h-1.5" : "h-2",
+      )}
     >
       <span
         data-tone={tone === "success" ? "success" : "ink"}

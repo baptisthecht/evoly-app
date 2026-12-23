@@ -1,6 +1,7 @@
 import { formatDate, formatMoney, type Locale } from "@evoly/i18n";
 import Link from "next/link";
 import { SectionTitle } from "@/components/ui/Controls";
+import { cn } from "@/components/ui/cn";
 import { Gauge } from "@/components/ui/SalesGauge";
 import type { eventOverview } from "@/server/eventOverview";
 
@@ -13,46 +14,40 @@ import type { eventOverview } from "@/server/eventOverview";
 type Overview = Awaited<ReturnType<typeof eventOverview>>;
 type T = (key: string, values?: Record<string, string | number>) => string;
 
-/** Les billets vendus jour par jour (30 jours) : barres grises, la dernière en charbon (« .spark », 280 × 52). */
+/**
+ * Les billets vendus jour par jour (nouvelle charte, « .spark ») : des barres grises de 72 px au plus, celle
+ * d'aujourd'hui en rose avec son chiffre au-dessus, à droite ; la colonne prend sa largeur.
+ */
 export function TicketsSpark({
   days,
   label,
 }: {
-  days: Overview["days"];
+  days: readonly { day: string; tickets: number }[];
   label: string;
 }) {
-  const W = 280;
-  const H = 52;
-  const gap = 3;
-  const n = Math.max(1, days.length);
-  const bw = (W - gap * (n - 1)) / n;
   const max = Math.max(1, ...days.map((d) => d.tickets));
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="h-[52px] w-[280px] max-w-full"
+    <div
       role="img"
       aria-label={label}
+      className="relative box-content flex h-[4.5rem] items-end gap-[3px] pt-4"
     >
-      {days.map((d, i) => {
-        const h = Math.max(2, (d.tickets / max) * (H - 4));
-        return (
-          <rect
-            key={d.day}
-            x={i * (bw + gap)}
-            y={H - h}
-            width={bw}
-            height={h}
-            rx={1.5}
-            fill={
-              i === days.length - 1 ? "var(--ink-strong)" : "var(--control-off)"
-            }
-          >
-            <title>{`${d.day} : ${d.tickets}`}</title>
-          </rect>
-        );
-      })}
-    </svg>
+      {days.map((d, i) => (
+        <i
+          key={d.day}
+          className={cn(
+            "min-h-[2px] min-w-1 flex-1 rounded-t-[2px]",
+            i === days.length - 1
+              ? "bg-[var(--chart-now)]"
+              : "bg-[var(--chart-bar)]",
+          )}
+          style={{ height: `${(d.tickets / max) * 100}%` }}
+        />
+      ))}
+      <b className="absolute top-0 right-0 text-[0.75rem] leading-none font-semibold tabular-nums">
+        {days.at(-1)?.tickets ?? 0}
+      </b>
+    </div>
   );
 }
 

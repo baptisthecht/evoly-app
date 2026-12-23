@@ -4,7 +4,7 @@ import { Badge } from "../ui/Card";
 const TONES = {
   DRAFT: "neutral",
   PUBLISHED: "success",
-  SCHEDULED: "info",
+  SCHEDULED: "neutral",
   SALES_PAUSED: "warning",
   CANCELLED: "danger",
   ENDED: "neutral",
@@ -13,8 +13,9 @@ const TONES = {
 type Status = Exclude<keyof typeof TONES, "SCHEDULED">;
 
 /**
- * Statut d'un événement (refonte A3, maquettes UIUX/) : « En vente » en vert, « Programmé » (publié, ventes pas encore
- * ouvertes) en bleu, « Brouillon » en gris, avec leur point ; « Terminé » et « Archivé » en simple étiquette, sans point.
+ * Statut d'un événement (nouvelle charte, badges A de la maquette UIUX/appli-charte) : un point vert « En vente », orange
+ * « Ventes en pause », rouge « Annulé » ; gris pour « Programmé » (publié, ventes pas encore ouvertes), « Brouillon »,
+ * « Terminé » et « Archivé ». Le texte reste à l'encre.
  */
 export function EventStatusBadge({
   status,
@@ -32,7 +33,7 @@ export function EventStatusBadge({
       ? "SCHEDULED"
       : status;
   return (
-    <Badge tone={TONES[shown]} dot={shown !== "ENDED" && shown !== "ARCHIVED"}>
+    <Badge tone={TONES[shown]} dot>
       {t(shown)}
     </Badge>
   );

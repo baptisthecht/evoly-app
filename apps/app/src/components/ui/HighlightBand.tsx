@@ -36,7 +36,7 @@ export function BandTitle({
   return (
     <h3
       className={cn(
-        "my-1 font-display leading-[1.3] font-medium tracking-[-0.005em]",
+        "font-display leading-[1.3] font-medium tracking-[-0.005em]",
         small ? "text-[1rem]" : "text-[1.125rem]",
       )}
     >
@@ -50,23 +50,44 @@ export function BandText({ children }: { children: ReactNode }) {
   return <p className="text-[0.875rem] text-ink-soft">{children}</p>;
 }
 
-/** Le compte à rebours : le nombre en Stack Sans Notch rose (72 px, 48 px sur téléphone), la légende en 14 px grise. */
+/**
+ * Le grand chiffre rose de l'encart (« .figure », un seul par écran) : le nombre en Stack Sans Notch, 72 px sur
+ * ordinateur avec sa légende dessous (« jours avant les portes »), 48 px au téléphone avec son unité à droite
+ * (« jours ») ; un mot (« Aujourd'hui », « Demain ») prend la taille moyenne (44 px, « .fig-m »).
+ */
 export function BandCountdown({
   value,
   caption,
+  unit,
+  word = false,
 }: {
   value: ReactNode;
-  caption: ReactNode;
+  /** Sous le chiffre, sur ordinateur. */
+  caption?: ReactNode;
+  /** À droite du chiffre, au téléphone. */
+  unit?: ReactNode;
+  word?: boolean;
 }) {
   return (
-    // sur téléphone : le nombre à gauche, la légende à droite, sur la ligne de base
-    <div className="flex items-baseline justify-between gap-3 md:block">
-      <b className="block font-figures text-[3rem] leading-[0.8] font-semibold tracking-[-0.05em] whitespace-nowrap text-[var(--brand)] md:text-[4.5rem]">
+    <div className="min-w-0">
+      <p
+        className={cn(
+          "ml-[-0.04em] font-figures font-semibold whitespace-nowrap text-[var(--brand)]",
+          word
+            ? "text-[2.75rem] leading-none tracking-[-0.03em]"
+            : "text-[3rem] leading-[0.85] tracking-[-0.05em] md:text-[4.5rem] md:leading-[0.8]",
+        )}
+      >
         {value}
-      </b>
-      <span className="text-[0.875rem] text-ink-soft md:mt-2 md:block">
-        {caption}
-      </span>
+        {unit ? (
+          <small className="ml-1 font-text text-[0.875rem] font-medium tracking-normal text-ink-soft md:hidden">
+            {unit}
+          </small>
+        ) : null}
+      </p>
+      {caption ? (
+        <p className="text-[0.875rem] text-ink-soft max-md:hidden">{caption}</p>
+      ) : null}
     </div>
   );
 }
