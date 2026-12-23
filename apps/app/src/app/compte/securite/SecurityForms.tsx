@@ -116,7 +116,7 @@ export function ManageForms({ staff }: { staff: boolean }) {
           <button
             type="submit"
             disabled={disPending}
-            className={buttonClass("secondary", "lg", "w-full text-danger")}
+            className={buttonClass("danger", "lg", "w-full")}
           >
             {t("disable")}
           </button>

@@ -39,7 +39,9 @@ export default async function InvitationPage({
     // le cadre du compte vient de la mise en page (invitations/layout.tsx) ; ici, la colonne de la maquette
     <div className="grid gap-6">
       {!preview ? (
-        <p>{t("notFound")}</p>
+        <p className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3">
+          {t("notFound")}
+        </p>
       ) : preview.usable !== "OK" ? (
         <>
           <h1 className="page-title">{t(`state_${preview.usable}`)}</h1>

@@ -50,11 +50,26 @@ export function ConnectMollie({
           required
         />
       </Field>
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton name="signup" value="1" variant="primary" className="">
+      {/* à la création de l'organisation, les boutons pleine largeur du cadre du compte ; dans les paramètres, côte à côte */}
+      <div
+        className={
+          from === "onboarding" ? "grid gap-3" : "flex flex-wrap gap-2"
+        }
+      >
+        <SubmitButton
+          name="signup"
+          value="1"
+          variant="primary"
+          className={from === "onboarding" ? "w-full" : ""}
+        >
           {t("createAccount")}
         </SubmitButton>
-        <SubmitButton name="signup" value="0" variant="secondary" className="">
+        <SubmitButton
+          name="signup"
+          value="0"
+          variant="secondary"
+          className={from === "onboarding" ? "w-full" : ""}
+        >
           {t("linkAccount")}
         </SubmitButton>
       </div>
