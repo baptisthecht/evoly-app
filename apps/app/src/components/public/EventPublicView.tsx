@@ -26,8 +26,10 @@ import { ReadMore } from "./ReadMore";
 import { RefundRuleText } from "./RefundRuleText";
 import { brandSocials, SOCIAL_NAMES } from "./socials";
 import { SalesCountdown } from "./Prepublished";
-import { publicTheme, type PublicTheme } from "./publicTheme";
+import { headTint, publicTheme, type PublicTheme } from "./publicTheme";
 import { withEventTheme } from "@/server/brand";
+import { logoPixels } from "@/server/wallet/images";
+import { logoPlacement } from "@/server/wallet/identity";
 
 /** Questions fréquentes d'un événement (10 au plus), telles que l'organisateur les a écrites. */
 function faqOf(value: unknown): Array<{ question: string; answer: string }> {
@@ -172,17 +174,42 @@ export async function EventPublicView({
     url ? { backgroundImage: `url(${JSON.stringify(url)})` } : undefined;
 
   // le nom de l'organisation sous le titre ; au téléphone, son logo devant (la barre du haut, qui le porte sur
-  // ordinateur, y est masquée) : un organisateur qui a un logo le voit sur sa page
-  const orgLine = (className: string) => (
+  // ordinateur, y est masquée) : un organisateur qui a un logo le voit sur sa page. Sur l'en-tête (couleur ou photo),
+  // le logo se pose comme sur le billet : sur une pastille blanche, sauf un logo blanc, à même la couleur ; un logo
+  // opaque est sa propre pastille ; rien de lisible : le nom seul ; un logo que le serveur ne lit pas (SVG) : la
+  // pastille
+  const logoUrl = org.brand?.logoUrl ?? null;
+  const onHead =
+    logoUrl && layout !== "banner" && layout !== "poster"
+      ? await logoPixels(logoUrl).then((px) =>
+          px
+            ? logoPlacement(
+                px,
+                headTint(withEventTheme(org, event).brand ?? {}).from,
+              )
+            : { chip: true, opaque: false },
+        )
+      : null;
+  const logo = (head: boolean) =>
+    !logoUrl || (head && !onHead) ? null : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={logoUrl}
+        alt=""
+        className={cn(
+          "w-auto flex-none object-contain lg:hidden",
+          head && onHead?.chip
+            ? cn(
+                "h-7 max-w-32 rounded-[var(--r-sm)] bg-blanc",
+                !onHead.opaque && "px-1.5 py-1",
+              )
+            : "h-6 max-w-28",
+        )}
+      />
+    );
+  const orgLine = (className: string, head = false) => (
     <p className={cn("flex items-center gap-2", className)}>
-      {org.brand?.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={org.brand.logoUrl}
-          alt=""
-          className="h-6 w-auto max-w-28 flex-none object-contain lg:hidden"
-        />
-      ) : null}
+      {logo(head)}
       <span className="min-w-0">{orgName}</span>
     </p>
   );
@@ -368,7 +395,10 @@ export async function EventPublicView({
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
               {event.title}
             </h1>
-            {orgLine("mt-3 text-sm leading-[1.5] text-white/82 lg:hidden")}
+            {orgLine(
+              "mt-3 text-sm leading-[1.5] text-white/82 lg:hidden",
+              true,
+            )}
           </div>
         </header>
       ) : null}
@@ -388,7 +418,10 @@ export async function EventPublicView({
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
               {event.title}
             </h1>
-            {orgLine("mt-3 text-sm leading-[1.5] text-white/82 lg:hidden")}
+            {orgLine(
+              "mt-3 text-sm leading-[1.5] text-white/82 lg:hidden",
+              true,
+            )}
           </div>
         </header>
       ) : null}

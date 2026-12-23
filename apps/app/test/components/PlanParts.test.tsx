@@ -6,6 +6,7 @@ import {
   RowLabels,
   S,
   ShapeView,
+  shownLabel,
   StandingView,
   Tables,
   type PlanBlock,
@@ -95,6 +96,38 @@ describe("éléments de dessin des plans de salle", () => {
     expect(
       stage.querySelector("rect")!.getAttribute("stroke-dasharray"),
     ).toBeNull();
+  });
+
+  it("scène : libellé par défaut en minuscules et sans espacement, encre du thème (lisible de nuit) ; un libellé saisi reste tel quel", () => {
+    const stage = svg(
+      <ShapeView
+        block={block({ params: { shape: "stage", label: "SCÈNE" } })}
+      />,
+    );
+    const text = stage.querySelector("text")!;
+    expect(text.textContent).toBe("Scène");
+    expect(text.getAttribute("letter-spacing")).toBeNull();
+    expect(text.getAttribute("class")).toBe("fill-ink-inverse");
+    expect(stage.querySelector("rect")!.getAttribute("class")).toBe(
+      "fill-surface-inverse",
+    );
+    expect([
+      shownLabel("ZONE DEBOUT"),
+      shownLabel("CHŒUR"),
+      shownLabel("ÉCRAN"),
+      shownLabel("VIP"),
+      shownLabel("Scène A"),
+    ]).toEqual(["Zone debout", "Chœur", "Écran", "VIP", "Scène A"]);
+    const standing = svg(
+      <StandingView
+        block={block({
+          kind: "STANDING",
+          params: { label: "ZONE DEBOUT", capacity: 10 },
+        })}
+        color="#FFB8E8"
+      />,
+    );
+    expect(standing.querySelector("text")!.textContent).toBe("Zone debout");
   });
 
   it("espace debout : son libellé et sa capacité", () => {

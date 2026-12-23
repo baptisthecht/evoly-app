@@ -487,7 +487,10 @@ export function SeatMapPicker({
         aria-label={t("legend")}
       >
         <li className="flex items-center gap-1.5">
-          <span className="size-3 rounded-sm bg-charbon" aria-hidden="true" />
+          <span
+            className="size-3 rounded-sm border-[1.5px] border-rose bg-charbon"
+            aria-hidden="true"
+          />
           {t("legendSelected")}
         </li>
         {friend ? (

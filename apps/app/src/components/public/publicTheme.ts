@@ -177,6 +177,19 @@ export interface ThemeBrand {
   pageSections?: unknown;
 }
 
+/** Teinte de l'en-tête de la page de vente, celle du billet et du pass : la couleur de l'en-tête, sinon du style prêt. */
+export function headTint(b: ThemeBrand) {
+  const colorStyle = appearanceFor(b).colorStyle;
+  return ticketColors(
+    isHex(b.primaryColor)
+      ? b.primaryColor
+      : colorStyle
+        ? COLOR_STYLE_TICKET[colorStyle]
+        : null,
+    null,
+  );
+}
+
 export interface ThemeImages {
   coverImageUrl?: string | null;
   posterImageUrl?: string | null;
@@ -225,10 +238,7 @@ export function publicTheme(
     if (accent) Object.assign(vars, buttonVars(accent));
   }
   // l'en-tête : la teinte de l'événement, comme le billet et le pass (billets.py : --tg, --tf, --tt)
-  const tint = ticketColors(
-    header ?? (a.colorStyle ? COLOR_STYLE_TICKET[a.colorStyle] : null),
-    null,
-  );
+  const tint = headTint(b);
   Object.assign(vars, {
     "--head-glow": tint.glow,
     "--head-from": tint.from,

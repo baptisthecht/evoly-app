@@ -72,6 +72,21 @@ envoyé. Écarts :
 - Sans événement, l'exemple de l'aperçu de la page (« Bal folk des Rois ») ; dans la marque, l'événement suit la
   marque entière, comme l'aperçu de la page. Une image ne vient que des fichiers importés dans Evoly.
 
+## 23 décembre 2026 : la billetterie, dernière passe de la nuit
+
+- **Plan de salle** (l'éditeur, le plan d'occupation et le choix des places) : la scène suit le thème, en encre de
+  jour, en clair de nuit et aux couleurs de la marque sur la billetterie (de nuit, elle se fondait dans le fond du
+  plan). Plus de capitales espacées : les libellés par défaut, enregistrés en capitales (« SCÈNE », « ÉCRAN »,
+  « ZONE DEBOUT »…), s'affichent en minuscules et sans espacement ; un libellé saisi par l'organisateur s'affiche tel
+  quel. Les noms des rangs et les textes posés sur le fond du plan suivent aussi le thème ; la pastille « Vos places »
+  de la légende prend le contour rose de la place.
+- **Logo sur l'en-tête de la page de vente** (téléphone) : posé comme sur le billet, sur une pastille blanche à
+  l'arrondi de la marque ; un logo blanc à même la couleur, un logo opaque en sa propre pastille, un logo illisible
+  partout laisse le nom seul. Raison : un logo foncé, le cas le plus courant, disparaissait sur l'en-tête foncé.
+- Marques réglées avant cette nuit, essayées sur la page de l'organisation et la page de vente (couleurs, Bebas Neue
+  et Poppins, coins carrés, logo ; fond indigo, Playfair Display et Lora, très arrondi) : couleurs, polices, formes
+  et logo gardés. Le parcours d'achat de nuit et à 390 px, dans les sept langues : aucun débordement relevé.
+
 ## 23 décembre 2026 : la billetterie, retours des parcours complets
 
 - Au téléphone, la page de vente n'a pas de barre du haut (maquette) : le logo de l'organisateur, s'il en a un, se

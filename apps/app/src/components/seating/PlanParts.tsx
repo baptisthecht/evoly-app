@@ -41,6 +41,37 @@ export const SHAPE_TEXT: Record<string, string> = {
   label: PALETTE.charbon,
 };
 
+/**
+ * Libellés par défaut des modèles et de l'éditeur, enregistrés en capitales du temps de l'ancienne charte : affichés en
+ * minuscules (« Scène »), sans espacement. Un libellé saisi par l'organisateur s'affiche tel quel.
+ */
+const DEFAULT_LABELS = new Set([
+  "SCÈNE",
+  "ÉCRAN",
+  "TERRAIN",
+  "CHŒUR",
+  "BAR",
+  "ENTRÉE",
+  "ZONE DEBOUT",
+]);
+export const shownLabel = (label: string) =>
+  DEFAULT_LABELS.has(label)
+    ? label.charAt(0) + label.slice(1).toLocaleLowerCase("fr")
+    : label;
+
+/**
+ * Couleurs qui suivent le thème (nuit comprise, et la marque sur la billetterie) : la scène en encre, son texte et les
+ * textes posés sur le fond du plan. Les autres formes gardent leurs couleurs fixes, lisibles de jour comme de nuit.
+ */
+const SHAPE_FILL_CLASS: Record<string, string> = {
+  stage: "fill-surface-inverse",
+};
+const SHAPE_TEXT_CLASS: Record<string, string> = {
+  stage: "fill-ink-inverse",
+  entrance: "fill-ink-muted",
+  label: "fill-ink",
+};
+
 export function blockBounds(
   b: PlanBlock,
   seats: ReadonlyArray<PlanSeatPos & { blockId?: string | null }>,
@@ -77,6 +108,7 @@ export function ShapeView({ block }: { block: PlanBlock }) {
         height={h}
         rx={shape === "pitch" ? 6 : 12}
         fill={SHAPE_FILL[shape]}
+        className={SHAPE_FILL_CLASS[shape]}
         stroke={
           shape === "entrance" || shape === "label"
             ? PALETTE.seatOutline
@@ -119,12 +151,12 @@ export function ShapeView({ block }: { block: PlanBlock }) {
         y={5}
         textAnchor="middle"
         fontSize={Math.min(18, h * 0.5)}
-        fontWeight={800}
-        letterSpacing={2}
+        fontWeight={600}
         fill={SHAPE_TEXT[shape]}
+        className={SHAPE_TEXT_CLASS[shape]}
         style={{ pointerEvents: "none" }}
       >
-        {S(block, "label")}
+        {shownLabel(S(block, "label"))}
       </text>
     </g>
   );
@@ -157,17 +189,19 @@ export function StandingView({
         y={-2}
         textAnchor="middle"
         fontSize={15}
-        fontWeight={800}
+        fontWeight={600}
         fill={PALETTE.charbon}
+        className="fill-ink"
         style={{ pointerEvents: "none" }}
       >
-        {S(block, "label")}
+        {shownLabel(S(block, "label"))}
       </text>
       <text
         y={18}
         textAnchor="middle"
         fontSize={12}
         fill={PALETTE.planEntrance}
+        className="fill-ink-muted"
         style={{ pointerEvents: "none" }}
       >
         {P(block, "capacity", 0)}
@@ -274,6 +308,7 @@ export function RowLabels({
             fontSize={11}
             fontWeight={700}
             fill={PALETTE.planEntrance}
+            className="fill-ink-muted"
           >
             <text x={a.x - ux * 22} y={a.y - uy * 22 + 4} textAnchor="middle">
               {r.name}

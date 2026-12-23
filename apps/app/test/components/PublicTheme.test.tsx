@@ -2,6 +2,7 @@ import { DEFAULT_SECTIONS } from "@evoly/core";
 import { contrastRatio } from "@evoly/ui";
 import { describe, expect, it } from "vitest";
 import {
+  headTint,
   backgroundVars,
   inkFor,
   publicTheme,
@@ -12,6 +13,14 @@ const v = (css: string, name: string) =>
   new RegExp(`[{;]${name}:([^;}]+)`).exec(css)?.[1] ?? null;
 
 describe("thème de la billetterie publique (RG-BRD-04, RG-BRD-07)", () => {
+  it("teinte de l'en-tête : la couleur de l'en-tête, sinon celle du style prêt, sinon celle d'Evoly", () => {
+    const own = headTint({ primaryColor: "#0F766E", colorStyle: "yellow" });
+    expect(own).toEqual(headTint({ primaryColor: "#0F766E" }));
+    expect(headTint({ colorStyle: "yellow" }).from).not.toBe(own.from);
+    expect(headTint({}).from).toMatch(/^#[0-9a-fA-F]{6}$/);
+    expect(headTint({ primaryColor: "bleu" })).toEqual(headTint({}));
+  });
+
   it("sans réglage : la charte d'Evoly, seule la teinte de l'en-tête est posée ; en-tête de couleur, sections par défaut", () => {
     const t = publicTheme(null);
     expect(t.css.startsWith(":root:root:root{")).toBe(true);
