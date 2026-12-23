@@ -14,6 +14,9 @@ import { buttonClass } from "@/components/ui/Button";
 import { SearchField } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Picto } from "@/components/ui/Picto";
+import { EmptyBlock } from "@/components/orders/StatusBadges";
+import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
+import { eventPublicUrl, organizationPublicUrl } from "@/server/urls";
 import { db } from "@/lib/db";
 import { requireOrgContext } from "@/server/context";
 import { listDistributors } from "@/server/distributors";
@@ -179,6 +182,38 @@ export async function OrdersView({
     showOrders ? result.pages : 0,
     showNetworks && external ? external.pages : 0,
   );
+  // maquette « Commandes, rien encore » : sans aucune commande (ni recherche ni filtre), l'état vide seul, avec le lien
+  // de la billetterie à partager (celui de l'événement dans son onglet Participants)
+  const nothingYet =
+    total === 0 &&
+    shown === 0 &&
+    !sp.q?.trim() &&
+    filter === "ALL" &&
+    !channel &&
+    !sp.type &&
+    (!!eventId || !sp.event);
+  if (nothingYet) {
+    const event = eventId
+      ? await db.event.findFirst({
+          where: { id: eventId, organizationId: ctx.organization.id },
+          select: { slug: true, subdomain: true },
+        })
+      : null;
+    const url = event
+      ? eventPublicUrl(ctx.organization, event)
+      : organizationPublicUrl(
+          ctx.organization.subdomain ?? ctx.organization.slug,
+        );
+    return (
+      <EmptyBlock
+        icon="i-ticket"
+        title={t("emptyNoneTitle")}
+        action={<CopyLinkButton url={url} variant="primary" />}
+      >
+        {t("emptyNoneBody")}
+      </EmptyBlock>
+    );
+  }
   return (
     <div className="grid gap-6">
       {/* une demande de remboursement attend : l'avis gris de la charte (« .notice »), sa pastille orange, en lien */}

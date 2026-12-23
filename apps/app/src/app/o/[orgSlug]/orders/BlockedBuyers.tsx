@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { FormError, useActionForm, useFieldError } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Card";
+import { ToneBadge } from "@/components/orders/StatusBadges";
+import { buttonClass } from "@/components/ui/Button";
 import { ExampleNote } from "@/components/ui/Controls";
 import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { Dialog, DialogFooter } from "@/components/ui/Dialog";
@@ -24,13 +25,11 @@ export interface BlockedBuyerItem {
   dateAt: number;
 }
 
-/** Lien d'action d'une ligne, comme « Retirer » dans l'équipe. */
-const LINK =
-  "text-[13px] font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
-
 /**
  * Commandes, onglet « Personnes bloquées » : la liste propre à l'organisation (personne, adresse, carte enregistrée,
- * motif, auteur, date), avec « Débloquer ». Motif, auteur et date ne sont visibles que de l'organisation.
+ * motif, auteur, date), avec « Débloquer ». Motif, auteur et date ne sont visibles que de l'organisation. Sans
+ * maquette, au dessin de la liste des commandes (nouvelle charte) : le nom en graisse 500, les valeurs absentes et la
+ * date en gris, la carte en badge A orange, « Débloquer » en petit bouton discret comme « Retirer » dans l'équipe.
  */
 export function BlockedBuyersTable({
   rows,
@@ -42,26 +41,24 @@ export function BlockedBuyersTable({
   canManage: boolean;
 }) {
   const t = useTranslations("ordersAdmin");
-  const missing = (
-    <span className="text-[13px] text-ink-muted">{t("blockedMissing")}</span>
-  );
+  const missing = <span className="text-ink-soft">{t("blockedMissing")}</span>;
   const columns: TableColumn<BlockedBuyerItem>[] = [
     {
+      // comme « Acheteur » dans la liste des commandes : le nom en graisse 500, l'adresse dessous en gris ; sans nom,
+      // l'adresse tient lieu de nom
       key: "name",
       header: t("blockedPerson"),
       sortable: true,
       mobile: "title",
+      sortValue: (b) => b.name ?? b.email ?? "",
       cell: (b) =>
-        b.name ? <b className="font-semibold">{b.name}</b> : missing,
-    },
-    {
-      key: "email",
-      header: t("blockedEmail"),
-      sortable: true,
-      mobile: "subtitle",
-      cell: (b) =>
-        b.email ? (
-          <span className="text-[13.5px] break-all">{b.email}</span>
+        b.name || b.email ? (
+          <>
+            <b className="block font-medium break-words">{b.name ?? b.email}</b>
+            {b.name && b.email ? (
+              <span className="block break-words text-ink-soft">{b.email}</span>
+            ) : null}
+          </>
         ) : (
           missing
         ),
@@ -73,26 +70,16 @@ export function BlockedBuyersTable({
       sortValue: (b) => (b.hasCard ? 1 : 0),
       cell: (b) =>
         b.hasCard ? (
-          <Badge tone="warning" dot>
-            {t("blockedCardYes")}
-          </Badge>
+          <ToneBadge tone="warning">{t("blockedCardYes")}</ToneBadge>
         ) : (
-          <span className="text-[13px] text-ink-muted">
-            {t("blockedCardNo")}
-          </span>
+          <span className="text-ink-soft">{t("blockedCardNo")}</span>
         ),
     },
     {
       key: "reason",
       header: t("blockedReason"),
       cell: (b) =>
-        b.reason ? (
-          <span className="line-clamp-2 text-[13px] text-ink-body">
-            {b.reason}
-          </span>
-        ) : (
-          missing
-        ),
+        b.reason ? <span className="line-clamp-2">{b.reason}</span> : missing,
     },
     {
       key: "addedBy",
@@ -106,9 +93,7 @@ export function BlockedBuyersTable({
       sortable: true,
       sortValue: (b) => b.dateAt,
       cell: (b) => (
-        <small className="text-[12.5px] whitespace-nowrap text-ink-muted">
-          {b.date}
-        </small>
+        <span className="whitespace-nowrap text-ink-soft">{b.date}</span>
       ),
     },
     ...(canManage
@@ -168,7 +153,12 @@ export function UnblockBuyer({
           : e.preventDefault()
       }
     >
-      <button type="submit" className={LINK} disabled={pending}>
+      <button
+        type="submit"
+        className={buttonClass("ghost", "sm")}
+        disabled={pending}
+        aria-label={t("unblockOf", { name })}
+      >
         {t("unblock")}
       </button>
       <FormError state={state} />
@@ -270,7 +260,7 @@ function BlockBuyerForm({
           data-autofocus
         />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label={t("firstName")}
           htmlFor={id("first")}
@@ -296,7 +286,9 @@ function BlockBuyerForm({
           />
         </Field>
       </div>
-      <p className="-mt-2 text-[12.5px] text-ink-muted">{t("blockNameHint")}</p>
+      <p className="-mt-2 text-[0.875rem] text-ink-soft">
+        {t("blockNameHint")}
+      </p>
       <Field
         label={t("blockedReason")}
         htmlFor={id("reason")}

@@ -26,6 +26,8 @@ const fill = (msg: string, vars: Record<string, string | number>) =>
     (s, [k, v]) => s.replace(`{${k}}`, String(v)),
     msg,
   );
+// « Débloquer Marc Noir » : le bouton nomme la personne, comme « Retirer Lucas Martin » dans l'équipe (maquette)
+const unblockName = new RegExp(`^${a.unblock} `);
 beforeEach(() => {
   for (const f of Object.values(actions)) {
     f.mockReset();
@@ -71,15 +73,23 @@ describe("Commandes, onglet « Personnes bloquées »", () => {
       a.blockedCardNo!,
     ])
       expect(screen.getAllByText(text).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(a.blockedMissing!).length).toBe(3); // nom, motif, auteur de la seconde ligne
-    expect(screen.getAllByRole("button", { name: a.unblock })).toHaveLength(2);
+    // la seconde ligne, sans nom : son adresse tient lieu de nom ; motif et auteur absents
+    expect(screen.getAllByText(a.blockedMissing!).length).toBe(2);
+    expect(screen.getAllByRole("button", { name: unblockName })).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: fill(a.unblockOf!, { name: "Marc Noir" }),
+      }),
+    ).toBeTruthy();
   });
 
   it("sans droit de gestion : pas de « Débloquer » ; liste vide : l'état vide et son bouton", () => {
     const { unmount } = wrap(
       <BlockedBuyersTable rows={rows} orgSlug="club" canManage={false} />,
     );
-    expect(screen.queryByRole("button", { name: a.unblock })).toBeNull();
+    expect(screen.queryByRole("button", { name: unblockName })).toBeNull();
     unmount();
     wrap(<BlockedBuyersTable rows={[]} orgSlug="club" canManage />);
     expect(screen.getByText(a.blockedEmptyTitle!)).toBeTruthy();
@@ -89,7 +99,7 @@ describe("Commandes, onglet « Personnes bloquées »", () => {
   it("« Débloquer » : jamais sans confirmation", async () => {
     wrap(<BlockedBuyersTable rows={rows} orgSlug="club" canManage />);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    const button = screen.getAllByRole("button", { name: a.unblock })[0]!;
+    const button = screen.getAllByRole("button", { name: unblockName })[0]!;
     await act(async () => void fireEvent.submit(button.closest("form")!));
     expect(confirm).toHaveBeenCalledWith(
       fill(a.unblockConfirm!, { name: "Marc Noir" }),

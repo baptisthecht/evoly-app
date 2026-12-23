@@ -97,7 +97,8 @@ export async function SectionHeader({
     case "orders": {
       // refonte A3 (maquette Commandes) : « Exporter » dans la bande du titre ; onglet « Personnes bloquées » pour qui
       // gère les commandes, avec « Bloquer une personne ». Nouvelle charte : sous le titre, le nombre de commandes de la
-      // liste, tous événements confondus (« 362 commandes, tous événements confondus »)
+      // liste, tous événements confondus (« 362 commandes, tous événements confondus ») ; rien sans commande (la liste
+      // montre alors son état vide)
       const to = await getTranslations("ordersAdmin");
       const manage = can(ctx.membership, "ORDERS_MANAGE");
       const onBlocked = manage && query.tab === "blocked";
@@ -106,7 +107,7 @@ export async function SectionHeader({
         <PageHeader
           title={nav("orders")}
           meta={
-            count != null ? (
+            count ? (
               <p className="mt-1.5 text-[0.875rem] text-ink-soft">
                 {to("headerCount", { count })}
               </p>

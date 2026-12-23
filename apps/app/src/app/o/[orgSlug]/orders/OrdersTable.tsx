@@ -195,7 +195,11 @@ export function OrdersTable({
         );
       }}
       defaultSort={{ key: "reference", dir: "desc" }}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      // sans aucune commande, la liste montre l'état vide de la maquette (OrdersView) ; ici, une recherche sans résultat
+      emptyState={{
+        title: t("emptyFilteredTitle"),
+        description: t("emptyFilteredBody"),
+      }}
       footer={footer}
     />
   );

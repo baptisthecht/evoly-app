@@ -556,6 +556,12 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   avis gris. Au téléphone, le nom, « référence, date », puis le statut. Écarts : les cases à cocher du renvoi groupé
   restent à la place du menu « ··· » de chaque ligne (ses actions sont dans la fiche) ; la colonne triée (la commande,
   par date) est marquée comme dans tout tableau ; les listes restent au téléphone ; une seule page, pas de boutons.
+- **Liste vide et personnes bloquées** : sans aucune commande (ni recherche ni filtre), l'état vide de la maquette seul
+  (« Aucune commande pour l'instant », « Copier le lien » de la billetterie, ou de l'événement dans son onglet
+  Participants), sans nombre sous le titre ; une recherche sans résultat le dit (« Aucune commande ne correspond »).
+  L'onglet « Personnes bloquées » (sans maquette) prend les formes de la liste : le nom et l'adresse dans une cellule,
+  la carte en badge A orange, « Débloquer » en petit bouton discret qui nomme la personne, comme « Retirer » dans
+  l'équipe. Écart : dans l'onglet Participants, « Copier le lien » est aussi dans l'en-tête de l'événement.
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et
