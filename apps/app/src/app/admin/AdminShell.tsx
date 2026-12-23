@@ -60,7 +60,8 @@ export function AdminShell({
   return (
     <div className="min-h-dvh overflow-x-hidden bg-surface text-ink">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-6 shadow-[inset_0_-1px_0_var(--line)] lg:px-12">
-        <Logo className="w-20 shrink-0" />
+        {/* le logo tout à l'encre, comme le cadre « Back-office » de la maquette (l'anneau suit la couleur du texte) */}
+        <Logo className="w-20 shrink-0 [--logo-anneau:currentColor]" />
         <nav
           aria-label="Back-office"
           className="order-last -mx-5 flex basis-[calc(100%+2.5rem)] gap-1 overflow-x-auto px-5 [scrollbar-width:none] lg:order-none lg:mx-0 lg:basis-auto lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"

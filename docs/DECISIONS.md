@@ -785,7 +785,8 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - Après la relecture neuve du 23 décembre : deux largeurs seulement, toute la page pour le tableau de bord, la liste
   et l'acquisition, la colonne de 1 024 px pour la fiche, les frais et la prospection ; dans les actions de la fiche,
   chaque champ a son libellé visible, en pleine largeur, et son bouton dessous à gauche ; les indicateurs d'une même
-  rangée gardent leurs valeurs sur une ligne quand un libellé passe sur deux ; les taux s'écrivent « 0,3 % ».
+  rangée gardent leurs valeurs sur une ligne quand un libellé passe sur deux ; les taux s'écrivent « 0,3 % » ; le logo
+  de l'en-tête est tout à l'encre, comme le cadre « Back-office » de la maquette.
 - **Scanner, réglages de la soirée** : « Entrée | Vérification » et « Caméra | Lecteur » sont masqués pendant un
   résultat (au téléphone, la barre collante du bas les recouvrait) et reviennent avec « Scanner le suivant ».
 - **E-mails aux acheteurs, personnalisation** (RG-BRD-05, dans la limite de la maquette validée des e-mails) : le

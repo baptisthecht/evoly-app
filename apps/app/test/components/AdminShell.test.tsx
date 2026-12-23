@@ -58,6 +58,10 @@ describe("en-tête du back-office", () => {
         .filter((l) => attr(l, "aria-current") === "page")
         .map((l) => l.textContent),
     ).toEqual(["Organisations"]);
+    // le logo tout à l'encre, comme le cadre « Back-office » de la maquette : l'anneau prend la couleur du texte
+    expect(
+      screen.getAllByRole("img", { name: "Evoly" })[0]!.getAttribute("class"),
+    ).toContain("[--logo-anneau:currentColor]");
     expect(
       attr(nav.getByRole("link", { name: "Base de données" }), "target"),
     ).toBe("_blank");
