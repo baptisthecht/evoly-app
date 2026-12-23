@@ -442,6 +442,8 @@ export interface ScanResult {
   } | null;
   firstScan: { at: string; gate: string | null } | null;
   otherEvent: string | null;
+  /** Date de l'autre événement (WRONG_EVENT), que le scanner écrit dans la langue de l'appareil. */
+  otherEventWhen: { startsAt: string; timezone: string } | null;
   /** Vrai si le scan n'a fait que vérifier le billet (lien en vérification seule, ou mode choisi dans le scanner). */
   checkOnly: boolean;
 }
@@ -461,7 +463,7 @@ export async function checkIn(
   const include = {
     ticketType: { select: { name: true } },
     order: { select: { buyerFirstName: true, buyerLastName: true } },
-    event: { select: { title: true } },
+    event: { select: { title: true, startsAt: true, timezone: true } },
   } as const;
   if (input.ticketId?.startsWith(EXTERNAL))
     return checkInExternal(
@@ -600,6 +602,13 @@ export async function checkIn(
       : null,
     firstScan,
     otherEvent: result === "WRONG_EVENT" && ticket ? ticket.event.title : null,
+    otherEventWhen:
+      result === "WRONG_EVENT" && ticket
+        ? {
+            startsAt: ticket.event.startsAt.toISOString(),
+            timezone: ticket.event.timezone,
+          }
+        : null,
     checkOnly,
   };
 }
@@ -901,6 +910,7 @@ async function checkInExternal(
       : null,
     firstScan,
     otherEvent: null,
+    otherEventWhen: null,
     checkOnly,
   };
 }

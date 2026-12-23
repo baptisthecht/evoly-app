@@ -176,7 +176,7 @@ export function SellPanel({
       <section
         aria-label={t("tab_sell")}
         aria-live="polite"
-        className="mx-4 mb-4 grid justify-items-center gap-3 rounded-2xl bg-blanc p-4 text-center text-[var(--evoly-charbon)]"
+        className="grid justify-items-center gap-3 rounded-2xl bg-blanc p-4 text-center text-[var(--evoly-charbon)]"
       >
         {qr.status === "PENDING" ? (
           <>
@@ -215,7 +215,7 @@ export function SellPanel({
   return (
     <section
       aria-label={t("tab_sell")}
-      className="mx-4 mb-4 grid gap-3 rounded-2xl bg-blanc p-4 text-[var(--evoly-charbon)]"
+      className="grid gap-3 rounded-2xl bg-blanc p-4 text-[var(--evoly-charbon)]"
     >
       <ul className="grid gap-2">
         {sale.ticketTypes.map((tt) => {

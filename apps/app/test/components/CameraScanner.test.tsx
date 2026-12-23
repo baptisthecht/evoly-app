@@ -110,4 +110,29 @@ describe("caméra du scanner", () => {
     r.unmount();
     expect(stop).toHaveBeenCalled();
   });
+
+  it("cadre de visée : coins blancs en attente, puis à la couleur du résultat, la vidéo toujours dans la page", async () => {
+    const r = render(view(vi.fn()));
+    await start();
+    const frame = r.container.firstElementChild as HTMLElement;
+    expect(frame.dataset.tone).toBe("idle");
+    expect(frame.style.getPropertyValue("--c")).toBe(
+      "color-mix(in oklab, var(--evoly-blanc) 85%, transparent)",
+    );
+    for (const [tone, color] of [
+      ["ok", "var(--scan-ok)"],
+      ["warn", "var(--scan-warn)"],
+      ["ko", "var(--scan-ko)"],
+    ] as const) {
+      r.rerender(
+        <Fr>
+          <CameraScanner onCode={vi.fn()} paused tone={tone} />
+        </Fr>,
+      );
+      expect(frame.dataset.tone).toBe(tone);
+      expect(frame.style.getPropertyValue("--c")).toBe(color);
+      expect(frame.querySelector("video")?.className).not.toContain("hidden");
+    }
+    expect(stop).not.toHaveBeenCalled(); // un résultat ne coupe jamais la caméra
+  });
 });

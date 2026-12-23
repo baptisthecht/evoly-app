@@ -130,6 +130,11 @@ describe("scanner (RG-SCN-01 à 09)", () => {
     expect(other).toMatchObject({
       result: "WRONG_EVENT",
       otherEvent: b.event.title,
+      // la date de l'autre événement, écrite par le scanner dans la langue de l'appareil
+      otherEventWhen: {
+        startsAt: b.event.startsAt.toISOString(),
+        timezone: b.event.timezone,
+      },
       ticket: null,
     });
     expect(

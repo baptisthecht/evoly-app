@@ -9,7 +9,15 @@ import {
   type ReaderRead,
 } from "./readerCapture";
 import { SellPanel } from "./SellPanel";
-import { AlertIcon, CheckIcon, CrossIcon } from "@/components/ui/icons";
+import { CloseIcon, ScanIcon, StateMark, WifiOffIcon } from "./scannerIcons";
+import {
+  NIGHT,
+  scanBtn,
+  scanField,
+  scanScreen,
+  segment,
+  segmented,
+} from "./scannerStyle";
 
 type TicketStatus = "VALID" | "CHECKED_IN" | "VOID" | "REFUNDED";
 interface LocalTicket {
@@ -105,11 +113,18 @@ interface PendingRedemption {
 }
 type Kind =
   "VALID" | "CHECKED" | "ALREADY_USED" | "VOID" | "WRONG_EVENT" | "INVALID";
+interface Line {
+  text: string;
+  name?: boolean;
+}
 interface Feedback {
   kind: Kind;
   title: string;
-  detail?: string;
+  /** La première ligne (le nom et le tarif, ou ce qu'il faut faire), puis les précisions ; un nom ne se coupe jamais */
+  lines: Line[];
   offline: boolean;
+  /** Billet déjà scanné : « Voir le billet » le retrouve dans la recherche */
+  ticket?: LocalTicket | null;
 }
 interface ServerResult {
   result: Kind;
@@ -123,6 +138,7 @@ interface ServerResult {
   } | null;
   firstScan: { at: string; gate: string | null } | null;
   otherEvent: string | null;
+  otherEventWhen?: { startsAt: string; timezone: string } | null;
   error?: string;
 }
 type Dead = "EXPIRED" | "REVOKED" | "UNKNOWN_LINK";
@@ -379,7 +395,10 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
   const show = (f: Feedback) => {
     setFeedback(f);
     beep(f.kind);
-    setTimeout(() => setFeedback((cur) => (cur === f ? null : cur)), 1500);
+    // billet valide : le scanner repart seul, comme avant ; un problème reste affiché jusqu'à « Scanner le suivant »
+    // (le résultat n'occupe plus tout l'écran : il ne doit pas passer inaperçu)
+    if (f.kind === "VALID" || f.kind === "CHECKED")
+      setTimeout(() => setFeedback((cur) => (cur === f ? null : cur)), 1500);
   };
   const setLocal = (
     id: string,
@@ -396,10 +415,43 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
           }
         : m,
     );
-  const voidLabel = (reason: string | null, status: TicketStatus) => {
+  /** « Revendu : ce billet ne permet plus d'entrer. », ou la phrase seule quand la raison n'est pas connue. */
+  const voidSentence = (reason: string | null, status: TicketStatus) => {
     const key = `void_${reason ?? (status === "REFUNDED" ? "REFUNDED" : "OTHER")}`;
-    return t.has(key) ? t(key) : t("void_OTHER");
+    return t.has(key) && key !== "void_OTHER"
+      ? t("voidSentence", { reason: t(key) })
+      : t("voidSentenceOther");
   };
+  const who = (tk: { holder: string; typeName: string }, more = ""): Line => ({
+    text: `${tk.holder} · ${tk.typeName}${more}`,
+    name: true,
+  });
+  /** « Billet 1 sur 2 » : la place du billet dans sa commande, d'après la liste du téléphone. */
+  const position = (id: string): Line[] => {
+    const tk = manifest?.tickets.find((x) => x.id === id);
+    if (!manifest || !tk?.orderId) return [];
+    const group = manifest.tickets.filter((x) => x.orderId === tk.orderId);
+    return group.length > 1
+      ? [
+          {
+            text: t("ticketOf", {
+              n: group.indexOf(tk) + 1,
+              total: group.length,
+            }),
+          },
+        ]
+      : [];
+  };
+  /** L'autre événement et sa date, dans la langue de l'appareil : « Les Marées en concert, mardi 19 janvier ». */
+  const otherEventLabel = (r: ServerResult) =>
+    r.otherEvent && r.otherEventWhen
+      ? `${r.otherEvent}, ${new Intl.DateTimeFormat(locale, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: r.otherEventWhen.timezone,
+        }).format(new Date(r.otherEventWhen.startsAt))}`
+      : r.otherEvent;
 
   const barCall = async (body: Record<string, unknown>) => {
     if (!navigator.onLine) throw new Error("OFFLINE");
@@ -681,32 +733,62 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
           title: t.has(`error_${r.error}`)
             ? t(`error_${r.error}`)
             : t("result_INVALID"),
+          lines: [],
           offline: false,
         });
       if (r.ticket)
         setLocal(r.ticket.id, r.ticket.status, r.ticket.checkedInAt);
-      const detail =
+      const other = otherEventLabel(r);
+      const lines: Line[] =
         r.result === "VALID" && r.ticket
-          ? `${r.ticket.holder} · ${r.ticket.typeName}${verify ? ` · ${t("notValidated")}` : ""}`
-          : r.result === "ALREADY_USED" && r.firstScan
-            ? t(r.firstScan.gate ? "alreadyAtGate" : "alreadyAt", {
-                time: time(r.firstScan.at),
-                gate: r.firstScan.gate ?? "",
-              })
+          ? [
+              who(r.ticket, verify ? ` · ${t("notValidated")}` : ""),
+              ...position(r.ticket.id),
+            ]
+          : r.result === "ALREADY_USED"
+            ? [
+                ...(r.ticket ? [who(r.ticket)] : []),
+                ...(r.firstScan
+                  ? [
+                      {
+                        text: t(
+                          r.firstScan.gate ? "scannedAtGate" : "scannedAt",
+                          {
+                            time: time(r.firstScan.at),
+                            gate: r.firstScan.gate ?? "",
+                          },
+                        ),
+                      },
+                    ]
+                  : []),
+              ]
             : r.result === "VOID" && r.ticket
-              ? voidLabel(r.ticket.voidReason, r.ticket.status)
+              ? [
+                  { text: voidSentence(r.ticket.voidReason, r.ticket.status) },
+                  who(r.ticket),
+                ]
               : r.result === "WRONG_EVENT"
-                ? (r.otherEvent ?? undefined)
-                : undefined;
+                ? other
+                  ? [{ text: t("wrongEventSentence", { event: other }) }]
+                  : []
+                : r.result === "INVALID"
+                  ? [
+                      {
+                        text: t(
+                          input.method === "QR" ? "unknownQr" : "unknownCode",
+                        ),
+                      },
+                    ]
+                  : [];
       const checked = verify && r.result === "VALID";
       show({
         kind: checked ? "CHECKED" : r.result,
         title: t(checked ? "result_CHECKED" : `result_${r.result}`),
-        detail:
-          r.result === "ALREADY_USED" && r.ticket
-            ? `${detail} · ${r.ticket.holder}`
-            : detail,
+        lines,
         offline: false,
+        ticket: r.ticket
+          ? (manifest.tickets.find((tk) => tk.id === r.ticket!.id) ?? local)
+          : null,
       });
     } catch {
       // RG-SCN-03 : validation locale, scan mis en file
@@ -727,26 +809,74 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
           { clientId: uid(), ...input, ticketId: local!.id, scannedAt },
         ]);
       }
-      const detail = local
-        ? kind === "ALREADY_USED" && local.checkedInAt
-          ? t("alreadyAt", { time: time(local.checkedInAt) })
+      const lines: Line[] = !local
+        ? [{ text: t("unknownOffline") }]
+        : kind === "ALREADY_USED"
+          ? [
+              who(local),
+              ...(local.checkedInAt
+                ? [{ text: t("scannedAt", { time: time(local.checkedInAt) }) }]
+                : []),
+            ]
           : kind === "VOID"
-            ? voidLabel(local.voidReason, local.status)
-            : `${local.holder} · ${local.typeName}${local.network ? ` · ${local.network}` : ""}${kind === "CHECKED" ? ` · ${t("notValidated")}` : ""}`
-        : t("unknownOffline");
-      show({ kind, title: t(`result_${kind}`), detail, offline: true });
+            ? [
+                { text: voidSentence(local.voidReason, local.status) },
+                who(local),
+              ]
+            : [
+                who(
+                  local,
+                  `${local.network ? ` · ${local.network}` : ""}${kind === "CHECKED" ? ` · ${t("notValidated")}` : ""}`,
+                ),
+                ...position(local.id),
+              ];
+      show({
+        kind,
+        title: t(`result_${kind}`),
+        lines,
+        offline: true,
+        ticket: local ?? null,
+      });
     }
   };
   scanRef.current = scan;
+  // Quand la hauteur manque (petit téléphone, texte agrandi), le viseur cède sa place au résultat après un scan,
+  // comme dans la maquette (zone sous l'en-tête de moins de 43 rem). La caméra n'est jamais retirée de la page : le
+  // viseur devient transparent et inerte, sa vidéo continue (Safari peut figer une vidéo masquée).
+  const header = useRef<HTMLElement>(null);
+  const [short, setShort] = useState(false);
+  const ready = !dead && !!manifest;
+  useEffect(() => {
+    if (!ready) return;
+    const measure = () => {
+      const rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setShort(
+        window.innerHeight - (header.current?.offsetHeight ?? 0) < 43 * rem,
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [ready]);
 
   if (dead) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-[var(--evoly-charbon)] px-6 text-center text-[var(--evoly-creme)]">
-        <div className="grid max-w-sm gap-3">
-          <p className="font-display text-3xl tracking-[-0.04em]">
+      <main
+        style={NIGHT}
+        className={`${scanScreen} grid place-items-center px-6 text-center`}
+      >
+        <div className="grid max-w-sm justify-items-center gap-4">
+          <span
+            aria-hidden="true"
+            className="grid size-14 place-items-center rounded-[0.375rem] bg-[var(--scan-surface)]"
+          >
+            <ScanIcon className="size-7" />
+          </span>
+          <h1 className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance">
             {t(`dead_${dead}`)}
-          </p>
-          <p className="opacity-80">{t("deadBody")}</p>
+          </h1>
+          <p className="text-[var(--scan-soft)]">{t("deadBody")}</p>
         </div>
       </main>
     );
@@ -754,10 +884,13 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
   if (!manifest) {
     return (
       <main
-        className="grid min-h-dvh place-items-center bg-[var(--evoly-charbon)] text-[var(--evoly-creme)]"
+        style={NIGHT}
+        className={`${scanScreen} grid place-items-center px-6 text-center`}
         aria-busy="true"
       >
-        <p>{online ? t("loading") : t("offlineNoData")}</p>
+        <p className="text-[var(--scan-soft)]">
+          {online ? t("loading") : t("offlineNoData")}
+        </p>
       </main>
     );
   }
@@ -780,29 +913,417 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
         .sort((a, b) => a.holder.localeCompare(b.holder, locale))
         .slice(0, 60)
     : [];
-  const tone: Record<Kind, string> = {
-    VALID: "bg-[var(--evoly-signal-ok)]",
-    CHECKED: "bg-scan-checked",
-    ALREADY_USED: "bg-[var(--evoly-signal-warn)]",
-    VOID: "bg-[var(--evoly-signal-ko)]",
-    WRONG_EVENT: "bg-[var(--evoly-signal-ko)]",
-    INVALID: "bg-[var(--evoly-signal-ko)]",
+  // le résultat se lit d'un coup d'œil : la couleur du cadre de visée et de la pastille
+  const tone = (k: Kind) =>
+    k === "VALID" || k === "CHECKED"
+      ? "ok"
+      : k === "ALREADY_USED"
+        ? "warn"
+        : "ko";
+  const toneColor = {
+    ok: "text-[var(--scan-ok)]",
+    warn: "text-[var(--scan-warn)]",
+    ko: "text-[var(--scan-ko)]",
+  } as const;
+  const searchable = tabs.includes("search");
+  const sellable = tabs.includes("sell");
+  const result = feedback && tab !== "sell" ? feedback : null;
+  const next = () => {
+    setFeedback(null);
+    setTab("scan");
   };
+  /** « Voir le billet » : le billet déjà scanné, retrouvé dans la recherche (son code court, sinon son nom). */
+  const seeTicket = (tk: LocalTicket) => {
+    setFeedback(null);
+    setQuery(tk.shortCode || tk.holder);
+    setTab("search");
+  };
+  const small =
+    "inline-flex min-h-[2.625rem] shrink-0 items-center justify-center rounded-[0.9375rem] bg-[var(--scan-surface)] px-4 text-[0.9375rem] font-medium text-[var(--scan-ink)] transition-colors hover:bg-[var(--scan-surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--scan-ink)] disabled:cursor-not-allowed disabled:text-[var(--scan-mute)]";
+  const notice =
+    "flex items-start gap-3 rounded-[0.5625rem] bg-[var(--scan-surface)] px-4 py-3.5 text-[0.9375rem] leading-[1.45]";
 
   return (
-    <main className="min-h-dvh bg-[var(--evoly-charbon)] pb-[max(env(safe-area-inset-bottom),1rem)] text-[var(--evoly-creme)]">
-      <header className="sticky top-0 z-10 grid gap-2 bg-[var(--evoly-charbon)]/95 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate font-display text-lg tracking-[-0.03em]">
+    <main style={NIGHT} className={`${scanScreen} flex flex-col`}>
+      <header
+        ref={header}
+        className="sticky top-0 z-10 bg-[var(--scan-bg)] pt-[env(safe-area-inset-top)]"
+      >
+        <div className="flex min-h-16 flex-wrap items-center gap-x-2 gap-y-1 ps-2 pe-5 pb-2 sm:flex-nowrap sm:pb-0">
+          <a
+            href="/"
+            aria-label={t("quit")}
+            className="grid size-[2.625rem] shrink-0 place-items-center rounded-[0.9375rem] text-[var(--scan-ink)] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--scan-ink)]"
+          >
+            <CloseIcon className="size-5" />
+          </a>
+          <div className="order-1 min-w-0 flex-[1_1_100%] ps-3 [overflow-wrap:anywhere] sm:order-none sm:flex-1 sm:ps-0">
+            <h1 className="font-display text-lg leading-[1.3] font-medium tracking-[-0.005em]">
               {manifest.event.title}
+            </h1>
+            <p className="text-sm text-[var(--scan-soft)]">
+              {manifest.link.label}
             </p>
-            <p className="truncate text-sm opacity-75">{manifest.link.label}</p>
+          </div>
+          <p className="ms-auto shrink-0 text-right">
+            <b className="block font-display text-2xl leading-[1.1] font-medium tabular-nums">
+              {present}
+            </b>
+            <span className="sr-only"> {t("present")} </span>
+            <span className="block text-sm text-[var(--scan-soft)] tabular-nums">
+              {t("ofTotal", { total: live.length })}
+            </span>
+          </p>
+        </div>
+      </header>
+
+      <div className="relative flex flex-1 flex-col gap-6 px-5 pt-4">
+        {verify ? (
+          <p role="status" className={notice}>
+            {t("checkBanner")}
+          </p>
+        ) : null}
+        {!online ? (
+          // sans réseau, rien ne s'arrête : l'avis le dit, sans bloquer
+          <div role="status" className={notice}>
+            <WifiOffIcon className="mt-px size-5 shrink-0 text-[var(--scan-warn)]" />
+            <p className="min-w-0 flex-[1_1_12rem]">
+              <b className="font-medium">{t("offline")}.</b>{" "}
+              {t("offlineNotice", { count: pending.length })}
+            </p>
+          </div>
+        ) : pending.length > 0 ? (
+          <p role="status" className={notice}>
+            {t("pending", { count: pending.length })}
+          </p>
+        ) : null}
+
+        {tab === "scan" ? (
+          <>
+            {reader ? (
+              <div className="grid gap-3 rounded-[1.125rem] bg-[var(--scan-surface)] p-5">
+                <p className="font-display text-lg leading-[1.3] font-medium">
+                  {readerTest ? t("readerTestHint") : t("readerReady")}
+                </p>
+                <input
+                  ref={readerField}
+                  data-reader=""
+                  aria-label={t("readerField")}
+                  inputMode="none"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  className="sr-only"
+                  onInput={(e) =>
+                    fieldReader.current?.input(
+                      (e.target as HTMLInputElement).value,
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (fieldReader.current?.key(e.key)) e.preventDefault();
+                  }}
+                  onBlur={() =>
+                    window.setTimeout(() => {
+                      const a = document.activeElement;
+                      if (readerOn.current && (!a || a === document.body))
+                        readerField.current?.focus();
+                    }, 300)
+                  }
+                />
+                {readerTest && lastRead ? (
+                  <p
+                    role="status"
+                    className="grid gap-1 rounded-[0.75rem] bg-[var(--scan-ink)] p-3 text-[var(--scan-bg)]"
+                  >
+                    <span className="font-mono text-lg break-all">
+                      {t("readerTestResult", { code: lastRead.code })}
+                    </span>
+                    <span className="text-sm">
+                      {t("readerTestHow", {
+                        how: t(`readerHow_${lastRead.how}`),
+                        end: t(`readerEnd_${lastRead.end}`),
+                        ms: lastRead.ms,
+                      })}
+                    </span>
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReaderTest((v) => !v);
+                    setLastRead(null);
+                    readerField.current?.focus();
+                  }}
+                  className={`${small} justify-self-start bg-[var(--scan-surface-2)]`}
+                >
+                  {readerTest ? t("readerTestEnd") : t("readerTest")}
+                </button>
+                <details className="text-sm">
+                  <summary className="cursor-pointer font-medium">
+                    {t("readerGuide")}
+                  </summary>
+                  <ul className="mt-2 grid list-disc gap-1.5 ps-5 text-[var(--scan-soft)]">
+                    <li>{t("readerGuideZebra")}</li>
+                    <li>{t("readerGuideHoneywell")}</li>
+                    <li>{t("readerGuideOther")}</li>
+                    <li>{t("readerGuideTest")}</li>
+                  </ul>
+                </details>
+              </div>
+            ) : (
+              <div
+                inert={!!(result && short)}
+                className={
+                  result && short
+                    ? "pointer-events-none absolute inset-x-5 top-4 opacity-0"
+                    : result
+                      ? ""
+                      : "max-sm:order-first"
+                }
+              >
+                <CameraScanner
+                  paused={!!feedback}
+                  tone={result && !barMode ? tone(result.kind) : "idle"}
+                  onCode={(value) => scan({ code: value, method: "QR" })}
+                />
+              </div>
+            )}
+          </>
+        ) : null}
+
+        {result ? (
+          <div
+            key={`${result.kind}-${result.title}-${result.lines.map((l) => l.text).join("|")}`}
+            role={tone(result.kind) === "ok" ? "status" : "alert"}
+            data-testid="scan-feedback"
+            className="flex flex-wrap items-start gap-x-4 gap-y-2 rounded-[1.125rem] bg-[var(--scan-surface)] p-4"
+          >
+            <StateMark
+              tone={tone(result.kind)}
+              className={`size-7 shrink-0 ${toneColor[tone(result.kind)]}`}
+            />
+            <div className="grid min-w-0 flex-[1_1_10rem] gap-1 [overflow-wrap:anywhere]">
+              <p className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance hyphens-auto">
+                {result.title}
+              </p>
+              {result.lines.map((l, i) => (
+                <p
+                  key={i}
+                  className={`${i === 0 ? "" : "text-sm"} text-[var(--scan-soft)] ${l.name ? "" : "hyphens-auto"}`}
+                >
+                  {l.text}
+                </p>
+              ))}
+              {result.offline ? (
+                <p className="text-sm text-[var(--scan-soft)]">
+                  {t("offlineScan")}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {barMode && tab === "scan" ? (
+          <section
+            aria-live="polite"
+            aria-label={t("modeBar")}
+            className="grid gap-3 rounded-[1.125rem] bg-[var(--scan-surface)] p-4"
+          >
+            {!bar ? (
+              <p className="text-sm text-[var(--scan-soft)]">{t("barHint")}</p>
+            ) : null}
+            {refused > 0 ? (
+              <p
+                role="alert"
+                className="rounded-[0.5625rem] bg-[var(--scan-surface-2)] p-3 text-sm font-medium text-[var(--scan-warn)]"
+              >
+                {t("barRefused", { count: refused })}
+              </p>
+            ) : null}
+            {bar?.note ? (
+              <p role="status" className="text-sm text-[var(--scan-soft)]">
+                {t(`bar_${bar.note}`)}
+                {redemptions.length > 0
+                  ? ` ${t("barPending", { count: redemptions.length })}`
+                  : ""}
+              </p>
+            ) : null}
+            {bar?.holder ? (
+              <p className="font-display text-lg leading-[1.3] font-medium">
+                {bar.holder}
+              </p>
+            ) : null}
+            {bar?.error ? (
+              <p
+                role="alert"
+                className="text-sm font-medium text-[var(--scan-ko)]"
+              >
+                {t(`bar_${bar.error}`)}
+              </p>
+            ) : null}
+            {bar && !bar.error && bar.options.length === 0 ? (
+              <p className="text-sm text-[var(--scan-soft)]">{t("barEmpty")}</p>
+            ) : null}
+            {bar?.options.length ? (
+              <ul className="grid">
+                {bar.options.map((o) => (
+                  <li
+                    key={o.id}
+                    className="flex items-center justify-between gap-3 border-t border-[var(--scan-line)] py-3"
+                  >
+                    <div className="grid min-w-0">
+                      <span className="font-medium">{o.name}</span>
+                      <span className="text-sm text-[var(--scan-soft)] tabular-nums">
+                        {t("barLeft", { left: o.left, quantity: o.quantity })}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => barRedeem(o.id)}
+                      disabled={o.left === 0}
+                      className={`${small} bg-[var(--scan-ink)] text-[var(--scan-bg)] hover:bg-[var(--scan-ink-hover)] disabled:bg-[var(--scan-surface-2)]`}
+                    >
+                      {t("barRedeem")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
+
+        {tab === "scan" ? (
+          <>
+            {!result && !reader ? (
+              <p className="text-center text-sm text-[var(--scan-soft)]">
+                {t("aim")}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+        {tab === "sell" && manifest.sale ? (
+          <SellPanel token={token} deviceId={deviceId} sale={manifest.sale} />
+        ) : null}
+
+        {tab === "search" ? (
+          <section className="grid gap-3">
+            <label className="sr-only" htmlFor="search">
+              {t("searchLabel")}
+            </label>
+            <input
+              id="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("searchLabel")}
+              autoComplete="off"
+              className={`${scanField} w-full`}
+            />
+            <ul className="grid">
+              {results.map((tk) => (
+                <li
+                  key={tk.id}
+                  className="flex items-center justify-between gap-3 border-b border-[var(--scan-line)] py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium [overflow-wrap:anywhere]">
+                      {tk.holder}
+                    </p>
+                    <p className="text-sm text-[var(--scan-soft)] [overflow-wrap:anywhere]">
+                      {tk.typeName} ·{" "}
+                      {tk.shortCode ? (
+                        <span className="font-mono">{tk.shortCode}</span>
+                      ) : (
+                        tk.network
+                      )}
+                    </p>
+                  </div>
+                  {barMode && tk.status !== "VOID" ? (
+                    // bar et options : ouvrir les options, y compris d'une personne déjà entrée ;
+                    // un billet vendu par un réseau n'a jamais d'option
+                    tk.orderId ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTab("scan"); // les options s'affichent dans l'onglet du scanner
+                          // par le code court du billet : la recherche des options du bar ne lit que
+                          // le code ou le code court (en ligne comme hors connexion)
+                          void barLookup({ shortCode: tk.shortCode });
+                        }}
+                        className={small}
+                      >
+                        {t("barOpen")}
+                      </button>
+                    ) : (
+                      <span className="shrink-0 text-sm text-[var(--scan-soft)]">
+                        {t("barNoOptions")}
+                      </span>
+                    )
+                  ) : tk.status === "VALID" ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirm(tk)}
+                      className={small}
+                    >
+                      {t(verify ? "check" : "checkInButton")}
+                    </button>
+                  ) : (
+                    <span className="shrink-0 text-sm text-[var(--scan-soft)]">
+                      {tk.status === "CHECKED_IN"
+                        ? t("alreadyShort", {
+                            time: tk.checkedInAt ? time(tk.checkedInAt) : "",
+                          })
+                        : t("result_VOID")}
+                    </span>
+                  )}
+                </li>
+              ))}
+              {results.length === 0 ? (
+                <li className="py-6 text-center text-[var(--scan-soft)]">
+                  {t("noResults")}
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        ) : null}
+
+        {tab === "scan" ? (
+          <>
+            <form
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!code.trim()) return;
+                scan({ shortCode: code, method: "MANUAL_CODE" });
+                setCode("");
+              }}
+            >
+              <label className="sr-only" htmlFor="short-code">
+                {t("shortCode")}
+              </label>
+              <input
+                id="short-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={t("shortCode")}
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                className={`${scanField} font-mono tracking-[0.15em] uppercase`}
+              />
+              <button type="submit" className={scanBtn.secondary}>
+                {verify ? t("check") : t("validate")}
+              </button>
+            </form>
+          </>
+        ) : null}
+        {tab === "sell" ? null : (
+          // les réglages de la soirée, choisis une fois : le mode (entrée, vérification, bar) et la caméra ou le lecteur
+          <div className="flex flex-wrap items-center gap-3">
             {manifest.link.checkOnly ? null : (
               <div
                 role="group"
                 aria-label={t("modeLabel")}
-                className="mt-2 inline-flex rounded-full bg-[var(--evoly-creme)]/10 p-1 text-sm font-semibold"
+                className={segmented}
               >
                 <button
                   type="button"
@@ -811,7 +1332,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
                     setCheckMode(false);
                     setBarMode(false);
                   }}
-                  className={`rounded-full px-3 py-1.5 ${checkMode || barMode ? "" : "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]"}`}
+                  className={segment(!checkMode && !barMode)}
                 >
                   {t("modeEntry")}
                 </button>
@@ -822,7 +1343,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
                     setCheckMode(true);
                     setBarMode(false);
                   }}
-                  className={`rounded-full px-3 py-1.5 ${checkMode ? "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]" : ""}`}
+                  className={segment(checkMode)}
                 >
                   {t("modeCheck")}
                 </button>
@@ -835,287 +1356,132 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
                       setCheckMode(false);
                       setBar(null);
                     }}
-                    className={`rounded-full px-3 py-1.5 ${barMode ? "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]" : ""}`}
+                    className={segment(barMode)}
                   >
                     {t("modeBar")}
                   </button>
                 ) : null}
               </div>
             )}
-            {verify && (
-              <p
-                role="status"
-                className="mt-2 rounded-xl bg-scan-checked px-3 py-2 text-sm font-semibold text-white"
+            {tab === "scan" ? (
+              <div
+                role="group"
+                aria-label={t("readerSwitch")}
+                className={segmented}
               >
-                {t("checkBanner")}
-              </p>
-            )}
-          </div>
-          <p
-            role="status"
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${online ? "bg-[var(--evoly-signal-ok)] text-blanc" : "bg-[var(--evoly-signal-warn)] text-blanc"}`}
-          >
-            {online ? t("online") : t("offline")}
-          </p>
-        </div>
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <p>
-            <span className="font-display text-xl tabular-nums">{present}</span>{" "}
-            / {live.length} {t("present")}
-          </p>
-          {pending.length > 0 ? (
-            <p className="rounded-full bg-blanc/15 px-3 py-1 text-xs font-semibold">
-              {t("pending", { count: pending.length })}
-            </p>
-          ) : null}
-        </div>
-        {tabs.length > 1 ? (
-          <nav
-            className={`grid ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-full bg-blanc/10 p-1`}
-            aria-label={t("tabs")}
-          >
-            {tabs.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setTab(k)}
-                aria-current={tab === k ? "page" : undefined}
-                className={`h-10 rounded-full text-sm font-semibold ${tab === k ? "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]" : ""}`}
-              >
-                {t(`tab_${k}`)}
-              </button>
-            ))}
-          </nav>
-        ) : null}
-      </header>
-
-      {tab === "sell" && manifest?.sale ? (
-        <SellPanel token={token} deviceId={deviceId} sale={manifest.sale} />
-      ) : null}
-      {tab === "sell" ? null : tab === "scan" ? (
-        <section className="grid gap-4 px-4 pt-2">
-          <div
-            role="group"
-            aria-label={t("readerSwitch")}
-            className="flex gap-1 self-start rounded-full bg-[var(--evoly-creme)]/10 p-1 text-sm font-semibold"
-          >
-            <button
-              type="button"
-              aria-pressed={!reader}
-              onClick={() => setReaderMode(false)}
-              className={`rounded-full px-3 py-1.5 ${reader ? "" : "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]"}`}
-            >
-              {t("readerCamera")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={reader}
-              onClick={() => setReaderMode(true)}
-              className={`rounded-full px-3 py-1.5 ${reader ? "bg-[var(--evoly-creme)] text-[var(--evoly-charbon)]" : ""}`}
-            >
-              {t("readerMode")}
-            </button>
-          </div>
-          {reader ? (
-            <div className="grid gap-3 rounded-[1.75rem] bg-[var(--evoly-creme)]/10 p-5">
-              <p className="font-display text-xl">
-                {readerTest ? t("readerTestHint") : t("readerReady")}
-              </p>
-              <input
-                ref={readerField}
-                data-reader=""
-                aria-label={t("readerField")}
-                inputMode="none"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                className="sr-only"
-                onInput={(e) =>
-                  fieldReader.current?.input(
-                    (e.target as HTMLInputElement).value,
-                  )
-                }
-                onKeyDown={(e) => {
-                  if (fieldReader.current?.key(e.key)) e.preventDefault();
-                }}
-                onBlur={() =>
-                  window.setTimeout(() => {
-                    const a = document.activeElement;
-                    if (readerOn.current && (!a || a === document.body))
-                      readerField.current?.focus();
-                  }, 300)
-                }
-              />
-              {readerTest && lastRead ? (
-                <p
-                  role="status"
-                  className="grid gap-1 rounded-2xl bg-[var(--evoly-creme)] p-3 text-[var(--evoly-charbon)]"
+                <button
+                  type="button"
+                  aria-pressed={!reader}
+                  onClick={() => setReaderMode(false)}
+                  className={segment(!reader)}
                 >
-                  <span className="font-mono text-lg break-all">
-                    {t("readerTestResult", { code: lastRead.code })}
-                  </span>
-                  <span className="text-sm">
-                    {t("readerTestHow", {
-                      how: t(`readerHow_${lastRead.how}`),
-                      end: t(`readerEnd_${lastRead.end}`),
-                      ms: lastRead.ms,
-                    })}
-                  </span>
-                </p>
+                  {t("readerCamera")}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={reader}
+                  onClick={() => setReaderMode(true)}
+                  className={segment(reader)}
+                >
+                  {t("readerMode")}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        )}
+        {/* l'action garde sa place en bas de l'écran, sous le pouce, quel que soit le résultat */}
+        <div className="sticky bottom-0 mt-auto grid gap-3 bg-[var(--scan-bg)] pt-2 pb-[max(env(safe-area-inset-bottom),1.5rem)] shadow-[0_-16px_16px_var(--scan-bg)] empty:hidden">
+          {result ? (
+            <>
+              {result.kind === "ALREADY_USED" && result.ticket && searchable ? (
+                <button
+                  type="button"
+                  onClick={() => seeTicket(result.ticket!)}
+                  className={`${scanBtn.secondary} w-full`}
+                >
+                  {t("seeTicket")}
+                </button>
               ) : null}
               <button
                 type="button"
-                onClick={() => {
-                  setReaderTest((v) => !v);
-                  setLastRead(null);
-                  readerField.current?.focus();
-                }}
-                className="justify-self-start rounded-full bg-[var(--evoly-rose)] px-4 py-2 text-sm font-semibold text-[var(--evoly-charbon)]"
+                onClick={next}
+                className={`${scanBtn.primary} w-full`}
               >
-                {readerTest ? t("readerTestEnd") : t("readerTest")}
+                {t("next")}
               </button>
-              <details className="text-sm">
-                <summary className="cursor-pointer font-semibold">
-                  {t("readerGuide")}
-                </summary>
-                <ul className="mt-2 grid list-disc gap-1.5 pl-5 opacity-90">
-                  <li>{t("readerGuideZebra")}</li>
-                  <li>{t("readerGuideHoneywell")}</li>
-                  <li>{t("readerGuideOther")}</li>
-                  <li>{t("readerGuideTest")}</li>
-                </ul>
-              </details>
-            </div>
-          ) : (
-            <CameraScanner
-              paused={!!feedback}
-              onCode={(value) => scan({ code: value, method: "QR" })}
-            />
-          )}
-          <form
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!code.trim()) return;
-              scan({ shortCode: code, method: "MANUAL_CODE" });
-              setCode("");
-            }}
-          >
-            <label className="sr-only" htmlFor="short-code">
-              {t("shortCode")}
-            </label>
-            <input
-              id="short-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder={t("shortCode")}
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              className="h-12 min-w-0 rounded-full bg-blanc px-5 font-mono text-lg tracking-[0.15em] text-[var(--evoly-charbon)] uppercase outline-none focus:ring-4 focus:ring-[var(--evoly-rose)]"
-            />
-            <button
-              type="submit"
-              className="h-12 rounded-full bg-[var(--evoly-rose)] px-5 font-semibold text-[var(--evoly-charbon)]"
-            >
-              {verify ? t("check") : t("validate")}
-            </button>
-          </form>
-        </section>
-      ) : (
-        <section className="grid gap-3 px-4 pt-2">
-          <label className="sr-only" htmlFor="search">
-            {t("searchLabel")}
-          </label>
-          <input
-            id="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("searchLabel")}
-            autoComplete="off"
-            className="h-12 rounded-full bg-blanc px-5 text-[var(--evoly-charbon)] outline-none focus:ring-4 focus:ring-[var(--evoly-rose)]"
-          />
-          <ul className="grid gap-2">
-            {results.map((tk) => (
-              <li
-                key={tk.id}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-blanc/10 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{tk.holder}</p>
-                  <p className="truncate text-sm opacity-75">
-                    {tk.typeName} ·{" "}
-                    {tk.shortCode ? (
-                      <span className="font-mono">{tk.shortCode}</span>
-                    ) : (
-                      tk.network
-                    )}
-                  </p>
-                </div>
-                {barMode && tk.status !== "VOID" ? (
-                  // bar et options : ouvrir les options, y compris d'une personne déjà entrée ;
-                  // un billet vendu par un réseau n'a jamais d'option
-                  tk.orderId ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTab("scan"); // les options s'affichent dans l'onglet du scanner
-                        // par le code court du billet : la recherche des options du bar ne lit que
-                        // le code ou le code court (en ligne comme hors connexion)
-                        void barLookup({ shortCode: tk.shortCode });
-                      }}
-                      className="shrink-0 rounded-full bg-[var(--evoly-rose)] px-4 py-2 text-sm font-semibold text-[var(--evoly-charbon)]"
-                    >
-                      {t("barOpen")}
-                    </button>
-                  ) : (
-                    <span className="shrink-0 text-sm opacity-80">
-                      {t("barNoOptions")}
-                    </span>
-                  )
-                ) : tk.status === "VALID" ? (
+            </>
+          ) : tab === "scan" ? (
+            searchable || sellable ? (
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+                {searchable ? (
                   <button
                     type="button"
-                    onClick={() => setConfirm(tk)}
-                    className="shrink-0 rounded-full bg-[var(--evoly-rose)] px-4 py-2 text-sm font-semibold text-[var(--evoly-charbon)]"
+                    onClick={() => setTab("search")}
+                    className={scanBtn.secondary}
                   >
-                    {t(verify ? "check" : "checkInButton")}
+                    {t("tab_search")}
                   </button>
-                ) : (
-                  <span className="shrink-0 text-sm opacity-80">
-                    {tk.status === "CHECKED_IN"
-                      ? t("alreadyShort", {
-                          time: tk.checkedInAt ? time(tk.checkedInAt) : "",
-                        })
-                      : t("result_VOID")}
-                  </span>
-                )}
-              </li>
-            ))}
-            {results.length === 0 ? (
-              <li className="py-6 text-center opacity-75">{t("noResults")}</li>
-            ) : null}
-          </ul>
-        </section>
-      )}
+                ) : null}
+                {sellable ? (
+                  <button
+                    type="button"
+                    onClick={() => setTab("sell")}
+                    className={scanBtn.secondary}
+                  >
+                    {t("tab_sell")}
+                  </button>
+                ) : null}
+              </div>
+            ) : null
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+              <button
+                type="button"
+                onClick={() => setTab("scan")}
+                className={scanBtn.secondary}
+              >
+                {t("tab_scan")}
+              </button>
+              {tab === "search" && sellable ? (
+                <button
+                  type="button"
+                  onClick={() => setTab("sell")}
+                  className={scanBtn.secondary}
+                >
+                  {t("tab_sell")}
+                </button>
+              ) : null}
+              {tab === "sell" && searchable ? (
+                <button
+                  type="button"
+                  onClick={() => setTab("search")}
+                  className={scanBtn.secondary}
+                >
+                  {t("tab_search")}
+                </button>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </div>
 
       {confirm ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-title"
-          className="fixed inset-0 z-30 grid place-items-end bg-noir/60 p-4 sm:place-items-center"
+          className="fixed inset-0 z-30 grid place-items-end bg-black/60 p-4 sm:place-items-center"
         >
-          <div className="grid w-full max-w-sm gap-4 rounded-[var(--r-panel)] bg-[var(--evoly-creme)] p-5 text-[var(--evoly-charbon)]">
+          <div className="grid w-full max-w-sm gap-4 rounded-[1.125rem] bg-[var(--scan-surface)] p-5 shadow-[0_0_0_1px_var(--scan-line)]">
             <p
               id="confirm-title"
-              className="font-display text-xl tracking-[-0.03em]"
+              className="font-display text-lg leading-[1.3] font-medium"
             >
               {t(verify ? "checkConfirm" : "confirmTitle", {
                 name: confirm.holder,
               })}
             </p>
-            <p className="text-sm">
+            <p className="text-sm text-[var(--scan-soft)]">
               {t("confirmBody", {
                 type: confirm.typeName,
                 code: confirm.shortCode,
@@ -1125,7 +1491,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
               <button
                 type="button"
                 onClick={() => setConfirm(null)}
-                className="h-12 rounded-full font-semibold ring-2 ring-[var(--evoly-charbon)]"
+                className={`${scanBtn.secondary} bg-[var(--scan-surface-2)]`}
               >
                 {t("cancel")}
               </button>
@@ -1136,107 +1502,13 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
                   setConfirm(null);
                   scan({ ticketId: target.id, method: "LIST" });
                 }}
-                className="h-12 rounded-full bg-[var(--evoly-charbon)] font-semibold text-[var(--evoly-creme)]"
+                className={scanBtn.primary}
               >
                 {t("confirm")}
               </button>
             </div>
           </div>
         </div>
-      ) : null}
-
-      {barMode ? (
-        <section
-          aria-live="polite"
-          aria-label={t("modeBar")}
-          className="mx-4 mb-4 grid gap-3 rounded-2xl bg-blanc p-4 text-[var(--evoly-charbon)]"
-        >
-          {!bar ? <p className="text-sm">{t("barHint")}</p> : null}
-          {refused > 0 ? (
-            <p
-              role="alert"
-              className="rounded-md bg-[var(--evoly-rose)] p-2 text-sm font-semibold text-[var(--evoly-charbon)]"
-            >
-              {t("barRefused", { count: refused })}
-            </p>
-          ) : null}
-          {bar?.note ? (
-            <p role="status" className="text-sm">
-              {t(`bar_${bar.note}`)}
-              {redemptions.length > 0
-                ? ` ${t("barPending", { count: redemptions.length })}`
-                : ""}
-            </p>
-          ) : null}
-          {bar?.holder ? (
-            <p className="font-display text-lg">{bar.holder}</p>
-          ) : null}
-          {bar?.error ? (
-            <p role="alert" className="text-sm font-semibold text-danger">
-              {t(`bar_${bar.error}`)}
-            </p>
-          ) : null}
-          {bar && !bar.error && bar.options.length === 0 ? (
-            <p className="text-sm">{t("barEmpty")}</p>
-          ) : null}
-          {bar?.options.length ? (
-            <ul className="grid gap-2">
-              {bar.options.map((o) => (
-                <li
-                  key={o.id}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <div className="grid">
-                    <span className="font-semibold">{o.name}</span>
-                    <span className="text-sm tabular-nums">
-                      {t("barLeft", { left: o.left, quantity: o.quantity })}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => barRedeem(o.id)}
-                    disabled={o.left === 0}
-                    className="h-11 rounded-full bg-[var(--evoly-charbon)] px-4 font-semibold text-[var(--evoly-creme)] disabled:opacity-40"
-                  >
-                    {t("barRedeem")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
-      {feedback ? (
-        <button
-          type="button"
-          onClick={() => setFeedback(null)}
-          role="alert"
-          data-testid="scan-feedback"
-          className={`fixed inset-0 z-40 grid place-items-center p-8 text-center text-blanc ${tone[feedback.kind]}`}
-        >
-          <span className="grid gap-3">
-            <span aria-hidden="true" className="font-display text-7xl">
-              {feedback.kind === "VALID" ? (
-                <CheckIcon className="mx-auto" strokeWidth={3} />
-              ) : feedback.kind === "ALREADY_USED" ? (
-                <AlertIcon className="mx-auto" strokeWidth={3} />
-              ) : (
-                <CrossIcon className="mx-auto" strokeWidth={3} />
-              )}
-            </span>
-            <span className="font-display text-3xl tracking-[-0.04em]">
-              {feedback.title}
-            </span>
-            {feedback.detail ? (
-              <span className="text-lg">{feedback.detail}</span>
-            ) : null}
-            {feedback.offline ? (
-              <span className="mx-auto rounded-full bg-noir/25 px-3 py-1 text-sm">
-                {t("offlineScan")}
-              </span>
-            ) : null}
-          </span>
-        </button>
       ) : null}
     </main>
   );

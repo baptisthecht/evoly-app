@@ -38,7 +38,7 @@ test("e-mail de chaque titulaire, puis accès membre au scanner depuis scanner.e
 
   // US-SCN-06 : un membre ouvre le scanner depuis scanner.evoly.me
   await page.goto("http://scanner.localhost:3001/");
-  await page.getByRole("link", { name: "Je fais partie de l’équipe" }).click();
+  await page.getByRole("link", { name: "Me connecter pour scanner" }).click();
   await expect(
     page.getByRole("heading", { name: "Scanner les billets" }),
   ).toBeVisible();

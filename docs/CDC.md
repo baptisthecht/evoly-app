@@ -1084,19 +1084,19 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - Lien bénévole : `scanner.evoly.me/s/[jeton]`, créé avec un libellé (nom ou entrée) et une durée (jour J, 24 h, 48 h, personnalisée), recherche manuelle autorisée ou non.
 - Membre : connexion Evoly, choix de l'événement du jour (sélection automatique s'il n'y en a qu'un).
 
-**Interface** : en-tête (événement, état en ligne ou hors ligne, statistiques), viseur plein écran, saisie du code court, onglets Recherche et Liste.
+**Interface** (maquette validée de l'application, 23 décembre 2026 ; toujours de nuit) : en-tête (quitter le scanner, événement et entrée, présents sur le total), viseur, résultat sous le viseur, saisie du code court, mode et choix de la caméra ou du lecteur. En bas de l'écran, sous le pouce : « Scanner le suivant » après un scan, sinon « Chercher un nom » et « Vente ». Hors ligne, un avis dit que les scans continuent et combien partiront au retour du réseau.
 
 **Retours**
 
-| Résultat         | Visuel                                    | Son              | Vibration |
-| ---------------- | ----------------------------------------- | ---------------- | --------- |
-| Valide           | Vert, nom du titulaire, tarif             | Bip aigu court   | Courte    |
-| Déjà scanné      | Orange, « Déjà scanné à HH:MM, entrée X » | Double bip grave | Longue    |
-| Billet désactivé | Rouge, motif (revendu, remboursé, annulé) | Bip grave        | Longue    |
-| Autre événement  | Rouge, nom de l'autre événement           | Bip grave        | Longue    |
-| Invalide         | Rouge, « Billet inconnu »                 | Bip grave        | Longue    |
+| Résultat         | Visuel                                                                          | Son              | Vibration |
+| ---------------- | ------------------------------------------------------------------------------- | ---------------- | --------- |
+| Valide           | Vert, nom du titulaire, tarif, « Billet 1 sur 2 » si la commande en a plusieurs | Bip aigu court   | Courte    |
+| Déjà scanné      | Orange, nom et tarif, « Scanné à HH:MM, entrée X », « Voir le billet »          | Double bip grave | Longue    |
+| Billet désactivé | Rouge, motif en une phrase (revendu, remboursé, annulé), nom et tarif           | Bip grave        | Longue    |
+| Autre événement  | Rouge, nom et date de l'autre événement, « Ne laissez pas entrer. »             | Bip grave        | Longue    |
+| Invalide         | Rouge, « Billet inconnu » : le QR code ou le code tapé ne correspond à rien     | Bip grave        | Longue    |
 
-Retour automatique au scan après 1,5 seconde.
+Billet valide : retour automatique au scan après 1,5 seconde. Les autres résultats restent affichés jusqu'à « Scanner le suivant » ou au scan suivant (douchette, code tapé) : ils n'occupent plus tout l'écran et un refus ne doit pas passer inaperçu (23 décembre 2026).
 
 **Règles**
 

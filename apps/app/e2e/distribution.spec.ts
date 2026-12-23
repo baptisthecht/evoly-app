@@ -88,7 +88,7 @@ test("réseau, contingent, import en 1 clic, scan d'un code-barres importé, bil
   const code = page.getByPlaceholder("Code court");
   await code.fill(`TM-${id}-1`);
   await code.press("Enter");
-  await expect(page.getByText("Entrée validée").first()).toBeVisible();
+  await expect(page.getByText("Billet valide").first()).toBeVisible();
   await expect(page.getByText(/Léa Martin/).first()).toBeVisible();
   await page.waitForTimeout(1_700); // un scan à la fois
   await code.fill(`TM-${id}-1`);

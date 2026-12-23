@@ -77,12 +77,30 @@ function linearReader() {
   return zxing;
 }
 
+/** Coins du cadre de visée (maquette validée) : 4 px d'épaisseur, 2,25 rem de long, jamais plus de 30 % du cadre. */
+const CORNERS = ["top left", "top right", "bottom left", "bottom right"]
+  .flatMap((at) => [
+    `linear-gradient(var(--c) 0 0) ${at} / min(2.25rem, 30%) 4px no-repeat`,
+    `linear-gradient(var(--c) 0 0) ${at} / 4px min(2.25rem, 30%) no-repeat`,
+  ])
+  .join(", ");
+
+const CORNER_COLOR = {
+  idle: "color-mix(in oklab, var(--evoly-blanc) 85%, transparent)",
+  ok: "var(--scan-ok)",
+  warn: "var(--scan-warn)",
+  ko: "var(--scan-ko)",
+} as const;
+
 export function CameraScanner({
   onCode,
   paused,
+  tone = "idle",
 }: {
   onCode: (code: string) => void;
   paused: boolean;
+  /** Couleur des coins : blancs en attente, puis celle du résultat (valide, déjà scanné, refusé) */
+  tone?: keyof typeof CORNER_COLOR;
 }) {
   const t = useTranslations("scanner");
   const video = useRef<HTMLVideoElement>(null);
@@ -181,7 +199,16 @@ export function CameraScanner({
   };
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[var(--r-panel)] bg-noir">
+    <div
+      data-tone={tone}
+      style={{
+        ["--c" as string]: CORNER_COLOR[tone],
+        // le carré de la maquette : une lueur grise au centre, presque noire aux bords
+        background:
+          "radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--evoly-blanc) 13%, var(--evoly-charbon)), color-mix(in oklab, var(--evoly-noir) 70%, var(--evoly-charbon)) 75%)",
+      }}
+      className="relative aspect-square w-full overflow-hidden rounded-[1.125rem] text-[var(--scan-ink)]"
+    >
       <video
         ref={video}
         playsInline
@@ -189,15 +216,14 @@ export function CameraScanner({
         className={`size-full object-cover ${state === "on" ? "" : "hidden"}`}
       />
       <canvas ref={canvas} className="hidden" />
-      {state === "on" ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[14%] rounded-3xl border-4 border-[var(--evoly-rose)] shadow-[0_0_0_999px_rgba(0,0,0,0.35)]"
-        />
-      ) : null}
+      <i
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[18%]"
+        style={{ background: CORNERS }}
+      />
       {state !== "on" ? (
         <div className="absolute inset-0 grid place-items-center p-6 text-center">
-          <div className="grid gap-3">
+          <div className="grid justify-items-center gap-3">
             {state === "denied" ? (
               <p className="text-sm">{t("cameraDenied")}</p>
             ) : state === "unsupported" ? (
@@ -207,7 +233,7 @@ export function CameraScanner({
               type="button"
               onClick={start}
               disabled={state === "starting"}
-              className="rounded-full bg-[var(--evoly-rose)] px-6 py-3 font-semibold text-[var(--evoly-charbon)]"
+              className="inline-flex min-h-[3.125rem] items-center justify-center rounded-[1.125rem] bg-[var(--scan-ink)] px-6 text-base font-medium text-[var(--scan-bg)] transition-[background-color,transform] duration-200 hover:bg-[var(--scan-ink-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--scan-ink)] active:scale-[0.97] disabled:cursor-wait"
             >
               {state === "starting" ? t("cameraStarting") : t("cameraStart")}
             </button>

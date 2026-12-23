@@ -55,12 +55,17 @@ test("scanner bénévole : sans compte, code court, déjà scanné, inconnu, rec
     await scan.getByLabel("Code court").fill(code);
     await scan.getByRole("button", { name: "Valider" }).click();
   };
+  // billet valide : le scanner repart seul ; un problème reste affiché jusqu'à « Scanner le suivant »
   const dismissed = () =>
     expect(scan.getByTestId("scan-feedback")).toHaveCount(0, { timeout: 4000 });
+  const next = async () => {
+    await scan.getByRole("button", { name: "Scanner le suivant" }).click();
+    await dismissed();
+  };
 
   await enter(`${codes[0]!.slice(0, 4).toLowerCase()} ${codes[0]!.slice(4)}`);
   await expect(scan.getByTestId("scan-feedback")).toContainText(
-    "Entrée validée",
+    "Billet valide",
   );
   await expect(scan.getByTestId("scan-feedback")).toContainText(
     "Léa Martin · Fosse",
@@ -69,17 +74,22 @@ test("scanner bénévole : sans compte, code court, déjà scanné, inconnu, rec
   await enter(codes[0]!);
   await expect(scan.getByTestId("scan-feedback")).toContainText("Déjà scanné");
   await expect(scan.getByTestId("scan-feedback")).toContainText(
-    "entrée Porte A",
+    /Scanné à \d{2}:\d{2}, Porte A/,
   );
-  await dismissed();
+  await scan.waitForTimeout(2000);
+  await expect(scan.getByTestId("scan-feedback")).toContainText("Déjà scanné"); // ne s'efface pas tout seul
+  await next();
   await enter("ZZZZZZZZ");
   await expect(scan.getByTestId("scan-feedback")).toContainText(
     "Billet inconnu",
   );
-  await dismissed();
+  await expect(scan.getByTestId("scan-feedback")).toContainText(
+    "Ce code ne correspond à aucun billet. Ne laissez pas entrer.",
+  );
+  await next();
 
   // RG-SCN-07 : recherche, puis confirmation avant l'entrée
-  await scan.getByRole("button", { name: "Rechercher" }).click();
+  await scan.getByRole("button", { name: "Chercher un nom" }).click();
   await scan.getByLabel("Nom, e-mail ou code court").fill(codes[1]!);
   await scan.getByRole("button", { name: "Faire entrer" }).click();
   await expect(scan.getByRole("dialog")).toContainText(
@@ -87,7 +97,7 @@ test("scanner bénévole : sans compte, code court, déjà scanné, inconnu, rec
   );
   await scan.getByRole("button", { name: "Confirmer" }).click();
   await expect(scan.getByTestId("scan-feedback")).toContainText(
-    "Entrée validée",
+    "Billet valide",
   );
   await dismissed();
   await scan.getByRole("button", { name: "Scanner" }).click();
@@ -96,17 +106,22 @@ test("scanner bénévole : sans compte, code court, déjà scanné, inconnu, rec
   await volunteer.setOffline(true);
   await enter(codes[2]!);
   await expect(scan.getByTestId("scan-feedback")).toContainText(
-    "Entrée validée",
+    "Billet valide",
   );
   await expect(scan.getByTestId("scan-feedback")).toContainText("Hors ligne");
   await dismissed();
-  await expect(scan.getByText("1 scan en attente")).toBeVisible();
-  await expect(scan.getByText("Hors ligne", { exact: true })).toBeVisible();
+  // l'avis de la maquette : les scans continuent, et combien partiront au retour du réseau
+  await expect(scan.getByText("Hors ligne.", { exact: true })).toBeVisible();
+  await expect(
+    scan.getByText(/1 sera envoyé au retour du réseau/),
+  ).toBeVisible();
   await volunteer.setOffline(false);
-  await expect(scan.getByText("1 scan en attente")).toHaveCount(0, {
+  await expect(scan.getByText("Hors ligne.", { exact: true })).toHaveCount(0, {
     timeout: 10_000,
   });
-  await expect(scan.getByText("En ligne", { exact: true })).toBeVisible();
+  await expect(scan.getByText(/scan en attente/)).toHaveCount(0, {
+    timeout: 10_000,
+  });
   expect(
     sql(
       `select count(*) from "Ticket" t join "Event" e on e.id = t."eventId" where e.slug = 'soiree-${id}' and t.status = 'CHECKED_IN'`,
@@ -242,7 +257,7 @@ test("vérification seule : le billet est contrôlé sans être validé, puis en
   await h.getByRole("button", { name: "Entrée", exact: true }).click();
   await h.getByLabel("Code court").fill(code);
   await h.getByRole("button", { name: "Valider" }).click();
-  await expect(h.getByText("Entrée validée")).toBeVisible();
+  await expect(h.getByText("Billet valide")).toBeVisible();
   expect(ticket("t.status")).toBe("CHECKED_IN");
   expect(entries()).toBe("1");
   await hall.close();

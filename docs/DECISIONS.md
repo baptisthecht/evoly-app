@@ -289,6 +289,25 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   abonnement encore prélevé par Mollie reste signalé, parce qu'il bloque l'attribution (RG-ADM-02). Plus de colonne
   « Pro » à l'acquisition. Les pages Offres sont retirées ; le code serveur des offres reste (`docs/OFFRES.md`).
 - Les signaux de risque gardent leurs trois règles (RG du 9.24) : les deux phrases de la maquette sont des exemples.
+- **Scanner, structure de la maquette** : plus de barre d'onglets ; en-tête avec la croix « Quitter le
+  scanner » (vers l'accueil du scanner : la liste et la file restent sur le téléphone), l'événement, l'entrée et
+  « 213 sur 312 » ; viseur aux coins de la couleur du résultat ; résultat sous le viseur ; action en bas, sous le pouce.
+- Les six résultats sont écrits comme la maquette (titre, puis la ligne utile, puis les précisions). « Billet 1 sur 2 »
+  se calcule d'après la liste du téléphone (marche hors ligne) ; la date de l'autre événement vient d'un champ ajouté
+  au résultat du serveur (`otherEventWhen`) et s'écrit dans la langue de l'appareil.
+- Billet valide (et billet contrôlé en vérification) : le scanner repart seul après 1,5 seconde, comme avant. Un
+  problème reste affiché jusqu'à « Scanner le suivant » ou au scan suivant de la douchette : le résultat n'occupe plus
+  tout l'écran, un refus ne doit pas passer inaperçu.
+- Écart : « Scanné à 20:42, Porte A » garde le libellé de l'entrée tel que l'organisateur l'a tapé (la maquette écrit
+  « entrée principale » en minuscules) : le mettre en minuscules abîmerait des noms propres.
+- Hors maquette, gardé : le mode (Entrée, Vérification, Bar et options) et le choix caméra ou lecteur, réunis sous la
+  saisie du code court (choisis une fois par soirée) ; le bandeau de vérification seule en haut ; « Vente » à côté de
+  « Chercher un nom » quand le lien vend sur place ; dans la recherche ou la vente, « Scanner » ramène au viseur. De
+  retour en ligne avec des scans à envoyer, « 3 scans en attente » jusqu'à leur envoi ; plus de pastille « En ligne »
+  (la maquette n'affiche rien quand tout va bien).
+- Quand la hauteur manque (zone sous l'en-tête de moins de 43 rem), le viseur cède sa place au résultat après un scan,
+  comme dans la maquette, mais sa vidéo ne quitte jamais la page (viseur transparent et inerte) : Safari peut figer une
+  vidéo masquée, et le scanner doit repartir aussitôt.
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

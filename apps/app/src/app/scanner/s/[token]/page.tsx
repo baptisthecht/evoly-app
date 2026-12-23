@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 export const viewport: Viewport = {
-  themeColor: palette.charbon,
+  themeColor: palette.charbon, // le scanner est toujours de nuit (maquette validée de l'application)
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

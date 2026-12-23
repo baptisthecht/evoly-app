@@ -132,7 +132,9 @@ const open = async () => {
   await screen.findByText("Gala du bar");
 };
 const search = (q: string) => {
-  fireEvent.click(screen.getByText(s.tab_search!).closest("button")!);
+  // « Chercher un nom » ouvre la recherche ; une fois dedans, le bouton laisse la place à « Scanner »
+  const button = screen.queryByText(s.tab_search!)?.closest("button");
+  if (button) fireEvent.click(button);
   fireEvent.change(screen.getByPlaceholderText(s.searchLabel!), {
     target: { value: q },
   });
