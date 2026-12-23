@@ -182,3 +182,40 @@
   --evoly-info-soft: #1f2748;
   --required: #fb8276;
 }
+
+/* Page de l'organisation : son nom, en titre d'écran (28 px en 400, comme la charte ; la police réglée garde sa
+   graisse), et le titre de l'événement mis en avant (36 px) */
+.pub-screen {
+  font-family: var(--type-headline);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: var(--head-weight, 400);
+  letter-spacing: var(--head-tracking, -0.01em);
+}
+.pub-feature-title {
+  font-size: 2.25rem;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+@media (min-width: 64rem) {
+  .pub-feature-title {
+    font-size: 3rem;
+  }
+}
+.pub-page:is(
+    [data-head="young-serif"],
+    [data-head="gloock"],
+    [data-head="national-park"],
+    [data-head="crimson-pro"]
+  )
+  .pub-feature-title {
+  line-height: 1.04;
+}
+.pub-page[data-head="big-shoulders"] .pub-screen {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.pub-page[data-head="big-shoulders"] .pub-feature-title {
+  font-size: 2.75rem;
+  line-height: 1;
+}

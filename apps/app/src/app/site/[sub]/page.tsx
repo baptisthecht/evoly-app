@@ -7,6 +7,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ProductGrid } from "@/components/public/shop/ProductGrid";
 import { productGridItems, publicShopProducts } from "@/server/shopPublic";
 import { PublicShell } from "@/components/public/PublicShell";
+import { OrgMark } from "@/components/public/OrgMark";
+import { publicTheme } from "@/components/public/publicTheme";
+import { ButtonLink } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { DisabledSite } from "@/components/public/DisabledSite";
 import { PublicEventPage, eventMetadata } from "@/components/public/EventPage";
 import {
@@ -106,29 +110,57 @@ export default async function OrganizationPublicPage({
   const cards = await publicEventCards(upcoming);
   const name = org.brand?.displayName ?? org.name;
   const book = org.brand?.buttonLabel ?? t("orgBook");
-  const socials = Object.entries(
-    (org.brand?.socialLinks ?? {}) as Record<string, string | undefined>,
-  ).filter(
-    (entry): entry is [string, string] =>
-      typeof entry[1] === "string" && /^https:\/\//.test(entry[1]),
+  const { featured, rest } = featuredOf(
+    org.featuredMode,
+    org.featuredEventId,
+    upcoming,
   );
-  const place = (e: (typeof upcoming)[number]) =>
+  // le thème de la marque ; la photo de l'événement mis en avant fait le haut de sa carte (bannière, affiche, plein écran)
+  const theme = publicTheme(
+    org.brand,
+    featured ? { coverImageUrl: featured.coverImageUrl } : null,
+  );
+  type Ev = (typeof upcoming)[number];
+  const capital = (s: string) =>
+    s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
+  const lower = (s: string) =>
+    s.charAt(0).toLocaleLowerCase(locale) + s.slice(1);
+  const place = (e: Ev) =>
     e.locationType === "ONLINE"
       ? t("online")
       : (e.city ?? e.locationName ?? "");
-  const time = (e: (typeof upcoming)[number]) =>
+  const time = (e: Ev) =>
     new Intl.DateTimeFormat(locale, {
       timeZone: e.timezone,
       hour: "numeric",
       minute: "2-digit",
     }).format(e.startsAt);
-  const stamp = (e: (typeof upcoming)[number]) =>
+  const stamp = (e: Ev) =>
     new Intl.DateTimeFormat(locale, {
       timeZone: e.timezone,
       weekday: "short",
       day: "numeric",
       month: "short",
     }).format(e.startsAt);
+  /** « Mardi 5 janvier, 20:00 » (« 1er » en français) ; l'année pour une date à plus de dix mois. */
+  const longWhen = (e: Ev) => {
+    const far = e.startsAt.getTime() - Date.now() > 300 * 86_400_000;
+    const day = new Intl.DateTimeFormat(locale, {
+      timeZone: e.timezone,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      ...(far ? { year: "numeric" as const } : {}),
+    })
+      .formatToParts(e.startsAt)
+      .map((p) =>
+        p.type === "day" && locale === "fr" && p.value === "1"
+          ? "1er"
+          : p.value,
+      )
+      .join("");
+    return capital(`${day}, ${time(e)}`);
+  };
   const dayOf = (d: Date, tz: string) =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: tz,
@@ -136,8 +168,8 @@ export default async function OrganizationPublicPage({
       month: "2-digit",
       day: "2-digit",
     }).format(d);
-  /** Pastille de la carte mise en avant : le jour même et la veille, avec un point qui pulse. */
-  const when = (e: (typeof upcoming)[number]) => {
+  /** Sous le titre de la carte mise en avant : ce soir, demain, dans quelques jours, sinon la date. */
+  const when = (e: Ev) => {
     const days = Math.round(
       (Date.parse(dayOf(e.startsAt, e.timezone)) -
         Date.parse(dayOf(new Date(), e.timezone))) /
@@ -151,21 +183,12 @@ export default async function OrganizationPublicPage({
       }).format(e.startsAt),
     );
     if (days <= 0)
-      return {
-        label:
-          hour >= 17
-            ? t("orgTonight", { time: time(e) })
-            : t("orgToday", { time: time(e) }),
-        live: true,
-      };
-    if (days === 1)
-      return { label: t("orgTomorrow", { time: time(e) }), live: true };
-    if (days <= 30)
-      return { label: t("orgInDays", { count: days }), live: false };
-    return {
-      label: formatDateTime(e.startsAt, e.timezone, locale, "short"),
-      live: false,
-    };
+      return hour >= 17
+        ? t("orgTonight", { time: time(e) })
+        : t("orgToday", { time: time(e) });
+    if (days === 1) return t("orgTomorrow", { time: time(e) });
+    if (days <= 30) return t("orgInDays", { count: days });
+    return formatDateTime(e.startsAt, e.timezone, locale, "short");
   };
   const price = (id: string) => {
     const c = cards.get(id);
@@ -184,267 +207,176 @@ export default async function OrganizationPublicPage({
       return { label: t("orgFewLeft", { count: c.remaining }), full: false };
     return null;
   };
-  // affiche dessinée aux couleurs de la marque, quand l'événement n'a pas d'image de couverture :
-  // l'une de trois compositions, fixée par le titre (toujours la même pour un même événement)
-  const LOOKS = [
-    {
-      bg: "bg-[var(--accent)]",
-      ink: "text-[var(--accent-ink)]",
-      a: "-top-[12%] -left-[18%] size-[78%] rounded-full bg-[var(--accent-panel)]",
-      b: "top-[22%] left-[55%] size-[52%] rotate-[18deg] rounded-[22%] bg-surface-inverse",
-      c: "top-[52%] left-[8%] size-[22%] rounded-full bg-surface",
-    },
-    {
-      bg: "bg-surface-inverse",
-      ink: "text-ink-inverse",
-      a: "-top-[20%] left-[30%] size-[90%] rounded-full bg-[var(--accent)]",
-      b: "top-[38%] -left-[10%] size-[40%] rounded-full bg-[var(--accent-panel)]",
-      c: "top-[12%] left-[10%] size-[16%] rotate-45 rounded-[20%] bg-surface",
-    },
-    {
-      bg: "bg-[var(--accent-panel)]",
-      ink: "text-[var(--accent-ink)]",
-      a: "top-[8%] left-[8%] size-[56%] rotate-[-12deg] rounded-[28%] bg-[var(--accent)]",
-      b: "-top-[10%] -right-[12%] size-[46%] rounded-full bg-surface-inverse",
-      c: "top-[46%] left-[58%] size-[26%] rounded-full bg-surface",
-    },
-  ];
-  const lookOf = (title: string) =>
-    LOOKS[
-      [...title].reduce((n, ch) => n + ch.charCodeAt(0), 0) % LOOKS.length
-    ]!;
-  const cover = (
-    e: { title: string; coverImageUrl: string | null },
-    big = false,
-  ) => {
-    if (e.coverImageUrl)
-      return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={e.coverImageUrl}
-          alt=""
-          loading={big ? "eager" : "lazy"}
-          className="absolute inset-0 size-full object-cover"
-        />
-      );
-    const look = lookOf(e.title);
-    const long = e.title.length > 14;
-    const size = big
-      ? long
-        ? "text-[clamp(1.9rem,7vw,3.2rem)]"
-        : "text-[clamp(2.4rem,9vw,4rem)]"
-      : long
-        ? "text-lg"
-        : "text-2xl";
-    return (
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 overflow-hidden ${look.bg}`}
-      >
-        <span className={`absolute ${look.a}`} />
-        <span className={`absolute ${look.b}`} />
-        <span className={`absolute ${look.c}`} />
+  // la vignette d'un événement : sa photo, sinon la teinte de la page et son titre (maquette, « .card-ev .mini »)
+  const mini = (e: { title: string; coverImageUrl: string | null }) =>
+    e.coverImageUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={e.coverImageUrl}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover"
+      />
+    ) : (
+      <span className="pub-cover flex size-full items-end p-2.5">
         <span
           lang={locale}
-          className={`absolute inset-x-[8%] bottom-[9%] font-display leading-[0.95] tracking-[-0.03em] break-normal hyphens-none text-balance uppercase ${look.ink} ${size}`}
+          className="line-clamp-4 text-sm leading-[1.05] font-medium break-words hyphens-auto [font-family:var(--type-headline)]"
         >
           {e.title}
         </span>
       </span>
     );
-  };
-  const { featured, rest } = featuredOf(
-    org.featuredMode,
-    org.featuredEventId,
-    upcoming,
+  const eventRow = (e: Ev, info: string) => (
+    <li
+      key={e.id}
+      className="relative grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4"
+    >
+      <span
+        aria-hidden="true"
+        className="block aspect-square overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)]"
+      >
+        {mini(e)}
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm leading-[1.5] text-ink-muted">{stamp(e)}</p>
+        <h3 className="font-medium break-words">
+          <Link
+            href={`/${e.slug}`}
+            className="after:absolute after:inset-0 after:content-['']"
+          >
+            {e.title}
+          </Link>
+        </h3>
+        {info ? (
+          <p className="text-sm leading-[1.5] text-ink-muted">{info}</p>
+        ) : null}
+      </div>
+    </li>
   );
 
+  // la carte mise en avant : la teinte et le titre (en-tête de couleur), sinon la photo, le titre par-dessus en plein écran
+  const featuredImage =
+    featured && theme.layout !== "color" ? featured.coverImageUrl : null;
+  const featuredLeft = featured ? left(featured.id) : null;
+
   return (
-    <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-6xl pb-16">
-        <div
-          aria-hidden="true"
-          className="relative h-36 overflow-hidden bg-[var(--accent)] sm:mx-8 sm:h-48 sm:rounded-[2rem]"
-        >
-          <span className="absolute -top-16 -left-10 size-52 rounded-full bg-[var(--accent-panel)]" />
-          <span className="absolute top-8 -right-8 size-40 rotate-[20deg] rounded-[30%] bg-surface-inverse" />
-          <span className="absolute top-16 left-[40%] size-[4.5rem] rounded-full bg-surface" />
-        </div>
-        <header className="relative grid gap-2 px-5 pb-6 sm:px-12">
-          {org.brand?.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={org.brand.logoUrl}
-              alt=""
-              className="-mt-11 size-[5.25rem] rounded-full border-4 border-[var(--page-bg,var(--surface))] bg-surface object-cover"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="-mt-11 inline-flex size-[5.25rem] items-center justify-center rounded-full border-4 border-surface bg-surface-inverse font-display text-3xl text-[var(--accent)]"
-            >
-              {name.slice(0, 2).toUpperCase()}
-            </span>
-          )}
-          <h1 className="font-display text-[clamp(1.9rem,6vw,3.2rem)] leading-[0.98] tracking-[-0.04em]">
-            {name}
-          </h1>
+    <PublicShell org={org} homeHref="/" theme={theme}>
+      <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-8 px-5 pt-8 pb-6 lg:gap-12 lg:px-0 lg:pt-12 lg:pb-16">
+        <header className="flex flex-col items-start gap-3">
+          <OrgMark name={name} logoUrl={org.brand?.logoUrl} size="lg" />
+          <h1 className="pub-screen max-w-full break-words">{name}</h1>
           {org.description ? (
-            <p className="max-w-2xl text-pretty">{org.description}</p>
+            <p className="max-w-[36rem] whitespace-pre-line text-ink-muted">
+              {org.description}
+            </p>
           ) : null}
-          <p className="text-ink-muted">
+          <p className="text-sm leading-[1.5] text-ink-muted">
             {t("orgUpcomingCount", { count: upcoming.length })}
           </p>
-          {socials.length ? (
-            <ul className="flex flex-wrap gap-2 pt-1">
-              {socials.map(([network, url]) => (
-                <li key={network}>
-                  <a
-                    href={url}
-                    rel="noopener me"
-                    target="_blank"
-                    className="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ring-line"
-                  >
-                    {t(`orgSocial_${network}`)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </header>
 
         {featured ? (
-          <section aria-labelledby="featured" className="px-3 sm:px-8">
-            <article className="overflow-hidden rounded-[1.9rem] bg-surface-raised ring-1 ring-line sm:grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-              <Link
-                href={`/${featured.slug}`}
-                tabIndex={-1}
-                aria-hidden="true"
-                className="relative block h-[21rem] sm:h-full sm:min-h-[26rem]"
-              >
-                {cover(featured, true)}
-              </Link>
-              <div className="relative grid content-start gap-3 p-5 sm:p-8">
-                {(() => {
-                  const w = when(featured);
-                  return (
-                    <p className="inline-flex items-center gap-2.5 justify-self-start rounded-full bg-surface-inverse px-4 py-2 font-label text-sm font-bold text-ink-inverse">
-                      {w.live ? (
-                        <span
-                          aria-hidden="true"
-                          className="relative inline-flex size-2.5"
-                        >
-                          <span className="absolute inset-0 animate-ping rounded-full bg-[var(--accent)] motion-reduce:animate-none" />
-                          <span className="relative size-2.5 rounded-full bg-[var(--accent)]" />
-                        </span>
-                      ) : null}
-                      {w.label}
-                    </p>
-                  );
-                })()}
-                <h2
-                  id="featured"
-                  className="font-display text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.02] tracking-[-0.03em]"
+          <section aria-labelledby="featured" className="flex flex-col gap-4">
+            <Link
+              href={`/${featured.slug}`}
+              tabIndex={-1}
+              aria-hidden="true"
+              className={cn(
+                "relative flex min-h-60 flex-col overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:min-h-80",
+                !featuredImage && "pub-cover",
+              )}
+            >
+              {featuredImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={featuredImage}
+                  alt=""
+                  className="absolute inset-0 size-full object-cover"
+                />
+              ) : null}
+              {!featuredImage || theme.layout === "full" ? (
+                <span
+                  className={cn(
+                    "relative mt-auto block px-5 pb-6 lg:px-8 lg:pb-8",
+                    featuredImage ? "pub-veil pt-12 text-white" : "pt-10",
+                  )}
                 >
+                  <span
+                    lang={locale}
+                    className="pub-display pub-feature-title block break-words hyphens-auto"
+                  >
+                    {featured.title}
+                  </span>
+                  <span className="mt-3 block text-sm leading-[1.5]">
+                    {when(featured)}
+                  </span>
+                </span>
+              ) : null}
+            </Link>
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+              <div className="min-w-0 flex-[1_1_12rem]">
+                <h2 id="featured" className="font-bold break-words">
                   <Link href={`/${featured.slug}`}>{featured.title}</Link>
                 </h2>
-                <p className="text-ink-muted">
-                  {formatDateTime(
-                    featured.startsAt,
-                    featured.timezone,
-                    locale,
-                    "long",
-                  )}
-                  {place(featured) ? (
-                    <>
-                      <br />
-                      {place(featured)}
-                    </>
-                  ) : null}
+                <p className="text-sm leading-[1.5] text-ink-muted">
+                  {[longWhen(featured), place(featured)]
+                    .filter(Boolean)
+                    .join(", ")}
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  {price(featured.id) ? (
-                    <span className="font-label text-lg font-bold">
-                      {price(featured.id)}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                  {left(featured.id) ? (
-                    <span
-                      className={`rounded-full px-3 py-1 text-sm font-semibold ${left(featured.id)!.full ? "bg-surface-inverse text-ink-inverse" : "bg-[var(--accent)] text-[var(--accent-ink)]"}`}
-                    >
-                      {left(featured.id)!.label}
-                    </span>
-                  ) : null}
-                </div>
-                <Link
-                  href={`/${featured.slug}`}
-                  className="mt-1 inline-flex min-h-[3.4rem] items-center justify-center rounded-full bg-[var(--accent)] px-6 font-label text-base font-bold text-[var(--accent-ink)]"
-                >
-                  {left(featured.id)?.full ? t("orgSee") : book}
-                </Link>
+                {price(featured.id) || featuredLeft ? (
+                  <p className="text-sm leading-[1.5] text-ink-muted">
+                    {capital(
+                      [price(featured.id), featuredLeft?.label]
+                        .filter((s): s is string => Boolean(s))
+                        .map((s, i) => (i ? lower(s) : s))
+                        .join(", "),
+                    )}
+                  </p>
+                ) : null}
               </div>
-            </article>
+              <ButtonLink href={`/${featured.slug}`} className="flex-none">
+                {featuredLeft?.full ? t("orgSee") : book}
+              </ButtonLink>
+            </div>
           </section>
         ) : upcoming.length === 0 ? (
-          <p className="px-5 text-ink-muted sm:px-12">{t("noUpcoming")}</p>
+          <p className="text-ink-muted">{t("noUpcoming")}</p>
         ) : null}
 
         {rest.length ? (
-          <section aria-labelledby="upcoming" className="grid gap-4 pt-10">
-            <div className="flex items-baseline justify-between px-5 sm:px-12">
-              <h2
-                id="upcoming"
-                className="font-display text-2xl tracking-[-0.03em]"
-              >
-                {t("orgOnStage")}
-              </h2>
-            </div>
-            <ul className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-8 lg:grid-cols-4">
-              {rest.map((e) => (
-                <li key={e.id} className="w-52 shrink-0 snap-start sm:w-auto">
-                  <Link href={`/${e.slug}`} className="grid gap-2.5">
-                    <span className="relative block aspect-[3/4] overflow-hidden rounded-[1.4rem] bg-surface-sunken">
-                      {cover(e)}
-                      <span className="absolute top-3 left-3 rounded-xl bg-surface px-2.5 py-1.5 font-label text-xs font-bold text-ink">
-                        {stamp(e)}
-                      </span>
-                      {left(e.id)?.full ? (
-                        <span className="absolute top-3 right-3 rounded-xl bg-surface-inverse px-2.5 py-1.5 text-xs font-semibold text-ink-inverse">
-                          {t("orgSoldOut")}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="grid gap-0.5">
-                      <span className="font-label font-bold">{e.title}</span>
-                      <span className="text-sm text-ink-muted">
-                        {[time(e), price(e.id)].filter(Boolean).join(", ")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+          <section aria-labelledby="upcoming" className="flex flex-col gap-4">
+            <h2 id="upcoming" className="pub-h">
+              {t("orgOnStage")}
+            </h2>
+            <ul className="grid gap-5 lg:grid-cols-2 lg:gap-x-8">
+              {rest.map((e) =>
+                eventRow(
+                  e,
+                  [
+                    time(e),
+                    price(e.id),
+                    left(e.id)?.full ? t("orgSoldOut") : null,
+                  ]
+                    .filter((s): s is string => Boolean(s))
+                    .map((s, i) => (i ? lower(s) : s))
+                    .join(", "),
+                ),
+              )}
             </ul>
           </section>
         ) : null}
 
         {shop?.length ? (
-          // boutique (Pro, section 9.35) : quelques produits, mis en avant d'abord, et le lien vers toute la boutique
-          <section
-            aria-labelledby="shop"
-            className="grid gap-4 px-5 pt-10 sm:px-8"
-          >
-            <div className="flex items-baseline justify-between gap-3 sm:px-4">
-              <h2
-                id="shop"
-                className="font-display text-2xl tracking-[-0.03em]"
-              >
+          // boutique (section 9.35) : quelques produits, mis en avant d'abord, et le lien vers toute la boutique
+          <section aria-labelledby="shop" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="shop" className="pub-h">
                 {ts("title")}
               </h2>
               <Link
                 href="/boutique"
-                className="text-sm font-semibold underline underline-offset-4"
+                className="text-sm font-medium underline underline-offset-[0.28em]"
               >
                 {ts("seeAll")}
               </Link>
@@ -459,35 +391,12 @@ export default async function OrganizationPublicPage({
         ) : null}
 
         {past.length ? (
-          <section
-            aria-labelledby="past"
-            className="grid gap-4 px-5 pt-10 sm:px-12"
-          >
-            <h2 id="past" className="font-display text-2xl tracking-[-0.03em]">
+          <section aria-labelledby="past" className="flex flex-col gap-4">
+            <h2 id="past" className="pub-h">
               {t("orgPastTitle")}
             </h2>
-            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
-              {past.slice(0, 9).map((e) => (
-                <li key={e.id}>
-                  <Link href={`/${e.slug}`} className="grid gap-1.5">
-                    <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl saturate-[.55]">
-                      {cover(e)}
-                    </span>
-                    <span className="text-xs leading-snug">
-                      <strong className="font-semibold">{e.title}</strong>
-                      <br />
-                      <span className="text-ink-muted">
-                        {formatDateTime(
-                          e.startsAt,
-                          e.timezone,
-                          locale,
-                          "short",
-                        )}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+            <ul className="grid gap-5 lg:grid-cols-2 lg:gap-x-8">
+              {past.slice(0, 6).map((e) => eventRow(e, place(e)))}
             </ul>
           </section>
         ) : null}

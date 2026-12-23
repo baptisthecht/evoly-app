@@ -15,6 +15,7 @@ import { LookupForm } from "@/components/public/LookupForm";
 import { PresaleAutoUnlock } from "@/components/public/PresaleAutoUnlock";
 import { ShareFriendLink } from "@/components/public/ShareFriendLink";
 import { ReadMore } from "@/components/public/ReadMore";
+import { OrgMark } from "@/components/public/OrgMark";
 import { Fr } from "./intl";
 
 const actions = vi.hoisted(() => ({
@@ -345,5 +346,29 @@ describe("formulaires communs", () => {
       (screen.getByRole("button") as HTMLButtonElement).disabled,
       screen.getByRole("button").textContent,
     ]).toEqual([false, "Envoyer"]);
+  });
+});
+
+describe("marque de l'organisation (maquette, « .org-mark »)", () => {
+  it("ses initiales dans un carré à sa couleur, cachées des lecteurs d'écran (le nom suit) ; 28 ou 56 px", () => {
+    const { container, rerender } = render(
+      <OrgMark name="Les Nuits Mosanes" />,
+    );
+    const mark = container.firstElementChild!;
+    expect(mark.textContent).toBe("NM");
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(mark.className).toContain("size-7");
+    rerender(<OrgMark name="Les Nuits Mosanes" size="lg" />);
+    expect(container.firstElementChild!.className).toContain("size-14");
+  });
+
+  it("son logo s'il en a un, sans texte de remplacement (décoratif)", () => {
+    const { container } = render(
+      <OrgMark name="Cercle" logoUrl="https://exemple.be/logo.png" size="lg" />,
+    );
+    const img = container.querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("https://exemple.be/logo.png");
+    expect(img.getAttribute("alt")).toBe("");
+    expect(img.className).toContain("h-14");
   });
 });

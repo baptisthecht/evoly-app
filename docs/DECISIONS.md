@@ -32,6 +32,23 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : la page de l'organisation, écarts avec la maquette
+
+Comparée à la maquette (cadres « La page de l'organisation, sans réglage » et « La même, à ses couleurs ») à 390 px,
+de jour et de nuit : mêmes mesures, sauf ces écarts voulus.
+
+- La date du prochain événement s'écrit comme sur la page de vente : « Mardi 5 janvier, 20:00, Wépion » (l'année pour
+  une date à plus de dix mois) ; son titre se coupe en lignes équilibrées (la maquette force « Bal folk / des Rois »).
+- En bannière, en affiche et en plein écran, la photo de l'événement fait le haut de sa carte, comme la maquette ;
+  sans photo, la teinte et le titre. Dans « À l'affiche », la vignette d'un événement est sa photo s'il en a une, sinon
+  la teinte et son titre (les autres événements de la maquette n'ont pas de photo).
+- Gardé, absent de la maquette : « Plus que N places » et « Complet » (RG-PUB-02), « Voir l'événement » sur un
+  événement complet, la boutique (US-SHOP-04) et « Vous y étiez ? » (RG-PUB-07), dans les mêmes rangées, avec le lieu.
+- Les réseaux sous le nom disparaissent : ils sont dans le pied de page, comme sur la page de vente. Le point qui
+  pulsait près de « Ce soir » et les affiches dessinées (trois compositions) cèdent la place à la teinte.
+- Sur ordinateur (sans maquette) : la colonne du téléphone, centrée sur 736 px comme la colonne de la page de vente,
+  la carte mise en avant sur 320 px de haut et « À l'affiche » sur deux colonnes.
+
 ## 23 décembre 2026 : la page de vente allégée, écarts avec la maquette
 
 Comparée à la maquette (cadres « Page de vente, allégée », « Plus bas » et « Sur ordinateur ») à 386 et 1 280 px, de

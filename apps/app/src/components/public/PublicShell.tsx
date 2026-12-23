@@ -3,9 +3,9 @@ import "./public.css";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { orgInitials } from "../shell/initials";
 import { cn } from "../ui/cn";
 import type { PublicOrganization } from "@/server/publicEvents";
+import { OrgMark } from "./OrgMark";
 import { publicTheme, type PublicTheme } from "./publicTheme";
 import { brandSocials, SOCIAL_NAMES } from "./socials";
 
@@ -60,20 +60,7 @@ export async function PublicShell({
             href={homeHref}
             className="flex min-w-0 items-center gap-3 font-medium"
           >
-            {org.brand?.logoUrl ? (
-              <img
-                src={org.brand.logoUrl}
-                alt=""
-                className="h-7 w-auto max-w-40 flex-none object-contain"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="grid size-7 flex-none place-items-center rounded-lg bg-[var(--mark)] text-[0.63rem] font-semibold text-[var(--mark-ink)] [corner-shape:var(--corner)]"
-              >
-                {orgInitials(name)}
-              </span>
-            )}
+            <OrgMark name={name} logoUrl={org.brand?.logoUrl} />
             <span className="min-w-0 truncate">{name}</span>
           </Link>
         </header>
