@@ -672,7 +672,9 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
     ticketId?: string;
     method: PendingScan["method"];
   }) => {
-    if (busy.current || !manifest) return;
+    // une seconde et demie entre deux lectures (un QR code resté devant la caméra, un double appui) ; une entrée confirmée
+    // dans la recherche (RG-SCN-07) passe toujours : sa fenêtre s'est fermée au premier appui, et la personne attend
+    if (!manifest || (busy.current && input.method !== "LIST")) return;
     busy.current = true;
     setTimeout(() => (busy.current = false), 1500);
     if (barMode) return barLookup(input);

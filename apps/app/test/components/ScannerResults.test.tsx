@@ -320,6 +320,31 @@ describe("scanner : les six résultats de la maquette", () => {
     ).toBeTruthy();
   });
 
+  it("entrée sans QR code (RG-SCN-07) : « Confirmer » juste après un scan fait entrer, sans la pause des lectures", async () => {
+    net.scan = scanned({ result: "INVALID" });
+    await open();
+    await type("ZZZZZZ");
+    await screen.findByText(s.result_INVALID!);
+    fireEvent.click(screen.getByRole("button", { name: s.next }));
+    // moins d'une seconde et demie après le code tapé : la pause qui évite de relire un QR code ne compte pas ici
+    fireEvent.click(screen.getByRole("button", { name: s.tab_search }));
+    fireEvent.change(screen.getByPlaceholderText(s.searchLabel!), {
+      target: { value: "BBBBBB" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: s.checkInButton }));
+    let sent: Record<string, unknown> | null = null;
+    net.scan = (b) => {
+      sent = b;
+      return scanned({ result: "VALID" })();
+    };
+    await act(
+      async () =>
+        void fireEvent.click(screen.getByRole("button", { name: s.confirm })),
+    );
+    await screen.findByText(s.result_VALID!);
+    expect(sent).toMatchObject({ ticketId: "t2", method: "LIST" });
+  });
+
   it("vente et recherche fermées : aucun bouton en bas en attente ; « Chercher un nom » ouvre la recherche", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: s.tab_search }));
