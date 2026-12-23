@@ -139,9 +139,11 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   référencement, mesure) et `/start/`, toute l'application avec la personnalisation de la billetterie, la connexion par
   code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les suites et ce
   qui n'a jamais été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte » et « Finitions ».
-- **Connexion** : le panneau A est provisoire (« j'aime pas donc on retravaillera ça uniquement sans toucher au reste »,
-  23 décembre 2026) ; il est seul dans `apps/app/src/components/connexion/PanneauConnexion.tsx`, à remplacer sans
-  toucher au formulaire.
+- **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
+  `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
+  l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).
+- **Bracelets tissés** : le porteur « adore » ceux de `UIUX/connexion/bracelet.html`, à garder tels quels pour les vendre
+  plus tard depuis l'espace de l'organisateur (`docs/A_FAIRE.md`, « Plus tard »).
 - **Site vitrine** : l'ancien site est remplacé par le nouveau ; plan du site, mots clés des 7 langues et
   liste de contrôle dans `docs/SEO.md` ; maquettes de référence dans `UIUX/` (`page-accueil.html`,
   `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`).

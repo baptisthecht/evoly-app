@@ -3,6 +3,30 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 23 décembre 2026 : l'éventail de billets, à la connexion et en image de partage
+
+Le panneau A de la connexion (l'encre et le nuage de « + ») était provisoire : « j'aime pas donc on retravaillera ça
+uniquement sans toucher au reste ». Quatre pistes montrées (maquette `UIUX/connexion`) : bracelets tissés, piste de danse,
+file à l'entrée, éventail de billets. **Il a retenu le 4, « avec les billets »**, et l'a voulu aussi en image de partage.
+
+- **Le panneau** : les billets de la section Wallet de l'accueil, avec leurs textes dans les sept langues ; cinq sur un
+  ordinateur, trois au téléphone. Le formulaire n'a pas changé d'une ligne : le panneau écoute la page.
+- **La phrase** : « Toutes vos soirées sont ici. », celle de la maquette, n'était « pas hyper beau ». « Votre public vous
+  attend. » la remplace : la forme du slogan (« Ton prochain souvenir t'attend. »), adressée à l'organisateur.
+- **Le billet de devant** porte « Organisé par » et le prénom de la personne, lu pendant la frappe dans son nom ou dans son
+  adresse. Une boîte partagée (« info@ », « tresorerie@ »), une initiale collée au nom ou des mots collés gardent
+  l'exemple. Le prénom ne quitte pas la page.
+- **Mouvement** : l'éventail s'ouvre une fois, puis respire quand un champ reçoit le focus. Rien ne tourne en boucle :
+  le bouton pause part avec le nuage.
+- **Écarts avec la maquette** : l'épaisseur et le grain des billets, invisibles à cette taille, ne sont pas repris ; noms,
+  prix et dates raccourcis là où un billet finissait par des points de suspension.
+- **L'image de partage** (site et connexion, sept langues) : le logo, « Votre billetterie, en 2 minutes. » et l'éventail.
+  Avant, une photo du haut de l'accueil, trop petite pour être lue dans un fil. `apps/web/tools/og.mjs` la refait depuis
+  l'accueil de chaque langue ; « Ingenieursgala » et « Ingenieursball », coupés au milieu du mot sur ces billets,
+  deviennent « Galabal » et « Galaball ».
+- **Les bracelets** de la piste 1, qu'il « adore », sont gardés pour un service à venir (`docs/A_FAIRE.md`, « Plus tard »).
+- **Pas vérifié** : un vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau pendant la frappe).
+
 ## 23 décembre 2026 : la vente à l'entrée, pendant l'événement
 
 La caisse refusait toute vente dès le début de l'événement, sauf fermeture des ventes réglée plus tard. Règle retenue
@@ -574,9 +598,8 @@ salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc
 Maquette de l'application validée le 22 décembre (« Connexion », panneau A, provisoire). Écarts et choix de la nuit du
 23, sans question au porteur :
 
-- Le panneau A est un composant à part, sans logique (`components/connexion/PanneauConnexion.tsx`) : le remplacer ne
-  touche à aucun formulaire. Le nuage de « + » est servi en deux images (`public/connexion`), refaites par
-  `scripts/nuage-connexion.mjs` avec le calcul de la maquette, identiques au « + » près.
+- Le panneau est un composant à part (`components/connexion/PanneauConnexion.tsx`) : le remplacer ne touche à aucun
+  formulaire. Le panneau A et son nuage de « + » ont été remplacés le jour même par l'éventail de billets (plus haut).
 - Sur un ordinateur, le panneau garde ses 37,5 rem dès 1024 px de large, sauf si la colonne du formulaire tombait sous
   30 rem (jusqu'à 1080 px environ) : il cède alors la place.
 - Au téléphone, le bandeau ne porte pas la barre d'état de la maquette : 11 rem plus la zone sûre de l'écran.

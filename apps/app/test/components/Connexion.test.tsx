@@ -1,57 +1,154 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PasswordInput } from "@/app/(auth)/PasswordInput";
 import { CadreCompte } from "@/components/connexion/CadreCompte";
 import { PanneauConnexion } from "@/components/connexion/PanneauConnexion";
+import { prenomDe } from "@/components/connexion/prenom";
 import { Fr } from "./intl";
 
-// connexion, nouvelle charte (maquette UIUX/appli-charte) : le panneau A et le champ du mot de passe
-describe("panneau A de la connexion", () => {
-  it("l'accroche, le logo vers le site et le bouton pause, qui arrête le nuage et le relance", () => {
-    const { container } = render(
-      <Fr>
-        <PanneauConnexion site="https://evoly.example" />
-      </Fr>,
-    );
-    const panneau = container.firstElementChild!;
-    expect(panneau.className).toContain("cx-panneau");
-    expect(panneau.className).not.toContain("is-bande");
-    expect(screen.getByText(/Votre prochain souvenir/).textContent).toBe(
-      "Votre prochain souvenir vous attend.",
-    );
-    expect(screen.getByText("vous attend").tagName).toBe("SPAN");
+// connexion, nouvelle charte : l'éventail de billets (maquette UIUX/connexion) et le champ du mot de passe
+const panneau = (bande = false, champs?: ReactNode) =>
+  render(
+    <Fr>
+      <PanneauConnexion site="https://evoly.example" bande={bande} />
+      <main>{champs}</main>
+    </Fr>,
+  );
+/** Le nom écrit sur le billet de devant, dans son dernier champ (« Organisé par »). */
+const nom = () =>
+  document.querySelector(".is-lights .cx-billet-champs > div:last-child b")!
+    .textContent;
+
+describe("panneau de la connexion : l'éventail de billets", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("la phrase, le logo vers le site et cinq billets de décor, celui de devant au nom d'un organisateur", () => {
+    const { container } = panneau();
+    const cadre = container.firstElementChild!;
+    expect(cadre.className).toContain("cx-panneau");
+    expect(cadre.className).not.toContain("is-bande");
+    expect(screen.getByText("Votre public vous attend.").tagName).toBe("P");
     expect(
       screen.getByRole("link", { name: "Evoly" }).getAttribute("href"),
     ).toBe("https://evoly.example");
-    // deux moitiés du nuage, décoratives, dessinées pour l'ordinateur
-    const images = container.querySelectorAll(".cx-nuage img");
-    expect([...images].map((i) => i.getAttribute("src"))).toEqual([
-      "/connexion/nuage-ordinateur-1.svg",
-      "/connexion/nuage-ordinateur-2.svg",
-    ]);
-    expect(
-      container.querySelector(".cx-nuage")!.getAttribute("aria-hidden"),
-    ).toBe("true");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Mettre en pause l’animation" }),
+    const eventail = container.querySelector(".cx-eventail")!;
+    expect(eventail.getAttribute("aria-hidden")).toBe("true");
+    expect(eventail.querySelectorAll(".cx-billet")).toHaveLength(5);
+    expect(eventail.querySelectorAll(".cx-billet-qr")).toHaveLength(5);
+    const devant = eventail.querySelector(".is-lights")!;
+    expect(devant.textContent).toContain("Bal des Lumières");
+    expect(devant.textContent).toContain("Organisé parLéa Martin");
+    expect(devant.textContent).not.toContain("Titulaire");
+    expect(eventail.querySelector(".is-spring")!.textContent).toContain(
+      "TitulaireChloé Roy",
     );
-    expect(panneau.className).toContain("is-paused");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Relancer l’animation" }),
-    );
-    expect(panneau.className).not.toContain("is-paused");
+    // rien ne tourne en boucle : plus de bouton pause
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("au téléphone : le bandeau et les dessins du téléphone", () => {
-    const { container } = render(
-      <Fr>
-        <PanneauConnexion site="https://evoly.example" bande />
-      </Fr>,
-    );
+  it("au téléphone : le bandeau, trois billets, sans leur QR code", () => {
+    const { container } = panneau(true);
     expect(container.firstElementChild!.className).toContain("is-bande");
-    expect(container.querySelector(".cx-nuage img")!.getAttribute("src")).toBe(
-      "/connexion/nuage-telephone-1.svg",
+    expect(container.querySelectorAll(".cx-billet")).toHaveLength(3);
+    expect(container.querySelector(".cx-billet-qr")).toBeNull();
+  });
+
+  it("le prénom tapé s'écrit sur le billet de devant ; une boîte partagée ou une adresse vide y laisse l'exemple", () => {
+    panneau(
+      false,
+      <>
+        <input type="email" aria-label="Adresse" />
+        <input type="password" aria-label="Mot de passe" />
+      </>,
     );
+    const adresse = screen.getByLabelText("Adresse");
+    expect(nom()).toBe("Léa Martin");
+    fireEvent.input(adresse, { target: { value: "camille.dupont@ex" } });
+    expect(nom()).toBe("Camille");
+    fireEvent.input(adresse, { target: { value: "tresorerie@exemple.be" } });
+    expect(nom()).toBe("Léa Martin");
+    fireEvent.input(adresse, { target: { value: "" } });
+    expect(nom()).toBe("Léa Martin");
+    // le mot de passe n'est jamais lu
+    fireEvent.input(screen.getByLabelText("Mot de passe"), {
+      target: { value: "camille" },
+    });
+    expect(nom()).toBe("Léa Martin");
+  });
+
+  it("à l'inscription : l'adresse reçue du site, puis le nom, qui passe avant elle", () => {
+    panneau(
+      false,
+      <>
+        <input name="name" aria-label="Nom" />
+        <input type="email" defaultValue="sofia.ricci@exemple.it" />
+        <textarea aria-label="Message" />
+      </>,
+    );
+    expect(nom()).toBe("Sofia");
+    fireEvent.input(screen.getByLabelText("Nom"), {
+      target: { value: "  Inès de la Fontaine" },
+    });
+    expect(nom()).toBe("Inès");
+    fireEvent.input(screen.getByLabelText("Message"), {
+      target: { value: "Paul" },
+    });
+    expect(nom()).toBe("Inès");
+    fireEvent.input(screen.getByLabelText("Nom"), { target: { value: " " } });
+    expect(nom()).toBe("Sofia");
+  });
+
+  it("un champ qui reçoit le focus ouvre un peu plus l'éventail, qui revient aussitôt", () => {
+    vi.useFakeTimers();
+    const { container, unmount } = panneau(
+      false,
+      <>
+        <input type="email" aria-label="Adresse" />
+        <button type="button">Se connecter</button>
+      </>,
+    );
+    const eventail = container.querySelector<HTMLElement>(".cx-eventail")!;
+    const ouverture = () => eventail.style.getPropertyValue("--p");
+    fireEvent.focusIn(screen.getByRole("button"));
+    expect(ouverture()).toBe("");
+    fireEvent.focusIn(screen.getByLabelText("Adresse"));
+    expect(ouverture()).toBe("1.1");
+    vi.advanceTimersByTime(260);
+    expect(ouverture()).toBe("");
+    // plus rien n'écoute une fois le panneau parti
+    unmount();
+    fireEvent.focusIn(document.body);
+    expect(ouverture()).toBe("");
+  });
+});
+
+describe("prénom tiré d'une adresse", () => {
+  it.each([
+    ["camille.dupont@exemple.be", "Camille"],
+    ["Camille_Dupont@exemple.be", "Camille"],
+    ["lea22@exemple.be", "Lea"],
+    ["élodie@exemple.fr", "Élodie"],
+    ["bjorn.nilsen@exemple.no", "Bjorn"],
+    ["christophe", "Christophe"],
+    ["ca", "Ca"],
+  ])("%s : %s", (adresse, attendu) => {
+    expect(prenomDe(adresse)).toBe(attendu);
+  });
+
+  it.each([
+    "",
+    "@exemple.be",
+    "c",
+    "c.dupont@exemple.be",
+    "cdupont@exemple.be",
+    "info@exemple.be",
+    "contact.bal@exemple.be",
+    "penningmeester@exemple.be",
+    "festivaldesarts2027@exemple.be",
+    "1234@exemple.be",
+  ])("« %s » ne dit pas de prénom", (adresse) => {
+    expect(prenomDe(adresse)).toBe("");
   });
 });
 

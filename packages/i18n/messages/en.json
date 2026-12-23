@@ -131,9 +131,7 @@
     "haveAccount": "Already have an account?",
     "noAccount": "No account yet?",
     "loginIntro": "Get back to your events and sales.",
-    "panelTagline": "Your next memory <muted>is waiting</muted>.",
-    "pauseAnimation": "Pause the animation",
-    "playAnimation": "Play the animation",
+    "panelTagline": "Your crowd is waiting.",
     "registerIntro": "Free, no card needed. Your first event can be live in a minute.",
     "registerIntroPro": "Create your account, then start your 14-day Pro trial.",
     "resetDone": "Your password has been changed. You can log in.",
@@ -177,6 +175,64 @@
     "expired": "This code has expired. Request a new one.",
     "tooManyCodeAttempts": "Too many attempts with this code. Request a new one.",
     "passkeyFailed": "Signing in with the passkey did not go through. Try again, or get a code."
+  },
+  "loginTickets": {
+    "ticket": "Ticket",
+    "date": "Date",
+    "venue": "Venue",
+    "price": "Ticket type",
+    "holder": "Holder",
+    "organizedBy": "Organised by",
+    "lights": {
+      "letter": "L",
+      "org": "Law Students’ Society",
+      "event": "Lantern Ball",
+      "month": "Jan",
+      "date": "Sat 9 Jan, 8 pm",
+      "venue": "Galway",
+      "price": "Regular · €22.00",
+      "holder": "Ciara Hayes"
+    },
+    "spring": {
+      "letter": "S",
+      "org": "Social Committee",
+      "event": "Spring Ball",
+      "month": "Mar",
+      "date": "Fri 5 Mar, 8 pm",
+      "venue": "Cork",
+      "price": "Regular · €20.00",
+      "holder": "Chloe Kane"
+    },
+    "park": {
+      "letter": "P",
+      "org": "Park Nights CLG",
+      "event": "Park Nights",
+      "month": "Jul",
+      "date": "Fri 2 Jul, 6 pm",
+      "venue": "Kilkenny",
+      "price": "1 day · €35.00",
+      "holder": "Noah Quinn"
+    },
+    "gala": {
+      "letter": "E",
+      "org": "Engineering Society",
+      "event": "Engineers’ Ball",
+      "month": "Feb",
+      "date": "Sat 13 Feb, 7 pm",
+      "venue": "Limerick",
+      "price": "Gala · €45.00",
+      "holder": "Grace Lynch"
+    },
+    "club": {
+      "letter": "R",
+      "org": "Riverside Tennis Club",
+      "event": "Club Dinner",
+      "month": "Feb",
+      "date": "Sat 6 Feb, 7 pm",
+      "venue": "Athlone",
+      "price": "Adult · €25.00",
+      "holder": "Emma Kelly"
+    }
   },
   "passkeys": {
     "title": "Passkeys",

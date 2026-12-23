@@ -39,7 +39,7 @@ export default async function LoginPage({
   const { reset } = await searchParams;
   return (
     <>
-      {/* maquette UIUX/appli-charte : au téléphone, le bandeau du panneau A, puis « Connexion » et le lien vers
+      {/* maquette UIUX/appli-charte : au téléphone, le bandeau des billets, puis « Connexion » et le lien vers
           l'inscription sur une ligne ; sur un ordinateur, le titre et sa phrase, le lien en haut à droite */}
       <HautConnexion vers="register" bande />
       <CorpsConnexion className="max-lg:pt-6">

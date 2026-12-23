@@ -777,9 +777,7 @@
     "haveAccount": "Heb je al een account?",
     "noAccount": "Nog geen account?",
     "loginIntro": "Vind je evenementen en je verkoop terug.",
-    "panelTagline": "Je volgende herinnering <muted>wacht op je</muted>.",
-    "pauseAnimation": "Animatie pauzeren",
-    "playAnimation": "Animatie hervatten",
+    "panelTagline": "Je publiek wacht op je.",
     "registerIntro": "Gratis, zonder bankkaart. Je eerste evenement kan binnen een minuut online staan.",
     "registerIntroPro": "Maak je account aan en start daarna je 14 dagen Pro-proefperiode.",
     "resetDone": "Je wachtwoord is gewijzigd. Je kunt nu inloggen.",
@@ -823,6 +821,64 @@
     "expired": "Deze code is verlopen. Vraag een nieuwe aan.",
     "tooManyCodeAttempts": "Te veel pogingen met deze code. Vraag een nieuwe aan.",
     "passkeyFailed": "Aanmelden met de toegangssleutel is niet gelukt. Probeer het opnieuw of vraag een code."
+  },
+  "loginTickets": {
+    "ticket": "Ticket",
+    "date": "Datum",
+    "venue": "Locatie",
+    "price": "Tarief",
+    "holder": "Houder",
+    "organizedBy": "Organisator",
+    "lights": {
+      "letter": "R",
+      "org": "Rechtenkring",
+      "event": "Bal van het Licht",
+      "month": "jan.",
+      "date": "Za 9 jan., 20 uur",
+      "venue": "Leuven",
+      "price": "Normaal · € 22",
+      "holder": "Lotte Claes"
+    },
+    "spring": {
+      "letter": "F",
+      "org": "Feestcomité",
+      "event": "Lentebal",
+      "month": "mrt.",
+      "date": "Vr 5 mrt., 20 uur",
+      "venue": "Maastricht",
+      "price": "Normaal · € 20",
+      "holder": "Fien Wuyts"
+    },
+    "park": {
+      "letter": "P",
+      "org": "Parknachten vzw",
+      "event": "Parknachten",
+      "month": "jul.",
+      "date": "Vr 2 jul., 18 uur",
+      "venue": "Brugge",
+      "price": "1 dag · € 35",
+      "holder": "Noah Maes"
+    },
+    "gala": {
+      "letter": "I",
+      "org": "Ingenieurskring",
+      "event": "Galabal",
+      "month": "feb.",
+      "date": "Za 13 feb., 19 uur",
+      "venue": "Hasselt",
+      "price": "Gala · € 45",
+      "holder": "Ines Aerts"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Tennisclub De Vijver",
+      "event": "Clubsouper",
+      "month": "feb.",
+      "date": "Za 6 feb., 19 uur",
+      "venue": "Mechelen",
+      "price": "Normaal · € 25",
+      "holder": "Emma Baert"
+    }
   },
   "passkeys": {
     "title": "Toegangssleutels",

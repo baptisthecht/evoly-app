@@ -156,8 +156,8 @@ site :
 
 5. **L'application** : passée à la nouvelle charte les 22 et 23 décembre 2026 (maquette `UIUX/appli-charte`,
    validée ; décisions et écarts dans `docs/DECISIONS.md`), nouveau logo compris, à sortir avec le reste de la charte.
-   Restent : la connexion à retravailler (panneau A provisoire, sans toucher au reste), un essai sur un vrai
-   téléphone, les fenêtres à 480 px de la maquette (540 et 680 aujourd'hui).
+   Le panneau de la connexion, provisoire, est remplacé par l'éventail de billets le 23 décembre (`UIUX/connexion`).
+   Restent : un essai sur un vrai téléphone, les fenêtres à 480 px de la maquette (540 et 680 aujourd'hui).
 6. **Billets PDF et pass Wallet** : refaits dans la nouvelle charte le 22 décembre 2026 (maquette
    `UIUX/billets-wallet.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec le reste de la charte.
    Pass essayé sur un vrai iPhone le 22 décembre 2026. Reste : la carte Google Wallet vue sur un vrai Android (et
@@ -207,8 +207,8 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 
 **Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été), la carte Google Wallet sur un vrai
 Android, les vraies messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
-langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants. **La connexion** : le
-panneau A est provisoire, à retravailler sans toucher au reste.
+langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
+vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau des billets pendant la frappe).
 
 ## Finitions de la nouvelle charte
 
@@ -398,6 +398,20 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   nouvelles à tous les clients d'Evoly, les organisations, après un changement du produit ou simplement pour
   communiquer. Depuis le back-office : choix des destinataires (membres des organisations, par rôle), modèle tiré du
   nouveau gabarit des e-mails, aperçu et envoi d'essai, envoi par lots, désinscription en un clic, ouvertures et clics.
+- **Bracelets tissés, à commander depuis l'espace de l'organisateur** (demandés par le porteur le 23 décembre 2026) :
+  l'organisateur personnalise ses bracelets d'entrée et les commande sans quitter Evoly. Le design est celui de la
+  piste 1 de la connexion, qu'il « adore » : à reprendre tel quel (`UIUX/connexion/bracelet.html`, tissage dans
+  `panneaux.js`). Nom, date et couleur de l'événement déjà remplis, couleurs au choix, aperçu tissé en direct, nombre
+  proposé d'après les billets vendus.
+  - Fournisseur cité par le porteur, à comparer à d'autres :
+    [PDC, bracelets tissés](https://fr.pdc-big.be/bracelets-personnalises-tisses-woosl-00-pdg-i-be). Lu sur ses pages le
+    23 décembre 2026 : 15 × 350 mm, fermeture coulissante en plastique ; 8 couleurs sans dégradé, fichier JPG ou PNG
+    à 300 ou 600 ppp (2 Mo), qu'Evoly peut donc produire ; 300 pièces au moins ; environ 0,48 € HT pièce à 300 et
+    0,29 € à 1 000 (prix compris comme ceux d'une boîte de 100, à confirmer), plus 40 € de frais techniques ; plus de
+    10 jours ; compte revendeur gratuit, livraison directe au client sans la marque du fournisseur ; commande en ligne
+    livrée en Belgique seulement ; aucune API annoncée ; pas de reprise.
+  - À décider avant de coder : la marge, la facture et la TVA (Evoly vendrait un objet), les petites quantités (300,
+    c'est trop pour beaucoup de cercles), les 13 pays, la façon dont la commande part chez le fournisseur.
 
 ## Déjà fait (novembre 2026)
 

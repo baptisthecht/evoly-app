@@ -131,9 +131,7 @@
     "haveAccount": "Déjà un compte ?",
     "noAccount": "Pas encore de compte ?",
     "loginIntro": "Retrouvez vos événements et vos ventes.",
-    "panelTagline": "Votre prochain souvenir <muted>vous attend</muted>.",
-    "pauseAnimation": "Mettre en pause l’animation",
-    "playAnimation": "Relancer l’animation",
+    "panelTagline": "Votre public vous attend.",
     "registerIntro": "Gratuit, sans carte bancaire. Votre premier événement peut être en ligne dans une minute.",
     "registerIntroPro": "Créez votre compte, puis démarrez vos 14 jours d’essai Pro.",
     "resetDone": "Votre mot de passe a été changé. Vous pouvez vous connecter.",
@@ -177,6 +175,64 @@
     "expired": "Ce code a expiré. Demandez-en un nouveau.",
     "tooManyCodeAttempts": "Trop d’essais avec ce code. Demandez-en un nouveau.",
     "passkeyFailed": "La connexion par la clé d’accès n’a pas abouti. Réessayez, ou recevez un code."
+  },
+  "loginTickets": {
+    "ticket": "Billet",
+    "date": "Date",
+    "venue": "Lieu",
+    "price": "Tarif",
+    "holder": "Titulaire",
+    "organizedBy": "Organisé par",
+    "lights": {
+      "letter": "D",
+      "org": "Cercle de droit",
+      "event": "Bal des Lumières",
+      "month": "janv.",
+      "date": "Sam. 9 janv., 20 h",
+      "venue": "Namur",
+      "price": "Normal · 22,00 €",
+      "holder": "Léa Martin"
+    },
+    "spring": {
+      "letter": "C",
+      "org": "Comité des fêtes",
+      "event": "Bal de Printemps",
+      "month": "mars",
+      "date": "Ven. 5 mars, 20 h",
+      "venue": "Lille",
+      "price": "Normal · 20,00 €",
+      "holder": "Chloé Roy"
+    },
+    "park": {
+      "letter": "N",
+      "org": "Les Nuits du Parc, asbl",
+      "event": "Les Nuits du Parc",
+      "month": "juil.",
+      "date": "Ven. 2 juil., 18 h",
+      "venue": "Liège",
+      "price": "1 jour · 35,00 €",
+      "holder": "Noah Maes"
+    },
+    "gala": {
+      "letter": "P",
+      "org": "Cercle polytechnique",
+      "event": "Gala des Ingénieurs",
+      "month": "févr.",
+      "date": "Sam. 13 févr., 19 h",
+      "venue": "Mons",
+      "price": "Gala · 45,00 €",
+      "holder": "Inès Lambert"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Tennis Club du Lac",
+      "event": "Souper du club",
+      "month": "févr.",
+      "date": "Sam. 6 févr., 19 h",
+      "venue": "Genval",
+      "price": "Adulte · 25,00 €",
+      "holder": "Emma Colin"
+    }
   },
   "passkeys": {
     "title": "Clés d’accès",

@@ -9,7 +9,7 @@ import { LIEN, siteUrl } from "./liens";
 import { PanneauConnexion } from "./PanneauConnexion";
 
 /**
- * Le cadre des écrans de connexion (maquette UIUX/appli-charte, « Connexion ») : sur un ordinateur, le panneau A à
+ * Le cadre des écrans de connexion (maquette UIUX/appli-charte, « Connexion ») : sur un ordinateur, le panneau à
  * gauche, sur 37,5 rem, et la colonne du formulaire ; au téléphone, la colonne seule (chaque écran pose son haut,
  * `HautConnexion`). Les liens légaux restent visibles là où l'on se connecte, y compris avec Google.
  */
@@ -44,7 +44,7 @@ export async function CadreConnexion({ children }: { children: ReactNode }) {
 
 /**
  * Le haut d'un écran de connexion. Sur un ordinateur : la langue à gauche, le lien vers l'autre écran à droite
- * (« Pas encore de compte ? Créer mon compte »). Au téléphone : le bandeau du panneau A (`bande`, la connexion seule),
+ * (« Pas encore de compte ? Créer mon compte »). Au téléphone : le bandeau du panneau (`bande`, la connexion seule),
  * ou la barre du logo et du lien.
  */
 export async function HautConnexion({

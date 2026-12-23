@@ -777,9 +777,7 @@
     "haveAccount": "¿Ya tienes una cuenta?",
     "noAccount": "¿Aún no tienes cuenta?",
     "loginIntro": "Encuentra tus eventos y tus ventas.",
-    "panelTagline": "Tu próximo recuerdo <muted>te espera</muted>.",
-    "pauseAnimation": "Pausar la animación",
-    "playAnimation": "Reanudar la animación",
+    "panelTagline": "Tu público te espera.",
     "registerIntro": "Gratis y sin tarjeta bancaria. Tu primer evento puede estar online en un minuto.",
     "registerIntroPro": "Crea tu cuenta y empieza tus 14 días de prueba de Pro.",
     "resetDone": "Tu contraseña se ha cambiado. Ya puedes iniciar sesión.",
@@ -823,6 +821,64 @@
     "expired": "Este código ha caducado. Pide uno nuevo.",
     "tooManyCodeAttempts": "Demasiados intentos con este código. Pide uno nuevo.",
     "passkeyFailed": "No se ha podido iniciar sesión con la llave de acceso. Vuelve a intentarlo o recibe un código."
+  },
+  "loginTickets": {
+    "ticket": "Entrada",
+    "date": "Fecha",
+    "venue": "Lugar",
+    "price": "Tarifa",
+    "holder": "Titular",
+    "organizedBy": "Organizado por",
+    "lights": {
+      "letter": "D",
+      "org": "Club de Derecho",
+      "event": "Gala de las Luces",
+      "month": "ene",
+      "date": "Sáb, 9 ene, 20:00",
+      "venue": "Salamanca",
+      "price": "General · 22,00 €",
+      "holder": "Lucía García"
+    },
+    "spring": {
+      "letter": "C",
+      "org": "Comisión de Fiestas",
+      "event": "Baile de Primavera",
+      "month": "mar",
+      "date": "Vie, 5 mar, 20:00",
+      "venue": "Sevilla",
+      "price": "General · 20,00 €",
+      "holder": "Paula Vidal"
+    },
+    "park": {
+      "letter": "N",
+      "org": "Noches del Parque",
+      "event": "Noches del Parque",
+      "month": "jul",
+      "date": "Vie, 2 jul, 18:00",
+      "venue": "Granada",
+      "price": "1 día · 35,00 €",
+      "holder": "Mateo Gil"
+    },
+    "gala": {
+      "letter": "P",
+      "org": "Club Politécnico",
+      "event": "Gala de Ingenieros",
+      "month": "feb",
+      "date": "Sáb, 13 feb, 19:00",
+      "venue": "Valencia",
+      "price": "Gala · 45,00 €",
+      "holder": "Inés Ruiz"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Club de Tenis",
+      "event": "Cena del club",
+      "month": "feb",
+      "date": "Sáb, 6 feb, 19:00",
+      "venue": "Banyoles",
+      "price": "Adulto · 25,00 €",
+      "holder": "Emma Díaz"
+    }
   },
   "passkeys": {
     "title": "Llaves de acceso",

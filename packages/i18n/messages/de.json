@@ -777,9 +777,7 @@
     "haveAccount": "Schon ein Konto?",
     "noAccount": "Noch kein Konto?",
     "loginIntro": "Finden Sie Ihre Veranstaltungen und Verkäufe.",
-    "panelTagline": "Ihre nächste Erinnerung <muted>wartet auf Sie</muted>.",
-    "pauseAnimation": "Animation anhalten",
-    "playAnimation": "Animation fortsetzen",
+    "panelTagline": "Ihr Publikum wartet.",
     "registerIntro": "Kostenlos, ohne Bankkarte. Ihre erste Veranstaltung kann in einer Minute online sein.",
     "registerIntroPro": "Erstellen Sie Ihr Konto und starten Sie dann Ihre 14 Tage Pro-Test.",
     "resetDone": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
@@ -823,6 +821,64 @@
     "expired": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.",
     "tooManyCodeAttempts": "Zu viele Versuche mit diesem Code. Fordern Sie einen neuen an.",
     "passkeyFailed": "Die Anmeldung mit dem Passkey hat nicht geklappt. Versuchen Sie es erneut oder fordern Sie einen Code an."
+  },
+  "loginTickets": {
+    "ticket": "Ticket",
+    "date": "Datum",
+    "venue": "Ort",
+    "price": "Tarif",
+    "holder": "Inhaber",
+    "organizedBy": "Organisiert von",
+    "lights": {
+      "letter": "F",
+      "org": "Fachschaft Jura",
+      "event": "Lichterball",
+      "month": "Jan.",
+      "date": "Sa., 9. Jan., 20 Uhr",
+      "venue": "Freiburg",
+      "price": "Normal · 22,00 €",
+      "holder": "Lea Becker"
+    },
+    "spring": {
+      "letter": "H",
+      "org": "Heimatverein",
+      "event": "Frühlingsball",
+      "month": "März",
+      "date": "Fr., 5. März",
+      "venue": "Wien",
+      "price": "Normal · 20,00 €",
+      "holder": "Marie Wolf"
+    },
+    "park": {
+      "letter": "P",
+      "org": "Parknächte e.V.",
+      "event": "Parknächte",
+      "month": "Juli",
+      "date": "Fr., 2. Juli, 18 Uhr",
+      "venue": "Leipzig",
+      "price": "1 Tag · 35,00 €",
+      "holder": "Noah Braun"
+    },
+    "gala": {
+      "letter": "E",
+      "org": "Fachschaft Technik",
+      "event": "Galaball",
+      "month": "Feb.",
+      "date": "Sa., 13. Feb.",
+      "venue": "Aachen",
+      "price": "Gala · 45,00 €",
+      "holder": "Mia Koch"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Tennisclub am See",
+      "event": "Vereinsessen",
+      "month": "Feb.",
+      "date": "Sa., 6. Feb., 19 Uhr",
+      "venue": "Konstanz",
+      "price": "Normal · 25,00 €",
+      "holder": "Emma Klein"
+    }
   },
   "passkeys": {
     "title": "Passkeys",

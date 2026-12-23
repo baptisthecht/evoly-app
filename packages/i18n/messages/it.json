@@ -777,9 +777,7 @@
     "haveAccount": "Hai già un account?",
     "noAccount": "Non hai ancora un account?",
     "loginIntro": "Ritrova i tuoi eventi e le tue vendite.",
-    "panelTagline": "Il tuo prossimo ricordo <muted>ti aspetta</muted>.",
-    "pauseAnimation": "Metti in pausa l’animazione",
-    "playAnimation": "Riprendi l’animazione",
+    "panelTagline": "Il tuo pubblico ti aspetta.",
     "registerIntro": "Gratuito, senza carta di pagamento. Il tuo primo evento può essere online in un minuto.",
     "registerIntroPro": "Crea il tuo account, poi inizia i tuoi 14 giorni di prova Pro.",
     "resetDone": "La tua password è stata cambiata. Ora puoi accedere.",
@@ -823,6 +821,64 @@
     "expired": "Questo codice è scaduto. Richiedine uno nuovo.",
     "tooManyCodeAttempts": "Troppi tentativi con questo codice. Richiedine uno nuovo.",
     "passkeyFailed": "L’accesso con la passkey non è riuscito. Riprova o ricevi un codice."
+  },
+  "loginTickets": {
+    "ticket": "Biglietto",
+    "date": "Data",
+    "venue": "Luogo",
+    "price": "Tariffa",
+    "holder": "Titolare",
+    "organizedBy": "Organizzato da",
+    "lights": {
+      "letter": "D",
+      "org": "Circolo di Diritto",
+      "event": "Ballo delle Luci",
+      "month": "gen",
+      "date": "Sab 9 gen, 20:00",
+      "venue": "Bologna",
+      "price": "Intero · 22,00 €",
+      "holder": "Giulia Rossi"
+    },
+    "spring": {
+      "letter": "C",
+      "org": "Comitato Feste",
+      "event": "Ballo di Primavera",
+      "month": "mar",
+      "date": "Ven 5 mar, 20:00",
+      "venue": "Lugano",
+      "price": "Intero · 20,00 €",
+      "holder": "Alice Bruno"
+    },
+    "park": {
+      "letter": "N",
+      "org": "Notti al Parco APS",
+      "event": "Notti al Parco",
+      "month": "lug",
+      "date": "Ven 2 lug, 18:00",
+      "venue": "Firenze",
+      "price": "1 giorno · 35,00 €",
+      "holder": "Luca Gallo"
+    },
+    "gala": {
+      "letter": "P",
+      "org": "Circolo Politecnico",
+      "event": "Gala degli Ingegneri",
+      "month": "feb",
+      "date": "Sab 13 feb, 19:00",
+      "venue": "Torino",
+      "price": "Gala · 45,00 €",
+      "holder": "Sofia Ricci"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Tennis Club del Lago",
+      "event": "Cena del club",
+      "month": "feb",
+      "date": "Sab 6 feb, 19:00",
+      "venue": "Como",
+      "price": "Adulto · 25,00 €",
+      "holder": "Emma Greco"
+    }
   },
   "passkeys": {
     "title": "Passkey",

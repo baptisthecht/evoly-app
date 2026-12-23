@@ -777,9 +777,7 @@
     "haveAccount": "Já tem conta?",
     "noAccount": "Ainda não tem conta?",
     "loginIntro": "Encontre os seus eventos e as suas vendas.",
-    "panelTagline": "A sua próxima recordação <muted>espera por si</muted>.",
-    "pauseAnimation": "Pausar a animação",
-    "playAnimation": "Retomar a animação",
+    "panelTagline": "O seu público espera por si.",
     "registerIntro": "Grátis e sem cartão bancário. O seu primeiro evento pode estar online num minuto.",
     "registerIntroPro": "Crie a sua conta e comece os seus 14 dias de teste Pro.",
     "resetDone": "A sua palavra-passe foi alterada. Já pode entrar.",
@@ -823,6 +821,64 @@
     "expired": "Este código expirou. Peça um novo.",
     "tooManyCodeAttempts": "Demasiadas tentativas com este código. Peça um novo.",
     "passkeyFailed": "Não foi possível iniciar sessão com a chave de acesso. Tente novamente ou receba um código."
+  },
+  "loginTickets": {
+    "ticket": "Bilhete",
+    "date": "Data",
+    "venue": "Local",
+    "price": "Tarifa",
+    "holder": "Titular",
+    "organizedBy": "Organizado por",
+    "lights": {
+      "letter": "D",
+      "org": "Núcleo de Direito",
+      "event": "Baile das Luzes",
+      "month": "jan.",
+      "date": "Sáb., 9 jan., 20h",
+      "venue": "Coimbra",
+      "price": "Normal · 22,00 €",
+      "holder": "Beatriz Silva"
+    },
+    "spring": {
+      "letter": "C",
+      "org": "Comissão de Festas",
+      "event": "Baile da Primavera",
+      "month": "mar.",
+      "date": "Sex., 5 mar., 20h",
+      "venue": "Braga",
+      "price": "Normal · 20,00 €",
+      "holder": "Clara Dias"
+    },
+    "park": {
+      "letter": "N",
+      "org": "Noites do Parque",
+      "event": "Noites do Parque",
+      "month": "jul.",
+      "date": "Sex., 2 jul., 18h",
+      "venue": "Aveiro",
+      "price": "1 dia · 35,00 €",
+      "holder": "Duarte Reis"
+    },
+    "gala": {
+      "letter": "E",
+      "org": "Núcleo de Engenharia",
+      "event": "Gala de Engenharia",
+      "month": "fev.",
+      "date": "Sáb., 13 fev., 19h",
+      "venue": "Porto",
+      "price": "Gala · 45,00 €",
+      "holder": "Inês Alves"
+    },
+    "club": {
+      "letter": "T",
+      "org": "Clube de Ténis",
+      "event": "Jantar do clube",
+      "month": "fev.",
+      "date": "Sáb., 6 fev., 19h",
+      "venue": "Óbidos",
+      "price": "Adulto · 25,00 €",
+      "holder": "Rita Sousa"
+    }
   },
   "passkeys": {
     "title": "Chaves de acesso",
