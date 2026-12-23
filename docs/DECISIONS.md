@@ -619,6 +619,10 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
 - **Diffusion d'un événement** (sans maquette) : textes à 14 px, codes à coller à 14 px dans un bloc aux coins de la
   charte, « Retirer » un site autorisé inactif tant que la page n'est pas active. Le sous-domaine de l'événement
   (`EventAppearance`) reste au lot de la personnalisation.
+- **Ambassadeurs d'un événement** (sans maquette) : une rangée à filets par ambassadeur, 16 px en haut et en bas ; le
+  classement de l'organisation avec les cellules des tableaux de la maquette ; l'état vide a sa tuile (les personnes).
+  À côté d'un champ de 42 px, le bouton d'envoi fait aussi 42 px (« Associer la réduction », et « Ajouter » un site
+  dans la Diffusion).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

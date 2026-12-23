@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { SavedNote, SettingsRow } from "@/components/ui/Controls";
 import { Field, Input, Select } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import {
   ambassadorCommandAction,
   ambassadorPromoAction,
@@ -34,9 +35,9 @@ export function AmbassadorForm({
   // refonte A3 (maquette « Réglages de l'événement ») : une rangée, le titre à gauche, les champs à droite
   return (
     <SettingsRow title={t("newTitle")}>
-      <form {...formProps} className="grid gap-3.5" noValidate>
+      <form {...formProps} className="grid gap-4" noValidate>
         <FormError state={state} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
           <Field label={t("name")} htmlFor="amb-name" error={error("name")}>
             <Input id="amb-name" name="name" maxLength={80} required />
           </Field>
@@ -97,8 +98,8 @@ export function AmbassadorPromoForm({
   return (
     <form {...formProps} className="grid gap-2" noValidate>
       <FormError state={state} />
-      <p className="text-[13px] text-ink-muted">{t("promoHint", { code })}</p>
-      <div className="flex flex-wrap items-end gap-2">
+      <p className="text-sm text-ink-muted">{t("promoHint", { code })}</p>
+      <div className="grid gap-4 sm:flex sm:flex-wrap sm:items-end sm:gap-2">
         <Field label={t("promoType")} htmlFor={`promo-type-${id}`}>
           <Select
             id={`promo-type-${id}`}
@@ -125,6 +126,7 @@ export function AmbassadorPromoForm({
         <SubmitButton
           pending={pending}
           variant="secondary"
+          size="md"
           className="shrink-0"
         >
           {t("promoAdd")}
@@ -148,13 +150,19 @@ export function AmbassadorCommand({
   command: "activate" | "deactivate" | "removePromo";
   label: string;
 }) {
+  const hydrated = useHydrated();
   const [, action, pending] = useActionState(
     ambassadorCommandAction.bind(null, orgSlug, eventId, id, command),
     null,
   );
   return (
     <form action={action} className="contents">
-      <Button type="submit" size="sm" variant="secondary" disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="secondary"
+        disabled={pending || !hydrated}
+      >
         {label}
       </Button>
     </form>

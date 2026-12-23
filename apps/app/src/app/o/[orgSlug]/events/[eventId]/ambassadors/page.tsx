@@ -40,8 +40,8 @@ export default async function AmbassadorsPage({
   const t = await getTranslations("ambassadors");
   if (!hasFeature(ctx.features, "AMBASSADORS")) {
     return (
-      <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <div className="grid gap-6">
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
         <ProLocked
           orgSlug={orgSlug}
           feature="AMBASSADORS"
@@ -70,32 +70,32 @@ export default async function AmbassadorsPage({
     />
   );
   const intro = (
-    <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+    <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
   );
-  const td = "border-b border-line p-2.5 align-middle";
+  const td = "border-b border-line px-4 py-2 align-middle text-sm";
   if (scope === "org") {
     const people = await organizationAmbassadorRanking(ctx);
     return (
-      <div className="grid gap-3.5">
+      <div className="grid gap-6">
         {intro}
         <div>{nav}</div>
-        <p className="text-[13px] text-ink-muted">{t("orgHint")}</p>
+        <p className="text-sm text-ink-muted">{t("orgHint")}</p>
         {people.length === 0 ? (
-          <EmptyState title={t("emptyTitle")}>{t("emptyBody")}</EmptyState>
+          <EmptyState title={t("emptyTitle")} icon="i-users">
+            {t("emptyBody")}
+          </EmptyState>
         ) : (
           // le classement en tableau (refonte A3) : rang, nom et événements, billets, montant
           <table className="w-full border-collapse">
             <tbody>
               {people.map((p, i) => (
                 <tr key={p.key}>
-                  <td
-                    className={`${td} w-10 text-[13px] text-ink-muted tabular-nums`}
-                  >
+                  <td className={`${td} w-10 text-ink-muted tabular-nums`}>
                     {i + 1}
                   </td>
                   <td className={td}>
                     <b className="block font-medium">{p.name}</b>
-                    <small className="text-[12.5px] text-ink-muted">
+                    <small className="text-sm text-ink-muted">
                       {t("orgEvents", { count: p.events })}
                     </small>
                   </td>
@@ -137,29 +137,31 @@ export default async function AmbassadorsPage({
           </a>
         </BarActions>
       ) : null}
-      <div className="grid gap-3.5">
+      <div className="grid gap-6">
         {intro}
         <div>{nav}</div>
         {rows.length === 0 ? (
-          <EmptyState title={t("emptyTitle")}>{t("emptyBody")}</EmptyState>
+          <EmptyState title={t("emptyTitle")} icon="i-users">
+            {t("emptyBody")}
+          </EmptyState>
         ) : null}
         {/* un ambassadeur par rangée, séparées par des filets (refonte A3) */}
         <ol>
           {rows.map((a, i) => (
-            <li key={a.id} className="border-b border-line py-3.5">
-              <div className="grid gap-2.5">
+            <li key={a.id} className="border-b border-line py-4">
+              <div className="grid gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="grid min-w-0 gap-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] text-ink-muted tabular-nums">
+                      <span className="text-sm text-ink-muted tabular-nums">
                         {i + 1}
                       </span>
-                      <p className="font-semibold">{a.name}</p>
+                      <p className="font-medium">{a.name}</p>
                       <Badge tone={a.active ? "success" : "neutral"}>
                         {a.active ? t("active") : t("inactive")}
                       </Badge>
                     </div>
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-sm text-ink-muted">
                       {t("tickets", { count: a.tickets })} ·{" "}
                       {formatMoney(a.amountMinor, event.currency, locale, {
                         trimZeroCents: true,
@@ -182,10 +184,10 @@ export default async function AmbassadorsPage({
                     />
                   ) : null}
                 </div>
-                <div className="grid gap-2 text-[13px]">
+                <div className="grid gap-2 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{t("saleLink")}</span>
-                    <code className="min-w-0 rounded-[6px] bg-surface-sunken px-2 py-0.5 font-sans break-all">
+                    <code className="min-w-0 rounded-[var(--r-sm)] bg-surface-sunken px-2 py-0.5 font-sans break-all">
                       {a.saleUrl}
                     </code>
                     <CopyButton value={a.saleUrl} />
@@ -197,7 +199,7 @@ export default async function AmbassadorsPage({
                   {a.promo ? (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{t("promoLabel")}</span>
-                      <code className="rounded-[6px] bg-surface-sunken px-2 py-0.5 font-sans">
+                      <code className="rounded-[var(--r-sm)] bg-surface-sunken px-2 py-0.5 font-sans">
                         {a.promo.code}
                       </code>
                       <span>
