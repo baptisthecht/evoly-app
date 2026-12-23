@@ -324,8 +324,8 @@
       "accueil"
     ]
   },
-  "0f2a0b22b0": {
-    "fr": "Salle des fêtes, Namur",
+  "ef8ebe8b69": {
+    "fr": "Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.cluster",
     "pages": [
@@ -684,8 +684,8 @@
       "start"
     ]
   },
-  "d52428eca4": {
-    "fr": "Namur",
+  "5eda54ee6e": {
+    "fr": "Dinant",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -1975,8 +1975,8 @@
       "accueil"
     ]
   },
-  "27cee7de68": {
-    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Namur",
+  "66c9ab74dd": {
+    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -2434,8 +2434,8 @@
       "accueil"
     ]
   },
-  "441d2a9262": {
-    "fr": "Salle des fêtes, Namur. Ouverture des portes à 20 h.",
+  "3647b34343": {
+    "fr": "Salle des fêtes, Dinant. Ouverture des portes à 20 h.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -7742,8 +7742,8 @@
       "aide"
     ]
   },
-  "e709ff32de": {
-    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 janvier 2027, 20 h, Salle des fêtes, Namur. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "cbb1502e45": {
+    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 janvier 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -7751,8 +7751,8 @@
       "site"
     ]
   },
-  "95b678fd7b": {
-    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Namur. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "6288394453": {
+    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
@@ -8770,8 +8770,8 @@
       "fonctionnalites"
     ]
   },
-  "ecaf99280d": {
-    "fr": "Salle des fêtes de Namur, dès 20 h.",
+  "efda0fb61c": {
+    "fr": "Salle des fêtes de Dinant, dès 20 h.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -9811,16 +9811,16 @@
       "associations"
     ]
   },
-  "386a06861d": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 janv., 20 h, Namur ; Souper du cercle, Ven. 26 févr., 19 h, Namur ; TD de printemps, Jeu. 18 mars, 22 h, Namur. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "eb753c8a15": {
+    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 janv., 20 h, Dinant ; Souper du cercle, Ven. 26 févr., 19 h, Dinant ; TD de printemps, Jeu. 18 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
       "associations"
     ]
   },
-  "4539038746": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Namur ; Souper du cercle, Ven. 26 févr., 19 h, Namur ; TD de printemps, Jeu. 18 mars, 22 h, Namur. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "6ac2594ef2": {
+    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Dinant ; Souper du cercle, Ven. 26 févr., 19 h, Dinant ; TD de printemps, Jeu. 18 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
@@ -9843,8 +9843,8 @@
       "associations"
     ]
   },
-  "dc66943717": {
-    "fr": "<span data-ev=\"c\">Sam. 9 janv., 20 h</span> · Namur",
+  "1dba3a94fd": {
+    "fr": "<span data-ev=\"c\">Sam. 9 janv., 20 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9860,8 +9860,8 @@
       "prix-dynamiques"
     ]
   },
-  "b62a2985c2": {
-    "fr": "<span>Ven. 26 févr., 19 h</span> · Namur",
+  "f9bc479257": {
+    "fr": "<span>Ven. 26 févr., 19 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9876,8 +9876,8 @@
       "associations"
     ]
   },
-  "8460953f14": {
-    "fr": "<span>Jeu. 18 mars, 22 h</span> · Namur",
+  "caa4b80be0": {
+    "fr": "<span>Jeu. 18 mars, 22 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9908,8 +9908,8 @@
       "associations"
     ]
   },
-  "b6d5d5c519": {
-    "fr": "Jeu. 8 oct., 22 h · Namur",
+  "c0b13cffab": {
+    "fr": "Jeu. 8 oct., 22 h · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9932,8 +9932,8 @@
       "associations"
     ]
   },
-  "ff757f917e": {
-    "fr": "Ven. 11 déc., 19 h · Namur",
+  "ecdf296c5b": {
+    "fr": "Ven. 11 déc., 19 h · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -11226,16 +11226,16 @@
       "prix-dynamiques"
     ]
   },
-  "b054f1abfa": {
-    "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 février 2027, 19 h, Salle des fêtes, Namur. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 février ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
+  "fe4b72b0f6": {
+    "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 février 2027, 19 h, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 février ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "e2d8388612": {
-    "fr": "Exemple de page de vente : {n}, {d}, Salle des fêtes, Namur. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
+  "12803e1ab0": {
+    "fr": "Exemple de page de vente : {n}, {d}, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
@@ -13260,8 +13260,8 @@
       "plan-de-salle"
     ]
   },
-  "d44f2592e8": {
-    "fr": "Bal des Lumières · samedi 9 janvier 2027, 20 h · Salle des fêtes, Namur",
+  "41b0e57a96": {
+    "fr": "Bal des Lumières · samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -14822,8 +14822,8 @@
       "site"
     ]
   },
-  "c72581a665": {
-    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Namur. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "c25a4fdea5": {
+    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
@@ -14942,8 +14942,8 @@
       "site"
     ]
   },
-  "15b7d00562": {
-    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Namur",
+  "0762e8dd29": {
+    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -15619,8 +15619,8 @@
       "billetweb"
     ]
   },
-  "22edad8d3a": {
-    "fr": "Exemple de page de vente sur Evoly : Bal des Lumières, Cercle des étudiants en droit, samedi 9 janvier 2027, 20 h, Salle des fêtes, Namur. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "87c802db78": {
+    "fr": "Exemple de page de vente sur Evoly : Bal des Lumières, Cercle des étudiants en droit, samedi 9 janvier 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
