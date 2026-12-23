@@ -376,6 +376,9 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   gris, la suspension et la suppression en rouge.
 - Montants : le tableau de bord arrondit ses totaux à l'euro, comme la maquette (« 48 912 € ») ; la fiche d'une
   organisation garde les centimes quand il y en a (des frais de 0,49 € ne doivent pas s'afficher « 0 € »).
+- Prospection (sans maquette) : les mêmes pièces ; quatre ou huit indicateurs vont par quatre sur un grand écran (par
+  trois, il en resterait un ou deux seuls sur la dernière ligne) ; l'état d'un e-mail est un badge, les lots se
+  choisissent comme une période, et le bouton du sélecteur de fichier prend le dessin du petit bouton gris.
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

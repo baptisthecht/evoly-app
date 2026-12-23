@@ -5,6 +5,9 @@ import { requireStaff } from "@/server/platform";
 import { PROSPECT_STATUTS, prospectDetail } from "@/server/prospection";
 import { prospectAction, prospectStatusAction } from "../../actions";
 import { AdminShell } from "../../../AdminShell";
+import { buttonClass } from "@/components/ui/Button";
+import { TEXTAREA_CLASS } from "@/components/ui/Field";
+import { adminLink, blockTitle, fieldBare, screenTitle } from "../../../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,9 +15,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = "rounded-2xl bg-surface-raised p-5 ring-1 ring-line";
-const champ =
-  "h-11 min-w-0 rounded-xl bg-surface-raised px-3 ring-1 ring-line-strong";
+// une partie de page à filet (sections à filets de l'espace organisateur), sans cadre
+const card = "border-t border-line pt-6";
+// le champ du socle (42 px dans le back-office), sans largeur imposée
+const champ = `${fieldBare} w-full min-w-0`;
 const ETAT: Record<string, string> = {
   A_ENVOYER: "En attente",
   PROGRAMME: "Programmé",
@@ -47,19 +51,14 @@ export default async function ProspectPage({
   return (
     <AdminShell staff={st} current="prospection">
       <div className="grid min-w-0 max-w-3xl gap-5">
-        <nav className="flex gap-4 text-sm underline underline-offset-4">
+        <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">
           <Link href="/admin/prospection/prospects">Prospects</Link>
           <Link href="/admin/prospection">Prospection</Link>
         </nav>
         <header className="grid gap-1">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
-            {p.organisation}
-          </h1>
+          <h1 className={screenTitle}>{p.organisation}</h1>
           <p className="break-all text-sm text-ink-muted">
-            <a
-              href={`mailto:${p.email}`}
-              className="underline underline-offset-4"
-            >
+            <a href={`mailto:${p.email}`} className={adminLink}>
               {p.email}
             </a>
             {p.lastContactAt
@@ -83,7 +82,10 @@ export default async function ProspectPage({
                 <button
                   type="submit"
                   aria-pressed={p.status === k}
-                  className={`h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-line-strong ${p.status === k ? "bg-[var(--evoly-charbon)] text-[var(--evoly-creme)]" : ""}`}
+                  className={buttonClass(
+                    p.status === k ? "primary" : "secondary",
+                    "sm",
+                  )}
                 >
                   {v}
                 </button>
@@ -102,7 +104,7 @@ export default async function ProspectPage({
               name="nextActionAt"
               type="date"
               defaultValue={p.nextActionAt ? iso(p.nextActionAt) : ""}
-              className={`${champ} w-48`}
+              className={`${fieldBare} w-48`}
             />
           </label>
           <label className="grid gap-1 text-sm">
@@ -111,24 +113,21 @@ export default async function ProspectPage({
               name="notes"
               rows={4}
               defaultValue={p.notes ?? ""}
-              className="w-full rounded-xl bg-surface-raised p-3 ring-1 ring-line-strong"
+              className={TEXTAREA_CLASS}
             />
           </label>
           <div>
-            <button
-              type="submit"
-              className="h-11 rounded-full bg-[var(--evoly-charbon)] px-5 font-semibold text-[var(--evoly-creme)]"
-            >
+            <button type="submit" className={buttonClass("primary", "md")}>
               Enregistrer
             </button>
           </div>
         </form>
         <section className="grid gap-3" aria-label="E-mails">
-          <h2 className="font-display text-xl">E-mails</h2>
+          <h2 className={blockTitle}>E-mails</h2>
           {p.emails.map((e) => (
             <article key={e.id} className={`${card} grid gap-1`}>
               <p className="text-sm">
-                <span className="font-semibold">{e.subject}</span>
+                <span className="font-medium">{e.subject}</span>
               </p>
               <p className="text-xs text-ink-muted">
                 {ETAT[e.status]}
@@ -143,7 +142,7 @@ export default async function ProspectPage({
               </p>
               <details className="text-sm">
                 <summary className="cursor-pointer">Voir le message</summary>
-                <p className="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--evoly-creme)] p-3">
+                <p className="evoly-corner mt-2 rounded-[var(--r-md)] bg-surface-sunken p-3 whitespace-pre-wrap">
                   {e.body}
                 </p>
               </details>
@@ -151,7 +150,7 @@ export default async function ProspectPage({
           ))}
         </section>
         <section className="grid gap-2" aria-label="Historique">
-          <h2 className="font-display text-xl">Historique</h2>
+          <h2 className={blockTitle}>Historique</h2>
           {p.activities.length ? (
             <ul className={`${card} grid gap-1 text-sm`}>
               {p.activities.map((a) => (

@@ -12,6 +12,8 @@ import {
   toggleMailboxAction,
 } from "../actions";
 import { AdminShell } from "../../AdminShell";
+import { buttonClass } from "@/components/ui/Button";
+import { blockTitle, fieldBare, screenTitle } from "../../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -19,11 +21,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = "rounded-2xl bg-surface-raised p-5 ring-1 ring-line";
-const champ =
-  "h-11 min-w-0 rounded-xl bg-surface-raised px-3 ring-1 ring-line-strong";
-const bouton =
-  "h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-line-strong";
+// une partie de page à filet (sections à filets de l'espace organisateur), sans cadre
+const card = "border-t border-line pt-6";
+// le champ du socle (42 px dans le back-office), sans largeur imposée
+const champ = `${fieldBare} w-full min-w-0`;
+const bouton = buttonClass("secondary", "sm");
 const jour = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
 const court = (d: Date) =>
@@ -157,10 +159,8 @@ export default async function BoitesPage({
     <AdminShell staff={st} current="prospection">
       <div className="grid min-w-0 max-w-3xl gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
-            Boîtes d&apos;envoi
-          </h1>
-          <nav className="flex gap-4 text-sm underline underline-offset-4">
+          <h1 className={screenTitle}>Boîtes d&apos;envoi</h1>
+          <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">
             <Link href="/admin/prospection">Prospection</Link>
           </nav>
         </header>
@@ -181,7 +181,7 @@ export default async function BoitesPage({
             aria-label={b.address}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="break-all font-semibold">{b.address}</p>
+              <p className="font-medium break-all">{b.address}</p>
               <p className="text-sm">
                 {b.active
                   ? rampSchedule(b.startedAt, b.maxPerDay, now, b.rampUp)
@@ -227,7 +227,7 @@ export default async function BoitesPage({
                   min={1}
                   max={500}
                   defaultValue={b.maxPerDay}
-                  className={`${champ} w-24`}
+                  className={`${fieldBare} w-24`}
                 />
               </label>
               <label className="flex items-center gap-2 text-sm">
@@ -277,17 +277,14 @@ export default async function BoitesPage({
           className={`${card} grid gap-3`}
           aria-label="Ajouter une boîte"
         >
-          <h2 className="font-display text-xl">Ajouter une boîte</h2>
+          <h2 className={blockTitle}>Ajouter une boîte</h2>
           <form
             action={saveMailboxAction.bind(null, null)}
             className="grid gap-3"
           >
             <Champs />
             <div>
-              <button
-                type="submit"
-                className="h-11 rounded-full bg-[var(--evoly-charbon)] px-5 font-semibold text-[var(--evoly-creme)]"
-              >
+              <button type="submit" className={buttonClass("primary", "md")}>
                 Ajouter la boîte
               </button>
             </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Badge, type BadgeTone } from "@/components/ui/Card";
 import Link from "next/link";
 import { requireStaff } from "@/server/platform";
 import { PROSPECT_STATUTS } from "@/server/prospection";
@@ -17,6 +18,18 @@ import {
 import { RepliesImport } from "./RepliesImport";
 import { UploadForm } from "./UploadForm";
 import { AdminShell } from "../AdminShell";
+import { buttonClass } from "@/components/ui/Button";
+import {
+  Notice,
+  Stat,
+  adminLink,
+  blockTitle,
+  rowItem,
+  rowsList,
+  screenTitle,
+  statsGrid4,
+  tabLink,
+} from "../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -24,7 +37,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = "rounded-2xl bg-surface-raised p-5 ring-1 ring-line";
+// une partie de page à filet (sections à filets de l'espace organisateur), sans cadre
+const card = "border-t border-line pt-6";
 const ETAT: Record<string, string> = {
   A_ENVOYER: "En attente",
   PROGRAMME: "Programmé",
@@ -42,6 +56,13 @@ const INFO: Record<string, string> = {
   envoye: "E-mail envoyé.",
   echec: "L'envoi a échoué : le détail est indiqué sous l'e-mail.",
 };
+const TON: Record<string, BadgeTone> = {
+  A_ENVOYER: "neutral",
+  PROGRAMME: "info",
+  ENVOYE: "success",
+  ECHEC: "danger",
+  RETIRE: "neutral",
+};
 const heure = (d: Date) =>
   new Intl.DateTimeFormat("fr-BE", {
     timeZone: "Europe/Brussels",
@@ -50,8 +71,7 @@ const heure = (d: Date) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(d);
-const bouton =
-  "h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-line-strong";
+const bouton = buttonClass("secondary", "sm");
 
 /** Prospection d'Evoly : capacité du jour toutes boîtes confondues, import du lot réparti entre les boîtes, suivi des envois. */
 export default async function ProspectionPage({
@@ -71,10 +91,8 @@ export default async function ProspectionPage({
     <AdminShell staff={st} current="prospection">
       <div className="grid min-w-0 max-w-4xl gap-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
-            Prospection
-          </h1>
-          <nav className="flex gap-4 text-sm underline underline-offset-4">
+          <h1 className={screenTitle}>Prospection</h1>
+          <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">
             <Link href="/admin/prospection/boites">Boîtes d&apos;envoi</Link>
             <Link href="/admin/prospection/prospects">Prospects</Link>
           </nav>
@@ -82,24 +100,24 @@ export default async function ProspectionPage({
         {suivi.aRelancer ? (
           <Link
             href="/admin/prospection/prospects?relancer=1"
-            className={`${card} text-sm underline-offset-4 hover:underline`}
+            className="evoly-corner rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] font-medium underline-offset-4 hover:underline"
           >
             {suivi.aRelancer} prospect(s) à relancer aujourd&apos;hui
           </Link>
         ) : null}
         {info && INFO[info] ? (
-          <p role="status" className={`${card} text-sm`}>
+          <Notice tone={info === "echec" ? "danger" : "success"}>
             {INFO[info]}
-          </p>
+          </Notice>
         ) : null}
         <section
           className={`${card} grid gap-3`}
           aria-label="Envois disponibles aujourd'hui"
         >
-          <p className="text-sm text-ink-muted">
+          <p className="text-sm text-ink-soft">
             Envois disponibles aujourd&apos;hui, toutes boîtes confondues
           </p>
-          <p className="font-display text-5xl tracking-[-0.04em]">
+          <p className="font-display text-[1.75rem] leading-[1.15] font-medium tracking-[-0.01em]">
             {o.disponibles}
           </p>
           <p className="text-sm text-ink-muted">
@@ -108,11 +126,11 @@ export default async function ProspectionPage({
               : `Envois de ${o.plage[0].replace(":", " h ")} à ${o.plage[1].replace(":", " h ")}. Au-delà de la place du jour, les e-mails sont programmés les jours suivants.`}
           </p>
           {o.boites.length ? (
-            <ul className="grid gap-1 text-sm">
+            <ul className={rowsList}>
               {o.boites.map((b) => (
                 <li
                   key={b.id}
-                  className="flex flex-wrap justify-between gap-2 border-t border-line pt-1"
+                  className={`${rowItem} flex-wrap justify-between`}
                 >
                   <span className="break-all">{b.address}</span>
                   <span>
@@ -125,10 +143,7 @@ export default async function ProspectionPage({
           ) : (
             <p className="text-sm">
               Aucune boîte active :{" "}
-              <Link
-                href="/admin/prospection/boites"
-                className="underline underline-offset-4"
-              >
+              <Link href="/admin/prospection/boites" className={adminLink}>
                 ajoute ta première boîte d&apos;envoi
               </Link>
               .
@@ -141,10 +156,7 @@ export default async function ProspectionPage({
         <section className={card} aria-label="Importer un lot">
           <UploadForm />
         </section>
-        <section
-          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-          aria-label="État des envois"
-        >
+        <section className={statsGrid4} aria-label="État des envois">
           {[
             [
               "Programmés",
@@ -156,38 +168,30 @@ export default async function ProspectionPage({
             ["Envoyés au total", String(o.envoyes)],
             ["Échecs", String(o.echecs)],
           ].map(([k, v]) => (
-            <div key={k} className={card}>
-              <p className="text-xs text-ink-muted">{k}</p>
-              <p className="font-display text-xl">{v}</p>
-            </div>
+            <Stat key={k} label={k!} value={v} />
           ))}
         </section>
         {o.aEnvoyer > 0 && o.boites.length > 0 ? (
           <form action={scheduleWaitingAction}>
-            <button
-              type="submit"
-              className="h-11 rounded-full bg-[var(--evoly-charbon)] px-5 font-semibold text-[var(--evoly-creme)]"
-            >
+            <button type="submit" className={buttonClass("primary", "md")}>
               Programmer les {o.aEnvoyer} e-mail(s) en attente
             </button>
           </form>
         ) : null}
         {/* adresses qui rebondiraient : e-mails retirés, prospects écartés avec la raison en note */}
         <form action={checkPendingAddressesAction}>
-          <button
-            type="submit"
-            className="h-11 rounded-full px-5 font-semibold ring-1 ring-[var(--evoly-charbon)]"
-          >
+          <button type="submit" className={buttonClass("secondary", "md")}>
             Vérifier les adresses en attente
           </button>
         </form>
         {o.lots.length ? (
-          <nav className="flex flex-wrap gap-2" aria-label="Lots">
+          <nav className="flex flex-wrap gap-1" aria-label="Lots">
             {o.lots.map((l) => (
               <Link
                 key={l.lot}
                 href={`/admin/prospection?lot=${encodeURIComponent(l.lot)}`}
-                className={`rounded-full px-3 py-1 text-sm ring-1 ring-line-strong ${l.lot === lot ? "bg-[var(--evoly-charbon)] text-[var(--evoly-creme)]" : ""}`}
+                aria-current={l.lot === lot ? "page" : undefined}
+                className={tabLink}
               >
                 {l.lot} · {l.total}
               </Link>
@@ -196,12 +200,15 @@ export default async function ProspectionPage({
         ) : null}
         {lot ? (
           <section className="grid gap-3" aria-label={`Lot ${lot}`}>
-            <h2 className="font-display text-xl">Lot {lot}</h2>
+            <h2 className={blockTitle}>Lot {lot}</h2>
             {emails.map((e) => (
-              <article key={e.id} className={`${card} grid gap-2`}>
+              <article
+                key={e.id}
+                className="grid gap-2 border-b border-line py-4 first-of-type:border-t"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">{e.prospect.organisation}</p>
-                  <span className="rounded-full px-2 py-0.5 text-xs font-bold ring-1 ring-line-strong">
+                  <p className="font-medium">{e.prospect.organisation}</p>
+                  <Badge tone={TON[e.status] ?? "neutral"} dot>
                     {ETAT[e.status]}
                     {e.status === "PROGRAMME" && e.scheduledAt
                       ? ` · ${heure(e.scheduledAt)}`
@@ -209,24 +216,26 @@ export default async function ProspectionPage({
                     {e.status === "ENVOYE" && e.sentAt
                       ? ` · ${heure(e.sentAt)}`
                       : ""}
-                  </span>
+                  </Badge>
                 </div>
-                <p className="break-all text-sm text-ink-muted">
+                <p className="text-sm break-all text-ink-soft">
                   {e.toEmail}
                   {e.box?.address || e.mailbox
                     ? ` · depuis ${e.box?.address ?? e.mailbox}`
                     : ""}
                 </p>
                 <p className="text-sm">
-                  <span className="text-ink-muted">Objet : </span>
+                  <span className="text-ink-soft">Objet : </span>
                   {e.subject}
                 </p>
                 {e.error ? (
                   <p className="text-sm text-danger">{e.error}</p>
                 ) : null}
                 <details className="text-sm">
-                  <summary className="cursor-pointer">Voir le message</summary>
-                  <p className="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--evoly-creme)] p-3">
+                  <summary className="cursor-pointer font-medium">
+                    Voir le message
+                  </summary>
+                  <p className="evoly-corner mt-2 rounded-[var(--r-md)] bg-surface-sunken p-3 whitespace-pre-wrap">
                     {e.body}
                   </p>
                   {e.why ? (
@@ -239,7 +248,7 @@ export default async function ProspectionPage({
                         href={e.source}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="underline underline-offset-4"
+                        className={adminLink}
                       >
                         {e.source}
                       </a>
@@ -274,7 +283,7 @@ export default async function ProspectionPage({
             ))}
           </section>
         ) : (
-          <p className="text-sm text-ink-muted">
+          <p className="text-sm text-ink-soft">
             Aucun lot pour l&apos;instant.
           </p>
         )}

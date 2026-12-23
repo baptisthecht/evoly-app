@@ -8,6 +8,9 @@ import {
 } from "@/server/prospection";
 import { prospectAction } from "../actions";
 import { AdminShell } from "../../AdminShell";
+import { buttonClass } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Field";
+import { Stat, fieldBare, screenTitle, statsGrid4 } from "../../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -15,9 +18,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = "rounded-2xl bg-surface-raised p-4 ring-1 ring-line";
-const champ =
-  "h-10 min-w-0 rounded-xl bg-surface-raised px-3 ring-1 ring-line-strong";
+// le champ du socle (42 px dans le back-office), sans largeur imposée
+const champ = `${fieldBare} w-full min-w-0`;
 const LIBELLE = Object.fromEntries(PROSPECT_STATUTS) as Record<string, string>;
 const jour = (d: Date) =>
   new Intl.DateTimeFormat("fr-BE", {
@@ -48,18 +50,13 @@ export default async function ProspectsPage({
     <AdminShell staff={st} current="prospection">
       <div className="grid min-w-0 max-w-4xl gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
-            Prospects
-          </h1>
-          <nav className="flex gap-4 text-sm underline underline-offset-4">
+          <h1 className={screenTitle}>Prospects</h1>
+          <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">
             <Link href="/admin/prospection">Prospection</Link>
             <a href="/admin/prospection/prospects/export">Exporter (CSV)</a>
           </nav>
         </header>
-        <section
-          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-          aria-label="Chiffres du suivi"
-        >
+        <section className={statsGrid4} aria-label="Chiffres du suivi">
           {[
             ["Contactés", String(stats.contactes)],
             ["Réponses", `${stats.reponses} (${stats.tauxReponse} %)`],
@@ -70,10 +67,7 @@ export default async function ProspectsPage({
             ["Pas intéressés", String(stats.pasInteresses)],
             ["À relancer", String(stats.aRelancer)],
           ].map(([k, v]) => (
-            <div key={k} className={card}>
-              <p className="text-xs text-ink-muted">{k}</p>
-              <p className="font-display text-xl">{v}</p>
-            </div>
+            <Stat key={k} label={k!} value={v} />
           ))}
         </section>
         <form className="grid gap-2 sm:flex sm:flex-wrap" role="search">
@@ -82,13 +76,13 @@ export default async function ProspectsPage({
             defaultValue={q ?? ""}
             aria-label="Rechercher"
             placeholder="Organisation, e-mail ou note"
-            className={`${champ} h-11 sm:flex-1`}
+            className={`${champ} sm:flex-1`}
           />
-          <select
+          <Select
             name="statut"
             defaultValue={valide ?? ""}
             aria-label="Statut"
-            className={`${champ} h-11`}
+            className="sm:w-60"
           >
             <option value="">Tous les statuts</option>
             {PROSPECT_STATUTS.map(([k, v]) => (
@@ -96,7 +90,7 @@ export default async function ProspectsPage({
                 {v} ({stats.parStatut[k] ?? 0})
               </option>
             ))}
-          </select>
+          </Select>
           <label className="flex items-center gap-2 text-sm">
             <input
               name="relancer"
@@ -106,76 +100,74 @@ export default async function ProspectsPage({
             />
             À relancer aujourd&apos;hui
           </label>
-          <button
-            type="submit"
-            className="h-11 rounded-full bg-[var(--evoly-charbon)] px-5 font-semibold text-[var(--evoly-creme)]"
-          >
+          <button type="submit" className={buttonClass("primary", "md")}>
             Filtrer
           </button>
         </form>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-soft">
           {prospects.length} organisation(s)
         </p>
-        {prospects.map((p) => (
-          <form
-            key={p.id}
-            action={prospectAction.bind(null, p.id)}
-            className={`${card} grid gap-2`}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <Link
-                href={`/admin/prospection/prospects/${p.id}`}
-                className="font-semibold underline-offset-4 hover:underline"
-              >
-                {p.organisation}
-              </Link>
-              <p className="text-xs text-ink-muted">
-                {LIBELLE[p.status]} · {p._count.emails} e-mail(s)
-                {p.lastContactAt
-                  ? ` · contacté le ${jour(p.lastContactAt)}`
-                  : ""}
-                {p.nextActionAt
-                  ? ` · relance le ${jour(p.nextActionAt)}${p.nextActionAt <= aujourdhui ? " (à faire)" : ""}`
-                  : ""}
-              </p>
-            </div>
-            <p className="break-all text-sm text-ink-muted">{p.email}</p>
-            <div className="grid gap-2 sm:grid-cols-[14rem_10rem_1fr_auto]">
-              <select
-                name="status"
-                defaultValue={p.status}
-                aria-label={`Statut de ${p.organisation}`}
-                className={champ}
-              >
-                {PROSPECT_STATUTS.map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-              <input
-                name="nextActionAt"
-                type="date"
-                defaultValue={p.nextActionAt ? iso(p.nextActionAt) : ""}
-                aria-label={`Relance de ${p.organisation}`}
-                className={champ}
-              />
-              <input
-                name="notes"
-                defaultValue={p.notes ?? ""}
-                aria-label={`Notes sur ${p.organisation}`}
-                placeholder="Notes"
-                className={champ}
-              />
-              <button
-                type="submit"
-                className="h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-line-strong"
-              >
-                Enregistrer
-              </button>
-            </div>
-          </form>
-        ))}
+        <div className="border-t border-line">
+          {prospects.map((p) => (
+            <form
+              key={p.id}
+              action={prospectAction.bind(null, p.id)}
+              className="grid gap-2 border-b border-line py-4"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <Link
+                  href={`/admin/prospection/prospects/${p.id}`}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {p.organisation}
+                </Link>
+                <p className="text-sm text-ink-soft">
+                  {LIBELLE[p.status]} · {p._count.emails} e-mail(s)
+                  {p.lastContactAt
+                    ? ` · contacté le ${jour(p.lastContactAt)}`
+                    : ""}
+                  {p.nextActionAt
+                    ? ` · relance le ${jour(p.nextActionAt)}${p.nextActionAt <= aujourdhui ? " (à faire)" : ""}`
+                    : ""}
+                </p>
+              </div>
+              <p className="text-sm break-all text-ink-soft">{p.email}</p>
+              <div className="grid gap-2 sm:grid-cols-[14rem_10rem_1fr_auto]">
+                <Select
+                  name="status"
+                  defaultValue={p.status}
+                  aria-label={`Statut de ${p.organisation}`}
+                >
+                  {PROSPECT_STATUTS.map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </Select>
+                <input
+                  name="nextActionAt"
+                  type="date"
+                  defaultValue={p.nextActionAt ? iso(p.nextActionAt) : ""}
+                  aria-label={`Relance de ${p.organisation}`}
+                  className={champ}
+                />
+                <input
+                  name="notes"
+                  defaultValue={p.notes ?? ""}
+                  aria-label={`Notes sur ${p.organisation}`}
+                  placeholder="Notes"
+                  className={champ}
+                />
+                <button
+                  type="submit"
+                  className={buttonClass("secondary", "sm")}
+                >
+                  Enregistrer
+                </button>
+              </div>
+            </form>
+          ))}
+        </div>
       </div>
     </AdminShell>
   );

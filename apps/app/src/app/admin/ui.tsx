@@ -1,6 +1,7 @@
 import { encreOuBlanc } from "@evoly/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { orgInitials } from "@/components/shell/initials";
+import { FIELD_CONTROL_CLASS } from "@/components/ui/Field";
 import { Picto } from "@/components/ui/Picto";
 
 /** Titre d'un écran (« .h-screen » de la maquette) : 28 px, graisse 400. */
@@ -12,6 +13,13 @@ export const blockTitle =
 /** Lien dans le texte (« .link ») : souligné fin et gris, qui prend la couleur du texte au survol. */
 export const adminLink =
   "font-medium underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] hover:decoration-current";
+
+/** Le champ du socle sans sa largeur (« w-full »), pour lui en donner une autre sans classes en conflit. */
+export const fieldBare = FIELD_CONTROL_CLASS.replace(/\bw-full\s?/, "");
+
+/** Sélecteur de fichier du navigateur : son bouton au dessin du petit bouton secondaire du socle. */
+export const fileInput =
+  "text-sm text-ink-muted file:me-3 file:min-h-[var(--btn-h-sm)] file:cursor-pointer file:rounded-[var(--btn-r-sm)] file:border-0 file:bg-surface-sunken file:px-[var(--btn-px-sm)] file:text-[length:var(--btn-text-sm)] file:font-medium file:text-ink hover:file:bg-surface-2";
 
 /** Lien d'un choix de période ou d'onglet, comme les liens de l'en-tête : 34 px, le gris quand il est choisi. */
 export const tabLink =
@@ -30,13 +38,16 @@ export const rowsList = "border-t border-line text-[0.9375rem]";
 export const rowItem =
   "flex min-h-14 items-center gap-3 border-b border-line py-3";
 
-/** Grille des indicateurs (« .stats.is-6 ») : trois par ligne ; au téléphone deux, comme les indicateurs de l'espace
- * organisateur (« .two > .m-stat »), une seule sous 17,25 rem de large. */
+/** Grille des indicateurs (« .stats.is-6 ») : trois par ligne, un filet à gauche sauf en début de ligne ; au
+ * téléphone deux, comme les indicateurs de l'espace organisateur (« .two > .m-stat »), une seule sous 17,25 rem. */
 export const statsGrid =
-  "grid grid-cols-2 gap-x-6 gap-y-8 max-[19.75rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-0";
+  "grid grid-cols-2 gap-x-6 gap-y-8 max-[19.75rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-0 sm:[&>*]:border-l sm:[&>*]:border-line sm:[&>*]:px-6 sm:[&>*:nth-child(3n+1)]:border-l-0 sm:[&>*:nth-child(3n+1)]:ps-0";
 
-/** Un indicateur : le libellé, la valeur en grand (28 px, graisse 500), une note ; à partir de la tablette, un filet à
- * gauche sauf en début de ligne. */
+/** La même grille pour quatre ou huit indicateurs : quatre par ligne sur un grand écran, deux en dessous. */
+export const statsGrid4 =
+  "grid grid-cols-2 gap-x-6 gap-y-8 max-[19.75rem]:grid-cols-1 lg:grid-cols-4 lg:gap-x-0 lg:[&>*]:border-l lg:[&>*]:border-line lg:[&>*]:px-6 lg:[&>*:nth-child(4n+1)]:border-l-0 lg:[&>*:nth-child(4n+1)]:ps-0";
+
+/** Un indicateur : le libellé, la valeur en grand (28 px, graisse 500), une note ; ses filets viennent de sa grille. */
 export function Stat({
   label,
   value,
@@ -47,7 +58,7 @@ export function Stat({
   note?: ReactNode;
 }) {
   return (
-    <div className="@container grid min-w-0 content-start gap-1 sm:border-l sm:border-line sm:px-6 sm:[&:nth-child(3n+1)]:border-l-0 sm:[&:nth-child(3n+1)]:ps-0">
+    <div className="@container grid min-w-0 content-start gap-1">
       <p className="text-sm text-ink-soft">{label}</p>
       {/* au téléphone, le chiffre suit la largeur de sa colonne (18 à 28 px), comme dans la maquette */}
       <p className="font-display text-[max(1.125rem,min(1.75rem,23.6cqi))] leading-[1.15] font-medium tracking-[-0.01em] sm:text-[1.75rem] sm:whitespace-nowrap">

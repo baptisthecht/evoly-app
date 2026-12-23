@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { buttonClass } from "@/components/ui/Button";
+import { TEXTAREA_CLASS } from "@/components/ui/Field";
+import { fileInput } from "../ui";
 import { importLotAction, type ImportState } from "./actions";
 
 const local = (d: Date) =>
@@ -25,29 +28,31 @@ export function UploadForm() {
   );
   return (
     <form action={action} className="grid gap-3">
-      <label className="grid gap-1 text-sm">
-        <span className="font-semibold">Coller le lot JSON</span>
+      <label className="grid gap-1.5">
+        <span className="text-[0.9375rem] font-medium">Coller le lot JSON</span>
         <textarea
           name="json"
           rows={5}
           placeholder='{ "lot": "…", "emails": [ … ] }'
-          className="w-full rounded-xl bg-surface-raised p-3 font-mono text-xs ring-1 ring-line-strong"
+          className={`${TEXTAREA_CLASS} font-mono`}
         />
       </label>
       <details className="text-sm">
-        <summary className="cursor-pointer">ou choisir le fichier</summary>
+        <summary className="cursor-pointer font-medium">
+          ou choisir le fichier
+        </summary>
         <input
           type="file"
           name="fichier"
           accept="application/json,.json"
-          className="mt-2 text-sm"
+          className={`${fileInput} mt-2`}
         />
       </details>
       <div>
         <button
           type="submit"
           disabled={pending}
-          className="h-11 rounded-full bg-[var(--evoly-charbon)] px-5 font-semibold text-[var(--evoly-creme)] disabled:opacity-60"
+          className={buttonClass("primary", "md")}
         >
           {pending ? "Import…" : "Importer et envoyer"}
         </button>
@@ -59,7 +64,7 @@ export function UploadForm() {
       ) : null}
       {state?.ok ? (
         <div role="status" className="grid gap-1 text-sm">
-          <p className="font-semibold">
+          <p className="font-medium">
             {state.report.ajoutes} e-mail(s) importé(s) dans le lot{" "}
             {state.report.lot} : {state.report.programmes} programmé(s)
             {state.report.enAttente

@@ -1,11 +1,20 @@
 "use client";
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/Button";
 import { useState, useTransition } from "react";
 import {
   applyRepliesAction,
   previewRepliesAction,
   type RepliesState,
 } from "./actions";
+import {
+  adminLink,
+  blockTitle,
+  fileInput,
+  tableClass,
+  tdClass,
+  thClass,
+} from "../ui";
 
 const ACTIONS: Record<string, string> = {
   change: "Statut changé",
@@ -42,7 +51,7 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-1">
-        <h2 className="font-display text-xl">Importer les réponses</h2>
+        <h2 className={blockTitle}>Importer les réponses</h2>
         <p className="text-sm text-ink-muted">
           Un fichier CSV ou Excel, une ligne par réponse : email, statut, date,
           note, relance. Statut vide : une note seulement.
@@ -55,7 +64,7 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
           send(previewRepliesAction);
         }}
       >
-        <label className="grid gap-1 text-sm font-semibold">
+        <label className="grid gap-1.5 text-[0.9375rem] font-medium">
           Fichier des réponses
           <input
             type="file"
@@ -64,13 +73,13 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
               setFile(e.target.files?.[0] ?? null);
               setState(null);
             }}
-            className="text-sm font-normal"
+            className={fileInput}
           />
         </label>
         <button
           type="submit"
           disabled={!file || pending}
-          className="min-h-11 rounded-full bg-surface-inverse px-5 text-sm font-semibold text-ink-inverse disabled:opacity-50"
+          className={buttonClass("primary", "md")}
         >
           {pending && !plan ? "Lecture…" : "Lire le fichier"}
         </button>
@@ -88,46 +97,46 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
             adresse(s) inconnue(s), {plan.counts.invalid} ligne(s) invalide(s).
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className={`${tableClass} text-sm`}>
               <caption className="sr-only">
                 Aperçu de l’import des réponses
               </caption>
               <thead>
-                <tr className="text-ink-muted">
-                  <th scope="col" className="p-2 font-medium">
+                <tr>
+                  <th scope="col" className={`${thClass} text-left first:ps-0`}>
                     Ligne
                   </th>
-                  <th scope="col" className="p-2 font-medium">
+                  <th scope="col" className={`${thClass} text-left first:ps-0`}>
                     Prospect
                   </th>
-                  <th scope="col" className="p-2 font-medium">
+                  <th scope="col" className={`${thClass} text-left first:ps-0`}>
                     Statut
                   </th>
-                  <th scope="col" className="p-2 font-medium">
+                  <th scope="col" className={`${thClass} text-left first:ps-0`}>
                     Effet
                   </th>
-                  <th scope="col" className="p-2 font-medium">
+                  <th scope="col" className={`${thClass} text-left first:ps-0`}>
                     Note
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {plan.rows.map((r) => (
-                  <tr key={r.line} className="border-t border-line align-top">
-                    <td className="p-2 tabular-nums">{r.line}</td>
-                    <td className="p-2">
-                      <span className="font-semibold">
+                  <tr key={r.line} className="align-top">
+                    <td className={`${tdClass} ps-0 tabular-nums`}>{r.line}</td>
+                    <td className={tdClass}>
+                      <span className="font-medium">
                         {r.organisation ?? "Prospect inconnu"}
                       </span>
                       <br />
                       <span className="text-ink-muted">{r.email}</span>
                     </td>
-                    <td className="p-2">
+                    <td className={tdClass}>
                       {r.action === "change"
                         ? `${label(r.current)} → ${label(r.next)}`
                         : label(r.current)}
                     </td>
-                    <td className="p-2">
+                    <td className={tdClass}>
                       {ACTIONS[r.action]}
                       {r.reason ? (
                         <span className="text-ink-muted">
@@ -136,7 +145,7 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
                         </span>
                       ) : null}
                     </td>
-                    <td className="max-w-80 p-2 text-ink-muted">
+                    <td className={`${tdClass} max-w-80 text-ink-muted`}>
                       {r.note}
                       {r.followUp ? ` (relance le ${r.followUp})` : ""}
                     </td>
@@ -150,7 +159,7 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
               type="button"
               disabled={pending || todo === 0}
               onClick={() => send(applyRepliesAction)}
-              className="min-h-11 rounded-full bg-surface-inverse px-5 text-sm font-semibold text-ink-inverse disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               {pending
                 ? "Application…"
@@ -163,10 +172,7 @@ export function RepliesImport({ labels }: { labels: Record<string, string> }) {
         <p role="status" className="text-sm">
           Import appliqué : {state.counts.change} statut(s) changé(s),{" "}
           {state.counts.note + state.counts.protected} note(s) ajoutée(s).{" "}
-          <Link
-            href="/admin/prospection/prospects"
-            className="font-semibold underline"
-          >
+          <Link href="/admin/prospection/prospects" className={adminLink}>
             Voir les prospects
           </Link>
         </p>
