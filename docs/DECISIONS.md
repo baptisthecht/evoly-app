@@ -60,6 +60,12 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Sur la billetterie, un bouton principal inactif garde la couleur et la forme réglées par l'organisateur, atténué à
   40 % (au lieu du gris des boutons inactifs de l'application) : « les réglages déjà faits gardent leur rendu », et
   rien ne passe du gris à sa couleur quand il devient actif.
+- Les parcours complets tournent en http (`http://localhost:3001`) : la règle de sécurité des pages n'y laissait
+  passer que les images en https, et le logo importé, servi par l'application, ne s'affichait pas sur la page de
+  l'organisation (une autre adresse). Quand l'application tourne en http, son adresse s'ajoute aux sources d'images ;
+  en production (https), rien ne change.
+- Les parcours suivent la maquette : un prix de tarif avec ses centimes (« 18,00 € »), et le titre de la page des
+  billets (« C’est réservé », en espagnol « Reservado »).
 
 ## 23 décembre 2026 : la page des billets et « Retrouver mes billets », écarts avec la maquette
 

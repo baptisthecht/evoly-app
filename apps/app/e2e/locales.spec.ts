@@ -29,8 +29,9 @@ test("acheteur espagnol : page d'événement, commande et confirmation en espagn
   await tickets.getByRole("button", { name: "Confirmar mi reserva" }).click();
   // page des billets, juste après l'achat : elle aussi en espagnol
   await guest.waitForURL(/\/billets\/[A-Za-z0-9_-]{43}$/);
+  // le titre de la page des billets (maquette : « C’est réservé »)
   await expect(
-    guest.getByRole("heading", { name: "Tus entradas" }),
+    guest.getByRole("heading", { level: 1, name: "Reservado" }),
   ).toBeVisible();
   await expect(
     guest.getByRole("img", { name: /^Código QR de la entrada / }),

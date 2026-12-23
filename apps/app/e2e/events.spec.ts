@@ -197,5 +197,6 @@ test("prix dynamiques : paliers ouverts à toute organisation, puis prix de pré
   ).toContainText("En vente");
   await page.goto(siteUrl(slug, `/festival-${id}`));
   await expect(page.getByText("Prévente")).toBeVisible();
-  await expect(page.getByText(/^18\s€$/)).toBeVisible();
+  // comme la maquette (« La personnalisation ») : le prix d'un tarif avec ses centimes
+  await expect(page.getByText(/^18,00\s€$/)).toBeVisible();
 });

@@ -14,6 +14,20 @@ function scannerOrigin(): string | null {
 }
 
 /**
+ * L'application quand elle tourne en http (poste de travail, parcours complets) : les fichiers importés (logos, photos)
+ * y sont servis, et les pages d'une organisation, à une autre adresse, les montrent comme en production, où https: les
+ * couvre déjà. En https, rien de plus.
+ */
+function httpAppOrigin(): string | null {
+  try {
+    const app = new URL(process.env.NEXT_PUBLIC_APP_URL ?? "");
+    return app.protocol === "http:" ? app.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Destinations des formulaires : l'app elle-même et les sites vers lesquels une action serveur redirige (scanner,
  * autorisation Mollie Connect et page de paiement de Mollie, Google, Apple). Un formulaire envoyé avant le chargement du JavaScript (téléphone lent) part comme un formulaire
  * classique : le navigateur soumet alors sa redirection à form-action, et la bloque sans rien afficher si la
@@ -61,7 +75,9 @@ export function buildCsp(frameAncestors = "'none'") {
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     `font-src 'self' data: https://fonts.gstatic.com ${POSTHOG_UI}`,
-    "img-src 'self' data: blob: https:",
+    ["img-src 'self' data: blob: https:", httpAppOrigin()]
+      .filter(Boolean)
+      .join(" "),
     `connect-src 'self' ${GOOGLE_CONNECT} ${POSTHOG_UI}`,
     "frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net",
     // data: : compression des sessions enregistrées par PostHog

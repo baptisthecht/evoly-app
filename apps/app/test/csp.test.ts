@@ -52,6 +52,33 @@ describe("politique de sécurité du contenu, destinations des formulaires (CDC 
   });
 });
 
+describe("politique de sécurité du contenu, images (CDC section 13)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("en production, les images en https seulement : l'adresse de l'app y est déjà", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.evoly.me");
+    expect(sources(buildCsp(), "img-src")).toEqual([
+      "'self'",
+      "data:",
+      "blob:",
+      "https:",
+    ]);
+  });
+
+  it("l'app en http (développement, CI) : ses fichiers importés s'affichent aussi sur les pages d'une organisation, à une autre adresse (le logo de la marque, US-BRD-01)", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3001");
+    expect(sources(buildCsp(), "img-src")).toEqual([
+      "'self'",
+      "data:",
+      "blob:",
+      "https:",
+      "http://localhost:3001",
+    ]);
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "pas une adresse");
+    expect(sources(buildCsp(), "img-src")).toHaveLength(4);
+  });
+});
+
 describe("politique de sécurité du contenu, Google Analytics et Google Ads (CDC section 13)", () => {
   it("les mesures de Google ne sont pas bloquées, dont pagead2.googlesyndication.com et le domaine de Google de chacun des 13 pays d'Evoly (guide de Google sur la CSP du Google tag)", () => {
     expect(sources(buildCsp(), "connect-src")).toEqual(
