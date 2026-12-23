@@ -6,7 +6,12 @@ import type { Staff } from "@/server/platform";
 
 /** Rubrique courante du back-office, marquée dans l'en-tête (aria-current). */
 export type AdminSection =
-  "tableau" | "organisations" | "acquisition" | "prospection" | "frais";
+  | "tableau"
+  | "organisations"
+  | "comptes"
+  | "acquisition"
+  | "prospection"
+  | "frais";
 
 const LINKS: {
   key: AdminSection | "base";
@@ -21,6 +26,7 @@ const LINKS: {
     href: "/admin/organisations",
     label: "Organisations",
   },
+  { key: "comptes", href: "/admin/comptes", label: "Comptes" },
   { key: "acquisition", href: "/admin/acquisition", label: "Acquisition" },
   {
     key: "prospection",

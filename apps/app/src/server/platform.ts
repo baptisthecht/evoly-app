@@ -475,6 +475,72 @@ export async function platformOrganizations(now = new Date()) {
   }));
 }
 
+/** Moyen d'inscription : le premier rattaché au compte ; sans aucun, un code reçu par e-mail (RG-AUTH-09). */
+const SIGN_UP_METHODS: Record<string, string> = {
+  google: "Google",
+  apple: "Apple",
+  credential: "Mot de passe",
+};
+
+/**
+ * Les personnes inscrites, les plus récentes d'abord (RG-ADM-04) : qui s'est inscrit, comment, et qui s'est arrêté avant
+ * de créer son organisation.
+ */
+export async function platformAccounts() {
+  const users = await db.user.findMany({
+    where: { deletedAt: null },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: 1000,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      emailVerified: true,
+      platformRole: true,
+      createdAt: true,
+      lastLoginAt: true,
+      accounts: {
+        select: { providerId: true },
+        orderBy: { createdAt: "asc" },
+        take: 1,
+      },
+      // une connexion par Google ne met pas « lastLoginAt » à jour : la session, elle, suit chaque visite
+      sessions: {
+        select: { updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: 1,
+      },
+      memberships: {
+        where: {
+          status: "ACTIVE",
+          organization: { status: { not: "DELETED" } },
+        },
+        select: { organization: { select: { id: true, name: true } } },
+        orderBy: { joinedAt: "asc" },
+      },
+    },
+  });
+  return users.map((u) => {
+    const seen = [u.sessions[0]?.updatedAt, u.lastLoginAt]
+      .filter((d): d is Date => !!d)
+      .sort((a, b) => b.getTime() - a.getTime());
+    const provider = u.accounts[0]?.providerId;
+    return {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      verified: u.emailVerified,
+      staff: u.platformRole !== "NONE",
+      method: provider
+        ? (SIGN_UP_METHODS[provider] ?? provider)
+        : "Code par e-mail",
+      createdAt: u.createdAt,
+      lastSeenAt: seen[0] ?? null,
+      organizations: u.memberships.map((m) => m.organization),
+    };
+  });
+}
+
 // -- actions (ADMIN), toutes journalisées --
 
 const log = (

@@ -47,6 +47,18 @@ test("back-office : double authentification, recherche, consultation, suspension
     page.getByRole("heading", { name: "Back-office Evoly" }),
   ).toBeVisible();
 
+  // les comptes : qui s'est inscrit, avec son organisation ; « sans organisation » ne garde que les autres (RG-ADM-04)
+  await page
+    .getByRole("navigation", { name: "Back-office" })
+    .getByRole("link", { name: "Comptes" })
+    .click();
+  await page.getByPlaceholder("Nom ou e-mail").fill(b.id);
+  const inscrit = page.getByRole("link", { name: `orga${b.id}@exemple.be` });
+  await expect(inscrit.first()).toBeVisible();
+  await page.getByLabel("Filtrer les comptes").selectOption("sans");
+  await expect(inscrit).toHaveCount(0);
+  await page.goto(appUrl("/admin"));
+
   // recherche, fiche, consultation en lecture seule (journalisée)
   await page.getByLabel("Rechercher").fill(`Orga ${b.id}`);
   await page.getByRole("button", { name: "Rechercher" }).click();

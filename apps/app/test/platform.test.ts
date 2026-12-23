@@ -12,6 +12,7 @@ import {
   featureEnabled,
   organizationSheet,
   platformDashboard,
+  platformAccounts,
   platformOrganizations,
   reactivateOrganization,
   setFeatureFlag,
@@ -489,5 +490,87 @@ describe("suppression d'une organisation depuis le back-office (RG-ADM-03, RG-OR
         where: { action: "platform.account_deleted", targetId: solo!.id },
       }),
     ).toBe(1);
+  });
+});
+
+describe("comptes du back-office (RG-ADM-04)", () => {
+  it("les inscrits, les plus récents d'abord : moyen d'inscription, organisations vivantes, dernière visite ; sans les comptes supprimés", async () => {
+    const id = rid();
+    const jour = (n: number) => new Date(Date.UTC(2090, 0, n, 12)); // devant les comptes des autres tests
+    const creer = (
+      cle: string,
+      n: number,
+      extra: Partial<Parameters<typeof db.user.create>[0]["data"]> = {},
+    ) =>
+      db.user.create({
+        data: {
+          name: `${cle} ${id}`,
+          email: `${cle}.${id}@exemple.be`,
+          emailVerified: true,
+          createdAt: jour(n),
+          ...extra,
+        },
+      });
+    const google = await creer("google", 5, {
+      accounts: {
+        create: [
+          { providerId: "google", accountId: `g${id}`, createdAt: jour(5) },
+          { providerId: "credential", accountId: `c${id}`, createdAt: jour(9) },
+        ],
+      },
+      sessions: {
+        create: {
+          token: `s${id}`,
+          expiresAt: jour(30),
+          updatedAt: jour(8),
+        },
+      },
+    });
+    const code = await creer("code", 4, {
+      emailVerified: false,
+      lastLoginAt: jour(6),
+    });
+    const motDePasse = await creer("mdp", 3, {
+      platformRole: "SUPPORT",
+      accounts: { create: { providerId: "credential", accountId: `m${id}` } },
+    });
+    const parti = await creer("parti", 2, { deletedAt: jour(3) });
+    const { org } = await setup();
+    const morte = await setup();
+    await db.organization.update({
+      where: { id: morte.org.id },
+      data: { status: "DELETED", deletedAt: new Date() },
+    });
+    const role = await db.role.findFirstOrThrow({
+      where: { members: { some: { organizationId: org.id } } },
+      select: { id: true },
+    });
+    for (const organizationId of [org.id, morte.org.id])
+      await db.organizationMember.create({
+        data: { organizationId, userId: code.id, roleId: role.id },
+      });
+
+    const list = await platformAccounts();
+    const mine = list.filter((a) => a.email.includes(id));
+    expect(mine.map((a) => a.id)).toEqual([google.id, code.id, motDePasse.id]);
+    expect(list.map((a) => a.id)).not.toContain(parti.id);
+    expect(mine[0]).toMatchObject({
+      method: "Google",
+      verified: true,
+      staff: false,
+      organizations: [],
+      lastSeenAt: jour(8),
+    });
+    expect(mine[1]).toMatchObject({
+      method: "Code par e-mail",
+      verified: false,
+      organizations: [{ id: org.id, name: org.name }],
+      lastSeenAt: jour(6),
+    });
+    expect(mine[2]).toMatchObject({
+      method: "Mot de passe",
+      staff: true,
+      lastSeenAt: null,
+    });
   });
 });

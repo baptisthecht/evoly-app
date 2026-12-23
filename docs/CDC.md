@@ -1222,6 +1222,7 @@ Billet valide : retour automatique au scan après 1,5 seconde. Les autres résul
 - Liste des organisations (`/admin/organisations`) : les plus récentes d'abord, sans les supprimées, avec leur statut,
   leur offre, leur compte Mollie, leurs événements et leurs ventes des 30 derniers jours ; triable, filtrable par nom ou
   adresse ; chaque ligne ouvre la fiche.
+- Liste des comptes (`/admin/comptes`, RG-ADM-04) : les personnes inscrites, avec ou sans organisation.
 - Recherche : organisations, utilisateurs, événements, commandes, billets, annonces de revente.
 - Fiche organisation : offre (formule gratuite ou Partenaire), compte Mollie, événements, volumes et frais de service, remboursements, litiges, journal d'audit.
 - Actions (ADMIN) : suspendre ou réactiver une organisation, attribuer l'offre Partenaire ou rendre la formule gratuite, renvoyer des e-mails, traiter une revente en échec, activer une fonctionnalité (`FeatureFlag`). Depuis le nouveau modèle, plus d'essai à prolonger ni de page des offres commerciales (23 décembre 2026).
@@ -1233,6 +1234,7 @@ Billet valide : retour automatique au scan après 1,5 seconde. Les autres résul
 - RG-ADM-01 : accès complet à la base (pgAdmin, `app.<domaine>/pgadmin`) réservé aux administrateurs de la plateforme : Caddy vérifie d'abord auprès de l'app la session administrateur et la double authentification, puis vient la connexion pgAdmin ; pgAdmin n'est jamais exposé directement.
 - RG-ADM-02 : le back-office n'écrase jamais un abonnement payé par Mollie en cours : attribuer une offre exige d'en demander explicitement la résiliation (Evoly cesse alors de prélever) ; prolonger l'essai d'un abonné Mollie recule d'autant son prochain prélèvement, sans arrêter l'abonnement ; une erreur s'affiche en clair sur la fiche, jamais la page d'erreur.
 - RG-ADM-03 : un administrateur de la plateforme peut supprimer une organisation depuis sa fiche (organisations de test, demande d'un organisateur), après saisie de son nom : mêmes garde-fous et même effacement que pour le propriétaire (RG-ORG-06). Sur demande, les comptes de ses membres qui n'appartiennent plus à aucune organisation sont supprimés aussi : identité effacée, sessions fermées, adresse e-mail libérée ; jamais un compte du back-office. Chaque suppression est inscrite au journal.
+- RG-ADM-04 : la page « Comptes » du back-office liste les personnes inscrites, les plus récentes d'abord, sans les comptes supprimés : nom, adresse e-mail (vérifiée ou non), moyen d'inscription (Google, Apple, mot de passe, code par e-mail), organisations, dernière visite et date d'inscription. Un filtre montre celles qui se sont arrêtées avant de créer leur organisation, pour les aider ; réservée à l'équipe Evoly, après la double authentification.
 
 ### 9.25 Site vitrine et documents légaux
 

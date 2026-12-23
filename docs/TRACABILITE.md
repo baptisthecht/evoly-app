@@ -2,7 +2,7 @@
 
 État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (412 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 247 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 248 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -387,6 +387,7 @@
 | RG-ADM-01 | P1 | accès complet à la base (pgAdmin) réservé aux administrateurs, derrière la session Evoly et la double authentification | fait, testé | route.ts, db-access.test.ts, Caddyfile, compose.yaml |
 | RG-ADM-02 | P1 | le back-office n'écrase jamais un abonnement payé par Mollie en cours : attribuer une offre exige d'en demander explicit | fait, testé | platform.ts, actions.ts, admin-plan-gifts.test.ts, platform-campaigns-rules.test.ts, mollie-pro-more.test.ts, admin-offres.spec.ts |
 | RG-ADM-03 | P1 | un administrateur supprime une organisation depuis sa fiche, après saisie de son nom, et sur demande les comptes de s | fait, testé | platform.ts, organization.ts, actions.ts, fiche d'une organisation, platform.test.ts |
+| RG-ADM-04 | P1 | la page « Comptes » du back-office liste les personnes inscrites, les plus récentes d'abord, sans les comptes supprimés | fait, testé | platform.ts, comptes/page.tsx, AccountsTable.tsx, platform.test.ts, AccountsTable.test.tsx, admin.spec.ts |
 | US-ETIQ-01 | P2 | en tant qu'organisateur, j'imprime des étiquettes à mes couleurs pour numéroter mes chaises d'après mon plan de salle, d | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | US-ETIQ-02 | P2 | en tant qu'organisateur, j'imprime un guide de pose pour mon équipe : plan de pose, nombre de chaises par rang, feuille | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |
 | US-ETIQ-03 | P2 | en tant qu'organisateur, j'imprime des panneaux de rang et de zone. | fait, testé | seatLabels.ts (core et app), seatLabelsPdf.ts, page etiquettes, seat-kit.test.ts, seatLabels.test.ts |

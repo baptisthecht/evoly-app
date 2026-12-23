@@ -234,6 +234,10 @@ publier. Les bloquants et les constats importants de cette relecture sont corrig
   revoir dans les sept langues ; liens de 20 px de haut au téléphone.
 - **Scanner et back-office** : viseur en noir pur ; « 1 présents » ; journal d'audit en codes anglais ; trois formats de
   date ; « ajoute ta première boîte d'envoi » tutoie.
+- **Lien de confirmation d'adresse** : vu une fois dans les parcours complets (23 décembre 2026, une fois sur environ
+  deux mille), traité deux fois par le serveur : la première ouvre la session, la seconde, « déjà vérifiée », mène à la
+  connexion sans session. Sans doute le navigateur, qui double la demande pendant que le service worker de l'application
+  démarre. L'adresse est bien vérifiée ; la personne doit seulement se connecter.
 - **Pas encore vus à l'écran** : une revente avec des annonces, une liste d'attente avec des inscrits, la fenêtre
   d'invitation de l'Équipe, une campagne envoyée, une commande de la boutique, un paiement refusé.
 

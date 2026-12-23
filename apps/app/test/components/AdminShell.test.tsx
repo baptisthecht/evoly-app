@@ -29,7 +29,7 @@ const attr = (el: Element, name: string) => el.getAttribute(name);
 
 // Back-office (section 9.24, maquette UIUX/appli-charte « Le back-office ») : en-tête sans barre latérale
 describe("en-tête du back-office", () => {
-  it("administrateur : six rubriques, la courante marquée, la base dans un nouvel onglet ; initiales et rôle", () => {
+  it("administrateur : sept rubriques, la courante marquée, la base dans un nouvel onglet ; initiales et rôle", () => {
     render(
       <AdminShell staff={staff("ADMIN")} current="organisations">
         <h1>Organisations</h1>
@@ -40,6 +40,7 @@ describe("en-tête du back-office", () => {
     expect(links.map((l) => l.textContent)).toEqual([
       "Tableau de bord",
       "Organisations",
+      "Comptes",
       "Acquisition",
       "Prospection",
       "Frais de service",
@@ -48,6 +49,7 @@ describe("en-tête du back-office", () => {
     expect(links.map((l) => attr(l, "href"))).toEqual([
       "/admin",
       "/admin/organisations",
+      "/admin/comptes",
       "/admin/acquisition",
       "/admin/prospection",
       "/admin/frais",
@@ -88,6 +90,7 @@ describe("en-tête du back-office", () => {
     expect(links.map((l) => l.textContent)).toEqual([
       "Tableau de bord",
       "Organisations",
+      "Comptes",
       "Acquisition",
     ]);
     expect(attr(links[0]!, "aria-current")).toBe("page");
