@@ -141,7 +141,11 @@ export function ShopOrdersTable({ rows }: { rows: ShopOrderItem[] }) {
       emptyState={
         q
           ? { title: t("noMatch") }
-          : { title: t("emptyTitle"), description: t("emptyBody") }
+          : {
+              title: t("emptyTitle"),
+              description: t("emptyBody"),
+              icon: "i-order",
+            }
       }
     />
   );

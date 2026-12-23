@@ -160,6 +160,7 @@ export function ProductsTable({
           : {
               title: t("emptyTitle"),
               description: t("emptyBody"),
+              icon: "i-shop",
               action: canManage ? (
                 <NewProductDialog
                   orgSlug={orgSlug}

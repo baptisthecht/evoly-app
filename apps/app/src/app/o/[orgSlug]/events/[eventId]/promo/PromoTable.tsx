@@ -133,7 +133,11 @@ export function PromoTable({
       getRowId={(p) => p.id}
       caption={t("tableCaption")}
       defaultSort={{ key: "status", dir: "asc" }}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      emptyState={{
+        title: t("emptyTitle"),
+        description: t("emptyBody"),
+        icon: "i-ticket",
+      }}
     />
   );
 }

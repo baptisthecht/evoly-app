@@ -63,7 +63,9 @@ export default async function NotificationsPage({
         ) : null}
       </header>
       {rows.length === 0 ? (
-        <EmptyState title={t("emptyTitle")}>{t("emptyBody")}</EmptyState>
+        <EmptyState title={t("emptyTitle")} icon="i-bell">
+          {t("emptyBody")}
+        </EmptyState>
       ) : (
         <ul className="grid divide-y divide-line border-y border-line">
           {rows.map((n) => (

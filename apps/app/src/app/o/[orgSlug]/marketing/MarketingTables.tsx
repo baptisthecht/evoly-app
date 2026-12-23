@@ -109,7 +109,11 @@ export function ContactsTable({ rows }: { rows: ContactRow[] }) {
       columns={columns}
       getRowId={(c) => c.id}
       caption={t("tableCaption")}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      emptyState={{
+        title: t("emptyTitle"),
+        description: t("emptyBody"),
+        icon: "i-users",
+      }}
     />
   );
 }
@@ -234,7 +238,11 @@ export function CampaignsTable({ rows }: { rows: CampaignRow[] }) {
       getRowId={(c) => c.id}
       rowHref={(c) => c.href}
       caption={t("tableCaption")}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      emptyState={{
+        title: t("emptyTitle"),
+        description: t("emptyBody"),
+        icon: "i-mail",
+      }}
     />
   );
 }

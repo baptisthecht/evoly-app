@@ -629,6 +629,11 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   liste d'attente ; la revente de l'événement reprend la Revente de l'organisation (48 px entre les chiffres et le
   reste, code du billet comme un numéro de commande, prix en graisse normale, « Transfert » en badge neutre). Les deux
   états vides ont leur tuile (la cloche, la revente).
+- **Passe de nuit de ces écrans** (thème de nuit, 390 px, sept langues) : aucun débordement mesuré dans les 20 pages
+  (contrôle dans la page : rien ne sort de l'écran ni de son bouton, en fr, en, nl, de, es, it et pt), ni dans les
+  fenêtres d'un code promo et d'une option en allemand. Les états vides qui n'avaient pas encore de tuile la prennent
+  (« .empty » de la maquette) : codes promo (le billet), contacts (les personnes), campagnes (l'enveloppe), produits et
+  commandes de la boutique, revente de l'organisation, notifications (la cloche).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

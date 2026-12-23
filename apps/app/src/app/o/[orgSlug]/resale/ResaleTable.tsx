@@ -86,7 +86,11 @@ export function ResaleTable({ rows }: { rows: ResaleRow[] }) {
       rowHref={(r) => r.href}
       caption={t("recent")}
       defaultSort={{ key: "listed", dir: "desc" }}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      emptyState={{
+        title: t("emptyTitle"),
+        description: t("emptyBody"),
+        icon: "i-resale",
+      }}
     />
   );
 }
