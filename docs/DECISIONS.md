@@ -12,7 +12,7 @@ file à l'entrée, éventail de billets. **Il a retenu le 4, « avec les billets
 - **Le panneau** : les billets de la section Wallet de l'accueil, avec leurs textes dans les sept langues ; cinq sur un
   ordinateur, trois au téléphone. Le formulaire n'a pas changé d'une ligne : le panneau écoute la page.
 - **La phrase** : « Toutes vos soirées sont ici. », celle de la maquette, n'était « pas hyper beau ». « Votre public vous
-  attend. » la remplace : la forme du slogan (« Ton prochain souvenir t'attend. »), adressée à l'organisateur.
+  attend. » la remplace, validée le jour même : la forme du slogan (« Ton prochain souvenir t'attend. »), adressée à l'organisateur.
 - **Le billet de devant** porte « Organisé par » et le prénom de la personne, lu pendant la frappe dans son nom ou dans son
   adresse, seulement si elle le sépare du reste (« camille.dupont@ ») : « camilledupont@ » ou « cdupont@ » donneraient un
   faux prénom. Une boîte partagée (« contact.bal@ ») garde l'exemple. Le prénom ne quitte pas la page : l'éventail entier
@@ -23,11 +23,14 @@ file à l'entrée, éventail de billets. **Il a retenu le 4, « avec les billets
   le bouton pause part avec le nuage.
 - **Écarts avec la maquette** : l'épaisseur et le grain des billets, invisibles à cette taille, ne sont pas repris ; noms,
   prix et dates raccourcis là où un billet finissait par des points de suspension.
-- **L'image de partage** (site et connexion, sept langues) : le logo, « Votre billetterie, en 2 minutes. » et l'éventail.
-  Le titre est sur deux lignes pour tenir dans le carré du milieu, que WhatsApp et Messenger montrent souvent.
-  Avant, une photo du haut de l'accueil, trop petite pour être lue dans un fil. `apps/web/tools/og.mjs` la refait depuis
-  l'accueil de chaque langue ; « Ingenieursgala » et « Ingenieursball », coupés au milieu du mot sur ces billets,
-  deviennent « Galabal » et « Galaball ».
+- **L'image de partage** (site et connexion, sept langues), d'après son croquis : le logo en haut à gauche, « Votre
+  billetterie, en 2 minutes. » en bas à gauche, trois billets ouverts en éventail à droite, coupés par les bords, et de
+  l'air autour ; 64 px de marge partout. Un premier essai, le titre au milieu au-dessus de sept billets, est écarté.
+  Avant, une photo du haut de l'accueil, trop petite pour être lue dans un fil. `apps/web/tools/og.mjs` la refait dans
+  chaque langue, avec les billets de la connexion, et s'arrête si un texte y est coupé. Dans les aperçus carrés, rares, la
+  phrase est coupée à gauche : c'est le prix de cette mise en page.
+- **Sur l'accueil** néerlandais et allemand, « Ingenieursgala » et « Ingenieursball » se coupaient au milieu du mot sur
+  leur billet : « Galabal » et « Galaball ».
 - **Les villes du billet de devant** changent dans ces deux dessins (Dinant, Ulm, Lier…) : « Cercle de droit » à Namur et
   « Fachschaft Jura » à Fribourg existent vraiment, et l'image aurait laissé croire qu'ils vendent avec Evoly.
 - **Relecture** par un relecteur neuf avant de montrer le résultat codé : trois bloquants et trois constats importants,

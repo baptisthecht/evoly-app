@@ -165,7 +165,8 @@ test("l'application partagée sur Facebook : le lien mène au site, et son aper�
   const image = await page
     .locator('meta[property="og:image"]')
     .getAttribute("content");
-  expect(image).toMatch(/\/partage\/fr\.jpg$/);
+  // l'empreinte des images dans l'adresse : une image changée est relue par les réseaux
+  expect(image).toMatch(/\/partage\/fr\.jpg\?v=[0-9a-f]{10}$/);
   expect((await request.get(image!)).status()).toBe(200);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
