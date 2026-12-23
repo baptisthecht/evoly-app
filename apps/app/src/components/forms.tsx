@@ -35,6 +35,7 @@ export function SubmitButton({
   children,
   pendingLabel,
   variant = "dark",
+  size = "lg",
   className,
   pending: forced,
   name,
@@ -43,6 +44,8 @@ export function SubmitButton({
   children: ReactNode;
   pendingLabel?: string;
   variant?: "primary" | "dark" | "secondary" | "ghost" | "danger";
+  /** 50 px par défaut ; 42 px pour un bouton d'en-tête (maquette « Renvoyer les billets »). */
+  size?: "sm" | "md" | "lg";
   className?: string;
   pending?: boolean;
   /** Choix porté par ce bouton quand le formulaire en a plusieurs. */
@@ -55,7 +58,7 @@ export function SubmitButton({
   return (
     <Button
       type="submit"
-      size="lg"
+      size={size}
       name={name}
       value={value}
       variant={variant}

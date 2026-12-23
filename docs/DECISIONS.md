@@ -473,6 +473,14 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - La page « Accès scanner » (un membre choisit l'événement à scanner) n'a pas de maquette : elle reprend l'accueil du
   scanner, de nuit (pictogramme, titre, phrase), puis la liste des événements à filets ; le bouton est blanc quand un
   seul événement attend, gris quand il y en a plusieurs (une seule action principale par écran).
+- **Fiche d'une commande** (maquette « Léa Martin ») : les billets en lignes à filets comme la maquette les affiche
+  (tarif et code, titulaire, à parts égales, puis le statut et l'action à leur taille, 12 px entre eux), le code groupé
+  par quatre, « Modifier le titulaire » nommant le billet pour les lecteurs d'écran ; au téléphone, le statut à droite
+  du tarif et le titulaire dessous. Écarts : l'heure reste « 09:34 », comme partout dans l'application ; l'onglet
+  « Paiement » garde le nombre des remboursements quand il y en a (une demande en attente se voit sans ouvrir
+  l'onglet), « E-mails » n'a plus de nombre (maquette). Sans maquette : les onglets Acheteur, Paiement, Options et
+  E-mails reprennent le titre de partie et les listes à filets ; les remboursements s'ouvrent dans un encart gris,
+  l'avertissement des frais avec sa pastille.
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et

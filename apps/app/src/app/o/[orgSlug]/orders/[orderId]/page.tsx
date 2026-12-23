@@ -3,7 +3,14 @@ import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Badge, Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Card";
+import {
+  blockTitle,
+  captionClass,
+  rowClass,
+  rowsClass,
+  TicketStatusBadge,
+} from "@/components/orders/StatusBadges";
 import { requireOrgContext } from "@/server/context";
 import { getOrderDetail } from "@/server/ordersAdmin";
 import { blockPreview } from "@/server/blockedBuyers";
@@ -23,6 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("detailTitle") };
 }
 
+/** Le code court d'un billet par groupes de quatre (« 7HMC R2XV »), plus lisible au téléphone avec l'acheteur. */
+const spaced = (code: string) => code.replace(/(.{4})(?=.)/g, "$1 ");
+
 const REFUND_TONES = {
   REQUESTED: "warning",
   APPROVED: "neutral",
@@ -32,7 +42,12 @@ const REFUND_TONES = {
   FAILED: "danger",
 } as const;
 
-/** RG-ORD-01 : acheteur, billets, scans, paiement, remboursements, reventes, e-mails. */
+/**
+ * RG-ORD-01 : acheteur, billets, scans, paiement, remboursements, reventes, e-mails. Nouvelle charte (maquette
+ * UIUX/appli-charte « Léa Martin ») : chaque partie a son titre (« .h-block ») et sa liste à filets, sans cadre ; les
+ * billets sur une ligne chacun (tarif et code, titulaire, statut, action discrète). Les autres onglets n'ont pas de
+ * maquette : ils reprennent ces pièces.
+ */
 export default async function OrderDetailPage({
   params,
   searchParams,
@@ -78,75 +93,13 @@ export default async function OrderDetailPage({
       (tk.status === "VALID" || tk.status === "CHECKED_IN") &&
       !pendingRefundTicketIds.has(tk.id),
   );
+  // une ligne « libellé, valeur » d'une liste à filets (paiement, réponses)
+  const pair = "flex items-baseline justify-between gap-6";
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-12">
       {tab === "tickets" ? (
         <>
-          <Card className="grid gap-3">
-            <h2 className="text-[0.9375rem] font-semibold">
-              {t("ticketsTitle", { count: order.tickets.length })}
-            </h2>
-            <ul className="grid gap-2">
-              {order.tickets.map((tk) => (
-                <li
-                  key={tk.id}
-                  className="grid gap-2 border-t border-line pt-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-                >
-                  <div className="grid gap-1">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">
-                        {tk.ticketType.name}
-                        {tk.seat
-                          ? ` · ${tk.seat.row.name}${tk.seat.label}`
-                          : ""}
-                      </span>
-                      <span className="text-[13px] text-ink-muted tabular-nums">
-                        {tk.shortCode}
-                      </span>
-                      <Badge
-                        tone={
-                          tk.status === "VALID"
-                            ? "success"
-                            : tk.status === "CHECKED_IN"
-                              ? "dark"
-                              : "neutral"
-                        }
-                      >
-                        {t(`ticket_${tk.status}`)}
-                      </Badge>
-                    </p>
-                    <p className="text-[13px] text-ink-muted">
-                      {tk.holderFirstName
-                        ? `${tk.holderFirstName} ${tk.holderLastName ?? ""}${tk.holderEmail ? ` · ${tk.holderEmail}` : ""}`
-                        : t("noHolder")}
-                      {tk.checkIns[0]
-                        ? ` · ${t("scannedAt", { time: formatDateTime(tk.checkIns[0].scannedAt, tz, locale, "short"), gate: tk.checkIns[0].gate ?? "" })}`
-                        : ""}
-                      {tk.voidReason ? ` · ${t(`void_${tk.voidReason}`)}` : ""}
-                    </p>
-                  </div>
-                  {tk.status === "CHECKED_IN" &&
-                  can(ctx.membership, "CHECKIN_MANAGE") &&
-                  !ctx.readOnly ? (
-                    <RevertCheckIn
-                      orgSlug={orgSlug}
-                      orderId={order.id}
-                      ticketId={tk.id}
-                    />
-                  ) : null}
-                  {manage &&
-                  (tk.status === "VALID" || tk.status === "CHECKED_IN") ? (
-                    <HolderForm
-                      orgSlug={orgSlug}
-                      orderId={order.id}
-                      ticketId={tk.id}
-                      firstName={tk.holderFirstName ?? ""}
-                      lastName={tk.holderLastName ?? ""}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+          <section className="grid gap-6">
             {refunds &&
             (order.status === "PAID" ||
               order.status === "PARTIALLY_REFUNDED") ? (
@@ -154,62 +107,149 @@ export default async function OrderDetailPage({
                 orgSlug={orgSlug}
                 orderId={order.id}
                 currency={order.currency}
+                title={
+                  <h2 className={blockTitle}>
+                    {t("ticketsTitle", { count: order.tickets.length })}
+                  </h2>
+                }
                 tickets={refundable.map((tk) => ({
                   id: tk.id,
-                  label: `${tk.ticketType.name} ${tk.shortCode}`,
+                  label: `${tk.ticketType.name} ${spaced(tk.shortCode)}`,
                   faceValueMinor: tk.faceValueMinor,
                   scanned: tk.status === "CHECKED_IN",
                 }))}
               />
-            ) : null}
-          </Card>
-          {order.soldListings.length > 0 ? (
-            <Card className="grid gap-2">
-              <h2 className="text-[0.9375rem] font-semibold">
-                {t("resaleTitle")}
+            ) : (
+              <h2 className={blockTitle}>
+                {t("ticketsTitle", { count: order.tickets.length })}
               </h2>
-              {order.soldListings.map((l) => (
-                <p key={l.id} className="text-sm">
-                  {t(`resale_${l.status}`)} ·{" "}
-                  {l.priceMinor === 0 ? t("free") : money(l.priceMinor)}
-                  {l.sellerRefundMinor
-                    ? ` · ${t("resaleRefunded", { amount: money(l.sellerRefundMinor) })}`
-                    : ""}
-                </p>
+            )}
+            <ul className={rowsClass}>
+              {order.tickets.map((tk) => (
+                <li
+                  key={tk.id}
+                  // ordinateur (« .tk-row », rendu de la maquette) : tarif et code, titulaire, à parts égales, puis le
+                  // statut et l'action à leur taille, 12 px entre eux ; téléphone : le statut à droite du tarif, le
+                  // titulaire dessous, puis l'action ; un formulaire ouvert passe sur toute la ligne
+                  className={`${rowClass} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 md:flex md:flex-wrap md:gap-3`}
+                >
+                  <div className="min-w-0 md:flex-1">
+                    <b className="block font-medium">
+                      {tk.ticketType.name}
+                      {tk.seat ? ` · ${tk.seat.row.name}${tk.seat.label}` : ""}
+                    </b>
+                    <span className={`${captionClass} tabular-nums`}>
+                      {spaced(tk.shortCode)}
+                      {tk.checkIns[0]
+                        ? `, ${t("scannedAt", { time: formatDateTime(tk.checkIns[0].scannedAt, tz, locale, "short"), gate: tk.checkIns[0].gate ?? "" })}`
+                        : ""}
+                      {tk.voidReason ? `, ${t(`void_${tk.voidReason}`)}` : ""}
+                    </span>
+                  </div>
+                  <div className="min-w-0 max-md:col-start-1 max-md:row-start-2 md:flex-1">
+                    {tk.holderFirstName ? (
+                      <>
+                        <b className="block font-medium [overflow-wrap:anywhere]">
+                          {`${tk.holderFirstName} ${tk.holderLastName ?? ""}`.trim()}
+                        </b>
+                        <span
+                          className={`${captionClass} [overflow-wrap:anywhere]`}
+                        >
+                          {tk.holderEmail ?? t("holderRole")}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-ink-soft">{t("noHolder")}</span>
+                    )}
+                  </div>
+                  <div className="max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end md:flex-none">
+                    <TicketStatusBadge status={tk.status}>
+                      {t(`ticket_${tk.status}`)}
+                    </TicketStatusBadge>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 max-md:col-span-full max-md:-ml-3.5 md:flex-none md:justify-end [&:has(form)]:ml-0 md:[&:has(form)]:basis-full">
+                    {tk.status === "CHECKED_IN" &&
+                    can(ctx.membership, "CHECKIN_MANAGE") &&
+                    !ctx.readOnly ? (
+                      <RevertCheckIn
+                        orgSlug={orgSlug}
+                        orderId={order.id}
+                        ticketId={tk.id}
+                      />
+                    ) : null}
+                    {manage &&
+                    (tk.status === "VALID" || tk.status === "CHECKED_IN") ? (
+                      <HolderForm
+                        orgSlug={orgSlug}
+                        orderId={order.id}
+                        ticketId={tk.id}
+                        code={spaced(tk.shortCode)}
+                        firstName={tk.holderFirstName ?? ""}
+                        lastName={tk.holderLastName ?? ""}
+                      />
+                    ) : null}
+                  </div>
+                </li>
               ))}
-            </Card>
+            </ul>
+          </section>
+          {order.soldListings.length > 0 ? (
+            <section className="grid gap-4">
+              <h2 className={blockTitle}>{t("resaleTitle")}</h2>
+              <ul className={rowsClass}>
+                {order.soldListings.map((l) => (
+                  <li key={l.id} className={`${rowClass} flex items-center`}>
+                    {t(`resale_${l.status}`)},{" "}
+                    {l.priceMinor === 0 ? t("free") : money(l.priceMinor)}
+                    {l.sellerRefundMinor
+                      ? `, ${t("resaleRefunded", { amount: money(l.sellerRefundMinor) })}`
+                      : ""}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
         </>
       ) : null}
       {tab === "buyer" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="grid content-start gap-3">
-            <h2 className="text-[0.9375rem] font-semibold">{t("buyer")}</h2>
-            <p>{order.buyerEmail}</p>
-            {order.buyerPhone ? <p>{order.buyerPhone}</p> : null}
-            <p className="text-[13px] text-ink-muted">
-              {order.marketingOptIn ? t("marketingYes") : t("marketingNo")}
-            </p>
-            {manage ? (
-              <div className="flex flex-wrap gap-2">
-                <CorrectEmail
-                  orgSlug={orgSlug}
-                  orderId={order.id}
-                  email={order.buyerEmail}
-                />
-              </div>
-            ) : null}
-          </Card>
+        <>
+          <section className="grid gap-4">
+            <h2 className={blockTitle}>{t("buyer")}</h2>
+            <ul className={rowsClass}>
+              <li
+                className={`${rowClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-2`}
+              >
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {order.buyerEmail}
+                </span>
+                {manage ? (
+                  <CorrectEmail
+                    orgSlug={orgSlug}
+                    orderId={order.id}
+                    email={order.buyerEmail}
+                  />
+                ) : null}
+              </li>
+              {order.buyerPhone ? (
+                <li className={`${rowClass} flex items-center tabular-nums`}>
+                  {order.buyerPhone}
+                </li>
+              ) : null}
+              <li className={`${rowClass} flex items-center text-ink-soft`}>
+                {order.marketingOptIn ? t("marketingYes") : t("marketingNo")}
+              </li>
+            </ul>
+          </section>
           {order.flaggedAt || block ? (
-            <Card className="grid content-start gap-3">
-              <h2 className="text-[0.9375rem] font-semibold">
-                {t("blockTitle")}
-              </h2>
+            <section className="grid content-start gap-4">
+              <h2 className={blockTitle}>{t("blockTitle")}</h2>
               {order.flaggedAt ? (
-                <p className="text-[13.5px] text-danger">{t("flaggedBody")}</p>
+                <p className="text-[0.9375rem] text-danger">
+                  {t("flaggedBody")}
+                </p>
               ) : null}
               {block?.alreadyBlocked ? (
-                <p className="text-[13.5px] text-ink-body">
+                <p className="text-[0.9375rem]">
                   {t("alreadyBlocked")}{" "}
                   <Link
                     href={`/o/${orgSlug}/orders?tab=blocked`}
@@ -220,7 +260,7 @@ export default async function OrderDetailPage({
                 </p>
               ) : block ? (
                 <>
-                  <p className="text-[13.5px] text-ink-muted">
+                  <p className="max-w-[40rem] text-[0.9375rem] text-ink-soft">
                     {t("blockBuyerBody")}
                   </p>
                   <div>
@@ -239,14 +279,12 @@ export default async function OrderDetailPage({
                   </div>
                 </>
               ) : null}
-            </Card>
+            </section>
           ) : null}
           {order.answers.length > 0 ? (
-            <Card className="grid gap-2">
-              <h2 className="text-[0.9375rem] font-semibold">
-                {t("answersTitle")}
-              </h2>
-              <dl className="grid gap-2 text-sm">
+            <section className="grid gap-4">
+              <h2 className={blockTitle}>{t("answersTitle")}</h2>
+              <dl className={rowsClass}>
                 {order.answers.map((a) => {
                   const v = (a.value as { value?: unknown })?.value;
                   const ticket = a.ticketId
@@ -255,18 +293,17 @@ export default async function OrderDetailPage({
                   return (
                     <div
                       key={a.id}
-                      className="grid gap-0.5 border-t border-line pt-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+                      className={`${rowClass} grid items-center gap-x-6 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`}
                     >
-                      <dt className="text-ink-muted">
+                      <dt className="text-ink-soft">
                         {a.question.label}
                         {ticket ? (
                           <span className="tabular-nums">
-                            {" "}
-                            · {ticket.shortCode}
+                            , {spaced(ticket.shortCode)}
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="font-semibold">
+                      <dd className="font-medium [overflow-wrap:anywhere]">
                         {Array.isArray(v)
                           ? v.join(", ")
                           : typeof v === "boolean"
@@ -279,90 +316,99 @@ export default async function OrderDetailPage({
                   );
                 })}
               </dl>
-            </Card>
+            </section>
           ) : null}
-        </div>
+        </>
       ) : null}
       {tab === "payment" ? (
         <>
-          <Card className="grid content-start gap-2">
-            <h2 className="text-[0.9375rem] font-semibold">{t("payment")}</h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-              <dt className="text-ink-muted">{t("total")}</dt>
-              <dd className="text-right font-semibold tabular-nums">
-                {order.totalMinor === 0 ? t("free") : money(order.totalMinor)}
-              </dd>
+          <section className="grid gap-4">
+            <h2 className={blockTitle}>{t("payment")}</h2>
+            <dl className={rowsClass}>
+              <div className={`${rowClass} ${pair}`}>
+                <dt className="text-ink-soft">{t("total")}</dt>
+                <dd className="font-medium tabular-nums">
+                  {order.totalMinor === 0 ? t("free") : money(order.totalMinor)}
+                </dd>
+              </div>
               {order.discountMinor > 0 ? (
-                <>
-                  <dt className="text-ink-muted">
+                <div className={`${rowClass} ${pair}`}>
+                  <dt className="text-ink-soft">
                     {t("discount", { code: order.promoCode?.code ?? "" })}
                   </dt>
-                  <dd className="text-right tabular-nums">
+                  <dd className="tabular-nums">
                     −{money(order.discountMinor)}
                   </dd>
-                </>
+                </div>
               ) : null}
               {order.refundedMinor > 0 ? (
-                <>
-                  <dt className="text-ink-muted">{t("refunded")}</dt>
-                  <dd className="text-right tabular-nums">
+                <div className={`${rowClass} ${pair}`}>
+                  <dt className="text-ink-soft">{t("refunded")}</dt>
+                  <dd className="tabular-nums">
                     −{money(order.refundedMinor)}
                   </dd>
-                </>
+                </div>
               ) : null}
               {order.paymentMethodType ? (
-                <>
-                  <dt className="text-ink-muted">{t("method")}</dt>
-                  <dd className="text-right">
+                <div className={`${rowClass} ${pair}`}>
+                  <dt className="text-ink-soft">{t("method")}</dt>
+                  <dd>
                     {t.has(`method_${order.paymentMethodType}`)
                       ? t(`method_${order.paymentMethodType}`)
                       : order.paymentMethodType}
                   </dd>
-                </>
+                </div>
               ) : null}
             </dl>
-          </Card>
+          </section>
           {order.refunds.length > 0 ? (
-            <Card className="grid gap-3">
-              <h2 className="text-[0.9375rem] font-semibold">
-                {t("refundsTitle")}
-              </h2>
-              <ul className="grid gap-3">
+            <section className="grid gap-4">
+              <h2 className={blockTitle}>{t("refundsTitle")}</h2>
+              <ul className={rowsClass}>
                 {order.refunds.map((r) => (
-                  <li
-                    key={r.id}
-                    className="grid gap-2 border-t border-line pt-3"
-                  >
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold tabular-nums">
+                  <li key={r.id} className={`${rowClass} grid gap-3`}>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <b className="font-medium tabular-nums">
                         {r.amountMinor === 0 ? t("free") : money(r.amountMinor)}
-                      </span>
-                      {/* RG-REF-10 : remboursement moins les frais, demandé par l'acheteur */}
-                      {r.feesWithheldMinor > 0 ? (
-                        <span className="text-[13px] text-ink-muted tabular-nums">
-                          {t("feesWithheld", {
-                            amount: money(r.feesWithheldMinor),
-                          })}
-                        </span>
-                      ) : null}
-                      <Badge tone={REFUND_TONES[r.status]}>
+                      </b>
+                      <Badge
+                        tone={REFUND_TONES[r.status]}
+                        icon={
+                          r.status === "SUCCEEDED"
+                            ? "s-ok"
+                            : r.status === "FAILED"
+                              ? "s-ko"
+                              : r.status === "REQUESTED"
+                                ? "s-warn"
+                                : undefined
+                        }
+                        dot
+                      >
                         {t(`refund_${r.status}`)}
                       </Badge>
                       {r.isOutOfDeadline ? (
-                        <Badge tone="warning">{t("outOfDeadline")}</Badge>
+                        <Badge tone="warning" dot>
+                          {t("outOfDeadline")}
+                        </Badge>
                       ) : null}
-                      <span className="text-[13px] text-ink-muted">
-                        {t(`initiator_${r.initiator}`)} ·{" "}
-                        {t(`reason_${r.reason}`)} ·{" "}
-                        {r.items.map((i) => i.ticket.shortCode).join(", ")} ·{" "}
-                        {formatDateTime(r.createdAt, tz, locale, "short")}
-                      </span>
+                    </div>
+                    <p className={captionClass}>
+                      {t(`initiator_${r.initiator}`)}, {t(`reason_${r.reason}`)}
+                      ,{" "}
+                      {r.items
+                        .map((i) => spaced(i.ticket.shortCode))
+                        .join(", ")}
+                      , {formatDateTime(r.createdAt, tz, locale, "short")}
+                      {/* RG-REF-10 : remboursement moins les frais, demandé par l'acheteur */}
+                      {r.feesWithheldMinor > 0
+                        ? `, ${t("feesWithheld", { amount: money(r.feesWithheldMinor) })}`
+                        : ""}
                     </p>
                     {r.message ? (
-                      <p className="text-sm">« {r.message} »</p>
+                      <p className="text-[0.9375rem]">« {r.message} »</p>
                     ) : null}
                     {r.responseMessage ? (
-                      <p className="text-[13px] text-ink-muted">
+                      <p className={captionClass}>
                         {t("response", {
                           name: r.handledBy?.name ?? "",
                           message: r.responseMessage,
@@ -370,7 +416,7 @@ export default async function OrderDetailPage({
                       </p>
                     ) : null}
                     {r.failureReason ? (
-                      <p className="text-sm text-danger">
+                      <p className="text-[0.875rem] text-danger">
                         {t("failure", { reason: r.failureReason })}
                       </p>
                     ) : null}
@@ -393,84 +439,83 @@ export default async function OrderDetailPage({
                   </li>
                 ))}
               </ul>
-            </Card>
+            </section>
           ) : null}
         </>
       ) : null}
-      {tab === "options" ? (
-        <>
-          {order.options.length > 0 ? (
-            <Card className="grid gap-3">
-              <h2 className="text-[0.9375rem] font-semibold">
-                {t("optionsTitle")}
-              </h2>
-              <ul className="grid gap-1 text-sm">
-                {order.options.map((o) => (
-                  <li
-                    key={o.id}
-                    className="flex flex-wrap justify-between gap-2"
-                  >
-                    <span className="font-semibold">
-                      {o.quantity} ×{" "}
-                      {optionLineName(o.option.name, o.variantLabel)}
-                    </span>
-                    <span className="text-ink-muted">
-                      {t("optionsState", {
-                        redeemed: o.redeemed,
-                        refunded: o.refunded,
-                        left: o.quantity - o.redeemed - o.refunded,
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {refunds &&
-              (order.status === "PAID" ||
-                order.status === "PARTIALLY_REFUNDED") ? (
-                <RefundOptions
-                  orgSlug={orgSlug}
-                  orderId={order.id}
-                  currency={order.currency}
-                  closed={
-                    new Date() >= order.event.startsAt &&
-                    !order.event.optionsRefundAfterStart
-                  }
-                  options={order.options.map((o) => ({
-                    id: o.id,
-                    name: optionLineName(o.option.name, o.variantLabel),
-                    left: o.quantity - o.redeemed - o.refunded,
-                    unitPriceMinor: o.unitPriceMinor,
-                  }))}
-                />
-              ) : null}
-            </Card>
-          ) : null}
-        </>
-      ) : null}
-      {tab === "emails" ? (
-        <Card className="grid gap-2">
-          <h2 className="text-[0.9375rem] font-semibold">{t("emailsTitle")}</h2>
-          {order.emailMessages.length === 0 ? (
-            <p className="text-[13px] text-ink-muted">{t("noEmails")}</p>
-          ) : null}
-          <ul className="grid gap-1">
-            {order.emailMessages.map((m) => (
+      {tab === "options" && order.options.length > 0 ? (
+        <section className="grid gap-6">
+          <h2 className={blockTitle}>{t("optionsTitle")}</h2>
+          <ul className={rowsClass}>
+            {order.options.map((o) => (
               <li
-                key={m.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-sm"
+                key={o.id}
+                className={`${rowClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-1`}
               >
-                <span className="min-w-0 truncate">
-                  {m.subject} ·{" "}
-                  <span className="text-ink-muted">{m.toEmail}</span>
-                </span>
-                <span className="text-ink-muted">
-                  {formatDateTime(m.queuedAt, tz, locale, "short")} ·{" "}
-                  {t(`email_${m.status}`)}
+                <b className="font-medium">
+                  {o.quantity} × {optionLineName(o.option.name, o.variantLabel)}
+                </b>
+                <span className="text-[0.875rem] text-ink-soft">
+                  {t("optionsState", {
+                    redeemed: o.redeemed,
+                    refunded: o.refunded,
+                    left: o.quantity - o.redeemed - o.refunded,
+                  })}
                 </span>
               </li>
             ))}
           </ul>
-        </Card>
+          {refunds &&
+          (order.status === "PAID" || order.status === "PARTIALLY_REFUNDED") ? (
+            <RefundOptions
+              orgSlug={orgSlug}
+              orderId={order.id}
+              currency={order.currency}
+              closed={
+                new Date() >= order.event.startsAt &&
+                !order.event.optionsRefundAfterStart
+              }
+              options={order.options.map((o) => ({
+                id: o.id,
+                name: optionLineName(o.option.name, o.variantLabel),
+                left: o.quantity - o.redeemed - o.refunded,
+                unitPriceMinor: o.unitPriceMinor,
+              }))}
+            />
+          ) : null}
+        </section>
+      ) : null}
+      {tab === "emails" ? (
+        <section className="grid gap-4">
+          <h2 className={blockTitle}>{t("emailsTitle")}</h2>
+          {order.emailMessages.length === 0 ? (
+            <p className="text-[0.9375rem] text-ink-soft">{t("noEmails")}</p>
+          ) : (
+            <ul className={rowsClass}>
+              {order.emailMessages.map((m) => (
+                <li
+                  key={m.id}
+                  className={`${rowClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-1`}
+                >
+                  <div className="min-w-0">
+                    <b className="block font-medium [overflow-wrap:anywhere]">
+                      {m.subject}
+                    </b>
+                    <span
+                      className={`${captionClass} [overflow-wrap:anywhere]`}
+                    >
+                      {m.toEmail}
+                    </span>
+                  </div>
+                  <span className="text-[0.875rem] text-ink-soft">
+                    {formatDateTime(m.queuedAt, tz, locale, "short")},{" "}
+                    {t(`email_${m.status}`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       ) : null}
     </div>
   );

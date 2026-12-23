@@ -86,6 +86,45 @@ describe("titulaire d'un billet", () => {
   });
 });
 
+describe("titulaire d'un billet : le bouton nomme le billet (maquette « Léa Martin »)", () => {
+  it("avec le code : « Modifier le titulaire du billet 7HMC R2XV » ou « Ajouter un titulaire au billet … »", () => {
+    const { unmount } = render(
+      <Fr>
+        <HolderForm
+          orgSlug="club"
+          orderId="o1"
+          ticketId="tk1"
+          code="7HMC R2XV"
+          firstName="Léa"
+          lastName="Martin"
+        />
+      </Fr>,
+    );
+    const edit = screen.getByRole("button", {
+      name: t.editHolderOf!.replace("{code}", "7HMC R2XV"),
+    });
+    expect(edit.textContent).toBe(t.editHolder);
+    unmount();
+    render(
+      <Fr>
+        <HolderForm
+          orgSlug="club"
+          orderId="o1"
+          ticketId="tk2"
+          code="AJ3U HJJ3"
+          firstName=""
+          lastName=""
+        />
+      </Fr>,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: t.addHolderOf!.replace("{code}", "AJ3U HJJ3"),
+      }).textContent,
+    ).toBe(t.addHolder);
+  });
+});
+
 describe("correction de l'e-mail", () => {
   it("formulaire ouvert avec l'adresse actuelle ; « annuler » le referme sans rien envoyer", () => {
     render(
