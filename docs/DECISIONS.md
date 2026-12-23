@@ -564,6 +564,11 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   numéro de commande, au lieu de la police à chasse fixe. Dans la fenêtre, « Tarifs concernés » a l'intitulé et l'aide
   d'un champ, et les champs suivent les écarts de la charte (16 px, 24 px entre deux colonnes). Les boutons d'envoi
   restent inactifs tant que la page n'est pas active.
+- **Options d'un événement** (sans maquette) : elles prennent les formes des Tarifs, leurs voisins dans la Billetterie.
+  La rangée n'a plus que le bouton discret « ··· » de 34 px, et la rangée entière ouvre aussi la fenêtre de l'option.
+  « Retirer de la vente » et « Remettre en vente » sont dans cette fenêtre, sous un filet, comme les actions d'un tarif.
+  L'état vide a sa tuile (le sac). Les champs suivent les écarts de la charte, et les boutons d'envoi restent inactifs
+  tant que la page n'est pas active.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

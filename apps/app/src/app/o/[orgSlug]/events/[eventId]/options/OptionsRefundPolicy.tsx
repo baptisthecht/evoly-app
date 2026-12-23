@@ -5,6 +5,7 @@ import { FormError, useActionForm } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
 import { SavedNote, SwitchRow } from "@/components/ui/Controls";
 import { DialogFooter } from "@/components/ui/Dialog";
+import { useHydrated } from "@/components/useHydrated";
 import { optionsRefundPolicyAction } from "../../actions";
 
 /** RG-OPT-07 : options non retirées remboursables après le début de l'événement (désactivé par défaut). */
@@ -17,6 +18,7 @@ export function OptionsRefundPolicy({
   eventId: string;
   allowed: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("options");
   const { state, pending, formProps } = useActionForm(
     optionsRefundPolicyAction.bind(null, orgSlug, eventId),
@@ -49,7 +51,7 @@ export function OptionsRefundPolicy({
           type="submit"
           form="options-refund-form"
           variant="primary"
-          disabled={pending}
+          disabled={pending || !hydrated}
           aria-busy={pending}
         >
           {t("refundPolicySave")}

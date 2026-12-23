@@ -3363,6 +3363,7 @@
     "tablePerOrder": "Pro Bestellung",
     "tableStatus": "Status",
     "tableActions": "Aktionen",
+    "rowActions": "Option {name} verwalten",
     "tableCaption": "Optionen",
     "settings": "Einstellungen",
     "productLabel": "Produkt aus dem Shop",

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { SavedNote, SwitchRow } from "@/components/ui/Controls";
 import { DialogFooter } from "@/components/ui/Dialog";
 import { Field, Input, Select } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import {
   createOptionAction,
   optionCommandAction,
@@ -50,6 +51,7 @@ export function OptionForm({
   /** Produits de la boutique (Pro) : l'option peut en reprendre un, sur le stock partagé (RG-SHOP-13). */
   products?: ShopProductChoice[];
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("options");
   const tc = useTranslations("common");
   const action = option
@@ -86,7 +88,7 @@ export function OptionForm({
         </Field>
       ) : null}
       {product ? null : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
           <Field label={t("name")} htmlFor={`${p}-name`} error={error("name")}>
             <Input
               id={`${p}-name`}
@@ -186,7 +188,7 @@ export function OptionForm({
           type="submit"
           form={formId}
           variant="primary"
-          disabled={pending}
+          disabled={pending || !hydrated}
           aria-busy={pending}
         >
           {option ? t("save") : t("add")}
@@ -210,13 +212,19 @@ export function OptionCommand({
   command: "activate" | "deactivate";
   label: string;
 }) {
+  const hydrated = useHydrated();
   const [, action, pending] = useActionState(
     optionCommandAction.bind(null, orgSlug, eventId, optionId, command),
     null,
   );
   return (
     <form action={action} className="contents">
-      <Button type="submit" size="sm" variant="secondary" disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="secondary"
+        disabled={pending || !hydrated}
+      >
         {label}
       </Button>
     </form>

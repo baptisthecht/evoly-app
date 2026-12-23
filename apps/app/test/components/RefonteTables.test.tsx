@@ -558,10 +558,22 @@ describe("billetterie et finances", () => {
     await act(
       async () =>
         void fireEvent.click(
-          within(row).getByRole("button", { name: all.options!.edit }),
+          within(row).getByRole("button", {
+            name: all.options!.rowActions!.replace("{name}", "Vestiaire"),
+          }),
         ),
     );
     expect(screen.getByRole("dialog", { name: "Vestiaire" })).toBeTruthy();
+    // comme pour un tarif : les actions de l'option sont dans sa fenêtre, plus dans la rangée
+    expect(
+      within(screen.getByRole("dialog", { name: "Vestiaire" })).getByRole(
+        "button",
+        { name: all.options!.deactivate },
+      ),
+    ).toBeTruthy();
+    expect(
+      within(row).queryByRole("button", { name: all.options!.deactivate }),
+    ).toBeNull();
   });
 
   it("tarifs : complet, illimité, période de vente ; le nom ouvre l'édition complète", async () => {

@@ -27,8 +27,8 @@ export default async function OptionsPage({
   const t = await getTranslations("options");
   if (!hasFeature(ctx.features, "PREPAID_OPTIONS")) {
     return (
-      <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <div className="grid gap-6">
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
         <ProLocked
           orgSlug={orgSlug}
           feature="PREPAID_OPTIONS"

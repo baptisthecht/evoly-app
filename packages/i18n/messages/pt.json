@@ -3363,6 +3363,7 @@
     "tablePerOrder": "Por encomenda",
     "tableStatus": "Estado",
     "tableActions": "Ações",
+    "rowActions": "Gerir a opção {name}",
     "tableCaption": "Opções",
     "settings": "Definições",
     "productLabel": "Produto da loja",

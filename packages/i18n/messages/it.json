@@ -3363,6 +3363,7 @@
     "tablePerOrder": "Per ordine",
     "tableStatus": "Stato",
     "tableActions": "Azioni",
+    "rowActions": "Gestisci l'opzione {name}",
     "tableCaption": "Opzioni",
     "settings": "Impostazioni",
     "productLabel": "Prodotto del negozio",

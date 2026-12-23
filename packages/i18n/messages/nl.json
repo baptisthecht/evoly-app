@@ -3363,6 +3363,7 @@
     "tablePerOrder": "Per bestelling",
     "tableStatus": "Status",
     "tableActions": "Acties",
+    "rowActions": "Optie {name} beheren",
     "tableCaption": "Opties",
     "settings": "Instellingen",
     "productLabel": "Product uit de winkel",
