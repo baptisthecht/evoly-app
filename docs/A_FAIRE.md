@@ -320,6 +320,27 @@ trois relecteurs. Pas vérifié :
   l'inscription ne l'a pas).
 - **Le kit de salle** sur une vraie planche d'autocollants, en laser et en jet d'encre.
 
+## Finitions de la nouvelle charte
+
+Relevées le 23 décembre 2026 par les trois relecteurs neufs et par le dernier contrôle à l'écran ; aucune n'empêche de
+publier. Les bloquants et les constats importants de cette relecture sont corrigés.
+
+- **Espace organisateur** : au téléphone, l'onglet actif d'un événement n'est pas amené à l'écran (Apparence, Vente,
+  Jour J, Réglages) et les sous-onglets sont coupés net au bord ; « Retirer » décalé de 11 px dans l'Équipe ; à
+  l'accueil, l'avis « reliez votre compte Mollie » et la première rangée d'« À faire » disent la même chose ; deux
+  « Copier le lien » sur le Jour J ; feuille « Plus » du téléphone différente de la maquette.
+- **Commande** : au téléphone, « · déjà entré » passe sur deux lignes dans le remboursement ; « Choisissez les billets »
+  reste actif quand aucun billet n'est coché ; « Facultatif » sous le champ « Réponse à l'acheteur ».
+- **Finances** : la page interroge encore Mollie à chaque visite, alors qu'elle n'en montre plus rien (lenteur inutile).
+- **Billetterie publique** : aucune image de repli quand une photo ne se charge pas ; apostrophe droite dans les titres
+  en Young Serif et en Big Shoulders ; le nom du lieu répété quand il est aussi l'adresse ; « Total payé : Gratuit »
+  dans l'e-mail ; « Demander un remboursement » sur une commande gratuite, où il annule la place : ses mots sont à
+  revoir dans les sept langues ; liens de 20 px de haut au téléphone.
+- **Scanner et back-office** : viseur en noir pur ; « 1 présents » ; journal d'audit en codes anglais ; trois formats de
+  date ; « ajoute ta première boîte d'envoi » tutoie.
+- **Pas encore vus à l'écran** : une revente avec des annonces, une liste d'attente avec des inscrits, la fenêtre
+  d'invitation de l'Équipe, une campagne envoyée, une commande de la boutique, un paiement refusé.
+
 ## Passage à Mollie
 
 Depuis le 18 novembre 2026, Evoly encaisse avec Mollie Connect pour plateformes. Règles, historique et points à
