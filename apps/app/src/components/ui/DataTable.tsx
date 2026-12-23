@@ -10,9 +10,10 @@ import { SearchField } from "./Controls";
 /**
  * Tableau Evoly, inspiré du tableau de beUI : tri, sélection et actions groupées, en-tête qui
  * reste en haut, chiffres alignés, lignes fantômes au chargement, état vide avec son bouton.
- * Sobre (refonte A3, docs/INTERFACE.md) : la ligne sélectionnée prend le fond rose pâle et le trait rose, un
- * rectangle découpé par le tableau ; aucune animation d'entrée. Sur téléphone, chaque ligne
- * devient une carte (titre, sous-titre, pastilles, détails).
+ * Nouvelle charte (UIUX/appli-charte, « .table ») : titres de colonnes en 14 px, graisse 500, gris, sur 40 px ; cellules
+ * en 14 px, marge 8 px 16 px, un filet sous chaque rangée ; la ligne survolée en gris très clair. La ligne sélectionnée
+ * prend le fond rose pâle et le trait rose ; aucune animation d'entrée. Sur téléphone, chaque ligne devient une rangée
+ * (titre, sous-titre, pastilles, détails).
  */
 export interface TableColumn<T> {
   key: string;
@@ -168,14 +169,14 @@ export function DataTable<T>({
   // des actions groupées (« 1 commande sélectionnée », les verbes exacts, « Désélectionner »)
   const tools =
     search || toolbar ? (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         {search ? (
           <SearchField
             label={search.placeholder ?? t("search")}
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             placeholder={search.placeholder ?? t("search")}
-            className="w-full sm:w-[300px]"
+            className="w-full sm:w-[15rem]"
           />
         ) : null}
         {toolbar}
@@ -250,20 +251,20 @@ export function DataTable<T>({
       mobileLines
         ? LINES[c === titleCol ? "title" : (c.mobile ?? "hidden")]
         : MOBILE[c === titleCol ? "title" : (c.mobile ?? "meta")],
-      "min-w-0 md:table-cell md:basis-auto md:border-b md:border-line md:p-2.5 md:align-middle md:tabular-nums",
+      "min-w-0 md:table-cell md:basis-auto md:border-b md:border-line md:px-4 md:py-2 md:align-middle md:tabular-nums",
       ALIGN[c.align ?? "left"],
       c.align === "right" && "tabular-nums",
       c.className,
     );
   return (
-    <div className="grid gap-3.5">
+    <div className="grid gap-6">
       {tools}
       {bar}
       <div className="md:overflow-x-auto">
         <table
           role="table"
           aria-label={caption}
-          className="block w-full border-collapse text-ink md:table"
+          className="block w-full border-collapse text-ink md:table md:text-[0.875rem] md:leading-[1.4]"
         >
           <colgroup>
             {selectable ? <col style={{ width: "34px" }} /> : null}
@@ -276,14 +277,14 @@ export function DataTable<T>({
           </colgroup>
           <thead
             role="rowgroup"
-            className="sr-only md:not-sr-only md:sticky md:top-0 md:z-[1] md:table-header-group md:bg-surface-raised"
+            className="sr-only md:not-sr-only md:sticky md:top-0 md:z-[1] md:table-header-group md:bg-surface"
           >
             <tr role="row">
               {selectable ? (
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-line py-[7px] pr-0 pl-2.5 text-left text-[12.5px] leading-[normal]"
+                  className="h-10 border-b border-line pr-0 pl-4 text-left"
                 >
                   <input
                     type="checkbox"
@@ -312,7 +313,7 @@ export function DataTable<T>({
                         : undefined
                     }
                     className={cn(
-                      "border-b border-line px-2.5 py-[7px] text-[12.5px] leading-[normal] font-medium whitespace-nowrap text-ink-muted",
+                      "h-10 border-b border-line px-4 font-medium whitespace-nowrap text-ink-soft",
                       ALIGN[c.align ?? "left"],
                     )}
                   >
@@ -363,7 +364,7 @@ export function DataTable<T>({
                     key={`fantome-${i}`}
                     role="row"
                     aria-hidden="true"
-                    className="block h-20 rounded-[var(--r-panel)] bg-surface-sunken md:table-row md:h-[41px] md:rounded-none md:bg-transparent"
+                    className="block h-20 rounded-[var(--r-panel)] bg-surface-sunken md:table-row md:h-14 md:rounded-none md:bg-transparent"
                   >
                     {selectable ? (
                       <td
@@ -375,7 +376,7 @@ export function DataTable<T>({
                       <td
                         key={c.key}
                         role="cell"
-                        className="hidden border-b border-line p-2.5 md:table-cell"
+                        className="hidden border-b border-line px-4 py-2 md:table-cell"
                       >
                         <span
                           className={cn(
@@ -416,7 +417,7 @@ export function DataTable<T>({
                     mobileLines
                       ? "group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-line py-3 data-[selected]:bg-highlight-soft"
                       : "group relative flex flex-wrap items-start gap-x-3 gap-y-1.5 border-b border-line py-3 data-[selected]:bg-highlight-soft",
-                    "md:table-row md:border-0 md:bg-transparent md:p-0 md:transition-colors md:hover:bg-surface-hover md:data-[selected]:bg-highlight-soft",
+                    "md:table-row md:border-0 md:bg-transparent md:p-0 md:transition-colors md:duration-[var(--motion-base)] md:hover:bg-[var(--row-hover)] md:data-[selected]:bg-highlight-soft",
                     (href || onRowClick) && "cursor-pointer",
                   )}
                 >
@@ -424,7 +425,7 @@ export function DataTable<T>({
                     <td
                       role="cell"
                       className={cn(
-                        "relative order-0 md:table-cell md:border-b md:border-line md:py-2.5 md:pr-0 md:pl-2.5 md:align-middle",
+                        "relative order-0 md:table-cell md:border-b md:border-line md:py-2 md:pr-0 md:pl-4 md:align-middle",
                         mobileLines && "max-md:hidden",
                       )}
                     >

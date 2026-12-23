@@ -617,15 +617,15 @@ describe("billetterie et finances", () => {
       />,
     );
     const rows = within(table()).getAllByRole("row").slice(1);
-    // refonte A3 (maquette « Tarifs ») : le nom et les places, le prix, les ventes sur leur jauge, la période, le
-    // statut ; les paliers sont dans la fenêtre du tarif, qui s'ouvre d'un clic sur son nom
+    // nouvelle charte (maquette « Tarifs ») : le nom et les places, le prix, les ventes sur leur jauge, la période, le
+    // statut, puis « ··· » ; les paliers sont dans la fenêtre du tarif, qui s'ouvre d'un clic sur son nom ou sur « ··· »
     expect(rows[0]!.textContent).toContain(all.tickets!.tableSoldOut);
     expect(rows[1]!.textContent).toContain(all.tickets!.unlimited);
     expect(rows[1]!.textContent).toContain(all.tickets!.tableAlways);
     await act(
       async () =>
         void fireEvent.click(
-          within(rows[0]!).getByRole("button", { name: /Adulte/ }),
+          within(rows[0]!).getByRole("button", { name: /^Adulte/ }),
         ),
     );
     expect(
@@ -633,6 +633,21 @@ describe("billetterie et finances", () => {
         new RegExp(all.tickets!.name!),
       ),
     ).toBeTruthy();
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Adulte" })).getByRole(
+        "button",
+        { name: all.common!.close },
+      ),
+    );
+    await act(
+      async () =>
+        void fireEvent.click(
+          within(rows[1]!).getByRole("button", {
+            name: all.tickets!.rowActions!.replace("{name}", "Enfant"),
+          }),
+        ),
+    );
+    expect(screen.getByRole("dialog", { name: "Enfant" })).toBeTruthy();
   });
 
   it("finances : remboursements en rouge doux, net en vert, ni commission ni frais bancaires, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {

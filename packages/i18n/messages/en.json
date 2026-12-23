@@ -422,7 +422,7 @@
     "waitlistLine": "{name}: {people, plural, one {# person} other {# people}}, {places, plural, one {# place wanted} other {# places wanted}}",
     "waitlistExport": "Export the list (CSV)",
     "maxPerBuyer": "Per person",
-    "maxPerBuyerHint": "Across all orders. Empty: no limit for this ticket type.",
+    "maxPerBuyerHint": "Across all orders. No limit while the switch is off.",
     "waitlistEmptyTitle": "Nobody is waiting for a seat",
     "waitlistEmptyBody": "When a ticket type sells out, people who join the waitlist appear here.",
     "tableTicketType": "Ticket type",
@@ -440,11 +440,6 @@
     "limitPerBuyer": "Limit per person",
     "perBuyerSuffix": "tickets at most per buyer",
     "perBuyerLabel": "Maximum tickets per buyer",
-    "example": "Buyers will see “{label}”{window}.",
-    "exampleRange": ", on sale from {from} to {to}",
-    "exampleDay": ", on sale on {day} from {from} to {to}",
-    "exampleFrom": ", on sale from {from}",
-    "exampleUntil": ", on sale until {to}",
     "exampleFees": "Service fees included, you receive about {net} per ticket.",
     "exampleFree": "Free ticket, no commission or fees.",
     "create": "Create ticket type",
@@ -453,8 +448,10 @@
     "windowFrom": "from {from}",
     "windowUntil": "until {to}",
     "editTicketType": "Edit ticket type {name}",
-    "exampleSameDay": ", on sale on the day from {from} to {to}",
-    "exampleFeesShort": "Service fees included."
+    "exampleFeesShort": "Service fees included.",
+    "namePlaceholder": "For example “Standard”",
+    "rowActions": "Manage the {name} ticket type",
+    "actionsColumn": "Actions"
   },
   "checkout": {
     "tickets": "Tickets",

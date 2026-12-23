@@ -2,12 +2,14 @@
 
 import { type InputHTMLAttributes, useState } from "react";
 import { Input } from "./Field";
+import { Picto } from "./Picto";
 import { cn } from "./cn";
 
 /**
- * Date et heure (refonte A3, maquettes UIUX/) : au repos, le champ montre « 21 nov. 2026, 19:00 » dans la langue de
- * l'interface, sans l'icône du navigateur ; un clic ouvre le calendrier du navigateur et la saisie native (clavier,
- * lecteurs d'écran) reprend la main tant que le champ a le focus.
+ * Date et heure (nouvelle charte, UIUX/appli-charte « Nouveau tarif ») : le calendrier gris à gauche, 16 px du bord, le
+ * texte 12 px après lui ; au repos, le champ montre « 21 nov. 2026, 19:00 » dans la langue de l'interface, sans l'icône
+ * du navigateur ; un clic ouvre le calendrier du navigateur et la saisie native (clavier, lecteurs d'écran) reprend la
+ * main tant que le champ a le focus.
  */
 export function DateTimeField({
   value: controlled,
@@ -36,6 +38,10 @@ export function DateTimeField({
   const shown = value ? formatLocal(value, locale) : (placeholder ?? "");
   return (
     <div className="relative">
+      <Picto
+        name="i-cal"
+        className="pointer-events-none absolute top-1/2 left-[calc(var(--field-px)+var(--field-border))] z-10 size-5 -translate-y-1/2 text-ink-soft"
+      />
       <Input
         {...rest}
         type="datetime-local"
@@ -57,7 +63,7 @@ export function DateTimeField({
           onClick?.(e);
         }}
         className={cn(
-          "[&::-webkit-calendar-picker-indicator]:hidden",
+          "pl-12 [&::-webkit-calendar-picker-indicator]:hidden",
           // au repos, jamais le « jj/mm/aaaa » du navigateur : la date mise en forme, le texte gris, ou rien
           !editing && "text-transparent",
           className,
@@ -67,7 +73,7 @@ export function DateTimeField({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-[calc(var(--field-px)+var(--field-border))] flex items-center text-[length:var(--field-text)]",
+            "pointer-events-none absolute inset-y-0 left-[calc(3rem+var(--field-border))] flex items-center text-[length:var(--field-text)]",
             value ? "text-ink" : "text-[var(--placeholder)]",
           )}
         >

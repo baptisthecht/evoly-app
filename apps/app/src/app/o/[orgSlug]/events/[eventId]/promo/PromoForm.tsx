@@ -38,7 +38,8 @@ export function PromoForm({
   // « Tarifs ») : le bouton à droite des onglets en boutons (BarActions), les boutons de la fenêtre dans son pied
   return (
     <BarActions>
-      <Button type="button" variant="primary" onClick={() => setOpen(true)}>
+      {/* maquette « Tarifs » : le bouton secondaire, « Copier le lien » est le principal */}
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
         <PlusIcon />
         {t("new")}
       </Button>

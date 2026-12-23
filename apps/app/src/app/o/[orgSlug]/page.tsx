@@ -105,7 +105,8 @@ export default async function OrgHome({
 
   // 48 px entre les blocs sur ordinateur, 16 au téléphone (maquette)
   return (
-    <div className="grid gap-4 sm:gap-8 lg:gap-12">
+    // au téléphone, 32 px sous le titre (12 px de la page et 20 ici), comme la maquette
+    <div className="grid gap-4 max-lg:pt-5 sm:gap-8 lg:gap-12">
       <MollieBanner ctx={ctx} />
 
       <StatRow

@@ -331,10 +331,11 @@ export function QuestionsManager({
               {t("export")}
             </a>
           ) : null}
+          {/* maquette « Tarifs » : le bouton secondaire, « Copier le lien » est le principal */}
           {!readOnly ? (
             <Button
               type="button"
-              variant="primary"
+              variant="secondary"
               onClick={() => setEditing("new")}
             >
               <PlusIcon />

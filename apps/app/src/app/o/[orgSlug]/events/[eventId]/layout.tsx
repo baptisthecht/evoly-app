@@ -18,8 +18,8 @@ export default async function EventLayout({
   const data = await eventHeaderData(orgSlug, eventId);
   if (!data) notFound();
   return (
-    // sur téléphone, 14 px sous les onglets (maquette « Sur téléphone ») ; 12 px ailleurs
-    <div className="grid gap-x-3 gap-y-6 max-lg:pt-0.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:[&>:not([data-bar]):not([data-subtabs])]:col-span-2">
+    // sur téléphone, 24 px sous les onglets (maquette « Sur téléphone » : 12 px de la page et 12 ici)
+    <div className="grid gap-x-3 gap-y-6 max-lg:pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:[&>:not([data-bar]):not([data-subtabs])]:col-span-2">
       <EventSubTabs tabs={data.tabs} hidden={data.hidden} />
       {children}
     </div>

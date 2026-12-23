@@ -76,7 +76,8 @@ export function Field({
       })
     : children;
   return (
-    <div className="grid content-start gap-1.5">
+    // nouvelle charte (« .field ») : 8 px entre le libellé et le champ
+    <div className="grid content-start gap-2">
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={htmlFor}
@@ -124,12 +125,31 @@ export function Input({
   className,
   invalid,
   icon,
+  suffix,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & {
   invalid?: boolean;
   ref?: Ref<HTMLInputElement>;
   icon?: FieldIconName;
+  /** Unité dans le champ, à droite (« € » d'un prix, maquette « .affix ») : en gris, 16 px du bord. */
+  suffix?: string;
 }) {
+  if (suffix)
+    return (
+      <div className="relative">
+        <input
+          className={cn(control, "pr-10", className)}
+          aria-invalid={invalid || undefined}
+          {...rest}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[length:var(--field-text)] text-ink-soft"
+        >
+          {suffix}
+        </span>
+      </div>
+    );
   if (!icon)
     return (
       <input

@@ -12,19 +12,18 @@ export function NewTicketType({
   orgSlug,
   eventId,
   terms,
-  eventDay,
 }: {
   orgSlug: string;
   eventId: string;
   terms: FeeTerms;
-  eventDay?: string;
 }) {
   const t = useTranslations("tickets");
   const [open, setOpen] = useState(false);
   // nouveau tarif : dans une fenêtre
   return (
     <>
-      <Button type="button" variant="primary" onClick={() => setOpen(true)}>
+      {/* maquette « Tarifs » : le bouton secondaire, à droite du choix des pages */}
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
         <PlusIcon />
         {t("newTicketType")}
       </Button>
@@ -38,7 +37,6 @@ export function NewTicketType({
           eventId={eventId}
           row={null}
           terms={terms}
-          eventDay={eventDay}
           onDone={() => setOpen(false)}
         />
       </Dialog>

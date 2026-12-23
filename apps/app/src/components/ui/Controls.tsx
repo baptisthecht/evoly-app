@@ -161,15 +161,15 @@ export function SettingsRow({
 /** Choix segmenté (« .segmented » de la charte, boutons radio) : le cadre gris et l'option choisie sur le fond, en
  * demi-gras, 28 px de haut. */
 export const segClass =
-  "evoly-corner inline-flex gap-0.5 rounded-[0.75rem] bg-surface-sunken p-[0.1875rem]";
+  "evoly-corner inline-flex gap-0.5 rounded-[999px] bg-surface-sunken p-[0.1875rem]";
 export const segItemClass =
-  "evoly-corner flex min-h-[1.75rem] cursor-pointer items-center rounded-[0.75rem] px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink " +
+  "evoly-corner flex min-h-[1.75rem] cursor-pointer items-center rounded-[999px] px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink " +
   "has-[:checked]:bg-[var(--seg-on)] has-[:checked]:font-semibold has-[:checked]:text-ink has-[:checked]:shadow-[var(--seg-shadow)] " +
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[var(--focus-ring)]";
 
 /** Une option du choix segmenté en lien (une période dans l'adresse) : choisie, elle porte aria-current. */
 export const segLinkClass =
-  "evoly-corner flex min-h-[1.75rem] items-center rounded-[0.75rem] px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink " +
+  "evoly-corner flex min-h-[1.75rem] items-center rounded-[999px] px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink " +
   "aria-[current=true]:bg-[var(--seg-on)] aria-[current=true]:font-semibold aria-[current=true]:text-ink aria-[current=true]:shadow-[var(--seg-shadow)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)]";
 

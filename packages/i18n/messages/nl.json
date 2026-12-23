@@ -1223,7 +1223,7 @@
     "waitlistLine": "{name}: {people, plural, one {# persoon} other {# personen}}, {places, plural, one {# gevraagde plaats} other {# gevraagde plaatsen}}",
     "waitlistExport": "Lijst exporteren (CSV)",
     "maxPerBuyer": "Per persoon",
-    "maxPerBuyerHint": "Alle bestellingen samen. Leeg: geen limiet voor dit tarief.",
+    "maxPerBuyerHint": "Over alle bestellingen samen. Geen limiet zolang de schakelaar uit staat.",
     "waitlistEmptyTitle": "Niemand wacht op een plaats",
     "waitlistEmptyBody": "Als een tarief uitverkocht is, verschijnen hier de mensen die zich op de wachtlijst zetten.",
     "tableTicketType": "Tarief",
@@ -1241,11 +1241,6 @@
     "limitPerBuyer": "Per persoon beperken",
     "perBuyerSuffix": "tickets maximaal per koper",
     "perBuyerLabel": "Maximaal aantal tickets per koper",
-    "example": "Kopers zien ‘{label}’{window}.",
-    "exampleRange": ", te koop van {from} tot {to}",
-    "exampleDay": ", te koop op {day} van {from} tot {to}",
-    "exampleFrom": ", te koop vanaf {from}",
-    "exampleUntil": ", te koop tot {to}",
     "exampleFees": "Servicekosten inbegrepen, u ontvangt ongeveer {net} per ticket.",
     "exampleFree": "Gratis ticket, zonder commissie of kosten.",
     "create": "Tarief aanmaken",
@@ -1254,8 +1249,10 @@
     "windowFrom": "vanaf {from}",
     "windowUntil": "tot {to}",
     "editTicketType": "Tarief {name} bewerken",
-    "exampleSameDay": ", te koop op de dag zelf van {from} tot {to}",
-    "exampleFeesShort": "Servicekosten inbegrepen."
+    "exampleFeesShort": "Servicekosten inbegrepen.",
+    "namePlaceholder": "Bijvoorbeeld „Normaal”",
+    "rowActions": "Ticketsoort {name} beheren",
+    "actionsColumn": "Acties"
   },
   "plans": {
     "free": "Free",

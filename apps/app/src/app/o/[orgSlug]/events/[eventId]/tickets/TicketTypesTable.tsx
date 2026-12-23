@@ -9,11 +9,12 @@ import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
 import { SUP } from "@/components/ui/DateTimeField";
 import { Gauge } from "@/components/ui/Gauge";
+import { Picto } from "@/components/ui/Picto";
 import { TicketTypeEditPanel, type TicketTypeRow } from "./TicketTypeEditor";
 
-/** « 15 oct. », « 1er oct. » (le premier du mois en ordinal, en français). */
+/** « 15 octobre », « 1er décembre » (le premier du mois en ordinal, en français), comme la maquette. */
 const dayMonth = (local: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
+  new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" })
     .formatToParts(new Date(local))
     .map((p) =>
       p.type === "day" && locale === "fr" && p.value === "1" ? "1er" : p.value,
@@ -28,16 +29,16 @@ const dayOnly = (local: string, locale: string) => {
 const sameMonth = (a: string, b: string) => a.slice(0, 7) === b.slice(0, 7);
 
 /**
- * Billetterie, tarifs (refonte A3, maquette UIUX/pages-a3.html) : le tableau dans l'ordre de la billetterie ; le nom et
- * les places, le prix, les ventes sur leur jauge (verte au complet), la période de vente, le statut. Un clic sur la ligne
- * ouvre le tarif dans une fenêtre (paliers, ordre, pause et archivage compris).
+ * Billetterie, tarifs (nouvelle charte, UIUX/appli-charte « Tarifs ») : le tableau dans l'ordre de la billetterie ; le nom
+ * et les places, le prix, les ventes sur leur jauge fine (verte au complet), la période de vente, le statut (« Épuisé »
+ * avec sa pastille pleine), puis le bouton « ··· ». Un clic sur le nom, la ligne ou « ··· » ouvre le tarif dans une
+ * fenêtre (paliers, ordre, pause et archivage compris).
  */
 export function TicketTypesTable({
   rows,
   orgSlug,
   eventId,
   terms,
-  eventDay,
   currency,
   tiersEnabled,
   tiersLocked,
@@ -47,7 +48,6 @@ export function TicketTypesTable({
   orgSlug: string;
   eventId: string;
   terms: FeeTerms;
-  eventDay?: string;
   currency: string;
   tiersEnabled: boolean;
   tiersLocked: boolean;
@@ -59,9 +59,12 @@ export function TicketTypesTable({
   const current = rows.find((r) => r.id === editing) ?? null;
   const full = (r: TicketTypeRow) =>
     !!r.quantity && r.quantitySold >= Number(r.quantity);
-  const status = (r: TicketTypeRow): { label: string; tone: BadgeTone } =>
-    r.status === "ACTIVE" && full(r)
-      ? { label: t("tableSoldOut"), tone: "success" }
+  const status = (
+    r: TicketTypeRow,
+  ): { label: string; tone: BadgeTone; soldOut?: boolean } =>
+    // maquette : un tarif complet (vendu jusqu'au bout ou marqué complet) est « Épuisé », avec la pastille pleine
+    r.status === "SOLD_OUT" || (r.status === "ACTIVE" && full(r))
+      ? { label: t("tableSoldOut"), tone: "success", soldOut: true }
       : {
           label: t(`status_${r.status}`),
           tone:
@@ -90,15 +93,14 @@ export function TicketTypesTable({
       mobile: "title",
       cell: (r) => (
         <>
-          <b className="font-semibold">{r.name}</b>
+          <span className="font-medium">{r.name}</span>
           {r.visibility !== "VISIBLE" ? (
             <>
               {" "}
               <Badge>{t(`visibility_${r.visibility}`)}</Badge>
             </>
           ) : null}
-          <br />
-          <small className="text-[12.5px] text-ink-muted">
+          <span className="block font-normal text-ink-soft">
             {[
               r.quantity
                 ? t("places", { count: Number(r.quantity) })
@@ -107,7 +109,7 @@ export function TicketTypesTable({
             ]
               .filter(Boolean)
               .join(", ")}
-          </small>
+          </span>
         </>
       ),
     },
@@ -124,20 +126,21 @@ export function TicketTypesTable({
     {
       key: "sold",
       header: t("tableSold"),
-      width: "240px",
+      // maquette (« .gcell ») : « 120 sur 120 », puis la jauge fine 8 px plus bas, sur 13rem au moins
       cell: (r) =>
         r.quantity ? (
-          <>
-            <div className="mb-[5px] text-[13px]">
+          <div className="grid min-w-[13rem] gap-2">
+            <span>
               {t("soldOf", { sold: r.quantitySold, total: Number(r.quantity) })}
-            </div>
+            </span>
             <Gauge
+              thin
               ratio={r.quantitySold / Math.max(1, Number(r.quantity))}
               tone={full(r) ? "success" : "ink"}
             />
-          </>
+          </div>
         ) : (
-          <span className="text-[13px]">{r.quantitySold}</span>
+          <span>{r.quantitySold}</span>
         ),
     },
     {
@@ -164,13 +167,39 @@ export function TicketTypesTable({
       mobile: "badge",
       cell: (r) => {
         const s = status(r);
-        return (
+        return s.soldOut ? (
+          <Badge tone={s.tone} icon="s-ok">
+            {s.label}
+          </Badge>
+        ) : (
           <Badge tone={s.tone} dot>
             {s.label}
           </Badge>
         );
       },
     },
+    ...(manage
+      ? [
+          {
+            key: "actions",
+            header: <span className="sr-only">{t("actionsColumn")}</span>,
+            width: "3.125rem",
+            mobile: "hidden" as const,
+            className: "md:pl-0",
+            // maquette : le bouton discret « ··· » de 34 px ; il ouvre la fenêtre du tarif, où sont ses actions
+            cell: (r: TicketTypeRow) => (
+              <button
+                type="button"
+                onClick={() => setEditing(r.id)}
+                aria-label={t("rowActions", { name: r.name })}
+                className="evoly-corner grid size-[var(--h-s)] place-items-center rounded-[var(--btn-r-sm)] text-ink transition-colors duration-[var(--motion-base)] hover:bg-[var(--wash)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <Picto name="i-more" className="size-5" />
+              </button>
+            ),
+          },
+        ]
+      : []),
   ];
   return (
     <>
@@ -193,7 +222,6 @@ export function TicketTypesTable({
             eventId={eventId}
             row={current}
             terms={terms}
-            eventDay={eventDay}
             tiersEnabled={tiersEnabled}
             tiersLocked={tiersLocked}
             onDone={() => setEditing(null)}

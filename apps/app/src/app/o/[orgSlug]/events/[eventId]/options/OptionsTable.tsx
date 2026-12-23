@@ -185,9 +185,10 @@ export function OptionsTable({
           >
             {t("settings")}
           </Button>
+          {/* maquette « Tarifs » : le bouton secondaire, « Copier le lien » est le principal */}
           <Button
             type="button"
-            variant="primary"
+            variant="secondary"
             onClick={() => setDialog("new")}
           >
             <PlusIcon />

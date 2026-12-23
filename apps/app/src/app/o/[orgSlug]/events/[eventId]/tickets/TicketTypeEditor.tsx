@@ -1,6 +1,6 @@
 "use client";
 
-import { parseMajorToMinor, type FeeTerms } from "@evoly/core";
+import type { FeeTerms } from "@evoly/core";
 import { formatMoney, type Locale } from "@evoly/i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { FormError, useActionForm, useFieldError } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
 import { Badge, Card } from "@/components/ui/Card";
 import { Field, Input, Select } from "@/components/ui/Field";
-import { ExampleNote, SwitchRow } from "@/components/ui/Controls";
+import { SwitchRow } from "@/components/ui/Controls";
 import { DialogFooter } from "@/components/ui/Dialog";
 import { DateTimeField } from "@/components/ui/DateTimeField";
 import { saveTicketTypeAction, ticketCommandAction } from "../../actions";
@@ -87,15 +87,12 @@ export function TicketTypeForm({
   eventId,
   row,
   terms,
-  eventDay,
   onDone,
 }: {
   orgSlug: string;
   eventId: string;
   row: TicketTypeRow | null;
   terms: FeeTerms;
-  /** Jour de l'événement (AAAA-MM-JJ, heure locale) : « en vente le soir même ». */
-  eventDay?: string;
   onDone?: () => void;
 }) {
   const t = useTranslations("tickets");
@@ -117,46 +114,6 @@ export function TicketTypeForm({
   useEffect(() => {
     if (state?.ok) onDone?.();
   }, [state, onDone]);
-  const minor = parseMajorToMinor(price);
-  const money = (v: number) => formatMoney(v, terms.currency, locale);
-  // « 1er oct. » en français, comme le champ de date (formatShortDate de @evoly/i18n)
-  const day = (local: string) =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
-      .formatToParts(new Date(local))
-      .map((p) =>
-        p.type === "day" && locale.startsWith("fr") && p.value === "1"
-          ? "1er"
-          : p.value,
-      )
-      .join("");
-  const time = (local: string) =>
-    new Intl.DateTimeFormat(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(local));
-  const when = (local: string) => `${day(local)}, ${time(local)}`;
-  const window =
-    start && end
-      ? start.slice(0, 10) === end.slice(0, 10)
-        ? start.slice(0, 10) === eventDay
-          ? t("exampleSameDay", { from: time(start), to: time(end) })
-          : t("exampleDay", {
-              day: day(start),
-              from: time(start),
-              to: time(end),
-            })
-        : t("exampleRange", { from: when(start), to: when(end) })
-      : start
-        ? t("exampleFrom", { from: when(start) })
-        : end
-          ? t("exampleUntil", { to: when(end) })
-          : "";
-  const label = [
-    name.trim() || t("name"),
-    minor == null ? null : minor === 0 ? t("free") : money(minor),
-  ]
-    .filter(Boolean)
-    .join(", ");
   return (
     <form {...formProps} id={formId} className="grid gap-4" noValidate>
       <FormError state={state} />
@@ -169,20 +126,22 @@ export function TicketTypeForm({
           maxLength={60}
           required
           data-autofocus
+          placeholder={t("namePlaceholder")}
         />
       </Field>
-      {/* comme à la création de l'événement : saisir le prix payé par l'acheteur, ou le montant que l'organisateur touche */}
-      <PriceFields
-        id={`price-${key}`}
-        name="price"
-        label={t("price")}
-        hint={row?.priceLocked ? t("priceLocked") : undefined}
-        error={error("price")}
-        price={price}
-        onPrice={setPrice}
-        locked={!!row?.priceLocked}
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
+      {/* maquette « Nouveau tarif » : le prix (avec sa devise) et le nombre de places côte à côte, 24 px entre eux */}
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <PriceFields
+          id={`price-${key}`}
+          name="price"
+          label={t("price")}
+          hint={row?.priceLocked ? t("priceLocked") : undefined}
+          error={error("price")}
+          price={price}
+          onPrice={setPrice}
+          locked={!!row?.priceLocked}
+          suffix={currencySymbol(terms.currency, locale)}
+        />
         <Field
           label={t("quantity")}
           htmlFor={`quantity-${key}`}
@@ -199,7 +158,7 @@ export function TicketTypeForm({
           />
         </Field>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Field label={t("salesStart")} htmlFor={`ss-${key}`}>
           <DateTimeField
             id={`ss-${key}`}
@@ -219,25 +178,18 @@ export function TicketTypeForm({
           />
         </Field>
       </div>
-      <div className="flex items-start gap-3">
-        <input
-          id={`limit-${key}`}
-          type="checkbox"
-          role="switch"
-          checked={limit}
-          onChange={(e) => setLimit(e.target.checked)}
-          aria-describedby={`limit-${key}-hint`}
-        />
+      {/* maquette : le libellé et son aide à gauche, l'interrupteur à droite, 24 px entre eux */}
+      <div className="flex items-center justify-between gap-6">
         <span className="min-w-0">
           <label
             htmlFor={`limit-${key}`}
-            className="block cursor-pointer text-[14px] font-medium"
+            className="block cursor-pointer text-[1rem] leading-[1.5] font-medium"
           >
             {t("limitPerBuyer")}
           </label>
           <small
             id={`limit-${key}-hint`}
-            className="text-[12.5px] text-ink-muted"
+            className="mt-0.5 block text-[0.875rem] leading-[1.5] text-ink-soft"
           >
             {limit ? (
               <>
@@ -250,7 +202,7 @@ export function TicketTypeForm({
                   value={perBuyer}
                   onChange={(e) => setPerBuyer(e.target.value)}
                   aria-label={t("perBuyerLabel")}
-                  className="h-[1.2em] min-w-[1ch] bg-transparent p-0 align-baseline text-[12.5px] leading-none text-ink-muted [appearance:textfield] [field-sizing:content] hover:shadow-[inset_0_-1px_0_var(--line-strong)] focus:text-ink focus:shadow-[inset_0_-1px_0_var(--ink-strong)] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="h-[1.2em] min-w-[1ch] bg-transparent p-0 align-baseline text-[0.875rem] leading-none text-ink-soft [appearance:textfield] [field-sizing:content] hover:shadow-[inset_0_-1px_0_var(--line-strong)] focus:text-ink focus:shadow-[inset_0_-1px_0_var(--ink-strong)] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
                 />{" "}
                 {t("perBuyerSuffix")}
               </>
@@ -262,13 +214,21 @@ export function TicketTypeForm({
             )}
           </small>
           {error("maxPerBuyer") ? (
-            <small role="alert" className="block text-[12.5px] text-danger">
+            <small role="alert" className="block text-[0.875rem] text-danger">
               {error("maxPerBuyer")}
             </small>
           ) : null}
         </span>
+        <input
+          id={`limit-${key}`}
+          type="checkbox"
+          role="switch"
+          checked={limit}
+          onChange={(e) => setLimit(e.target.checked)}
+          aria-describedby={`limit-${key}-hint`}
+          className="shrink-0"
+        />
       </div>
-      <ExampleNote>{t("example", { label, window })}</ExampleNote>
       {/* les réglages plus rares (absents de la maquette) : dépliés depuis « Plus d'options », dans le pied de la fenêtre */}
       {more ? (
         <div className="grid gap-4 border-t border-line pt-4">
@@ -373,22 +333,13 @@ export function TicketTypeForm({
         </>
       )}
       <DialogFooter>
+        {/* maquette : « Plus d'options » en lien souligné (« .link »), à gauche du pied */}
         <button
           type="button"
           onClick={() => setMore((m) => !m)}
           aria-expanded={more}
-          className="mr-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+          className="mr-auto text-[0.875rem] leading-[1.45] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className={more ? "size-3.5 rotate-90" : "size-3.5"}
-          >
-            <path d="m9 6 6 6-6 6" />
-          </svg>
           {t("moreOptions")}
         </button>
         {onDone ? (
@@ -532,13 +483,11 @@ export function TicketTypeEditPanel({
   tiersLocked,
   onDone,
   position,
-  eventDay,
 }: {
   orgSlug: string;
   eventId: string;
   row: TicketTypeRow;
   terms: FeeTerms;
-  eventDay?: string;
   tiersEnabled: boolean;
   tiersLocked: boolean;
   onDone: () => void;
@@ -553,7 +502,6 @@ export function TicketTypeEditPanel({
         eventId={eventId}
         row={row}
         terms={terms}
-        eventDay={eventDay}
         onDone={onDone}
       />
       <TiersEditor

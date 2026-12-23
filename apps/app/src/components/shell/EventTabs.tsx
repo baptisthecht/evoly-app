@@ -85,19 +85,21 @@ export function EventSubTabs({
       />
       {toAdd.length ? (
         <details className="relative">
-          <summary className="inline-flex h-[34px] cursor-pointer list-none items-center gap-[7px] rounded-[8px] border border-dashed border-line-strong px-[13px] text-[13.5px] text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            <PlusIcon className="size-[15px] shrink-0" />
+          <summary className="evoly-corner inline-flex h-[var(--h-m)] cursor-pointer list-none items-center gap-2 rounded-[999px] border border-dashed border-line-strong px-4 text-[0.875rem] font-medium text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink [&::-webkit-details-marker]:hidden">
+            <PlusIcon className="size-[1.125rem] shrink-0" />
             {t("addFeature")}
           </summary>
-          <ul className="absolute z-20 mt-1.5 grid w-72 gap-px rounded-[10px] bg-surface-raised p-1.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.35)] ring-1 ring-line">
+          <ul className="evoly-corner absolute z-20 mt-1 grid w-72 gap-px rounded-[var(--r-md)] bg-surface-raised p-1.5 shadow-[var(--shadow-float)] ring-1 ring-line">
             {toAdd.map((h) => (
               <li key={h.key}>
                 <Link
                   href={h.href}
-                  className="grid rounded-[7px] px-2 py-1.5 hover:bg-surface-hover"
+                  className="evoly-corner grid rounded-[var(--r-sm)] px-2.5 py-2 hover:bg-surface-hover"
                 >
-                  <span className="text-[13.5px] font-medium">{h.label}</span>
-                  <span className="text-[12.5px] text-ink-muted">{h.hint}</span>
+                  <span className="text-[0.875rem] font-medium">{h.label}</span>
+                  <span className="text-[0.8125rem] text-ink-soft">
+                    {h.hint}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -116,7 +118,7 @@ export function BarActions({ children }: { children: ReactNode }) {
   return (
     <div
       data-bar=""
-      className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:row-start-1 sm:justify-self-end"
+      className="flex flex-wrap items-center gap-3 sm:col-start-2 sm:row-start-1 sm:justify-self-end"
     >
       {children}
     </div>

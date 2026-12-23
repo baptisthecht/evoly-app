@@ -26,13 +26,14 @@ export function ButtonTabs({
     items
       .filter((i) => pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href;
-  // refonte A3 (maquettes UIUX/, « .seg ») : fond gris, arrondi 9 px, 3 px de marge ; onglets de 13 px (5 px sur 12 px),
-  // l'actif sur blanc en demi-gras avec une ombre fine ; le compteur en gris, après une espace
+  // nouvelle charte (UIUX/appli-charte, « .segmented.is-m ») : une pilule grise de 42 px, 3 px de marge et 2 px entre les
+  // options ; options de 36 px, 16 px de marge, 14 px en graisse 500 ; l'active sur blanc, en graisse 600, avec une ombre
+  // fine ; le compteur en gris, après une espace
   return (
     <nav aria-label={label} className="-mx-1 max-w-full overflow-x-auto px-1">
       <ul
         role="list"
-        className="inline-flex gap-0.5 rounded-[9px] bg-surface-sunken p-[3px]"
+        className="evoly-corner inline-flex gap-0.5 rounded-[999px] bg-surface-sunken p-[0.1875rem]"
       >
         {items.map((i) => {
           const on = i.href === active;
@@ -42,17 +43,17 @@ export function ButtonTabs({
                 href={i.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "rounded-[7px] px-3 py-[5px] text-[13px] whitespace-nowrap",
+                  "evoly-corner flex min-h-9 items-center rounded-[999px] px-4 text-[0.875rem] whitespace-nowrap transition-colors duration-[var(--motion-base)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)]",
                   on
-                    ? "bg-surface-raised font-semibold text-ink-strong shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                    : "text-ink-soft hover:text-ink",
+                    ? "bg-[var(--seg-on)] font-semibold text-ink shadow-[var(--seg-shadow)]"
+                    : "font-medium text-ink-soft hover:text-ink",
                 )}
               >
                 {i.label}
                 {i.count != null ? (
                   <>
                     {" "}
-                    <span className="text-ink-muted tabular-nums">
+                    <span className="text-ink-soft tabular-nums">
                       {i.count}
                     </span>
                   </>

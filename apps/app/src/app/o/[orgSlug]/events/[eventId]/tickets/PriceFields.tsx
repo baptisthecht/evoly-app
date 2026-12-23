@@ -16,6 +16,7 @@ export function PriceFields({
   onPrice,
   locked = false,
   compact = false,
+  suffix,
 }: {
   id: string;
   name?: string;
@@ -26,6 +27,8 @@ export function PriceFields({
   onPrice: (value: string) => void;
   locked?: boolean;
   compact?: boolean;
+  /** Le symbole de la devise dans le champ (« € »), maquette « Nouveau tarif ». */
+  suffix?: string;
 }) {
   const priceInput = (
     <Input
@@ -36,6 +39,7 @@ export function PriceFields({
       onChange={(e) => onPrice(e.target.value)}
       readOnly={locked}
       required
+      suffix={compact ? undefined : suffix}
     />
   );
   return compact ? (

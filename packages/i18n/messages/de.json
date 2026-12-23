@@ -1223,7 +1223,7 @@
     "waitlistLine": "{name}: {people, plural, one {# Person} other {# Personen}}, {places, plural, one {# gewünschter Platz} other {# gewünschte Plätze}}",
     "waitlistExport": "Liste exportieren (CSV)",
     "maxPerBuyer": "Pro Person",
-    "maxPerBuyerHint": "Über alle Bestellungen hinweg. Leer: kein Limit für diesen Tarif.",
+    "maxPerBuyerHint": "Über alle Bestellungen hinweg. Keine Grenze, solange der Schalter aus ist.",
     "waitlistEmptyTitle": "Niemand wartet auf einen Platz",
     "waitlistEmptyBody": "Ist ein Tarif ausverkauft, erscheinen hier die Personen auf der Warteliste.",
     "tableTicketType": "Tarif",
@@ -1241,11 +1241,6 @@
     "limitPerBuyer": "Pro Person begrenzen",
     "perBuyerSuffix": "Tickets höchstens pro Käufer",
     "perBuyerLabel": "Höchstens Tickets pro Käufer",
-    "example": "Käufer sehen „{label}“{window}.",
-    "exampleRange": ", im Verkauf vom {from} bis {to}",
-    "exampleDay": ", im Verkauf am {day} von {from} bis {to}",
-    "exampleFrom": ", im Verkauf ab {from}",
-    "exampleUntil": ", im Verkauf bis {to}",
     "exampleFees": "Servicegebühren inbegriffen, Sie erhalten etwa {net} pro Ticket.",
     "exampleFree": "Kostenloses Ticket, ohne Provision und Gebühren.",
     "create": "Tarif erstellen",
@@ -1254,8 +1249,10 @@
     "windowFrom": "ab {from}",
     "windowUntil": "bis {to}",
     "editTicketType": "Tarif {name} bearbeiten",
-    "exampleSameDay": ", im Verkauf am Veranstaltungstag von {from} bis {to}",
-    "exampleFeesShort": "Servicegebühren inbegriffen."
+    "exampleFeesShort": "Servicegebühren inbegriffen.",
+    "namePlaceholder": "Zum Beispiel „Normal“",
+    "rowActions": "Ticketart {name} verwalten",
+    "actionsColumn": "Aktionen"
   },
   "plans": {
     "free": "Free",

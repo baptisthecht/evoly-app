@@ -96,7 +96,12 @@ export function ComplimentaryTable({
     <>
       {manage ? (
         <BarActions>
-          <Button type="button" variant="primary" onClick={() => setOpen(true)}>
+          {/* maquette « Tarifs » : le bouton secondaire, « Copier le lien » est le principal */}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setOpen(true)}
+          >
             <PlusIcon />
             {t("new")}
           </Button>

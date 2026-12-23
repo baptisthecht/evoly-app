@@ -1223,7 +1223,7 @@
     "waitlistLine": "{name}: {people, plural, one {# persona} other {# personas}}, {places, plural, one {# plaza pedida} other {# plazas pedidas}}",
     "waitlistExport": "Exportar la lista (CSV)",
     "maxPerBuyer": "Por persona",
-    "maxPerBuyerHint": "Todos los pedidos juntos. Vacío: sin límite para esta tarifa.",
+    "maxPerBuyerHint": "Sumando todos los pedidos. Sin límite mientras el interruptor esté apagado.",
     "waitlistEmptyTitle": "Nadie espera una plaza",
     "waitlistEmptyBody": "Cuando una tarifa se agota, aquí aparecen las personas que se apuntan a la lista de espera.",
     "tableTicketType": "Tarifa",
@@ -1241,11 +1241,6 @@
     "limitPerBuyer": "Limitar por persona",
     "perBuyerSuffix": "entradas como máximo por comprador",
     "perBuyerLabel": "Entradas como máximo por comprador",
-    "example": "Los compradores verán «{label}»{window}.",
-    "exampleRange": ", a la venta del {from} al {to}",
-    "exampleDay": ", a la venta el {day} de {from} a {to}",
-    "exampleFrom": ", a la venta desde el {from}",
-    "exampleUntil": ", a la venta hasta el {to}",
     "exampleFees": "Gastos de servicio incluidos, recibe unos {net} por entrada.",
     "exampleFree": "Entrada gratuita, sin comisión ni gastos.",
     "create": "Crear la tarifa",
@@ -1254,8 +1249,10 @@
     "windowFrom": "desde el {from}",
     "windowUntil": "hasta el {to}",
     "editTicketType": "Modificar la tarifa {name}",
-    "exampleSameDay": ", a la venta el mismo día de {from} a {to}",
-    "exampleFeesShort": "Gastos de servicio incluidos."
+    "exampleFeesShort": "Gastos de servicio incluidos.",
+    "namePlaceholder": "Por ejemplo, «General»",
+    "rowActions": "Gestionar la tarifa {name}",
+    "actionsColumn": "Acciones"
   },
   "plans": {
     "free": "Free",

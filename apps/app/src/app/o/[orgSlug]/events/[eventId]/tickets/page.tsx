@@ -27,7 +27,6 @@ export default async function TicketsPage({
     plans[ctx.plan].terms[event.currency] ?? plans[ctx.plan].terms.EUR!;
   const tz = event.timezone;
   const local = (d: Date | null) => (d ? utcToZonedLocal(d, tz) : "");
-  const eventDay = utcToZonedLocal(event.startsAt, tz).slice(0, 10);
   const rows: TicketTypeRow[] = event.ticketTypes.map((tt) => ({
     id: tt.id,
     name: tt.name,
@@ -67,12 +66,7 @@ export default async function TicketsPage({
     <>
       {manage ? (
         <BarActions>
-          <NewTicketType
-            orgSlug={orgSlug}
-            eventId={eventId}
-            terms={terms}
-            eventDay={eventDay}
-          />
+          <NewTicketType orgSlug={orgSlug} eventId={eventId} terms={terms} />
         </BarActions>
       ) : null}
       <TicketTypesTable
@@ -80,7 +74,6 @@ export default async function TicketsPage({
         orgSlug={orgSlug}
         eventId={eventId}
         terms={terms}
-        eventDay={eventDay}
         currency={event.currency}
         tiersEnabled={tiersEnabled && manage}
         tiersLocked={!manage}
