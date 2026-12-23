@@ -357,7 +357,8 @@
     "advCancelTitle": "Cancel the event",
     "advCancelDesc": "Paid orders are refunded and buyers notified.",
     "exportParticipantsShort": "Export attendees",
-    "endsAtEmpty": "Not set"
+    "endsAtEmpty": "Not set",
+    "countEvents": "{count, plural, one {# event} other {# events}}"
   },
   "tickets": {
     "addTicketType": "Add a ticket type",
@@ -1370,7 +1371,8 @@
     "daysUnit": "{count, plural, one {day} other {days}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Tickets sold per day, 30 days",
-    "ticketsChartLabel": "Tickets sold per day over 30 days; today, {count}"
+    "ticketsChartLabel": "Tickets sold per day over 30 days; today, {count}",
+    "colSummary": "Results"
   },
   "settings": {
     "title": "Settings",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Sold out around {date}",
     "manageTickets": "Manage ticket types",
     "untilDate": "until {date}",
-    "complete": "sold out",
     "free": "Free",
     "invitations": "{count, plural, one {# invitation} other {# invitations}}",
     "ticketsOfType": "{count, plural, one {# ticket} other {# tickets}}, {type}",
     "ticketsCount": "{count, plural, one {# ticket} other {# tickets}}",
-    "offered": "free",
+    "offered": "Free",
     "collected": "Collected",
-    "weekDelta": "{value} this week",
-    "perOrder": "{value} tickets per order",
-    "ticketsSpark": "Tickets sold day by day",
-    "aheadText": "at this rate, {count, plural, one {# day} other {# days}} before the event.",
+    "aheadText": "At this rate, {count, plural, one {# day} other {# days}} before the event.",
     "waitlistHint": "Consider opening the waiting list.",
     "openWaitlist": "Open the waiting list",
-    "remaining": "{count, plural, one {# place} other {# places}} left"
+    "remaining": "{count, plural, one {# place} other {# places}} left",
+    "markerHint": "The pink line marks the expected pace to date.",
+    "ofPlaces": "of {count, plural, one {# place} other {# places}}",
+    "weekUp": "<up>{value}</up> in 7 days",
+    "chartTitle": "Tickets sold per day",
+    "chartSummary": "Tickets sold per day, from {from} to {to}: {total} in total; today, {today}.",
+    "chartCaption": "Tickets sold per day, from {from} to {to}",
+    "day": "Day",
+    "bar": "{count, plural, one {# ticket} other {# tickets}} on {date}",
+    "barToday": "{count, plural, one {# ticket} other {# tickets}} on {date} (today)"
   },
   "sections": {
     "tab_brand": "Your brand",

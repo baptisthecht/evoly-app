@@ -37,18 +37,22 @@ export type BadgeTone =
  * Badge d'état (nouvelle charte, badges A, UIUX/appli-charte « .state ») : 28 px, coins de 10 px, le fond gris de la
  * charte, le texte à l'encre en 14 px ; un statut porte une pastille de 8 px de la couleur de son état (dot) ; une
  * simple étiquette (un canal) n'en a pas. « live » marque un état en cours par la même pastille, sans
- * pulsation (pas de mouvement qui ne répond à aucune action). Sur un encart gris, le fond passe au gris suivant
- * (globals.css, « .evoly-state »).
+ * pulsation (pas de mouvement qui ne répond à aucune action). Un état atteint (« Épuisé ») porte plutôt la pastille
+ * pleine de 18 px (« .state-ic », coche blanche). Sur un encart gris, le fond passe au gris suivant (globals.css,
+ * « .evoly-state »).
  */
 export function Badge({
   tone = "neutral",
   dot = false,
   live = false,
+  icon,
   children,
 }: {
   tone?: BadgeTone;
   dot?: boolean;
   live?: boolean;
+  /** La pastille pleine de l'état, à la place du point. */
+  icon?: "s-ok" | "s-warn" | "s-ko";
   children: ReactNode;
 }) {
   // la couleur de la pastille ; le texte reste à l'encre (lisible quel que soit l'état)
@@ -62,14 +66,22 @@ export function Badge({
     info: "var(--evoly-info)",
     lilas: "var(--ink-mute)", // plus de lilas dans l'app : ton neutre
   } as const;
-  const point = dot || live;
+  const point = (dot || live) && !icon;
   return (
     <span
       className={cn(
         "evoly-state evoly-corner inline-flex min-h-7 items-center gap-1.5 rounded-[0.625rem] bg-[var(--state-bg)] text-[0.875rem] leading-[1.2] font-medium whitespace-nowrap text-ink",
-        point ? "pr-2.5 pl-[0.3125rem]" : "px-2.5",
+        point || icon ? "pr-2.5 pl-[0.3125rem]" : "px-2.5",
       )}
     >
+      {icon ? (
+        <span
+          className="flex shrink-0"
+          style={{ "--state-c": tones[tone] } as CSSProperties}
+        >
+          <Picto name={icon} className="size-[1.125rem]" />
+        </span>
+      ) : null}
       {point ? (
         <span
           aria-hidden="true"

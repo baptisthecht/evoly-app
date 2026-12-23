@@ -12,6 +12,12 @@ import { NewProductDialog } from "@/app/o/[orgSlug]/shop/ProductsTable";
 import { currencySymbol } from "@/app/o/[orgSlug]/shop/money";
 import { defaultVatRateBps } from "@/server/shop";
 
+import {
+  EVENT_TABS,
+  eventTabHref,
+  groupEvents,
+} from "@/components/events/eventGroups";
+import { orgEvents } from "@/components/events/orgEvents";
 import { PageHeader } from "./PageHeader";
 import { DownloadIcon, PlusIcon } from "@/components/ui/icons";
 
@@ -66,10 +72,19 @@ export async function SectionHeader({
     }
     case "events": {
       const td = await getTranslations("dashboard");
+      const te = await getTranslations("events");
       const canCreate = can(ctx.membership, "EVENTS_CREATE") && !ctx.readOnly;
+      // maquette « Événements » : les quatre onglets dans l'en-tête, chacun avec son nombre (sans la recherche)
+      const groups = groupEvents(await orgEvents(ctx.organization.id));
       return (
         <PageHeader
           title={nav("events")}
+          tabsLabel={te("tabsLabel")}
+          tabs={EVENT_TABS.map((k) => ({
+            label: te(`group_${k}`),
+            href: eventTabHref(base, k),
+            count: groups[k].length || undefined,
+          }))}
           actions={
             canCreate ? (
               // au téléphone (maquette) : un carré de 42 px avec le seul « + », le libellé reste pour les lecteurs d'écran

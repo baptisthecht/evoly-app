@@ -2,27 +2,29 @@ import { can } from "@evoly/core";
 import type { Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import {
+  EVENT_TABS,
+  eventTabHref,
+  groupEvents,
+  type EventTabKey,
+} from "@/components/events/eventGroups";
+import { orgEvents } from "@/components/events/orgEvents";
 import { EventsTable } from "@/components/events/EventsTable";
-import { ButtonTabs } from "@/components/ui/ButtonTabs";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Card";
 import { SearchField, SectionTitle } from "@/components/ui/Controls";
 import { eventPublicUrl } from "@/server/urls";
 import { requireOrgContext } from "@/server/context";
-import { listEvents } from "@/server/events";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
   return { title: t("events") };
 }
 
-const TABS = ["upcoming", "past", "drafts", "archived"] as const;
-type Tab = (typeof TABS)[number];
-const CLOSED = ["ENDED", "ARCHIVED", "CANCELLED"];
-
 /**
- * Événements (refonte A3, maquette UIUX/pages-a3.html) : onglets en boutons (à venir, passés, brouillons, archivés),
- * recherche, et le tableau des événements ; sous « À venir », les deux derniers événements passés.
+ * Événements (nouvelle charte, maquette UIUX/appli-charte « Événements ») : les onglets sont dans l'en-tête (avec leur
+ * nombre) ; ici la recherche à gauche et le nombre d'événements à droite, le tableau, puis sous « À venir » les deux
+ * derniers événements passés, avec leur propre ligne de titres (« Bilan »).
  */
 export default async function EventsPage({
   params,
@@ -33,42 +35,24 @@ export default async function EventsPage({
 }) {
   const { orgSlug } = await params;
   const sp = await searchParams;
-  const tab: Tab = (TABS as readonly string[]).includes(sp.tab ?? "")
-    ? (sp.tab as Tab)
+  const tab: EventTabKey = (EVENT_TABS as readonly string[]).includes(
+    sp.tab ?? "",
+  )
+    ? (sp.tab as EventTabKey)
     : "upcoming";
   const q = (sp.q ?? "").trim().toLowerCase();
   const ctx = await requireOrgContext(orgSlug);
   const t = await getTranslations("events");
   const locale = (await getLocale()) as Locale;
-  const all = (await listEvents(ctx.organization.id)).map((e) => ({
+  const all = (await orgEvents(ctx.organization.id)).map((e) => ({
     ...e,
     url: eventPublicUrl(ctx.organization, e),
   }));
   const events = q ? all.filter((e) => e.title.toLowerCase().includes(q)) : all;
-  const now = Date.now();
-  const groups: Record<Tab, typeof events> = {
-    upcoming: events.filter(
-      (e) =>
-        e.status !== "DRAFT" &&
-        e.startsAt.getTime() >= now &&
-        !CLOSED.includes(e.status),
-    ),
-    past: events
-      .filter(
-        (e) =>
-          e.status !== "DRAFT" &&
-          e.status !== "ARCHIVED" &&
-          (e.startsAt.getTime() < now || CLOSED.includes(e.status)),
-      )
-      .reverse(),
-    drafts: events.filter((e) => e.status === "DRAFT"),
-    archived: events.filter((e) => e.status === "ARCHIVED").reverse(),
-  };
+  const groups = groupEvents(events);
   const base = `/o/${orgSlug}`;
   const money = can(ctx.membership, "FINANCE_VIEW");
   const canCreate = can(ctx.membership, "EVENTS_CREATE") && !ctx.readOnly;
-  const href = (k: Tab) =>
-    `${base}/events${k === "upcoming" ? "" : `?tab=${k}`}`;
 
   if (all.length === 0)
     return (
@@ -86,57 +70,62 @@ export default async function EventsPage({
       </EmptyState>
     );
 
-  // refonte A3 (maquette UIUX/pages-a3.html) : sous « À venir », les brouillons suivent les événements publiés
-  const list =
-    tab === "upcoming" ? [...groups.upcoming, ...groups.drafts] : groups[tab];
+  const list = groups[tab];
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ButtonTabs
-          label={t("tabsLabel")}
-          current={href(tab)}
-          items={TABS.map((k) => ({
-            href: href(k),
-            label: t(`group_${k}`),
-            count: groups[k].length || undefined,
-          }))}
-        />
-        <form action={`${base}/events`} role="search">
-          {tab !== "upcoming" ? (
-            <input type="hidden" name="tab" value={tab} />
-          ) : null}
-          <SearchField
-            label={t("searchEvents")}
-            name="q"
-            defaultValue={sp.q ?? ""}
-            placeholder={t("searchEvents")}
-            className="w-full sm:w-[260px]"
+    // maquette : 24 px entre la recherche et le tableau, 48 px avant « Récemment passés »
+    <div className="grid gap-8 sm:gap-12">
+      <div className="grid gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <form
+            action={`${base}/events`}
+            role="search"
+            className="w-full sm:w-[18rem]"
+          >
+            {tab !== "upcoming" ? (
+              <input type="hidden" name="tab" value={tab} />
+            ) : null}
+            <SearchField
+              label={t("searchEvents")}
+              name="q"
+              defaultValue={sp.q ?? ""}
+              placeholder={t("searchEvents")}
+              className="w-full"
+            />
+          </form>
+          <p className="text-[0.875rem] text-ink-soft max-sm:hidden">
+            {t("countEvents", { count: list.length })}
+          </p>
+        </div>
+
+        {list.length === 0 ? (
+          <p className="border-y border-line py-4 text-ink-soft">
+            {t("emptyTab")}
+          </p>
+        ) : (
+          <EventsTable
+            events={list}
+            base={base}
+            locale={locale}
+            money={money}
+            past={tab === "past" || tab === "archived"}
+            menu
+            canDuplicate={canCreate}
           />
-        </form>
+        )}
       </div>
 
-      {list.length === 0 ? (
-        <p className="border-y border-line py-4 text-ink-muted">
-          {t("emptyTab")}
-        </p>
-      ) : (
-        <EventsTable
-          events={list}
-          base={base}
-          locale={locale}
-          money={money}
-          past={tab === "past" || tab === "archived"}
-          menu
-          canDuplicate={canCreate}
-        />
-      )}
-
       {tab === "upcoming" && groups.past.length > 0 && !q ? (
+        // maquette : 12 px entre le titre et le tableau (la marge du titre)
         <section aria-labelledby="recent-past">
           <SectionTitle
             id="recent-past"
             title={t("recentPast")}
-            link={{ href: href("past"), label: t("allPast") }}
+            // au téléphone, l'onglet « Passés » y mène déjà : le titre tient sur une ligne
+            link={{
+              href: eventTabHref(base, "past"),
+              label: t("allPast"),
+              phone: false,
+            }}
           />
           <EventsTable
             events={groups.past.slice(0, 2)}
@@ -144,7 +133,6 @@ export default async function EventsPage({
             locale={locale}
             money={money}
             past
-            head={false}
           />
         </section>
       ) : null}

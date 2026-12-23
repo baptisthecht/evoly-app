@@ -340,7 +340,7 @@ describe("tableau des événements (composant serveur)", () => {
     expect(within(rows[1]!).getByRole("button", { name: /Gala/ })).toBeTruthy(); // le menu « ⋯ »
   });
 
-  it("récemment passés : sans titres de colonnes, les ventes en phrase et les entrées, sans encaissé", async () => {
+  it("récemment passés : la colonne des ventes s'appelle « Bilan », les ventes en phrase et les entrées, sans encaissé", async () => {
     render(
       <Fr>
         {await EventsTable({
@@ -365,15 +365,18 @@ describe("tableau des événements (composant serveur)", () => {
           locale: "fr",
           money: false,
           past: true,
-          head: false,
           withTime: false,
         })}
       </Fr>,
     );
-    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
+    // nouvelle charte (maquette « Événements ») : « Récemment passés » a sa propre ligne de titres
+    const heads = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(heads).toContain("Bilan");
+    expect(heads).not.toContain("Ventes");
+    expect(heads).not.toContain("Encaissé");
     const rows = screen.getAllByRole("row");
-    expect(rows[0]!.textContent).toContain("90");
-    expect(rows[1]!.textContent).toContain("40");
+    expect(rows[1]!.textContent).toContain("90");
+    expect(rows[2]!.textContent).toContain("40");
     expect(screen.queryByTestId("gauge")).toBeNull();
   });
 });

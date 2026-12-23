@@ -75,6 +75,14 @@ tbody tr:hover .evoly-gauge-m {
   height: var(--btn-icon);
   flex-shrink: 0;
 }
+/* pictogramme près d'un texte (maquette « .btn .ic ») : rentré de 2 px de chaque côté, pour l'équilibre optique ; un
+   bouton fait d'un seul pictogramme (nommé par « aria-label ») le garde centré à sa place */
+:root:has(.theme-pro) .evoly-btn > svg {
+  margin-inline: -0.125rem;
+}
+:root:has(.theme-pro) .evoly-btn[aria-label] > svg:only-child {
+  margin-inline: 0;
+}
 /* les règles A3 ci-dessous épargnent l'aperçu de la page publique (« .public-scope », Prévisualiser), qui doit rester celle
    que voient les acheteurs */
 /* parties de page : pas de cartes dans l'espace organisateur ; une partie se sépare de la suivante par un filet, son
@@ -244,6 +252,10 @@ tbody tr:hover .evoly-gauge-m {
 :root:has(.theme-pro) .font-display:is([class*="text-lg"], [class*="text-xl"]) {
   font-weight: 500;
   letter-spacing: -0.005em;
+}
+/* un titre qui demande la graisse 500 la garde : titres de bloc (« .h-block ») et chiffres (« .stat-v ») de la maquette */
+:root:has(.theme-pro) .font-display.font-medium {
+  font-weight: 500;
 }
 /* thème pro : titres et chiffres plafonnés (maquette : 18 px pour un bloc, 22 à 32 px pour un écran) */
 :root:has(.theme-pro) .font-display[class*="text-lg"] {

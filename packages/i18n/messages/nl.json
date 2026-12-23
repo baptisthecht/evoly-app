@@ -1023,7 +1023,8 @@
     "daysUnit": "{count, plural, one {dag} other {dagen}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Verkochte tickets per dag, 30 dagen",
-    "ticketsChartLabel": "Verkochte tickets per dag over 30 dagen; vandaag {count}"
+    "ticketsChartLabel": "Verkochte tickets per dag over 30 dagen; vandaag {count}",
+    "colSummary": "Resultaat"
   },
   "events": {
     "newEvent": "Nieuw evenement",
@@ -1157,7 +1158,8 @@
     "advCancelTitle": "Evenement annuleren",
     "advCancelDesc": "Betaalde bestellingen worden terugbetaald en kopers verwittigd.",
     "exportParticipantsShort": "Deelnemers exporteren",
-    "endsAtEmpty": "Niet opgegeven"
+    "endsAtEmpty": "Niet opgegeven",
+    "countEvents": "{count, plural, one {# evenement} other {# evenementen}}"
   },
   "tickets": {
     "addTicketType": "Tarief toevoegen",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Uitverkocht rond {date}",
     "manageTickets": "Tarieven beheren",
     "untilDate": "tot {date}",
-    "complete": "uitverkocht",
     "free": "Gratis",
     "invitations": "{count, plural, one {# uitnodiging} other {# uitnodigingen}}",
     "ticketsOfType": "{count, plural, one {# ticket} other {# tickets}} {type}",
     "ticketsCount": "{count, plural, one {# ticket} other {# tickets}}",
-    "offered": "aangeboden",
+    "offered": "Aangeboden",
     "collected": "Ontvangen",
-    "weekDelta": "{value} deze week",
-    "perOrder": "{value} tickets per bestelling",
-    "ticketsSpark": "Verkochte tickets per dag",
-    "aheadText": "in dit tempo, {count, plural, one {# dag} other {# dagen}} voor het evenement.",
+    "aheadText": "In dit tempo, {count, plural, one {# dag} other {# dagen}} voor het evenement.",
     "waitlistHint": "Denk aan de wachtlijst.",
     "openWaitlist": "Wachtlijst openen",
-    "remaining": "nog {count, plural, one {# plaats} other {# plaatsen}}"
+    "remaining": "nog {count, plural, one {# plaats} other {# plaatsen}}",
+    "markerHint": "De roze streep toont het verwachte tempo tot vandaag.",
+    "ofPlaces": "van {count, plural, one {# plaats} other {# plaatsen}}",
+    "weekUp": "<up>{value}</up> in 7 dagen",
+    "chartTitle": "Verkochte tickets per dag",
+    "chartSummary": "Verkochte tickets per dag, van {from} tot {to}: {total} in totaal; vandaag {today}.",
+    "chartCaption": "Verkochte tickets per dag, van {from} tot {to}",
+    "day": "Dag",
+    "bar": "{count, plural, one {# ticket} other {# tickets}} op {date}",
+    "barToday": "{count, plural, one {# ticket} other {# tickets}} op {date} (vandaag)"
   },
   "sections": {
     "tab_brand": "Uw merk",

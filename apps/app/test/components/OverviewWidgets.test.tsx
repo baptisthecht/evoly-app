@@ -119,8 +119,8 @@ describe("widgets de la vue d'ensemble", () => {
       />
     );
     const { rerender } = render(draw("/o/club/events/e1/tickets"));
-    // le tableau (ordinateur) et les rangées (téléphone) sont tous deux dans la page
-    expect(screen.getAllByText(ov.complete!).length).toBeGreaterThan(0);
+    // nouvelle charte (maquette « .tier ») : une seule liste ; « Épuisé » et sa pastille sur le tarif complet
+    expect(screen.getAllByText(ov.soldOut!).length).toBe(1);
     expect(
       screen.getAllByText(t("soldOf", { sold: 12, total: 50 })).length,
     ).toBeGreaterThan(0);

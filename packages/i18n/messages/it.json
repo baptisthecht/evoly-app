@@ -1023,7 +1023,8 @@
     "daysUnit": "{count, plural, one {giorno} other {giorni}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Biglietti venduti al giorno, 30 giorni",
-    "ticketsChartLabel": "Biglietti venduti al giorno in 30 giorni; oggi {count}"
+    "ticketsChartLabel": "Biglietti venduti al giorno in 30 giorni; oggi {count}",
+    "colSummary": "Bilancio"
   },
   "events": {
     "newEvent": "Nuovo evento",
@@ -1157,7 +1158,8 @@
     "advCancelTitle": "Annulla l’evento",
     "advCancelDesc": "Gli ordini pagati sono rimborsati e gli acquirenti avvisati.",
     "exportParticipantsShort": "Esporta i partecipanti",
-    "endsAtEmpty": "Non indicata"
+    "endsAtEmpty": "Non indicata",
+    "countEvents": "{count, plural, one {# evento} other {# eventi}}"
   },
   "tickets": {
     "addTicketType": "Aggiungi una tariffa",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Esaurito verso il {date}",
     "manageTickets": "Gestisci le tariffe",
     "untilDate": "fino al {date}",
-    "complete": "esaurito",
     "free": "Gratuito",
     "invitations": "{count, plural, one {# invito} other {# inviti}}",
     "ticketsOfType": "{count, plural, one {# biglietto} other {# biglietti}} {type}",
     "ticketsCount": "{count, plural, one {# biglietto} other {# biglietti}}",
-    "offered": "omaggio",
+    "offered": "Omaggio",
     "collected": "Incassato",
-    "weekDelta": "{value} questa settimana",
-    "perOrder": "{value} biglietti per ordine",
-    "ticketsSpark": "Biglietti venduti giorno per giorno",
-    "aheadText": "a questo ritmo, {count, plural, one {# giorno} other {# giorni}} prima dell’evento.",
+    "aheadText": "A questo ritmo, {count, plural, one {# giorno} other {# giorni}} prima dell’evento.",
     "waitlistHint": "Pensate ad aprire la lista d’attesa.",
     "openWaitlist": "Apri la lista d’attesa",
-    "remaining": "{count, plural, one {resta # posto} other {restano # posti}}"
+    "remaining": "{count, plural, one {resta # posto} other {restano # posti}}",
+    "markerHint": "La linea rosa indica il ritmo previsto a oggi.",
+    "ofPlaces": "su {count, plural, one {# posto} other {# posti}}",
+    "weekUp": "<up>{value}</up> in 7 giorni",
+    "chartTitle": "Biglietti venduti al giorno",
+    "chartSummary": "Biglietti venduti al giorno, dal {from} al {to}: {total} in tutto; oggi {today}.",
+    "chartCaption": "Biglietti venduti al giorno, dal {from} al {to}",
+    "day": "Giorno",
+    "bar": "{count, plural, one {# biglietto} other {# biglietti}} il {date}",
+    "barToday": "{count, plural, one {# biglietto} other {# biglietti}} il {date} (oggi)"
   },
   "sections": {
     "tab_brand": "Il tuo marchio",

@@ -1,36 +1,33 @@
 import Link from "next/link";
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn";
+import { Picto } from "./Picto";
 
 /**
  * Petites pièces de l'espace organisateur, aux formes de la nouvelle charte (UIUX/appli-charte), une forme chacune,
  * partout la même.
  */
 
-/** Cadre des champs d'outils (« .affix.is-s ») : 34 px, coins de 9 px, filet gris, l'encre au survol et au focus. */
+/**
+ * Cadre des champs d'une barre d'outils (maquette UIUX/appli-charte, « .affix.is-m » des pages Événements, Commandes et
+ * Marketing) : 42 px, coins de 9 px, filet gris (3:1), fond blanc, 15 px ; l'encre au survol et au focus.
+ */
 export const toolFieldClass =
-  "evoly-corner flex h-[var(--h-s)] items-center gap-2 rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface px-3 text-[0.875rem] text-ink-muted whitespace-nowrap transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus-within:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]";
+  "evoly-corner flex h-[var(--h-m)] items-center gap-2 rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface px-4 text-[0.9375rem] text-ink-soft whitespace-nowrap transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus-within:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]";
 
-/** Champ de recherche d'une barre d'outils : la loupe, puis le texte (16 px sur téléphone, sinon Safari zoome). */
+/**
+ * Champ de recherche d'une barre d'outils : la loupe de 20 px à 16 px du bord, le texte 12 px après (16 px sur téléphone,
+ * sinon Safari zoome), l'invite en gris foncé.
+ */
 export function SearchField({
   label,
   className,
   ...input
 }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
-    <label className={cn(toolFieldClass, className)}>
+    <label className={cn(toolFieldClass, "gap-3 pr-3", className)}>
       <span className="sr-only">{label}</span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        className="size-4 shrink-0 text-ink-soft"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
+      <Picto name="i-search" className="size-5 shrink-0 text-ink-soft" />
       {/* l'invite en simple texte, centré par le cadre comme dans la maquette (« .field ») : le texte d'un champ de saisie
           tombe un pixel plus bas ou plus haut selon la position du champ ; le champ, transparent, reste par-dessus pour
           la saisie, et l'invite disparaît dès qu'on écrit */}
@@ -38,11 +35,11 @@ export function SearchField({
         <input
           type="search"
           {...input}
-          className="peer absolute inset-0 h-full w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-transparent lg:text-[0.875rem] [&::-webkit-search-cancel-button]:hidden"
+          className="peer absolute inset-0 h-full w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-transparent lg:text-[0.9375rem] [&::-webkit-search-cancel-button]:hidden"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none invisible truncate text-[16px] text-ink-muted peer-placeholder-shown:visible lg:text-[0.875rem]"
+          className="pointer-events-none invisible truncate text-[16px] text-ink-soft peer-placeholder-shown:visible lg:text-[0.9375rem]"
         >
           {input.placeholder}
         </span>
@@ -170,6 +167,12 @@ export const segItemClass =
   "has-[:checked]:bg-[var(--seg-on)] has-[:checked]:font-semibold has-[:checked]:text-ink has-[:checked]:shadow-[var(--seg-shadow)] " +
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[var(--focus-ring)]";
 
+/** Une option du choix segmenté en lien (une période dans l'adresse) : choisie, elle porte aria-current. */
+export const segLinkClass =
+  "evoly-corner flex min-h-[1.75rem] items-center rounded-[0.75rem] px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink " +
+  "aria-[current=true]:bg-[var(--seg-on)] aria-[current=true]:font-semibold aria-[current=true]:text-ink aria-[current=true]:shadow-[var(--seg-shadow)] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)]";
+
 /** Choix en carte (« .option » de la charte, boutons radio) : filet gris, l'encre doublée quand il est choisi. */
 export function choiceCardClass(selected: boolean) {
   return cn(
@@ -241,7 +244,8 @@ export function SectionTitle({
         <Link
           href={link.href}
           className={cn(
-            "text-[0.875rem] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink",
+            // maquette « .link » : 14 px, interligne 1,45 (20 px), la rangée garde la hauteur du titre
+            "text-[0.875rem] leading-[1.45] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink",
             link.phone === false && "max-sm:hidden",
           )}
         >

@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { eventCommandAction } from "@/app/o/[orgSlug]/events/actions";
+import { Picto } from "@/components/ui/Picto";
 
+// nouvelle charte (maquette UIUX/appli-charte, « .menu-item ») : 36 px, 14 px, coins de 6 px, le gris au survol
 const item =
-  "flex h-8 w-full items-center rounded-[7px] px-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-surface-hover";
+  "evoly-corner flex min-h-9 w-full items-center rounded-[var(--r-sm)] px-2.5 text-left text-[0.875rem] whitespace-nowrap text-ink transition-colors duration-[var(--motion-base)] hover:bg-surface-hover";
 
 /**
- * Menu « ⋯ » d'une ligne d'événement (refonte A3, maquette UIUX/pages-a3.html) : ouvrir, prévisualiser, copier le lien,
- * dupliquer. Les trois points de la maquette (16 px, gris), une zone de clic plus grande sans changer la mise en page.
+ * Menu « ⋯ » d'une ligne d'événement (nouvelle charte, maquette UIUX/appli-charte « Événements ») : un bouton discret de
+ * 34 px, puis le menu de la charte (220 px au moins, 6 px de marge, ombre flottante et filet) ; ouvrir, prévisualiser,
+ * copier le lien, dupliquer.
  */
 export function EventRowMenu({
   base,
@@ -60,26 +63,14 @@ export function EventRowMenu({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="relative isolate inline-block size-4 align-middle text-ink-muted before:absolute before:-inset-1.5 before:-z-10 before:rounded-[7px] hover:text-ink hover:before:bg-surface-sunken"
+        className="evoly-corner grid size-[var(--h-s)] place-items-center rounded-[var(--btn-r-sm)] text-ink transition-colors duration-[var(--motion-base)] hover:bg-[var(--wash)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] aria-expanded:bg-[var(--wash)]"
       >
-        {/* comme la maquette : l'icône de 16 px dans la ligne de texte, alignée au milieu ; la zone de clic déborde */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.4}
-          className="block size-4"
-        >
-          <circle cx="5" cy="12" r=".6" />
-          <circle cx="12" cy="12" r=".6" />
-          <circle cx="19" cy="12" r=".6" />
-        </svg>
+        <Picto name="i-more" className="size-5" />
       </button>
       <div
         id={id}
         hidden={!open}
-        className="absolute top-full right-0 z-30 mt-2 grid min-w-44 gap-px rounded-[10px] bg-surface-raised p-1.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.35)] ring-1 ring-line"
+        className="evoly-corner absolute top-full right-0 z-30 mt-1 grid min-w-[13.75rem] gap-px rounded-[var(--r-md)] bg-surface-raised p-1.5 shadow-[var(--shadow-float)] ring-1 ring-line"
       >
         <Link href={`${base}/events/${eventId}`} className={item}>
           {labels.open}

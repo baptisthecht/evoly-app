@@ -53,13 +53,15 @@ export function BandText({ children }: { children: ReactNode }) {
 /**
  * Le grand chiffre rose de l'encart (« .figure », un seul par écran) : le nombre en Stack Sans Notch, 72 px sur
  * ordinateur avec sa légende dessous (« jours avant les portes »), 48 px au téléphone avec son unité à droite
- * (« jours ») ; un mot (« Aujourd'hui », « Demain ») prend la taille moyenne (44 px, « .fig-m »).
+ * (« jours ») ; un mot (« Aujourd'hui », « Demain ») prend la taille moyenne (44 px, « .fig-m »). Dans l'encart du
+ * rythme d'un événement (« .pace-f »), le chiffre suit sa colonne de 13 rem (62 px) et garde 8 px avant sa légende.
  */
 export function BandCountdown({
   value,
   caption,
   unit,
   word = false,
+  pace = false,
 }: {
   value: ReactNode;
   /** Sous le chiffre, sur ordinateur. */
@@ -67,6 +69,8 @@ export function BandCountdown({
   /** À droite du chiffre, au téléphone. */
   unit?: ReactNode;
   word?: boolean;
+  /** Le chiffre de l'encart du rythme (62 px), au lieu de celui du prochain événement (72 px). */
+  pace?: boolean;
 }) {
   return (
     <div className="min-w-0">
@@ -75,7 +79,9 @@ export function BandCountdown({
           "ml-[-0.04em] font-figures font-semibold whitespace-nowrap text-[var(--brand)]",
           word
             ? "text-[2.75rem] leading-none tracking-[-0.03em]"
-            : "text-[3rem] leading-[0.85] tracking-[-0.05em] md:text-[4.5rem] md:leading-[0.8]",
+            : pace
+              ? "text-[3rem] leading-[0.85] tracking-[-0.05em] md:mb-2 md:text-[3.9rem] md:leading-[0.8]"
+              : "text-[3rem] leading-[0.85] tracking-[-0.05em] md:text-[4.5rem] md:leading-[0.8]",
         )}
       >
         {value}

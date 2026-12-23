@@ -6,7 +6,6 @@ import {
   type Locale,
 } from "@evoly/i18n";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { EventStatusBadge } from "@/components/events/StatusBadge";
 import { cn } from "@/components/ui/cn";
@@ -52,11 +51,13 @@ const daysBetween = (d: Date, tz: string) =>
 const th =
   "h-10 border-b border-line px-4 text-left font-medium whitespace-nowrap text-ink-soft";
 const td = "h-14 border-b border-line px-4 py-2 align-middle";
+// colonne du menu « ⋯ » (« .w-act ») : le bouton de 34 px et 16 px de marge à droite, aucune à gauche
+const wAct = "w-[3.125rem] pl-0 max-sm:hidden";
 
 /**
  * Tableau des événements (nouvelle charte, maquette UIUX/appli-charte, « Accueil ») : feuille de calendrier, date
  * relative, jauge du rythme, encaissé, statut et menu. Les événements passés montrent leur bilan (vendus, entrées) à la
- * place de la jauge ; sans en-tête quand ils suivent la liste à venir.
+ * place de la jauge, sous le titre de colonne « Bilan » (maquette « Événements », « Récemment passés »).
  */
 export async function EventsTable({
   events,
@@ -64,27 +65,21 @@ export async function EventsTable({
   locale,
   money,
   past = false,
-  head = true,
   withTime = true,
   menu = false,
   canDuplicate = false,
-  salesWidth,
 }: {
   events: EventsTableRow[];
   base: string;
   locale: Locale;
   money: boolean;
   past?: boolean;
-  /** Ligne des titres de colonnes (absente sous « Récemment passés »). */
-  head?: boolean;
   /** L'heure après le jour de la semaine (« samedi, 20:00 »). */
   withTime?: boolean;
   /** Le menu « ⋯ » de chaque ligne (page Événements). */
   menu?: boolean;
   /** « Dupliquer » dans le menu (droit de créer un événement). */
   canDuplicate?: boolean;
-  /** Largeur fixe de la colonne des ventes, pour aligner deux tableaux qui se suivent (sinon, selon le contenu). */
-  salesWidth?: number;
 }) {
   const [t, te, tn] = await Promise.all([
     getTranslations("dashboard"),
@@ -96,45 +91,32 @@ export async function EventsTable({
     <div className="overflow-x-auto">
       {/* sur téléphone (maquette « Sur téléphone ») : l'événement et ses ventes seulement ; la feuille dit déjà la date */}
       <table className="w-full border-collapse text-[0.875rem] leading-[1.4] sm:min-w-[44rem]">
-        {head ? (
-          <thead>
-            <tr>
-              <th scope="col" className={th}>
-                {t("colEvent")}
+        <thead>
+          <tr>
+            <th scope="col" className={th}>
+              {t("colEvent")}
+            </th>
+            <th scope="col" className={cn(th, "max-sm:hidden")}>
+              {t("colDate")}
+            </th>
+            <th scope="col" className={th}>
+              {past ? t("colSummary") : t("colSales")}
+            </th>
+            {money ? (
+              <th scope="col" className={cn(th, "text-right max-sm:hidden")}>
+                {t("colCollected")}
               </th>
-              <th scope="col" className={cn(th, "max-sm:hidden")}>
-                {t("colDate")}
+            ) : null}
+            <th scope="col" className={cn(th, "max-sm:hidden")}>
+              {t("colStatus")}
+            </th>
+            {menu ? (
+              <th scope="col" className={cn(th, wAct)}>
+                <span className="sr-only">{te("actionsTitle")}</span>
               </th>
-              <th
-                scope="col"
-                className={cn(
-                  th,
-                  salesWidth != null && "sm:w-[var(--sales-w)]",
-                )}
-                style={
-                  salesWidth
-                    ? ({ "--sales-w": `${salesWidth}px` } as CSSProperties)
-                    : undefined
-                }
-              >
-                {t("colSales")}
-              </th>
-              {money ? (
-                <th scope="col" className={cn(th, "text-right max-sm:hidden")}>
-                  {t("colCollected")}
-                </th>
-              ) : null}
-              <th scope="col" className={cn(th, "max-sm:hidden")}>
-                {t("colStatus")}
-              </th>
-              {menu ? (
-                <th scope="col" className={cn(th, "max-sm:hidden")}>
-                  <span className="sr-only">{te("actionsTitle")}</span>
-                </th>
-              ) : null}
-            </tr>
-          </thead>
-        ) : null}
+            ) : null}
+          </tr>
+        </thead>
         <tbody>
           {events.map((e) => {
             const days = daysBetween(e.startsAt, e.timezone);
@@ -209,21 +191,7 @@ export async function EventsTable({
                     </span>
                   </td>
                 )}
-                <td
-                  className={cn(
-                    td,
-                    "tabular-nums",
-                    past &&
-                      !head &&
-                      salesWidth != null &&
-                      "sm:w-[var(--sales-w)]",
-                  )}
-                  style={
-                    past && !head && salesWidth
-                      ? ({ "--sales-w": `${salesWidth}px` } as CSSProperties)
-                      : undefined
-                  }
-                >
+                <td className={cn(td, "tabular-nums")}>
                   {draft ? (
                     <span className="text-ink-soft">{t("notOnSale")}</span>
                   ) : past ? (
@@ -232,9 +200,9 @@ export async function EventsTable({
                       {e.entries != null ? (
                         <>
                           ,{" "}
-                          <b className="inline font-medium">
+                          <span className="whitespace-nowrap">
                             {te("entriesCount", { count: e.entries })}
-                          </b>
+                          </span>
                         </>
                       ) : null}
                     </>
@@ -271,7 +239,7 @@ export async function EventsTable({
                   />
                 </td>
                 {menu ? (
-                  <td className={cn(td, "max-sm:hidden")}>
+                  <td className={cn(td, wAct)}>
                     <EventRowMenu
                       base={base}
                       eventId={e.id}

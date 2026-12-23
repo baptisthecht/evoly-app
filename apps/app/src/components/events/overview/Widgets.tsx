@@ -1,14 +1,16 @@
-import { formatDate, formatMoney, type Locale } from "@evoly/i18n";
+import { formatMoney, INTL_LOCALE, type Locale } from "@evoly/i18n";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
 import { cn } from "@/components/ui/cn";
 import { Gauge } from "@/components/ui/SalesGauge";
 import type { eventOverview } from "@/server/eventOverview";
 
 /*
- * Vue d'ensemble d'un événement, refonte A3 (maquette UIUX/pages-a3.html, « Vue d'ensemble d'un événement ») : le bandeau
- * du rythme, trois indicateurs et l'histogramme des billets vendus jour par jour, les tarifs en lignes avec leur jauge, les
- * dernières commandes.
+ * Vue d'ensemble d'un événement (nouvelle charte, maquette UIUX/appli-charte « Bal folk des Rois ») : l'encart du rythme,
+ * trois chiffres et les billets vendus par jour, puis les tarifs et les dernières commandes, en listes à filets
+ * (« .rows ») ; le petit graphique de l'accueil (« .spark ») est ici aussi.
  */
 
 type Overview = Awaited<ReturnType<typeof eventOverview>>;
@@ -61,7 +63,42 @@ interface TierRow {
   salesEndAt: Date | null;
 }
 
-/** Les tarifs (« Tarifs » de la maquette) : nom et période, prix, puis ventes sur la jauge (verte au complet). */
+/** Le jour et le mois (« 5 janvier ») ; en français, le premier du mois en ordinal, « er » en exposant (maquette). */
+function dayMonth(date: Date, timeZone: string, locale: Locale): ReactNode {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    timeZone,
+    day: "numeric",
+    month: "long",
+  })
+    .formatToParts(date)
+    .map((p, i) =>
+      p.type === "day" && locale === "fr" && p.value === "1" ? (
+        <span key={i}>
+          1<sup>er</sup>
+        </span>
+      ) : (
+        p.value
+      ),
+    );
+}
+
+/** Une phrase traduite dont l'argument est un morceau de page (« jusqu'au 1er décembre »). */
+function withNode(text: (v: string) => string, node: ReactNode): ReactNode {
+  const mark = "\u0001";
+  const [before, after = ""] = text(mark).split(mark);
+  return (
+    <>
+      {before}
+      {node}
+      {after}
+    </>
+  );
+}
+
+/**
+ * Les tarifs (« Tarifs » de la maquette, « .tier ») : le nom en 15 px (graisse 500), « Épuisé » avec sa pastille pleine,
+ * le prix à droite ; la période ou la description, et les ventes, en 14 px gris ; une jauge fine (verte au complet).
+ */
 export function TiersTable({
   t,
   locale,
@@ -89,109 +126,61 @@ export function TiersTable({
         }
         className="max-md:[&>a]:hidden"
       />
-      {/* sur téléphone (maquette « Sur téléphone », « .ocard ») : le nom et le prix, la jauge, puis les ventes */}
-      <ul role="list" className="md:hidden">
+      <ul role="list" className="border-t border-line text-[0.9375rem]">
         {types.map((tt) => {
           const full = tt.quantity !== null && tt.quantitySold >= tt.quantity;
+          const sub = tt.description
+            ? tt.description
+            : tt.salesEndAt
+              ? withNode(
+                  (date) => t("untilDate", { date }),
+                  dayMonth(tt.salesEndAt, timezone, locale),
+                )
+              : null;
           return (
-            <li key={tt.id} className="grid gap-1 border-b border-line py-3">
-              <p className="flex items-baseline justify-between gap-3">
-                <b className="font-semibold">{tt.name}</b>
-                <span className="tabular-nums">
+            <li key={tt.id} className="grid gap-2 border-b border-line py-3">
+              <div className="flex items-center justify-between gap-4">
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <b className="font-medium">{tt.name}</b>
+                  {full ? (
+                    <Badge tone="success" icon="s-ok">
+                      {t("soldOut")}
+                    </Badge>
+                  ) : null}
+                </span>
+                <span className="shrink-0 tabular-nums">
                   {tt.priceMinor === 0
                     ? t("free")
                     : formatMoney(tt.priceMinor, currency, locale)}
                 </span>
-              </p>
-              {tt.quantity !== null ? (
-                <Gauge
-                  ratio={tt.quantitySold / Math.max(1, tt.quantity)}
-                  tone={full ? "success" : "ink"}
-                />
-              ) : null}
-              <p className="flex items-center justify-between gap-3 text-[13px] text-ink-muted tabular-nums">
-                <span>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-[0.875rem] text-ink-soft">
+                <span className="min-w-0">{sub}</span>
+                <span className="ml-auto shrink-0 tabular-nums">
                   {tt.quantity !== null
                     ? t("soldOf", { sold: tt.quantitySold, total: tt.quantity })
                     : t("soldUnlimited", { sold: tt.quantitySold })}
                 </span>
-                {full ? (
-                  <span className="text-[12.5px] text-success">
-                    {t("complete")}
-                  </span>
-                ) : null}
-              </p>
+              </div>
+              {tt.quantity !== null ? (
+                <Gauge
+                  thin
+                  ratio={tt.quantitySold / Math.max(1, tt.quantity)}
+                  tone={full ? "success" : "ink"}
+                />
+              ) : null}
             </li>
           );
         })}
       </ul>
-      <table className="w-full border-collapse max-md:hidden">
-        <tbody>
-          {types.map((tt) => {
-            const full = tt.quantity !== null && tt.quantitySold >= tt.quantity;
-            const sub =
-              tt.description ||
-              (tt.salesEndAt
-                ? t("untilDate", {
-                    date: formatDate(tt.salesEndAt, timezone, locale).replace(
-                      /\s\d{4}$/,
-                      "",
-                    ),
-                  })
-                : null);
-            return (
-              <tr key={tt.id}>
-                <td className="border-b border-line p-2.5 align-middle tabular-nums">
-                  <b className="font-semibold">{tt.name}</b>
-                  {sub ? (
-                    <>
-                      <br />
-                      <small className="text-[12.5px] text-ink-muted">
-                        {sub}
-                      </small>
-                    </>
-                  ) : null}
-                </td>
-                <td className="w-20 border-b border-line p-2.5 text-right align-middle whitespace-nowrap tabular-nums">
-                  {tt.priceMinor === 0
-                    ? t("free")
-                    : formatMoney(tt.priceMinor, currency, locale)}
-                </td>
-                <td className="w-[170px] border-b border-line p-2.5 align-middle tabular-nums">
-                  {tt.quantity !== null ? (
-                    <>
-                      <div className="mb-1 flex justify-between text-[12.5px]">
-                        <span>
-                          {t("soldOf", {
-                            sold: tt.quantitySold,
-                            total: tt.quantity,
-                          })}
-                        </span>
-                        {full ? (
-                          <span className="text-success">{t("complete")}</span>
-                        ) : null}
-                      </div>
-                      <Gauge
-                        ratio={tt.quantitySold / Math.max(1, tt.quantity)}
-                        tone={full ? "success" : "ink"}
-                      />
-                    </>
-                  ) : (
-                    <span className="text-[12.5px]">
-                      {t("soldUnlimited", { sold: tt.quantitySold })}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
     </section>
   );
 }
 
-/** Les dernières commandes (« .row ») : le nom, les billets et leur tarif, le montant et quand. */
+/**
+ * Les dernières commandes (« .ord ») : le nom en 15 px (graisse 500) et les billets avec leur tarif dessous, en gris ;
+ * à droite, le montant (« Offert » pour une invitation) et quand. Chaque ligne mène à sa commande.
+ */
 export function RecentOrders({
   o,
   t,
@@ -208,7 +197,7 @@ export function RecentOrders({
   orderBase: string;
   showAmounts: boolean;
 }) {
-  const rtf = new Intl.RelativeTimeFormat(locale, {
+  const rtf = new Intl.RelativeTimeFormat(INTL_LOCALE[locale], {
     numeric: "auto",
     style: "short",
   });
@@ -224,23 +213,24 @@ export function RecentOrders({
       <SectionTitle
         id="recent-title"
         title={t("recentOrders")}
-        link={{ href: ordersHref, label: t("allOrders") }}
+        // au téléphone, l'onglet « Participants » y mène déjà : le titre tient sur une ligne
+        link={{ href: ordersHref, label: t("allOrders"), phone: false }}
       />
       {o.recent.length === 0 ? (
-        <p className="border-b border-line py-[9px] text-ink-muted">
+        <p className="border-y border-line py-3 text-[0.9375rem] text-ink-soft">
           {t("noOrders")}
         </p>
       ) : (
-        <ul role="list">
+        <ul role="list" className="border-t border-line text-[0.9375rem]">
           {o.recent.slice(0, 3).map((r) => (
             <li key={r.id} className="border-b border-line">
               <Link
                 href={`${orderBase}/${r.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-[9px] hover:bg-surface-hover"
+                className="flex items-center gap-3 py-3 transition-colors duration-[var(--motion-base)] hover:bg-[var(--row-hover)]"
               >
-                <span className="min-w-0">
-                  <b className="font-medium">{r.buyer}</b>
-                  <small className="block text-[12.5px] text-ink-muted">
+                <span className="min-w-0 flex-1">
+                  <b className="block font-medium">{r.buyer}</b>
+                  <span className="block text-[0.875rem] text-ink-soft">
                     {r.complimentary
                       ? t("invitations", { count: r.tickets })
                       : r.ticketType
@@ -249,17 +239,19 @@ export function RecentOrders({
                             type: r.ticketType,
                           })
                         : t("ticketsCount", { count: r.tickets })}
-                  </small>
+                  </span>
                 </span>
-                <span className="text-right tabular-nums">
-                  {showAmounts
-                    ? r.complimentary
-                      ? t("offered")
-                      : formatMoney(r.totalMinor, r.currency, locale)
-                    : null}
-                  <small className="block text-[12.5px] text-ink-muted">
+                <span className="shrink-0 text-right">
+                  {showAmounts ? (
+                    <b className="block font-medium tabular-nums">
+                      {r.complimentary
+                        ? t("offered")
+                        : formatMoney(r.totalMinor, r.currency, locale)}
+                    </b>
+                  ) : null}
+                  <span className="block text-[0.875rem] text-ink-soft">
                     {ago(r.at)}
-                  </small>
+                  </span>
                 </span>
               </Link>
             </li>

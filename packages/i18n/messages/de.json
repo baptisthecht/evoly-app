@@ -1023,7 +1023,8 @@
     "daysUnit": "{count, plural, one {Tag} other {Tage}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Verkaufte Tickets pro Tag, 30 Tage",
-    "ticketsChartLabel": "Verkaufte Tickets pro Tag über 30 Tage; heute {count}"
+    "ticketsChartLabel": "Verkaufte Tickets pro Tag über 30 Tage; heute {count}",
+    "colSummary": "Bilanz"
   },
   "events": {
     "newEvent": "Neue Veranstaltung",
@@ -1157,7 +1158,8 @@
     "advCancelTitle": "Veranstaltung absagen",
     "advCancelDesc": "Bezahlte Bestellungen werden erstattet, Käufer benachrichtigt.",
     "exportParticipantsShort": "Teilnehmende exportieren",
-    "endsAtEmpty": "Nicht angegeben"
+    "endsAtEmpty": "Nicht angegeben",
+    "countEvents": "{count, plural, one {# Veranstaltung} other {# Veranstaltungen}}"
   },
   "tickets": {
     "addTicketType": "Tarif hinzufügen",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Ausverkauft um den {date}",
     "manageTickets": "Tarife verwalten",
     "untilDate": "bis {date}",
-    "complete": "ausverkauft",
     "free": "Kostenlos",
     "invitations": "{count, plural, one {# Einladung} other {# Einladungen}}",
     "ticketsOfType": "{count, plural, one {# Ticket} other {# Tickets}} {type}",
     "ticketsCount": "{count, plural, one {# Ticket} other {# Tickets}}",
-    "offered": "geschenkt",
+    "offered": "Geschenkt",
     "collected": "Eingenommen",
-    "weekDelta": "{value} diese Woche",
-    "perOrder": "{value} Tickets pro Bestellung",
-    "ticketsSpark": "Verkaufte Tickets pro Tag",
-    "aheadText": "bei diesem Tempo {count, plural, one {# Tag} other {# Tage}} vor der Veranstaltung.",
+    "aheadText": "Bei diesem Tempo {count, plural, one {# Tag} other {# Tage}} vor der Veranstaltung.",
     "waitlistHint": "Denken Sie an die Warteliste.",
     "openWaitlist": "Warteliste öffnen",
-    "remaining": "noch {count, plural, one {# Platz} other {# Plätze}}"
+    "remaining": "noch {count, plural, one {# Platz} other {# Plätze}}",
+    "markerHint": "Der rosa Strich zeigt das bis heute erwartete Tempo.",
+    "ofPlaces": "von {count, plural, one {# Platz} other {# Plätzen}}",
+    "weekUp": "<up>{value}</up> in 7 Tagen",
+    "chartTitle": "Verkaufte Tickets pro Tag",
+    "chartSummary": "Verkaufte Tickets pro Tag vom {from} bis {to}: insgesamt {total}; heute {today}.",
+    "chartCaption": "Verkaufte Tickets pro Tag vom {from} bis {to}",
+    "day": "Tag",
+    "bar": "{count, plural, one {# Ticket} other {# Tickets}} am {date}",
+    "barToday": "{count, plural, one {# Ticket} other {# Tickets}} am {date} (heute)"
   },
   "sections": {
     "tab_brand": "Ihre Marke",

@@ -1023,7 +1023,8 @@
     "daysUnit": "{count, plural, one {día} other {días}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Entradas vendidas por día, 30 días",
-    "ticketsChartLabel": "Entradas vendidas por día en 30 días; hoy, {count}"
+    "ticketsChartLabel": "Entradas vendidas por día en 30 días; hoy, {count}",
+    "colSummary": "Balance"
   },
   "events": {
     "newEvent": "Nuevo evento",
@@ -1157,7 +1158,8 @@
     "advCancelTitle": "Cancelar el evento",
     "advCancelDesc": "Los pedidos pagados se reembolsan y se avisa a los compradores.",
     "exportParticipantsShort": "Exportar los asistentes",
-    "endsAtEmpty": "Sin precisar"
+    "endsAtEmpty": "Sin precisar",
+    "countEvents": "{count, plural, one {# evento} other {# eventos}}"
   },
   "tickets": {
     "addTicketType": "Añadir una tarifa",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Agotado hacia el {date}",
     "manageTickets": "Gestionar las tarifas",
     "untilDate": "hasta el {date}",
-    "complete": "agotado",
     "free": "Gratis",
     "invitations": "{count, plural, one {# invitación} other {# invitaciones}}",
     "ticketsOfType": "{count, plural, one {# entrada} other {# entradas}} {type}",
     "ticketsCount": "{count, plural, one {# entrada} other {# entradas}}",
-    "offered": "invitación",
+    "offered": "Invitación",
     "collected": "Cobrado",
-    "weekDelta": "{value} esta semana",
-    "perOrder": "{value} entradas por pedido",
-    "ticketsSpark": "Entradas vendidas día a día",
-    "aheadText": "a este ritmo, {count, plural, one {# día} other {# días}} antes del evento.",
+    "aheadText": "A este ritmo, {count, plural, one {# día} other {# días}} antes del evento.",
     "waitlistHint": "Piense en abrir la lista de espera.",
     "openWaitlist": "Abrir la lista de espera",
-    "remaining": "{count, plural, one {queda # plaza} other {quedan # plazas}}"
+    "remaining": "{count, plural, one {queda # plaza} other {quedan # plazas}}",
+    "markerHint": "La línea rosa marca el ritmo previsto hasta hoy.",
+    "ofPlaces": "de {count, plural, one {# plaza} other {# plazas}}",
+    "weekUp": "<up>{value}</up> en 7 días",
+    "chartTitle": "Entradas vendidas por día",
+    "chartSummary": "Entradas vendidas por día, del {from} al {to}: {total} en total; hoy, {today}.",
+    "chartCaption": "Entradas vendidas por día, del {from} al {to}",
+    "day": "Día",
+    "bar": "{count, plural, one {# entrada} other {# entradas}} el {date}",
+    "barToday": "{count, plural, one {# entrada} other {# entradas}} el {date} (hoy)"
   },
   "sections": {
     "tab_brand": "Tu marca",

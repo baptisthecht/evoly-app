@@ -2,7 +2,7 @@
 
 import { ButtonTabs } from "@/components/ui/ButtonTabs";
 import type { ReactNode } from "react";
-import { UnderlineTabs, underlineTab } from "./SectionTabs";
+import { TabCount, UnderlineTabs, underlineTab } from "./SectionTabs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -51,6 +51,10 @@ export function EventTabs({
           className={underlineTab(x.key === active)}
         >
           {x.label}
+          {/* au téléphone, sans le nombre (maquette « Sur téléphone ») */}
+          {x.count ? (
+            <TabCount value={x.count} className="max-sm:hidden" />
+          ) : null}
         </Link>
       ))}
     </UnderlineTabs>

@@ -70,7 +70,8 @@ export async function SalesGauge({
           {t("soldOf", { sold, capacity })}
         </span>
         {word ? (
-          <span className={cn("whitespace-nowrap", tone)}>{word}</span>
+          // au téléphone, la colonne est étroite : « ventes le 24 déc. » peut passer à la ligne
+          <span className={cn("sm:whitespace-nowrap", tone)}>{word}</span>
         ) : null}
       </p>
       <Gauge

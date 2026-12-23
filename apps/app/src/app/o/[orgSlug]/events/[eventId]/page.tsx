@@ -4,28 +4,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/Button";
-import { SectionTitle } from "@/components/ui/Controls";
+import { Badge, Banner } from "@/components/ui/Card";
+import { SectionTitle, segClass, segLinkClass } from "@/components/ui/Controls";
 import {
   BandCountdown,
-  BandKicker,
   BandText,
   BandTitle,
   HighlightBand,
 } from "@/components/ui/HighlightBand";
 import { Gauge } from "@/components/ui/SalesGauge";
-import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
+import {
+  Stat,
+  StatCell,
+  StatMoney,
+  StatRow,
+  statUp,
+} from "@/components/ui/Stat";
 import { cn } from "@/components/ui/cn";
 import { requireOrgContext } from "@/server/context";
 import { eventPublicationBlockers, getEventWithTickets } from "@/server/events";
 import { EventCommand } from "./EventCommands";
 import { AutoRefresh } from "@/components/public/AutoRefresh";
 import { CheckIcon } from "@/components/ui/icons";
-import {
-  RecentOrders,
-  TicketsSpark,
-  TiersTable,
-} from "@/components/events/overview/Widgets";
-import { eventOverview } from "@/server/eventOverview";
+import { SalesChart } from "@/components/events/overview/SalesChart";
+import { RecentOrders, TiersTable } from "@/components/events/overview/Widgets";
+import { eventOverview, parsePeriod } from "@/server/eventOverview";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("events");
@@ -34,10 +37,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EventOverview({
   params,
+  searchParams,
 }: {
   params: Promise<{ orgSlug: string; eventId: string }>;
+  searchParams: Promise<{ period?: string }>;
 }) {
   const { orgSlug, eventId } = await params;
+  // la période du graphique (« 7 j », « 14 j », « Tout ») : 14 jours par défaut, comme la maquette
+  const period = parsePeriod((await searchParams).period);
   const ctx = await requireOrgContext(orgSlug);
   const event = await getEventWithTickets(ctx, eventId);
   const [t, ov, td] = await Promise.all([
@@ -74,7 +81,7 @@ export default async function EventOverview({
   ];
   const isLive =
     event.status === "PUBLISHED" || event.status === "SALES_PAUSED";
-  const o = await eventOverview(eventId, event.timezone, "30");
+  const o = await eventOverview(eventId, event.timezone, period);
   const money = can(ctx.membership, "FINANCE_VIEW");
   const base = `/o/${orgSlug}/events/${eventId}`;
   // refonte A3 : le bandeau du rythme (packages/core/src/pace.ts), tant que l'événement est en vente et à venir
@@ -100,35 +107,53 @@ export default async function EventOverview({
       month: "long",
     }).format(d);
   const where = [event.locationName, event.city].filter(Boolean).join(", ");
-  const tone =
-    pace.pace === "ahead" || pace.pace === "soldOut"
-      ? "text-success"
-      : pace.pace === "behind"
-        ? "text-warning"
-        : "text-ink-muted";
   const pct = new Intl.NumberFormat(locale, {
     style: "percent",
     maximumFractionDigits: 0,
   });
   const signed = (n: number, text: string) =>
     n > 0 ? `+${text}` : n < 0 ? `\u2212${text}` : text;
-  const weekTickets = o.days.slice(-7).reduce((n, d) => n + d.tickets, 0);
-  const perOrder = o.ordersCount
-    ? new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-        o.ticketsSold / o.ordersCount,
-      )
-    : null;
+  // la pastille du rythme (badges A) : verte en avance, dans le rythme ou complet, orange quand c'est lent
+  const paceTone =
+    pace.pace === "ahead" || pace.pace === "onTrack" || pace.pace === "soldOut"
+      ? "success"
+      : pace.pace === "behind"
+        ? "warning"
+        : "neutral";
+  // au téléphone, la forme courte (« En avance ») : le mot du rythme, la majuscule en tête
+  const tp = await getTranslations("pace");
+  const paceShortKey =
+    pace.pace === "unknown"
+      ? null
+      : (pace.pace as Exclude<typeof pace.pace, "unknown">);
+  const paceShort = paceShortKey
+    ? tp(paceShortKey).charAt(0).toLocaleUpperCase(locale) +
+      tp(paceShortKey).slice(1)
+    : ov("pace_unknown");
+  const fill = o.capacity !== null ? sold / Math.max(1, o.capacity) : 0;
+  const marker =
+    pace.elapsedRatio != null &&
+    pace.pace !== "soldOut" &&
+    pace.pace !== "notStarted"
+      ? pace.elapsedRatio
+      : null;
+  const gaugeTone =
+    pace.pace === "soldOut"
+      ? "success"
+      : pace.pace === "behind"
+        ? "warning"
+        : "ink";
   const ticketsHref =
     can(ctx.membership, "EVENTS_EDIT") && !ctx.readOnly
       ? `${base}/tickets`
       : null;
 
-  // refonte A3 (maquette UIUX/pages-a3.html) : 24 px entre les blocs ; le bandeau, les indicateurs, les tarifs et les
-  // dernières commandes. Les liens à partager et les visites sont dans Vente, Diffusion ; l'export des participants dans
-  // Participants ; la mise en pause des ventes dans Réglages, Vente.
+  // nouvelle charte (maquette UIUX/appli-charte « Bal folk des Rois ») : l'encart du rythme, trois chiffres, les billets
+  // vendus par jour, puis les tarifs et les dernières commandes. Les liens à partager et les visites sont dans Vente,
+  // Diffusion ; l'export des participants dans Participants ; la mise en pause des ventes dans Réglages, Vente.
   return (
-    // sur téléphone, 16 px entre les blocs (maquette « Sur téléphone »)
-    <div className="grid gap-4 sm:gap-6">
+    // nouvelle charte : 48 px entre les blocs sur ordinateur (« .app-content »), 16 px au téléphone
+    <div className="grid gap-4 sm:gap-12">
       {/* US-STAT-01 : ventes et remplissage à jour sans recharger la page */}
       <AutoRefresh everyMs={5_000} maxTimes={720} />
       {event.status === "DRAFT" || event.status === "SALES_PAUSED" ? (
@@ -191,12 +216,16 @@ export default async function EventOverview({
       ) : null}
 
       {showPace ? (
+        // ordinateur (maquette « .inset.pace ») : la pastille du rythme, la date du complet et sa phrase ; le grand
+        // chiffre des jours restants ; les ventes sur la jauge, le trait rose expliqué, la liste d'attente
         <HighlightBand
           aria-labelledby="pace-title"
-          className="md:grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1.2fr)]"
+          className="max-sm:hidden md:grid-cols-[minmax(0,1.1fr)_13rem_minmax(0,1fr)] md:gap-8 md:p-8"
         >
-          <div className="grid min-w-0 gap-2">
-            <BandKicker>{ov(`pace_${pace.pace}`)}</BandKicker>
+          <div className="grid min-w-0 justify-items-start gap-2">
+            <Badge tone={paceTone} dot>
+              {ov(`pace_${pace.pace}`)}
+            </Badge>
             <BandTitle>
               <span id="pace-title">
                 {projected
@@ -204,21 +233,16 @@ export default async function EventOverview({
                   : formatEventWhen(event.startsAt, tz, locale)}
               </span>
             </BandTitle>
-            {/* sur téléphone, la phrase disparaît (maquette « Sur téléphone ») */}
-            <div className="max-md:hidden">
-              <BandText>
-                {projected
-                  ? `${ov("aheadText", {
-                      count: Math.max(
-                        0,
-                        daysBetween(event.startsAt, projected),
-                      ),
-                    })} ${ov("waitlistHint")}`
-                  : where}
-              </BandText>
-            </div>
+            <BandText>
+              {projected
+                ? `${ov("aheadText", {
+                    count: Math.max(0, daysBetween(event.startsAt, projected)),
+                  })} ${ov("waitlistHint")}`
+                : where}
+            </BandText>
           </div>
           <BandCountdown
+            pace
             value={
               daysLeft === 0
                 ? td("countdownToday")
@@ -232,120 +256,194 @@ export default async function EventOverview({
               daysLeft > 1 ? td("daysBeforeDoors", { count: daysLeft }) : null
             }
           />
-          <div>
+          <div className="grid min-w-0 justify-items-stretch gap-6">
             {o.capacity !== null ? (
-              // sur téléphone : la jauge d'abord, puis « 312 sur 400, il reste 88 places », sans le pourcentage
-              <div className="flex flex-col-reverse gap-2.5 md:block">
-                <p className="flex justify-between gap-3 text-[13px] tabular-nums md:mb-[5px]">
-                  <span>
-                    <b className="font-normal md:font-semibold">
-                      {ov("soldOf", { sold, total: o.capacity })}
-                    </b>
-                    ,{" "}
-                    {ov("remaining", { count: Math.max(0, o.capacity - sold) })}
-                  </span>
-                  <span className={cn("text-[12.5px] max-md:hidden", tone)}>
-                    {pct.format(sold / Math.max(1, o.capacity))}
-                  </span>
+              <div className="grid gap-3 text-[0.875rem]">
+                <p className="tabular-nums">
+                  <b className="font-semibold">
+                    {ov("soldOf", { sold, total: o.capacity })}
+                  </b>
+                  , {ov("remaining", { count: Math.max(0, o.capacity - sold) })}
                 </p>
-                <Gauge
-                  ratio={sold / Math.max(1, o.capacity)}
-                  tone={
-                    pace.pace === "soldOut"
-                      ? "success"
-                      : pace.pace === "behind"
-                        ? "warning"
-                        : "ink"
-                  }
-                  marker={
-                    pace.elapsedRatio != null &&
-                    pace.pace !== "soldOut" &&
-                    pace.pace !== "notStarted"
-                      ? pace.elapsedRatio
-                      : null
-                  }
-                />
+                <div className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1">
+                    <Gauge ratio={fill} tone={gaugeTone} marker={marker} />
+                  </span>
+                  <span className="text-ink-soft tabular-nums">
+                    {pct.format(fill)}
+                  </span>
+                </div>
+                {marker != null ? (
+                  <p className="text-ink-soft">{ov("markerHint")}</p>
+                ) : null}
               </div>
             ) : (
-              <p className="text-[13px] tabular-nums">
+              <p className="text-[0.875rem] tabular-nums">
                 <b className="font-semibold">{ov("soldUnlimited", { sold })}</b>
               </p>
             )}
             {pace.pace === "ahead" || pace.pace === "soldOut" ? (
-              <div className="mt-2.5 flex flex-wrap gap-2 max-md:hidden">
-                <Link
-                  href={`${base}/waitlist`}
-                  className={buttonClass("secondary")}
-                >
-                  {ov("openWaitlist")}
-                </Link>
-              </div>
+              <Link
+                href={`${base}/waitlist`}
+                className={buttonClass("secondary", "md", "justify-self-start")}
+              >
+                {ov("openWaitlist")}
+              </Link>
             ) : null}
           </div>
         </HighlightBand>
       ) : null}
 
-      <StatRow
-        label={ov("kpis")}
-        aside={<TicketsSpark days={o.days} label={ov("ticketsSpark")} />}
-      >
-        {money ? (
+      {/* maquette : 32 px entre les chiffres et le graphique ; au téléphone, deux encarts, puis l'encart du rythme */}
+      <div className="grid gap-4 sm:gap-8">
+        <StatRow label={ov("kpis")}>
+          {money ? (
+            <StatCell>
+              <Stat
+                label={ov("collected")}
+                value={
+                  <StatMoney
+                    minor={o.netMinor}
+                    currency={event.currency}
+                    locale={locale}
+                  />
+                }
+                // comme la maquette : « +1 260 € en 7 jours », le montant en vert foncé quand il monte
+                sub={
+                  o.weekNetMinor
+                    ? ov.rich("weekUp", {
+                        value: signed(
+                          o.weekNetMinor,
+                          formatMoney(
+                            Math.abs(o.weekNetMinor),
+                            event.currency,
+                            locale,
+                            { units: true },
+                          ),
+                        ),
+                        up: o.weekNetMinor > 0 ? statUp : (chunks) => chunks,
+                      })
+                    : null
+                }
+              />
+            </StatCell>
+          ) : null}
           <StatCell>
             <Stat
-              label={ov("collected")}
-              value={
-                <StatMoney
-                  minor={o.netMinor}
-                  currency={event.currency}
-                  locale={locale}
-                />
-              }
+              label={ov("ticketsSold")}
+              value={sold}
+              // « sur 400 places » ; au téléphone, « sur 400 » (maquette « Sur téléphone »)
               sub={
-                o.weekNetMinor
-                  ? ov("weekDelta", {
-                      value: signed(
-                        o.weekNetMinor,
-                        formatMoney(
-                          Math.abs(o.weekNetMinor),
-                          event.currency,
-                          locale,
-                          {
-                            units: true,
-                          },
-                        ),
+                o.capacity !== null ? (
+                  <>
+                    <span className="max-sm:hidden">
+                      {ov("ofPlaces", { count: o.capacity })}
+                    </span>
+                    <span className="sm:hidden">
+                      {ov("ofCapacity", { n: o.capacity })}
+                    </span>
+                  </>
+                ) : null
+              }
+            />
+          </StatCell>
+          {/* au téléphone, deux chiffres (maquette « Sur téléphone ») */}
+          <StatCell phone={false}>
+            <Stat
+              label={ov("orders")}
+              value={o.ordersCount}
+              sub={
+                money && o.ordersCount
+                  ? ov("averageBasket", {
+                      amount: formatMoney(
+                        o.averageBasketMinor,
+                        event.currency,
+                        locale,
                       ),
                     })
                   : null
               }
-              subTone={o.weekNetMinor > 0 ? "success" : "muted"}
             />
           </StatCell>
-        ) : null}
-        <StatCell>
-          <Stat
-            label={ov("ticketsSold")}
-            value={sold}
-            sub={
-              weekTickets
-                ? ov("weekDelta", {
-                    value: signed(weekTickets, String(weekTickets)),
-                  })
-                : null
-            }
-            subTone={weekTickets > 0 ? "success" : "muted"}
-          />
-        </StatCell>
-        {/* sur téléphone, deux indicateurs (maquette « Sur téléphone ») */}
-        <StatCell className="max-sm:hidden">
-          <Stat
-            label={ov("orders")}
-            value={o.ordersCount}
-            sub={perOrder ? ov("perOrder", { value: perOrder }) : null}
-          />
-        </StatCell>
-      </StatRow>
+        </StatRow>
 
-      <div className="grid gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-9">
+        {showPace ? (
+          // au téléphone (maquette « Sur téléphone ») : un encart, la date du complet et la pastille courte, la jauge,
+          // puis « 312 sur 400, il reste 88 places. »
+          <section
+            aria-labelledby="pace-title-phone"
+            className="evoly-corner grid gap-3 rounded-[var(--r-xl)] bg-surface-sunken p-6 sm:hidden"
+          >
+            <div className="flex items-center justify-between gap-3 text-[0.875rem]">
+              <b id="pace-title-phone" className="min-w-0 font-semibold">
+                {projected
+                  ? ov("soldOutAround", { date: longDay(projected) })
+                  : ov("paceTitle")}
+              </b>
+              <Badge tone={paceTone} dot>
+                {paceShort}
+              </Badge>
+            </div>
+            {o.capacity !== null ? (
+              <>
+                <Gauge ratio={fill} tone={gaugeTone} marker={marker} />
+                <p className="text-[0.875rem] text-ink-soft tabular-nums">
+                  {ov("soldOf", { sold, total: o.capacity })},{" "}
+                  {ov("remaining", { count: Math.max(0, o.capacity - sold) })}.
+                </p>
+              </>
+            ) : (
+              <p className="text-[0.875rem] text-ink-soft tabular-nums">
+                {ov("soldUnlimited", { sold })}
+              </p>
+            )}
+          </section>
+        ) : null}
+
+        {/* les billets vendus par jour, sur 7 ou 14 jours ou depuis la première vente ; pas au téléphone (maquette) */}
+        <section
+          aria-labelledby="chart-title"
+          className="grid gap-4 max-sm:hidden"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="chart-title"
+              className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
+            >
+              {ov("chartTitle")}
+            </h2>
+            <nav aria-label={ov("period")} className={segClass}>
+              {(["7", "14", "all"] as const).map((p) => (
+                <Link
+                  key={p}
+                  href={p === "14" ? base : `${base}?period=${p}`}
+                  aria-current={p === period ? "true" : undefined}
+                  className={segLinkClass}
+                  scroll={false}
+                >
+                  {ov(p === "all" ? "periodAll" : `period${p}`)}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <SalesChart
+            days={o.days}
+            locale={locale}
+            labels={{
+              summary: (v) => ov("chartSummary", v),
+              caption: (v) => ov("chartCaption", v),
+              day: ov("day"),
+              tickets: ov("tickets"),
+              today: ov("today"),
+              bar: ({ count, date, today }) =>
+                ov(today ? "barToday" : "bar", { count, date }),
+            }}
+          />
+        </section>
+      </div>
+
+      {/* maquette « .cols-2 » : les tarifs et les dernières commandes, 48 px entre eux */}
+      <div className="grid gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-12">
         <TiersTable
           t={ov}
           locale={locale}
@@ -367,9 +465,12 @@ export default async function EventOverview({
       </div>
 
       {event.status === "CANCELLED" ? (
-        <p className="rounded-[8px] bg-danger-soft px-3 py-2.5 text-[13px] text-danger">
-          {t("cancelledNotice", { reason: event.cancellationReason ?? "" })}
-        </p>
+        <Banner
+          tone="danger"
+          title={t("cancelledNotice", {
+            reason: event.cancellationReason ?? "",
+          })}
+        />
       ) : null}
     </div>
   );

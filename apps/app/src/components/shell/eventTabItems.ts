@@ -19,6 +19,8 @@ export interface EventTab {
   href: string;
   /** Pages de la partie, affichées dans la seconde rangée (vide : partie d'une seule page). */
   items: EventTabItem[];
+  /** Nombre dans une pastille après le libellé (« Participants 312 », maquette UIUX/appli-charte). */
+  count?: number;
 }
 export interface HiddenFeature {
   key: "seating" | "options" | "ambassadors";

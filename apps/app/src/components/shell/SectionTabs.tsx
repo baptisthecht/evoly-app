@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
+import { cn } from "@/components/ui/cn";
 
 export interface SectionTab {
   label: string;
   href: string;
   /** Pages rattachées à l'onglet (préfixe d'adresse), par exemple une campagne pour « Campagnes ». */
   match?: string;
+  /** Nombre dans une pastille grise après le libellé (« À venir 5 »). */
+  count?: number;
 }
 
 /** Onglets d'une section dans la bande d'en-tête : même dessin que ceux d'un événement. */
@@ -44,6 +47,7 @@ export function SectionTabs({
             className={underlineTab(on)}
           >
             {x.label}
+            {x.count != null ? <TabCount value={x.count} /> : null}
           </Link>
         );
       })}
@@ -52,9 +56,9 @@ export function SectionTabs({
 }
 
 /**
- * Onglets soulignés (refonte A3, maquettes UIUX/) : 13,5 px, 24 px entre eux ; l'onglet actif en demi-gras, souligné d'un
- * trait charbon de 2 px posé sur le filet de la bande. Le trait dépasse d'un pixel sous la rangée : la marge négative le
- * pose sur le filet sans qu'il soit coupé par le défilement (téléphone).
+ * Onglets soulignés (nouvelle charte, maquette UIUX/appli-charte « .tabs ») : 15 px, graisse 500, 24 px entre eux,
+ * 42 px de haut ; l'onglet actif à l'encre, souligné d'un trait de 2 px ; le filet du bas est une ombre intérieure de la
+ * rangée (largeur du contenu), pour que le défilement ne coupe ni le filet ni le soulignement.
  */
 export function UnderlineTabs({
   label,
@@ -66,8 +70,9 @@ export function UnderlineTabs({
   return (
     <nav
       aria-label={label}
-      // sur téléphone (maquette « Sur téléphone », « .ptabs ») : 14 px, 18 px entre les onglets, coupés au bord de l'écran
-      className="mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      // 24 px sous le titre (« .page-head », 8 + 16) ; sur téléphone (« .m-tabs »), la rangée va d'un bord à l'autre de l'écran,
+      // les onglets à 20 px du bord
+      className="mt-6 flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--line)] [scrollbar-width:none] max-sm:-mx-5 max-sm:mt-4 max-sm:px-5 [&::-webkit-scrollbar]:hidden"
     >
       {children}
     </nav>
@@ -78,3 +83,23 @@ export const underlineTab = (on: boolean) =>
   on
     ? "relative inline-flex min-h-[var(--h-m)] shrink-0 items-center gap-2 text-[0.9375rem] leading-[1.2] font-medium whitespace-nowrap text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-t-[2px] after:bg-ink"
     : "relative inline-flex min-h-[var(--h-m)] shrink-0 items-center gap-2 text-[0.9375rem] leading-[1.2] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink";
+
+/** Pastille du nombre d'un onglet (« .count ») : 20 px de haut, 12 px, gris des surfaces. */
+export function TabCount({
+  value,
+  className,
+}: {
+  value: number;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-grid h-5 min-w-5 place-items-center rounded-full bg-surface-sunken px-1.5 text-[0.75rem] leading-none font-medium text-ink-soft tabular-nums",
+        className,
+      )}
+    >
+      {value}
+    </span>
+  );
+}

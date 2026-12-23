@@ -19,13 +19,19 @@ export async function OrgNav({ orgSlug }: { orgSlug: string }) {
   const visible = NAV.filter(
     (i) => i.anyOf.length === 0 || i.anyOf.some((p) => can(ctx.membership, p)),
   );
-  // le nombre de l'onglet « À venir » de la page Événements (maquettes UIUX/ : 4 et 4), brouillons non compris
+  // le nombre de l'onglet « À venir » de la page Événements (maquette UIUX/appli-charte : 5 et 5), brouillons compris,
+  // comme la liste (components/events/eventGroups.ts)
   const upcoming = await db.event.count({
     where: {
       organizationId: ctx.organization.id,
       deletedAt: null,
-      status: { in: ["PUBLISHED", "SALES_PAUSED"] },
-      startsAt: { gte: new Date() },
+      OR: [
+        {
+          status: { in: ["PUBLISHED", "SALES_PAUSED"] },
+          startsAt: { gte: new Date() },
+        },
+        { status: "DRAFT" },
+      ],
     },
   });
   const item = (i: (typeof visible)[number]) => ({

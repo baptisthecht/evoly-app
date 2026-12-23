@@ -5,8 +5,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Picto } from "@/components/ui/Picto";
 
-/** « Copier le lien » (refonte A3, maquettes UIUX/) : copie l'adresse publique, confirmée deux secondes par « Lien copié ». */
-export function CopyLinkButton({ url }: { url: string }) {
+/**
+ * « Copier le lien » : copie l'adresse publique, confirmée deux secondes par « Lien copié ». Bouton secondaire (bande du
+ * prochain événement), ou principal dans l'en-tête d'un événement (maquette UIUX/appli-charte).
+ */
+export function CopyLinkButton({
+  url,
+  variant = "secondary",
+}: {
+  url: string;
+  variant?: "primary" | "secondary";
+}) {
   const t = useTranslations("nav");
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -15,7 +24,7 @@ export function CopyLinkButton({ url }: { url: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <Button type="button" variant="secondary" onClick={copy} aria-live="polite">
+    <Button type="button" variant={variant} onClick={copy} aria-live="polite">
       {/* nouvelle charte (maquette UIUX/appli-charte) : le pictogramme du lien */}
       <Picto name="i-link" />
       {copied ? t("linkCopied") : t("copyLink")}

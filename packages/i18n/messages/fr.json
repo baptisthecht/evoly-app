@@ -357,7 +357,8 @@
     "advCancelTitle": "Annuler l’événement",
     "advCancelDesc": "Les commandes payées sont remboursées et les acheteurs prévenus.",
     "exportParticipantsShort": "Exporter les participants",
-    "endsAtEmpty": "Non précisée"
+    "endsAtEmpty": "Non précisée",
+    "countEvents": "{count, plural, one {# événement} other {# événements}}"
   },
   "tickets": {
     "addTicketType": "Ajouter un tarif",
@@ -1370,7 +1371,8 @@
     "daysUnit": "{count, plural, one {jour} other {jours}}",
     "nextOn": "{date}, {time}",
     "ticketsChart": "Billets vendus par jour, 30 jours",
-    "ticketsChartLabel": "Billets vendus par jour sur 30 jours ; aujourd’hui, {count}"
+    "ticketsChartLabel": "Billets vendus par jour sur 30 jours ; aujourd’hui, {count}",
+    "colSummary": "Bilan"
   },
   "settings": {
     "title": "Paramètres",
@@ -3699,20 +3701,25 @@
     "soldOutAround": "Complet vers le {date}",
     "manageTickets": "Gérer les tarifs",
     "untilDate": "jusqu’au {date}",
-    "complete": "complet",
     "free": "Gratuit",
     "invitations": "{count, plural, one {# invitation} other {# invitations}}",
     "ticketsOfType": "{count, plural, one {# billet} other {# billets}} {type}",
     "ticketsCount": "{count, plural, one {# billet} other {# billets}}",
-    "offered": "offert",
+    "offered": "Offert",
     "collected": "Encaissé",
-    "weekDelta": "{value} cette semaine",
-    "perOrder": "{value} billets par commande",
-    "ticketsSpark": "Billets vendus jour par jour",
-    "aheadText": "à ce train de vente, {count, plural, one {# jour} other {# jours}} avant la soirée.",
+    "aheadText": "À ce train, {count, plural, one {# jour} other {# jours}} avant la soirée.",
     "waitlistHint": "Pensez à ouvrir la liste d’attente.",
     "openWaitlist": "Ouvrir la liste d’attente",
-    "remaining": "il reste {count, plural, one {# place} other {# places}}"
+    "remaining": "il reste {count, plural, one {# place} other {# places}}",
+    "markerHint": "Le trait rose marque le rythme prévu à ce jour.",
+    "ofPlaces": "sur {count, plural, one {# place} other {# places}}",
+    "weekUp": "<up>{value}</up> en 7 jours",
+    "chartTitle": "Billets vendus par jour",
+    "chartSummary": "Billets vendus par jour, du {from} au {to} : {total} au total ; aujourd’hui, {today}.",
+    "chartCaption": "Billets vendus par jour, du {from} au {to}",
+    "day": "Jour",
+    "bar": "{count, plural, one {# billet} other {# billets}} le {date}",
+    "barToday": "{count, plural, one {# billet} other {# billets}} le {date} (aujourd’hui)"
   },
   "sections": {
     "tab_brand": "Votre marque",

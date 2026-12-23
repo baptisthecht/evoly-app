@@ -28,6 +28,7 @@ export const eventHeaderData = cache(
         seatingMode: true,
         seatingMap: { select: { id: true } },
         _count: { select: { options: true, ambassadors: true } },
+        ticketTypes: { select: { quantitySold: true } },
       },
     });
     if (!event) return null;
@@ -44,6 +45,10 @@ export const eventHeaderData = cache(
       },
       canPublish: can(ctx.membership, "EVENTS_PUBLISH"),
     });
+    // « Participants 312 » (maquette UIUX/appli-charte) : les billets vendus, comme la vue d'ensemble
+    const sold = event.ticketTypes.reduce((n, tt) => n + tt.quantitySold, 0);
+    for (const tab of tabs)
+      if (tab.key === "attendees" && sold) tab.count = sold;
     return { ctx, event, base, tabs, hidden };
   },
 );
