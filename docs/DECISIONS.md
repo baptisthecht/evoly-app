@@ -347,6 +347,9 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - Quand la hauteur manque (zone sous l'en-tête de moins de 43 rem), le viseur cède sa place au résultat après un scan,
   comme dans la maquette, mais sa vidéo ne quitte jamais la page (viseur transparent et inerte) : Safari peut figer une
   vidéo masquée, et le scanner doit repartir aussitôt.
+- La page « Accès scanner » (un membre choisit l'événement à scanner) n'a pas de maquette : elle reprend l'accueil du
+  scanner, de nuit (pictogramme, titre, phrase), puis la liste des événements à filets ; le bouton est blanc quand un
+  seul événement attend, gris quand il y en a plusieurs (une seule action principale par écran).
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et
   rôle), sans barre latérale ; les liens « Back-office » des pages disparaissent. Chaque page pose l'en-tête avec sa
   propre session : posé par la disposition commune, il ne paraîtrait qu'au rechargement après la double

@@ -5,11 +5,12 @@ import {
   type SystemRole,
 } from "@evoly/core";
 import { formatDateTime, type Locale } from "@evoly/i18n";
-import type { Metadata } from "next";
+import { palette } from "@evoly/ui";
+import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
-import { buttonClass } from "@/components/ui/Button";
+import { ScanIcon } from "@/components/scanner/scannerIcons";
+import { NIGHT, scanBtn, scanScreen } from "@/components/scanner/scannerStyle";
 import { db } from "@/lib/db";
 import { openScannerAction } from "@/app/o/[orgSlug]/events/actions";
 import { getSession } from "@/server/session";
@@ -18,6 +19,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Scanner",
   robots: { index: false, follow: false },
+};
+// la porte du scanner, toujours de nuit comme lui (maquette validée de l'application)
+export const viewport: Viewport = {
+  themeColor: palette.charbon,
+  colorScheme: "dark",
 };
 
 /** US-SCN-06 : depuis scanner.evoly.me, un membre connecté choisit l'événement à scanner (lien personnel). */
@@ -73,49 +79,58 @@ export default async function ScannerAccessPage() {
       effectiveEnd(e.startsAt, e.endsAt).getTime() + 6 * 3_600_000 >
       now.getTime(),
   );
+  // une seule action principale par écran : le bouton blanc quand un seul événement est à scanner, gris sinon
+  const open = current.length === 1 ? scanBtn.primary : scanBtn.secondary;
   return (
-    <main className="grid min-h-dvh place-items-center bg-[var(--evoly-charbon)] px-5 py-10 text-[var(--evoly-creme)]">
-      <div className="grid w-full max-w-md gap-5">
-        <Logo className="h-8 w-auto text-[var(--evoly-creme)]" />
-        <h1 className="font-display text-3xl tracking-[-0.04em]">
-          {t("title")}
-        </h1>
-        {current.length === 0 ? (
-          <p className="opacity-80">{t("empty")}</p>
-        ) : (
-          <p className="opacity-80">{t("intro")}</p>
-        )}
-        <ul className="grid gap-3">
-          {current.map((e) => {
-            const m = allowed.find(
-              (x) => x.organizationId === e.organizationId,
-            )!;
-            return (
-              <li key={e.id} className="grid gap-3 rounded-2xl bg-blanc/10 p-4">
-                <div>
-                  <p className="text-sm opacity-70">{m.organization.name}</p>
-                  <p className="font-semibold">{e.title}</p>
-                  <p className="text-sm opacity-80">
-                    {formatDateTime(e.startsAt, e.timezone, locale, "short")}
-                  </p>
-                </div>
-                <form
-                  action={async () => {
-                    "use server";
-                    await openScannerAction(m.organization.slug, e.id, null); // redirige vers le scanner avec le lien personnel
-                  }}
+    <main style={NIGHT} className={`${scanScreen} px-5 pt-10 pb-16`}>
+      <div className="mx-auto grid w-full max-w-md gap-8">
+        <div className="grid justify-items-start gap-4">
+          <span
+            aria-hidden="true"
+            className="grid size-14 place-items-center rounded-[0.375rem] bg-[var(--scan-surface)]"
+          >
+            <ScanIcon className="size-7" />
+          </span>
+          <h1 className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance">
+            {t("title")}
+          </h1>
+          <p className="text-[var(--scan-soft)]">
+            {current.length === 0 ? t("empty") : t("intro")}
+          </p>
+        </div>
+        {current.length ? (
+          <ul className="border-t border-[var(--scan-line)]">
+            {current.map((e) => {
+              const m = allowed.find(
+                (x) => x.organizationId === e.organizationId,
+              )!;
+              return (
+                <li
+                  key={e.id}
+                  className="grid gap-3 border-b border-[var(--scan-line)] py-4"
                 >
-                  <button
-                    type="submit"
-                    className={buttonClass("primary", "lg", "w-full")}
+                  <div className="grid gap-1 [overflow-wrap:anywhere]">
+                    <p className="font-medium">{e.title}</p>
+                    <p className="text-sm text-[var(--scan-soft)]">
+                      {m.organization.name} ·{" "}
+                      {formatDateTime(e.startsAt, e.timezone, locale, "short")}
+                    </p>
+                  </div>
+                  <form
+                    action={async () => {
+                      "use server";
+                      await openScannerAction(m.organization.slug, e.id, null); // redirige vers le scanner avec le lien personnel
+                    }}
                   >
-                    {t("open")}
-                  </button>
-                </form>
-              </li>
-            );
-          })}
-        </ul>
+                    <button type="submit" className={`${open} w-full`}>
+                      {t("open")}
+                    </button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </div>
     </main>
   );
