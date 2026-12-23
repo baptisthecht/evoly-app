@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import "@/components/connexion/connexion.css";
+import { LogoApple } from "@/components/connexion/LogoApple";
 import { buttonClass } from "@/components/ui/Button";
 import { env } from "@/lib/env";
 import { socialSignInAction } from "./actions";
@@ -8,9 +9,9 @@ import { socialSignInAction } from "./actions";
 /**
  * Boutons conformes aux consignes de marque de Google et d'Apple (components/connexion/connexion.css) : Google dans
  * son thème neutre, gris comme le bouton secondaire de la maquette, avec le logo « G » officiel (fichier fourni par
- * Google, public/brand/google-g.svg, jamais redessiné ni recoloré) à 10 px du texte ; Apple en noir.
+ * Google, public/brand/google-g.svg, jamais redessiné ni recoloré) à 10 px du texte ; Apple en noir, avec son logo.
  */
-const PROVIDER = { google: "cx-google gap-2.5", apple: "cx-apple gap-2.5" };
+const PROVIDER = { google: "cx-google gap-2.5!", apple: "cx-apple gap-2.5!" };
 
 /** Apple d'abord sur iPhone, iPad et Safari (décision du 20 décembre 2026), Google d'abord ailleurs. */
 function appleFirst(ua: string) {
@@ -54,7 +55,9 @@ export async function SocialButtons({ next }: { next?: string | null }) {
                   data-google-logo
                   className="size-[18px] shrink-0 bg-[url('/brand/google-g.svg')] bg-contain bg-center bg-no-repeat"
                 />
-              ) : null}
+              ) : (
+                <LogoApple className="-mt-[3px] h-[19px] w-auto shrink-0" />
+              )}
               {t(p === "google" ? "continueWithGoogle" : "continueWithApple")}
             </button>
           </form>

@@ -196,13 +196,14 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
    `https://evoly.me/tarifs/` et `https://evoly.me/creer-une-billetterie-gratuite/`. Les jours suivants, « Pages » :
    « Introuvable (404) » ne monte pas. Bing est prévenu à chaque sortie par IndexNow ; son compte
    (Bing Webmaster Tools, « Importer » depuis la Search Console) et celui d'Ahrefs servent aux statistiques.
-2. **Google**, origine JavaScript `https://evoly.me` du client OAuth (console Google Cloud, « Identifiants », le client
-   dont l'URI de redirection est `https://app.evoly.me/api/auth/callback/google`) : sans elle, l'invite One Tap de
-   `/start/` ne paraît pas ; « Continuer avec Google » marche.
-3. **Sur un vrai iPhone** : créer un événement gratuit depuis evoly.me jusqu'à la publication et la clé d'accès, l'e-mail
+2. **Google** : fait le 23 décembre 2026. L'origine `https://evoly.me` est acceptée par Google (vérifié en ligne) : l'invite
+   One Tap de `/start/` peut paraître.
+3. **Apple** : fait le 23 décembre 2026. « Continuer avec Apple » est en ligne et la page d'Apple s'ouvre au nom d'Evoly ;
+   une vraie connexion jusqu'au bout reste à essayer.
+4. **Sur un vrai iPhone** : créer un événement gratuit depuis evoly.me jusqu'à la publication et la clé d'accès, l'e-mail
    du code et celui de la commande (aussi en thème sombre), le billet et le pass, le scanner ; puis supprimer
    l'organisation d'essai depuis sa fiche du back-office.
-4. **Une semaine plus tard**, si tout va bien, sur le serveur : `docker image rm evoly-app:precedente`,
+5. **Une semaine plus tard**, si tout va bien, sur le serveur : `docker image rm evoly-app:precedente`,
    `rm -r ~/site-precedent` et `rm ~/version-precedente`.
 
 **Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été), la carte Google Wallet sur un vrai
@@ -341,8 +342,9 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   d'accès ne ferme pas la session d'un intrus (30 jours, prolongée à chaque usage). Proposé par la relecture des
   e-mails des clés le 22 décembre 2026 ; s'il arrive, la session des e-mails l'ajoute au conseil de ces e-mails. À
   décider.
-- Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire 180 jours après sa
-  génération (date affichée par `ops/apple-client-secret.mjs`, à noter ici à chaque génération) ; le certificat Apple
+- Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire **le 21 juin 2027** (180 jours
+  après sa génération ; date à noter ici à chaque fois) : le refaire début juin (`docs/DEPLOIEMENT.md`, « Connexion avec
+  Apple ») ; le certificat Apple
   Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler
   un mois avant, puis `ops/deploy.sh`.
 - picomatch : dès qu'une version corrige l'avis GHSA-fc5q-39xc-vjpf et a 14 jours, l'installer (dépendance indirecte,
@@ -363,9 +365,6 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   (`apps/web/tools/og.mjs`). À voir avec lui : les réseaux, puis les premiers sujets. Utile avant la prospection, dont
   une partie des messages part d'Instagram.
 - Vérification de la marque Google : « J'ai corrigé les problèmes », puis « Demander une nouvelle validation ».
-- Connexion avec Apple : à configurer (`docs/DEPLOIEMENT.md`, « Connexion avec Apple ») : App ID, Services ID, clé
-  .p8, secret généré par `ops/apple-client-secret.mjs`, domaines `evoly.me` et `send.evoly.me` et adresse
-  `no-reply@evoly.me` déclarés pour les adresses masquées.
 - Supprimer l'import d'essai du Loto dans « Réseaux de vente », « Historique des imports ».
 
 ## Parcours complets encore absents (voir `test.md`)
