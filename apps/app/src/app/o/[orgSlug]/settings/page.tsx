@@ -3,12 +3,10 @@ import { can, canOwnerOnly } from "@evoly/core";
 import type { Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { SettingsRow } from "@/components/ui/Controls";
 import { db } from "@/lib/db";
 import { LAUNCH_COUNTRIES } from "@/lib/countries";
-import { MOLLIE_TONE, mollieState } from "@/lib/mollieState";
 import { canonicalOrgUrl } from "@/server/canonical";
 import { requireOrgContext } from "@/server/context";
 import { deletionBlockers, hasSales } from "@/server/organization";
@@ -30,9 +28,7 @@ export default async function SettingsPage({
   const { orgSlug } = await params;
   const tab = (await searchParams).tab === "advanced" ? "advanced" : "general";
   const ctx = await requireOrgContext(orgSlug);
-  const t = await getTranslations("settings");
   const ts = await getTranslations("orgSettings");
-  const tm = await getTranslations("mollie");
   const locale = (await getLocale()) as Locale;
   const [org, locked, currencies, url] = await Promise.all([
     db.organization.findUniqueOrThrow({ where: { id: ctx.organization.id } }),
@@ -50,7 +46,6 @@ export default async function SettingsPage({
   ]);
   const owner = canOwnerOnly(ctx.membership, "ORGANIZATION_DELETE");
   const blockers = owner ? await deletionBlockers(org.id) : [];
-  const payments = mollieState(ctx.mollie);
   // Avancé : supprimer l'organisation (le propriétaire seulement)
   // refonte A3 (maquette « Réglages de l'événement ») : des rangées, le titre et l'explication à gauche
   if (tab === "advanced")
@@ -65,7 +60,7 @@ export default async function SettingsPage({
         </SettingsRow>
       </div>
     ) : (
-      <p className="text-[13px] text-ink-muted">{ts("deleteOwnerOnly")}</p>
+      <p className="text-sm text-ink-muted">{ts("deleteOwnerOnly")}</p>
     );
   return (
     <div>
@@ -97,32 +92,22 @@ export default async function SettingsPage({
           vatNumber: org.vatNumber ?? "",
           vatRegistered: org.vatRegistered,
         }}
+        extra={
+          // l'adresse de la billetterie, sans champ : elle se change dans Marque ; l'encaissement a son onglet
+          // (Paiements), comme la maquette, où l'onglet Général ne montre que le formulaire
+          <SettingsRow
+            title={ts("pageAddress")}
+            description={url.replace(/^https?:\/\//, "")}
+            className="border-b-0"
+          >
+            <div>
+              <ButtonLink href={`/o/${orgSlug}/brand`} variant="secondary">
+                {ts("changeAddress")}
+              </ButtonLink>
+            </div>
+          </SettingsRow>
+        }
       />
-      <div className="mt-5 border-t border-line">
-        <SettingsRow
-          title={ts("pageAddress")}
-          description={url.replace(/^https?:\/\//, "")}
-        >
-          <div>
-            <ButtonLink href={`/o/${orgSlug}/brand`} variant="secondary">
-              {ts("changeAddress")}
-            </ButtonLink>
-          </div>
-        </SettingsRow>
-        <SettingsRow title={t("payments")} description={t("paymentsSummary")}>
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge tone={MOLLIE_TONE[payments]} dot>
-              {tm(`status_${payments}`)}
-            </Badge>
-            <ButtonLink
-              href={`/o/${orgSlug}/settings/payments`}
-              variant="secondary"
-            >
-              {t("payments")}
-            </ButtonLink>
-          </div>
-        </SettingsRow>
-      </div>
     </div>
   );
 }

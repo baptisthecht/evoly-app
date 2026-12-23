@@ -383,6 +383,18 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   - « Quitter l'organisation » devient le bouton rouge de la charte : le texte rouge sur le bouton gris perdait contre
     l'encre du bouton secondaire. Retirer, renvoyer, révoquer et quitter restent inactifs jusqu'au chargement de
     React, pour que la confirmation s'ouvre toujours.
+- **Paramètres** (maquette, écran Paramètres) : une explication sous le titre de chaque rangée ; les champs les uns sous
+  les autres ; le type d'organisation en boutons radio ; « Facultatif » sur le site web, la description et le
+  téléphone ; la devise fixée en lecture seule (« Euro (EUR) »). La barre d'enregistrement de la maquette reste collée
+  au bas de l'écran sur ordinateur. Dès la première saisie, elle affiche « Modifications non enregistrées », et
+  Annuler remet les valeurs enregistrées.
+  - Gardés hors maquette : la description, la rangée « Adresse et TVA » (pour les documents émis au nom de
+    l'organisation), puis « Adresse de la billetterie » (elle se change dans Marque).
+  - La rangée « Encaissement » quitte l'onglet Général : l'onglet Paiements, dans l'en-tête comme sur la maquette,
+    montre déjà l'état du compte.
+  - Au téléphone, la barre reste à la fin du formulaire : la barre des onglets occupe le bas de l'écran.
+  - Sous la devise fixée, le texte reste « Non modifiable après la première vente. » : même sens que celui de la
+    maquette, déjà traduit dans les 7 langues.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

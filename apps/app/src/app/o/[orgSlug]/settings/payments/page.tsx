@@ -70,7 +70,7 @@ export default async function PaymentsPage({
   // refonte A3 (maquette « Réglages de l'événement ») : l'explication, puis une rangée par sujet
   return (
     <div className="grid gap-3.5">
-      <p className="max-w-[720px] text-[13px] text-ink-muted">
+      <p className="max-w-[45rem] text-sm text-ink-muted">
         {t("paymentsIntro")}
       </p>
       {result === "connected" ? (
@@ -94,7 +94,7 @@ export default async function PaymentsPage({
             ) : null}
           </div>
           {ctx.mollie && !ctx.mollie.disconnected ? (
-            <ul className="grid gap-1 text-[13px] text-ink-muted">
+            <ul className="grid gap-1 text-sm text-ink-muted">
               <li>
                 {methods.length > 0
                   ? tm("methods", { list: methods.join(", ") })

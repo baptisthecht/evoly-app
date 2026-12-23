@@ -73,11 +73,10 @@ const send = async () => {
 };
 
 describe("paramètres de l'organisation : la devise", () => {
-  it("devise verrouillée après les premières ventes : liste désactivée, devise envoyée une seule fois par le champ caché", async () => {
+  it("devise verrouillée après les premières ventes : lue comme la maquette (« Euro (EUR) »), envoyée une seule fois par le champ caché", async () => {
     draw({ currencyLocked: true });
-    expect(
-      (document.getElementById("org-currency") as HTMLSelectElement).disabled,
-    ).toBe(true);
+    expect(document.getElementById("org-currency")).toBeNull(); // plus de liste : une valeur en lecture seule
+    expect(screen.getByText("Euro (EUR)")).toBeTruthy();
     expect(screen.getByText(t.currencyLocked!)).toBeTruthy();
     expect((await send()).getAll("currency")).toEqual(["EUR"]); // sans cela, l'enregistrement serait refusé faute de devise
   });
@@ -98,6 +97,29 @@ describe("paramètres de l'organisation : enregistrement et lecture seule", () =
     expect(groups.length).toBeGreaterThan(0);
     expect(groups.every((g) => g.disabled)).toBe(true);
     expect(screen.queryByRole("button", { name: t.save })).toBeNull();
+  });
+
+  it("barre d'enregistrement : « Modifications non enregistrées » dès la saisie, Annuler remet les valeurs", async () => {
+    draw();
+    const cancel = screen.getByRole("button", { name: fr.common.cancel });
+    expect((cancel as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText(t.unsaved!)).toBeNull();
+    const name = document.getElementById("org-name") as HTMLInputElement;
+    const before = name.value;
+    fireEvent.input(name, { target: { value: "Autre nom" } });
+    expect(screen.getByText(t.unsaved!)).toBeTruthy();
+    expect((cancel as HTMLButtonElement).disabled).toBe(false);
+    await act(async () => void fireEvent.click(cancel));
+    expect(name.value).toBe(before);
+    expect(screen.queryByText(t.unsaved!)).toBeNull();
+  });
+
+  it("type d'organisation : des boutons radio, le choix est envoyé", async () => {
+    draw();
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(4);
+    fireEvent.click(radios[1]!);
+    expect((await send()).get("type")).toBe("COMPANY");
   });
 
   it("enregistré : confirmé ; erreur d'un champ affichée sous ce champ", async () => {

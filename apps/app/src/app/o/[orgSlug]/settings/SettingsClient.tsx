@@ -1,8 +1,8 @@
 "use client";
 
 import { LOCALE_NAMES, LOCALES } from "@evoly/i18n";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useState } from "react";
 import { TIMEZONES } from "@/components/events/EventFields";
 import {
   FormError,
@@ -10,6 +10,7 @@ import {
   useActionForm,
   useFieldError,
 } from "@/components/forms";
+import { Button } from "@/components/ui/Button";
 import { SavedNote, SettingsRow } from "@/components/ui/Controls";
 import { Field, Input, Select, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { deleteOrganizationAction, saveSettingsAction } from "./actions";
@@ -34,7 +35,16 @@ export interface SettingsValues {
   vatRegistered: boolean;
 }
 
-/** Page Paramètres (section 9.3) : identité, contact, région, adresse et TVA des relevés. */
+const TYPES = ["ASSOCIATION", "COMPANY", "INDIVIDUAL", "PUBLIC_BODY"] as const;
+/** Libellé des champs (celui du composant Field), pour la légende des boutons radio et la devise en lecture seule. */
+const LABEL =
+  "font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink";
+
+/**
+ * Page Paramètres (section 9.3) : identité, contact, région, adresse et TVA des relevés. Nouvelle charte (maquette,
+ * écran Paramètres) : une rangée par partie, son titre et son explication à gauche, les champs les uns sous les autres
+ * à droite, et la barre d'enregistrement en bas de l'écran (« Modifications non enregistrées », Annuler, Enregistrer).
+ */
 export function OrganizationSettingsForm({
   orgSlug,
   values,
@@ -42,6 +52,7 @@ export function OrganizationSettingsForm({
   currencies,
   currencyLocked,
   readOnly,
+  extra,
 }: {
   orgSlug: string;
   values: SettingsValues;
@@ -49,22 +60,54 @@ export function OrganizationSettingsForm({
   currencies: string[];
   currencyLocked: boolean;
   readOnly: boolean;
+  /** Rangées sans champ, au-dessus de la barre d'enregistrement (l'adresse de la billetterie). */
+  extra?: ReactNode;
 }) {
   const t = useTranslations("orgSettings");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   const { state, pending, formProps } = useActionForm(
     saveSettingsAction.bind(null, orgSlug),
     null,
   );
   const error = useFieldError(state);
+  // la barre d'enregistrement : « Modifications non enregistrées » dès la première saisie, jusqu'à l'enregistrement
+  // ou à « Annuler » (qui remet les valeurs enregistrées)
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (state?.ok) setDirty(false);
+  }, [state]);
+  // la devise fixée se lit comme la maquette : « Euro (EUR) »
+  const currencyName = (() => {
+    try {
+      const n =
+        new Intl.DisplayNames([locale], { type: "currency" }).of(
+          values.currency,
+        ) ?? values.currency;
+      return `${n.charAt(0).toLocaleUpperCase(locale)}${n.slice(1)} (${values.currency})`;
+    } catch {
+      return values.currency;
+    }
+  })();
   const zones = TIMEZONES.includes(values.timezone)
     ? TIMEZONES
     : [values.timezone, ...TIMEZONES];
   return (
-    // refonte A3 (maquette « Réglages de l'événement ») : une rangée par partie, le titre à gauche, les champs à droite
-    <form {...formProps} className="grid" noValidate>
+    <form
+      {...formProps}
+      onInput={() => setDirty(true)}
+      onReset={() => setDirty(false)}
+      className="grid"
+      noValidate
+    >
       <FormError state={state} />
-      <SettingsRow fieldset disabled={readOnly} title={t("identity")}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <SettingsRow
+        fieldset
+        disabled={readOnly}
+        title={t("identity")}
+        description={t("identityHint")}
+      >
+        <div className="grid gap-4">
           <Field
             label={t("name")}
             htmlFor="org-name"
@@ -91,21 +134,26 @@ export function OrganizationSettingsForm({
               maxLength={160}
             />
           </Field>
-          <Field label={t("type")} htmlFor="org-type">
-            <Select id="org-type" name="type" defaultValue={values.type}>
-              {["ASSOCIATION", "COMPANY", "INDIVIDUAL", "PUBLIC_BODY"].map(
-                (k) => (
-                  <option key={k} value={k}>
-                    {t(`type_${k}`)}
-                  </option>
-                ),
-              )}
-            </Select>
-          </Field>
+          {/* maquette : le type en boutons radio, les uns sous les autres */}
+          <fieldset className="grid gap-3" disabled={readOnly}>
+            <legend className={`${LABEL} mb-3`}>{t("type")}</legend>
+            {TYPES.map((k) => (
+              <label key={k} className="flex items-center gap-3">
+                <input
+                  type="radio"
+                  name="type"
+                  value={k}
+                  defaultChecked={values.type === k}
+                />
+                {t(`type_${k}`)}
+              </label>
+            ))}
+          </fieldset>
           <Field
             label={t("website")}
             htmlFor="org-web"
             error={error("website")}
+            optional={tc("optional")}
           >
             <Input
               id="org-web"
@@ -115,21 +163,29 @@ export function OrganizationSettingsForm({
               inputMode="url"
             />
           </Field>
+          <Field
+            label={t("description")}
+            htmlFor="org-desc"
+            optional={tc("optional")}
+          >
+            <textarea
+              id="org-desc"
+              name="description"
+              defaultValue={values.description}
+              rows={3}
+              maxLength={500}
+              className={TEXTAREA_CLASS}
+            />
+          </Field>
         </div>
-        <Field label={t("description")} htmlFor="org-desc">
-          <textarea
-            id="org-desc"
-            name="description"
-            defaultValue={values.description}
-            rows={3}
-            maxLength={500}
-            className={TEXTAREA_CLASS}
-          />
-        </Field>
       </SettingsRow>
-
-      <SettingsRow fieldset disabled={readOnly} title={t("contact")}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <SettingsRow
+        fieldset
+        disabled={readOnly}
+        title={t("contact")}
+        description={t("contactHint")}
+      >
+        <div className="grid gap-4">
           <Field
             label={t("contactEmail")}
             htmlFor="org-email"
@@ -143,7 +199,11 @@ export function OrganizationSettingsForm({
               defaultValue={values.contactEmail}
             />
           </Field>
-          <Field label={t("phone")} htmlFor="org-phone">
+          <Field
+            label={t("phone")}
+            htmlFor="org-phone"
+            optional={tc("optional")}
+          >
             <Input
               id="org-phone"
               name="phone"
@@ -154,8 +214,14 @@ export function OrganizationSettingsForm({
         </div>
       </SettingsRow>
 
-      <SettingsRow fieldset disabled={readOnly} title={t("region")}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <SettingsRow
+        fieldset
+        disabled={readOnly}
+        title={t("region")}
+        description={t("regionHint")}
+      >
+        {/* maquette : deux colonnes, le pays et la devise, puis la langue et le fuseau */}
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
           <Field label={t("country")} htmlFor="org-country">
             <Select
               id="org-country"
@@ -169,27 +235,33 @@ export function OrganizationSettingsForm({
               ))}
             </Select>
           </Field>
-          <Field
-            label={t("currency")}
-            htmlFor="org-currency"
-            hint={currencyLocked ? t("currencyLocked") : undefined}
-          >
-            <Select
-              id="org-currency"
-              name="currency"
-              defaultValue={values.currency}
-              disabled={currencyLocked}
-            >
-              {currencies.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
-            {currencyLocked ? (
+          {currencyLocked ? (
+            // fixée depuis la première vente : une valeur en lecture seule, comme la maquette
+            <div className="grid content-start gap-1.5">
+              <p className={LABEL}>{t("currency")}</p>
+              <p className="flex min-h-[var(--h-m)] items-center">
+                {currencyName}
+              </p>
+              <p className="text-[length:var(--hint-size)] text-ink-muted">
+                {t("currencyLocked")}
+              </p>
               <input type="hidden" name="currency" value={values.currency} />
-            ) : null}
-          </Field>
+            </div>
+          ) : (
+            <Field label={t("currency")} htmlFor="org-currency">
+              <Select
+                id="org-currency"
+                name="currency"
+                defaultValue={values.currency}
+              >
+                {currencies.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field
             label={t("locale")}
             htmlFor="org-locale"
@@ -221,63 +293,84 @@ export function OrganizationSettingsForm({
         title={t("billing")}
         description={t("billingHint")}
       >
-        <Field label={t("address")} htmlFor="org-addr">
-          <Input
-            id="org-addr"
-            name="addressLine1"
-            defaultValue={values.addressLine1}
-            autoComplete="street-address"
-          />
-        </Field>
-        <Field label={t("address2")} htmlFor="org-addr2">
-          <Input
-            id="org-addr2"
-            name="addressLine2"
-            defaultValue={values.addressLine2}
-          />
-        </Field>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
-          <Field label={t("postalCode")} htmlFor="org-pc">
+        <div className="grid gap-4">
+          <Field label={t("address")} htmlFor="org-addr">
             <Input
-              id="org-pc"
-              name="postalCode"
-              defaultValue={values.postalCode}
+              id="org-addr"
+              name="addressLine1"
+              defaultValue={values.addressLine1}
+              autoComplete="street-address"
             />
           </Field>
-          <Field label={t("city")} htmlFor="org-city">
-            <Input id="org-city" name="city" defaultValue={values.city} />
-          </Field>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
-          <Field
-            label={t("vatNumber")}
-            htmlFor="org-vat"
-            hint={t("vatNumberHint")}
-            error={error("vatNumber")}
-          >
+          <Field label={t("address2")} htmlFor="org-addr2">
             <Input
-              id="org-vat"
-              name="vatNumber"
-              defaultValue={values.vatNumber}
-              placeholder="BE0123456789"
+              id="org-addr2"
+              name="addressLine2"
+              defaultValue={values.addressLine2}
             />
           </Field>
-          <label className="flex items-center gap-2.5 pb-3">
-            <input
-              type="checkbox"
-              name="vatRegistered"
-              defaultChecked={values.vatRegistered}
-            />
-            {t("vatRegistered")}
-          </label>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4">
+            <Field label={t("postalCode")} htmlFor="org-pc">
+              <Input
+                id="org-pc"
+                name="postalCode"
+                defaultValue={values.postalCode}
+              />
+            </Field>
+            <Field label={t("city")} htmlFor="org-city">
+              <Input id="org-city" name="city" defaultValue={values.city} />
+            </Field>
+          </div>
+          <div className="grid gap-4">
+            <Field
+              label={t("vatNumber")}
+              htmlFor="org-vat"
+              hint={t("vatNumberHint")}
+              error={error("vatNumber")}
+            >
+              <Input
+                id="org-vat"
+                name="vatNumber"
+                defaultValue={values.vatNumber}
+                placeholder="BE0123456789"
+              />
+            </Field>
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                name="vatRegistered"
+                defaultChecked={values.vatRegistered}
+              />
+              {t("vatRegistered")}
+            </label>
+          </div>
         </div>
       </SettingsRow>
+      {extra}
       {!readOnly ? (
-        <div className="flex flex-wrap items-center gap-3 pt-5 lg:pl-[282px]">
-          <SubmitButton pending={pending}>{t("save")}</SubmitButton>
-          {state?.ok ? (
-            <SavedNote id="org-settings-status">{t("saved")}</SavedNote>
-          ) : null}
+        // la barre d'enregistrement de la maquette : collée au bas de l'écran sur ordinateur, d'un bord à l'autre de la
+        // colonne, son filet sépare la dernière rangée ; au téléphone, à la fin du formulaire (la barre des onglets
+        // occupe le bas de l'écran)
+        <div className="-mx-5 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3 sm:-mx-8 sm:px-8 lg:sticky lg:bottom-0 lg:z-10 lg:-mx-12 lg:px-12">
+          <div className="min-h-6">
+            {dirty ? (
+              <p className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-full bg-warning"
+                />
+                {t("unsaved")}
+              </p>
+            ) : state?.ok ? (
+              <SavedNote id="org-settings-status">{t("saved")}</SavedNote>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="reset" variant="secondary" disabled={!dirty}>
+              {tc("cancel")}
+            </Button>
+            <SubmitButton pending={pending}>{t("save")}</SubmitButton>
+          </div>
         </div>
       ) : null}
     </form>
@@ -305,7 +398,10 @@ export function DeleteOrganization({
     return (
       <ul className="grid gap-2 text-sm">
         {blockers.map((b) => (
-          <li key={b} className="rounded-md bg-surface-sunken px-4 py-3">
+          <li
+            key={b}
+            className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3"
+          >
             {t(`blocker_${b}`)}
           </li>
         ))}

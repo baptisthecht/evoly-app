@@ -53,11 +53,11 @@ export function RefundDefault({
           </Button>
         )}
       </div>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[length:var(--hint-size)] text-ink-muted">
         {t(`refundFeesHint_${mode}`)}
       </p>
       {state?.ok ? (
-        <p role="status" className="text-[13px] text-success">
+        <p role="status" className="text-sm font-medium text-success">
           {ts("refundDefaultSaved")}
         </p>
       ) : null}
