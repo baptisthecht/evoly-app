@@ -32,8 +32,7 @@
 }
 .pf-top .brand {
   display: inline-flex;
-  /* La première ligne garde la hauteur de la barre : si « Se connecter » passe dessous, il passe aussi sous le bouton
-     Réglages de la maquette (même hauteur qu'avant à la taille ordinaire) */
+  /* La première ligne garde la hauteur de la barre, même si « Se connecter » passe dessous */
   align-items: center;
   min-height: calc(var(--top) - 2 * var(--s-2));
   --logo-anneau: var(--brand);
@@ -77,11 +76,7 @@
   .pf-edit {
     top: 0;
   }
-  .pf .pf-tune-b,
-  .pf .pf-tune {
-    position: absolute;
-  }
-  /* Le logo n'est pas du texte à agrandir : il garde sa taille et laisse la place au bouton des réglages */
+  /* Le logo n'est pas du texte à agrandir : il garde sa taille */
   .pf-top .logo {
     width: 116px;
     height: 22px;
@@ -625,6 +620,10 @@
   flex: 1 1 12rem;
   min-width: 0;
 }
+/* « Retour » : la flèche s'aligne sur le bord de la question (le bouton discret garde sa marge intérieure au survol) */
+.pf-q-top > .btn-ghost {
+  margin-inline-start: -0.875rem;
+}
 .pf-q-top .steps {
   --n: 4;
 }
@@ -1104,46 +1103,6 @@ p[role="status"]:empty {
   position: absolute;
 }
 
-/* ---------- Réglages de la maquette : un bouton flottant, un panneau qu'on cache ---------- */
-.pf-tune-b {
-  position: fixed;
-  right: var(--s-4);
-  bottom: var(--s-4);
-  z-index: 40;
-  box-shadow: 0 8px 24px rgb(18 18 22 / 0.16);
-}
-/* Au téléphone, l'outil de la maquette se réduit à son pictogramme et se range dans la barre du haut, à droite : il ne
-   passe plus sur les champs ni sur les boutons (retour de la relecture) ; dans l'espace organisateur, il reste en haut de
-   la page et défile avec elle */
-@media (width < 40em) {
-  .pf-tune-b {
-    top: calc((var(--top) - var(--h-m)) / 2);
-    right: var(--marge-pf);
-    bottom: auto;
-    width: var(--h-m);
-    padding: 0;
-    justify-content: center;
-    box-shadow: none;
-  }
-  .pf[data-p] .pf-top {
-    padding-right: calc(var(--marge-pf) + var(--h-m) + var(--s-3));
-  }
-  .pf-app:not([hidden]) ~ .pf-tune-b,
-  .pf-app:not([hidden]) ~ .pf-tune {
-    position: absolute;
-  }
-  .pf-app .page-head {
-    padding-right: calc(var(--s-4) + var(--h-m) + var(--s-3));
-  }
-  .pf-tune-b .pf-tune-t {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 /* La suggestion de correction de l'adresse e-mail */
 .pf-suggest {
   display: block;
@@ -1152,83 +1111,11 @@ p[role="status"]:empty {
 .pf-suggest .pf-link {
   font-weight: 500;
 }
-.pf-tune {
-  position: fixed;
-  right: var(--s-4);
-  bottom: calc(var(--s-4) + var(--h-m) + var(--s-3));
-  z-index: 40;
-  box-sizing: border-box;
-  width: min(100vw - 2rem, 22rem);
-  max-height: calc(100dvh - var(--top) - 6rem);
-  overflow: auto;
-  margin: 0;
-  padding: var(--s-5);
-  border: 0;
-  border-radius: var(--r-xl);
-  corner-shape: var(--corner);
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow:
-    0 0 0 1px rgb(18 18 22 / 0.06),
-    0 18px 48px rgb(18 18 22 / 0.18);
-}
-@media (width < 40em) {
-  .pf-tune {
-    top: calc(var(--top) + var(--s-2));
-    bottom: auto;
-  }
-}
-.pf-tune-in {
-  display: grid;
-  gap: var(--s-5);
-}
-.pf-tune fieldset {
-  display: grid;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.pf-tune legend {
-  margin-bottom: var(--s-2);
-  padding: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.pf-tune .segmented {
-  display: flex;
-}
-.pf-tune .segmented button {
-  flex: 1;
-}
-.pf-tune .sw-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-.pf-count {
-  margin: 0;
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  corner-shape: var(--corner);
-  background: var(--surface);
-  font-size: 0.875rem;
-}
-.pf-count b {
-  font-variant-numeric: tabular-nums;
-}
-.pf-tune-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2) var(--s-4);
-  font-size: 0.875rem;
-}
 
 /* ---------- Couleurs forcées : les repères restent visibles ---------- */
 @media (forced-colors: active) {
   .pf-recap,
-  .pf-todo,
-  .pf-count {
+  .pf-todo {
     border: 1px solid CanvasText;
   }
   .chip[aria-pressed="true"] {
@@ -1548,7 +1435,6 @@ p[role="status"]:empty {
 .pf-arrive .pf-top .t-k,
 .pf-arrive .pf-cap,
 .pf-arrive .pf-mini,
-.pf-arrive .pf-tune-b,
 .pf-arrive .pf-vis-wrap .hx-vis,
 .pf-arrive .pf-vis-wrap .hx-vis::before {
   opacity: 0;
@@ -1567,8 +1453,7 @@ p[role="status"]:empty {
   animation-delay: 0.16s;
 }
 .pf-go .pf-top .t-k,
-.pf-go .pf-cap,
-.pf-go .pf-tune-b {
+.pf-go .pf-cap {
   animation: pf-fondu 0.4s var(--ease-out) 0.34s both;
 }
 .pf-go:not(.pf-flip) .pf-vis-wrap .hx-vis {
@@ -1662,15 +1547,6 @@ p[role="status"]:empty {
 
 /* ---------- Propositions retenues le 20 décembre 2026 ---------- */
 
-/* Réglages : les propositions à essayer, sous un filet */
-.pf-tune-h {
-  margin: 0;
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-
 /* 18 : la création directe, un indicateur devant le titre (en ligne : le titre garde ses espaces) */
 .pf-cr-t .spin {
   display: inline-block;
@@ -1739,12 +1615,27 @@ p[role="status"]:empty {
     order: 1;
     flex-basis: 100%;
   }
+  /* La ligne garde la hauteur de « Retour » même sans lui : rien ne descend d'une étape à l'autre */
+  .pf-q-top:has(> .pf-voir-q:not([hidden]))::before {
+    content: "";
+    height: var(--h-s);
+    margin-inline-end: calc(-1 * var(--s-4));
+  }
 }
 
 /* Un mot trop long pour la ligne (texte très agrandi) se coupe à une césure plutôt qu'au milieu */
 .pf-q {
   overflow-wrap: break-word;
   hyphens: auto;
+}
+/* Le compte, au bas de la barre : une adresse longue finit par des points de suspension, avant le bord */
+.pf-app .side-foot > :last-child {
+  min-width: 0;
+}
+.pf-app .side-foot b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Une adresse longue (le relais d'Apple) passe à la ligne */
 [data-o="email"] {
