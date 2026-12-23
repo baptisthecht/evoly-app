@@ -10,13 +10,14 @@ import { cn } from "@/components/ui/cn";
 import { SocialButtons } from "../SocialButtons";
 import { SocialError } from "../SocialError";
 import { redirectIfSignedIn } from "../redirectIfSignedIn";
+import { sharePreview } from "../sharePreview";
 import { CodeSignIn, CodeSignInLink } from "./CodeSignIn";
 import { LoginForm } from "./LoginForm";
 import { PasskeySignIn } from "./PasskeySignIn";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth");
-  return { title: t("loginTitle") };
+  return sharePreview(t("loginTitle"));
 }
 
 export default async function LoginPage({

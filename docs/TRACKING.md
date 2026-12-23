@@ -65,7 +65,7 @@ domaine de PostHog, sauf la barre d'outils des cartes de clics, ouverte par Evol
 5. **PostHog** (eu.posthog.com), **région UE** (elle ne se change plus ensuite), formule gratuite (plafonnée, rien
    n'est facturé ; conservation d'un an) : projet « Evoly », créé le 21 décembre 2026. Réglages du projet, faits le
    jour même : Web analytics › **Cookieless tracking** activé (sans lui, PostHog rejette les visites sans cookie),
-   adresse autorisée `https://app.evoly.me` (cartes de clics), fuseau Europe/Bruxelles, euro ; Session replay activé,
+   adresses autorisées `https://app.evoly.me` et, depuis le 23 décembre 2026, `https://evoly.me` (cartes de clics), fuseau Europe/Bruxelles, euro ; Session replay activé,
    journaux de la console désactivés ; clics, cartes de clics et vitesse des pages activés. Aucune source de données
    reliée (jamais la base de production : les données des acheteurs n'en sortent pas). La **clé du projet** (`phc_…`,
    publique, elle figure dans chaque page) est dans `EVOLY_POSTHOG_KEY` (`apps/app/src/lib/posthog.ts`). Reste :
@@ -116,6 +116,9 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 
 ## Dans PostHog
 
+- **Tableau « Conversions »** (épinglé, créé le 23 décembre 2026) : visiteurs du site, inscriptions, organisations créées,
+  événements publiés ; visiteurs par jour, de l'inscription au premier billet vendu, provenances, pages les plus vues,
+  organisations par source. Sans accord, une visite n'est pas reliée à un compte : les totaux se comparent.
 - **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).
@@ -133,6 +136,9 @@ vraiment (et pas seulement des inscriptions). Seuls les clics acceptés par l'in
 Google n'accepte que les 90 derniers jours.
 
 ## Liens de campagne
+
+Un lien vers la connexion partagé sur un réseau social mène au site avec `utm_campaign=lien-connexion` (RG-AUTH-14) :
+relevé le 23 décembre 2026, quand 27 des 41 premiers visiteurs, venus de Facebook, arrivaient sur la connexion.
 
 Toujours des paramètres `utm_*` sur les liens partagés (e-mails, réseaux, partenaires), par exemple
 `https://evoly.me/?utm_source=newsletter&utm_medium=email&utm_campaign=rentree-2026` ; Google Ads ajoute lui-même

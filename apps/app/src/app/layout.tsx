@@ -11,7 +11,7 @@ import { isAppHost } from "@/lib/pwa";
 
 const BASE: Metadata = {
   title: { default: "Evoly", template: "%s - Evoly" },
-  description: "Ton prochain souvenir t'attend.",
+  description: "Votre prochain souvenir vous attend.",
   robots: { index: false, follow: false },
 };
 

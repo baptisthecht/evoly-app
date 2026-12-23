@@ -799,7 +799,9 @@
     "startSavedTitle": "Il tuo evento è salvato",
     "startSavedNext": "È in attesa di pubblicazione: verifica il tuo indirizzo, poi rileggilo e mettilo online dalla tua bacheca.",
     "socialCancelled": "Accesso annullato. Puoi riprovare oppure usare il tuo indirizzo e-mail.",
-    "socialError": "L’accesso non è riuscito. Riprova oppure usa il tuo indirizzo e-mail."
+    "socialError": "L’accesso non è riuscito. Riprova oppure usa il tuo indirizzo e-mail.",
+    "shareTitle": "Vendere biglietti online 100% gratis",
+    "shareDescription": "La tua biglietteria in 2 minuti per vendere biglietti online. 100% gratis, senza carta di credito: Evoly non addebita né abbonamento né commissioni."
   },
   "loginCode": {
     "ask": "Senza password?",

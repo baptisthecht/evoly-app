@@ -135,12 +135,10 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Nouvelle charte** (validée le 16 décembre 2026) : rose vif #FF3D8B, encre #121216, blanc, gris neutres, Stack Sans
   Headline, Text et Notch ; rien de l'ancienne charte. Design system, espacements et composants validés le même soir ;
   logo final dans `UIUX/logos/final/`. Décisions et écarts dans `docs/DECISIONS.md`.
-- **Sortie de la nouvelle charte** : tout sort ensemble, réuni la nuit du 22 au 23 décembre 2026 à la demande du
-  porteur (« que tout soit prêt à déployer ») : le nouveau site (`apps/web`, 7 langues, référencement, mesure) et
-  `/start/`, toute l'application avec la personnalisation de la billetterie, la connexion par code et par clé d'accès,
-  les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Le pas à pas du déploiement et ce qui n'a
-  pas pu être vérifié avant (vrais téléphones, carte Google sur Android, vraies messageries, langues relues par Claude
-  seulement) : `docs/A_FAIRE.md`, « Le jour J ». Une fois sur main, un correctif urgent partirait avec tout le reste.
+- **Sortie de la nouvelle charte** : en ligne depuis le 23 décembre 2026 : le nouveau site (`apps/web`, 7 langues,
+  référencement, mesure) et `/start/`, toute l'application avec la personnalisation de la billetterie, la connexion par
+  code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les suites et ce
+  qui n'a jamais été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte » et « Finitions ».
 - **Connexion** : le panneau A est provisoire (« j'aime pas donc on retravaillera ça uniquement sans toucher au reste »,
   23 décembre 2026) ; il est seul dans `apps/app/src/components/connexion/PanneauConnexion.tsx`, à remplacer sans
   toucher au formulaire.

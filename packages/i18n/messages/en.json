@@ -153,7 +153,9 @@
     "startSavedTitle": "Your event is saved",
     "startSavedNext": "It is waiting to be published: verify your address, then review it and put it online from your dashboard.",
     "socialCancelled": "Sign-in cancelled. You can try again, or use your email address.",
-    "socialError": "Sign-in did not go through. Try again, or use your email address."
+    "socialError": "Sign-in did not go through. Try again, or use your email address.",
+    "shareTitle": "Sell tickets online: free ticketing platform",
+    "shareDescription": "Sell tickets online in 2 minutes. A 100% free ticketing platform: no subscription, no commission, no card needed."
   },
   "loginCode": {
     "ask": "No password?",

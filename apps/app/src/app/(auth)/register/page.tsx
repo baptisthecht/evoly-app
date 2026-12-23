@@ -6,6 +6,7 @@ import {
 } from "@/components/connexion/CadreConnexion";
 import { SocialButtons } from "../SocialButtons";
 import { redirectIfSignedIn } from "../redirectIfSignedIn";
+import { sharePreview } from "../sharePreview";
 import { RegisterForm } from "./RegisterForm";
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
@@ -13,7 +14,7 @@ import { offerForVisitor, OFFER_COOKIE } from "@/server/promotions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth");
-  return { title: t("registerTitle") };
+  return sharePreview(t("registerTitle"));
 }
 
 export default async function RegisterPage({

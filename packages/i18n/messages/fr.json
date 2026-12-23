@@ -153,7 +153,9 @@
     "startSavedTitle": "Votre événement est enregistré",
     "startSavedNext": "Il attend d’être publié : vérifiez votre adresse, puis relisez-le et mettez-le en ligne depuis votre tableau de bord.",
     "socialCancelled": "Connexion annulée. Vous pouvez réessayer, ou utiliser votre adresse e-mail.",
-    "socialError": "La connexion n’a pas abouti. Réessayez, ou utilisez votre adresse e-mail."
+    "socialError": "La connexion n’a pas abouti. Réessayez, ou utilisez votre adresse e-mail.",
+    "shareTitle": "Billetterie en ligne 100 % gratuite",
+    "shareDescription": "Votre billetterie en 2 minutes. 100 % gratuit, sans CB : Evoly ne facture ni abonnement ni commission."
   },
   "loginCode": {
     "ask": "Sans mot de passe ?",

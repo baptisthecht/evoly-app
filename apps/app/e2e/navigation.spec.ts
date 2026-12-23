@@ -143,3 +143,32 @@ test("téléphone : la barre d'onglets de l'organisation, la même dans un évé
       .getByRole("link", { name: "Tarifs" }),
   ).toBeVisible();
 });
+
+test("l'application partagée sur Facebook : le lien mène au site, et son aperçu montre Evoly (RG-AUTH-14)", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+  for (const chemin of ["/", "/login"]) {
+    const res = await request.get(appUrl(chemin), {
+      headers: { referer: "https://l.facebook.com/" },
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(307);
+    expect(res.headers().location).toMatch(
+      /^http:\/\/localhost:3000\/([a-z]{2}\/)?\?utm_source=facebook/,
+    );
+  }
+  // le robot qui prépare l'aperçu n'a pas de provenance : il lit la page de connexion
+  await page.goto(appUrl("/login"));
+  await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
+  const image = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  expect(image).toMatch(/\/partage\/fr\.jpg$/);
+  expect((await request.get(image!)).status()).toBe(200);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /gratuite/,
+  );
+});

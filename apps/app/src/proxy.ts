@@ -1,6 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp } from "@/lib/csp";
+import { socialArrival } from "@/lib/socialArrival";
 
 const PROTECTED = [
   "/o/",
@@ -16,6 +17,7 @@ const BASE_DOMAIN = (
 const APP_HOST = new URL(
   process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001",
 ).host.toLowerCase();
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://evoly.me";
 /** Hôtes qui ne sont pas des pages d'organisateur (RG-DOM-02). */
 const RESERVED = new Set([
   "app",
@@ -155,6 +157,21 @@ export async function proxy(request: NextRequest) {
   }
   if (pathname === "/site" || pathname.startsWith("/site/"))
     return notFoundPage(request);
+  // l'entrée de l'app partagée sur un réseau social : les visiteurs sans compte vont au site (RG-AUTH-14)
+  if (host === APP_HOST && request.method === "GET") {
+    const site = socialArrival({
+      url: request.nextUrl,
+      headers: request.headers,
+      signedIn: !!getSessionCookie(request, { cookiePrefix: "evoly" }),
+      siteUrl: SITE_URL,
+    });
+    if (site) {
+      const res = NextResponse.redirect(site);
+      // la réponse dépend de la provenance et de la session : jamais gardée
+      res.headers.set("Cache-Control", "no-store");
+      return res;
+    }
+  }
   if (
     PROTECTED.some(
       (p) => pathname === p.replace(/\/$/, "") || pathname.startsWith(p),

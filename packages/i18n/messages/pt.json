@@ -799,7 +799,9 @@
     "startSavedTitle": "O seu evento está guardado",
     "startSavedNext": "Aguarda publicação: confirme o seu endereço e depois reveja-o e publique-o a partir do seu painel.",
     "socialCancelled": "Início de sessão cancelado. Pode tentar novamente ou usar o seu endereço de e-mail.",
-    "socialError": "Não foi possível iniciar sessão. Tente novamente ou use o seu endereço de e-mail."
+    "socialError": "Não foi possível iniciar sessão. Tente novamente ou use o seu endereço de e-mail.",
+    "shareTitle": "Vender bilhetes online: plataforma 100% grátis",
+    "shareDescription": "Venda bilhetes online com a sua bilheteira em 2 minutos. 100% grátis, sem cartão: a Evoly não cobra subscrição nem comissão."
   },
   "loginCode": {
     "ask": "Sem palavra-passe?",

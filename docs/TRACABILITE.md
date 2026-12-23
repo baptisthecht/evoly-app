@@ -2,7 +2,7 @@
 
 État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (412 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 246 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 247 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -113,6 +113,7 @@
 | RG-AUTH-11  |          | clé d'accès (WebAuthn) : proposée une fois sur l'appareil, après la publication sur `evoly.me/start`, à qui s'est inscri  | fait, testé    | auth.ts, authOrigins.ts, http.ts, platform.ts, start-passkey.test.ts, platform.test.ts, quick-start.spec.ts, la page du parcours dans apps/web (test_site.py)                                                |
 | RG-AUTH-12  |          | connexion de l'app (`/login`) sans mot de passe : sous le bouton, « Sans mot de passe ? Recevoir un code par e-mail » (l  | fait, testé    | codeActions.ts, CodeSignIn.tsx, PasskeySignIn.tsx, LoginForm.tsx, auth.ts (clé après la double authentification), login-code.test.ts, LoginCode.test.tsx, PasskeySignIn.test.tsx, login-code.spec.ts         |
 | RG-AUTH-13  |          | les clés d'accès du compte se voient dans Compte > Sécurité, la plus récente d'abord : l'appareil de leur ajout (lu par   | fait, testé    | passkeys.ts, deviceLabel.ts, passkeyEmails.ts (provisoire), auth.ts, passkeyActions.ts, PasskeyPanel.tsx, login-code.test.ts, passkeys.test.ts, PasskeyPanel.test.tsx, passkey-security.spec.ts              |
+| RG-AUTH-14  |          | l'entrée de l'application (`app.evoly.me`, `/login`) partagée sur un réseau social mène au site vitrine, dans la langue   | fait, testé    | socialArrival.ts, proxy.ts, sharePreview.ts, social-arrival.test.ts, navigation.spec.ts                                                                                                                      |
 | US-ONB-01   |          | en tant que nouvel utilisateur, je suis guidé pour créer mon organisation en trois étapes.                                | fait           | actions.ts, onboarding.ts                                                                                                                                                                                    |
 | US-ONB-02   |          | en tant que nouvel utilisateur, je peux reporter la liaison de mon compte Mollie.                                         | fait           | « Plus tard » à l'étape paiements                                                                                                                                                                            |
 | US-ONB-03   |          | en tant que visiteur du site, je crée mon événement depuis la page d'accueil (`evoly.me/start`), une question à la fois,  | fait, testé    | create.ts, start-create.test.ts, quick-start.spec.ts, la page du parcours dans apps/web (test_site.py)                                                                                                       |

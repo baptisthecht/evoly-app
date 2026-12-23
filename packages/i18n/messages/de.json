@@ -799,7 +799,9 @@
     "startSavedTitle": "Ihre Veranstaltung ist gespeichert",
     "startSavedNext": "Sie wartet auf die Veröffentlichung: Bestätigen Sie Ihre Adresse, prüfen Sie sie dann und stellen Sie sie in Ihrem Dashboard online.",
     "socialCancelled": "Anmeldung abgebrochen. Sie können es erneut versuchen oder Ihre E-Mail-Adresse verwenden.",
-    "socialError": "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail-Adresse."
+    "socialError": "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail-Adresse.",
+    "shareTitle": "Tickets online verkaufen, 100 % kostenlos",
+    "shareDescription": "Tickets online verkaufen, eingerichtet in 2 Minuten. 100 % kostenlos, ohne Kreditkarte: Evoly berechnet weder Abo noch Provision."
   },
   "loginCode": {
     "ask": "Ohne Passwort?",

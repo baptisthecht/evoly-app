@@ -799,7 +799,9 @@
     "startSavedTitle": "Uw evenement is opgeslagen",
     "startSavedNext": "Het wacht op publicatie: bevestig uw adres, controleer het daarna en zet het online vanuit uw dashboard.",
     "socialCancelled": "Aanmelden geannuleerd. Je kunt het opnieuw proberen of je e-mailadres gebruiken.",
-    "socialError": "Aanmelden is niet gelukt. Probeer opnieuw of gebruik je e-mailadres."
+    "socialError": "Aanmelden is niet gelukt. Probeer opnieuw of gebruik je e-mailadres.",
+    "shareTitle": "Online tickets verkopen, 100% gratis",
+    "shareDescription": "Je ticketverkoop staat in 2 minuten klaar: online tickets verkopen, 100% gratis en zonder creditcard. Evoly vraagt geen abonnement en geen commissie."
   },
   "loginCode": {
     "ask": "Geen wachtwoord?",
