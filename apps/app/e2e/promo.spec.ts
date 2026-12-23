@@ -48,9 +48,9 @@ test("code de gratuité sur un billet payant nominatif, titulaire modifiable, PD
   await page.goto(eventUrl);
   await page.getByRole("button", { name: "Publier" }).click();
   // refonte A3 : publié, le statut « En vente » à côté du titre (les liens à partager sont dans Diffusion)
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "En vente",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator(".."),
+  ).toContainText("En vente");
 
   // achat avec le code : billet payant rendu gratuit
   await page.goto(siteUrl(slug, `/gala-${id}`));

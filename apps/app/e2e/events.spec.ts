@@ -38,9 +38,9 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   await page.goto(eventPath);
   await page.getByRole("button", { name: "Publier" }).click();
   // le statut à côté du titre (sur téléphone, la pastille « En vente » est masquée, comme la maquette)
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "En vente",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator(".."),
+  ).toContainText("En vente");
   // refonte A3 : les liens à partager sont dans Vente, Diffusion ; la vue d'ensemble suit la maquette
   await expect(page.getByRole("button", { name: "Publier" })).toHaveCount(0);
 
@@ -104,9 +104,9 @@ test("tarif payant sur un brouillon : publié sans Mollie, ses billets « bient�
   await page.waitForURL(new RegExp(`/o/${slug}/events/c[a-z0-9]{20,}$`));
   // sans Mollie, la publication passe
   await page.getByRole("button", { name: "Publier" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "En vente",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator(".."),
+  ).toContainText("En vente");
   await page.goto(siteUrl(slug, `/concert-${id}`));
   await expect(page.getByText("Bientôt en vente")).toBeVisible();
 });
@@ -189,9 +189,9 @@ test("prix dynamiques : paliers ouverts à toute organisation, puis prix de pré
   await page.goto(eventPath);
   await page.getByRole("button", { name: "Publier" }).click();
   // le statut à côté du titre (sur téléphone, la pastille « En vente » est masquée, comme la maquette)
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "En vente",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator(".."),
+  ).toContainText("En vente");
   await page.goto(siteUrl(slug, `/festival-${id}`));
   await expect(page.getByText("Prévente")).toBeVisible();
   await expect(page.getByText(/^18\s€$/)).toBeVisible();

@@ -116,9 +116,9 @@ test("achat payant : ligne « Frais de service » et total frais compris avant d
   await expect(dialog).toHaveCount(0);
   await page.goto(eventUrl);
   await page.getByRole("button", { name: "Publier" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "En vente",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator(".."),
+  ).toContainText("En vente");
 
   await page.goto(siteUrl(slug, `/revue-${id}`));
   const box = page.locator("#billets");
