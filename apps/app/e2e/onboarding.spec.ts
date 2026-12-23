@@ -15,10 +15,12 @@ test("inscription, confirmation, onboarding et tableau de bord", async ({
   await page.getByRole("link", { name: "Plus tard" }).click();
   await page.waitForURL(`/o/${slug}`);
   await expect(
-    page.getByText("Reliez Mollie pour vendre des billets payants"),
+    page.getByText(
+      "Pour vendre des billets payants, reliez votre compte Mollie.",
+    ),
   ).toBeVisible();
   await expect(
-    page.getByText("Votre premier événement vous attend."),
+    page.getByText("Aucun événement pour l’instant", { exact: true }),
   ).toBeVisible();
   expect((await page.goto("/o/organisation-inexistante"))?.status()).toBe(404);
 });

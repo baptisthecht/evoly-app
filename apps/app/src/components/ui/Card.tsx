@@ -99,11 +99,18 @@ export function Banner({
   title,
   children,
   action,
+  inline = false,
 }: {
-  tone?: "warning" | "info" | "danger" | "success";
+  /** « neutral » : l'avis sans état de la maquette, le « i » à l'encre. */
+  tone?: "warning" | "info" | "danger" | "success" | "neutral";
   title: string;
   children?: ReactNode;
   action?: ReactNode;
+  /**
+   * La phrase de la maquette (« .notice ») : le titre en tête, en graisse 500 et avec son point, le texte en encre, puis
+   * l'action en lien ; sans elle, le titre sur sa ligne, le texte en gris dessous et l'action en bouton à droite.
+   */
+  inline?: boolean;
 }) {
   // nouvelle charte (« .notice ») : un avis gris, plat, coins de 9 px, la pastille pleine de son état (badges A)
   const icons = {
@@ -111,8 +118,29 @@ export function Banner({
     info: ["s-info", "var(--evoly-info)"],
     danger: ["s-ko", "var(--danger)"],
     success: ["s-ok", "var(--positive)"],
+    neutral: ["s-info", "var(--ink)"],
   } as const;
   const [icon, color] = icons[tone];
+  if (inline)
+    return (
+      <div
+        role="status"
+        data-tone={tone}
+        className="evoly-corner flex items-start gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45]"
+      >
+        <span
+          className="mt-px shrink-0"
+          style={{ "--state-c": color } as CSSProperties}
+        >
+          <Picto name={icon} className="size-5" />
+        </span>
+        <p className="text-pretty">
+          <b className="font-medium">{title}</b>
+          {children ? <> {children}</> : null}
+          {action ? <> {action}</> : null}
+        </p>
+      </div>
+    );
   return (
     <div
       role="status"
@@ -148,15 +176,23 @@ export function EmptyState({
   children,
   action,
   icon,
+  first = false,
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
   /** Le pictogramme de la tuile (maquette : un billet pour les commandes, le réseau coupé pour un chargement raté). */
   icon?: PictoName;
+  /**
+   * Le premier jour (maquette « .first-empty ») : 48 px au-dessus et au-dessous ; l'action seulement au téléphone, où
+   * la barre du haut ne montre que « + » (sur ordinateur, elle porte déjà « Créer un événement »).
+   */
+  first?: boolean;
 }) {
   return (
-    <div className="grid justify-items-center gap-2 px-6 py-16 text-center">
+    <div
+      className={`grid justify-items-center gap-2 px-6 text-center ${first ? "py-12" : "py-16"}`}
+    >
       {icon ? (
         <span
           aria-hidden="true"
@@ -169,9 +205,13 @@ export function EmptyState({
         {title}
       </p>
       {children ? (
-        <div className="max-w-[40ch] text-pretty text-ink-soft">{children}</div>
+        <div className="max-w-[40ch] text-[1rem] leading-[1.5] text-pretty text-ink-soft">
+          {children}
+        </div>
       ) : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+      {action ? (
+        <div className={first ? "mt-4 sm:hidden" : "mt-4"}>{action}</div>
+      ) : null}
     </div>
   );
 }

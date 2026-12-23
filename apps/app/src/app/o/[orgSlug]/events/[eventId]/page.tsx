@@ -43,10 +43,13 @@ export default async function EventOverview({
   searchParams: Promise<{ period?: string }>;
 }) {
   const { orgSlug, eventId } = await params;
-  // la période du graphique (« 7 j », « 14 j », « Tout ») : 14 jours par défaut, comme la maquette
-  const period = parsePeriod((await searchParams).period);
   const ctx = await requireOrgContext(orgSlug);
   const event = await getEventWithTickets(ctx, eventId);
+  // la période du graphique (« 7 j », « 14 j », « Tout ») : 14 jours par défaut, comme la maquette ; toute la vente
+  // une fois l'événement passé, dont les 14 derniers jours n'ont plus de ventes
+  const defaultPeriod =
+    (event.endsAt ?? event.startsAt) < new Date() ? "all" : "14";
+  const period = parsePeriod((await searchParams).period, defaultPeriod);
   const [t, ov, td] = await Promise.all([
     getTranslations("events"),
     getTranslations("overview"),
@@ -400,46 +403,49 @@ export default async function EventOverview({
           </section>
         ) : null}
 
-        {/* les billets vendus par jour, sur 7 ou 14 jours ou depuis la première vente ; pas au téléphone (maquette) */}
-        <section
-          aria-labelledby="chart-title"
-          className="grid gap-4 max-sm:hidden"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2
-              id="chart-title"
-              className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
-            >
-              {ov("chartTitle")}
-            </h2>
-            <nav aria-label={ov("period")} className={segClass}>
-              {(["7", "14", "all"] as const).map((p) => (
-                <Link
-                  key={p}
-                  href={p === "14" ? base : `${base}?period=${p}`}
-                  aria-current={p === period ? "true" : undefined}
-                  className={segLinkClass}
-                  scroll={false}
-                >
-                  {ov(p === "all" ? "periodAll" : `period${p}`)}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <SalesChart
-            days={o.days}
-            locale={locale}
-            labels={{
-              summary: (v) => ov("chartSummary", v),
-              caption: (v) => ov("chartCaption", v),
-              day: ov("day"),
-              tickets: ov("tickets"),
-              today: ov("today"),
-              bar: ({ count, date, today }) =>
-                ov(today ? "barToday" : "bar", { count, date }),
-            }}
-          />
-        </section>
+        {/* les billets vendus par jour, sur 7 ou 14 jours ou depuis la première vente ; pas au téléphone (maquette), ni
+            avant la première vente (un graphique vide ; les chiffres disent déjà 0) */}
+        {o.ordersCount > 0 ? (
+          <section
+            aria-labelledby="chart-title"
+            className="grid gap-4 max-sm:hidden"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2
+                id="chart-title"
+                className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
+              >
+                {ov("chartTitle")}
+              </h2>
+              <nav aria-label={ov("period")} className={segClass}>
+                {(["7", "14", "all"] as const).map((p) => (
+                  <Link
+                    key={p}
+                    href={p === defaultPeriod ? base : `${base}?period=${p}`}
+                    aria-current={p === period ? "true" : undefined}
+                    className={segLinkClass}
+                    scroll={false}
+                  >
+                    {ov(p === "all" ? "periodAll" : `period${p}`)}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+            <SalesChart
+              days={o.days}
+              locale={locale}
+              labels={{
+                summary: (v) => ov("chartSummary", v),
+                caption: (v) => ov("chartCaption", v),
+                day: ov("day"),
+                tickets: ov("tickets"),
+                today: ov("today"),
+                bar: ({ count, date, today }) =>
+                  ov(today ? "barToday" : "bar", { count, date }),
+              }}
+            />
+          </section>
+        ) : null}
       </div>
 
       {/* maquette « .cols-2 » : les tarifs et les dernières commandes, 48 px entre eux */}

@@ -123,6 +123,13 @@ describe("vue d'ensemble d'un événement : chiffres", () => {
       parsePeriod(undefined),
       parsePeriod("n-importe"),
     ]).toEqual(["7", "all", "14", "14"]);
+    // un événement passé : toute la vente par défaut, « 14 j » toujours au choix
+    expect([
+      parsePeriod(undefined, "all"),
+      parsePeriod("n-importe", "all"),
+      parsePeriod("14", "all"),
+      parsePeriod("7", "all"),
+    ]).toEqual(["all", "all", "14", "7"]);
   });
 
   it("dernières commandes : payées et remboursées, la plus récente d'abord, lignes regroupées par tarif", async () => {

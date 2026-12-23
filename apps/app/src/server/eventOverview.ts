@@ -2,8 +2,11 @@ import { db } from "@/lib/db";
 
 const PAID = ["PAID", "PARTIALLY_REFUNDED"] as const;
 export type SalesPeriod = "7" | "14" | "30" | "all";
-export const parsePeriod = (v: string | undefined): SalesPeriod =>
-  v === "7" || v === "all" ? v : "14";
+/** La période du graphique de la vue d'ensemble ; sans période (ou une inconnue), celle par défaut de la page. */
+export const parsePeriod = (
+  v: string | undefined,
+  fallback: SalesPeriod = "14",
+): SalesPeriod => (v === "7" || v === "14" || v === "all" ? v : fallback);
 
 /** Jour local (AAAA-MM-JJ) dans le fuseau de l'événement. */
 const localDay = (d: Date, timeZone: string) =>

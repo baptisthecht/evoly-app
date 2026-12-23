@@ -85,7 +85,7 @@ export default async function DistributionPage({
         </p>
         <section aria-labelledby="report-title">
           <SectionTitle id="report-title" title={t("reportTitle")} />
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-sm:hidden">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr>
@@ -135,6 +135,56 @@ export default async function DistributionPage({
               </tbody>
             </table>
           </div>
+          {/* au téléphone, comme les réseaux plus bas : le canal, puis ses chiffres (le tableau y coupait les noms mot
+              à mot et cachait la recette) */}
+          <ul role="list" className="sm:hidden">
+            {report.rows.map((r) => (
+              <li
+                key={`${r.channel}-${r.name ?? ""}`}
+                className="grid gap-1.5 border-b border-line py-3"
+              >
+                <span className="font-medium">
+                  {r.channel === "NETWORK" ? r.name : t(`channel_${r.channel}`)}
+                </span>
+                <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[0.875rem] tabular-nums">
+                  <div className="grid">
+                    <dt className="text-ink-muted">{t("colTickets")}</dt>
+                    <dd className="font-medium">{r.tickets}</dd>
+                  </div>
+                  <div className="grid">
+                    <dt className="text-ink-muted">{t("colEntered")}</dt>
+                    <dd className="font-medium">{r.entered}</dd>
+                  </div>
+                  {r.declaredRevenueMinor == null ? null : (
+                    <div className="grid">
+                      <dt className="text-ink-muted">{t("colRevenue")}</dt>
+                      <dd className="font-medium">
+                        {formatMoney(
+                          r.declaredRevenueMinor,
+                          event.currency,
+                          locale,
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </li>
+            ))}
+            {/* le total, sous un filet gris foncé comme « tr.is-total » */}
+            <li className="-mt-px grid gap-1.5 border-t border-line-strong py-3">
+              <span className="font-medium">{t("total")}</span>
+              <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[0.875rem] tabular-nums">
+                <div className="grid">
+                  <dt className="text-ink-muted">{t("colTickets")}</dt>
+                  <dd className="font-medium">{report.total.tickets}</dd>
+                </div>
+                <div className="grid">
+                  <dt className="text-ink-muted">{t("colEntered")}</dt>
+                  <dd className="font-medium">{report.total.entered}</dd>
+                </div>
+              </dl>
+            </li>
+          </ul>
         </section>
         <section aria-labelledby="networks-title" className="grid gap-3">
           <SectionTitle

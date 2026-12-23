@@ -489,6 +489,17 @@ salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc
   page (sinon « Aucun résultat pour « … » »), « Vérifiez l'orthographe ou essayez un autre mot. » et « Effacer la
   recherche » (le champ de recherche n'a pas de croix) ; la description et l'action de la page ne valent que sans
   recherche. Les pictogrammes « + » et « Exporter » des boutons sont ceux de la maquette, sur toutes les pages.
+- **Premier jour** (aucun événement), comme le cadre « Le premier jour : rien encore », mesuré à 1280 px : plus de
+  chiffres à zéro ni de graphique vide ; l'avis Mollie en une phrase, le « i » à l'encre et le lien à la fin, avec les
+  textes de la maquette (aussi sur Finances ; les autres états de Mollie gardent leur couleur) ; l'état vide au
+  calendrier, son bouton seulement au téléphone, où la barre du haut ne montre que « + ». La liste des événements vide
+  dit la même chose.
+- **États vides et chargement** : titres sans point final et texte en 16 px, comme les trois états vides de la
+  maquette ; le chargement du tableau commun en barres « .skel », une fiche fantôme entre deux filets au téléphone.
+- **Vue d'ensemble** : pas de graphique avant la première vente (les chiffres disent déjà 0) ; un événement passé
+  montre toute sa vente par défaut, ses 14 derniers jours n'en ayant plus.
+- **Réseaux de vente au téléphone** : le bilan par canal en liste, comme les réseaux plus bas (le tableau coupait les
+  noms mot à mot et cachait la recette).
 - **Pas vérifié** : parcours complets (lancés par la session principale), lecteur d'écran réel, vrai téléphone.
 
 ## 23 décembre 2026 : la connexion dans la nouvelle charte

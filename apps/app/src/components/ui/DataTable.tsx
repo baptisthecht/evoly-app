@@ -392,8 +392,13 @@ export function DataTable<T>({
                     key={`fantome-${i}`}
                     role="row"
                     aria-hidden="true"
-                    className="block h-20 rounded-[var(--r-panel)] bg-surface-sunken md:table-row md:h-14 md:rounded-none md:bg-transparent"
+                    className="block border-b border-line py-4 md:table-row md:h-14 md:border-b-0 md:py-0"
                   >
+                    {/* au téléphone, une fiche : son titre et sa ligne de détail */}
+                    <td role="cell" className="grid gap-2 md:hidden">
+                      <span className="block h-3 w-36 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none" />
+                      <span className="block h-3 w-24 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none" />
+                    </td>
                     {selectable ? (
                       <td
                         role="cell"
@@ -408,7 +413,7 @@ export function DataTable<T>({
                       >
                         <span
                           className={cn(
-                            "block h-3 animate-pulse rounded-full bg-surface-sunken motion-reduce:animate-none",
+                            "block h-3 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none",
                             c.align === "right" ? "ml-auto w-12" : "w-2/3",
                           )}
                         />

@@ -58,7 +58,12 @@ describe("bandeau Mollie de l'accueil", () => {
         .getByRole("link", { name: d.mollieMissingCta })
         .getAttribute("href"),
     ).toBe("/o/club/settings/payments");
-    expect(banner().dataset.tone).toBe("warning"); // la pastille orange de l'avis
+    // le « i » à l'encre de la maquette (« Le premier jour »), dans une seule phrase qui finit par le lien
+    expect(banner().dataset.tone).toBe("neutral");
+    expect(banner().querySelectorAll("p")).toHaveLength(1);
+    expect(banner().querySelector("p > b")!.textContent).toBe(
+      d.mollieMissingTitle,
+    );
   });
 
   it("configuration en cours : informations à donner (à terminer) ou vérification chez Mollie (rien à faire), l'étape expliquée", async () => {

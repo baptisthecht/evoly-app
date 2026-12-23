@@ -54,14 +54,17 @@ export default async function EventsPage({
   const money = can(ctx.membership, "FINANCE_VIEW");
   const canCreate = can(ctx.membership, "EVENTS_CREATE") && !ctx.readOnly;
 
+  // aucun événement : le premier jour de l'accueil (maquette), mêmes mots et même action que la barre du haut
   if (all.length === 0)
     return (
       <EmptyState
+        first
+        icon="i-cal"
         title={t("emptyTitle")}
         action={
           canCreate ? (
-            <ButtonLink href={`${base}/events/new`} size="lg">
-              {t("newEvent")}
+            <ButtonLink href={`${base}/events/new`}>
+              {(await getTranslations("dashboard"))("createEvent")}
             </ButtonLink>
           ) : null
         }

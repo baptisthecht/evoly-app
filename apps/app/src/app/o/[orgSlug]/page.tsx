@@ -109,24 +109,29 @@ export default async function OrgHome({
     <div className="grid gap-4 max-lg:pt-5 sm:gap-8 lg:gap-12">
       <MollieBanner ctx={ctx} />
 
-      <StatRow
-        label={t("kpisLabel")}
-        aside={
-          <div className="grid gap-1">
-            <p className="text-[0.875rem] text-ink-soft">{t("ticketsChart")}</p>
-            <TicketsSpark
-              days={home.ticketsPerDay}
-              label={t("ticketsChartLabel", { count: today })}
-            />
-          </div>
-        }
-      >
-        {kpis.map((k, i) => (
-          <StatCell key={k.label} phone={i < 2}>
-            <Stat label={k.label} value={k.value} sub={k.sub} />
-          </StatCell>
-        ))}
-      </StatRow>
+      {/* le premier jour, sans événement : ni chiffres à zéro ni graphique vide (maquette « Le premier jour ») */}
+      {events > 0 ? (
+        <StatRow
+          label={t("kpisLabel")}
+          aside={
+            <div className="grid gap-1">
+              <p className="text-[0.875rem] text-ink-soft">
+                {t("ticketsChart")}
+              </p>
+              <TicketsSpark
+                days={home.ticketsPerDay}
+                label={t("ticketsChartLabel", { count: today })}
+              />
+            </div>
+          }
+        >
+          {kpis.map((k, i) => (
+            <StatCell key={k.label} phone={i < 2}>
+              <Stat label={k.label} value={k.value} sub={k.sub} />
+            </StatCell>
+          ))}
+        </StatRow>
+      ) : null}
 
       {events > 0 ? (
         <>
@@ -165,13 +170,12 @@ export default async function OrgHome({
 
       {events === 0 ? (
         <EmptyState
+          first
+          icon="i-cal"
           title={t("emptyTitle")}
           action={
             can(ctx.membership, "EVENTS_CREATE") ? (
-              <ButtonLink
-                href={`/o/${ctx.organization.slug}/events/new`}
-                size="lg"
-              >
+              <ButtonLink href={`/o/${ctx.organization.slug}/events/new`}>
                 {t("createEvent")}
               </ButtonLink>
             ) : null

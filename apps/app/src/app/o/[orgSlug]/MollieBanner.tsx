@@ -1,6 +1,6 @@
 import { can } from "@evoly/core";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ButtonLink } from "@/components/ui/Button";
 import { Banner } from "@/components/ui/Card";
 import { mollieState } from "@/lib/mollieState";
 import type { OrgContext } from "@/server/context";
@@ -20,19 +20,25 @@ export async function MollieBanner({ ctx }: { ctx: OrgContext }) {
         : state === "needsData"
           ? "molliePending"
           : "mollieReview";
+  // maquette « Le premier jour » : une seule phrase, l'action en lien à la fin
   return (
     <Banner
-      tone={state === "disconnected" ? "danger" : "warning"}
+      inline
+      tone={
+        state === "disconnected"
+          ? "danger"
+          : state === "none"
+            ? "neutral"
+            : "warning"
+      }
       title={t(`${key}Title`)}
       action={
-        <ButtonLink
-          className="shrink-0 whitespace-nowrap"
+        <Link
           href={`/o/${ctx.organization.slug}/settings/payments`}
-          variant="dark"
-          size="sm"
+          className="font-medium whitespace-nowrap text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
         >
           {t(`${key}Cta`)}
-        </ButtonLink>
+        </Link>
       }
     >
       {state === "none" ? t("mollieMissingBody") : tm(`explain_${state}`)}
