@@ -992,3 +992,21 @@ export function brandDetailsPatch(
   if (part === "emails") return emails;
   return { ...page, ...emails };
 }
+
+/**
+ * Les réglages de l'Apparence pas encore enregistrés, posés sur ceux de la base pour ses aperçus (l'e-mail, le billet,
+ * le pass) : ceux de la marque, ou ceux de l'événement, réglage par réglage.
+ */
+export interface LookDraft {
+  brand?: Record<string, string | null>;
+  event?: Record<string, string | null>;
+}
+
+/** Une ligne de la base avec les réglages pas encore enregistrés d'un aperçu (sans eux : la ligne telle quelle). */
+export function withDraft<T extends object>(
+  row: T | null | undefined,
+  patch: Record<string, string | null> | undefined,
+): T | null {
+  if (!patch) return row ?? null;
+  return { ...(row ?? {}), ...patch } as T;
+}

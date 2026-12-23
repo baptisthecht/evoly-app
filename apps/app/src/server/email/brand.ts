@@ -17,7 +17,7 @@ import {
 import { BRAND_FONTS, controlRadiusFor, inkOn, isBrandFont } from "@evoly/ui";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { themeForEvent } from "../brand";
+import { themeForEvent, withDraft, type LookDraft } from "../brand";
 import { getPlans } from "../plans";
 import { publicFileUrl, readLocalFile } from "../storage";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
@@ -124,8 +124,10 @@ async function titleFontFor(
 export async function emailBrandFor(
   organizationId: string,
   eventId?: string | null,
+  /** Les réglages de l'Apparence pas encore enregistrés (son aperçu de l'e-mail). */
+  draft?: LookDraft,
 ): Promise<EmailBrand> {
-  const [org, event] = await Promise.all([
+  const [stored, storedEvent] = await Promise.all([
     db.organization.findUniqueOrThrow({
       where: { id: organizationId },
       select: {
@@ -142,6 +144,8 @@ export async function emailBrandFor(
         })
       : null,
   ]);
+  const org = { ...stored, brand: withDraft(stored.brand, draft?.brand) };
+  const event = storedEvent ? withDraft(storedEvent, draft?.event) : null;
   const features = (await getPlans())[
     effectivePlan(org.subscription, new Date())
   ].features;

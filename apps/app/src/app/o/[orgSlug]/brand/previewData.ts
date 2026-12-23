@@ -6,6 +6,8 @@ import { serviceFeeFor } from "@/server/plans";
 
 /** Ce que l'aperçu de l'Apparence montre : la page de vente d'un événement, ses textes déjà écrits. */
 export interface PreviewEvent {
+  /** L'événement montré (ses aperçus de l'e-mail, du billet et du pass) ; sans lui : l'exemple. */
+  id?: string | null;
   title: string;
   orgName: string;
   when: string;
@@ -71,6 +73,7 @@ export async function previewEvent(
   if (!event) {
     const sample = [1500, 1200];
     return {
+      id: null,
       title: t("sampleTitle"),
       orgName,
       when: formatEventWhen(
@@ -102,6 +105,7 @@ export async function previewEvent(
   const total =
     2 * first + (terms && first > 0 ? 2 * ticketServiceFee(first, terms) : 0);
   return {
+    id: event.id,
     title: event.title,
     orgName,
     when: formatEventWhen(event.startsAt, event.timezone, locale),

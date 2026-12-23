@@ -9,7 +9,7 @@ import {
 } from "@evoly/core";
 import { db } from "@/lib/db";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
-import { themeForEvent } from "../brand";
+import { themeForEvent, withDraft, type LookDraft } from "../brand";
 import { getPlans } from "../plans";
 import { WHITE, ticketColors, type TicketColors } from "../ticketDesign/colors";
 import { initialOf } from "../ticketDesign/model";
@@ -108,8 +108,10 @@ export interface WalletIdentity {
 export async function walletBrandInput(
   organizationId: string,
   eventId: string | null,
+  /** Les réglages de l'Apparence pas encore enregistrés (ses aperçus du billet et du pass). */
+  draft?: LookDraft,
 ): Promise<WalletBrandInput> {
-  const org = await db.organization.findUniqueOrThrow({
+  const stored = await db.organization.findUniqueOrThrow({
     where: { id: organizationId },
     select: {
       name: true,
@@ -131,11 +133,12 @@ export async function walletBrandInput(
       subscription: { select: PLAN_SUBSCRIPTION_SELECT },
     },
   });
+  const org = { ...stored, brand: withDraft(stored.brand, draft?.brand) };
   const features = (await getPlans())[
     effectivePlan(org.subscription, new Date())
   ].features;
   const branded = hasFeature(features, "BRANDING");
-  const event =
+  const storedEvent =
     branded && eventId
       ? await db.event.findUnique({
           where: { id: eventId },
@@ -151,6 +154,7 @@ export async function walletBrandInput(
           },
         })
       : null;
+  const event = storedEvent ? withDraft(storedEvent, draft?.event) : null;
   const theme = branded ? themeForEvent(org.brand, event) : null;
   const brand = branded ? org.brand : null;
   // la teinte du style prêt et la photo de l'événement, dans la limite du dessin validé (RG-BRD-05)

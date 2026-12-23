@@ -26,11 +26,10 @@ import { ticketsLookupEmail } from "./email/afterSaleMails";
 import { eventIcs } from "./calendar";
 import { settleResale } from "./resale";
 import { buildTicketsPdf, type TicketsPdfInput } from "./ticketsPdf";
-import { ticketColors } from "./ticketDesign/colors";
+import { pdfBrand } from "./ticketDesign/pdfBrand";
 import type { RefundPolicy } from "./ticketDesign/copy";
 import {
   holderName,
-  initialOf,
   priceText,
   refundText,
   venueAddress,
@@ -38,9 +37,8 @@ import {
   voidReasonOf,
   type Venue,
 } from "./ticketDesign/model";
-import { logoPlacement, walletBrandInput } from "./wallet/identity";
-import { logoPixels, pdfLogo } from "./wallet/images";
-import { brandImageBytes, emailBrandFor } from "./email/brand";
+import { walletBrandInput } from "./wallet/identity";
+import { emailBrandFor } from "./email/brand";
 import { eventImage } from "./email/cover";
 import { organizationPublicUrl } from "./urls";
 import { safeError } from "@/lib/redact";
@@ -54,7 +52,6 @@ import {
 } from "./productAnalytics";
 
 /** Formats de la photo d'un événement, en haut du billet PDF. */
-const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
 export function ticketsUrl(
   org: { subdomain: string | null; slug: string },
@@ -223,36 +220,10 @@ export async function ticketsPdfFor(
   const b = order.organizationId
     ? await walletBrandInput(order.organizationId, order.eventId ?? null)
     : null;
-  const name = b?.name ?? order.organization.name;
-  const color = b?.primary ?? null;
-  const accent = b?.accent ?? null;
-  // le logo de la marque, sur sa pastille blanche, à même la couleur (logo blanc) ou en pastille lui-même (logo
-  // opaque) ; illisible : l'initiale
-  const logoFile = b?.logoUrl ? await pdfLogo(b.logoUrl) : null;
-  const placement =
-    logoFile && b?.logoUrl
-      ? await logoPixels(b.logoUrl).then((px) =>
-          px ? logoPlacement(px, ticketColors(color, accent).from) : null,
-        )
-      : null;
   const nb = "\u00a0";
   const input: TicketsPdfInput = {
     locale,
-    brand: {
-      name,
-      color,
-      accent,
-      logo: logoFile && placement ? { ...logoFile, ...placement } : null,
-      initial: initialOf(name),
-      // aucune marque réglée : le thème d'Evoly et son anneau dans la pastille (RG-BRD-03)
-      evoly: !b?.custom,
-      headingFont: b?.headingFont ?? null,
-      photo: b?.photo
-        ? ((await brandImageBytes(b.photo, PHOTO_TYPES))?.bytes ?? null)
-        : null,
-      poweredBy: b?.poweredBy ?? true,
-      contact: b?.contact ?? null,
-    },
+    brand: await pdfBrand(b, order.organization.name),
     event: {
       title: e.title,
       startsAt: e.startsAt,

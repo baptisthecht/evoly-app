@@ -263,7 +263,7 @@ function signManifest(
  * Images du pass (maquette `UIUX/billets-wallet.html`) : le fond en couleur profonde, la date en grand à côté du nom, la
  * pastille (logo de la marque, initiale ou anneau d'Evoly), l'icône (favicon de la marque, sinon celle d'Evoly).
  */
-async function passImages(
+export async function passImages(
   t: WalletTicket,
 ): Promise<{ files: Record<string, Uint8Array>; brandLogo: boolean }> {
   const scales = [1, 2, 3];

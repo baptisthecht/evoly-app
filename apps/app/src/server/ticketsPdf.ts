@@ -48,6 +48,7 @@ import {
   ellipsize,
   measure,
   stackFace,
+  svgPaths,
   wrap,
   type Face,
   type TextStyle,
@@ -761,22 +762,8 @@ class Painter {
         });
       }
       case "qr": {
-        // modules sombres en un seul tracé, par lignes : aucun liseré entre deux modules voisins
-        const qr = QRCode.create(op.code, { errorCorrectionLevel: "M" });
-        const n = qr.modules.size;
+        const { d, n } = qrPath(op.code);
         const module = op.size / (n + 8);
-        let d = "";
-        for (let r = 0; r < n; r++)
-          for (let c = 0; c < n;) {
-            if (!qr.modules.get(r, c)) {
-              c++;
-              continue;
-            }
-            let len = 0;
-            while (c + len < n && qr.modules.get(r, c + len)) len++;
-            d += `M${c} ${r}h${len}v1h${-len}z`;
-            c += len;
-          }
         return this.page.drawSvgPath(d, {
           x: X(op.x + 4 * module),
           y: Y(op.y + 4 * module),
@@ -821,16 +808,7 @@ export async function buildTicketsPdf(
   pdf.setLanguage(o.locale);
   pdf.setCreator("Evoly");
   pdf.setProducer("Evoly");
-  const event = await eventFace(o.brand.headingFont);
-  const f: Faces = {
-    headline: await stackFace("headline"),
-    headlineMedium: await stackFace("headlineMedium"),
-    text: await stackFace("text"),
-    textMedium: await stackFace("textMedium"),
-    notch: await stackFace("notch"),
-    event: event?.face ?? null,
-    eventTracking: event?.tracking ?? -0.02,
-  };
+  const f = await loadFaces(o.brand.headingFont);
   const painter = new Painter(
     pdf,
     o,
@@ -849,4 +827,131 @@ export async function buildTicketsPdf(
     for (const op of [...plan.ops, ...foot]) await painter.draw(op, gray);
   }
   return pdf.save();
+}
+
+/** Les polices du billet : Stack Sans, et celle du nom de l'événement (réglage de l'événement, sinon de la marque). */
+async function loadFaces(
+  headingFont: string | null | undefined,
+): Promise<Faces> {
+  const event = await eventFace(headingFont);
+  return {
+    headline: await stackFace("headline"),
+    headlineMedium: await stackFace("headlineMedium"),
+    text: await stackFace("text"),
+    textMedium: await stackFace("textMedium"),
+    notch: await stackFace("notch"),
+    event: event?.face ?? null,
+    eventTracking: event?.tracking ?? -0.02,
+  };
+}
+
+/**
+ * Les modules sombres d'un QR code en un seul tracé, par lignes (aucun liseré entre deux modules voisins), et leur
+ * nombre par côté : le billet PDF et l'aperçu du pass.
+ */
+export function qrPath(code: string): { d: string; n: number } {
+  const qr = QRCode.create(code, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size;
+  let d = "";
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n;) {
+      if (!qr.modules.get(r, c)) {
+        c++;
+        continue;
+      }
+      let len = 0;
+      while (c + len < n && qr.modules.get(r, c + len)) len++;
+      d += `M${c} ${r}h${len}v1h${-len}z`;
+      c += len;
+    }
+  return { d, n };
+}
+
+const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
+
+/** Une opération du plan en SVG, aux coordonnées du PDF (pixels de la maquette). */
+async function svgOp(
+  op: Op,
+  o: TicketsPdfInput,
+  colors: TicketColors,
+): Promise<string> {
+  switch (op.t) {
+    case "text": {
+      const paths = svgPaths(
+        op.text,
+        op.style,
+        op.x,
+        op.top + baselineIn(op.lh, op.style),
+        op.color,
+      );
+      return op.opacity === undefined
+        ? paths
+        : `<g opacity="${op.opacity}">${paths}</g>`;
+    }
+    case "fill":
+      return `<path fill="${op.color}" d="${op.d}"/>`;
+    case "rect":
+      return `<rect x="${op.x}" y="${op.y}" width="${op.w}" height="${op.h}" fill="${op.color}"/>`;
+    case "ring":
+      return `<path fill="${op.color}" transform="translate(${op.x} ${op.y}) scale(${op.size / 100})" d="${RING_PATH}"/>`;
+    case "band": {
+      const photo = o.brand.photo
+        ? await photoLayer(o.brand.photo, PAGE_W, op.h, 2)
+        : null;
+      const jpeg = await paintImage(
+        PAGE_W,
+        op.h,
+        2,
+        photo ? photoBandLayers(colors, photo) : bandLayers(colors),
+        "jpeg",
+      );
+      return `<image x="0" y="0" width="${PAGE_W}" height="${op.h}" preserveAspectRatio="none" href="data:image/jpeg;base64,${base64(jpeg)}"/>`;
+    }
+    case "logo": {
+      const logo = o.brand.logo!;
+      const chip = op.chip;
+      const k = chip ? logo.width / (op.w - 2 * chip.x) : 1;
+      const png = chip
+        ? await opaqueChip(logo.png, chip.x * k, chip.y * k, chip.r * k)
+        : logo.png;
+      return `<image x="${op.x}" y="${op.y}" width="${op.w}" height="${op.h}" preserveAspectRatio="none" href="data:image/png;base64,${base64(png)}"/>`;
+    }
+    case "qr": {
+      const { d, n } = qrPath(op.code);
+      const module = op.size / (n + 8);
+      return `<path fill="${ENCRE}" transform="translate(${op.x + 4 * module} ${op.y + 4 * module}) scale(${module})" d="${d}"/>`;
+    }
+    case "voidIcon": {
+      const { cx, cy, r } = VOID_ICON.circle;
+      const [x1, y1, x2, y2] = VOID_ICON.line;
+      return `<g transform="translate(${op.x} ${op.y}) scale(${34 / 24})" fill="none" stroke="${DANGER_DEEP}" stroke-width="${VOID_ICON.stroke}" stroke-linecap="round"><circle cx="${cx}" cy="${cy}" r="${r}"/><path d="M${x1} ${y1}L${x2} ${y2}"/></g>`;
+    }
+  }
+}
+
+/**
+ * La première page des billets en SVG, pour l'aperçu de l'Apparence : le plan du PDF (`planPage`, `planFoot`), ses
+ * textes en tracés, son bandeau et le logo en images. Aucun texte n'y est écrit tel quel : rien de ce qu'écrit
+ * l'organisateur n'y est interprété.
+ */
+export async function buildTicketSvg(input: TicketsPdfInput): Promise<string> {
+  const photo = input.brand.photo
+    ? await readablePhoto(input.brand.photo)
+    : null;
+  const o = { ...input, brand: { ...input.brand, photo } };
+  const f = await loadFaces(o.brand.headingFont);
+  const colors = ticketColors(o.brand.color, o.brand.accent);
+  const out: string[] = [];
+  const p = o.pages[0];
+  if (p) {
+    let plan = planPage(o, p, f, FITS[0]!);
+    for (const fit of FITS.slice(1)) {
+      if (plan.bottom <= PAGE_H - FOOT_H) break;
+      plan = planPage(o, p, f, fit);
+    }
+    const foot = planFoot(o, f, Math.max(plan.bottom, PAGE_H - FOOT_H));
+    for (const op of [...plan.ops, ...foot])
+      out.push(await svgOp(op, o, colors));
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_W}" height="${PAGE_H}" viewBox="0 0 ${PAGE_W} ${PAGE_H}"><rect width="${PAGE_W}" height="${PAGE_H}" fill="${WHITE}"/>${out.join("")}</svg>`;
 }

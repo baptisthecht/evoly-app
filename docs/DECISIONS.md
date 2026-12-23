@@ -53,6 +53,25 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Chaque onglet n'enregistre que ses réglages : enregistrer les e-mails ne remet pas la mention Evoly, absente de
   leur formulaire.
 
+## 23 décembre 2026 : les aperçus E-mail, Billet et Wallet de l'Apparence
+
+Comme la maquette (« Aperçu » : Page, E-mail, Billet, Wallet), dans l'Apparence de la marque et de chaque événement :
+au-dessus de l'aperçu sur ordinateur ; au téléphone, dessous, en parts égales. Les trois aperçus sont faits par le
+serveur avec le code de l'envoi (le gabarit de l'e-mail de commande, le plan du billet PDF, le contenu et les images
+du pass Apple) et les réglages pas encore enregistrés, un peu après chaque changement ; rien n'est enregistré ni
+envoyé. Écarts :
+
+- L'e-mail est le vrai e-mail de commande (son en-tête, ses lignes, le bloc libre de l'événement), pas le corps
+  simplifié de la maquette ; la messagerie autour (objet, expéditeur, pièces jointes) suit la maquette. Le total n'a
+  pas les frais de service, jamais montrés à l'organisateur.
+- La photo de l'en-tête et le logo y sont mis dans l'aperçu même : l'e-mail est isolé de la page (sans scripts ni
+  origine) et n'a rien à charger.
+- Le billet est la première page du PDF, dessinée en image (SVG) avec le même plan ; ses textes sont des tracés.
+- Le pass reprend la face de l'iPhone de la maquette ; son fond flouté est une approximation de celui de l'iPhone.
+  La carte Google n'a pas d'aperçu (la maquette n'en montre pas).
+- Sans événement, l'exemple de l'aperçu de la page (« Bal folk des Rois ») ; dans la marque, l'événement suit la
+  marque entière, comme l'aperçu de la page. Une image ne vient que des fichiers importés dans Evoly.
+
 ## 23 décembre 2026 : la billetterie, retours des parcours complets
 
 - Au téléphone, la page de vente n'a pas de barre du haut (maquette) : le logo de l'organisateur, s'il en a un, se

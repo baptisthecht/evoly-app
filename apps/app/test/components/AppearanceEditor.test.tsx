@@ -14,6 +14,7 @@ import {
   type Mock,
   vi,
 } from "vitest";
+import { appearancePreviewAction } from "@/app/o/[orgSlug]/brand/actions";
 import type { ActionState } from "@/server/guard";
 import fr from "../../../../packages/i18n/messages/fr.json";
 import {
@@ -27,6 +28,10 @@ import { Fr } from "./intl";
 
 vi.mock("@/app/o/[orgSlug]/brand/actions", () => ({
   addDomainAction: vi.fn(),
+  appearancePreviewAction: vi.fn(async () => ({
+    ok: true,
+    data: { kind: "ticket", src: "data:image/svg+xml;base64,PHN2Zy8+" },
+  })),
   changeSubdomainAction: vi.fn(),
   checkSubdomainAction: vi.fn(),
   domainCommandAction: vi.fn(),
@@ -416,5 +421,58 @@ describe("Apparence d'un événement (RG-BRD-04)", () => {
     expect(JSON.parse(data.get("galleryImageUrls") as string)).toEqual([
       "https://cdn.evoly.me/events/ev1/gallery-4.jpg",
     ]);
+  });
+});
+
+describe("Apparence, l'aperçu : la page, l'e-mail, le billet ou le pass (maquette, « Aperçu »)", () => {
+  it("le choix de l'aperçu n'est pas envoyé ; l'e-mail, le billet et le pass suivent les réglages pas encore enregistrés", async () => {
+    const { container } = event(
+      { primaryColor: "#1B4D8C" },
+      { ...following, colors: true },
+    );
+    const page = screen.getByRole("radio", { name: t.view_page });
+    expect((page as HTMLInputElement).checked).toBe(true);
+    expect(container.querySelector("[data-preview]")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: t.view_ticket }));
+    expect(container.querySelector("[data-preview=ticket]")).toBeTruthy();
+    await waitFor(() =>
+      expect(vi.mocked(appearancePreviewAction)).toHaveBeenCalledWith(
+        "club",
+        expect.objectContaining({
+          kind: "ticket",
+          mode: "event",
+          eventId: "ev1",
+          look: expect.objectContaining({ primaryColor: "#1B4D8C" }),
+          coverImageUrl: null,
+        }),
+      ),
+    );
+    await waitFor(() =>
+      expect(container.querySelector("[data-preview=ticket] img")).toBeTruthy(),
+    );
+    // le choix de l'aperçu ne part pas avec les réglages
+    const form = page.closest("form")!;
+    expect(new FormData(form).get("ap-preview-view")).toBeNull();
+    expect(new FormData(form).get("primaryColor")).toBe("#1B4D8C");
+    fireEvent.click(screen.getByRole("radio", { name: t.view_page }));
+    expect(container.querySelector("[data-preview]")).toBeNull();
+  });
+
+  it("la marque : son nom et son logo pas encore enregistrés, l'exemple de l'aperçu sans événement", async () => {
+    brand({ primaryColor: "#C2185B" });
+    fireEvent.click(screen.getByRole("radio", { name: t.view_email }));
+    await waitFor(() =>
+      expect(vi.mocked(appearancePreviewAction)).toHaveBeenLastCalledWith(
+        "club",
+        expect.objectContaining({
+          kind: "email",
+          mode: "brand",
+          eventId: null,
+          displayName: null,
+          logoUrl: null,
+          look: expect.objectContaining({ primaryColor: "#C2185B" }),
+        }),
+      ),
+    );
   });
 });

@@ -18,6 +18,10 @@ import {
   removeCustomDomain,
   verifyCustomDomain,
 } from "@/server/domains";
+import {
+  appearancePreview,
+  type AppearancePreviewResult,
+} from "@/server/appearancePreview";
 import { formToObject, runOrgAction, type ActionState } from "@/server/guard";
 
 const optional = (max: number) =>
@@ -298,4 +302,45 @@ export async function eventCoverAction(
   );
   if (r?.ok) revalidatePath(`/o/${orgSlug}/events/${eventId}`, "layout");
   return r;
+}
+
+const hexOrNull = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/)
+  .nullable();
+const settingOrNull = z.string().max(64).nullable();
+const imageOrNull = z.string().max(600).nullable().optional();
+const previewSchema = z.object({
+  kind: z.enum(["email", "ticket", "wallet"]),
+  mode: z.enum(["brand", "event"]),
+  eventId: z.string().min(1).max(40).nullable(),
+  look: z.object({
+    layout: settingOrNull,
+    colorStyle: settingOrNull,
+    primaryColor: hexOrNull,
+    accentColor: hexOrNull,
+    backgroundColor: hexOrNull,
+    radius: settingOrNull,
+    headingFont: settingOrNull,
+  }),
+  displayName: z.string().max(80).nullable().optional(),
+  logoUrl: imageOrNull,
+  coverImageUrl: imageOrNull,
+  posterImageUrl: imageOrNull,
+});
+
+/**
+ * L'aperçu de l'Apparence (« Aperçu » : E-mail, Billet, Wallet) avec les réglages pas encore enregistrés : rien n'est
+ * enregistré ni envoyé ; ouvert aux membres qui voient l'Apparence, lecture seule comprise.
+ */
+export async function appearancePreviewAction(
+  orgSlug: string,
+  input: unknown,
+): Promise<ActionState<AppearancePreviewResult>> {
+  return runOrgAction(
+    orgSlug,
+    input,
+    { schema: previewSchema, write: false },
+    (d, ctx) => appearancePreview(ctx, d),
+  );
 }

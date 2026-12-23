@@ -38,6 +38,7 @@ import { Picto } from "@/components/ui/Picto";
 import { cn } from "@/components/ui/cn";
 import { useHydrated } from "@/components/useHydrated";
 import type { ActionState } from "@/server/guard";
+import { AppearanceMedia, type MediaKind } from "./AppearanceMedia";
 import { AppearancePreview } from "./AppearancePreview";
 import { colorsOf, uploadFile } from "./BrandClient";
 import type { PreviewEvent } from "./previewData";
@@ -178,6 +179,8 @@ export function AppearanceEditor({
   const [s, setS] = useState<State>(start);
   const [fonts, setFonts] = useState(initialFonts);
   const [busy, setBusy] = useState<string | null>(null);
+  // ce que montre l'aperçu (maquette, « Aperçu ») : la page, l'e-mail de commande, le billet PDF ou le pass
+  const [view, setView] = useState<"page" | MediaKind>("page");
   const [uploadError, setUploadError] = useState<string | null>(null);
   // à l'import du logo, ses deux couleurs dominantes, proposées (cahier des charges, marque)
   const [suggested, setSuggested] = useState<string[]>([]);
@@ -362,6 +365,34 @@ export function AppearanceEditor({
       }}
     />
   );
+
+  // les aperçus faits par le serveur : les réglages montrés, et ce qui n'est pas encore enregistré (logo, images)
+  const hex = (c: string) => (HEX.test(c) ? c : null);
+  const mediaInput = {
+    mode,
+    eventId: (event ? eventId : preview.id) ?? null,
+    look: {
+      layout: v.layout || null,
+      colorStyle: v.colorStyle || null,
+      primaryColor: hex(v.primaryColor),
+      accentColor: hex(v.accentColor),
+      backgroundColor: hex(v.backgroundColor),
+      radius: v.radius || null,
+      headingFont: v.headingFont || null,
+    },
+    ...(s.identity
+      ? {
+          displayName: s.identity.displayName || null,
+          logoUrl: s.identity.logoUrl || null,
+        }
+      : {}),
+    ...(s.images
+      ? {
+          coverImageUrl: s.images.coverImageUrl,
+          posterImageUrl: s.images.posterImageUrl,
+        }
+      : {}),
+  };
 
   return (
     <form
@@ -979,11 +1010,45 @@ export function AppearanceEditor({
         aria-label={t("previewLabel")}
         className="order-first mb-6 grid content-start justify-items-center gap-3 lg:sticky lg:top-6 lg:order-none lg:mb-0 lg:justify-items-start lg:self-start"
       >
+        {/* ce que montre l'aperçu (maquette, « Aperçu ») : au-dessus sur ordinateur ; au téléphone, sous l'aperçu, en
+            parts égales de sa largeur. Il ne part pas avec les réglages (sans formulaire). */}
+        <div
+          role="radiogroup"
+          aria-label={t("previewLabel")}
+          className={cn(
+            segClass,
+            "order-1 max-lg:grid max-lg:w-full max-lg:auto-cols-[minmax(0,1fr)] max-lg:grid-flow-col lg:order-none",
+          )}
+        >
+          {(["page", "email", "ticket", "wallet"] as const).map((key) => (
+            <label
+              key={key}
+              className={cn(
+                segItemClass,
+                "max-lg:min-h-9 max-lg:justify-center max-lg:px-1",
+              )}
+            >
+              <input
+                type="radio"
+                name="ap-preview-view"
+                form="ap-preview-only"
+                className="sr-only"
+                checked={view === key}
+                onChange={() => setView(key)}
+              />
+              {t(`view_${key}`)}
+            </label>
+          ))}
+        </div>
         {/* au téléphone, l'aperçu en haut, réduit de moitié et coupé (maquette, « tel-prev ») */}
         <div className="grid h-[17.5rem] w-full items-start justify-items-center overflow-hidden rounded-[var(--r-xl)] bg-surface-sunken pt-4 [corner-shape:var(--corner)] lg:contents">
-          {phone}
+          {view === "page" ? (
+            phone
+          ) : (
+            <AppearanceMedia kind={view} orgSlug={orgSlug} input={mediaInput} />
+          )}
         </div>
-        <p className="max-w-[19.5rem] text-sm text-ink-muted">
+        <p className="order-2 max-w-[19.5rem] text-sm text-ink-muted lg:order-none">
           {event && dirty ? t("previewPending") : t("previewLive")}{" "}
           {publicUrl ? (
             <a
