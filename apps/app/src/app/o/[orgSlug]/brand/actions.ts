@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import type { PageSection } from "@evoly/core";
 import {
   type BrandInput,
+  brandDetailsPatch,
   changeOrganizationSubdomain,
   saveBrand,
   SOCIAL_NETWORKS,
@@ -101,7 +102,10 @@ async function storedBrand(organizationId: string): Promise<BrandInput> {
   };
 }
 
-/** Onglet « Page de l'organisation » : icône, réseaux, e-mails et mention Evoly ; l'Apparence reste telle quelle. */
+/**
+ * Onglets « Page de l'organisation » (icône, réseaux, mention Evoly) et « E-mails » (nom d'expéditeur, adresse de
+ * réponse) : chacun n'enregistre que ses réglages ; l'Apparence reste telle quelle.
+ */
 export async function saveBrandAction(
   orgSlug: string,
   _: ActionState,
@@ -115,13 +119,13 @@ export async function saveBrandAction(
       const socialLinks = Object.fromEntries(
         SOCIAL_NETWORKS.map((k) => [k, d[`social_${k}`] ?? null]),
       );
+      const part = form.get("part");
       await saveBrand(ctx, {
         ...(await storedBrand(ctx.organization.id)),
-        faviconUrl: d.faviconUrl,
-        emailFromName: d.emailFromName,
-        emailReplyTo: d.emailReplyTo,
-        hideEvolyBranding: d.hideEvolyBranding,
-        socialLinks,
+        ...brandDetailsPatch(
+          part === "page" || part === "emails" ? part : null,
+          { ...d, socialLinks },
+        ),
       });
       return null;
     },

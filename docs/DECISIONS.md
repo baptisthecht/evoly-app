@@ -32,6 +32,15 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : l'onglet « E-mails » de la Marque
+
+- Les onglets de la Marque suivent la maquette : Apparence, Page de l'organisation, E-mails, Adresse et domaines.
+  L'onglet « E-mails » n'a pas de maquette : il reçoit le nom d'expéditeur et l'adresse de réponse, qui quittent
+  « Page de l'organisation » (icône, réseaux, mention Evoly). L'apparence des e-mails suit celle de la marque
+  (RG-BRD-05) et se règle dans l'Apparence.
+- Chaque onglet n'enregistre que ses réglages : enregistrer les e-mails ne remet pas la mention Evoly, absente de
+  leur formulaire.
+
 ## 23 décembre 2026 : la billetterie, retours des parcours complets
 
 - Au téléphone, la page de vente n'a pas de barre du haut (maquette) : le logo de l'organisateur, s'il en a un, se

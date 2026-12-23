@@ -161,11 +161,14 @@ export function BrandForm({
   values,
   organizationName,
   canHide,
+  part = "page",
 }: {
   orgSlug: string;
   values: BrandValues;
   organizationName: string;
   canHide: boolean;
+  /** L'onglet : « Page de l'organisation » (icône, réseaux, mention Evoly) ou « E-mails » (expéditeur, réponse). */
+  part?: "page" | "emails";
 }) {
   const t = useTranslations("brand");
   const ta = useTranslations("appearance");
@@ -196,111 +199,117 @@ export function BrandForm({
   return (
     <form {...formProps} noValidate>
       <FormError state={state} />
+      <input type="hidden" name="part" value={part} />
       <input type="hidden" name="faviconUrl" value={v.faviconUrl} />
-      <SettingsRow title={t("favicon")} description={ta("faviconText")}>
-        <div className="flex items-center gap-4">
-          <span className="grid size-12 flex-none place-items-center rounded-[var(--r-md)] bg-surface-sunken">
-            {v.faviconUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={v.faviconUrl}
-                alt=""
-                className="size-8 object-contain"
-              />
+      {part === "page" ? (
+        <>
+          <SettingsRow title={t("favicon")} description={ta("faviconText")}>
+            <div className="flex items-center gap-4">
+              <span className="grid size-12 flex-none place-items-center rounded-[var(--r-md)] bg-surface-sunken">
+                {v.faviconUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={v.faviconUrl}
+                    alt=""
+                    className="size-8 object-contain"
+                  />
+                ) : null}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <label
+                  className={buttonClass(
+                    "secondary",
+                    "sm",
+                    "cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]",
+                  )}
+                >
+                  {busy
+                    ? t("uploading")
+                    : v.faviconUrl
+                      ? ta("replace")
+                      : t("uploadFavicon")}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="sr-only"
+                    onChange={(e) => upload(e.target.files?.[0])}
+                  />
+                </label>
+                {v.faviconUrl ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => set({ faviconUrl: "" })}
+                  >
+                    {ta("remove")}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+            {uploadError ? (
+              <p role="alert" className="text-sm text-danger">
+                {uploadError}
+              </p>
             ) : null}
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <label
-              className={buttonClass(
-                "secondary",
-                "sm",
-                "cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]",
-              )}
-            >
-              {busy
-                ? t("uploading")
-                : v.faviconUrl
-                  ? ta("replace")
-                  : t("uploadFavicon")}
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                className="sr-only"
-                onChange={(e) => upload(e.target.files?.[0])}
-              />
-            </label>
-            {v.faviconUrl ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => set({ faviconUrl: "" })}
-              >
-                {ta("remove")}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-        {uploadError ? (
-          <p role="alert" className="text-sm text-danger">
-            {uploadError}
-          </p>
-        ) : null}
-      </SettingsRow>
-      <SettingsRow title={t("socials")} description={t("socialsHint")}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {SOCIAL_KEYS.map((k) => (
-            <Field key={k} label={t(`social_${k}`)} htmlFor={`social_${k}`}>
-              <Input
-                id={`social_${k}`}
-                name={`social_${k}`}
-                type="url"
-                inputMode="url"
-                value={v.socials[k]}
-                onChange={(e) =>
-                  set({ socials: { ...v.socials, [k]: e.target.value } })
-                }
-                placeholder={
-                  k === "website"
-                    ? "https://"
-                    : `https://${k === "youtube" ? "youtube.com" : `${k}.com`}/`
-                }
-                maxLength={300}
-              />
-            </Field>
-          ))}
-        </div>
-      </SettingsRow>
-      <SettingsRow title={ta("emailsTitle")} description={ta("emailsText")}>
-        <Field
-          label={t("emailFromName")}
-          htmlFor="emailFromName"
-          hint={t("emailFromNameHint")}
-        >
-          <Input
-            id="emailFromName"
-            name="emailFromName"
-            value={v.emailFromName}
-            onChange={(e) => set({ emailFromName: e.target.value })}
-            placeholder={organizationName}
-            maxLength={80}
-          />
-        </Field>
-        <Field
-          label={t("emailReplyTo")}
-          htmlFor="emailReplyTo"
-          error={error("emailReplyTo")}
-        >
-          <Input
-            id="emailReplyTo"
-            name="emailReplyTo"
-            type="email"
-            value={v.emailReplyTo}
-            onChange={(e) => set({ emailReplyTo: e.target.value })}
-          />
-        </Field>
-      </SettingsRow>
-      {canHide ? (
+          </SettingsRow>
+          <SettingsRow title={t("socials")} description={t("socialsHint")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {SOCIAL_KEYS.map((k) => (
+                <Field key={k} label={t(`social_${k}`)} htmlFor={`social_${k}`}>
+                  <Input
+                    id={`social_${k}`}
+                    name={`social_${k}`}
+                    type="url"
+                    inputMode="url"
+                    value={v.socials[k]}
+                    onChange={(e) =>
+                      set({ socials: { ...v.socials, [k]: e.target.value } })
+                    }
+                    placeholder={
+                      k === "website"
+                        ? "https://"
+                        : `https://${k === "youtube" ? "youtube.com" : `${k}.com`}/`
+                    }
+                    maxLength={300}
+                  />
+                </Field>
+              ))}
+            </div>
+          </SettingsRow>
+        </>
+      ) : (
+        <SettingsRow title={ta("emailsTitle")} description={ta("emailsText")}>
+          <Field
+            label={t("emailFromName")}
+            htmlFor="emailFromName"
+            hint={t("emailFromNameHint")}
+          >
+            <Input
+              id="emailFromName"
+              name="emailFromName"
+              value={v.emailFromName}
+              onChange={(e) => set({ emailFromName: e.target.value })}
+              placeholder={organizationName}
+              maxLength={80}
+            />
+          </Field>
+          <Field
+            label={t("emailReplyTo")}
+            htmlFor="emailReplyTo"
+            error={error("emailReplyTo")}
+          >
+            <Input
+              id="emailReplyTo"
+              name="emailReplyTo"
+              type="email"
+              value={v.emailReplyTo}
+              onChange={(e) => set({ emailReplyTo: e.target.value })}
+            />
+          </Field>
+        </SettingsRow>
+      )}
+      {part === "page" && canHide ? (
         <SettingsRow title={ta("mentionTitle")} description={t("poweredBy")}>
           <SwitchRow
             name="hideEvolyBranding"

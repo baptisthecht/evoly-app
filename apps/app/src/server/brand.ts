@@ -962,3 +962,33 @@ export async function setEventSubdomain(
   });
   return available.value;
 }
+
+/**
+ * Les réglages qu'enregistre un onglet de la marque : « Page de l'organisation » (icône, réseaux, mention Evoly) ou
+ * « E-mails » (nom d'expéditeur, adresse de réponse). Un onglet ne touche jamais aux réglages de l'autre : enregistrer
+ * les e-mails ne remet pas la mention Evoly, absente de leur formulaire. Sans onglet (une page ouverte avant leur
+ * séparation), tout part, comme avant.
+ */
+export function brandDetailsPatch(
+  part: "page" | "emails" | null,
+  d: {
+    faviconUrl: string | null;
+    emailFromName: string | null;
+    emailReplyTo: string | null;
+    hideEvolyBranding: boolean;
+    socialLinks: BrandInput["socialLinks"];
+  },
+): Partial<BrandInput> {
+  const page = {
+    faviconUrl: d.faviconUrl,
+    hideEvolyBranding: d.hideEvolyBranding,
+    socialLinks: d.socialLinks,
+  };
+  const emails = {
+    emailFromName: d.emailFromName,
+    emailReplyTo: d.emailReplyTo,
+  };
+  if (part === "page") return page;
+  if (part === "emails") return emails;
+  return { ...page, ...emails };
+}

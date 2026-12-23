@@ -34,13 +34,19 @@ export default async function BrandPage({
 }) {
   const { orgSlug } = await params;
   const asked = (await searchParams).tab;
-  const tab =
-    asked === "domains" ? "domains" : asked === "page" ? "page" : "brand";
   const ctx = await requireOrgContext(orgSlug);
   const canBrand = can(ctx.membership, "BRAND_EDIT");
   const canDomains = can(ctx.membership, "DOMAINS_MANAGE");
   const canAddress = can(ctx.membership, "ORG_SETTINGS_EDIT");
   if (!canBrand && !canDomains && !canAddress) notFound();
+  // les onglets de la Marque (SectionHeader) : Apparence, Page de l'organisation (?tab=page), E-mails (?tab=emails),
+  // Adresse et domaines (?tab=domains) ; sans le droit de la marque, « E-mails » mène, comme l'Apparence, à l'adresse
+  const tab =
+    asked === "domains" || asked === "page"
+      ? asked
+      : asked === "emails" && canBrand
+        ? "emails"
+        : "brand";
   const [brand, domains, events, url] = await Promise.all([
     db.organizationBrand.findUnique({
       where: { organizationId: ctx.organization.id },
@@ -131,9 +137,11 @@ export default async function BrandPage({
           />
         </SettingsRow>
       ) : null}
-      {canBrand && tab === "page" ? (
+      {canBrand && (tab === "page" || tab === "emails") ? (
         pro.brand ? (
           <BrandForm
+            key={tab}
+            part={tab}
             orgSlug={orgSlug}
             organizationName={ctx.organization.name}
             canHide={pro.hide}
