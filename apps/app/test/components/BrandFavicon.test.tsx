@@ -1,4 +1,3 @@
-import { contrastRatio, inkOn, palette } from "@evoly/ui";
 import {
   act,
   fireEvent,
@@ -19,30 +18,15 @@ const actions = vi.hoisted(() => ({
   changeSubdomainAction: vi.fn(),
   checkSubdomainAction: vi.fn(),
   domainCommandAction: vi.fn(),
+  saveAppearanceAction: vi.fn(),
   saveBrandAction: vi.fn(),
 }));
 vi.mock("@/app/o/[orgSlug]/brand/actions", () => actions);
-const t = (fr as unknown as Record<string, Record<string, string>>).brand!;
-const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-const ratio = (c: string) => Math.round(contrastRatio(c, inkOn(c)) * 10) / 10;
-const contrastText = (c: string) =>
-  norm(t.contrast!.replace("{ratio}", String(ratio(c)).replace(".", ",")));
-const contrastAlt = (c: string) =>
-  norm(t.contrast!.replace("{ratio}", String(ratio(c))));
 const values = (over: Partial<BrandValues> = {}): BrandValues => ({
-  displayName: "Club",
-  logoUrl: "",
   faviconUrl: "",
-  primaryColor: "#1B4D8C",
-  accentColor: "#FFB8E8",
   emailFromName: "Club",
   emailReplyTo: "",
   hideEvolyBranding: false,
-  backgroundColor: "",
-  radius: "",
-  headingFont: "",
-  bodyFont: "",
-  buttonLabel: "",
   socials: {
     website: "",
     instagram: "",
@@ -71,11 +55,6 @@ const draw = (v = values(), canHide = true) =>
       />
     </Fr>,
   );
-const hasContrast = (c: string) =>
-  screen.getAllByText((x) =>
-    [contrastText(c), contrastAlt(c)].includes(norm(x)),
-  ).length > 0;
-
 describe("marque : favicon", () => {
   it("favicon envoyé avec son usage, puis affiché", async () => {
     const sent: FormData[] = [];
@@ -89,9 +68,9 @@ describe("marque : favicon", () => {
       }),
     );
     const { container } = draw();
-    const input = container.querySelectorAll(
+    const input = container.querySelector(
       'input[type="file"]',
-    )[1] as HTMLInputElement;
+    ) as HTMLInputElement;
     await act(
       async () =>
         void fireEvent.change(input, {

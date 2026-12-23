@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import type { PageSection } from "@evoly/core";
 import {
+  type BrandInput,
   changeOrganizationSubdomain,
   saveBrand,
   SOCIAL_NETWORKS,
@@ -23,12 +25,9 @@ const optional = (max: number) =>
     z.string().trim().max(max).nullable(),
   );
 
-const brandSchema = z.object({
-  displayName: optional(80),
-  logoUrl: optional(500),
+/** Réglages de la page de l'organisation, de l'icône de l'onglet et des e-mails (onglet « Page de l'organisation »). */
+const detailsSchema = z.object({
   faviconUrl: optional(500),
-  primaryColor: optional(9),
-  accentColor: optional(9),
   emailFromName: optional(80),
   emailReplyTo: z.preprocess(
     (v) => (v === "" || v == null ? null : v),
@@ -38,11 +37,6 @@ const brandSchema = z.object({
     (v) => v === "on" || v === "true" || v === true,
     z.boolean(),
   ),
-  backgroundColor: optional(9),
-  radius: optional(10),
-  headingFont: optional(30),
-  bodyFont: optional(30),
-  buttonLabel: optional(40),
   social_website: optional(300),
   social_instagram: optional(300),
   social_facebook: optional(300),
@@ -51,6 +45,63 @@ const brandSchema = z.object({
   social_youtube: optional(300),
 });
 
+/** Ordre et visibilité des sections, envoyés en JSON par l'éditeur ; vide : l'ordre par défaut. */
+const sectionsField = z.preprocess(
+  (v) => {
+    if (v === "" || v == null) return null;
+    try {
+      return JSON.parse(String(v));
+    } catch {
+      return "invalide";
+    }
+  },
+  z
+    .array(z.object({ key: z.string().max(20), visible: z.boolean() }))
+    .max(10)
+    .nullable(),
+);
+
+/** L'Apparence (RG-BRD-04) : logo et nom, disposition, polices, couleurs, formes, sections, bouton d'achat. */
+const appearanceSchema = z.object({
+  displayName: optional(80),
+  logoUrl: optional(500),
+  layout: optional(10),
+  colorStyle: optional(10),
+  primaryColor: optional(9),
+  accentColor: optional(9),
+  backgroundColor: optional(9),
+  radius: optional(10),
+  // une police importée : « custom: » et son identifiant
+  headingFont: optional(60),
+  bodyFont: optional(60),
+  buttonLabel: optional(40),
+  pageSections: sectionsField,
+});
+
+/** La marque enregistrée, pour un formulaire qui n'en change qu'une partie : le reste est renvoyé tel quel. */
+async function storedBrand(organizationId: string): Promise<BrandInput> {
+  const b = await db.organizationBrand.findUnique({
+    where: { organizationId },
+  });
+  return {
+    displayName: b?.displayName,
+    logoUrl: b?.logoUrl,
+    faviconUrl: b?.faviconUrl,
+    primaryColor: b?.primaryColor,
+    accentColor: b?.accentColor,
+    emailFromName: b?.emailFromName,
+    emailReplyTo: b?.emailReplyTo,
+    hideEvolyBranding: b?.hideEvolyBranding ?? true,
+    backgroundColor: b?.backgroundColor,
+    radius: b?.radius,
+    headingFont: b?.headingFont,
+    bodyFont: b?.bodyFont,
+    buttonLabel: b?.buttonLabel,
+    socialLinks: (b?.socialLinks ?? null) as BrandInput["socialLinks"],
+  };
+}
+
+/** Onglet « Page de l'organisation » : icône, réseaux, e-mails et mention Evoly ; l'Apparence reste telle quelle. */
 export async function saveBrandAction(
   orgSlug: string,
   _: ActionState,
@@ -59,12 +110,42 @@ export async function saveBrandAction(
   const r = await runOrgAction(
     orgSlug,
     formToObject(form),
-    { schema: brandSchema, permission: "BRAND_EDIT", feature: "BRANDING" },
+    { schema: detailsSchema, permission: "BRAND_EDIT", feature: "BRANDING" },
     async (d, ctx) => {
       const socialLinks = Object.fromEntries(
         SOCIAL_NETWORKS.map((k) => [k, d[`social_${k}`] ?? null]),
       );
-      await saveBrand(ctx, { ...d, socialLinks });
+      await saveBrand(ctx, {
+        ...(await storedBrand(ctx.organization.id)),
+        faviconUrl: d.faviconUrl,
+        emailFromName: d.emailFromName,
+        emailReplyTo: d.emailReplyTo,
+        hideEvolyBranding: d.hideEvolyBranding,
+        socialLinks,
+      });
+      return null;
+    },
+  );
+  if (r?.ok) revalidatePath(`/o/${orgSlug}/brand`);
+  return r;
+}
+
+/** Onglet « Apparence » de la marque : les réglages de chaque événement qui ne les change pas (RG-BRD-04). */
+export async function saveAppearanceAction(
+  orgSlug: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const r = await runOrgAction(
+    orgSlug,
+    formToObject(form),
+    { schema: appearanceSchema, permission: "BRAND_EDIT", feature: "BRANDING" },
+    async (d, ctx) => {
+      await saveBrand(ctx, {
+        ...(await storedBrand(ctx.organization.id)),
+        ...d,
+        pageSections: d.pageSections as PageSection[] | null,
+      });
       return null;
     },
   );

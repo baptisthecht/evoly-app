@@ -122,6 +122,8 @@ describe("thème de la billetterie publique (RG-BRD-04, RG-BRD-07)", () => {
     expect(v(legacy.css, "--btn-r-md")).toBe(v(legacy.css, "--control-radius"));
     expect(v(legacy.css, "--r-image")).toBe(v(legacy.css, "--r-lg"));
     expect(v(publicTheme({ radius: "rond" }).css, "--btn-r-md")).toBeNull();
+    // « Arrondi » écrit pour un événement : la forme d'Evoly, rien n'est posé
+    expect(v(publicTheme({ radius: "evoly" }).css, "--btn-r-md")).toBeNull();
   });
 
   it("polices : prête (fichier d'Evoly, graisse et approche), avec son texte associé ; importée par son identifiant", () => {
@@ -161,6 +163,12 @@ describe("thème de la billetterie publique (RG-BRD-04, RG-BRD-07)", () => {
     expect(publicTheme({ headingFont: "stack-sans" }).css).not.toContain(
       "@font-face",
     );
+    // le texte « Stack Sans (Evoly) » écrit pour un événement vaut le choix par défaut : Gloock garde Crimson Pro
+    expect(
+      publicTheme({ headingFont: "gloock", bodyFont: "stack-sans" }).attrs[
+        "data-body"
+      ],
+    ).toBe("crimson-pro");
     // anciennes polices de la marque : gardées
     const old = publicTheme({ headingFont: "bebas-neue", bodyFont: "inter" });
     expect(v(old.css, "--type-headline")).toContain("Bebas Neue");

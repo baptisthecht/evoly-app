@@ -8,15 +8,20 @@ import {
   sql,
 } from "./helpers";
 
-/** Couleur d'accent et police des titres réellement appliquées à la page. */
+/** Couleur des boutons et police des titres réellement appliquées à la page. */
 const look = (page: Page) =>
   page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     return {
-      accent: root.getPropertyValue("--accent").trim().toUpperCase(),
-      display: root.getPropertyValue("--type-display").split(",")[0]!.trim(),
+      button: root.getPropertyValue("--btn-primary-bg").trim().toUpperCase(),
+      headline: root
+        .getPropertyValue("--type-headline")
+        .split(",")[0]!
+        .replace(/"/g, "")
+        .trim(),
     };
   });
+const STYLE = { button: "#FF6A00", headline: "Young Serif" };
 
 // Constaté le 17 novembre 2026 sur une organisation Partenaire qui n'avait jamais enregistré sa marque : le style propre à
 // un événement (Apparence, « Personnaliser cet événement ») était ignoré, la billetterie restait aux couleurs d'Evoly.
@@ -37,32 +42,26 @@ test("style propre à un événement, sans marque enregistrée : sa page, son ad
     ),
   ).toBe("0"); // marque jamais enregistrée
 
-  // Apparence : style de la billetterie de cet événement, personnalisé
+  // Apparence de l'événement : ses couleurs et sa police changées pour lui (le reste suit la marque)
   await page.goto(`${eventUrl}/appearance`);
-  await page
-    .getByRole("radio", { name: "Personnaliser cet événement" })
-    .check();
-  await page.locator("#ev-primaryColor").fill("#000000");
-  await page.locator("#ev-accentColor").fill("#FF6A00");
-  await page.getByRole("combobox", { name: "Police des titres" }).click();
-  await page.getByRole("option", { name: "Merriweather", exact: true }).click();
-  await page.getByRole("button", { name: "Enregistrer le style" }).click();
-  await expect(page.getByText("Style enregistré.")).toBeVisible();
+  await page.getByRole("textbox", { name: "En-tête" }).fill("#000000");
+  await page.getByRole("textbox", { name: "Boutons" }).fill("#FF6A00");
+  await page.getByRole("combobox", { name: "Titres" }).click();
+  await page.getByRole("option", { name: "Young Serif", exact: true }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
   expect(
     sql(
-      `select concat_ws(' ', "primaryColor", "accentColor", "headingFont") from "Event" where slug = '${eventSlug}'`,
+      `select concat_ws(' ', "colorStyle", "primaryColor", "accentColor", "headingFont", "bodyFont") from "Event" where slug = '${eventSlug}'`,
     ),
-  ).toBe("#000000 #FF6A00 merriweather");
+  ).toBe("evoly #000000 #FF6A00 young-serif stack-sans");
 
   // page de l'événement, à l'adresse de l'organisation
   await page.goto(siteUrl(slug, `/${eventSlug}`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     `Restaurant ${id}`,
   );
-  expect(await look(page)).toEqual({
-    accent: "#FF6A00",
-    display: "Merriweather",
-  });
+  expect(await look(page)).toEqual(STYLE);
 
   // adresse propre à l'événement (sous-domaine d'événement)
   sql(
@@ -72,10 +71,7 @@ test("style propre à un événement, sans marque enregistrée : sa page, son ad
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     `Restaurant ${id}`,
   );
-  expect(await look(page)).toEqual({
-    accent: "#FF6A00",
-    display: "Merriweather",
-  });
+  expect(await look(page)).toEqual(STYLE);
 
   // page des billets après la réservation
   await buyFree(
@@ -85,8 +81,5 @@ test("style propre à un événement, sans marque enregistrée : sa page, son ad
     1,
     `lea.${id}@exemple.be`,
   );
-  expect(await look(page)).toEqual({
-    accent: "#FF6A00",
-    display: "Merriweather",
-  });
+  expect(await look(page)).toEqual(STYLE);
 });

@@ -206,6 +206,19 @@ describe("réglages de la marque et de l'événement (RG-BRD-04)", () => {
         pageBackground: "video",
       }),
     ).rejects.toMatchObject({ code: "BRAND_THEME_INVALID" });
+    // la forme et la police d'Evoly, écrites pour l'événement (vides, il suivrait la marque)
+    await saveEventTheme(s.ctx, s.event.id, {
+      useOrganization: false,
+      radius: "evoly",
+      headingFont: "stack-sans",
+      bodyFont: "stack-sans",
+    });
+    e = await db.event.findUniqueOrThrow({ where: { id: s.event.id } });
+    expect([e.radius, e.headingFont, e.bodyFont]).toEqual([
+      "evoly",
+      "stack-sans",
+      "stack-sans",
+    ]);
     await saveEventTheme(s.ctx, s.event.id, { useOrganization: true });
     e = await db.event.findUniqueOrThrow({ where: { id: s.event.id } });
     expect([e.layout, e.colorStyle, e.pageSections, e.buttonLabel]).toEqual([

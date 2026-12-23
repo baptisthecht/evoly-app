@@ -32,6 +32,29 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : l'Apparence, de la marque et d'un événement, écarts avec la maquette
+
+Comparée à la maquette (cadres « Apparence de l'événement » et « Apparence de la marque ») à 1 280, 1 440 et 390 px :
+un même éditeur pour la marque et pour un événement, chaque groupe « Comme la marque » ou « Modifié pour cet
+événement », avec « Revenir à la marque », l'aperçu en direct et la barre « Modifications non enregistrées ». Écarts :
+
+- Les onglets du haut viennent de la coque de l'application (autre chantier) : la marque garde « Votre marque », sans
+  onglet « E-mails » ; l'événement garde la rangée « Style de la billetterie, Images, E-mails », absente de la
+  maquette, et « Prévisualiser » à la place de « Voir la page ». « Images » mène maintenant à la section des images
+  de l'éditeur.
+- L'aperçu ne montre que la page : le choix « Page, E-mail, Billet, Wallet » de la maquette viendra avec les aperçus
+  de l'e-mail, du billet et du pass.
+- Au téléphone, l'aperçu est en haut, réduit de moitié dans une boîte de 280 px, comme la maquette ; les réglages
+  restent le formulaire de l'ordinateur, pas les rangées qui ouvrent une feuille de la maquette.
+- Une photo en plus se retire par une petite croix dans son coin, visible sans survol (au doigt, pas de survol) : la
+  maquette ne montre pas comment la retirer.
+- Gardés, hors de la maquette : les deux couleurs tirées du logo à son import (cahier des charges, marque), sous les
+  couleurs ; l'icône de l'onglet, les réseaux, le nom et l'adresse de réponse des e-mails et la mention Evoly, dans
+  l'onglet « Page de l'organisation », en rangées A3.
+- Pour un événement, « Arrondi » et « Stack Sans (Evoly) » s'écrivent (`evoly`, `stack-sans`) dès que le groupe
+  quitte la marque : vides, ils suivraient la marque. Le texte en « Stack Sans (Evoly) » garde, comme pour la marque,
+  la police de texte qui accompagne Gloock (Crimson Pro).
+
 ## 23 décembre 2026 : la page de l'organisation, écarts avec la maquette
 
 Comparée à la maquette (cadres « La page de l'organisation, sans réglage » et « La même, à ses couleurs ») à 390 px,

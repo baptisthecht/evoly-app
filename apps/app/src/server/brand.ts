@@ -557,7 +557,12 @@ export function themeFields(
   if (input.backgroundColor && !backgroundColor)
     throw new CoreError("BRAND_COLOR_INVALID");
   const radius = input.radius?.trim() || null;
-  if (radius && !(BRAND_RADII as readonly string[]).includes(radius))
+  // « evoly » : la forme d'Evoly choisie pour un événement malgré une autre forme de la marque (vide, il la suivrait)
+  if (
+    radius &&
+    radius !== "evoly" &&
+    !(BRAND_RADII as readonly string[]).includes(radius)
+  )
     throw new CoreError("BRAND_THEME_INVALID");
   const headingFont = input.headingFont?.trim() || null;
   const bodyFont = input.bodyFont?.trim() || null;

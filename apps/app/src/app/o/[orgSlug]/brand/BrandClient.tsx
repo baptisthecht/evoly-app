@@ -1,9 +1,6 @@
 "use client";
 
-import { palette } from "@evoly/ui";
-
 import { dominantColors } from "@evoly/core";
-import { contrastRatio, inkOn } from "@evoly/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
@@ -15,6 +12,7 @@ import {
 } from "@/components/forms";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Badge, Card } from "@/components/ui/Card";
+import { SettingsRow, SwitchRow } from "@/components/ui/Controls";
 import { Field, Input, Select } from "@/components/ui/Field";
 import {
   addDomainAction,
@@ -23,15 +21,30 @@ import {
   domainCommandAction,
   saveBrandAction,
 } from "./actions";
-import { ThemeFields, ThemePreview, type SocialKey } from "./BrandTheme";
+import { SOCIAL_KEYS, type SocialKey } from "./socials";
 
 /** Import d'une image vers la route d'import, renvoie son adresse publique. */
 export async function uploadFile(
   orgSlug: string,
   file: File,
-  kind: "logo" | "favicon" | "cover" | "campaign" | "product",
+  kind:
+    | "logo"
+    | "favicon"
+    | "cover"
+    | "poster"
+    | "gallery"
+    | "font"
+    | "campaign"
+    | "product",
   targetId?: string,
-): Promise<{ url?: string; error?: string }> {
+): Promise<{
+  url?: string;
+  error?: string;
+  /** Une police importée : son identifiant, son nom et sa clé (« custom:<id> »). */
+  id?: string;
+  name?: string;
+  key?: string;
+}> {
   const body = new FormData();
   body.set("file", file);
   body.set("kind", kind);
@@ -45,7 +58,8 @@ export async function uploadFile(
   return res.json();
 }
 
-async function colorsOf(url: string): Promise<string[]> {
+/** Les couleurs dominantes d'une image (le logo), pour en proposer deux à l'organisateur. */
+export async function colorsOf(url: string): Promise<string[]> {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.src = url;
@@ -131,23 +145,17 @@ export function SubdomainForm({
 }
 
 export interface BrandValues {
-  displayName: string;
-  logoUrl: string;
   faviconUrl: string;
-  primaryColor: string;
-  accentColor: string;
   emailFromName: string;
   emailReplyTo: string;
   hideEvolyBranding: boolean;
-  backgroundColor: string;
-  radius: string;
-  headingFont: string;
-  bodyFont: string;
-  buttonLabel: string;
   socials: Record<SocialKey, string>;
 }
 
-/** US-BRD-01, US-BRD-02 : configurateur avec aperçu en direct et contraste contrôlé (RG-BRD-01). */
+/**
+ * Onglet « Page de l'organisation » : l'icône de l'onglet, les réseaux sociaux, le nom et l'adresse de réponse des
+ * e-mails, la mention Evoly (US-BRD-01). L'Apparence a son propre éditeur ; chacun garde ce que l'autre a enregistré.
+ */
 export function BrandForm({
   orgSlug,
   values,
@@ -160,28 +168,10 @@ export function BrandForm({
   canHide: boolean;
 }) {
   const t = useTranslations("brand");
-  // valeurs incomplètes (marque enregistrée avant la personnalisation) : champs absents vides
-  const [v, setV] = useState<BrandValues>({
-    ...(values as BrandValues),
-    backgroundColor: "",
-    radius: "",
-    headingFont: "",
-    bodyFont: "",
-    buttonLabel: "",
-    ...(values as Partial<BrandValues>),
-    socials: {
-      website: "",
-      instagram: "",
-      facebook: "",
-      tiktok: "",
-      linkedin: "",
-      youtube: "",
-      ...((values as Partial<BrandValues>).socials ?? {}),
-    },
-  });
-  const [suggested, setSuggested] = useState<string[]>([]);
+  const ta = useTranslations("appearance");
+  const [v, setV] = useState<BrandValues>(values);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const { state, pending, formProps } = useActionForm(
     saveBrandAction.bind(null, orgSlug),
     null,
@@ -189,121 +179,66 @@ export function BrandForm({
   const error = useFieldError(state);
   const set = (patch: Partial<BrandValues>) =>
     setV((x) => ({ ...x, ...patch }));
-  const primary = /^#[0-9a-fA-F]{6}$/.test(v.primaryColor)
-    ? v.primaryColor
-    : palette.charbon;
-  const accent = /^#[0-9a-fA-F]{6}$/.test(v.accentColor)
-    ? v.accentColor
-    : palette.rose;
-  const upload = async (file: File | undefined, kind: "logo" | "favicon") => {
+  const upload = async (file: File | undefined) => {
     if (!file) return;
-    setBusy(kind);
+    setBusy(true);
     setUploadError(null);
-    const res = await uploadFile(orgSlug, file, kind);
-    setBusy(null);
+    const res = await uploadFile(orgSlug, file, "favicon");
+    setBusy(false);
     if (!res.url)
       return setUploadError(
         t.has(`upload_${res.error}`)
           ? t(`upload_${res.error}`)
           : t("upload_UNKNOWN"),
       );
-    set(kind === "logo" ? { logoUrl: res.url } : { faviconUrl: res.url });
-    if (kind === "logo") {
-      const colors = await colorsOf(res.url).catch(() => []);
-      setSuggested(colors);
-      if (colors[0] && !values.primaryColor)
-        set({
-          primaryColor: colors[0],
-          ...(colors[1] ? { accentColor: colors[1] } : {}),
-        });
-    }
+    set({ faviconUrl: res.url });
   };
-  const ratio = (c: string) => Math.round(contrastRatio(c, inkOn(c)) * 10) / 10;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <form {...formProps} className="grid content-start gap-5" noValidate>
-        <FormError state={state} />
-        <input type="hidden" name="logoUrl" value={v.logoUrl} />
-        <input type="hidden" name="faviconUrl" value={v.faviconUrl} />
-        <Field
-          label={t("displayName")}
-          htmlFor="displayName"
-          hint={t("displayNameHint")}
-        >
-          <Input
-            id="displayName"
-            name="displayName"
-            value={v.displayName}
-            onChange={(e) => set({ displayName: e.target.value })}
-            placeholder={organizationName}
-            maxLength={80}
-          />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="grid content-start gap-2">
-            <p className="font-label text-[0.8rem] font-bold">{t("logo")}</p>
-            {v.logoUrl ? (
-              <img
-                src={v.logoUrl}
-                alt={t("logoAlt")}
-                className="h-16 w-auto justify-self-start rounded-md bg-surface-sunken object-contain p-2"
-              />
-            ) : null}
-            <label
-              className={buttonClass(
-                "secondary",
-                "md",
-                "w-fit cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]",
-              )}
-            >
-              {busy === "logo"
-                ? t("uploading")
-                : v.logoUrl
-                  ? t("replaceLogo")
-                  : t("uploadLogo")}
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                className="sr-only"
-                onChange={(e) => upload(e.target.files?.[0], "logo")}
-                data-testid="logo-input"
-              />
-            </label>
-            {v.logoUrl ? (
-              <button
-                type="button"
-                className="w-fit text-sm underline underline-offset-4"
-                onClick={() => set({ logoUrl: "" })}
-              >
-                {t("removeLogo")}
-              </button>
-            ) : null}
-            <p className="text-xs text-ink-muted">{t("logoHint")}</p>
-          </div>
-          <div className="grid content-start gap-2">
-            <p className="font-label text-[0.8rem] font-bold">{t("favicon")}</p>
+    <form {...formProps} noValidate>
+      <FormError state={state} />
+      <input type="hidden" name="faviconUrl" value={v.faviconUrl} />
+      <SettingsRow title={t("favicon")} description={ta("faviconText")}>
+        <div className="flex items-center gap-4">
+          <span className="grid size-12 flex-none place-items-center rounded-[var(--r-md)] bg-surface-sunken">
             {v.faviconUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={v.faviconUrl}
                 alt=""
-                className="size-10 rounded-md bg-surface-sunken object-contain p-1"
+                className="size-8 object-contain"
               />
             ) : null}
+          </span>
+          <div className="flex flex-wrap gap-2">
             <label
               className={buttonClass(
                 "secondary",
-                "md",
-                "w-fit cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]",
+                "sm",
+                "cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]",
               )}
             >
-              {busy === "favicon" ? t("uploading") : t("uploadFavicon")}
+              {busy
+                ? t("uploading")
+                : v.faviconUrl
+                  ? ta("replace")
+                  : t("uploadFavicon")}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 className="sr-only"
-                onChange={(e) => upload(e.target.files?.[0], "favicon")}
+                onChange={(e) => upload(e.target.files?.[0])}
               />
             </label>
+            {v.faviconUrl ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => set({ faviconUrl: "" })}
+              >
+                {ta("remove")}
+              </Button>
+            ) : null}
           </div>
         </div>
         {uploadError ? (
@@ -311,139 +246,81 @@ export function BrandForm({
             {uploadError}
           </p>
         ) : null}
-        {suggested.length > 0 ? (
-          <div className="grid gap-2">
-            <p className="text-sm">{t("suggested")}</p>
-            <div className="flex flex-wrap gap-2">
-              {suggested.map((c, i) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() =>
-                    set(i === 0 ? { primaryColor: c } : { accentColor: c })
-                  }
-                  className="flex items-center gap-2 rounded-[8px] border border-line-strong px-3 py-1.5 text-[13px] font-medium hover:bg-surface-hover"
-                >
-                  <span
-                    className="size-4 rounded-full ring-1 ring-line"
-                    style={{ background: c }}
-                    aria-hidden="true"
-                  />
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        <div className="grid gap-5 sm:grid-cols-2">
-          {(["primaryColor", "accentColor"] as const).map((k) => (
-            <Field
-              key={k}
-              label={t(k)}
-              htmlFor={k}
-              hint={t("contrast", {
-                ratio: ratio(k === "primaryColor" ? primary : accent),
-              })}
-              error={error(k)}
-            >
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  aria-label={t(k)}
-                  value={k === "primaryColor" ? primary : accent}
-                  onChange={(e) => set({ [k]: e.target.value.toUpperCase() })}
-                  className="size-11 cursor-pointer rounded-md bg-transparent"
-                />
-                <Input
-                  id={k}
-                  name={k}
-                  value={v[k]}
-                  onChange={(e) => set({ [k]: e.target.value })}
-                  placeholder={
-                    k === "primaryColor" ? palette.charbon : palette.rose
-                  }
-                  className="tabular-nums"
-                  maxLength={9}
-                />
-              </div>
+      </SettingsRow>
+      <SettingsRow title={t("socials")} description={t("socialsHint")}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SOCIAL_KEYS.map((k) => (
+            <Field key={k} label={t(`social_${k}`)} htmlFor={`social_${k}`}>
+              <Input
+                id={`social_${k}`}
+                name={`social_${k}`}
+                type="url"
+                inputMode="url"
+                value={v.socials[k]}
+                onChange={(e) =>
+                  set({ socials: { ...v.socials, [k]: e.target.value } })
+                }
+                placeholder={
+                  k === "website"
+                    ? "https://"
+                    : `https://${k === "youtube" ? "youtube.com" : `${k}.com`}/`
+                }
+                maxLength={300}
+              />
             </Field>
           ))}
         </div>
-        <ThemeFields v={v} set={set} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            label={t("emailFromName")}
-            htmlFor="emailFromName"
-            hint={t("emailFromNameHint")}
-          >
-            <Input
-              id="emailFromName"
-              name="emailFromName"
-              value={v.emailFromName}
-              onChange={(e) => set({ emailFromName: e.target.value })}
-              placeholder={organizationName}
-              maxLength={80}
-            />
-          </Field>
-          <Field
-            label={t("emailReplyTo")}
-            htmlFor="emailReplyTo"
-            error={error("emailReplyTo")}
-          >
-            <Input
-              id="emailReplyTo"
-              name="emailReplyTo"
-              type="email"
-              value={v.emailReplyTo}
-              onChange={(e) => set({ emailReplyTo: e.target.value })}
-            />
-          </Field>
-        </div>
-        {canHide ? (
-          <label className="flex items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="hideEvolyBranding"
-              checked={v.hideEvolyBranding}
-              onChange={(e) => set({ hideEvolyBranding: e.target.checked })}
-              className="size-5 accent-[var(--ink)]"
-            />
-            {t("hideEvolyBranding")}
-          </label>
-        ) : null}
+      </SettingsRow>
+      <SettingsRow title={ta("emailsTitle")} description={ta("emailsText")}>
+        <Field
+          label={t("emailFromName")}
+          htmlFor="emailFromName"
+          hint={t("emailFromNameHint")}
+        >
+          <Input
+            id="emailFromName"
+            name="emailFromName"
+            value={v.emailFromName}
+            onChange={(e) => set({ emailFromName: e.target.value })}
+            placeholder={organizationName}
+            maxLength={80}
+          />
+        </Field>
+        <Field
+          label={t("emailReplyTo")}
+          htmlFor="emailReplyTo"
+          error={error("emailReplyTo")}
+        >
+          <Input
+            id="emailReplyTo"
+            name="emailReplyTo"
+            type="email"
+            value={v.emailReplyTo}
+            onChange={(e) => set({ emailReplyTo: e.target.value })}
+          />
+        </Field>
+      </SettingsRow>
+      {canHide ? (
+        <SettingsRow title={ta("mentionTitle")} description={t("poweredBy")}>
+          <SwitchRow
+            name="hideEvolyBranding"
+            checked={v.hideEvolyBranding}
+            onChange={(e) => set({ hideEvolyBranding: e.target.checked })}
+            label={t("hideEvolyBranding")}
+          />
+        </SettingsRow>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-4 pt-6">
+        <SubmitButton pending={pending} className="w-full sm:w-auto">
+          {ta("save")}
+        </SubmitButton>
         {state?.ok ? (
           <p className="text-sm text-success" role="status">
-            {t("saved")}
+            {ta("saved")}
           </p>
         ) : null}
-        <SubmitButton
-          pending={pending}
-          className="w-full sm:w-auto sm:justify-self-start"
-        >
-          {t("save")}
-        </SubmitButton>
-      </form>
-      <aside
-        aria-label={t("preview")}
-        className="order-first grid content-start gap-2 lg:order-none lg:sticky lg:top-6"
-      >
-        <p className="font-label text-[0.8rem] font-bold text-ink-muted">
-          {t("preview")}
-        </p>
-        <ThemePreview
-          v={v}
-          name={v.displayName || organizationName}
-          logoUrl={v.logoUrl}
-          poweredBy={!v.hideEvolyBranding || !canHide ? t("poweredBy") : null}
-          labels={{
-            date: t("previewDate"),
-            title: t("previewTitle"),
-            ticket: t("previewTicket"),
-            button: t("previewButton"),
-          }}
-        />
-      </aside>
-    </div>
+      </div>
+    </form>
   );
 }
 

@@ -283,7 +283,8 @@ export function publicTheme(
     isPageFont(b.headingFont) && "pairBody" in PAGE_FONTS[b.headingFont]
       ? (PAGE_FONTS[b.headingFont] as { pairBody: PageFont }).pairBody
       : null;
-  const bodyKey = b.bodyFont || pair;
+  // « Stack Sans (Evoly) », écrit pour un événement, vaut le choix par défaut de la marque (vide)
+  const bodyKey = (b.bodyFont !== "stack-sans" && b.bodyFont) || pair;
   const body =
     bodyKey === "crimson-pro" || customFontId(bodyKey) ? face(bodyKey) : null;
   if (body) {

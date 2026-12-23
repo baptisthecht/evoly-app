@@ -1,11 +1,10 @@
-import { can, hasFeature } from "@evoly/core";
+import { can, hasFeature, normalizeSections } from "@evoly/core";
 import { SettingsRow } from "@/components/ui/Controls";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { canonicalOrgUrl } from "@/server/canonical";
@@ -13,7 +12,12 @@ import { requireOrgContext } from "@/server/context";
 import { featuredSettings } from "@/server/orgPage";
 import { FeaturedForm } from "../settings/FeaturedForm";
 import { listCustomDomains, MAX_CUSTOM_DOMAINS } from "@/server/domains";
+import { brandFonts } from "@/server/brand";
+import { AppearanceEditor } from "./AppearanceEditor";
+import { saveAppearanceAction } from "./actions";
 import { AddDomain, BrandForm, DomainRow, SubdomainForm } from "./BrandClient";
+import { SOCIAL_KEYS, type SocialKey } from "./socials";
+import { previewEvent } from "./previewData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
@@ -127,63 +131,68 @@ export default async function BrandPage({
           />
         </SettingsRow>
       ) : null}
+      {canBrand && tab === "page" ? (
+        pro.brand ? (
+          <BrandForm
+            orgSlug={orgSlug}
+            organizationName={ctx.organization.name}
+            canHide={pro.hide}
+            values={{
+              faviconUrl: brand?.faviconUrl ?? "",
+              emailFromName: brand?.emailFromName ?? "",
+              emailReplyTo: brand?.emailReplyTo ?? "",
+              hideEvolyBranding: brand?.hideEvolyBranding ?? true,
+              socials: Object.fromEntries(
+                SOCIAL_KEYS.map((k) => [
+                  k,
+                  ((brand?.socialLinks ?? {}) as Record<string, string>)[k] ??
+                    "",
+                ]),
+              ) as Record<SocialKey, string>,
+            }}
+          />
+        ) : (
+          upsell(t("brandUpsell"))
+        )
+      ) : null}
+
       {canBrand && tab === "brand" ? (
-        <Card className="grid gap-4">
-          <div className="grid gap-1">
-            <h2 className="text-[0.9375rem] font-semibold">
-              {t("brandTitle")}
-            </h2>
-            <p className="text-sm text-ink-muted">{t("brandIntro")}</p>
-          </div>
-          {pro.brand ? (
-            <BrandForm
-              orgSlug={orgSlug}
-              organizationName={ctx.organization.name}
-              canHide={pro.hide}
-              values={{
-                displayName: brand?.displayName ?? "",
-                logoUrl: brand?.logoUrl ?? "",
-                faviconUrl: brand?.faviconUrl ?? "",
-                primaryColor: brand?.primaryColor ?? "",
-                accentColor: brand?.accentColor ?? "",
-                emailFromName: brand?.emailFromName ?? "",
-                emailReplyTo: brand?.emailReplyTo ?? "",
-                hideEvolyBranding: brand?.hideEvolyBranding ?? true,
-                backgroundColor: brand?.backgroundColor ?? "",
-                radius: brand?.radius ?? "",
-                headingFont: brand?.headingFont ?? "",
-                bodyFont: brand?.bodyFont ?? "",
-                buttonLabel: brand?.buttonLabel ?? "",
-                socials: Object.fromEntries(
-                  (
-                    [
-                      "website",
-                      "instagram",
-                      "facebook",
-                      "tiktok",
-                      "linkedin",
-                      "youtube",
-                    ] as const
-                  ).map((k) => [
-                    k,
-                    ((brand?.socialLinks ?? {}) as Record<string, string>)[k] ??
-                      "",
-                  ]),
-                ) as Record<
-                  | "website"
-                  | "instagram"
-                  | "facebook"
-                  | "tiktok"
-                  | "linkedin"
-                  | "youtube",
-                  string
-                >,
-              }}
-            />
-          ) : (
-            upsell(t("brandUpsell"))
-          )}
-        </Card>
+        pro.brand ? (
+          <AppearanceEditor
+            mode="brand"
+            orgSlug={orgSlug}
+            action={saveAppearanceAction.bind(null, orgSlug)}
+            readOnly={ctx.readOnly}
+            initial={{
+              layout: brand?.layout ?? "",
+              colorStyle: brand?.colorStyle ?? "",
+              primaryColor: brand?.primaryColor ?? "",
+              accentColor: brand?.accentColor ?? "",
+              backgroundColor: brand?.backgroundColor ?? "",
+              radius: brand?.radius ?? "",
+              headingFont: brand?.headingFont ?? "",
+              bodyFont: brand?.bodyFont ?? "",
+              pageSections: normalizeSections(brand?.pageSections),
+              buttonLabel: brand?.buttonLabel ?? "",
+            }}
+            identity={{
+              displayName: brand?.displayName ?? "",
+              logoUrl: brand?.logoUrl ?? "",
+              organizationName: ctx.organization.name,
+            }}
+            fonts={(await brandFonts(ctx.organization.id)).map((f) => ({
+              id: f.id,
+              name: f.name,
+            }))}
+            preview={await previewEvent(
+              ctx.organization.id,
+              brand?.displayName || ctx.organization.name,
+            )}
+            publicUrl={url}
+          />
+        ) : (
+          upsell(t("brandUpsell"))
+        )
       ) : null}
 
       {canDomains && (tab === "domains" || (tab === "brand" && !canBrand)) ? (
