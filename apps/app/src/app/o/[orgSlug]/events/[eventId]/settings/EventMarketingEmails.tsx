@@ -58,7 +58,7 @@ function AutomationForm({
       description={a.sent ? t("sent") : t(`when_${a.type}`)}
       wide
     >
-      <form {...formProps} className="grid gap-3.5" noValidate>
+      <form {...formProps} className="grid gap-4" noValidate>
         <SwitchRow
           name="enabled"
           defaultChecked={a.enabled}
@@ -78,8 +78,8 @@ function AutomationForm({
             maxLength={150}
           />
         </Field>
-        <div className="grid gap-1.5">
-          <span className="text-[length:var(--label-size)] [font-weight:var(--label-weight)]">
+        <div className="grid gap-2">
+          <span className="font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
             {t("message")}
           </span>
           <input type="hidden" name="content" value={JSON.stringify(content)} />
@@ -93,7 +93,10 @@ function AutomationForm({
             {t("messageHint")}
           </p>
           {error("content") ? (
-            <p className="text-[13px] text-danger" role="alert">
+            <p
+              className="-mt-px text-[length:var(--hint-size)] text-danger"
+              role="alert"
+            >
               {error("content")}
             </p>
           ) : null}
@@ -151,7 +154,7 @@ export function EventMarketingEmails({
     <>
       <div className="pt-6 pb-1">
         <SectionTitle title={t("title")} />
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
       </div>
       {automations.map((a) => (
         <AutomationForm

@@ -11,6 +11,7 @@ import { EmailEditor } from "@/components/email/EmailEditor";
 import { EmailPreview } from "@/components/email/EmailPreview";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { SavedNote, SectionTitle, SettingsRow } from "@/components/ui/Controls";
+import { useHydrated } from "@/components/useHydrated";
 
 type Kind = "ticket" | "reminder";
 
@@ -31,6 +32,7 @@ function Block({
   const [preview, setPreview] = useState(false);
   const [status, setStatus] = useState<"saved" | "error" | null>(null);
   const [pending, start] = useTransition();
+  const hydrated = useHydrated();
   return (
     // refonte A3 (maquette « Réglages de l'événement ») : une rangée par e-mail, l'éditeur sur toute la largeur
     <SettingsRow
@@ -51,7 +53,7 @@ function Block({
         <Button
           type="button"
           variant="secondary"
-          disabled={pending}
+          disabled={pending || !hydrated}
           onClick={() =>
             start(async () => {
               const r = await saveEventEmailBlockAction(
@@ -77,7 +79,7 @@ function Block({
         {status === "saved" ? (
           <SavedNote id={`email-block-${kind}`}>{t(status)}</SavedNote>
         ) : status ? (
-          <span role="status" className="text-[13px] text-danger">
+          <span role="status" className="text-sm text-danger">
             {t(status)}
           </span>
         ) : null}
@@ -114,7 +116,7 @@ export function EventEmailBlocks({
     <>
       <div className="pb-1">
         <SectionTitle title={t("title")} />
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
       </div>
       <Block
         orgSlug={orgSlug}

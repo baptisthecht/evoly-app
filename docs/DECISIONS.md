@@ -611,6 +611,10 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   « Retirer de la vente » et « Remettre en vente » sont dans cette fenêtre, sous un filet, comme les actions d'un tarif.
   L'état vide a sa tuile (le sac). Les champs suivent les écarts de la charte, et les boutons d'envoi restent inactifs
   tant que la page n'est pas active.
+- **E-mails d'un événement** (sans maquette) : textes à 14 px ; l'intitulé « Message » des e-mails marketing et ses aides
+  prennent la forme de ceux d'un champ. Le bouton d'envoi commun des formulaires (`SubmitButton`) reste inactif tant
+  que la page n'est pas active, dans tous les formulaires : un clic plus tôt enverrait le formulaire natif, bloqué par
+  la CSP, et se perdrait.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

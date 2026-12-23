@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { ActionState } from "@/server/guard";
 import { Button } from "./ui/Button";
+import { useHydrated } from "./useHydrated";
 
 /**
  * Formulaire relié à une action serveur, sans la remise à zéro automatique de React 19 :
@@ -54,6 +55,8 @@ export function SubmitButton({
 }) {
   const status = useFormStatus();
   const pending = forced ?? status.pending;
+  // avant que React rende la page active, un clic enverrait le formulaire natif, bloqué par la CSP : il se perdrait
+  const hydrated = useHydrated();
   const t = useTranslations("common");
   return (
     <Button
@@ -62,7 +65,7 @@ export function SubmitButton({
       name={name}
       value={value}
       variant={variant}
-      disabled={pending}
+      disabled={pending || !hydrated}
       aria-busy={pending}
       // pleine largeur sur les pages publiques ; dans l'espace organisateur, à sa taille (globals.css, « .submit-default »)
       className={className ?? "submit-default w-full"}
