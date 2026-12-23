@@ -3,6 +3,13 @@
 import { formatMoney, type Locale } from "@evoly/i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { scanBtn, scanField } from "./scannerStyle";
+
+/** Moins et plus de la vente sur place (sans maquette) : les petits boutons carrés du scanner, plus à l'encre claire. */
+const step =
+  "grid size-[2.625rem] shrink-0 place-items-center rounded-[0.9375rem] text-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--scan-ink)] disabled:cursor-not-allowed disabled:bg-[var(--scan-surface)] disabled:text-[var(--scan-mute)]";
+const stepLess = `${step} bg-[var(--scan-surface)] text-[var(--scan-ink)] hover:bg-[var(--scan-surface-2)]`;
+const stepMore = `${step} bg-[var(--scan-ink)] text-[var(--scan-bg)] hover:bg-[var(--scan-ink-hover)]`;
 
 /** Vente sur place en espèces depuis le scanner (section 9.27) : tarifs, total, e-mail facultatif, entrée validée. */
 export function SellPanel({
@@ -176,26 +183,33 @@ export function SellPanel({
       <section
         aria-label={t("tab_sell")}
         aria-live="polite"
-        className="grid justify-items-center gap-3 rounded-2xl bg-blanc p-4 text-center text-[var(--evoly-charbon)]"
+        className="grid justify-items-center gap-4 text-center"
       >
         {qr.status === "PENDING" ? (
           <>
-            <p className="font-semibold">{t("sellQrTitle")}</p>
+            <p className="font-display text-lg leading-[1.3] font-medium">
+              {t("sellQrTitle")}
+            </p>
             <div
-              className="w-full max-w-64"
+              className="w-full max-w-64 rounded-[1.125rem] bg-[var(--evoly-blanc)] p-4 text-[var(--evoly-encre)]"
               dangerouslySetInnerHTML={{ __html: qr.qrSvg }}
             />
             <p className="font-display text-2xl tabular-nums">
               {money(qr.totalMinor)}
             </p>
-            <p className="text-sm">{t("sellQrWaiting")}</p>
+            <p className="text-sm text-[var(--scan-soft)]">
+              {t("sellQrWaiting")}
+            </p>
           </>
         ) : qr.status === "PAID" ? (
-          <p role="status" className="text-lg font-semibold">
+          <p role="status" className="font-display text-lg font-medium">
             {t("sellQrPaid", { count: qr.tickets ?? 0 })}
           </p>
         ) : (
-          <p role="alert" className="text-lg font-semibold text-danger">
+          <p
+            role="alert"
+            className="font-display text-lg font-medium text-[var(--scan-ko)]"
+          >
             {t("sellQrExpired")}
           </p>
         )}
@@ -205,7 +219,7 @@ export function SellPanel({
             setQr(null);
             setQty({});
           }}
-          className="h-12 w-full rounded-full bg-[var(--evoly-charbon)] font-semibold text-[var(--evoly-creme)]"
+          className={`${scanBtn.secondary} w-full`}
         >
           {t("sellQrNew")}
         </button>
@@ -213,18 +227,20 @@ export function SellPanel({
     );
   }
   return (
-    <section
-      aria-label={t("tab_sell")}
-      className="grid gap-3 rounded-2xl bg-blanc p-4 text-[var(--evoly-charbon)]"
-    >
-      <ul className="grid gap-2">
+    <section aria-label={t("tab_sell")} className="grid gap-4">
+      <ul className="grid">
         {sale.ticketTypes.map((tt) => {
           const n = qty[tt.id] ?? 0;
           return (
-            <li key={tt.id} className="flex items-center justify-between gap-3">
-              <div className="grid">
-                <span className="font-semibold">{tt.name}</span>
-                <span className="text-sm tabular-nums">
+            <li
+              key={tt.id}
+              className="flex items-center justify-between gap-3 border-b border-[var(--scan-line)] py-3"
+            >
+              <div className="grid min-w-0">
+                <span className="font-medium [overflow-wrap:anywhere]">
+                  {tt.name}
+                </span>
+                <span className="text-sm text-[var(--scan-soft)] tabular-nums">
                   {(left[tt.id] ?? 0) > 0
                     ? money(tt.priceMinor)
                     : t("sellSoldOut")}
@@ -239,7 +255,7 @@ export function SellPanel({
                   type="button"
                   onClick={() => set(tt.id, n - 1)}
                   disabled={n === 0}
-                  className="size-11 rounded-full text-lg font-semibold ring-1 ring-[var(--evoly-charbon)] disabled:opacity-40"
+                  className={stepLess}
                   aria-label={`− ${tt.name}`}
                 >
                   −
@@ -251,7 +267,7 @@ export function SellPanel({
                   type="button"
                   onClick={() => set(tt.id, n + 1)}
                   disabled={n >= (left[tt.id] ?? 0)}
-                  className="size-11 rounded-full bg-[var(--evoly-charbon)] text-lg font-semibold text-[var(--evoly-creme)] disabled:opacity-40"
+                  className={stepMore}
                   aria-label={`+ ${tt.name}`}
                 >
                   +
@@ -262,17 +278,19 @@ export function SellPanel({
         })}
       </ul>
       {sale.options?.length ? (
-        <ul className="grid gap-2" aria-label={t("sellOptions")}>
+        <ul className="grid" aria-label={t("sellOptions")}>
           {sale.options.map((o) => {
             const n = qty[o.id] ?? 0;
             return (
               <li
                 key={o.id}
-                className="flex items-center justify-between gap-3"
+                className="flex items-center justify-between gap-3 border-b border-[var(--scan-line)] py-3"
               >
-                <div className="grid">
-                  <span className="font-semibold">{o.name}</span>
-                  <span className="text-sm tabular-nums">
+                <div className="grid min-w-0">
+                  <span className="font-medium [overflow-wrap:anywhere]">
+                    {o.name}
+                  </span>
+                  <span className="text-sm text-[var(--scan-soft)] tabular-nums">
                     {(left[o.id] ?? 0) > 0
                       ? money(o.priceMinor)
                       : t("sellSoldOut")}
@@ -287,7 +305,7 @@ export function SellPanel({
                     type="button"
                     onClick={() => set(o.id, n - 1)}
                     disabled={n === 0}
-                    className="size-11 rounded-full text-lg font-semibold ring-1 ring-[var(--evoly-charbon)] disabled:opacity-40"
+                    className={stepLess}
                     aria-label={`− ${o.name}`}
                   >
                     −
@@ -299,7 +317,7 @@ export function SellPanel({
                     type="button"
                     onClick={() => set(o.id, n + 1)}
                     disabled={n >= (left[o.id] ?? 0)}
-                    className="size-11 rounded-full bg-[var(--evoly-charbon)] text-lg font-semibold text-[var(--evoly-creme)] disabled:opacity-40"
+                    className={stepMore}
                     aria-label={`+ ${o.name}`}
                   >
                     +
@@ -313,29 +331,31 @@ export function SellPanel({
       {result?.ok && result.passCode ? (
         <p
           role="status"
-          className="rounded-md bg-[var(--evoly-creme)] p-3 text-center"
+          className="rounded-[0.75rem] bg-[var(--scan-surface)] p-4 text-center"
         >
-          <span className="block text-sm">{t("sellPassCode")}</span>
+          <span className="block text-sm text-[var(--scan-soft)]">
+            {t("sellPassCode")}
+          </span>
           <span className="font-mono text-2xl tracking-[0.2em]">
             {result.passCode}
           </span>
         </p>
       ) : null}
-      <label className="grid gap-1 text-sm">
+      <label className="grid gap-1.5 text-sm text-[var(--scan-soft)]">
         <span>{t("sellEmail")}</span>
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="off"
-          className="h-11 rounded-xl px-3 ring-1 ring-[var(--evoly-charbon)]"
+          className={`${scanField} w-full`}
         />
       </label>
       <button
         type="button"
         onClick={sell}
         disabled={pending || count === 0}
-        className="h-12 rounded-full bg-[var(--evoly-charbon)] font-semibold text-[var(--evoly-creme)] disabled:opacity-40"
+        className={`${scanBtn.primary} w-full`}
       >
         {t("sellCash", { amount: money(total) })}
       </button>
@@ -343,19 +363,19 @@ export function SellPanel({
         type="button"
         onClick={startQr}
         disabled={pending || count === 0}
-        className="h-12 rounded-full font-semibold ring-1 ring-[var(--evoly-charbon)] disabled:opacity-40"
+        className={`${scanBtn.secondary} w-full`}
       >
         {t("sellQr", { amount: money(total) })}
       </button>
       {result?.ok ? (
-        <p role="status" className="text-sm font-semibold">
+        <p role="status" className="text-sm font-medium">
           {result.tickets === 0
             ? t("sellDoneOptions")
             : t("sellDone", { count: result.tickets })}
         </p>
       ) : null}
       {result && !result.ok ? (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p role="alert" className="text-sm font-medium text-[var(--scan-ko)]">
           {result.error === "OFFLINE"
             ? t("sellOffline")
             : result.error === "EMPTY"

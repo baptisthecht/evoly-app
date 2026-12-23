@@ -436,6 +436,8 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - La page « Accès scanner » (un membre choisit l'événement à scanner) n'a pas de maquette : elle reprend l'accueil du
   scanner, de nuit (pictogramme, titre, phrase), puis la liste des événements à filets ; le bouton est blanc quand un
   seul événement attend, gris quand il y en a plusieurs (une seule action principale par écran).
+- La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
+  en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et
   rôle), sans barre latérale ; les liens « Back-office » des pages disparaissent. Chaque page pose l'en-tête avec sa
   propre session : posé par la disposition commune, il ne paraîtrait qu'au rechargement après la double
