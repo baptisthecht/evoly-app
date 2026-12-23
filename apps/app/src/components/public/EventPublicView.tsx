@@ -89,7 +89,7 @@ export async function EventPublicView({
   const online = event.locationType === "ONLINE";
   const address = [
     event.addressLine1,
-    [event.postalCode, event.city].filter(Boolean).join(" "),
+    [event.postalCode, event.city].filter(Boolean).join("\u00a0"),
   ]
     .filter(Boolean)
     .join(", ");
@@ -171,12 +171,29 @@ export async function EventPublicView({
   const imgStyle = (url: string | null) =>
     url ? { backgroundImage: `url(${JSON.stringify(url)})` } : undefined;
 
+  // le nom de l'organisation sous le titre ; au téléphone, son logo devant (la barre du haut, qui le porte sur
+  // ordinateur, y est masquée) : un organisateur qui a un logo le voit sur sa page
+  const orgLine = (className: string) => (
+    <p className={cn("flex items-center gap-2", className)}>
+      {org.brand?.logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={org.brand.logoUrl}
+          alt=""
+          className="h-6 w-auto max-w-28 flex-none object-contain lg:hidden"
+        />
+      ) : null}
+      <span className="min-w-0">{orgName}</span>
+    </p>
+  );
   // le titre n'est écrit qu'une fois : dans l'en-tête (couleur, plein écran) ou sous l'image (bannière, affiche)
   const titleBelow = layout === "banner" || layout === "poster";
   const titleBlock = (
     <div className="grid gap-1">
-      <h1 className="pub-hs min-w-0 break-words hyphens-auto">{event.title}</h1>
-      <p className="text-sm text-ink-muted">{orgName}</p>
+      <h1 className="pub-hs min-w-0 break-words hyphens-auto [hyphenate-limit-chars:8_4_4]">
+        {event.title}
+      </h1>
+      {orgLine("text-sm text-ink-muted")}
     </div>
   );
 
@@ -351,9 +368,7 @@ export async function EventPublicView({
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
               {event.title}
             </h1>
-            <p className="mt-3 text-sm leading-[1.5] text-white/82 lg:hidden">
-              {orgName}
-            </p>
+            {orgLine("mt-3 text-sm leading-[1.5] text-white/82 lg:hidden")}
           </div>
         </header>
       ) : null}
@@ -373,9 +388,7 @@ export async function EventPublicView({
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
               {event.title}
             </h1>
-            <p className="mt-3 text-sm leading-[1.5] text-white/82 lg:hidden">
-              {orgName}
-            </p>
+            {orgLine("mt-3 text-sm leading-[1.5] text-white/82 lg:hidden")}
           </div>
         </header>
       ) : null}

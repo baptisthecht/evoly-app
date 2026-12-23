@@ -31,7 +31,7 @@ async function brandedEvent(page: Page, brand: Brand) {
 const visitor = async (browser: Browser) =>
   (await browser.newContext({ locale: "fr-BE" })).newPage();
 
-/** Textes visibles dont la police affichée n'est pas celle attendue (titres : .font-display ; le reste : texte). */
+/** Textes visibles dont la police affichée n'est pas celle attendue (titres : leurs classes de la nouvelle charte ; le reste : texte). */
 const offenders = (page: Page, want: { display: string; body: string }) =>
   page.evaluate((w) => {
     const first = (ff: string) =>
@@ -55,7 +55,11 @@ const offenders = (page: Page, want: { display: string; body: string }) =>
         continue;
       const cs = getComputedStyle(el);
       if (!el.getClientRects().length || cs.visibility === "hidden") continue;
-      const expected = el.closest(".font-display") ? w.display : w.body;
+      const expected = el.closest(
+        ".font-display, .pub-display, .pub-h, .pub-hs, .pub-screen, .pub-feature-title",
+      )
+        ? w.display
+        : w.body;
       const shown = first(cs.fontFamily);
       if (shown !== expected) {
         const cls =

@@ -53,7 +53,7 @@ test("revente : transfert gratuit de bout en bout, section publique, retrait d'a
   await expect(
     b.getByRole("heading", { name: "Places en revente" }),
   ).toBeVisible();
-  await b.getByRole("link", { name: /Fosse · 1 place/ }).click();
+  await b.getByRole("link", { name: /Fosse\s*1 place/ }).click();
   await expect(b.getByRole("heading", { name: `Cabaret ${id}` })).toBeVisible();
 
   // US-RSL-03 : achat de la place, nouveau billet au nom de l'acheteur

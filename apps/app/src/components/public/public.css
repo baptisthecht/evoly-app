@@ -35,20 +35,6 @@
   letter-spacing: var(--head-tracking, -0.02em);
 }
 
-/* Le titre d'un écran (maquette « .h-screen » : « C'est réservé », « Retrouver mes billets ») : 28 px en graisse 400 ;
-   une police de l'organisateur garde sa graisse et son interlettrage */
-.pub-screen {
-  font-family: var(--type-headline);
-  font-size: max(1.75rem, 28px);
-  line-height: 1.15;
-  font-weight: var(--head-weight, 400);
-  letter-spacing: var(--head-tracking, -0.01em);
-}
-.pub-page[data-head="big-shoulders"] .pub-screen {
-  font-size: 2.25rem;
-  line-height: 1;
-}
-
 /* Le titre de l'en-tête : 52 px au téléphone (42 px sous 360 px de large), 64 px sur ordinateur */
 .pub-cover-title {
   font-size: 3.25rem;
@@ -197,8 +183,9 @@
   --required: #fb8276;
 }
 
-/* Page de l'organisation : son nom, en titre d'écran (28 px en 400, comme la charte ; la police réglée garde sa
-   graisse), et le titre de l'événement mis en avant (36 px) */
+/* Titre d'écran (maquette « .h-screen ») : le nom de l'organisation sur sa page, « C'est réservé », « Retrouver mes
+   billets » ; 28 px en 400, comme la charte, la police réglée garde sa graisse. Et le titre de l'événement mis en avant
+   (36 px) */
 .pub-screen {
   font-family: var(--type-headline);
   font-size: 1.75rem;
@@ -257,4 +244,14 @@
 }
 .pub-tickets::-webkit-scrollbar {
   display: none;
+}
+
+/* RG-BRD-04, « les réglages déjà faits gardent leur rendu » : sur la billetterie, un bouton principal garde la couleur et la
+   forme réglées par l'organisateur dans tous ses états ; inactif, il est seulement atténué (pas le gris de l'application,
+   et pas de fondu du gris vers sa couleur quand il devient actif) */
+.pub-page .evoly-btn[class*="--btn-primary-bg"]:disabled {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  box-shadow: none;
+  opacity: 0.4;
 }

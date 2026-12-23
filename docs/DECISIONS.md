@@ -32,6 +32,14 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : la billetterie, retours des parcours complets
+
+- Au téléphone, la page de vente n'a pas de barre du haut (maquette) : le logo de l'organisateur, s'il en a un, se
+  place devant son nom, sous le titre. Un organisateur qui a un logo le voit sur sa page ; sans logo, rien ne change.
+- Sur la billetterie, un bouton principal inactif garde la couleur et la forme réglées par l'organisateur, atténué à
+  40 % (au lieu du gris des boutons inactifs de l'application) : « les réglages déjà faits gardent leur rendu », et
+  rien ne passe du gris à sa couleur quand il devient actif.
+
 ## 23 décembre 2026 : la page des billets et « Retrouver mes billets », écarts avec la maquette
 
 Comparées à la maquette (cadres « Billet » et « Retrouver mes billets ») à 390 px : « C’est réservé » et sa pastille,

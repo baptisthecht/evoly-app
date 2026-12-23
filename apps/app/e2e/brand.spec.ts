@@ -24,12 +24,20 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
     page.getByRole("img", { name: "Logo de l’organisation" }),
   ).toBeVisible();
   // Apparence de la marque (maquette, « La personnalisation ») : la couleur de l'en-tête et celle des boutons
-  await page.getByRole("textbox", { name: "En-tête" }).fill("#1B4D8C");
-  await page.getByRole("textbox", { name: "Boutons" }).fill("#1B4D8C");
+  // le champ de la valeur (« En-tête ») ; la pastille à côté s'appelle « Choisir la couleur : En-tête »
+  await page
+    .getByRole("textbox", { name: "En-tête", exact: true })
+    .fill("#1B4D8C");
+  await page
+    .getByRole("textbox", { name: "Boutons", exact: true })
+    .fill("#1B4D8C");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
   await page.goto(siteUrl(slug, `/soiree-${id}`));
-  await expect(page.locator("header img").first()).toBeVisible();
+  // le logo : dans la barre du haut sur ordinateur, sous le titre au téléphone
+  await expect(
+    page.locator("header img").filter({ visible: true }).first(),
+  ).toBeVisible();
   await expect(page.getByText("Billetterie propulsée par Evoly")).toHaveCount(
     0,
   );

@@ -112,7 +112,7 @@ export default async function BuyerTicketsPage({
   const place =
     e.locationType === "ONLINE"
       ? null
-      : [e.locationName, [e.postalCode, e.city].filter(Boolean).join(" ")]
+      : [e.locationName, [e.postalCode, e.city].filter(Boolean).join("\u00a0")]
           .filter(Boolean)
           .join(", ");
   const qrs =

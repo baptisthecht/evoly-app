@@ -44,8 +44,12 @@ test("style propre à un événement, sans marque enregistrée : sa page, son ad
 
   // Apparence de l'événement : ses couleurs et sa police changées pour lui (le reste suit la marque)
   await page.goto(`${eventUrl}/appearance`);
-  await page.getByRole("textbox", { name: "En-tête" }).fill("#000000");
-  await page.getByRole("textbox", { name: "Boutons" }).fill("#FF6A00");
+  await page
+    .getByRole("textbox", { name: "En-tête", exact: true })
+    .fill("#000000");
+  await page
+    .getByRole("textbox", { name: "Boutons", exact: true })
+    .fill("#FF6A00");
   await page.getByRole("combobox", { name: "Titres" }).click();
   await page.getByRole("option", { name: "Young Serif", exact: true }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();

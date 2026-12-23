@@ -48,7 +48,10 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.getByText("Gratuit").first()).toBeVisible();
-  await expect(page.getByText("La Madeleine")).toBeVisible();
+  // le lieu : sous le titre, dans les repères et dans la section « Lieu » (maquette) ; l'un d'eux au moins se voit
+  await expect(
+    page.getByText("La Madeleine").filter({ visible: true }).first(),
+  ).toBeVisible();
   const jsonLd = await page
     .locator('script[type="application/ld+json"]')
     .textContent();
