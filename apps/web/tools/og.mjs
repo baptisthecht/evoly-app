@@ -1,7 +1,7 @@
-// Les images d'aperçu des liens (Open Graph), une par langue, à 1200 × 630, d'après le croquis du porteur (23 décembre
-// 2026) : le logo en haut à gauche, la promesse en bas à gauche, trois billets ouverts en éventail à droite, coupés par
-// les bords. Le titre et le dessin des billets viennent de l'accueil de la langue ; leurs textes, du panneau de la
-// connexion (`loginTickets` dans packages/i18n) : les deux éventails montrent les mêmes billets.
+// Les images d'aperçu des liens (Open Graph), une par langue, à 1200 × 630 (choix du porteur, 23 décembre 2026) : le logo,
+// la promesse et sept billets ouverts en éventail, coupés par le bas. Le titre et le dessin des billets viennent de
+// l'accueil de la langue ; leurs textes, du panneau de la connexion (`loginTickets` dans packages/i18n) : les deux
+// éventails montrent les mêmes billets.
 //
 // Écrites dans static/og/<langue>.jpg, et copiées telles quelles dans l'app (apps/app/public/partage, RG-AUTH-14).
 // build.py les sert sous un nom tiré de leur contenu : une image changée a une nouvelle adresse, les réseaux la
@@ -27,18 +27,20 @@ const { chromium } = createRequire(join(WEB, "../app/package.json"))(
 const BASE = (process.argv[2] || "http://127.0.0.1:8081").replace(/\/$/, "");
 const LANGUES = ["fr", "en", "nl", "de", "es", "it", "pt"];
 // La place de chaque billet dans l'éventail (0 devant), et son jour, comme à la connexion (Eventail.tsx)
-const BILLETS = [
-  { cle: "spring", i: -1, jour: 20 },
-  { cle: "park", i: 1, jour: 2 },
-  { cle: "lights", i: 0, jour: 9 },
-];
+const BILLETS = {
+  "-2": { cle: "gala", jour: 13 },
+  "-1": { cle: "spring", jour: 20 },
+  0: { cle: "lights", jour: 9 },
+  1: { cle: "park", jour: 2 },
+  2: { cle: "club", jour: 6 },
+};
 const STYLE = `
 .og { --logo-anneau: #ff3d8b; position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; background: #f4f4f6; color: #121216 }
-.og > .logo { position: absolute; left: 64px; top: 64px; width: 226px; height: auto; aspect-ratio: 555.93 / 104.58 }
-.og > p { position: absolute; left: 62px; margin: 0; font: 400 76px/1.04 "Stack Sans Headline"; letter-spacing: -0.02em; white-space: pre }
-.og > div { position: absolute; left: 949px; top: 258px }
-.og > div > div { position: absolute; left: -140px; top: 0; width: 280px; transform-origin: 50% 600px; transform: rotate(calc(var(--i) * 22deg)) }
-.og > div > div > div { transform-origin: 50% 0; transform: scale(0.97) }`;
+.og > .logo { position: absolute; left: 50%; top: 36px; width: 192px; height: auto; aspect-ratio: 555.93 / 104.58; transform: translateX(-50%) }
+.og > p { position: absolute; left: 50%; top: 203px; margin: 0; font: 400 90px/1 "Stack Sans Headline"; letter-spacing: -0.02em; text-align: center; white-space: pre; transform: translate(-50%, -50%) }
+.og > div { position: absolute; left: 600px; top: 352px }
+.og > div > div { position: absolute; left: -140px; top: 0; width: 280px; transform-origin: 50% 0; transform: translate(calc(var(--i) * 215px), calc(var(--i) * var(--i) * 8px)) rotate(calc(var(--i) * 7.5deg)) scale(1.44) }
+.og .pz-f, .og > div > div:not([data-cle]) .pz > *, .og [data-cle="gala"] .pz-day span, .og [data-cle="club"] .pz-day span { visibility: hidden }`;
 
 mkdirSync(join(WEB, "static/og"), { recursive: true });
 mkdirSync(APP, { recursive: true });
@@ -72,38 +74,32 @@ try {
           og.querySelector("div"),
         ];
         titre.textContent = document.querySelector("h1").innerText.trim();
-        for (const { cle, i, jour } of billets) {
-          const t = textes[cle];
+        for (const b of document.querySelectorAll(".h1-pz")) {
+          const i = Number(b.style.getPropertyValue("--i"));
           const billet = document.createElement("div");
           billet.style.cssText = `--i: ${i}; z-index: ${9 - Math.abs(i)}`;
-          const cadre = document.createElement("div");
-          cadre.append(
-            [...document.querySelectorAll(".h1-pz")]
-              .find((b) => Number(b.style.getPropertyValue("--i")) === i)
-              .querySelector(".pzw")
-              .cloneNode(true),
-          );
-          const poser = (ou, quoi) =>
-            (cadre.querySelector(ou).textContent = String(quoi));
-          poser(".pz-org", t.letter);
-          poser(".pz-org + span", t.org);
-          poser(".pz-ev", t.event);
-          poser(".pz-day b", jour);
-          poser(".pz-day span", t.month);
-          [t.date, t.venue, t.price, t.holder].forEach(
-            (v, k) => (cadre.querySelectorAll(".pz-f b")[k].textContent = v),
-          );
-          billet.append(cadre);
+          billet.append(b.querySelector(".pzw").cloneNode(true));
+          // les deux du bout ne montrent que leur couleur
+          if (billets[i]) {
+            const { cle, jour } = billets[i];
+            billet.dataset.cle = cle;
+            const poser = (ou, quoi) =>
+              (billet.querySelector(ou).textContent = String(quoi));
+            poser(".pz-org", textes[cle].letter);
+            poser(".pz-org + span", textes[cle].org);
+            poser(".pz-ev", textes[cle].event);
+            poser(".pz-day b", jour);
+            poser(".pz-day span", textes[cle].month);
+          }
           eventail.append(billet);
         }
         document.body.append(og);
-        // le titre s'arrête avant les billets : il rétrécit dans les langues où il est plus long
+        // les aperçus carrés ne montrent que le milieu : le titre y tient en entier, dans chaque langue
         const large = titre.getBoundingClientRect().width;
-        const corps = Math.min(76, Math.floor((76 * 520) / large));
-        titre.style.fontSize = `${corps}px`;
-        titre.style.bottom = `${64 - 0.17 * corps}px`; // sa dernière ligne à 64 px du bas, comme le logo du haut
+        if (large > 616)
+          titre.style.fontSize = `${Math.floor((90 * 616) / large)}px`;
         await new Promise((ok) => setTimeout(ok, 400));
-        return [...og.querySelectorAll(".pz-f b, .pz-org + span")]
+        return [...og.querySelectorAll("[data-cle] .pz-org + span")]
           .filter((b) => b.scrollWidth > b.clientWidth)
           .map((b) => b.textContent);
       },

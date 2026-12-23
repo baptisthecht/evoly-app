@@ -23,12 +23,13 @@ file à l'entrée, éventail de billets. **Il a retenu le 4, « avec les billets
   le bouton pause part avec le nuage.
 - **Écarts avec la maquette** : l'épaisseur et le grain des billets, invisibles à cette taille, ne sont pas repris ; noms,
   prix et dates raccourcis là où un billet finissait par des points de suspension.
-- **L'image de partage** (site et connexion, sept langues), d'après son croquis : le logo en haut à gauche, « Votre
-  billetterie, en 2 minutes. » en bas à gauche, trois billets ouverts en éventail à droite, coupés par les bords, et de
-  l'air autour ; 64 px de marge partout. Un premier essai, le titre au milieu au-dessus de sept billets, est écarté.
-  Avant, une photo du haut de l'accueil, trop petite pour être lue dans un fil. `apps/web/tools/og.mjs` la refait dans
-  chaque langue, avec les billets de la connexion, et s'arrête si un texte y est coupé. Dans les aperçus carrés, rares, la
-  phrase est coupée à gauche : c'est le prix de cette mise en page.
+- **L'image de partage** (site et connexion, sept langues) : le logo, « Votre billetterie, en 2 minutes. » au milieu, sur
+  deux lignes, et sept billets en éventail coupés par le bas. Retenue après trois tours : sa propre mise en page (phrase
+  en bas à gauche, trois billets à droite) laissait « beaucoup d'espaces blancs », et il est revenu à celle-ci, phrase plus
+  grande et billets plus bas pour l'écarter du logo et des billets (49 et 56 px en français, davantage quand le titre
+  est plus long). Le titre tient en entier dans les aperçus carrés. Avant, une photo du haut de l'accueil, trop petite pour
+  être lue dans un fil. `apps/web/tools/og.mjs` la refait dans chaque langue, avec les billets de la connexion, et s'arrête
+  si le nom d'un organisateur y est coupé. Écartés aussi : la phrase en très grand, l'image entière en billet (bleu, rose).
 - **Sur l'accueil** néerlandais et allemand, « Ingenieursgala » et « Ingenieursball » se coupaient au milieu du mot sur
   leur billet : « Galabal » et « Galaball ».
 - **Les villes du billet de devant** changent dans ces deux dessins (Dinant, Ulm, Lier…) : « Cercle de droit » à Namur et
