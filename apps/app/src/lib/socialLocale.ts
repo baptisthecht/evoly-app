@@ -56,9 +56,18 @@ export function withSocialLocale<U extends object>(
   };
 }
 
-/** Méthode d'inscription notée dans le parcours (docs/TRACKING.md). */
-export function signUpMethod(path: string | undefined): string {
-  if (path?.startsWith("/callback")) return path.split("/")[2] || "social";
+/**
+ * Méthode d'inscription notée dans le parcours (docs/TRACKING.md). Au retour de Google ou d'Apple, Better Auth donne le
+ * chemin de la route (« /callback/:id ») et le fournisseur à part, dans ses paramètres.
+ */
+export function signUpMethod(
+  path: string | undefined,
+  provider?: string,
+): string {
+  if (path?.startsWith("/callback")) {
+    const named = provider ?? path.split("/")[2];
+    return named && !named.startsWith(":") ? named : "social";
+  }
   if (path === "/one-tap/callback") return "google_one_tap";
   if (path === "/sign-in/email-otp") return "email_code";
   return "email";

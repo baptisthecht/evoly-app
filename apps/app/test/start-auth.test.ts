@@ -245,6 +245,10 @@ describe("connexion sans mot de passe du parcours de création (US-AUTH-07, RG-A
 
   it("méthode et langue d'une inscription depuis le parcours", () => {
     expect(signUpMethod("/callback/google")).toBe("google");
+    // le chemin que Better Auth donne vraiment : celui de la route, le fournisseur dans ses paramètres
+    expect(signUpMethod("/callback/:id", "google")).toBe("google");
+    expect(signUpMethod("/callback/:id", "apple")).toBe("apple");
+    expect(signUpMethod("/callback/:id")).toBe("social");
     expect(signUpMethod("/callback/")).toBe("social");
     expect(signUpMethod("/one-tap/callback")).toBe("google_one_tap");
     expect(signUpMethod("/sign-in/email-otp")).toBe("email_code");

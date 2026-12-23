@@ -158,7 +158,7 @@ export const auth = betterAuth({
         // parcours (docs/TRACKING.md) : inscription par e-mail, Google, Apple, One Tap ou code ; l'adresse d'un compte
         // Google ou Apple, ou vérifiée par le code, l'est déjà
         after: async (user, ctx) => {
-          const method = signUpMethod(ctx?.path);
+          const method = signUpMethod(ctx?.path, ctx?.params?.id);
           captureFunnelEvent("sign_up", user.id, { method });
           if (user.emailVerified)
             captureFunnelEvent("email_verified", user.id, { method });
