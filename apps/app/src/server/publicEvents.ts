@@ -228,6 +228,13 @@ const loadPublicEventOnce = cache(
     }),
 );
 
+/** Une commande payée au moins (billets ou options) : l'annulation de l'événement rembourse alors des acheteurs. */
+export const hasPaidOrders = async (eventId: string) =>
+  !!(await db.order.findFirst({
+    where: { eventId, totalMinor: { gt: 0 }, paidAt: { not: null } },
+    select: { id: true },
+  }));
+
 async function loadPublicEventUncached(
   where: { organizationId: string; slug: string } | { id: string },
   options: {

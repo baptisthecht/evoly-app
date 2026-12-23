@@ -236,7 +236,9 @@ describe("fiche d'une commande de la boutique", () => {
       />,
     );
     const button = () =>
-      screen.getByRole("button", { name: /^Rembourser/ }) as HTMLButtonElement;
+      screen.getByRole("button", {
+        name: /^(Rembourser|Choisissez quoi rembourser)/,
+      }) as HTMLButtonElement;
     const shippingSwitch = screen.getByRole("switch", {
       name: /Rembourser aussi la livraison \(4,90\s€\)/,
     }) as HTMLInputElement;
@@ -302,8 +304,12 @@ describe("fiche d'une commande de la boutique", () => {
       />,
     );
     const button = () =>
-      screen.getByRole("button", { name: /^Rembourser/ }) as HTMLButtonElement;
+      screen.getByRole("button", {
+        name: /^(Rembourser|Choisissez quoi rembourser)/,
+      }) as HTMLButtonElement;
+    // rien de choisi : le bouton attend, et dit quoi faire
     expect(button().disabled).toBe(true);
+    expect(button().textContent).toBe(o.refundPick);
     const qty = screen.getByLabelText("Quantité à rembourser : T-shirt (S)");
     fireEvent.change(qty, { target: { value: "9" } });
     expect((qty as HTMLInputElement).value).toBe("2");

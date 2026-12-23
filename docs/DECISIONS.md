@@ -3,6 +3,43 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 23 décembre 2026 : les finitions de la nouvelle charte
+
+La liste relevée par les trois relecteurs neufs et par le dernier contrôle à l'écran, corrigée le soir même. Rien ne
+change dans les écrans validés ; ce qui suit n'a pas de maquette, ou s'en écarte pour une raison.
+
+- **Feuille « Plus » du téléphone** : celle de la maquette (titre « Plus », « Changer d'organisation », les pages, puis
+  « Compte »). Trois rangées s'ajoutent à « Compte » : Notifications, la langue et l'installation de l'application, qui
+  n'ont pas d'autre place au téléphone. Le bouton « Fermer » du bas part : la poignée, le fond et la touche retour
+  ferment la feuille.
+- **Adresse inconnue** (RG-UI-03) : l'application répondait par la page anglaise de Next.js. Trois pages la remplacent,
+  avec les formes de leurs voisines : sur le site d'un organisateur, sa page, « Voir les événements » et « Retrouver mes
+  billets » ; dans l'espace, la navigation reste ; ailleurs, le cadre des petites pages d'Evoly, que reprend aussi
+  « Cette adresse n'est pas active », restée à l'ancienne charte.
+- **Photo qui ne se charge pas** (RG-UI-03) : la teinte de la page prend sa place en haut de page et sur les vignettes,
+  les initiales celle du logo ; l'affiche disparaît avec son cadre ; un fond gris pour une photo de la galerie.
+- **Commande gratuite** (RG-REF-12) : on annule une place, on ne rembourse rien. « Annuler ma place » et « Garder ma
+  place » pour l'acheteur ; « Annuler des billets » et « Fermer » pour l'organisateur, parce qu'« Annuler » à côté
+  d'« Annuler 1 billet » voudrait dire deux choses.
+- **Annulation d'un événement** (RG-OPT-07) : une option payée avec un billet gratuit, ou achetée seule, n'était pas
+  remboursée, alors que la règle le dit depuis le 16 octobre. Trouvé par la relecture de ces finitions, corrigé avec un
+  test ; la fiche d'une commande annonce aussi le montant des options qui partent avec les derniers billets.
+- **Lieu** (RG-EVT-12) : une rue donnée comme nom du lieu n'est plus écrite deux fois.
+- **Lien de confirmation déjà ouvert** (RG-AUTH-15) : l'antivirus d'une messagerie peut l'ouvrir avant la personne. La
+  connexion dit alors « Votre adresse est confirmée. Connectez-vous pour continuer. », au lieu de se montrer sans un mot.
+  Le double passage vu une fois dans les parcours n'a pas pu être reproduit (4 400 essais) ; il mène au même message.
+- **Textes et boutons** : un bouton d'envoi attend tant que rien n'est choisi, et dit quoi faire (« Choisissez les
+  billets », « Choisissez quoi rembourser ») ; plus de pluriel entre parenthèses (« 1 remboursable », « 2 remboursables ») ;
+  24 px à toucher pour un lien seul sur sa ligne, sans déplacer ce qui l'entoure.
+- **Back-office** : le journal d'audit en clair (le code reste au survol), les statuts en français, et un seul format de
+  date par usage : « 23 déc. 2026 », « 23 déc. 2026, 21:30 ».
+- **Noms d'exemple du site** : l'exemple principal quitte Namur, où existe un vrai Cercle Droit, pour Dinant, comme les
+  billets de la connexion ; Westport, Lier, Ronda, Orvieto et Tomar dans les autres langues. Les maquettes et les
+  tests gardent Namur : aucun visiteur ne les voit.
+- **Écrans jamais vus jusque-là**, regardés avec des données d'essai, au téléphone et à l'ordinateur : revente avec des
+  annonces, liste d'attente, fenêtre d'invitation, campagne envoyée, commandes de la boutique, paiement refusé. Corrigé
+  au passage : code du billet collé au vendeur, prix d'achat répété, champs de quantité trop larges.
+
 ## 23 décembre 2026 : l'éventail de billets, à la connexion et en image de partage
 
 Le panneau A de la connexion (l'encre et le nuage de « + ») était provisoire : « j'aime pas donc on retravaillera ça

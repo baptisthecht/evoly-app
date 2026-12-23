@@ -83,7 +83,8 @@ export function CancelEvent({
       </Field>
       <div className="flex flex-wrap gap-2">
         <SubmitButton pending={pending} variant="danger">
-          {t("cancelSubmit")}
+          {/* rien n'a été payé : rien à rembourser (RG-REF-12) */}
+          {t(paidOrders ? "cancelSubmit" : "cancelEvent")}
         </SubmitButton>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
           {t("cancelAbort")}

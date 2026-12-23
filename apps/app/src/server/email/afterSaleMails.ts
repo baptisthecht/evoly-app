@@ -1,3 +1,4 @@
+import { venueFull } from "@evoly/core";
 import "server-only";
 import { formatEventWhen, type Locale, toLocale } from "@evoly/i18n";
 import type { EmailBrand } from "./brand";
@@ -78,21 +79,11 @@ export function mailEvent(
   },
   locale: Locale,
 ) {
-  const where =
-    e.locationType === "ONLINE"
-      ? ""
-      : [
-          e.locationName,
-          e.addressLine1,
-          [e.postalCode, e.city].filter(Boolean).join(" "),
-        ]
-          .filter(Boolean)
-          .join(", ");
   return {
     eventTitle: e.title,
     eventColor: e.accentColor ?? e.primaryColor,
     when: formatEventWhen(e.startsAt, e.timezone, locale),
-    where: where || null,
+    where: e.locationType === "ONLINE" ? null : venueFull(e),
     online: e.locationType !== "PHYSICAL" ? e.onlineUrl : null,
     image: eventImage(e),
   };
@@ -276,7 +267,8 @@ export function latePaymentRefundEmail(
  *
  * - `PROCESSED` : remboursement en cours, avec le montant rendu sous la référence de la commande ; billets gratuits
  *   (aucun montant) : billets annulés ; aucun billet (options seules) : options remboursées ;
- * - `REJECTED` : demande refusée, les billets restent valables, avec le message de l'organisateur ;
+ * - `REJECTED` : demande refusée, les billets restent valables, avec le message de l'organisateur ; `free` : la demande
+ *   était l'annulation de places gratuites, l'e-mail ne parle pas de remboursement ;
  * - `CANCELLED` : événement annulé ; le prix des billets est rendu (RG-REF-07), jamais les frais de service
  *   (RG-FEE-40) : l'e-mail dit « le prix de vos billets » et donne ce montant, jamais « intégralement ».
  */
@@ -291,6 +283,8 @@ export function refundEmail(
     amount: string | null;
     /** Le nombre de billets concernés. */
     count: number;
+    /** Une commande gratuite : rien n'a été payé. */
+    free?: boolean;
     message?: string | null;
     /** La référence de la commande (remboursement en cours). */
     reference?: string | null;
@@ -343,13 +337,27 @@ export function refundEmail(
   if (o.kind === "REJECTED")
     return renderEmail({
       ...base,
-      subject: x.t("refund.rejected.subject", v),
+      subject: x.t(
+        o.free ? "refund.rejected.freeSubject" : "refund.rejected.subject",
+        v,
+      ),
       preheader: x.t("refund.rejected.preheader", v),
       event: eventOf(x, o, true),
       blocks: [
-        { t: "title", text: x.t("refund.rejected.title") },
+        {
+          t: "title",
+          text: x.t(
+            o.free ? "refund.rejected.freeTitle" : "refund.rejected.title",
+          ),
+        },
         hello(x, o.firstName),
-        { t: "p", html: x.h("refund.rejected.body", v) },
+        {
+          t: "p",
+          html: x.h(
+            o.free ? "refund.rejected.freeBody" : "refund.rejected.body",
+            v,
+          ),
+        },
         ...message,
         ...(o.url
           ? [

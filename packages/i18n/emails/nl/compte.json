@@ -86,7 +86,11 @@
     },
     "REFUND_REQUESTED": {
       "title": "Terugbetaling gevraagd voor {event}",
-      "body": "Verzoek om terugbetaling voor bestelling {reference}."
+      "body": "Verzoek om terugbetaling voor bestelling {reference}.",
+      "free": {
+        "title": "Annulering gevraagd voor {event}",
+        "body": "Verzoek om annulering voor bestelling {reference}."
+      }
     },
     "EVENT_PUBLISHED": {
       "title": "{event} staat online",

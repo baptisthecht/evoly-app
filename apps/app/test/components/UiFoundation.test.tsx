@@ -257,6 +257,47 @@ describe("onglets en boutons et pastille", () => {
     ).toBeNull();
   });
 
+  it("rangée trop large pour l'écran : l'onglet actif est amené au milieu ; un défilement à la main est gardé", () => {
+    const largeurs = { scrollWidth: 600, clientWidth: 350 };
+    const proto = HTMLElement.prototype;
+    const lire = vi
+      .spyOn(proto, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        // la rangée à 20 px du bord ; chaque onglet fait 100 px, à la suite
+        const i = [...document.querySelectorAll("a")].indexOf(
+          this as HTMLAnchorElement,
+        );
+        return (
+          i < 0
+            ? { left: 20, width: largeurs.clientWidth }
+            : { left: 20 + i * 100, width: 100 }
+        ) as DOMRect;
+      });
+    const larges = Object.entries(largeurs).map(([k, v]) =>
+      vi.spyOn(proto, k as "clientWidth", "get").mockReturnValue(v),
+    );
+    const items = ["a", "b", "c", "d", "e"].map((x) => ({
+      href: `/o/club/${x}`,
+      label: x,
+    }));
+    const rangee = (chemin: string) => {
+      nav.path = chemin;
+      return <ButtonTabs label="Pages" items={items} />;
+    };
+    const { rerender } = render(rangee("/o/club/d"));
+    const nav3 = screen.getByRole("navigation", { name: "Pages" });
+    // l'onglet « d » (de 320 à 420 px) au milieu d'une rangée de 350 px : 300 - (350 - 100) / 2
+    expect(nav3.scrollLeft).toBe(175);
+    nav3.scrollLeft = 40;
+    rerender(rangee("/o/club/d"));
+    expect(nav3.scrollLeft).toBe(40);
+    // une rangée qui tient dans l'écran ne bouge pas
+    larges[0]!.mockReturnValue(350);
+    rerender(rangee("/o/club/e"));
+    expect(nav3.scrollLeft).toBe(40);
+    [lire, ...larges].forEach((x) => x.mockRestore());
+  });
+
   it("pastille : un état en cours garde son point de couleur, sans pulsation (refonte A3)", () => {
     const { container } = render(
       <Badge tone="info" live>

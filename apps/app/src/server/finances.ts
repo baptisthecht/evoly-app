@@ -21,7 +21,6 @@ import type { OrgContext } from "./context";
 import { sendEmail } from "./email/send";
 import { notify } from "./notifications";
 import { mollieReady } from "./mollieAccounts";
-import { mollieOverview } from "./mollieFinances";
 import { safeError } from "@/lib/redact";
 import { csvSafe } from "@/lib/csv";
 
@@ -307,40 +306,27 @@ export async function financeOverview(
 }
 
 /**
- * US-FIN-02, RG-FIN-02 : compte Mollie vu des Finances (docs/MOLLIE.md, lot 5) : état, solde, versements et litiges lus
- * chez Mollie (jamais déclenchés par Evoly, RG-FIN-01), avec le lien vers le tableau de bord de Mollie.
+ * US-FIN-02 : le compte Mollie vu des Finances : le lien vers son tableau de bord, où se lisent le solde et les
+ * versements, et les litiges ouverts, copiés par Evoly (RG-FIN-03). Rien n'est demandé à Mollie à l'ouverture de la page.
  */
 export async function paymentsOverview(ctx: OrgContext) {
   const mollie = await db.mollieAccount.findUnique({
     where: { organizationId: ctx.organization.id },
+    select: { mollieOrganizationId: true, disconnectedAt: true },
   });
-  if (mollie && !mollie.disconnectedAt) {
-    const { balance, payouts, unavailable } = await mollieOverview(
-      ctx.organization.id,
-    );
-    const disputes = await db.dispute.findMany({
+  if (!mollie || mollie.disconnectedAt) return { connected: false as const };
+  return {
+    connected: true as const,
+    disputes: await db.dispute.findMany({
       where: {
         accountId: mollie.mollieOrganizationId,
         status: { in: ["NEEDS_RESPONSE", "UNDER_REVIEW"] },
       },
       include: { order: { select: { id: true, reference: true } } },
       orderBy: { createdAt: "desc" },
-    });
-    return {
-      connected: true as const,
-      provider: "MOLLIE" as const,
-      ready: mollieReady(mollie),
-      restricted: mollie.profileStatus === "blocked",
-      actionRequired:
-        !mollieReady(mollie) || mollie.onboardingStatus === "NEEDS_DATA",
-      balance,
-      payouts,
-      unavailable,
-      disputes,
-      dashboardUrl: "https://my.mollie.com/dashboard",
-    };
-  }
-  return { connected: false as const, provider: null };
+    }),
+    dashboardUrl: "https://my.mollie.com/dashboard",
+  };
 }
 
 /** Mois ayant des commissions, avec leur relevé s'il est émis (le mois en cours reste ouvert). */

@@ -69,26 +69,6 @@ export default async function OrgLayout({
   const unread = await unreadCount(ctx.organization.id, ctx.user.id); // section 9.20
   return (
     <Shell
-      bell={
-        // dans la feuille « Plus » du téléphone : une rangée « Notifications », le nombre de non lues à droite
-        <Link
-          href={`/o/${ctx.organization.slug}/notifications`}
-          aria-label={(await getTranslations("notifications"))("bell", {
-            count: unread,
-          })}
-          className="evoly-corner flex min-h-12 items-center justify-between gap-3 rounded-[var(--r-lg)] bg-surface-sunken px-3 text-base font-medium"
-        >
-          {(await getTranslations("notifications"))("title")}
-          {unread > 0 ? (
-            <span
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-vif px-1.5 text-[0.75rem] font-semibold text-encre"
-              data-testid="unread-count"
-            >
-              {unread > 99 ? "99+" : unread}
-            </span>
-          ) : null}
-        </Link>
-      }
       nav={sidebar}
       orgSwitcher={
         <OrgSwitcher
@@ -128,15 +108,11 @@ export default async function OrgLayout({
       header={header}
       tabBar={tabbar}
       account={
-        <>
-          <AccountMenu name={ctx.user.name} email={ctx.user.email} />
-          <Link
-            href="/compte/securite"
-            className="evoly-corner block rounded-[0.375rem] px-2.5 py-1.5 text-[0.875rem] text-ink hover:bg-surface-2"
-          >
-            {(await getTranslations("twoFactor"))("accountLink")}
-          </Link>
-        </>
+        <AccountMenu
+          name={ctx.user.name}
+          orgSlug={ctx.organization.slug}
+          unread={unread}
+        />
       }
     >
       {ctx.supportView ? null : (

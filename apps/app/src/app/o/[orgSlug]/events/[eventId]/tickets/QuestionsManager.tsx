@@ -117,7 +117,7 @@ function QuestionForm({
       <Field
         label={t("helpText")}
         htmlFor={`qh-${q?.id ?? "new"}`}
-        hint={t("optional")}
+        optional={t("optional")}
       >
         <Input
           id={`qh-${q?.id ?? "new"}`}

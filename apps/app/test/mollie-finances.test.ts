@@ -109,80 +109,15 @@ async function organizer() {
 }
 
 describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
-  it("solde et derniers versements lus chez Mollie, statuts ramenés à ceux des Finances ; Mollie indisponible : rien d'inventé", async () => {
+  it("page Finances : le lien vers Mollie et les litiges, sans rien demander à Mollie (solde et versements s'y lisent)", async () => {
     const o = await organizer();
-    mollie(
-      {
-        method: "GET",
-        path: "/v2/balances/primary",
-        body: {
-          id: "bal_1",
-          currency: "EUR",
-          availableAmount: { currency: "EUR", value: "120.50" },
-          pendingAmount: { currency: "EUR", value: "30.00" },
-        },
-      },
-      {
-        method: "GET",
-        path: "/v2/settlements",
-        body: list("settlements", [
-          {
-            id: "stl_1",
-            status: "paidout",
-            amount: { currency: "EUR", value: "80.00" },
-            settledAt: "2026-11-10T10:00:00Z",
-            createdAt: "2026-11-09T10:00:00Z",
-          },
-          {
-            id: "stl_2",
-            status: "processing-at-bank",
-            amount: { currency: "EUR", value: "40.00" },
-            createdAt: "2026-11-17T10:00:00Z",
-          },
-          {
-            id: "stl_3",
-            status: "failed",
-            amount: { currency: "EUR", value: "15.00" },
-            createdAt: "2026-11-18T10:00:00Z",
-          },
-        ]),
-      },
-    );
-    const view = await paymentsOverview(o.ctx);
-    expect(view).toMatchObject({
+    mollie();
+    expect(await paymentsOverview(o.ctx)).toEqual({
       connected: true,
-      provider: "MOLLIE",
-      ready: true,
-      restricted: false,
-      actionRequired: false,
-      unavailable: false,
+      disputes: [],
       dashboardUrl: "https://my.mollie.com/dashboard",
-      balance: {
-        available: [{ amount: 12050, currency: "EUR" }],
-        pending: [{ amount: 3000, currency: "EUR" }],
-      },
     });
-    if (!view.connected) throw new Error("compte relié attendu");
-    expect(view.payouts?.map((p) => [p.id, p.status, p.amount])).toEqual([
-      ["stl_1", "paid", 8000],
-      ["stl_2", "in_transit", 4000],
-      ["stl_3", "failed", 1500],
-    ]);
-    // solde lu sans testmode : ressource commune aux deux modes
-    expect(calls.every((c) => !c.url.searchParams.has("testmode"))).toBe(true);
-    vi.unstubAllGlobals();
-    mollie({
-      method: "GET",
-      path: "/v2/balances/primary",
-      status: 503,
-      body: { title: "Unavailable" },
-    });
-    expect(await paymentsOverview(o.ctx)).toMatchObject({
-      connected: true,
-      provider: "MOLLIE",
-      unavailable: true,
-      balance: null,
-    });
+    expect(calls).toHaveLength(0);
   });
 
   it("sans compte Mollie, ou compte déconnecté : pas relié, sans appel à Mollie", async () => {
@@ -199,10 +134,7 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
     });
     const ctx = { organization: { id: org.id, currency: "EUR" } } as never;
     mollie();
-    expect(await paymentsOverview(ctx)).toEqual({
-      connected: false,
-      provider: null,
-    });
+    expect(await paymentsOverview(ctx)).toEqual({ connected: false });
     const account = await saveMollieAuthorization({
       organizationId: org.id,
       mollieOrganizationId: `org_${id}`,
@@ -213,10 +145,7 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
       where: { id: account.id },
       data: { disconnectedAt: new Date() },
     });
-    expect(await paymentsOverview(ctx)).toEqual({
-      connected: false,
-      provider: null,
-    });
+    expect(await paymentsOverview(ctx)).toEqual({ connected: false });
     expect(calls).toHaveLength(0);
   });
 
@@ -323,7 +252,6 @@ describe("finances avec Mollie (docs/MOLLIE.md, lot 5)", () => {
       where: { id: dispute.id },
       data: { status: "NEEDS_RESPONSE" },
     });
-    mollie({ method: "GET", path: "/v2/balances/primary", status: 503 });
     const view = await paymentsOverview(o.ctx);
     if (!view.connected) throw new Error("compte relié attendu");
     expect(view.disputes.map((d) => d.id)).toEqual([dispute.id]);

@@ -3,15 +3,25 @@
    variables viennent de publicTheme.ts ; sans réglage, celles de la charte d'Evoly. */
 
 /* L'en-tête de couleur : la teinte de l'événement, comme le bandeau du billet et du pass */
-.pub-cover {
-  background:
+.pub-cover,
+.pub-photo {
+  --cover:
     radial-gradient(
       120% 90% at 85% 10%,
       var(--head-glow, #55555f) 0%,
       transparent 60%
     ),
     linear-gradient(160deg, var(--head-from, #1c1c22), var(--head-to, #0b0b0e));
+}
+.pub-cover {
+  background: var(--cover);
   color: #ffffff;
+}
+/* Une photo de fond, posée sur la teinte de la page : si elle ne se charge pas, la teinte reste et le titre se lit */
+.pub-photo {
+  background-image: var(--photo), var(--cover);
+  background-position: center;
+  background-size: cover;
 }
 
 /* Titres : Stack Sans Headline en 500, ou la police réglée, avec sa graisse et son interlettrage */
@@ -152,6 +162,13 @@
 }
 .pub-link:hover {
   text-decoration-color: currentColor;
+}
+/* Un lien ou un bouton de texte seul sur sa ligne : 24 px à toucher au téléphone, sans déplacer ce qui l'entoure */
+.pub-tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-block: -0.125rem;
 }
 
 /* Une page aux couleurs fixées (style prêt, couleur de fond) garde les jetons d'état de son thème, quel que soit celui

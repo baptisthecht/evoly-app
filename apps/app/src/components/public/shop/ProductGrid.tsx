@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "../../ui/Card";
+import { Photo } from "../Photo";
 
 export interface ProductGridItem {
   id: string;
@@ -27,8 +28,7 @@ export function ProductGrid({
           <Link href={`/boutique/${p.slug}`} className="grid gap-3">
             <span className="relative block aspect-square overflow-hidden rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken">
               {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Photo
                   src={p.imageUrl}
                   alt={p.imageAlt || ""}
                   loading="lazy"

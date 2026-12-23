@@ -4,6 +4,7 @@ import {
   toEmailDoc,
   utcToZonedLocal,
   type EmailDoc,
+  venueShort,
 } from "@evoly/core";
 import {
   formatDateTime,
@@ -65,8 +66,7 @@ export const EVENT_FACTS_SELECT = {
 export function eventPlace(
   e: Pick<EventMailFacts, "locationType" | "locationName" | "city">,
 ): string | null {
-  if (e.locationType === "ONLINE") return null;
-  return [e.locationName, e.city].filter(Boolean).join(", ") || null;
+  return e.locationType === "ONLINE" ? null : venueShort(e);
 }
 
 /** La date (« Samedi 9 janvier 2027, 20:00 »), le lieu et la couleur de l'événement, qui passe avant celle de la

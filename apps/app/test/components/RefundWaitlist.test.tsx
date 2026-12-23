@@ -61,6 +61,87 @@ describe("demande de remboursement (US-REF-01)", () => {
     expect(screen.queryByRole("heading", { name: o.refundRequest })).toBeNull();
   });
 
+  it("RG-REF-12 : commande gratuite : la place s'annule, aucun mot de remboursement, « Garder ma place » referme", async () => {
+    actions.requestRefundAction.mockResolvedValue({ ok: true });
+    const { container } = refund({
+      free: true,
+      automatic: true,
+      policyText: o.cancelPolicy_ALWAYS!,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Annuler ma place" }));
+    expect(
+      screen.getByRole("heading", { name: "Annuler ma place" }),
+    ).toBeTruthy();
+    expect(screen.getByText(starts(o.cancelAutomatic!))).toBeTruthy();
+    expect(container.textContent).not.toMatch(/rembours/i);
+    fireEvent.click(screen.getByRole("button", { name: "Garder ma place" }));
+    expect(screen.queryByRole("heading")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Annuler ma place" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler 1 billet" }));
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(actions.requestRefundAction).toHaveBeenCalledWith(
+      "jeton",
+      ["t1"],
+      "",
+    );
+  });
+
+  it("après une première annulation, la page relue ne garde pas le billet déjà parti dans le choix", () => {
+    const ticket = (id: string) => ({ id, label: `Entrée · ${id}` });
+    const form = (tickets: Array<{ id: string; label: string }>) => (
+      <Fr>
+        <RefundRequest
+          token="jeton"
+          tickets={tickets}
+          automatic
+          free
+          outOfDeadline={false}
+          policyText={o.cancelPolicy_ALWAYS!}
+        />
+      </Fr>
+    );
+    const { rerender } = render(form([ticket("t1"), ticket("t2")]));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler des places" }));
+    fireEvent.click(screen.getByLabelText("Entrée · t1"));
+    expect(
+      screen.getByRole("button", { name: "Annuler 1 billet" }),
+    ).toBeTruthy();
+    rerender(form([ticket("t2")]));
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Choisissez les billets",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByLabelText("Entrée · t2"));
+    expect(
+      screen.getByRole("button", { name: "Annuler 1 billet" }),
+    ).toBeTruthy();
+  });
+
+  it("RG-REF-12 : plusieurs places gratuites : à cocher d'abord ; hors délai, la demande part à l'organisateur", () => {
+    const tickets = [
+      { id: "t1", label: "Entrée · Léa" },
+      { id: "t2", label: "Entrée · Tom" },
+    ];
+    const { unmount } = refund({ free: true, automatic: true, tickets });
+    fireEvent.click(screen.getByRole("button", { name: "Annuler des places" }));
+    const pick = screen.getByRole("button", {
+      name: "Choisissez les billets",
+    }) as HTMLButtonElement;
+    expect(pick.disabled).toBe(true);
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    expect(
+      screen.getByRole("button", { name: "Annuler 2 billets" }),
+    ).toBeTruthy();
+    unmount();
+    refund({ free: true, outOfDeadline: true });
+    fireEvent.click(screen.getByRole("button", { name: "Annuler ma place" }));
+    expect(screen.getByText(starts(o.cancelOutOfDeadline!))).toBeTruthy();
+    expect(screen.getByRole("button", { name: o.refundSubmit })).toBeTruthy();
+  });
+
   it("message selon la politique : automatique, hors délai, ou examiné par l'organisateur ; bouton adapté", () => {
     const { unmount } = refund({ automatic: true });
     openRefund();

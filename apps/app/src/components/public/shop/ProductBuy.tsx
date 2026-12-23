@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Picto } from "@/components/ui/Picto";
 import { useHydrated } from "@/components/useHydrated";
+import { Photo } from "../Photo";
 import { addToCart, useCartCount } from "./cart";
 
 export interface ProductBuyProps {
@@ -39,21 +40,21 @@ export function ProductGallery({
 }) {
   const t = useTranslations("shopPublic");
   const [shown, setShown] = useState(0);
-  if (!images.length)
-    return (
-      <div
-        aria-hidden="true"
-        className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken"
-      />
-    );
+  const empty = (
+    <div
+      aria-hidden="true"
+      className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken"
+    />
+  );
+  if (!images.length) return empty;
   const main = images[Math.min(shown, images.length - 1)]!;
   return (
     <div className="grid gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Photo
         src={main.url}
         alt={main.alt || name}
         className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken object-cover"
+        fallback={empty}
       />
       {images.length > 1 ? (
         <ul className="flex gap-2 overflow-x-auto" aria-label={t("gallery")}>
@@ -66,8 +67,7 @@ export function ProductGallery({
                 aria-pressed={i === shown}
                 className={`block size-16 overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)] ring-2 ${i === shown ? "ring-ink" : "ring-transparent"}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt="" className="size-full object-cover" />
+                <Photo src={img.url} className="size-full object-cover" />
               </button>
             </li>
           ))}
@@ -215,7 +215,10 @@ export function ProductBuy({
       {added ? (
         <p role="status" className="text-sm">
           {t("added")}{" "}
-          <Link href="/boutique/panier" className="pub-link font-medium">
+          <Link
+            href="/boutique/panier"
+            className="pub-link pub-tap font-medium"
+          >
             {t("viewCart", { count })}
           </Link>
         </p>

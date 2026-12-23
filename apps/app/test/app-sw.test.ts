@@ -17,13 +17,25 @@ async function load(
     skipWaiting() {},
     clients: { claim: async () => {} },
   };
-  new Function("self", "fetch", "Response", js)(
+  new Function("self", "fetch", "Response", "URLPattern", js)(
     self,
     (r: { url: string }) => network(r.url),
     Response,
+    class {
+      constructor(readonly init: { pathname: string }) {}
+    },
   );
   return {
     js,
+    /** L'installation, dans un navigateur qui sait déclarer des routes ou non. */
+    install: async (addRoutes?: (routes: unknown) => Promise<void>) => {
+      const waited: Array<Promise<unknown>> = [];
+      handlers.install!({
+        addRoutes,
+        waitUntil: (p: Promise<unknown>) => waited.push(p),
+      });
+      await Promise.all(waited);
+    },
     navigate: async (url: string, mode = "navigate", method = "GET") => {
       let responded: Promise<Response> | undefined;
       handlers.fetch!({
@@ -76,6 +88,25 @@ describe("service worker de l'app installable", () => {
     expect(
       await sw.navigate("https://app.evoly.me/o/asso", "navigate", "POST"),
     ).toBeUndefined();
+  });
+  it("RG-AUTH-15 : les adresses de l'API déclarées droit au réseau, sans jamais empêcher l'installation", async () => {
+    const sw = await load("fr-BE", offline);
+    const declared: unknown[] = [];
+    await sw.install(async (routes) => {
+      declared.push(routes);
+    });
+    expect(declared).toEqual([
+      [
+        {
+          condition: { urlPattern: { init: { pathname: "/api/*" } } },
+          source: "network",
+        },
+      ],
+    ]);
+    await expect(
+      sw.install(() => Promise.reject(new TypeError("non pris en charge"))),
+    ).resolves.toBeUndefined();
+    await expect(sw.install()).resolves.toBeUndefined();
   });
   it("aucun cache : aucune page ni donnée ne reste sur l'appareil", async () => {
     const { js } = await load("fr-BE", offline);

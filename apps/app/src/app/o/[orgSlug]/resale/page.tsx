@@ -11,6 +11,7 @@ import { Stat, StatCell, StatMoney, StatRow } from "@/components/ui/Stat";
 import { requireOrgContext } from "@/server/context";
 import { organizationResaleOverview } from "@/server/resale";
 import { ResaleTable } from "./ResaleTable";
+import { groupCode } from "@/server/ticketDesign/model";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
@@ -76,7 +77,7 @@ export default async function OrganizationResalePage({
         <ResaleTable
           rows={recent.map((l) => ({
             id: l.id,
-            code: l.ticket.shortCode,
+            code: groupCode(l.ticket.shortCode),
             type: l.ticket.ticketType.name,
             event: l.event.title,
             price: l.priceMinor === 0 ? null : money(l.priceMinor),

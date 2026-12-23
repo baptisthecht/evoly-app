@@ -16,6 +16,7 @@ import {
   uniqueSlug,
   utcToZonedLocal,
   zonedLocalToUtc,
+  venueShort,
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
 import { currencyExponent } from "@evoly/i18n";
@@ -731,7 +732,7 @@ export async function listEvents(organizationId: string) {
       capacity: total,
       pace,
       // refonte A3 (maquettes UIUX/) : le lieu puis la ville (« Salle des fêtes, Wépion »)
-      place: [e.locationName, e.city].filter(Boolean).join(", "),
+      place: venueShort(e) ?? "",
       free:
         e.ticketTypes.length > 0 &&
         e.ticketTypes.every((t) => t.priceMinor === 0),

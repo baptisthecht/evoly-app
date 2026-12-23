@@ -159,11 +159,7 @@ export default async function OrgHome({
                 money={showMoney}
               />
             ) : null}
-            <TodoList
-              todo={home.todo}
-              base={base}
-              canPay={can(ctx.membership, "PAYMENTS_MANAGE")}
-            />
+            <TodoList todo={home.todo} base={base} />
           </div>
         </>
       ) : null}

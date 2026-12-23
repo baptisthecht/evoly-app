@@ -1,3 +1,4 @@
+import { venueFull, venueShort as placeShort } from "@evoly/core";
 import { formatMoney, MESSAGES, type Locale } from "@evoly/i18n";
 import {
   ticketCopy,
@@ -51,23 +52,14 @@ export interface Venue {
 
 /** Lieu court : « Salle des fêtes, Namur » ; rien pour un événement en ligne. */
 export function venueShort(e: Venue): string | null {
-  if (e.locationType === "ONLINE") return null;
-  return [e.locationName, e.city].filter(Boolean).join(", ") || null;
+  return e.locationType === "ONLINE" ? null : placeShort(e);
 }
 
 /** Adresse complète, seulement si elle dit plus que le lieu court : « Salle des fêtes, Rue de Fer 25, 5000 Namur ». */
 export function venueAddress(e: Venue): string | null {
   if (e.locationType === "ONLINE" || (!e.addressLine1 && !e.postalCode))
     return null;
-  return (
-    [
-      e.locationName,
-      e.addressLine1,
-      [e.postalCode, e.city].filter(Boolean).join(" "),
-    ]
-      .filter(Boolean)
-      .join(", ") || null
-  );
+  return venueFull(e);
 }
 
 /** Prix payé pour le billet (sans frais de service) : « 22,00 € », « Gratuit ». */
@@ -95,9 +87,11 @@ export function refundText(
 export function voidReasonOf(
   status: string | null | undefined,
   reason: string | null | undefined,
+  /** Un billet gratuit ne se rembourse pas (RG-REF-12) : il ne vaut plus, sans autre raison. */
+  free = false,
 ): VoidReason | null {
   if (!status || status === "VALID" || status === "CHECKED_IN") return null;
-  if (status === "REFUNDED") return "REFUNDED";
+  if (status === "REFUNDED") return free ? "OTHER" : "REFUNDED";
   return reason &&
     [
       "RESOLD",

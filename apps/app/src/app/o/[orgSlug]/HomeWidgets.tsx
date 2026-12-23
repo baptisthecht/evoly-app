@@ -263,7 +263,9 @@ export async function LiveOrders({
                 className="flex items-center gap-3 py-3 transition-colors hover:bg-[var(--row-hover)]"
               >
                 <span className="min-w-0 flex-1">
-                  <b className="block font-medium">{o.name}</b>
+                  <b className="block font-medium">
+                    {o.name || tor("onsiteSale")}
+                  </b>
                   <span className="block text-[0.875rem] text-ink-soft">
                     {o.complimentary
                       ? tov("invitations", { count: o.tickets })
@@ -294,37 +296,25 @@ export async function LiveOrders({
   );
 }
 
-const TODO_ICONS: Record<"mollie" | "cover" | "place" | "draft", PictoName> = {
-  mollie: "i-card",
+const TODO_ICONS: Record<"cover" | "place" | "draft", PictoName> = {
   cover: "i-image",
   place: "i-pin",
   draft: "i-cal",
 };
 
 /**
- * Ce qu'il reste à faire (« .rows.todo ») : relier Mollie, les images et les lieux manquants, les brouillons oubliés.
+ * Ce qu'il reste à faire (« .rows.todo ») : les images et les lieux manquants, les brouillons oubliés.
+ * Relier Mollie n'y est pas : l'avis en haut de l'accueil le dit déjà (MollieBanner).
  */
 export async function TodoList({
   todo,
   base,
-  canPay,
 }: {
   todo: Home["todo"];
   base: string;
-  canPay: boolean;
 }) {
   const t = await getTranslations("dashboard");
   const items = [
-    ...(todo.mollie && canPay
-      ? [
-          {
-            href: `${base}/settings/payments`,
-            label: t("todoMollie"),
-            action: t("todoActionMollie"),
-            kind: "mollie" as const,
-          },
-        ]
-      : []),
     ...(todo.noCover.length === 1
       ? [
           {

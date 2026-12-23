@@ -10,6 +10,7 @@
     "ticketsLine": "Tickets: {line}",
     "serviceFee": "Servicekosten",
     "total": "Totaal betaald",
+    "totalFree": "Totaal",
     "free": "Gratis",
     "outro": "Toon op de dag zelf de QR-code van elk ticket, op je telefoon of afgedrukt. Deze link is persoonlijk: deel hem niet.",
     "refund": {

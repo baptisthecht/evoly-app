@@ -43,13 +43,16 @@
       "subject": "Je aanvraag tot terugbetaling voor {event}",
       "preheader": "Je tickets blijven geldig.",
       "title": "Je aanvraag tot terugbetaling",
-      "body": "De organisator heeft je aanvraag tot terugbetaling niet aanvaard. Je tickets blijven geldig."
+      "body": "De organisator heeft je aanvraag tot terugbetaling niet aanvaard. Je tickets blijven geldig.",
+      "freeSubject": "Je aanvraag tot annulering voor {event}",
+      "freeTitle": "Je aanvraag tot annulering",
+      "freeBody": "De organisator heeft je aanvraag tot annulering niet aanvaard. Je tickets blijven geldig."
     },
     "cancelled": {
       "subject": "Evenement geannuleerd: {event}",
-      "preheader": "{count, plural, one {De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen.} other {De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen.}}",
+      "preheader": "{count, plural, =0 {De prijs van je opties wordt terugbetaald, zonder dat je iets hoeft te doen.} one {De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen.} other {De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen.}}",
       "title": "Evenement geannuleerd",
-      "body": "{count, plural, one {De organisator heeft het evenement geannuleerd. De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.} other {De organisator heeft het evenement geannuleerd. De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.}}",
+      "body": "{count, plural, =0 {De organisator heeft het evenement geannuleerd. De prijs van je opties wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.} one {De organisator heeft het evenement geannuleerd. De prijs van je ticket wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.} other {De organisator heeft het evenement geannuleerd. De prijs van je tickets wordt terugbetaald, zonder dat je iets hoeft te doen: {amount} op je oorspronkelijke betaalmethode, binnen enkele dagen afhankelijk van je bank.}}",
       "freePreheader": "{count, plural, one {Je ticket is niet meer geldig.} other {Je tickets zijn niet meer geldig.}}",
       "freeBody": "{count, plural, one {De organisator heeft het evenement geannuleerd. Je ticket is niet meer geldig.} other {De organisator heeft het evenement geannuleerd. Je tickets zijn niet meer geldig.}}"
     }

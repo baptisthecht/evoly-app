@@ -185,6 +185,7 @@ export function LinkActions({
   orgSlug,
   eventId,
   linkId,
+  label,
   url,
   qrSvg,
   active,
@@ -192,6 +193,8 @@ export function LinkActions({
   orgSlug: string;
   eventId: string;
   linkId: string;
+  /** Libellé du lien, dans le nom accessible de « Copier ». */
+  label: string;
   url: string;
   qrSvg: string;
   active: boolean;
@@ -206,7 +209,8 @@ export function LinkActions({
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap gap-2">
-        <CopyButton value={url} label={t("copyLink")} />
+        {/* « Copier », sous l'adresse : « Copier le lien », en haut de la page, copie celui de l'événement */}
+        <CopyButton value={url} name={t("copyNamed", { label })} />
         <Button
           type="button"
           size="sm"

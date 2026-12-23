@@ -164,7 +164,7 @@ export function EventFields({
           <Field
             label={t("endsAt")}
             htmlFor="endsAtLocal"
-            hint={t("optional")}
+            optional={t("optional")}
             error={error("endsAtLocal")}
           >
             <DateTimeField

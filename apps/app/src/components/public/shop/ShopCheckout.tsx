@@ -495,7 +495,7 @@ export function ShopCheckout({
       <p className="text-xs text-ink-muted">{t("withdrawalInfo")}</p>
       <button
         type="button"
-        className="pub-link justify-self-start text-sm"
+        className="pub-link pub-tap justify-self-start text-sm"
         onClick={async () => {
           await cancelShopReservationAction(token);
           router.push("/boutique/panier");

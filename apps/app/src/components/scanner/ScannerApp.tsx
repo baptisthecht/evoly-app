@@ -973,7 +973,10 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
             <b className="block font-display text-2xl leading-[1.1] font-medium tabular-nums">
               {present}
             </b>
-            <span className="sr-only"> {t("present")} </span>
+            <span className="sr-only">
+              {" "}
+              {t("present", { count: present })}{" "}
+            </span>
             <span className="block text-sm text-[var(--scan-soft)] tabular-nums">
               {t("ofTotal", { total: live.length })}
             </span>

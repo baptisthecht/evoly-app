@@ -43,13 +43,16 @@
       "subject": "Your refund request for {event}",
       "preheader": "Your tickets are still valid.",
       "title": "Your refund request",
-      "body": "The organiser didn’t accept your refund request. Your tickets are still valid."
+      "body": "The organiser didn’t accept your refund request. Your tickets are still valid.",
+      "freeSubject": "Your cancellation request for {event}",
+      "freeTitle": "Your cancellation request",
+      "freeBody": "The organiser didn’t accept your cancellation request. Your tickets are still valid."
     },
     "cancelled": {
       "subject": "Event cancelled: {event}",
-      "preheader": "{count, plural, one {The price of your ticket is refunded, with nothing to do.} other {The price of your tickets is refunded, with nothing to do.}}",
+      "preheader": "{count, plural, =0 {The price of your options is refunded, with nothing to do.} one {The price of your ticket is refunded, with nothing to do.} other {The price of your tickets is refunded, with nothing to do.}}",
       "title": "Event cancelled",
-      "body": "{count, plural, one {The organiser cancelled the event. The price of your ticket is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.} other {The organiser cancelled the event. The price of your tickets is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.}}",
+      "body": "{count, plural, =0 {The organiser cancelled the event. The price of your options is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.} one {The organiser cancelled the event. The price of your ticket is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.} other {The organiser cancelled the event. The price of your tickets is refunded, with nothing to do: {amount} to your original payment method, within a few days depending on your bank.}}",
       "freePreheader": "{count, plural, one {Your ticket is no longer valid.} other {Your tickets are no longer valid.}}",
       "freeBody": "{count, plural, one {The organiser cancelled the event. Your ticket is no longer valid.} other {The organiser cancelled the event. Your tickets are no longer valid.}}"
     }

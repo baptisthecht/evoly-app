@@ -25,6 +25,8 @@
   --evoly-signal-ok: #0b6e35;
   --evoly-signal-warn: #995600;
   --evoly-signal-ko: #b02b27;
+  /* le viseur du scanner (maquette « .viewfinder ») : une lueur au centre, presque noire aux bords, jamais noire */
+  --evoly-viseur: radial-gradient(circle at 50% 42%, #34343c, #0b0b0e 75%);
 
   /* Couleurs fonctionnelles : la couleur pleine des pastilles (--positive…) et la couleur des textes (--evoly-success…,
      lisible à 4,5:1 sur le blanc et le gris) */

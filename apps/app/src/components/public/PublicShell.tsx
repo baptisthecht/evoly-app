@@ -90,7 +90,7 @@ export async function PublicShell({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-ink underline-offset-4 hover:underline"
+                  className="pub-tap font-medium text-ink underline-offset-4 hover:underline"
                 >
                   {k === "website" ? t("website") : SOCIAL_NAMES[k]}
                 </a>
@@ -98,7 +98,7 @@ export async function PublicShell({
             </nav>
           ) : null}
           {org.showPoweredBy ? (
-            <a href="https://evoly.me" className="font-medium text-ink">
+            <a href="https://evoly.me" className="pub-tap font-medium text-ink">
               {t("poweredBy")}
             </a>
           ) : null}

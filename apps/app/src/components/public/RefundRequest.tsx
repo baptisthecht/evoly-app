@@ -11,6 +11,7 @@ import { Button } from "../ui/Button";
 /**
  * US-REF-01 : demande de remboursement de tout ou partie des billets, selon la politique de l'événement. RG-REF-11 : le
  * montant exact rendu est affiché avant l'envoi, frais retenus compris quand l'acheteur les supporte (RG-REF-09).
+ * RG-REF-12 : une commande gratuite n'a rien à rembourser : l'acheteur annule sa place, et les mots le disent.
  */
 export function RefundRequest({
   token,
@@ -18,6 +19,7 @@ export function RefundRequest({
   automatic,
   outOfDeadline,
   policyText,
+  free = false,
   currency = "EUR",
   optionsWithLastTicketsMinor = 0,
   fees = null,
@@ -27,6 +29,8 @@ export function RefundRequest({
   automatic: boolean;
   outOfDeadline: boolean;
   policyText: string;
+  /** Commande gratuite : des places à annuler, sans argent rendu. */
+  free?: boolean;
   currency?: string;
   /** Options non retirées, remboursées avec les derniers billets (RG-OPT-07). */
   optionsWithLastTicketsMinor?: number;
@@ -43,9 +47,11 @@ export function RefundRequest({
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<string[]>(
+  const [picked, setSelected] = useState<string[]>(
     tickets.length === 1 ? [tickets[0]!.id] : [],
   );
+  // la page se relit après chaque demande : un billet déjà parti ne compte plus dans le choix
+  const selected = picked.filter((id) => tickets.some((tk) => tk.id === id));
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,16 +64,19 @@ export function RefundRequest({
     ? refundFeesWithheld({ ...fees, grossMinor: gross })
     : 0;
   const money = (v: number) => formatMoney(v, currency, locale);
+  const title = free
+    ? t("cancelRequest", { count: tickets.length })
+    : t("refundRequest");
   if (!open)
     return (
       <div className="grid justify-items-center gap-1 text-center">
         <p className="text-sm text-ink-muted">{policyText}</p>
         <button
           type="button"
-          className="pub-link text-sm font-medium"
+          className="pub-link pub-tap text-sm font-medium"
           onClick={() => setOpen(true)}
         >
-          {t("refundRequest")}
+          {title}
         </button>
       </div>
     );
@@ -77,13 +86,13 @@ export function RefundRequest({
       aria-labelledby="refund-title"
     >
       <h2 id="refund-title" className="pub-h">
-        {t("refundRequest")}
+        {title}
       </h2>
       <p className="text-sm">
         {automatic
-          ? t("refundAutomatic")
+          ? t(free ? "cancelAutomatic" : "refundAutomatic")
           : outOfDeadline
-            ? t("refundOutOfDeadline")
+            ? t(free ? "cancelOutOfDeadline" : "refundOutOfDeadline")
             : t("refundReviewed")}
       </p>
       <fieldset className="grid gap-2">
@@ -155,10 +164,15 @@ export function RefundRequest({
             router.refresh();
           }}
         >
-          {automatic ? t("refundSubmitAuto") : t("refundSubmit")}
+          {!automatic
+            ? t("refundSubmit")
+            : free
+              ? t("cancelSubmitAuto", { count: selected.length })
+              : t("refundSubmitAuto")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-          {t("cancel")}
+          {/* « Annuler » à côté d'« Annuler 1 billet » voudrait dire deux choses */}
+          {free ? t("cancelKeep", { count: tickets.length }) : t("cancel")}
         </Button>
       </div>
     </section>

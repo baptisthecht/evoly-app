@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { useActiveInView } from "@/components/ui/useActiveInView";
 
 export interface SectionTab {
   label: string;
@@ -67,8 +68,10 @@ export function UnderlineTabs({
   label: string;
   children: ReactNode;
 }) {
+  const row = useActiveInView<HTMLElement>();
   return (
     <nav
+      ref={row}
       aria-label={label}
       // 24 px sous le titre (« .page-head », 8 + 16) ; sur téléphone (« .m-tabs »), la rangée va d'un bord à l'autre de l'écran,
       // les onglets à 20 px du bord

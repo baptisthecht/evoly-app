@@ -283,22 +283,14 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
         ?.tickets;
     expect([sold(s.at(-1)), sold(s.at(-2)), sold(s.at(-3))]).toEqual([2, 0, 1]);
 
-    // à faire : compte Mollie à relier, image manquante d'un événement en vente, brouillon oublié depuis 10 jours
+    // à faire : image manquante d'un événement en vente, lieu à préciser, brouillon oublié depuis 10 jours ; relier
+    // Mollie n'y est pas, l'avis en haut de l'accueil le dit déjà
     expect(home.todo).toEqual({
-      mollie: true,
       noCover: [{ id: s.gala.id, title: "Gala" }],
       // le brouillon daté n'a ni salle ni ville : « Lieu à préciser » dans le tableau, à compléter
       noPlace: [{ id: s.dated.id, title: "Brouillon daté" }],
       drafts: [{ id: s.stale.id, title: "Vieux brouillon", days: 10 }],
     });
-    // relié mais pas encore prêt (inscription en cours chez Mollie) : toujours à faire ; prêt : plus rien
-    const withMollie = (ready: boolean) =>
-      ({
-        ...s.ctx,
-        mollie: { ready, onboardingStatus: ready ? "COMPLETED" : "IN_REVIEW" },
-      }) as unknown as OrgContext;
-    expect((await homeOverview(withMollie(false), now)).todo.mollie).toBe(true);
-    expect((await homeOverview(withMollie(true), now)).todo.mollie).toBe(false);
   });
 
   it("indicateurs : encaissé et billets sur 30 jours avec l'écart à la période précédente, événements en vente, programmés, brouillons", async () => {

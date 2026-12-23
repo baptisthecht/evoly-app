@@ -1,5 +1,7 @@
 "use server";
 
+import { venueShort } from "@evoly/core";
+import { addressTag } from "@/lib/addressTag";
 import { safeNext } from "@/lib/safeRedirect";
 
 import { isLocale } from "@evoly/i18n";
@@ -56,6 +58,10 @@ function apiCode(e: unknown): { status: number; code: string } | null {
   return null;
 }
 
+/** Où mène le lien de confirmation, qu'il ouvre une session, qu'il ait déjà servi ou qu'il ait expiré (RG-AUTH-15). */
+const verified = (email: string, next = "/onboarding") =>
+  `/verify-email/suite?pour=${addressTag(email)}&next=${encodeURIComponent(next)}`;
+
 /** US-AUTH-01 : création de compte, puis vérification de l'adresse. */
 export async function registerAction(
   _: ActionState,
@@ -79,7 +85,7 @@ export async function registerAction(
         email: parsed.data.email,
         password: parsed.data.password,
         locale: isLocale(locale) ? locale : "fr",
-        callbackURL: "/onboarding",
+        callbackURL: verified(parsed.data.email),
       },
       headers: await headers(),
     });
@@ -126,7 +132,7 @@ export async function loginAction(
       body: {
         email: parsed.data.email,
         password: parsed.data.password,
-        callbackURL: "/",
+        callbackURL: verified(parsed.data.email, "/"),
       },
       headers: await headers(),
     });
@@ -171,7 +177,7 @@ export async function resendVerificationAction(
     if ((await hit(`verify:email:${email}`, 60 * 60)) > 3) return;
     try {
       await auth.api.sendVerificationEmail({
-        body: { email, callbackURL: "/onboarding" },
+        body: { email, callbackURL: verified(email) },
       });
     } catch (e) {
       if (!(e instanceof APIError))
@@ -346,7 +352,7 @@ export async function quickStartAction(
         email: d.email,
         password: d.password,
         locale: isLocale(locale) ? locale : "fr",
-        callbackURL: "/",
+        callbackURL: verified(d.email, "/"),
       },
       headers: await headers(),
     });
@@ -390,7 +396,7 @@ export async function quickStartAction(
       email: d.email,
       title: d.title,
       startsAtLocal: d.startsAtLocal,
-      place: [d.locationName, d.city].filter(Boolean).join(", "),
+      place: venueShort(d) ?? "",
     });
   } catch (e) {
     // compte créé mais organisation ou événement refusés (date passée, par exemple) : l'accueil reprendra la création

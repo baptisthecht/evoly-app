@@ -378,13 +378,6 @@ export interface MollieChargeback {
   reversedAt?: string | null;
 }
 
-export interface MollieBalance {
-  id: string; // bal_…
-  currency: string;
-  availableAmount: MollieAmount;
-  pendingAmount: MollieAmount;
-}
-
 export interface MollieSettlement {
   id: string; // stl_…
   reference?: string | null;

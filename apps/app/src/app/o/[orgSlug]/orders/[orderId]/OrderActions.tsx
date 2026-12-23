@@ -191,13 +191,18 @@ export function HolderForm({
   );
 }
 
-/** US-REF-03 et RG-REF-05 : choix des billets, mention des frais non restitués avant validation. */
+/**
+ * US-REF-03 et RG-REF-05 : choix des billets, mention des frais non restitués avant validation. RG-REF-12 : sur une
+ * commande gratuite, des billets à annuler, sans montant ni frais.
+ */
 export function RefundTickets({
   orgSlug,
   orderId,
   tickets,
   currency,
   title,
+  free = false,
+  optionsWithLastTicketsMinor = 0,
 }: {
   orgSlug: string;
   orderId: string;
@@ -210,11 +215,17 @@ export function RefundTickets({
     scanned: boolean;
   }>;
   currency: string;
+  /** Commande gratuite : rien n'a été payé. */
+  free?: boolean;
+  /** Options non retirées, remboursées avec les derniers billets (RG-OPT-07). */
+  optionsWithLastTicketsMinor?: number;
 }) {
   const t = useTranslations("ordersAdmin");
   const locale = useLocale() as Locale;
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [picked, setSelected] = useState<string[]>([]);
+  // la fiche se relit après chaque remboursement : un billet déjà parti ne compte plus dans le choix
+  const selected = picked.filter((id) => tickets.some((tk) => tk.id === id));
   const { state, pending, formProps } = useActionForm(
     refundTicketsAction.bind(null, orgSlug, orderId),
     null,
@@ -223,9 +234,11 @@ export function RefundTickets({
   useEffect(() => {
     if (window.location.hash === "#rembourser") setOpen(true);
   }, []);
-  const total = tickets
-    .filter((tk) => selected.includes(tk.id))
-    .reduce((n, tk) => n + tk.faceValueMinor, 0);
+  const total =
+    tickets
+      .filter((tk) => selected.includes(tk.id))
+      .reduce((n, tk) => n + tk.faceValueMinor, 0) +
+    (selected.length === tickets.length ? optionsWithLastTicketsMinor : 0);
   // maquette « Léa Martin » : le titre à gauche, « Rembourser des billets » à droite, sur une ligne
   const head = (button: ReactNode) =>
     title ? (
@@ -246,7 +259,7 @@ export function RefundTickets({
         className="justify-self-start"
         onClick={() => setOpen(true)}
       >
-        {t("refund")}
+        {t(free ? "freeCancel" : "refund")}
       </Button>,
     );
   return (
@@ -257,9 +270,11 @@ export function RefundTickets({
         {...formProps}
         onSubmit={(e) =>
           window.confirm(
-            t("confirmRefund", {
-              amount: formatMoney(total, currency, locale),
-            }),
+            free
+              ? t("freeCancelConfirm", { count: selected.length })
+              : t("confirmRefund", {
+                  amount: formatMoney(total, currency, locale),
+                }),
           )
             ? formProps.onSubmit(e)
             : e.preventDefault()
@@ -271,7 +286,7 @@ export function RefundTickets({
         <FormError state={state} />
         <fieldset className="grid gap-3">
           <legend className="mb-2 text-[0.9375rem] font-medium">
-            {t("refundWhich")}
+            {t(free ? "freeCancelWhich" : "refundWhich")}
           </legend>
           {tickets.map((tk) => (
             <label
@@ -291,13 +306,21 @@ export function RefundTickets({
                   )
                 }
               />
-              {tk.label} ·{" "}
-              {tk.faceValueMinor === 0
-                ? t("free")
-                : formatMoney(tk.faceValueMinor, currency, locale)}
-              {tk.scanned ? (
-                <span className="text-ink-soft">· {t("scanned")}</span>
-              ) : null}
+              {/* une seule ligne de texte, qui passe à la ligne entre deux mentions, jamais dans « déjà entré » */}
+              <span className="min-w-0">
+                {tk.label} ·{" "}
+                {tk.faceValueMinor === 0
+                  ? t("free")
+                  : formatMoney(tk.faceValueMinor, currency, locale)}
+                {tk.scanned ? (
+                  <>
+                    {" "}
+                    <span className="whitespace-nowrap text-ink-soft">
+                      · {t("scanned")}
+                    </span>
+                  </>
+                ) : null}
+              </span>
             </label>
           ))}
         </fieldset>
@@ -315,33 +338,44 @@ export function RefundTickets({
         <Field
           label={t("messageToBuyer")}
           htmlFor="refund-message"
-          hint={t("optional")}
+          optional={t("optional")}
         >
           <Input id="refund-message" name="message" maxLength={500} />
         </Field>
-        <p className="flex items-start gap-3 text-[0.875rem] text-ink-soft">
-          <span
-            className="mt-px shrink-0"
-            style={{ "--state-c": "var(--warning)" } as CSSProperties}
-          >
-            <Picto name="s-warn" className="size-5" />
-          </span>
-          {t("feesNotReturned")}
-        </p>
+        {free ? null : (
+          <p className="flex items-start gap-3 text-[0.875rem] text-ink-soft">
+            <span
+              className="mt-px shrink-0"
+              style={{ "--state-c": "var(--warning)" } as CSSProperties}
+            >
+              <Picto name="s-warn" className="size-5" />
+            </span>
+            {t("feesNotReturned")}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton pending={pending} variant="primary">
-            {selected.length
-              ? t("refundAmount", {
-                  amount: formatMoney(total, currency, locale),
-                })
-              : t("refundPick")}
+          {/* sans billet coché, rien à envoyer : le bouton attend, et dit quoi faire */}
+          <SubmitButton
+            pending={pending}
+            variant="primary"
+            disabled={selected.length === 0}
+          >
+            {!selected.length
+              ? t("refundPick")
+              : free
+                ? t("freeCancelSubmit", { count: selected.length })
+                : t("refundAmount", {
+                    amount: formatMoney(total, currency, locale),
+                  })}
           </SubmitButton>
           <Button
             type="button"
             variant="secondary"
+            size="lg"
             onClick={() => setOpen(false)}
           >
-            {t("cancel")}
+            {/* « Annuler » à côté d'« Annuler 1 billet » voudrait dire deux choses */}
+            {t(free ? "freeClose" : "cancel")}
           </Button>
         </div>
       </form>
@@ -354,11 +388,14 @@ export function RefundDecision({
   orderId,
   refundId,
   mode,
+  free = false,
 }: {
   orgSlug: string;
   orderId: string;
   refundId: string;
   mode: "pending" | "failed";
+  /** Commande gratuite : une annulation à accepter ou à refuser (RG-REF-12). */
+  free?: boolean;
 }) {
   const t = useTranslations("ordersAdmin");
   const [approveState, approve] = useActionState(
@@ -387,14 +424,16 @@ export function RefundDecision({
       <Field
         label={t("responseMessage")}
         htmlFor={`resp-${refundId}`}
-        hint={t("optional")}
+        optional={t("optional")}
       >
         <Input id={`resp-${refundId}`} name="message" maxLength={500} />
       </Field>
-      <p className="text-[0.875rem] text-ink-soft">{t("feesNotReturned")}</p>
+      {free ? null : (
+        <p className="text-[0.875rem] text-ink-soft">{t("feesNotReturned")}</p>
+      )}
       <div className="flex flex-wrap gap-3">
         <button formAction={approve} className={buttonClass("primary")}>
-          {t("approve")}
+          {t(free ? "freeApprove" : "approve")}
         </button>
         <button formAction={reject} className={buttonClass("secondary")}>
           {t("reject")}

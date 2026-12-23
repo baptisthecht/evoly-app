@@ -1,4 +1,4 @@
-import { can, salesPace, salesWindow } from "@evoly/core";
+import { can, salesPace, salesWindow, venueShort } from "@evoly/core";
 import { formatEventWhen, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -110,7 +110,7 @@ export default async function EventOverview({
       day: "numeric",
       month: "long",
     }).format(d);
-  const where = [event.locationName, event.city].filter(Boolean).join(", ");
+  const where = venueShort(event) ?? "";
   const pct = new Intl.NumberFormat(locale, {
     style: "percent",
     maximumFractionDigits: 0,

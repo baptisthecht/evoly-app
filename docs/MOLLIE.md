@@ -70,8 +70,8 @@ la branche `mollie`, partie de `main`, un commit par lot ; la boutique (branche 
 
 ## Finances avec Mollie (lot 5)
 
-- **Solde et versements** lus chez Mollie (solde disponible et en attente, dix derniers versements), jamais déclenchés
-  par Evoly (RG-FIN-01). Mollie indisponible ou compte à relier : la page le dit, sans rien inventer.
+- **Solde et versements** : ils se lisent dans le tableau de bord de Mollie, où mènent les Finances (US-FIN-02) ; Evoly ne
+  déclenche jamais un versement (RG-FIN-01). Depuis le 23 décembre 2026, ouvrir la page ne demande plus rien à Mollie.
 - **Rétrofacturations** : signalées par le webhook du paiement, copiées comme litiges et rattachées à la commande ;
   chaque nouvelle prévient l'organisateur (et par e-mail) ; annulée par Mollie, elle passe « gagnée ». La réponse se
   fait dans Mollie.
@@ -156,7 +156,7 @@ Tous faits (19 novembre 2026, boutique le 21 novembre) :
    QR), achat d'une revente.
 4. **Remboursements et revente** : tous les remboursements, règlement du vendeur, annulation d'un événement,
    remboursements en attente de solde.
-5. **Finances** : solde, règlements, rétrofacturations, grille d'estimation Mollie ; frais réels encore à brancher,
+5. **Finances** : lien vers Mollie, rétrofacturations, grille d'estimation Mollie ; frais réels encore à brancher,
    reversements aux lieux partenaires en pause.
 6. **Offre Pro** : abonnement Mollie (mensuel ou annuel, essai), gestion dans Evoly, factures ; abonnement pris pendant
    une période en cours sans paiement immédiat.

@@ -86,7 +86,11 @@
     },
     "REFUND_REQUESTED": {
       "title": "Reembolso solicitado para {event}",
-      "body": "Solicitud de reembolso del pedido {reference}."
+      "body": "Solicitud de reembolso del pedido {reference}.",
+      "free": {
+        "title": "Cancelación solicitada para {event}",
+        "body": "Solicitud de cancelación del pedido {reference}."
+      }
     },
     "EVENT_PUBLISHED": {
       "title": "{event} está en línea",

@@ -86,7 +86,11 @@
     },
     "REFUND_REQUESTED": {
       "title": "Refund requested for {event}",
-      "body": "Refund request for order {reference}."
+      "body": "Refund request for order {reference}.",
+      "free": {
+        "title": "Cancellation requested for {event}",
+        "body": "Cancellation request for order {reference}."
+      }
     },
     "EVENT_PUBLISHED": {
       "title": "{event} is live",

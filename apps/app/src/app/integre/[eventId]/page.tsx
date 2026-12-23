@@ -1,3 +1,4 @@
+import { venueShort, displayTitle } from "@evoly/core";
 import "@/components/public/public.css";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
@@ -37,12 +38,14 @@ export default async function EmbedModule({
     v === 0
       ? t("free")
       : formatMoney(v, e.currency, locale, { trimZeroCents: true });
-  const place = [e.locationName, e.city].filter(Boolean).join(", ");
+  const place = venueShort(e) ?? "";
   return (
     <main className="grid gap-4 bg-surface p-4 text-ink">
       <EmbedHeight />
       <header className="grid gap-1">
-        <h1 className="pub-hs break-words hyphens-auto">{e.title}</h1>
+        <h1 className="pub-hs break-words hyphens-auto">
+          {displayTitle(e.title)}
+        </h1>
         <p className="text-sm text-ink-muted">
           {formatDateTime(e.startsAt, e.timezone, locale)}
           {place ? ` · ${place}` : ""}

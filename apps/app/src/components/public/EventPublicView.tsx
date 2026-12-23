@@ -1,5 +1,12 @@
 import "./public.css";
-import { refundRuleOf, type PageSection } from "@evoly/core";
+import {
+  refundRuleOf,
+  type PageSection,
+  venueFull,
+  venueLines,
+  venueShort,
+  displayTitle,
+} from "@evoly/core";
 import {
   formatDate,
   formatEventWhen,
@@ -8,10 +15,11 @@ import {
   type Locale,
 } from "@evoly/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
-import type {
-  PublicEventData,
-  PublicOrganization,
+import type { CSSProperties, ReactNode } from "react";
+import {
+  hasPaidOrders,
+  type PublicEventData,
+  type PublicOrganization,
 } from "@/server/publicEvents";
 import type { PublicSeatMap } from "@/server/seating";
 import { publicListings } from "@/server/resale";
@@ -21,6 +29,7 @@ import { serviceFeeFor } from "@/server/plans";
 import { waitlistOfferView } from "@/server/waitlist";
 import { Picto } from "../ui/Picto";
 import { cn } from "../ui/cn";
+import { Photo } from "./Photo";
 import { TicketPicker } from "./TicketPicker";
 import { ReadMore } from "./ReadMore";
 import { RefundRuleText } from "./RefundRuleText";
@@ -89,23 +98,14 @@ export async function EventPublicView({
         ? ` - ${formatTime(end, event.timezone, locale)}`
         : ` → ${formatDate(end, event.timezone, locale)}, ${formatTime(end, event.timezone, locale)}`);
   const online = event.locationType === "ONLINE";
-  const address = [
-    event.addressLine1,
-    [event.postalCode, event.city].filter(Boolean).join("\u00a0"),
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const placeName = online
-    ? t("online")
-    : (event.locationName ?? event.city ?? address);
-  const placeLine = online
-    ? t("online")
-    : [event.locationName, event.city].filter(Boolean).join(", ") ||
-      address ||
-      null;
+  // le nom du lieu, puis ce que l'adresse y ajoute : une rue donnée comme nom n'est jamais écrite deux fois
+  const venue = venueLines(event, "\u00a0");
+  const address = venue.address;
+  const placeName = online ? t("online") : venue.name;
+  const placeLine = online ? t("online") : (venueShort(event) ?? venue.name);
   const mapsUrl =
-    !online && (event.locationName || address)
-      ? `https://www.openstreetmap.org/search?query=${encodeURIComponent([event.locationName, address].filter(Boolean).join(", "))}`
+    !online && venue.name
+      ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(venueFull(event) ?? "")}`
       : null;
   const state: "OPEN" | "NOT_STARTED" | "PAUSED" | "CLOSED" | "PREVIEW" =
     preview
@@ -165,13 +165,14 @@ export async function EventPublicView({
       : null,
   }));
   const layout = theme.layout;
+  const title = displayTitle(event.title);
   const photo = event.coverImageUrl;
   const poster = event.posterImageUrl;
   const gallery = event.galleryImageUrls ?? [];
   const faq = faqOf(event.faq);
   const socials = brandSocials(org.brand?.socialLinks);
-  const imgStyle = (url: string | null) =>
-    url ? { backgroundImage: `url(${JSON.stringify(url)})` } : undefined;
+  const photoStyle = (url: string) =>
+    ({ "--photo": `url(${JSON.stringify(url)})` }) as CSSProperties;
 
   // le nom de l'organisation sous le titre ; au téléphone, son logo devant (la barre du haut, qui le porte sur
   // ordinateur, y est masquée) : un organisateur qui a un logo le voit sur sa page. Sur l'en-tête (couleur ou photo),
@@ -192,10 +193,8 @@ export async function EventPublicView({
       : null;
   const logo = (head: boolean) =>
     !logoUrl || (head && !onHead) ? null : (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Photo
         src={logoUrl}
-        alt=""
         className={cn(
           "w-auto flex-none object-contain lg:hidden",
           head && onHead?.chip
@@ -218,7 +217,7 @@ export async function EventPublicView({
   const titleBlock = (
     <div className="grid gap-1">
       <h1 className="pub-hs min-w-0 break-words hyphens-auto [hyphenate-limit-chars:8_4_4]">
-        {event.title}
+        {title}
       </h1>
       {orgLine("text-sm text-ink-muted")}
     </div>
@@ -261,9 +260,8 @@ export async function EventPublicView({
                       "max-lg:col-span-2 max-lg:aspect-[16/10] lg:aspect-square",
                   )}
                 >
-                  <img
+                  <Photo
                     src={url}
-                    alt=""
                     loading="lazy"
                     className="size-full object-cover"
                   />
@@ -371,11 +369,14 @@ export async function EventPublicView({
     </section>
   ) : null;
 
+  // RG-REF-12 : annulé sans une commande payée, l'événement ne parle pas de remboursement
+  const refunded =
+    event.status === "CANCELLED" && (await hasPaidOrders(event.id));
   const notices = (
     <>
       {event.status === "CANCELLED" ? (
         <p className="rounded-[var(--r-md)] bg-[var(--evoly-danger-soft)] px-4 py-3 font-medium text-[var(--evoly-danger)]">
-          {t("cancelled")}
+          {t(refunded ? "cancelled" : "cancelledFree")}
         </p>
       ) : null}
       {event.status === "ENDED" ? (
@@ -393,7 +394,7 @@ export async function EventPublicView({
         <header className="pub-cover">
           <div className="flex min-h-[12.25rem] flex-col justify-end px-5 pt-10 pb-6 lg:block lg:min-h-0 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-24 lg:pb-16">
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
-              {event.title}
+              {title}
             </h1>
             {orgLine(
               "mt-3 text-sm leading-[1.5] text-white/82 lg:hidden",
@@ -405,18 +406,18 @@ export async function EventPublicView({
       {layout === "banner" && photo ? (
         <div
           aria-hidden="true"
-          className="h-[12.25rem] bg-cover bg-center lg:h-auto lg:min-h-[22rem]"
-          style={imgStyle(photo)}
+          className="pub-photo h-[12.25rem] lg:h-auto lg:min-h-[22rem]"
+          style={photoStyle(photo)}
         />
       ) : null}
       {layout === "full" && photo ? (
         <header
-          className="flex min-h-[min(24.25rem,calc(100svh-6rem))] flex-col justify-end bg-cover bg-center lg:min-h-[min(32rem,calc(100svh-4rem))]"
-          style={imgStyle(photo)}
+          className="pub-photo flex min-h-[min(24.25rem,calc(100svh-6rem))] flex-col justify-end lg:min-h-[min(32rem,calc(100svh-4rem))]"
+          style={photoStyle(photo)}
         >
           <div className="pub-veil px-5 pt-12 pb-6 text-white lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-16">
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
-              {event.title}
+              {title}
             </h1>
             {orgLine(
               "mt-3 text-sm leading-[1.5] text-white/82 lg:hidden",
@@ -426,9 +427,11 @@ export async function EventPublicView({
         </header>
       ) : null}
       {layout === "poster" && poster ? (
-        <div className="mx-5 mt-2 aspect-[4/5] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:hidden">
-          <img src={poster} alt="" className="size-full object-cover" />
-        </div>
+        <Photo
+          src={poster}
+          frame="mx-5 mt-2 aspect-[4/5] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:hidden"
+          className="size-full object-cover"
+        />
       ) : null}
 
       <div className="grid gap-6 px-5 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-12 lg:pb-16">
@@ -436,9 +439,11 @@ export async function EventPublicView({
         <div className="contents lg:grid lg:content-start lg:gap-8">
           <div className="grid gap-3 lg:flex lg:flex-wrap lg:items-start lg:gap-6">
             {layout === "poster" && poster ? (
-              <div className="hidden aspect-[4/5] max-w-80 flex-[1_1_15rem] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:block">
-                <img src={poster} alt="" className="size-full object-cover" />
-              </div>
+              <Photo
+                src={poster}
+                frame="hidden aspect-[4/5] max-w-80 flex-[1_1_15rem] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:block"
+                className="size-full object-cover"
+              />
             ) : null}
             <div className="grid gap-3 lg:min-w-0 lg:flex-[1_1_12rem] lg:gap-6">
               {titleBelow ? titleBlock : null}

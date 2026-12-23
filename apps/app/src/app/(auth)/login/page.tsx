@@ -34,9 +34,10 @@ export default async function LoginPage({
     typeof (await searchParams).next === "string"
       ? ((await searchParams).next as string)
       : null;
-  await redirectIfSignedIn();
+  const { reset, verified } = await searchParams;
+  // l'adresse confirmée peut être celle d'un autre compte que celui ouvert dans ce navigateur : on laisse le choisir
+  if (!verified) await redirectIfSignedIn();
   const t = await getTranslations("auth");
-  const { reset } = await searchParams;
   return (
     <>
       {/* maquette UIUX/appli-charte : au téléphone, le bandeau des billets, puis « Connexion » et le lien vers
@@ -61,12 +62,13 @@ export default async function LoginPage({
             </div>
             <p className="text-ink-muted max-lg:hidden">{t("loginIntro")}</p>
           </header>
-          {reset ? (
+          {/* mot de passe changé, ou adresse confirmée par un lien qui avait déjà servi (RG-AUTH-15) */}
+          {reset || verified ? (
             <p
               role="status"
               className="rounded-md bg-success-soft px-4 py-3 text-sm text-success"
             >
-              {t("resetDone")}
+              {t(reset ? "resetDone" : "verifiedLogin")}
             </p>
           ) : null}
           <SocialError error={(await searchParams).error} />

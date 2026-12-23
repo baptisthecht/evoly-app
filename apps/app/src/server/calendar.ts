@@ -1,4 +1,4 @@
-import { effectiveEnd } from "@evoly/core";
+import { effectiveEnd, venueFull } from "@evoly/core";
 import { isPrepublished, salesOpeningAt } from "@evoly/core";
 import { toLocale, type Locale } from "@evoly/i18n";
 import { db } from "@/lib/db";
@@ -33,15 +33,7 @@ export function eventIcs(
   uid: string,
 ): string {
   const location =
-    e.locationType === "ONLINE"
-      ? (e.onlineUrl ?? "")
-      : [
-          e.locationName,
-          e.addressLine1,
-          [e.postalCode, e.city].filter(Boolean).join(" "),
-        ]
-          .filter(Boolean)
-          .join(", ");
+    e.locationType === "ONLINE" ? (e.onlineUrl ?? "") : (venueFull(e) ?? "");
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

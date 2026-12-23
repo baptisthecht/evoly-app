@@ -5,6 +5,7 @@ import { ResendTickets } from "@/app/o/[orgSlug]/orders/[orderId]/OrderActions";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Card";
 import { OrderStatusBadge } from "./StatusBadges";
+import { orderStatusKey } from "./statusKey";
 import { requireOrgContext } from "@/server/context";
 import { getOrderDetail } from "@/server/ordersAdmin";
 
@@ -50,15 +51,15 @@ export async function OrderHeader({
           <span className="tabular-nums">{order.reference}</span>
         </p>
       }
-      title={`${order.buyerFirstName} ${order.buyerLastName}`}
+      title={
+        `${order.buyerFirstName} ${order.buyerLastName}`.trim() ||
+        order.buyerEmail ||
+        t("onsiteSale") // nom et adresse facultatifs à la caisse (RG-POS-05)
+      }
       badge={
         <span className="inline-flex flex-wrap items-center gap-1.5">
           <OrderStatusBadge status={order.status}>
-            {t(
-              order.status === "PAID" && order.totalMinor === 0
-                ? "status_CONFIRMED"
-                : `status_${order.status}`,
-            )}
+            {t(orderStatusKey(order))}
           </OrderStatusBadge>
           {/* RG-BLK-03 : nom identique à celui d'une personne bloquée (alerte, la commande est passée) */}
           {order.flaggedAt ? (
@@ -74,7 +75,10 @@ export async function OrderHeader({
             event: order.event.title,
             date,
             time: formatTime(order.createdAt, tz, locale),
-            amount: formatMoney(order.totalMinor, order.currency, locale),
+            amount:
+              order.totalMinor === 0
+                ? t("free").toLocaleLowerCase(INTL_LOCALE[locale])
+                : formatMoney(order.totalMinor, order.currency, locale),
           })}
           {order.source === "RESALE"
             ? `, ${t("fromResale")}`
@@ -84,7 +88,9 @@ export async function OrderHeader({
         </p>
       }
       actions={
-        order.status === "PAID" || order.status === "PARTIALLY_REFUNDED" ? (
+        // sans adresse (vente sur place), rien à renvoyer
+        order.buyerEmail &&
+        (order.status === "PAID" || order.status === "PARTIALLY_REFUNDED") ? (
           <ResendTickets orgSlug={ctx.organization.slug} orderId={order.id} />
         ) : null
       }

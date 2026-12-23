@@ -1,4 +1,4 @@
-import { effectiveEnd } from "@evoly/core";
+import { effectiveEnd, venueShort } from "@evoly/core";
 import type { Metadata } from "next";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import { eventOgImageUrl } from "@/server/seo";
@@ -61,7 +61,7 @@ export async function eventMetadata(
   const indexable = e.visibility === "PUBLIC";
   // titre : quoi, quand, où (ce que l'on cherche et ce qui donne envie de cliquer) ; description composée à défaut de résumé
   const date = formatDateTime(e.startsAt, e.timezone, locale, "short");
-  const place = [e.locationName, e.city].filter(Boolean).join(", ");
+  const place = venueShort(e) ?? "";
   const min = data.ticketTypes.length
     ? Math.min(...data.ticketTypes.map((tt) => tt.priceMinor))
     : null;

@@ -12,7 +12,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { buttonClass } from "../ui/Button";
 import { cn } from "../ui/cn";
 import { Picto, type PictoName } from "../ui/Picto";
 import { NavGlyph } from "./SideNav";
@@ -21,8 +20,11 @@ import { activeTab, type TabBarSection, type TabBarTab } from "./tabBarItems";
 /** Durée de la glissade de la feuille « Plus » (ouverture et fermeture). */
 const SLIDE_MS = 260;
 
-/** Sélecteur d'organisation et compte : en haut de la feuille « Plus » (fournis par la coquille). */
-export const TabBarExtras = createContext<ReactNode>(null);
+/** Ce que la coquille ajoute à la feuille « Plus » : le sélecteur d'organisation en haut, le compte en bas. */
+export const TabBarExtras = createContext<{
+  top: ReactNode;
+  bottom: ReactNode;
+} | null>(null);
 
 /**
  * Barre d'onglets du téléphone (nouvelle charte, UIUX/appli-charte « .m-tabbar ») : Accueil, Événements, Commandes,
@@ -188,7 +190,7 @@ export function TabBar({
             ref={sheetRef}
             role="dialog"
             aria-modal="true"
-            aria-label={t("tabBarMoreTitle")}
+            aria-label={t("tabBarMore")}
             className="evoly-corner relative max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] bg-surface px-5 text-ink"
             style={{
               paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.5rem)",
@@ -209,10 +211,10 @@ export function TabBar({
                 className="mx-auto block h-1.5 w-10 rounded-full bg-line-strong"
               />
               <p className="px-1 pt-4 font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em]">
-                {t("tabBarMoreTitle")}
+                {t("tabBarMore")}
               </p>
             </div>
-            {extras ? <div className="grid gap-2 pb-2">{extras}</div> : null}
+            {extras?.top}
             {/* nouvelle charte (« .m-plus ») : les autres pages par groupes, en lignes de 48 px comme la barre latérale */}
             <div className="grid gap-6 pt-4">
               {more.map((section) => (
@@ -251,14 +253,17 @@ export function TabBar({
                   </ul>
                 </div>
               ))}
+              {/* le compte, après les pages (maquette « Plus ») ; la feuille se ferme par sa poignée, le fond ou Échap */}
+              {extras?.bottom}
+              {/* au lecteur d'écran et au clavier, la fenêtre a son propre bouton : la poignée ne se nomme pas */}
+              <button
+                type="button"
+                onClick={close}
+                className="sr-only focus-visible:not-sr-only focus-visible:min-h-11 focus-visible:px-3 focus-visible:text-left focus-visible:text-[0.9375rem] focus-visible:font-medium"
+              >
+                {t("tabBarClose")}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={close}
-              className={buttonClass("secondary", "md", "mt-6 w-full")}
-            >
-              {t("tabBarClose")}
-            </button>
           </div>
         </div>
       ) : null}

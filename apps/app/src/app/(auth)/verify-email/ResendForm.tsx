@@ -2,15 +2,30 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { SubmitButton } from "@/components/forms";
+import { SubmitButton, useFieldError } from "@/components/forms";
+import { Field, Input } from "@/components/ui/Field";
 import { resendVerificationAction } from "../actions";
 
+/** « Renvoyer l'e-mail » ; sans adresse connue (lien expiré ouvert depuis la messagerie), elle est demandée. */
 export function ResendForm({ email }: { email: string }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(resendVerificationAction, null);
+  const error = useFieldError(state);
   return (
     <form action={action} className="grid gap-3">
-      <input type="hidden" name="email" value={email} />
+      {email ? (
+        <input type="hidden" name="email" value={email} />
+      ) : (
+        <Field label={t("email")} htmlFor="email" error={error("email")}>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </Field>
+      )}
       {state?.ok ? (
         <p
           role="status"

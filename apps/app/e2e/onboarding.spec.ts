@@ -22,7 +22,59 @@ test("inscription, confirmation, onboarding et tableau de bord", async ({
   await expect(
     page.getByText("Aucun événement pour l’instant", { exact: true }),
   ).toBeVisible();
+  // RG-UI-03 : une adresse inconnue répond 404 avec une page en français ; dans l'espace, la navigation reste
   expect((await page.goto("/o/organisation-inexistante"))?.status()).toBe(404);
+  const inconnue = page.getByRole("heading", {
+    name: "Cette page n’existe pas",
+  });
+  await expect(inconnue).toBeVisible();
+  expect((await page.goto(`/o/${slug}/orders/inconnue`))?.status()).toBe(404);
+  await expect(inconnue).toBeVisible();
+  await page.getByRole("link", { name: "Aller à l’accueil" }).click();
+  await page.waitForURL(`/o/${slug}`);
+});
+
+test("lien de confirmation déjà ouvert, puis abîmé : la personne sait quoi faire (RG-AUTH-15)", async ({
+  page,
+  browser,
+}) => {
+  const email = `orga${run()}@exemple.be`;
+  await page.goto("/register");
+  await page.getByLabel("Votre nom").fill("Camille Dupont");
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill("Motdepasse-2026!");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.waitForURL(/\/verify-email\?email=/);
+  const link = firstLink((await lastEmail(email, "account.verify_email")).text);
+
+  // l'antivirus de la messagerie ouvre le lien avant la personne : l'adresse est confirmée, sa session n'est pas ouverte
+  const antivirus = await browser.newContext();
+  await (await antivirus.newPage()).goto(link);
+  await antivirus.close();
+  await page.goto(link);
+  await page.waitForURL(/\/login\?verified=1/);
+  await expect(
+    page.getByText(
+      "Votre adresse est confirmée. Connectez-vous pour continuer.",
+    ),
+  ).toBeVisible();
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill("Motdepasse-2026!");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL(/\/onboarding/);
+
+  // un lien abîmé ou expiré : la demande d'un nouveau, avec l'adresse à saisir
+  await page.context().clearCookies();
+  await page.goto(link.replace(/token=[^&]+/, "token=abime"));
+  await page.waitForURL(/\/verify-email\?error=1/);
+  await expect(
+    page.getByText("Ce lien n’est plus valable. Demandez-en un nouveau", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByRole("button", { name: "Renvoyer le lien" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
 });
 
 test("adresse réservée et conditions obligatoires", async ({ page }) => {
@@ -123,11 +175,9 @@ test("barre d'onglets du tableau de bord sur téléphone", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Plus" }).click();
   await page
-    .getByRole("dialog", { name: "Autres pages" })
+    .getByRole("dialog", { name: "Plus" })
     .getByRole("link", { name: "Paramètres" })
     .click();
   await page.waitForURL(`/o/${slug}/settings`);
-  await expect(page.getByRole("dialog", { name: "Autres pages" })).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole("dialog", { name: "Plus" })).toHaveCount(0);
 });

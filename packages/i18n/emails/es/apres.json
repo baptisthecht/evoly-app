@@ -43,13 +43,16 @@
       "subject": "Tu solicitud de reembolso para {event}",
       "preheader": "Tus entradas siguen siendo válidas.",
       "title": "Tu solicitud de reembolso",
-      "body": "El organizador no ha aceptado tu solicitud de reembolso. Tus entradas siguen siendo válidas."
+      "body": "El organizador no ha aceptado tu solicitud de reembolso. Tus entradas siguen siendo válidas.",
+      "freeSubject": "Tu solicitud de cancelación para {event}",
+      "freeTitle": "Tu solicitud de cancelación",
+      "freeBody": "El organizador no ha aceptado tu solicitud de cancelación. Tus entradas siguen siendo válidas."
     },
     "cancelled": {
       "subject": "Evento cancelado: {event}",
-      "preheader": "{count, plural, one {Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada.} other {Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada.}}",
+      "preheader": "{count, plural, =0 {Se te reembolsa el precio de tus opciones, sin que tengas que hacer nada.} one {Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada.} other {Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada.}}",
       "title": "Evento cancelado",
-      "body": "{count, plural, one {El organizador ha cancelado el evento. Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.} other {El organizador ha cancelado el evento. Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.}}",
+      "body": "{count, plural, =0 {El organizador ha cancelado el evento. Se te reembolsa el precio de tus opciones, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.} one {El organizador ha cancelado el evento. Se te reembolsa el precio de tu entrada, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.} other {El organizador ha cancelado el evento. Se te reembolsa el precio de tus entradas, sin que tengas que hacer nada: {amount} en tu método de pago original, en unos días según tu banco.}}",
       "freePreheader": "{count, plural, one {Tu entrada ya no es válida.} other {Tus entradas ya no son válidas.}}",
       "freeBody": "{count, plural, one {El organizador ha cancelado el evento. Tu entrada ya no es válida.} other {El organizador ha cancelado el evento. Tus entradas ya no son válidas.}}"
     }

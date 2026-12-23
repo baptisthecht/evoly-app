@@ -86,7 +86,11 @@
     },
     "REFUND_REQUESTED": {
       "title": "Erstattung für {event} beantragt",
-      "body": "Erstattungsantrag für die Bestellung {reference}."
+      "body": "Erstattungsantrag für die Bestellung {reference}.",
+      "free": {
+        "title": "Stornierung für {event} beantragt",
+        "body": "Stornierungsantrag für die Bestellung {reference}."
+      }
     },
     "EVENT_PUBLISHED": {
       "title": "{event} ist online",

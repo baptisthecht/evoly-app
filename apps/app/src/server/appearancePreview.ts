@@ -1,3 +1,4 @@
+import { displayTitle, venueFull } from "@evoly/core";
 import "server-only";
 import {
   MESSAGES,
@@ -277,16 +278,7 @@ export async function appearancePreview(
       eventColor: draft.event?.accentColor ?? draft.event?.primaryColor ?? null,
       image,
       when: formatEventWhen(startsAt, timezone, locale),
-      where:
-        venue.locationType === "ONLINE"
-          ? null
-          : [
-              venue.locationName,
-              venue.addressLine1,
-              [venue.postalCode, venue.city].filter(Boolean).join(" "),
-            ]
-              .filter(Boolean)
-              .join(", ") || null,
+      where: venue.locationType === "ONLINE" ? null : venueFull(venue),
       online: e && e.locationType !== "PHYSICAL" ? e.onlineUrl : null,
       lines: [{ name: tier.name, quantity: 2 }],
       total: paid ? formatMoney(2 * tier.priceMinor, currency, locale) : null,
@@ -338,7 +330,7 @@ export async function appearancePreview(
           locale,
           brand: await pdfBrand(input, ctx.organization.name),
           event: {
-            title,
+            title: displayTitle(title),
             startsAt,
             timezone,
             doorsOpenAt: e?.doorsOpenAt ?? null,

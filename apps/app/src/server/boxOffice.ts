@@ -7,6 +7,7 @@ import { finalizeOrder, reserveOrder } from "./checkout";
 import type { OrgContext } from "./context";
 import { findEvent } from "./events";
 import { afterOrderPaid } from "./orders";
+import { gateLabel } from "./scanner";
 import { organizationPublicUrl } from "./urls";
 import { csvSafe } from "@/lib/csv";
 
@@ -18,6 +19,7 @@ export type SellingLink = {
   id: string;
   eventId: string;
   label: string;
+  createdById: string;
   canSell: boolean;
   checkOnly: boolean;
 };
@@ -41,6 +43,7 @@ async function markEntered(
     where: { orderId, status: "VALID" },
     select: { id: true },
   });
+  const gate = await gateLabel(link);
   await db.$transaction([
     db.ticket.updateMany({
       where: { orderId, status: "VALID" },
@@ -53,6 +56,7 @@ async function markEntered(
         scannerLinkId: link.id,
         result: "VALID" as const,
         method: "LIST" as const,
+        gate,
         deviceId: deviceId ?? null,
         scannedAt: now,
       })),

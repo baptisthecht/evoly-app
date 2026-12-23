@@ -203,12 +203,7 @@ describe("scanner : bar et options sans réseau (RG-OPT-05)", () => {
     const redeem = () => screen.getByRole("button", { name: s.barRedeem });
     for (let i = 0; i < 3; i++)
       await act(async () => void fireEvent.click(redeem()));
-    expect(
-      screen.getByText(
-        (c) =>
-          c === s.barLeft!.replace("{left}", "0").replace("{quantity}", "2"),
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("0 sur 2 restant")).toBeTruthy();
     expect(
       screen.getByText((c) => c.includes("2") && /attente/.test(c)),
     ).toBeTruthy(); // deux retraits en attente, pas trois

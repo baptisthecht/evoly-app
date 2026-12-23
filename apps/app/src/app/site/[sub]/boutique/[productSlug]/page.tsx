@@ -50,7 +50,7 @@ export default async function ProductPage({ params }: Props) {
     <PublicShell org={org} homeHref="/">
       <div className="grid gap-6 px-5 pt-6 pb-16 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/boutique" className="pub-link text-sm">
+          <Link href="/boutique" className="pub-link pub-tap text-sm">
             {t("backToShop")}
           </Link>
           <CartLink organizationId={org.id} />

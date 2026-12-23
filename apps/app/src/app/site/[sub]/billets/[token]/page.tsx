@@ -23,6 +23,8 @@ import {
   checkRefundRequest,
   estimateBankFee,
   optionLineName,
+  venueShort,
+  displayTitle,
 } from "@evoly/core";
 import { resaleQuote, resaleShortUrl } from "@/server/resale";
 import { db } from "@/lib/db";
@@ -109,12 +111,7 @@ export default async function BuyerTicketsPage({
     ? `${organizationPublicUrl(org.subdomain ?? org.slug)}/${e.slug}?amis=${friendCode}`
     : null;
   const eventHref = `/${e.slug}`;
-  const place =
-    e.locationType === "ONLINE"
-      ? null
-      : [e.locationName, [e.postalCode, e.city].filter(Boolean).join("\u00a0")]
-          .filter(Boolean)
-          .join(", ");
+  const place = e.locationType === "ONLINE" ? null : venueShort(e);
   const qrs =
     order.status === "PAID" || order.status === "PARTIALLY_REFUNDED"
       ? await Promise.all(
@@ -222,6 +219,10 @@ export default async function BuyerTicketsPage({
     order.holdExpiresAt > new Date();
 
   const paid = order.status === "PAID" || order.status === "PARTIALLY_REFUNDED";
+  // RG-REF-12 : rien n'a été payé : une place s'annule, elle ne se rembourse pas
+  const free = order.totalMinor === 0;
+  const stateKey =
+    free && order.status === "REFUNDED" ? "FREE_CANCELLED" : order.status;
   const listed = (ticketId: string) =>
     openListings.some((l) => l.ticketId === ticketId);
   // la date et le lieu sur chaque billet, écrits comme sur la page de vente
@@ -332,7 +333,11 @@ export default async function BuyerTicketsPage({
                   // sans QR code : billet remboursé, revendu, annulé ou en revente
                   const blocked =
                     tk.status === "REFUNDED"
-                      ? t("ticketStatus_REFUNDED")
+                      ? t(
+                          free
+                            ? "ticketStatus_CANCELLED"
+                            : "ticketStatus_REFUNDED",
+                        )
                       : tk.status === "VOID"
                         ? t(
                             tk.voidReason === "RESOLD"
@@ -356,7 +361,7 @@ export default async function BuyerTicketsPage({
                           {" · "}
                           {tk.ticketType.name}
                         </p>
-                        <p className="pub-h">{e.title}</p>
+                        <p className="pub-h">{displayTitle(e.title)}</p>
                         <p className="text-sm text-ink-muted">
                           {place ? `${when} · ${place}` : when}
                         </p>
@@ -504,7 +509,16 @@ export default async function BuyerTicketsPage({
                     className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3 text-sm [corner-shape:var(--corner)]"
                   >
                     <p className="font-medium">
-                      {t(`refundState_${r.status}`, { count: r.items.length })}
+                      {free
+                        ? t(
+                            r.status === "REQUESTED" || r.status === "REJECTED"
+                              ? `cancelState_${r.status}`
+                              : "cancelState_DONE",
+                            { count: r.items.length },
+                          )
+                        : t(`refundState_${r.status}`, {
+                            count: r.items.length,
+                          })}
                     </p>
                     {r.responseMessage ? (
                       <p className="text-ink-muted">
@@ -520,7 +534,7 @@ export default async function BuyerTicketsPage({
                 token={token}
                 tickets={refundableTickets.map((tk) => ({
                   id: tk.id,
-                  label: `${tk.ticketType.name} · ${tk.shortCode}`,
+                  label: `${tk.ticketType.name} · ${groupCode(tk.shortCode)}`,
                   faceValueMinor: tk.faceValueMinor,
                 }))}
                 currency={order.currency}
@@ -533,10 +547,13 @@ export default async function BuyerTicketsPage({
                     e.refundPolicy === "UNTIL_DEADLINE")
                 }
                 outOfDeadline={refundCheck.outOfDeadline}
+                free={free}
                 policyText={t(
-                  refundCheck.reason === "EVENT_CHANGED"
-                    ? "policy_EVENT_CHANGED"
-                    : `policy_${e.refundPolicy}`,
+                  `${free ? "cancelPolicy" : "policy"}_${
+                    refundCheck.reason === "EVENT_CHANGED"
+                      ? "EVENT_CHANGED"
+                      : e.refundPolicy
+                  }`,
                 )}
               />
             ) : null}
@@ -554,16 +571,15 @@ export default async function BuyerTicketsPage({
                 </p>
               ) : null}
               <p>
-                {t("paidTotal", {
-                  total:
-                    order.totalMinor === 0
-                      ? t("free")
-                      : formatMoney(
-                          order.totalMinor + order.serviceFeeMinor,
-                          order.currency,
-                          locale,
-                        ),
-                })}
+                {free
+                  ? t("totalFree")
+                  : t("paidTotal", {
+                      total: formatMoney(
+                        order.totalMinor + order.serviceFeeMinor,
+                        order.currency,
+                        locale,
+                      ),
+                    })}
               </p>
               {feeReceipt ? (
                 <p className="text-xs">
@@ -601,7 +617,7 @@ export default async function BuyerTicketsPage({
                           : "expiredTitle"
                     : e.status === "CANCELLED"
                       ? "status_EVENT_CANCELLED"
-                      : `status_${order.status}`,
+                      : `status_${stateKey}`,
                 )}
               </h1>
               <p className="text-ink-muted">
@@ -616,7 +632,7 @@ export default async function BuyerTicketsPage({
                           : "expiredBody"
                     : e.status === "CANCELLED"
                       ? "statusBody_EVENT_CANCELLED"
-                      : `statusBody_${order.status}`,
+                      : `statusBody_${stateKey}`,
                 )}
               </p>
             </div>
@@ -646,7 +662,7 @@ export default async function BuyerTicketsPage({
         <p className="text-center text-sm">
           <a
             href={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/mon-espace`}
-            className="pub-link font-medium"
+            className="pub-link pub-tap font-medium"
           >
             {t("allMyTickets")}
           </a>

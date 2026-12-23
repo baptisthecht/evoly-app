@@ -23,7 +23,13 @@ export function GET() {
   const js = `/* Evoly : application installable, sans cache de pages ; page « hors ligne » sans réseau. */
 const TEXTS = ${JSON.stringify(texts)};
 const COLORS = ${JSON.stringify({ creme: charte.blanc, charbon: charte.encre, rose: charte.roseVif })};
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  // les adresses de l'API (lien de confirmation, retour de Google) vont droit au réseau : le navigateur n'attend pas ce
+  // fichier pour les ouvrir, et ne les demande jamais deux fois
+  if (event.addRoutes)
+    event.waitUntil(event.addRoutes([{ condition: { urlPattern: new URLPattern({ pathname: "/api/*" }) }, source: "network" }]).catch(() => undefined));
+});
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function offline() {

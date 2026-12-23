@@ -95,9 +95,9 @@ test("vestiaire acheté seul : option vendable sans billet, panier sans billet, 
   await bar.getByRole("button", { name: "Bar et options" }).click();
   await bar.getByLabel("Code court").fill(passCode);
   await bar.getByRole("button", { name: "Valider" }).click();
-  await expect(bar.getByText("1 sur 1 restant(s)")).toBeVisible();
+  await expect(bar.getByText("1 sur 1 restant")).toBeVisible();
   await bar.getByRole("button", { name: "Retirer 1" }).click();
-  await expect(bar.getByText("0 sur 1 restant(s)")).toBeVisible();
+  await expect(bar.getByText("0 sur 1 restant")).toBeVisible();
   await expect
     .poll(() =>
       sql(`select redeemed from "OrderOption" where "orderId" = '${orderId}'`),

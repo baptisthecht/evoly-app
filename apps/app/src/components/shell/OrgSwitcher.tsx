@@ -100,7 +100,8 @@ export async function OrgSwitcher({
             <span className="block [overflow-wrap:anywhere]">
               {currentName}
             </span>
-            {/* sous le nom : l'offre Partenaire, sinon « Organisation » (la maquette) */}
+            {/* sous le nom : l'offre Partenaire, sinon « Organisation », et au téléphone « Changer d'organisation » (les
+                deux maquettes) */}
             <small
               className={
                 plan?.offered
@@ -108,7 +109,9 @@ export async function OrgSwitcher({
                   : "block truncate text-[0.8125rem] font-normal text-ink-soft"
               }
             >
-              {plan ? plan.text : t("organization")}
+              {plan
+                ? plan.text
+                : t(account ? "organization" : "switchOrganization")}
             </small>
           </span>
           {/* le nombre de notifications est dans le menu (maquette : le nom seul, en entier) ; ici pour les lecteurs

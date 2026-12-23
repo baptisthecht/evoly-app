@@ -83,7 +83,7 @@ export default async function ParticipantSpace({
                   {o.cancelled
                     ? t("cancelled")
                     : o.refunded
-                      ? t("refunded")
+                      ? t(o.free ? "freeCancelled" : "refunded")
                       : t("tickets", { count: o.tickets })}{" "}
                   · {o.reference}
                 </span>

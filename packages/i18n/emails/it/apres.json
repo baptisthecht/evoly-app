@@ -43,13 +43,16 @@
       "subject": "La tua richiesta di rimborso per {event}",
       "preheader": "I tuoi biglietti restano validi.",
       "title": "La tua richiesta di rimborso",
-      "body": "L’organizzatore non ha accettato la tua richiesta di rimborso. I tuoi biglietti restano validi."
+      "body": "L’organizzatore non ha accettato la tua richiesta di rimborso. I tuoi biglietti restano validi.",
+      "freeSubject": "La tua richiesta di annullamento per {event}",
+      "freeTitle": "La tua richiesta di annullamento",
+      "freeBody": "L’organizzatore non ha accettato la tua richiesta di annullamento. I tuoi biglietti restano validi."
     },
     "cancelled": {
       "subject": "Evento annullato: {event}",
-      "preheader": "{count, plural, one {Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla.} other {Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla.}}",
+      "preheader": "{count, plural, =0 {Il prezzo delle tue opzioni ti viene rimborsato, senza dover fare nulla.} one {Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla.} other {Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla.}}",
       "title": "Evento annullato",
-      "body": "{count, plural, one {L’organizzatore ha annullato l’evento. Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.} other {L’organizzatore ha annullato l’evento. Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.}}",
+      "body": "{count, plural, =0 {L’organizzatore ha annullato l’evento. Il prezzo delle tue opzioni ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.} one {L’organizzatore ha annullato l’evento. Il prezzo del tuo biglietto ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.} other {L’organizzatore ha annullato l’evento. Il prezzo dei tuoi biglietti ti viene rimborsato, senza dover fare nulla: {amount} sul metodo di pagamento originale, entro qualche giorno a seconda della banca.}}",
       "freePreheader": "{count, plural, one {Il tuo biglietto non è più valido.} other {I tuoi biglietti non sono più validi.}}",
       "freeBody": "{count, plural, one {L’organizzatore ha annullato l’evento. Il tuo biglietto non è più valido.} other {L’organizzatore ha annullato l’evento. I tuoi biglietti non sono più validi.}}"
     }

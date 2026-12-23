@@ -36,7 +36,7 @@ export function HolderEditor({
         {showName && name ? <p className="font-medium">{name}</p> : null}
         <button
           type="button"
-          className="pub-link font-medium"
+          className="pub-link pub-tap font-medium"
           onClick={() => setEditing(true)}
         >
           {name || !showName ? t("changeHolder") : t("addHolder")}

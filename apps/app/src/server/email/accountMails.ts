@@ -208,7 +208,13 @@ export type Notice =
   /** Mollie demande des informations ; `disconnected` : le compte n'est plus relié à Evoly. */
   | { type: "MOLLIE_ACTION_REQUIRED"; disconnected?: boolean }
   | { type: "DISPUTE_OPENED" | "PAYOUT_FAILED"; amount: Money }
-  | { type: "REFUND_REQUESTED"; event: string; reference: string }
+  /** `free` : une commande gratuite, dont on annule des places, sans rien rembourser. */
+  | {
+      type: "REFUND_REQUESTED";
+      event: string;
+      reference: string;
+      free?: boolean;
+    }
   | { type: "EVENT_PUBLISHED"; event: string }
   /** `buyer` : le prénom et le nom de l'acheteur. */
   | {
@@ -240,7 +246,7 @@ function noticeCopy(
       };
     case "REFUND_REQUESTED":
       return {
-        ...keys(),
+        ...keys(n.free ? `${base}.free` : base),
         values: { event: bind(n.event), reference: n.reference },
       };
     case "EVENT_PUBLISHED":

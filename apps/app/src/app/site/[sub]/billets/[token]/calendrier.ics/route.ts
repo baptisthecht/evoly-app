@@ -1,4 +1,4 @@
-import { effectiveEnd } from "@evoly/core";
+import { effectiveEnd, venueFull } from "@evoly/core";
 import { db } from "@/lib/db";
 import { findOrderIdByToken } from "@/server/checkout";
 import { assertSiteRequest } from "@/server/siteGuard";
@@ -34,15 +34,7 @@ export async function GET(
     return new Response("Introuvable", { status: 404 });
   const e = order.event;
   const location =
-    e.locationType === "ONLINE"
-      ? (e.onlineUrl ?? "")
-      : [
-          e.locationName,
-          e.addressLine1,
-          [e.postalCode, e.city].filter(Boolean).join(" "),
-        ]
-          .filter(Boolean)
-          .join(", ");
+    e.locationType === "ONLINE" ? (e.onlineUrl ?? "") : (venueFull(e) ?? "");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

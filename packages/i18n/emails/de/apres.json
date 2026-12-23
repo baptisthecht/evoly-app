@@ -43,13 +43,16 @@
       "subject": "Ihre Erstattungsanfrage für {event}",
       "preheader": "Ihre Tickets bleiben gültig.",
       "title": "Ihre Erstattungsanfrage",
-      "body": "Der Veranstalter hat Ihre Erstattungsanfrage nicht angenommen. Ihre Tickets bleiben gültig."
+      "body": "Der Veranstalter hat Ihre Erstattungsanfrage nicht angenommen. Ihre Tickets bleiben gültig.",
+      "freeSubject": "Ihre Stornierungsanfrage für {event}",
+      "freeTitle": "Ihre Stornierungsanfrage",
+      "freeBody": "Der Veranstalter hat Ihre Stornierungsanfrage nicht angenommen. Ihre Tickets bleiben gültig."
     },
     "cancelled": {
       "subject": "Veranstaltung abgesagt: {event}",
-      "preheader": "{count, plural, one {Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.} other {Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.}}",
+      "preheader": "{count, plural, =0 {Der Preis Ihrer Optionen wird Ihnen erstattet, ohne dass Sie etwas tun müssen.} one {Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.} other {Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen.}}",
       "title": "Veranstaltung abgesagt",
-      "body": "{count, plural, one {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.} other {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.}}",
+      "body": "{count, plural, =0 {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihrer Optionen wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.} one {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihres Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.} other {Der Veranstalter hat die Veranstaltung abgesagt. Der Preis Ihrer Tickets wird Ihnen erstattet, ohne dass Sie etwas tun müssen: {amount} auf Ihr ursprüngliches Zahlungsmittel, je nach Bank innerhalb einiger Tage.}}",
       "freePreheader": "{count, plural, one {Ihr Ticket ist nicht mehr gültig.} other {Ihre Tickets sind nicht mehr gültig.}}",
       "freeBody": "{count, plural, one {Der Veranstalter hat die Veranstaltung abgesagt. Ihr Ticket ist nicht mehr gültig.} other {Der Veranstalter hat die Veranstaltung abgesagt. Ihre Tickets sind nicht mehr gültig.}}"
     }

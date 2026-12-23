@@ -1,3 +1,4 @@
+import { venueShort } from "@evoly/core";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
@@ -151,10 +152,12 @@ export async function participantOverview(email: string, now = new Date()) {
     title: o.event.title,
     startsAt: o.event.startsAt,
     timezone: o.event.timezone,
-    place: [o.event.locationName, o.event.city].filter(Boolean).join(", "),
+    place: venueShort(o.event) ?? "",
     organization: o.organization.name,
     cancelled: o.event.status === "CANCELLED",
     refunded: o.status === "REFUNDED",
+    /** RG-REF-12 : rien n'a été payé, la commande est annulée, pas remboursée. */
+    free: o.totalMinor === 0,
     tickets: o._count.tickets,
     url: ticketsUrl(o.organization, o.id, o.accessTokenVersion),
   }));

@@ -281,19 +281,22 @@ n'apparaissent que si `AUTH_GOOGLE_ID` et `AUTH_GOOGLE_SECRET` sont définis. Co
 Le bouton « Continuer avec Apple » n'apparaît que si `AUTH_APPLE_ID` et `AUTH_APPLE_SECRET` sont définis. Compte Apple Developer de l'équipe (le même que pour Apple Wallet), dans Certificates, Identifiers & Profiles.
 
 1. **App ID** : Identifiers → App IDs, créer (ou reprendre) `me.evoly.app` et cocher « Sign in with Apple » (« Enable as a primary App ID »).
-2. **Services ID** : Identifiers → Services IDs, créer `me.evoly.app.signin` : c'est `AUTH_APPLE_ID`. Cocher « Sign in with Apple », puis « Configure » : App ID principal `me.evoly.app`, domaine `app.evoly.me`, URL de retour `https://app.evoly.me/api/auth/callback/apple`.
+2. **Services ID** : Identifiers → Services IDs, créer `me.evoly.app.signin` : c'est `AUTH_APPLE_ID`. Cocher « Sign in with Apple », puis « Configure » : App ID principal `me.evoly.app`, domaine `app.evoly.me`, URL de retour `https://app.evoly.me/api/auth/callback/apple` ; « Done », « Continue », « Save ».
 3. **Clé** : Keys, créer une clé « Sign in with Apple » rattachée à `me.evoly.app`, noter son Key ID et télécharger `AuthKey_<Key ID>.p8` (téléchargeable une seule fois). La ranger dans le gestionnaire de mots de passe, jamais sur le serveur ni dans le dépôt.
 4. **Secret** : Apple n'accepte pas de mot de passe fixe, mais un jeton signé avec cette clé, valable 6 mois au plus. Sur un poste de confiance :
 
    ```
    node ops/apple-client-secret.mjs --team-id <Team ID> --key-id <Key ID> \
-     --services-id me.evoly.app.signin --key AuthKey_<Key ID>.p8
+     --services-id me.evoly.app.signin --key AuthKey_<Key ID>.p8 --copier
    ```
 
-   Le script affiche `AUTH_APPLE_SECRET=…` et sa date d'expiration (180 jours).
+   Le script demande d'abord à Apple s'il reconnaît ce secret, puis met les deux lignes du `.env` dans le presse-papiers
+   du Mac, sans les afficher, et donne leur date d'expiration (180 jours). Sans `--copier`, il affiche
+   `AUTH_APPLE_SECRET=…`.
 
-5. **Serveur** : dans `.env`, `AUTH_APPLE_ID=me.evoly.app.signin` et `AUTH_APPLE_SECRET=<jeton>`, puis `ops/deploy.sh`. Apple renvoie la connexion par un formulaire envoyé depuis `https://appleid.apple.com` : l'app ajoute cette origine à ses origines de confiance dès que `AUTH_APPLE_ID` est défini (sinon la connexion échoue au retour).
-6. **Adresses masquées** (« Masquer mon adresse e-mail ») : Apple ne relaie vers ces adresses (`…@privaterelay.appleid.com`) que les e-mails des domaines déclarés. Dans Services → « Sign in with Apple for Email Communication » → « Configure », déclarer le domaine `evoly.me` et l'adresse d'expédition `no-reply@evoly.me` (`EMAIL_FROM_DOMAIN`) ; le SPF de Resend, déjà en place, est vérifié par Apple. Sans cela, les e-mails d'Evoly (vérification de l'adresse, mot de passe oublié, billets) n'arrivent pas à ces utilisateurs.
+5. **Serveur** : dans `/opt/evoly`, `sed -i '/^AUTH_APPLE_/d' .env && echo >> .env && cat >> .env`, coller les deux lignes
+   (`AUTH_APPLE_ID=me.evoly.app.signin` et `AUTH_APPLE_SECRET=<jeton>`), Entrée, Ctrl + D, puis `ops/deploy.sh`. Apple renvoie la connexion par un formulaire envoyé depuis `https://appleid.apple.com` : l'app ajoute cette origine à ses origines de confiance dès que `AUTH_APPLE_ID` est défini (sinon la connexion échoue au retour).
+6. **Adresses masquées** (« Masquer mon adresse e-mail ») : Apple ne relaie vers ces adresses (`…@privaterelay.appleid.com`) que les e-mails des domaines déclarés. Dans Services → « Sign in with Apple for Email Communication » → « Configure », déclarer les domaines `evoly.me` et `send.evoly.me` (l'expéditeur technique de Resend, celui qu'Apple compare au SPF) et l'adresse d'expédition `no-reply@evoly.me` (`EMAIL_FROM_DOMAIN`) ; les deux SPF sont déjà en place. Sans cela, les e-mails d'Evoly (vérification de l'adresse, mot de passe oublié, billets) n'arrivent pas à ces utilisateurs.
 7. **Renouvellement** : générer un nouveau secret avant la date affichée (rappel dans `docs/A_FAIRE.md`), le mettre dans `.env`, puis `ops/deploy.sh`. Un secret expiré fait échouer toute connexion avec Apple (`invalid_client`) ; les autres connexions ne sont pas touchées.
 
 ## Prospection (back-office)

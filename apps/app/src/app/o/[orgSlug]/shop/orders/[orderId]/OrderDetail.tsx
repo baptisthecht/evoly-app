@@ -217,7 +217,7 @@ export function RefundForm({
                   name={`qty.${l.id}`}
                   inputMode="numeric"
                   aria-label={t("refundQuantity", { name: l.name })}
-                  className="w-20 text-right"
+                  className="w-20! shrink-0 text-right"
                   value={String(qty[l.id] ?? 0)}
                   onChange={(e) => {
                     const n = Math.max(
@@ -252,7 +252,10 @@ export function RefundForm({
             variant="danger"
             disabled={pending || amount <= 0 || !hydrated}
           >
-            {t("refundSubmit", { amount: money.format(amount / 100) })}
+            {/* rien de choisi : le bouton dit quoi faire, comme pour des billets */}
+            {amount > 0
+              ? t("refundSubmit", { amount: money.format(amount / 100) })
+              : t("refundPick")}
           </Button>
           {state?.ok ? (
             <SavedNote id="refund-status">{t("refundDone")}</SavedNote>

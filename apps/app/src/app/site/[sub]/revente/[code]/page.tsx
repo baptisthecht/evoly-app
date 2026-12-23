@@ -1,3 +1,4 @@
+import { venueShort, displayTitle } from "@evoly/core";
 import { formatDate, formatMoney, formatTime, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -54,16 +55,14 @@ export default async function ResaleListingPage({
         <p className="text-sm font-medium text-ink-muted">{t("pageTitle")}</p>
         <section className="grid gap-1 rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken p-6 [corner-shape:var(--corner)]">
           <h1 className="pub-screen mb-1 break-words hyphens-auto">
-            {e.title}
+            {displayTitle(e.title)}
           </h1>
           <p>
             {formatDate(e.startsAt, e.timezone, locale)} ·{" "}
             {formatTime(e.startsAt, e.timezone, locale)}
           </p>
           {e.locationName || e.city ? (
-            <p className="text-ink-muted">
-              {[e.locationName, e.city].filter(Boolean).join(", ")}
-            </p>
+            <p className="text-ink-muted">{venueShort(e)}</p>
           ) : null}
         </section>
         <section className="grid gap-4">

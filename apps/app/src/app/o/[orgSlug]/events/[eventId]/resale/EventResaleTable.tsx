@@ -12,7 +12,8 @@ export interface EventResaleRow {
   seller: string;
   price: string | null;
   priceMinor: number;
-  face: string;
+  /** Le prix d'achat, quand le vendeur en demande un autre. */
+  face: string | null;
   status: string;
   statusLabel: string;
   tone: BadgeTone;
@@ -39,6 +40,7 @@ export function EventResaleTable({
       key: "code",
       header: t("tableTicket"),
       sortable: true,
+      width: "8.5rem",
       mobile: "title",
       cell: (r) => (
         <span className="grid min-w-0">
@@ -64,21 +66,24 @@ export function EventResaleTable({
       width: "9rem",
       sortValue: (r) => r.priceMinor,
       cell: (r) => (
-        <span className="inline-grid justify-items-end">
+        <span className="inline-grid justify-items-start md:justify-items-end">
           {r.price ? (
             <span className="tabular-nums">{r.price}</span>
           ) : (
             <Badge tone="neutral">{t("transfer")}</Badge>
           )}
-          <span className="text-xs text-ink-muted">
-            {t("faceValue", { value: r.face })}
-          </span>
+          {r.face ? (
+            <span className="text-xs text-ink-muted">
+              {t("faceValue", { value: r.face })}
+            </span>
+          ) : null}
         </span>
       ),
     },
     {
       key: "status",
       header: t("tableStatus"),
+      width: "14.5rem",
       mobile: "badge",
       sortValue: (r) => r.statusLabel,
       cell: (r) => (
@@ -87,7 +92,9 @@ export function EventResaleTable({
             {r.statusLabel}
           </Badge>
           {r.status === "FAILED" ? (
-            <span className="text-xs text-danger">{t("failedHint")}</span>
+            <span className="max-w-[17rem] text-xs text-danger">
+              {t("failedHint")}
+            </span>
           ) : null}
         </span>
       ),
@@ -96,6 +103,7 @@ export function EventResaleTable({
       key: "listed",
       header: t("tableListed"),
       sortable: true,
+      width: "14.5rem",
       sortValue: (r) => r.listedAt,
       cell: (r) => (
         <span className="grid text-sm">

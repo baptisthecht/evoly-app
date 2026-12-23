@@ -153,6 +153,8 @@ export function RemoveMember({
         type="submit"
         variant="ghost"
         size="sm"
+        // au téléphone, sous le rôle : son texte à l'aplomb des autres, la marge du bouton déborde à gauche
+        className="max-sm:-ml-[var(--btn-px-sm)]"
         aria-label={t("removeNamed", { name })}
         disabled={pending || !hydrated}
         data-attente={!hydrated || undefined}

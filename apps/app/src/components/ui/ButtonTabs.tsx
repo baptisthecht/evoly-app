@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "./cn";
+import { useActiveInView } from "./useActiveInView";
 
 /**
  * Onglets en boutons, troisième niveau de la navigation (sous les onglets de l'en-tête) :
@@ -20,6 +21,7 @@ export function ButtonTabs({
   current?: string;
 }) {
   const pathname = usePathname().replace(/\/$/, "");
+  const row = useActiveInView<HTMLElement>();
   const active =
     current ??
     items.find((i) => i.href === pathname)?.href ??
@@ -30,7 +32,13 @@ export function ButtonTabs({
   // options ; options de 36 px, 16 px de marge, 14 px en graisse 500 ; l'active sur blanc, en graisse 600, avec une ombre
   // fine ; le compteur en gris, après une espace
   return (
-    <nav aria-label={label} className="-mx-1 max-w-full overflow-x-auto px-1">
+    <nav
+      ref={row}
+      aria-label={label}
+      // au téléphone, la rangée va d'un bord à l'autre de l'écran (la page a 20 px de marge) : la pilule défile jusque-là,
+      // au lieu d'être coupée net au milieu du blanc
+      className="-mx-1 max-w-full overflow-x-auto px-1 [scrollbar-width:none] max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:px-5 [&::-webkit-scrollbar]:hidden"
+    >
       <ul
         role="list"
         className="evoly-corner inline-flex gap-0.5 rounded-[999px] bg-surface-sunken p-[0.1875rem]"

@@ -189,7 +189,11 @@ export function OrdersTable({
                 href={`/o/${orgSlug}/orders/${orders[0]}#rembourser`}
                 className={bulk}
               >
-                {t("refundSelected")}
+                {t(
+                  rows.find((r) => r.id === orders[0])?.totalMinor === 0
+                    ? "freeCancel"
+                    : "refundSelected",
+                )}
               </Link>
             ) : null}
           </>

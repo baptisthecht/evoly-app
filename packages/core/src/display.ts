@@ -40,3 +40,10 @@ export function daysUntil(startsAt: Date, now: Date): number | null {
   const days = Math.ceil((startsAt.getTime() - now.getTime()) / 86_400_000);
   return days >= 0 && days <= 30 ? days : null;
 }
+
+/**
+ * Le titre d'un événement, écrit en grand sur ses pages et sur le billet : l'apostrophe tapée au clavier (') entre deux
+ * lettres devient l'apostrophe typographique (’), celle que les polices de titre dessinent bien.
+ */
+export const displayTitle = (title: string) =>
+  title.replace(/([\p{L}\p{N}])'(?=\p{L})/gu, "$1’");

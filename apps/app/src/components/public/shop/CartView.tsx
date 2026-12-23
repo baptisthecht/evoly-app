@@ -12,6 +12,7 @@ import {
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Picto } from "@/components/ui/Picto";
 import { Notice } from "../Notice";
+import { Photo } from "../Photo";
 import type { CartPreviewLine } from "@/server/shopCheckout";
 import { readCart, writeCart, type CartLine } from "./cart";
 
@@ -104,16 +105,11 @@ export function CartView({
             key={l.variantId}
             className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 border-b border-line py-4 sm:grid-cols-[5rem_minmax(0,1fr)_auto]"
           >
-            {l.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={l.imageUrl}
-                alt=""
-                className="size-16 rounded-[var(--r-md)] [corner-shape:var(--corner)] object-cover sm:size-20"
-              />
-            ) : (
-              <span className="size-16 rounded-[var(--r-md)] [corner-shape:var(--corner)] bg-surface-sunken sm:size-20" />
-            )}
+            <span className="block size-16 overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)] bg-surface-sunken sm:size-20">
+              {l.imageUrl ? (
+                <Photo src={l.imageUrl} className="size-full object-cover" />
+              ) : null}
+            </span>
             <div className="grid content-start gap-1">
               <Link
                 href={`/boutique/${l.productSlug}`}
@@ -173,7 +169,7 @@ export function CartView({
               </div>
               <button
                 type="button"
-                className="pub-link text-sm"
+                className="pub-link pub-tap text-sm"
                 onClick={() => change(l.variantId, 0)}
               >
                 {t("removeLine")}

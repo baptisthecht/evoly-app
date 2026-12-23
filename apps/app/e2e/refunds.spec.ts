@@ -65,7 +65,7 @@ test("commandes : recherche, détail, renvoi des billets, correction de l'e-mail
   ).toBeVisible();
 });
 
-test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US-REF-01, US-REF-02)", async ({
+test("places gratuites annulées sur demande : l'acheteur demande, l'organisateur accepte, sans un mot de remboursement (US-REF-01, US-REF-02, RG-REF-12)", async ({
   page,
 }) => {
   const { id, slug } = await organizer(page);
@@ -79,7 +79,8 @@ test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US
   );
   const tickets = page.url();
 
-  await page.getByRole("button", { name: "Demander un remboursement" }).click();
+  await expect(page.getByText("Total : gratuit")).toBeVisible();
+  await page.getByRole("button", { name: "Annuler des places" }).click();
   await expect(
     page.getByText(
       "L’organisateur étudiera votre demande et vous répondra par e-mail.",
@@ -91,15 +92,17 @@ test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US
     .fill("Je ne pourrai pas venir.");
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(
-    page.getByText("Demande de remboursement en attente pour 1 billet"),
+    page.getByText("Demande d’annulation en attente pour 1 billet"),
   ).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/rembours/i);
 
   await page.goto(appUrl(`/o/${slug}/orders`));
   await page
-    .getByRole("link", { name: /1 demande de remboursement en attente/ })
+    .getByRole("link", { name: /1 demande d’annulation en attente/ })
     .click();
   // nouvelle charte (maquette « Commandes ») : « 1 à 1 sur 1 » sous la liste ; le nombre de toutes les commandes reste sous le titre
   await expect(page.getByText("1 à 1 sur 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Annulation demandée").first()).toBeVisible();
   // refonte A3 (maquette « Commandes ») : l'acheteur par son nom, sans l'adresse ; le nom ouvre la commande
   await page.getByRole("link", { name: "Léa Martin" }).click();
   await page
@@ -110,16 +113,12 @@ test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US
   await page
     .getByLabel("Réponse à l’acheteur")
     .fill("Bien reçu, à une prochaine fois.");
-  await page.getByRole("button", { name: "Accepter et rembourser" }).click();
-  await expect(
-    page.getByText("Remboursé", { exact: true }).first(),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Accepter l’annulation" }).click();
+  await expect(page.getByText("Annulé", { exact: true }).first()).toBeVisible();
 
   await page.goto(tickets);
-  await expect(
-    page.getByText("Remboursement envoyé pour 1 billet"),
-  ).toBeVisible();
-  await expect(page.getByText("Billet remboursé")).toBeVisible();
+  await expect(page.getByText("1 billet annulé")).toBeVisible();
+  await expect(page.getByText("Billet annulé", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("img", { name: /QR code du billet/ }),
   ).toHaveCount(1);
@@ -162,7 +161,7 @@ test("annulation d'un événement : double confirmation, page publique, acheteur
     .getByLabel(/Pour confirmer, saisissez le titre/)
     .fill("Pique-nique");
   await page
-    .getByRole("button", { name: "Annuler l’événement et rembourser" })
+    .getByRole("button", { name: "Annuler l’événement", exact: true })
     .click();
   await expect(
     page.getByText("Le titre saisi ne correspond pas à celui de l’événement."),
@@ -171,7 +170,7 @@ test("annulation d'un événement : double confirmation, page publique, acheteur
     .getByLabel(/Pour confirmer, saisissez le titre/)
     .fill(`Pique-nique ${id}`);
   await page
-    .getByRole("button", { name: "Annuler l’événement et rembourser" })
+    .getByRole("button", { name: "Annuler l’événement", exact: true })
     .click();
   await expect(
     page.getByText("Événement annulé. Motif : Alerte météo", { exact: false }),

@@ -34,7 +34,10 @@ export default async function CartPage({
   return (
     <PublicShell org={org} homeHref="/">
       <div className="mx-auto grid max-w-[40rem] gap-6 px-5 pt-6 pb-16 lg:pt-10">
-        <Link href="/boutique" className="pub-link justify-self-start text-sm">
+        <Link
+          href="/boutique"
+          className="pub-link pub-tap justify-self-start text-sm"
+        >
           {t("backToShop")}
         </Link>
         <h1 className="pub-screen">{t("cartTitle")}</h1>

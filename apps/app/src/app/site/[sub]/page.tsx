@@ -1,3 +1,4 @@
+import { displayTitle } from "@evoly/core";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { orgOgImageUrl } from "@/server/seo";
@@ -8,6 +9,7 @@ import { ProductGrid } from "@/components/public/shop/ProductGrid";
 import { productGridItems, publicShopProducts } from "@/server/shopPublic";
 import { PublicShell } from "@/components/public/PublicShell";
 import { OrgMark } from "@/components/public/OrgMark";
+import { Photo } from "@/components/public/Photo";
 import { publicTheme } from "@/components/public/publicTheme";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -208,25 +210,28 @@ export default async function OrganizationPublicPage({
     return null;
   };
   // la vignette d'un événement : sa photo, sinon la teinte de la page et son titre (maquette, « .card-ev .mini »)
-  const mini = (e: { title: string; coverImageUrl: string | null }) =>
-    e.coverImageUrl ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={e.coverImageUrl}
-        alt=""
-        loading="lazy"
-        className="size-full object-cover"
-      />
-    ) : (
+  const mini = (e: { title: string; coverImageUrl: string | null }) => {
+    const tint = (
       <span className="pub-cover flex size-full items-end p-2.5">
         <span
           lang={locale}
           className="line-clamp-4 text-sm leading-[1.05] font-medium break-words hyphens-auto [font-family:var(--type-headline)]"
         >
-          {e.title}
+          {displayTitle(e.title)}
         </span>
       </span>
     );
+    return e.coverImageUrl ? (
+      <Photo
+        src={e.coverImageUrl}
+        loading="lazy"
+        className="size-full object-cover"
+        fallback={tint}
+      />
+    ) : (
+      tint
+    );
+  };
   const eventRow = (e: Ev, info: string) => (
     <li
       key={e.id}
@@ -245,7 +250,7 @@ export default async function OrganizationPublicPage({
             href={`/${e.slug}`}
             className="after:absolute after:inset-0 after:content-['']"
           >
-            {e.title}
+            {displayTitle(e.title)}
           </Link>
         </h3>
         {info ? (
@@ -282,16 +287,12 @@ export default async function OrganizationPublicPage({
               href={`/${featured.slug}`}
               tabIndex={-1}
               aria-hidden="true"
-              className={cn(
-                "relative flex min-h-60 flex-col overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:min-h-80",
-                !featuredImage && "pub-cover",
-              )}
+              // la teinte reste sous la photo, qui peut ne pas se charger
+              className="pub-cover relative flex min-h-60 flex-col overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:min-h-80"
             >
               {featuredImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Photo
                   src={featuredImage}
-                  alt=""
                   className="absolute inset-0 size-full object-cover"
                 />
               ) : null}
@@ -306,7 +307,7 @@ export default async function OrganizationPublicPage({
                     lang={locale}
                     className="pub-display pub-feature-title block break-words hyphens-auto"
                   >
-                    {featured.title}
+                    {displayTitle(featured.title)}
                   </span>
                   <span className="mt-3 block text-sm leading-[1.5]">
                     {when(featured)}
@@ -317,7 +318,9 @@ export default async function OrganizationPublicPage({
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
               <div className="min-w-0 flex-[1_1_12rem]">
                 <h2 id="featured" className="font-bold break-words">
-                  <Link href={`/${featured.slug}`}>{featured.title}</Link>
+                  <Link href={`/${featured.slug}`}>
+                    {displayTitle(featured.title)}
+                  </Link>
                 </h2>
                 <p className="text-sm leading-[1.5] text-ink-muted">
                   {[longWhen(featured), place(featured)]

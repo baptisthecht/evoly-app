@@ -8,3 +8,7 @@ export declare function appleClientSecret(input: {
   days?: number;
   now?: number;
 }): { token: string; expiresAt: Date };
+export declare function appleRefusal(input: {
+  servicesId: string;
+  token: string;
+}): Promise<string | null>;

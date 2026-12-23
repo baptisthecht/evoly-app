@@ -15,6 +15,7 @@ import { SearchField } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { EmptyState } from "@/components/ui/Card";
 import { Picto } from "@/components/ui/Picto";
+import { orderStatusKey } from "@/components/orders/statusKey";
 import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
 import { eventPublicUrl, organizationPublicUrl } from "@/server/urls";
 import { db } from "@/lib/db";
@@ -229,7 +230,9 @@ export async function OrdersView({
             <Picto name="s-warn" className="size-5" />
           </span>
           <span className="flex-1">
-            {t("pendingRequests", { count: result.pendingRequests })}
+            {t(result.pendingFree ? "freePending" : "pendingRequests", {
+              count: result.pendingRequests,
+            })}
           </span>
           <ArrowRightIcon className="size-4 shrink-0 text-ink-soft" />
         </Link>
@@ -333,7 +336,8 @@ export async function OrdersView({
                   kind: "order" as const,
                   name:
                     `${o.buyerFirstName} ${o.buyerLastName}`.trim() ||
-                    o.buyerEmail,
+                    o.buyerEmail ||
+                    t("onsiteSale"), // nom et adresse facultatifs à la caisse (RG-POS-05)
                   email: o.buyerEmail,
                   event: o.event.title,
                   reference: o.reference,
@@ -341,9 +345,7 @@ export async function OrdersView({
                   statusLabel: t(
                     o.status === "PAID" && complimentary
                       ? "status_SENT"
-                      : o.status === "PAID" && free
-                        ? "status_CONFIRMED"
-                        : `status_${o.status}`,
+                      : orderStatusKey(o),
                   ),
                   statusTone: (TONES[o.status as keyof typeof TONES] ??
                     "neutral") as "neutral",
@@ -351,7 +353,9 @@ export async function OrdersView({
                     ...(o.refunds.some((r) => r.status === "REQUESTED")
                       ? [
                           {
-                            label: t("refundRequested"),
+                            label: t(
+                              free ? "freeRequested" : "refundRequested",
+                            ),
                             tone: "warning" as const,
                           },
                         ]

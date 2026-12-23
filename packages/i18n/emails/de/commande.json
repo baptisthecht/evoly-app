@@ -10,6 +10,7 @@
     "ticketsLine": "Tickets: {line}",
     "serviceFee": "Servicegebühr",
     "total": "Bezahlt",
+    "totalFree": "Gesamt",
     "free": "Kostenlos",
     "outro": "Zeigen Sie am Veranstaltungstag den QR-Code jedes Tickets vor, auf dem Handy oder ausgedruckt. Dieser Link ist persönlich: Geben Sie ihn nicht weiter.",
     "refund": {

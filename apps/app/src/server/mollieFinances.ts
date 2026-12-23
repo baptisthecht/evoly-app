@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import {
   fromMollieAmount,
   type MollieApi,
-  type MollieBalance,
   type MollieChargeback,
   type MollieList,
   type MollieSettlement,
@@ -14,78 +13,9 @@ import { mollieForOrganization } from "./mollieAccounts";
 import { notify } from "./notifications";
 
 /**
- * Finances d'un organisateur relié à Mollie (docs/MOLLIE.md, lot 5) : solde et versements lus chez Mollie, jamais
- * déclenchés par Evoly (RG-FIN-01) ; rétrofacturations copiées comme litiges ; versement échoué signalé.
+ * Finances d'un organisateur relié à Mollie (docs/MOLLIE.md, lot 5) : rétrofacturations copiées comme litiges, versement
+ * échoué signalé. Son solde et ses versements se lisent chez Mollie (US-FIN-02), jamais déclenchés par Evoly (RG-FIN-01).
  */
-
-/** Statut d'un versement Mollie, tel qu'affiché dans Finances. */
-const SETTLEMENT_STATUS: Record<MollieSettlement["status"], string> = {
-  open: "pending",
-  pending: "pending",
-  processing: "in_transit",
-  "processing-at-bank": "in_transit",
-  paidout: "paid",
-  failed: "failed",
-  canceled: "canceled",
-};
-
-export type PaymentBalance = {
-  available: Array<{ amount: number; currency: string }>;
-  pending: Array<{ amount: number; currency: string }>;
-};
-export type PaymentPayout = {
-  id: string;
-  amount: number;
-  currency: string;
-  status: string;
-  arrivalDate: Date;
-};
-
-/** Solde et derniers versements chez Mollie ; indisponibles (Mollie en panne, compte à relier), rien n'est inventé. */
-export async function mollieOverview(organizationId: string): Promise<{
-  balance: PaymentBalance | null;
-  payouts: PaymentPayout[] | null;
-  unavailable: boolean;
-}> {
-  try {
-    const mollie = await mollieForOrganization(organizationId);
-    if (!mollie) return { balance: null, payouts: null, unavailable: true };
-    const [b, s] = await Promise.all([
-      mollie.plain<MollieBalance>("/balances/primary"),
-      mollie.plain<MollieList<"settlements", MollieSettlement>>(
-        "/settlements",
-        { query: { limit: 10 } },
-      ),
-    ]);
-    return {
-      balance: {
-        available: [
-          {
-            amount: fromMollieAmount(b.availableAmount),
-            currency: b.availableAmount.currency,
-          },
-        ],
-        pending: [
-          {
-            amount: fromMollieAmount(b.pendingAmount),
-            currency: b.pendingAmount.currency,
-          },
-        ],
-      },
-      payouts: s._embedded.settlements.map((x) => ({
-        id: x.id,
-        amount: fromMollieAmount(x.amount),
-        currency: x.amount.currency,
-        status: SETTLEMENT_STATUS[x.status] ?? "pending",
-        arrivalDate: new Date(x.settledAt ?? x.createdAt),
-      })),
-      unavailable: false,
-    };
-  } catch (err) {
-    console.error("finances Mollie", safeError(err));
-    return { balance: null, payouts: null, unavailable: true };
-  }
-}
 
 /**
  * Rétrofacturations d'un paiement Mollie, copiées comme litiges (RG-FIN-03) : rattachées à la commande, gagnées si Mollie

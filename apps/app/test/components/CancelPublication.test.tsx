@@ -66,6 +66,15 @@ describe("annulation d'un événement : double confirmation (RG-REF-07)", () => 
     expect(screen.queryByText(ev.cancelTitleMismatch!)).toBeNull();
   });
 
+  it("RG-REF-12 : rien de payé : « Annuler l'événement », sans « et rembourser »", () => {
+    wrap(
+      <CancelEvent orgSlug="club" eventId="e1" title="Gala" paidOrders={0} />,
+    );
+    open();
+    expect(screen.getByRole("button", { name: ev.cancelEvent })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: ev.cancelSubmit })).toBeNull();
+  });
+
   it("motif et confirmation envoyés ; refus du serveur affiché", async () => {
     actions.cancelEventAction.mockResolvedValue({
       ok: false,

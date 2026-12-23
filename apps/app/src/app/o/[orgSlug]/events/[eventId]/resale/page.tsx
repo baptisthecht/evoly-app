@@ -9,6 +9,7 @@ import { requireOrgContext } from "@/server/context";
 import { findEvent } from "@/server/events";
 import { listingsForOrganizer } from "@/server/resale";
 import { EventResaleTable } from "./EventResaleTable";
+import { groupCode } from "@/server/ticketDesign/model";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("events");
@@ -92,12 +93,15 @@ export default async function ResaleAdminPage({
           eventId={eventId}
           rows={listings.map((l) => ({
             id: l.id,
-            code: l.ticket.shortCode,
+            code: groupCode(l.ticket.shortCode),
             type: l.ticket.ticketType.name,
             seller: l.sellerEmail,
             price: l.priceMinor === 0 ? null : money(l.priceMinor),
             priceMinor: l.priceMinor,
-            face: money(l.faceValueMinor),
+            face:
+              l.faceValueMinor === l.priceMinor
+                ? null
+                : money(l.faceValueMinor),
             status: l.status,
             statusLabel: t(`status_${l.status}`),
             tone: TONES[l.status],

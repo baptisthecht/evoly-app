@@ -192,9 +192,9 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 
 **Par le porteur**
 
-1. **Search Console** : sitemap envoyé le 23 décembre 2026 ; « Inspection de l'URL » puis « Demander une indexation »
-   pour `https://evoly.me/`, `https://evoly.me/tarifs/` et `https://evoly.me/creer-une-billetterie-gratuite/`. Les jours
-   suivants, « Pages » : « Introuvable (404) » ne monte pas. Bing est prévenu à chaque sortie par IndexNow ; son compte
+1. **Search Console** : sitemap envoyé et indexation demandée le 23 décembre 2026 pour `https://evoly.me/`,
+   `https://evoly.me/tarifs/` et `https://evoly.me/creer-une-billetterie-gratuite/`. Les jours suivants, « Pages » :
+   « Introuvable (404) » ne monte pas. Bing est prévenu à chaque sortie par IndexNow ; son compte
    (Bing Webmaster Tools, « Importer » depuis la Search Console) et celui d'Ahrefs servent aux statistiques.
 2. **Google**, origine JavaScript `https://evoly.me` du client OAuth (console Google Cloud, « Identifiants », le client
    dont l'URI de redirection est `https://app.evoly.me/api/auth/callback/google`) : sans elle, l'invite One Tap de
@@ -210,34 +210,7 @@ Android, les vraies messageries (Gmail sur iPhone en thème sombre, Outlook pour
 langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
 vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau des billets pendant la frappe).
 
-## Finitions de la nouvelle charte
-
-Relevées le 23 décembre 2026 par les trois relecteurs neufs et par le dernier contrôle à l'écran ; aucune n'empêche de
-publier. Les bloquants et les constats importants de cette relecture sont corrigés.
-
-- **Espace organisateur** : au téléphone, l'onglet actif d'un événement n'est pas amené à l'écran (Apparence, Vente,
-  Jour J, Réglages) et les sous-onglets sont coupés net au bord ; « Retirer » décalé de 11 px dans l'Équipe ; à
-  l'accueil, l'avis « reliez votre compte Mollie » et la première rangée d'« À faire » disent la même chose ; deux
-  « Copier le lien » sur le Jour J ; feuille « Plus » du téléphone différente de la maquette.
-- **Commande** : au téléphone, « · déjà entré » passe sur deux lignes dans le remboursement ; « Choisissez les billets »
-  reste actif quand aucun billet n'est coché ; « Facultatif » sous le champ « Réponse à l'acheteur ».
-- **Finances** : la page interroge encore Mollie à chaque visite, alors qu'elle n'en montre plus rien (lenteur inutile).
-- **Billetterie publique** : aucune image de repli quand une photo ne se charge pas ; apostrophe droite dans les titres
-  en Young Serif et en Big Shoulders ; le nom du lieu répété quand il est aussi l'adresse ; « Total payé : Gratuit »
-  dans l'e-mail ; « Demander un remboursement » sur une commande gratuite, où il annule la place : ses mots sont à
-  revoir dans les sept langues ; liens de 20 px de haut au téléphone.
-- **Scanner et back-office** : viseur en noir pur ; « 1 présents » ; journal d'audit en codes anglais ; trois formats de
-  date ; « ajoute ta première boîte d'envoi » tutoie.
-- **Lien de confirmation d'adresse** : vu une fois dans les parcours complets (23 décembre 2026, une fois sur environ
-  deux mille), traité deux fois par le serveur : la première ouvre la session, la seconde, « déjà vérifiée », mène à la
-  connexion sans session. Sans doute le navigateur, qui double la demande pendant que le service worker de l'application
-  démarre. L'adresse est bien vérifiée ; la personne doit seulement se connecter.
-- **Noms d'exemple proches de vrais cercles** (relevé le 23 décembre 2026) : « Cercle des étudiants en droit » à Namur, où
-  existe un Cercle Droit, et ses traductions (Galway, Leuven, Salamanque, Bologne, Coimbra), sur le site, dans les
-  e-mails et sur les billets des maquettes. Fait pour la connexion, l'image de partage et le site allemand (« Fachschaft
-  Jura », Fribourg, était le nom exact d'un vrai cercle) ; ailleurs, changer la ville pour une ville sans faculté.
-- **Pas encore vus à l'écran** : une revente avec des annonces, une liste d'attente avec des inscrits, la fenêtre
-  d'invitation de l'Équipe, une campagne envoyée, une commande de la boutique, un paiement refusé.
+Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, « Les finitions de la nouvelle charte »).
 
 ## Passage à Mollie
 
@@ -259,7 +232,7 @@ valider : `docs/MOLLIE.md`. Branche `mollie`, un commit par lot.
   d'une revente remboursé sur son paiement d'origine moins la commission et les frais (paiement de l'acheteur,
   remboursement chez Mollie), frais estimés d'après la grille de Mollie. Au déploiement : migration
   `20261118150000_mollie_remboursements`.
-- Lot 5, finances : fait. Solde et versements lus chez Mollie, rétrofacturations copiées comme litiges, versement
+- Lot 5, finances : fait. Lien vers le solde et les versements, chez Mollie, rétrofacturations copiées comme litiges, versement
   échoué signalé, frais estimés d'après la grille Mollie. Au déploiement : migration `20261118160000_mollie_finances`.
   Restent : frais réels de chaque paiement (transactions du solde Mollie) ; reversements aux lieux partenaires, en
   pause (point ouvert ci-dessous).
@@ -384,10 +357,15 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 
 ## Comptes et marque
 
+- **Images des réseaux sociaux à la nouvelle charte** (demandé par le porteur le 23 décembre 2026) : à générer pour les
+  comptes d'Evoly : photo de profil, bannières et modèles de publication (carré, portrait, story), à partir de la
+  charte, du logo final (`UIUX/logos/final`) et de l'éventail de billets de l'image de partage
+  (`apps/web/tools/og.mjs`). À voir avec lui : les réseaux, puis les premiers sujets. Utile avant la prospection, dont
+  une partie des messages part d'Instagram.
 - Vérification de la marque Google : « J'ai corrigé les problèmes », puis « Demander une nouvelle validation ».
 - Connexion avec Apple : à configurer (`docs/DEPLOIEMENT.md`, « Connexion avec Apple ») : App ID, Services ID, clé
-  .p8, secret généré par `ops/apple-client-secret.mjs`, domaine `evoly.me` et adresse `no-reply@evoly.me` déclarés
-  pour les adresses masquées.
+  .p8, secret généré par `ops/apple-client-secret.mjs`, domaines `evoly.me` et `send.evoly.me` et adresse
+  `no-reply@evoly.me` déclarés pour les adresses masquées.
 - Supprimer l'import d'essai du Loto dans « Réseaux de vente », « Historique des imports ».
 
 ## Parcours complets encore absents (voir `test.md`)

@@ -10,6 +10,7 @@
     "ticketsLine": "Bilhetes: {line}",
     "serviceFee": "Taxa de serviço",
     "total": "Total pago",
+    "totalFree": "Total",
     "free": "Grátis",
     "outro": "No dia do evento, apresente o código QR de cada bilhete, no telemóvel ou impresso. Este link é pessoal: não o partilhe.",
     "refund": {

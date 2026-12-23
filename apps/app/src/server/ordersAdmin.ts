@@ -98,7 +98,7 @@ export async function searchOrders(
       : {}),
   };
   const page = Math.max(0, opts.page ?? 0);
-  const [rows, total, pendingRequests] = await Promise.all([
+  const [rows, total, requested] = await Promise.all([
     db.order.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -114,14 +114,23 @@ export async function searchOrders(
       },
     }),
     db.order.count({ where }),
-    db.refund.count({
+    db.refund.findMany({
       where: {
         status: "REQUESTED",
         order: { organizationId: ctx.organization.id },
       },
+      select: { order: { select: { totalMinor: true } } },
     }),
   ]);
-  return { rows, total, pendingRequests, pages: Math.ceil(total / 50) };
+  return {
+    rows,
+    total,
+    pendingRequests: requested.length,
+    /** RG-REF-12 : seulement des commandes gratuites : des annulations, pas des remboursements. */
+    pendingFree:
+      requested.length > 0 && requested.every((r) => r.order.totalMinor === 0),
+    pages: Math.ceil(total / 50),
+  };
 }
 
 /** RG-ORD-01 : détail complet d'une commande. */

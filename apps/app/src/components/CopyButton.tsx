@@ -7,10 +7,13 @@ import { Button } from "./ui/Button";
 export function CopyButton({
   value,
   label,
+  name,
   size = "sm",
 }: {
   value: string;
   label?: string;
+  /** Nom accessible, quand plusieurs boutons portent le même libellé : il commence par ce libellé. */
+  name?: string;
   /** « md » à côté d'un champ (34 px), sinon petit (30 px). */
   size?: "sm" | "md";
 }) {
@@ -27,6 +30,7 @@ export function CopyButton({
         setTimeout(() => setCopied(false), 1600);
       }}
       aria-live="polite"
+      aria-label={copied ? undefined : name}
     >
       {copied ? t("copied") : (label ?? t("copy"))}
     </Button>

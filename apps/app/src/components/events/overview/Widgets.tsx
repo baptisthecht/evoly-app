@@ -235,7 +235,9 @@ export function RecentOrders({
                 className="flex items-center gap-3 py-3 transition-colors duration-[var(--motion-base)] hover:bg-[var(--row-hover)]"
               >
                 <span className="min-w-0 flex-1">
-                  <b className="block font-medium">{r.buyer}</b>
+                  <b className="block font-medium">
+                    {r.buyer || t("onsiteSale")}
+                  </b>
                   <span className="block text-[0.875rem] text-ink-soft">
                     {r.complimentary
                       ? t("invitations", { count: r.tickets })

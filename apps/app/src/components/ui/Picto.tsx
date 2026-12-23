@@ -677,6 +677,14 @@ export const PICTOS = {
       <path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
     </>
   ),
+  // la langue, dans la feuille « Plus » du téléphone (absente de la maquette, même jeu d'icônes)
+  "i-globe": (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12c0 6 4 10 4 10s4-4 4-10-4-10-4-10-4 4-4 10Z" />
+      <path d="M21 15H3M21 9H3" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type PictoName = keyof typeof PICTOS;

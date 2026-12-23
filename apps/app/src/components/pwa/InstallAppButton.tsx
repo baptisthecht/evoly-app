@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "../ui/cn";
 
 /**
  * « Installer l'application » : invitation du navigateur quand elle existe (Chrome, Edge, Android) ; sur iPhone et iPad,
@@ -9,9 +10,14 @@ import { useEffect, useState } from "react";
 export function InstallAppButton({
   label,
   iosHint,
+  className = "evoly-corner h-9 w-full rounded-[var(--r-sm)] px-2.5 text-left text-[0.875rem] font-medium whitespace-nowrap text-ink hover:bg-surface-2",
+  icon,
 }: {
   label: string;
   iosHint: string;
+  /** Forme du bouton, quand il est une rangée d'une liste. */
+  className?: string;
+  icon?: ReactNode;
 }) {
   const [mode, setMode] = useState<"hidden" | "prompt" | "ios">("hidden");
   const [hint, setHint] = useState(false);
@@ -47,11 +53,12 @@ export function InstallAppButton({
         type="button"
         onClick={onClick}
         aria-expanded={mode === "ios" ? hint : undefined}
-        className="h-10 w-full rounded-full px-4 text-left text-sm font-semibold whitespace-nowrap text-creme/80 hover:bg-blanc/10 hover:text-creme"
+        className={cn("cursor-pointer", className)}
       >
+        {icon}
         {label}
       </button>
-      {hint && <p className="px-4 text-xs text-creme/70">{iosHint}</p>}
+      {hint && <p className="px-2 text-[0.8125rem] text-ink-soft">{iosHint}</p>}
     </div>
   );
 }

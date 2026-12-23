@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   availabilityDisplay,
   daysUntil,
+  displayTitle,
   effectiveEnd,
   isValidTimeZone,
   timeZoneOffsetMinutes,
@@ -114,6 +115,15 @@ describe("affichage public", () => {
       "concert-3",
     );
     expect(uniqueSlug("", new Set())).toBe("evenement");
+  });
+  it("titre d'un événement : l'apostrophe du clavier devient typographique, entre deux lettres seulement", () => {
+    expect(displayTitle("L'été d'Anaïs, Rock'n'Roll")).toBe(
+      "L’été d’Anaïs, Rock’n’Roll",
+    );
+    expect(displayTitle("L’hiver, années 80's")).toBe("L’hiver, années 80’s");
+    expect(displayTitle("Soirée 'Nuit blanche' 5'")).toBe(
+      "Soirée 'Nuit blanche' 5'",
+    );
   });
   it("compte à rebours sous 30 jours", () => {
     const now = new Date("2026-10-20T12:00:00Z");

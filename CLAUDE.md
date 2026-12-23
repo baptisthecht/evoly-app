@@ -138,7 +138,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Sortie de la nouvelle charte** : en ligne depuis le 23 décembre 2026 : le nouveau site (`apps/web`, 7 langues,
   référencement, mesure) et `/start/`, toute l'application avec la personnalisation de la billetterie, la connexion par
   code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les suites et ce
-  qui n'a jamais été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte » et « Finitions ».
+  qui n'a jamais été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte ».
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
   l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).

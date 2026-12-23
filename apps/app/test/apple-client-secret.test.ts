@@ -1,7 +1,8 @@
 import { generateKeyPairSync, verify } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   appleClientSecret,
+  appleRefusal,
   MAX_DAYS,
 } from "../../../ops/apple-client-secret.mjs";
 import { trustedOriginsFor } from "@/lib/authOrigins";
@@ -18,6 +19,8 @@ const base = {
 };
 const decode = (part: string) =>
   JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("secret de la connexion avec Apple (ops/apple-client-secret.mjs)", () => {
   it("jeton ES256 : kid, iss, sub, aud d'Apple, 180 jours au plus, signature vérifiable", () => {
@@ -42,6 +45,30 @@ describe("secret de la connexion avec Apple (ops/apple-client-secret.mjs)", () =
         Buffer.from(s!, "base64url"),
       ),
     ).toBe(true);
+  });
+
+  it("vérification auprès d'Apple : un jeton inventé, refusé seulement après avoir reconnu le secret", async () => {
+    const answers = [
+      { error: "invalid_grant" },
+      { error: "invalid_client" },
+      {},
+    ];
+    const asked: URLSearchParams[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      expect(url).toBe("https://appleid.apple.com/auth/token");
+      asked.push(init.body as URLSearchParams);
+      return Response.json(answers.shift(), { status: 400 });
+    });
+    const ask = () =>
+      appleRefusal({ servicesId: "me.evoly.app.signin", token: "jeton" });
+    expect(await ask()).toBeNull();
+    expect(await ask()).toBe("invalid_client");
+    expect(await ask()).toBe("HTTP 400");
+    expect(Object.fromEntries(asked[0]!)).toMatchObject({
+      client_id: "me.evoly.app.signin",
+      client_secret: "jeton",
+      grant_type: "refresh_token",
+    });
   });
 
   it("refus : plus de 180 jours, identifiants mal formés, clé qui n'est pas une clé EC", () => {

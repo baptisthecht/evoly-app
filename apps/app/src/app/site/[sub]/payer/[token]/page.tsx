@@ -1,3 +1,4 @@
+import { displayTitle } from "@evoly/core";
 import "@/components/public/public.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -39,7 +40,7 @@ export default async function PayPage({
             <header className="grid gap-1">
               <p className="text-sm text-ink-muted">{t("payTitle")}</p>
               <h1 className="pub-screen break-words hyphens-auto">
-                {event.title}
+                {displayTitle(event.title)}
               </h1>
             </header>
             <PayAtVenue

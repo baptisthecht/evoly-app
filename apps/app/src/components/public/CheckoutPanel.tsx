@@ -353,7 +353,7 @@ export function CheckoutPanel({
       {suggestion ? (
         <button
           type="button"
-          className="-mt-2 justify-self-start text-left text-sm underline underline-offset-4"
+          className="-mt-2.5 -mb-0.5 min-h-6 justify-self-start text-left text-sm underline underline-offset-4"
           onClick={() => set({ email: suggestion })}
         >
           {t("didYouMean", { email: suggestion })}
@@ -432,7 +432,7 @@ export function CheckoutPanel({
                   {l === nominative[0] && i === 0 ? (
                     <button
                       type="button"
-                      className="text-sm underline underline-offset-4"
+                      className="pub-tap text-sm underline underline-offset-4"
                       onClick={() =>
                         setHolder(l.orderItemId, 0, {
                           firstName: buyer.firstName,

@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { Logo } from "../Brand";
-import { useTranslations } from "next-intl";
 import { TabBarExtras } from "./TabBar";
 
 /**
@@ -17,7 +16,6 @@ export function Shell({
   orgSwitcherPhone,
   account,
   footer,
-  bell,
   header,
   tabBar,
   children,
@@ -26,18 +24,16 @@ export function Shell({
   orgSwitcher: ReactNode;
   /** Le sélecteur sans le compte, pour la feuille « Plus » du téléphone (qui montre le compte à part). */
   orgSwitcherPhone?: ReactNode;
+  /** Notifications, compte, langue et déconnexion, au bas de la feuille « Plus » du téléphone. */
   account: ReactNode;
   /** Pied de la barre latérale : la personne connectée et son rôle (ordinateur). */
   footer?: ReactNode;
-  /** Notifications : dans la feuille « Plus » du téléphone (sur ordinateur, dans le menu de l'organisation). */
-  bell?: ReactNode;
   /** Bande d'en-tête pleine largeur au-dessus du contenu (en-tête d'un événement). */
   header?: ReactNode;
   /** Barre d'onglets du téléphone (emplacement parallèle, selon la page). */
   tabBar?: ReactNode;
   children: ReactNode;
 }) {
-  const accountLabel = useTranslations("nav")("tabBarAccount");
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
       {/* nouvelle charte (« .side ») : 248 px, le logo, le sélecteur d'organisation, la liste des pages ; la nuit, un
@@ -51,8 +47,8 @@ export function Shell({
         {footer}
       </aside>
 
-      {/* sur téléphone (maquette « Sur téléphone ») : pas de barre en haut, la page commence par son titre ; la cloche
-          est dans la feuille « Plus » */}
+      {/* sur téléphone (maquette « Sur téléphone ») : pas de barre en haut, la page commence par son titre ; les
+          notifications sont dans la feuille « Plus » */}
       <div className="min-w-0 max-lg:pt-[env(safe-area-inset-top,0px)]">
         {header}
         <main className="px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] sm:px-8 lg:px-12 lg:pt-8 lg:pb-[max(env(safe-area-inset-bottom),3rem)]">
@@ -60,31 +56,7 @@ export function Shell({
         </main>
       </div>
       <TabBarExtras.Provider
-        value={
-          <>
-            {orgSwitcherPhone ?? orgSwitcher}
-            {bell}
-            {/* le compte, replié : il s'ouvre d'un toucher (nom, langue, déconnexion, sécurité) */}
-            <details className="group evoly-corner rounded-[var(--r-lg)] bg-surface-sunken px-3 py-1">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
-                {accountLabel}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-4 transition-transform group-open:rotate-180"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </summary>
-              <div className="pb-2">{account}</div>
-            </details>
-          </>
-        }
+        value={{ top: orgSwitcherPhone ?? orgSwitcher, bottom: account }}
       >
         {tabBar}
       </TabBarExtras.Provider>

@@ -203,9 +203,8 @@ export function CameraScanner({
       data-tone={tone}
       style={{
         ["--c" as string]: CORNER_COLOR[tone],
-        // le carré de la maquette : une lueur grise au centre, presque noire aux bords
-        background:
-          "radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--evoly-blanc) 13%, var(--evoly-charbon)), color-mix(in oklab, var(--evoly-noir) 70%, var(--evoly-charbon)) 75%)",
+        // le carré de la maquette
+        background: "var(--evoly-viseur)",
       }}
       className="relative aspect-square w-full overflow-hidden rounded-[1.125rem] text-[var(--scan-ink)]"
     >

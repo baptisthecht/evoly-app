@@ -120,7 +120,10 @@ export async function PrepublishedEvent({
             url: eventPublicUrl(org, e),
           }}
         />
-        <a href={homeHref} className="text-sm underline underline-offset-4">
+        <a
+          href={homeHref}
+          className="pub-tap text-sm underline underline-offset-4"
+        >
           {t("teaserSeeOrg", { org: name })}
         </a>
       </section>
@@ -156,14 +159,18 @@ async function OpeningExtras({
         }}
       />
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
-        <a href={ics} rel="nofollow" className="underline underline-offset-4">
+        <a
+          href={ics}
+          rel="nofollow"
+          className="pub-tap underline underline-offset-4"
+        >
           {t("calAdd")}
         </a>
         <a
           href={googleCalendarUrl(calendar)}
           target="_blank"
           rel="noopener nofollow"
-          className="underline underline-offset-4"
+          className="pub-tap underline underline-offset-4"
         >
           {t("calGoogle")}
         </a>

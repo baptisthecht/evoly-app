@@ -141,7 +141,7 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
     page.getByRole("heading", { name: "Options", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("1 retirée(s) · 0 remboursée(s) · 1 restante(s)"),
+    page.getByText("1 retirée · 0 remboursée · 1 restante"),
   ).toBeVisible();
   page.once("dialog", (d) => d.accept()); // confirmation du montant
   await page.getByRole("button", { name: "Rembourser des options" }).click();
@@ -152,7 +152,7 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
     .toBe("1");
   await page.reload();
   await expect(
-    page.getByText("1 retirée(s) · 1 remboursée(s) · 0 restante(s)"),
+    page.getByText("1 retirée · 1 remboursée · 0 restante"),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Rembourser des options" }),

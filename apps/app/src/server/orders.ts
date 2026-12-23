@@ -2,7 +2,13 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { notifyNewOrder, notifySalesMilestone } from "./notifications";
 import { qualifyReferral } from "./referrals";
-import { effectiveEnd, optionLineName, vatIncluded } from "@evoly/core";
+import {
+  effectiveEnd,
+  optionLineName,
+  vatIncluded,
+  venueFull,
+  displayTitle,
+} from "@evoly/core";
 import { env } from "@/lib/env";
 import { toLocale } from "@evoly/i18n";
 import {
@@ -87,16 +93,7 @@ export async function sendOrderConfirmation(
   });
   const locale = toLocale(order.buyerLocale); // e-mail dans la langue de l'acheteur (7 langues)
   const e = order.event;
-  const where =
-    e.locationType === "ONLINE"
-      ? null
-      : [
-          e.locationName,
-          e.addressLine1,
-          [e.postalCode, e.city].filter(Boolean).join(" "),
-        ]
-          .filter(Boolean)
-          .join(", ");
+  const where = e.locationType === "ONLINE" ? null : venueFull(e);
   const brand = await emailBrandFor(order.organizationId, e.id);
   const email = orderConfirmationEmail({
     brand,
@@ -225,7 +222,7 @@ export async function ticketsPdfFor(
     locale,
     brand: await pdfBrand(b, order.organization.name),
     event: {
-      title: e.title,
+      title: displayTitle(e.title),
       startsAt: e.startsAt,
       timezone: e.timezone,
       doorsOpenAt: e.doorsOpenAt ?? null,
@@ -251,7 +248,7 @@ export async function ticketsPdfFor(
         holder: holderName(t.holderFirstName, t.holderLastName),
         seat: t.seat ? { row: t.seat.row.name, label: t.seat.label } : null,
         table: t.tableLabel ?? null,
-        void: voidReasonOf(t.status, t.voidReason),
+        void: voidReasonOf(t.status, t.voidReason, t.faceValueMinor === 0),
         index: [i + 1, all.length] as [number, number],
       })),
       ...(order.optionsCode

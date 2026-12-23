@@ -161,7 +161,7 @@ export function VenueCard({
                 name="postalCode"
                 defaultValue={venue.hall.postalCode}
                 maxLength={16}
-                className="w-28"
+                className="w-28!"
               />
             </label>
             <label className="grid gap-1 text-sm">
@@ -201,7 +201,7 @@ export function VenueCard({
               name="amount"
               inputMode="decimal"
               defaultValue={String(venue.thresholdMinor / 100)}
-              className="w-32"
+              className="w-32!"
             />
           </label>
           <p className="text-[12.5px] text-ink-muted">{t("thresholdHint")}</p>

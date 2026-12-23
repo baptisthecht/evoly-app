@@ -177,7 +177,7 @@ export async function listScannerLinks(ctx: OrgContext, eventId: string) {
 }
 
 /** Libellé affiché d'une entrée : le nom du membre pour un lien personnel. */
-async function gateLabel(link: {
+export async function gateLabel(link: {
   label: string;
   createdById: string;
 }): Promise<string> {
@@ -269,6 +269,15 @@ async function saleCatalog(eventId: string, now = new Date()) {
   };
 }
 
+/** Pourquoi un billet ne vaut plus ; un billet gratuit annulé n'a pas été « remboursé » (RG-REF-12) : sans raison. */
+const whyVoid = (t: {
+  status: string;
+  voidReason: string | null;
+  faceValueMinor: number;
+}) =>
+  t.voidReason ??
+  (t.status === "REFUNDED" && t.faceValueMinor === 0 ? "OTHER" : null);
+
 export async function scannerManifest(link: ResolvedLink) {
   const tickets = await db.ticket.findMany({
     where: { eventId: link.eventId },
@@ -279,6 +288,7 @@ export async function scannerManifest(link: ResolvedLink) {
       status: true,
       checkedInAt: true,
       voidReason: true,
+      faceValueMinor: true,
       holderFirstName: true,
       holderLastName: true,
       tableLabel: true,
@@ -402,7 +412,7 @@ export async function scannerManifest(link: ResolvedLink) {
           : t.ticketType.name,
         status: t.status,
         checkedInAt: t.checkedInAt?.toISOString() ?? null,
-        voidReason: t.voidReason,
+        voidReason: whyVoid(t),
         orderId: t.orderId as string | null, // ses options, au bar sans réseau (RG-OPT-05)
         groupHash: null as string | null,
         network: null as string | null,
@@ -613,7 +623,7 @@ export async function checkIn(
           status:
             result === "VALID" && !checkOnly ? "CHECKED_IN" : ticket.status,
           checkedInAt: checkedInAt?.toISOString() ?? null,
-          voidReason: ticket.voidReason,
+          voidReason: whyVoid(ticket),
         }
       : null,
     firstScan,
@@ -708,7 +718,8 @@ export async function attendanceStats(eventId: string) {
       })),
     ]),
     byGate: byGate
-      .map((g) => ({ gate: g.gate ?? "-", count: g._count._all }))
+      // sans entrée : les ventes sur place d'avant le 23 décembre 2026, qui ne notaient pas leur lien
+      .flatMap((g) => (g.gate ? [{ gate: g.gate, count: g._count._all }] : []))
       .sort((a, b) => b.count - a.count),
     recent: recent.map((c) => ({
       id: c.id,
@@ -719,7 +730,8 @@ export async function attendanceStats(eventId: string) {
       holder: c.ticket
         ? c.ticket.holderFirstName
           ? `${c.ticket.holderFirstName} ${c.ticket.holderLastName ?? ""}`.trim()
-          : `${c.ticket.order.buyerFirstName} ${c.ticket.order.buyerLastName}`.trim()
+          : `${c.ticket.order.buyerFirstName} ${c.ticket.order.buyerLastName}`.trim() ||
+            null // vendu sur place, sans nom : l'écran montre le tarif
         : (c.externalTicket?.holderName ??
           c.externalTicket?.distributor.name ??
           null),

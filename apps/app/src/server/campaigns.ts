@@ -15,6 +15,7 @@ import {
   emailDocEventIds,
   validateEmailDoc,
   emailDocIsEmpty,
+  venueShort,
 } from "@evoly/core";
 import type { Locale } from "@evoly/i18n";
 import { toLocale } from "@evoly/i18n";
@@ -187,7 +188,7 @@ export async function eventCards(
       title: e.title,
       startsAt: e.startsAt,
       timezone: e.timezone,
-      place: [e.locationName, e.city].filter(Boolean).join(", "),
+      place: venueShort(e) ?? "",
       coverImageUrl: e.coverImageUrl,
       url: pub ? await canonicalEventUrl(pub, e) : "",
     });

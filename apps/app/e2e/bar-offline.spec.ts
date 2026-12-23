@@ -59,14 +59,14 @@ test("bar sans réseau : options retrouvées dans la liste du téléphone, retra
   await expect(
     bar.getByText("Sans réseau : options d'après la liste du téléphone."),
   ).toBeVisible();
-  await expect(bar.getByText("2 sur 2 restant(s)")).toBeVisible();
+  await expect(bar.getByText("2 sur 2 restants")).toBeVisible();
   await bar.getByRole("button", { name: "Retirer 1" }).click();
   await expect(
     bar.getByText(
       /Sans réseau : retrait enregistré, envoyé dès le retour du réseau\. 1 retrait en attente\./,
     ),
   ).toBeVisible();
-  await expect(bar.getByText("1 sur 2 restant(s)")).toBeVisible();
+  await expect(bar.getByText("1 sur 2 restant")).toBeVisible();
   expect(sql(`select redeemed from "OrderOption" where id = 'oo-${id}'`)).toBe(
     "0",
   ); // rien n'est encore parti

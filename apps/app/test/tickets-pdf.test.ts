@@ -25,6 +25,7 @@ import {
   ticketColors,
 } from "@/server/ticketDesign/colors";
 import { ticketWhen } from "@/server/ticketDesign/format";
+import { voidReasonOf } from "@/server/ticketDesign/model";
 import {
   buildTicketsPdf,
   type TicketsPdfInput,
@@ -545,5 +546,17 @@ describe("billet PDF : maquette du 22 décembre 2026 (section 9.12)", () => {
       )
         expect(w.y1, w.w).toBeLessThan(footTop);
     }
+  });
+});
+
+describe("raison d'un billet qui ne vaut plus (PDF et Wallet)", () => {
+  it("RG-REF-12 : un billet gratuit annulé ne vaut plus, sans être dit « remboursé »", () => {
+    expect(voidReasonOf("REFUNDED", null)).toBe("REFUNDED");
+    expect(voidReasonOf("REFUNDED", null, true)).toBe("OTHER");
+    expect(voidReasonOf("VOID", "EVENT_CANCELLED", true)).toBe(
+      "EVENT_CANCELLED",
+    );
+    expect(voidReasonOf("VALID", null, true)).toBeNull();
+    expect(voidLabel("OTHER", "fr")).not.toMatch(/rembours/i);
   });
 });

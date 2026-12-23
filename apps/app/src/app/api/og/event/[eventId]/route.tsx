@@ -1,3 +1,4 @@
+import { venueShort } from "@evoly/core";
 import { formatDateTime, formatMoney, toLocale } from "@evoly/i18n";
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
@@ -122,9 +123,7 @@ export async function GET(
   const when = visible
     ? formatDateTime(e.startsAt, e.timezone, locale, "long")
     : null;
-  const where = visible
-    ? [e.locationName, e.city].filter(Boolean).join(", ")
-    : null;
+  const where = visible ? (venueShort(e) ?? "") : null;
   const size = title.length > 60 ? 54 : title.length > 34 ? 66 : 82;
   return new ImageResponse(
     <div

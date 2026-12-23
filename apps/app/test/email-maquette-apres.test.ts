@@ -265,6 +265,26 @@ describe("cas que la maquette ne dessine pas", () => {
     expect(m.text).not.toMatch(/rembours|Message de l’organisateur/);
   });
 
+  it("RG-REF-12 : commande gratuite, annulation refusée : l'e-mail ne parle pas de remboursement, dans les sept langues", () => {
+    for (const locale of ["fr", "nl", "de", "en", "es", "it", "pt"] as const) {
+      const of = (free: boolean) =>
+        refundEmail({
+          ...BASE,
+          locale,
+          brand,
+          kind: "REJECTED",
+          amount: null,
+          count: 0,
+          free,
+          url: URL,
+        });
+      expect(of(true).subject).not.toBe(of(false).subject);
+      expect(of(true).subject + of(true).text).not.toMatch(
+        /rembours|terugbetal|erstatt|refund|reembols|rimbors/i,
+      );
+    }
+  });
+
   it("message de l'organisateur échappé, ses retours à la ligne gardés", () => {
     const m = refundEmail({
       ...BASE,

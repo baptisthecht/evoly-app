@@ -43,13 +43,16 @@
       "subject": "Votre demande de remboursement pour {event}",
       "preheader": "Vos billets restent valables.",
       "title": "Votre demande de remboursement",
-      "body": "L’organisateur n’a pas accepté votre demande de remboursement. Vos billets restent valables."
+      "body": "L’organisateur n’a pas accepté votre demande de remboursement. Vos billets restent valables.",
+      "freeSubject": "Votre demande d’annulation pour {event}",
+      "freeTitle": "Votre demande d’annulation",
+      "freeBody": "L’organisateur n’a pas accepté votre demande d’annulation. Vos billets restent valables."
     },
     "cancelled": {
       "subject": "Événement annulé : {event}",
-      "preheader": "{count, plural, one {Le prix de votre billet vous est remboursé, sans rien faire.} other {Le prix de vos billets vous est remboursé, sans rien faire.}}",
+      "preheader": "{count, plural, =0 {Le prix de vos options vous est remboursé, sans rien faire.} one {Le prix de votre billet vous est remboursé, sans rien faire.} other {Le prix de vos billets vous est remboursé, sans rien faire.}}",
       "title": "Événement annulé",
-      "body": "{count, plural, one {L’organisateur a annulé l’événement. Le prix de votre billet vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.} other {L’organisateur a annulé l’événement. Le prix de vos billets vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.}}",
+      "body": "{count, plural, =0 {L’organisateur a annulé l’événement. Le prix de vos options vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.} one {L’organisateur a annulé l’événement. Le prix de votre billet vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.} other {L’organisateur a annulé l’événement. Le prix de vos billets vous est remboursé, sans rien faire : {amount} sur votre moyen de paiement d’origine, sous quelques jours selon votre banque.}}",
       "freePreheader": "{count, plural, one {Votre billet n’est plus valable.} other {Vos billets ne sont plus valables.}}",
       "freeBody": "{count, plural, one {L’organisateur a annulé l’événement. Votre billet n’est plus valable.} other {L’organisateur a annulé l’événement. Vos billets ne sont plus valables.}}"
     }

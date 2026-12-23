@@ -10,6 +10,7 @@
     "ticketsLine": "Entradas: {line}",
     "serviceFee": "Gastos de gestión",
     "total": "Total pagado",
+    "totalFree": "Total",
     "free": "Gratis",
     "outro": "El día del evento, muestra el código QR de cada entrada, en el móvil o impreso. Este enlace es personal: no lo compartas.",
     "refund": {

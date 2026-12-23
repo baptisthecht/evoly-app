@@ -1,3 +1,4 @@
+import { venueShort } from "@evoly/core";
 import { formatEventWhen, type Locale } from "@evoly/i18n";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -28,7 +29,7 @@ export async function EventHeader({
   const { ctx, event, base, tabs, hidden } = data;
   const t = await getTranslations("nav");
   const locale = (await getLocale()) as Locale;
-  const where = [event.locationName, event.city].filter(Boolean).join(", ");
+  const where = venueShort(event) ?? "";
   const url = eventPublicUrl(ctx.organization, event);
   // « Voir la page » : la billetterie en ligne, dans un nouvel onglet ; l'aperçu tant que l'événement n'est pas publié
   const live = event.status !== "DRAFT";

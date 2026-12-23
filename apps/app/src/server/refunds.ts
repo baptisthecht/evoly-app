@@ -92,6 +92,7 @@ async function mailBuyer(
     amount:
       amountMinor > 0 ? formatMoney(amountMinor, o.currency, locale) : null,
     count,
+    free: o.totalMinor === 0,
     message,
     reference: o.reference,
     // demande refusée : les billets restent valables, un bouton y mène
@@ -392,6 +393,7 @@ export async function requestRefund(
   })
     ? await feesToWithhold(order, gross)
     : 0;
+  const free = order.totalMinor === 0;
   // acceptation d'office : politique « toujours » ou « jusqu'à une date limite » dans les délais, changement majeur (RG-EVT-05)
   const automatic =
     !check.outOfDeadline &&
@@ -432,7 +434,8 @@ export async function requestRefund(
       "REFUND_REQUESTED",
       {
         title: order.event.title,
-        body: `Demande de remboursement pour la commande ${order.reference}.`,
+        // commande gratuite : l'acheteur annule des places, il n'y a rien à rembourser
+        body: `${free ? "Demande d'annulation" : "Demande de remboursement"} pour la commande ${order.reference}.`,
         link: `/orders/${orderId}`,
       },
       {
@@ -440,6 +443,7 @@ export async function requestRefund(
           type: "REFUND_REQUESTED",
           event: order.event.title,
           reference: order.reference,
+          free,
         },
       },
     );
@@ -639,9 +643,9 @@ export async function refundOptions(
 
 /**
  * RG-REF-07 : annulation d'un événement, après double confirmation. Commandes payées remboursées du prix de leurs
- * billets (les frais de service restent acquis, RG-FEE-40), billets gratuits annulés, réservations en cours libérées,
- * annonces de revente retirées (leurs vendeurs reçoivent l'e-mail d'annulation, pas celui de la revente), acheteurs
- * prévenus.
+ * billets et de leurs options non retirées, achetées avec un billet payant, gratuit ou seules (RG-OPT-07) ; les frais de
+ * service restent acquis (RG-FEE-40). Billets gratuits annulés, réservations en cours libérées, annonces de revente
+ * retirées (leurs vendeurs reçoivent l'e-mail d'annulation, pas celui de la revente), acheteurs prévenus.
  */
 export async function cancelEvent(
   ctx: OrgContext,
@@ -688,14 +692,27 @@ export async function cancelEvent(
     where: { eventId, status: { in: ["PAID", "PARTIALLY_REFUNDED"] } },
     include: {
       tickets: { where: { status: { in: ["VALID", "CHECKED_IN"] } } },
+      options: true,
     },
   });
   let refunded = 0;
   for (const o of orders) {
-    if (o.tickets.length === 0) continue;
     const amount = refundAmount(o.tickets);
+    const options = o.options.flatMap((l) => {
+      const quantity = l.quantity - l.redeemed - l.refunded;
+      return quantity > 0 && l.unitPriceMinor > 0
+        ? [
+            {
+              orderOptionId: l.id,
+              quantity,
+              amountMinor: quantity * l.unitPriceMinor,
+            },
+          ]
+        : [];
+    });
+    if (o.tickets.length === 0 && options.length === 0) continue;
     let returned = amount;
-    if (amount === 0) {
+    if (amount === 0 && options.length === 0) {
       // billets gratuits : rien à rembourser, les billets sont annulés
       await db.$transaction([
         db.ticket.updateMany({
@@ -709,13 +726,16 @@ export async function cancelEvent(
         db.order.update({ where: { id: o.id }, data: { status: "REFUNDED" } }),
       ]);
     } else {
+      // avec des billets, `processRefund` ajoute lui-même les options qui restent ; sans billet, elles sont données ici
+      const alone = o.tickets.length === 0 ? options : [];
       const refund = await db.refund.create({
         data: {
           orderId: o.id,
           status: "APPROVED",
           initiator: "SYSTEM",
           reason: "EVENT_CANCELLED",
-          amountMinor: amount,
+          amountMinor: amount + alone.reduce((n, l) => n + l.amountMinor, 0),
+          optionItems: { create: alone },
           handledById: ctx.user.id,
           handledAt: new Date(),
           items: {
@@ -736,7 +756,9 @@ export async function cancelEvent(
         })
       ).amountMinor;
     }
-    await mailBuyer(o.id, "CANCELLED", returned, o.tickets.length, reason);
+    // seules des options sont rendues : l'e-mail parle d'elles, pas du prix d'un billet
+    const count = amount === 0 && returned > 0 ? 0 : o.tickets.length;
+    await mailBuyer(o.id, "CANCELLED", returned, count, reason);
   }
   return { orders: orders.length, refunded };
 }

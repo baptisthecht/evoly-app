@@ -130,7 +130,7 @@ export default async function EntriesPage({
               >
                 <span className="min-w-0 truncate">
                   <span className="font-medium tabular-nums">{time(r.at)}</span>{" "}
-                  · {r.holder ?? t("unknownTicket")}
+                  · {r.holder ?? r.typeName ?? t("unknownTicket")}
                   {r.gate ? (
                     <span className="text-ink-soft"> · {r.gate}</span>
                   ) : null}
@@ -244,6 +244,7 @@ export default async function EntriesPage({
                       orgSlug={orgSlug}
                       eventId={eventId}
                       linkId={l.id}
+                      label={l.displayLabel}
                       url={l.url}
                       qrSvg={qrs[i]!}
                       active={status === "ACTIVE"}

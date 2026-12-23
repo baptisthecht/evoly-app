@@ -10,6 +10,7 @@
     "ticketsLine": "Billets : {line}",
     "serviceFee": "Frais de service",
     "total": "Total payé",
+    "totalFree": "Total",
     "free": "Gratuit",
     "outro": "Le jour J, présentez le QR code de chaque billet, sur votre téléphone ou imprimé. Ce lien est personnel : ne le partagez pas.",
     "refund": {

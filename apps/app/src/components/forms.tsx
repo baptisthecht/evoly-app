@@ -39,6 +39,7 @@ export function SubmitButton({
   size = "lg",
   className,
   pending: forced,
+  disabled = false,
   name,
   value,
 }: {
@@ -49,6 +50,8 @@ export function SubmitButton({
   size?: "sm" | "md" | "lg";
   className?: string;
   pending?: boolean;
+  /** Rien à envoyer tant qu'un choix manque ; le libellé du bouton le dit. */
+  disabled?: boolean;
   /** Choix porté par ce bouton quand le formulaire en a plusieurs. */
   name?: string;
   value?: string;
@@ -65,7 +68,7 @@ export function SubmitButton({
       name={name}
       value={value}
       variant={variant}
-      disabled={pending || !hydrated}
+      disabled={disabled || pending || !hydrated}
       data-attente={!hydrated || undefined}
       aria-busy={pending}
       // pleine largeur sur les pages publiques ; dans l'espace organisateur, à sa taille (globals.css, « .submit-default »)

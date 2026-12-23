@@ -82,10 +82,74 @@ describe("remboursement de billets par l'organisateur (US-REF-03, RG-REF-05)", (
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: a.refund }));
-    byText(a.refundPick!);
+    // rien de coché : le bouton dit quoi faire, et n'envoie rien
+    const bouton = byText(a.refundPick!).closest("button")!;
+    expect(bouton.disabled).toBe(true);
     fireEvent.click(screen.getByLabelText((l) => l.startsWith("Fosse · Léa")));
+    expect(bouton.disabled).toBe(false);
     fireEvent.click(screen.getByLabelText((l) => l.startsWith("Fosse · Tom")));
     byText(fill(a.refundAmount!, { amount: money(5_000) }));
+  });
+
+  it("RG-REF-12 : commande gratuite : des billets à annuler, sans montant ni frais de Mollie", () => {
+    const { container } = wrap(
+      <RefundTickets
+        orgSlug="club"
+        orderId="o1"
+        tickets={tickets.map((tk) => ({ ...tk, faceValueMinor: 0 }))}
+        currency="EUR"
+        free
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: a.freeCancel }));
+    byText(a.freeCancelWhich!);
+    fireEvent.click(screen.getByLabelText((l) => l.startsWith("Fosse · Léa")));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.submit(byText("Annuler 1 billet").closest("form")!);
+    expect(confirm).toHaveBeenCalledWith(
+      "Annuler 1 billet ? Il sera désactivé immédiatement.",
+    );
+    expect(actions.refundTicketsAction).not.toHaveBeenCalled();
+    expect(container.textContent).not.toMatch(/rembours|Mollie|0,00/i);
+    fireEvent.click(screen.getByRole("button", { name: a.freeClose }));
+    byText(a.freeCancel!);
+  });
+
+  it("RG-OPT-07 : tous les billets choisis : le montant annoncé compte les options qui partent avec eux ; un billet déjà parti est oublié", () => {
+    const form = (list: typeof tickets) => (
+      <Fr>
+        <RefundTickets
+          orgSlug="club"
+          orderId="o1"
+          tickets={list}
+          currency="EUR"
+          optionsWithLastTicketsMinor={700}
+        />
+      </Fr>
+    );
+    const { rerender } = render(form(tickets));
+    fireEvent.click(screen.getByRole("button", { name: a.refund }));
+    fireEvent.click(screen.getByLabelText((l) => l.startsWith("Fosse · Léa")));
+    byText(fill(a.refundAmount!, { amount: money(2_500) }));
+    fireEvent.click(screen.getByLabelText((l) => l.startsWith("Fosse · Tom")));
+    byText(fill(a.refundAmount!, { amount: money(5_700) }));
+    rerender(form([tickets[1]!]));
+    byText(fill(a.refundAmount!, { amount: money(3_200) }));
+  });
+
+  it("RG-REF-12 : demande d'annulation d'une commande gratuite : à accepter ou à refuser, sans frais", () => {
+    const { container } = wrap(
+      <RefundDecision
+        orgSlug="club"
+        orderId="o1"
+        refundId="r1"
+        mode="pending"
+        free
+      />,
+    );
+    byText(a.freeApprove!);
+    byText(a.reject!);
+    expect(container.textContent).not.toMatch(/rembours|Mollie/i);
   });
 
   it("confirmation annulée : rien n'est remboursé ; confirmée : billets, motif et message envoyés", async () => {

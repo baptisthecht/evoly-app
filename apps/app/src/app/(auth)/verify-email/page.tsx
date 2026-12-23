@@ -35,9 +35,12 @@ export default async function VerifyEmailPage({
         <div className="grid gap-8">
           <header className="grid gap-2">
             <h1 className="page-title">{t("verifyTitle")}</h1>
-            <p className="text-ink-muted">
-              {email ? t("verifyBody", { email }) : t("verifyBodyNoEmail")}
-            </p>
+            {/* un lien expiré : on ne redit pas « Nous vous avons envoyé un lien » */}
+            {error && !email ? null : (
+              <p className="text-ink-muted">
+                {email ? t("verifyBody", { email }) : t("verifyBodyNoEmail")}
+              </p>
+            )}
             {resent ? (
               <p className="text-sm text-ink-muted">{t("verifyNotYet")}</p>
             ) : null}
@@ -70,7 +73,7 @@ export default async function VerifyEmailPage({
               <p className="text-sm text-ink-muted">{t("startSavedNext")}</p>
             </section>
           ) : null}
-          {email ? <ResendForm email={email} /> : null}
+          {email || error ? <ResendForm email={email} /> : null}
           <Link
             href="/login"
             className={cn(LIEN, "justify-self-center text-sm")}

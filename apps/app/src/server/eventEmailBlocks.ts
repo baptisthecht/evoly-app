@@ -5,6 +5,7 @@ import {
   toEmailDoc,
   validateEmailDoc,
   type EmailDoc,
+  venueShort,
 } from "@evoly/core";
 import { Prisma } from "@evoly/db";
 import { formatEventWhen, toLocale } from "@evoly/i18n";
@@ -106,7 +107,7 @@ export async function previewEventEmailBlock(
   const brand = await emailBrandFor(ctx.organization.id, e.id);
   const locale = toLocale(ctx.organization.locale);
   const firstName = ctx.user.name.trim().split(/\s+/)[0] || "Léa";
-  const where = [e.locationName, e.city].filter(Boolean).join(", ");
+  const where = venueShort(e) ?? "";
   const mail =
     kind === "ticket"
       ? orderConfirmationEmail({

@@ -158,7 +158,7 @@ type S = Awaited<ReturnType<typeof setup>>;
 async function acheter(s: S, billets = 2) {
   const r = await reserveOrder({
     eventId: s.event.id,
-    lines: [{ ticketTypeId: s.type.id, quantity: billets }],
+    lines: billets ? [{ ticketTypeId: s.type.id, quantity: billets }] : [],
     options: [
       { optionId: s.jeton.id, quantity: 3 },
       { optionId: s.vestiaire.id, quantity: 1 },
@@ -181,7 +181,10 @@ async function acheter(s: S, billets = 2) {
       paymentMethodType: "creditcard",
     }),
   ).toBe("PAID");
-  expect(r.serviceFeeMinor).toBe(billets * 79 + 3 * 9 + 6);
+  const { priceMinor } = await db.ticketType.findUniqueOrThrow({
+    where: { id: s.type.id },
+  });
+  expect(r.serviceFeeMinor).toBe((priceMinor ? billets * 79 : 0) + 3 * 9 + 6);
   const order = await db.order.findUniqueOrThrow({
     where: { id: r.orderId },
     include: { tickets: true, options: true },
@@ -379,6 +382,51 @@ describe("remboursement des options (RG-OPT-07)", () => {
     expect(text).toContain("Le prix de vos billets vous est remboursé");
     expect(text).toMatch(/31,00\s€/);
     expect(text).not.toMatch(/intégralement/);
+  });
+
+  it("annulation : une option payée est rendue aussi avec un billet gratuit, et sans billet du tout, jamais celle servie au bar", async () => {
+    const s = await setup();
+    await db.ticketType.update({
+      where: { id: s.type.id },
+      data: { priceMinor: 0 },
+    });
+    await db.eventOption.updateMany({
+      where: { eventId: s.event.id },
+      data: { standalone: true }, // vendables sans billet (RG-OPT-03)
+    });
+    const gratuit = await acheter(s, 1);
+    const seules = await acheter(s, 0);
+    await redeemOption(s.event.id, seules.jeton.id, 1, { staffName: "Bar" });
+    await cancelEvent(s.ctx, s.event.id, "Salle indisponible", s.event.title);
+    expect(appels.map((c) => c.montant).sort((x, y) => x - y)).toEqual([
+      800, 1100,
+    ]);
+    for (const [o, rendu, jetons] of [
+      [gratuit, 1100, 3],
+      [seules, 800, 2],
+    ] as const) {
+      expect(
+        await db.order.findUniqueOrThrow({ where: { id: o.order.id } }),
+      ).toMatchObject({ refundedMinor: rendu });
+      expect((await etat(o.jeton.id)).refunded).toBe(jetons);
+      expect((await etat(o.vestiaire.id)).refunded).toBe(1);
+      const { id } = await db.emailMessage.findFirstOrThrow({
+        where: { orderId: o.order.id, template: "refund.cancelled" },
+      });
+      const dir = process.env.EMAIL_OUTBOX_DIR!;
+      const file = (await readdir(dir)).find(
+        (f) => f.includes(id) && f.endsWith(".json"),
+      )!;
+      const { text } = JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as {
+        text: string;
+      };
+      expect(text).toContain("Le prix de vos options vous est remboursé");
+    }
+    expect(
+      await db.ticket.count({
+        where: { orderId: gratuit.order.id, status: "VALID" },
+      }),
+    ).toBe(0);
   });
 
   it("demande de l'acheteur pour tous ses billets, approuvée : les options non retirées sont comptées au moment du remboursement", async () => {

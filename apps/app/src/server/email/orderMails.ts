@@ -80,7 +80,8 @@ export function orderConfirmationEmail(o: {
           [esc(x.t("order.serviceFee")), fee.fee],
         ]
       : [[esc(line), null]],
-    total: [x.t("order.total"), total],
+    // rien n'a été payé : « Total », jamais « Total payé »
+    total: [x.t(o.total ? "order.total" : "order.totalFree"), total],
   };
   const refund = o.refund
     ? [

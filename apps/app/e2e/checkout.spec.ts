@@ -80,10 +80,22 @@ test("achat gratuit : réservation, coordonnées, billets avec QR codes, e-mail,
   await expect(tiers).toContainText("Épuisé");
 });
 
-test("lien magique invalide : page introuvable", async ({ page }) => {
-  const { slug } = await organizer(page);
+test("lien magique invalide : page introuvable, avec les événements et les billets de l'organisateur (RG-UI-03)", async ({
+  page,
+}) => {
+  const { id, slug } = await organizer(page);
   const res = await page.goto(siteUrl(slug, `/billets/${"x".repeat(43)}`));
   expect(res?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "Cette page n’existe pas" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Retrouver mes billets" }),
+  ).toHaveAttribute("href", "/billets");
+  await page.getByRole("link", { name: "Voir les événements" }).click();
+  await expect(
+    page.getByRole("heading", { name: `Orga ${id}`, level: 1 }),
+  ).toBeVisible();
 });
 
 // Frais de service payés par l'acheteur (docs/FRAIS_DE_SERVICE.md) : 0,49 € + 3 % du prix payé, plafonnés à 1,49 € par

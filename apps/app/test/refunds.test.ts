@@ -13,6 +13,7 @@ import {
   approveRefund,
   cancelEvent,
   refundTickets,
+  rejectRefund,
   requestRefund,
   retryRefund,
 } from "@/server/refunds";
@@ -185,6 +186,46 @@ describe("demandes de remboursement (RG-REF-01 à 05)", () => {
     ).toBe("REFUNDED");
   });
 
+  it("RG-REF-12 : commande gratuite : l'organisateur est prévenu d'une annulation, l'acheteur reçoit la réponse sans un mot de remboursement", async () => {
+    const s = await setup({ policy: "ON_REQUEST" });
+    const owner = await db.role.findFirstOrThrow({
+      where: { systemKey: "OWNER" },
+    });
+    await db.organizationMember.create({
+      data: {
+        organizationId: s.org.id,
+        userId: s.ctx.user.id,
+        roleId: owner.id,
+      },
+    });
+    const { refundId } = await requestRefund(s.token, [s.tickets[0]!.id], null);
+    expect(
+      await db.notification.findFirstOrThrow({
+        where: {
+          organizationId: s.org.id,
+          type: "REFUND_REQUESTED",
+        },
+      }),
+    ).toMatchObject({
+      body: expect.stringMatching(/^Demande d'annulation pour la commande /),
+    });
+    expect(
+      await db.emailMessage.findFirstOrThrow({
+        where: {
+          organizationId: s.org.id,
+          template: "notification.refund_requested",
+        },
+      }),
+    ).toMatchObject({
+      subject: expect.stringContaining("Annulation demandée pour"),
+    });
+    await rejectRefund(s.ctx, refundId, "Complet, merci de venir");
+    const mail = await db.emailMessage.findFirstOrThrow({
+      where: { orderId: s.orderId, template: "refund.rejected" },
+    });
+    expect(mail.subject).toContain("Votre demande d’annulation pour");
+  });
+
   it("non remboursable ; billet scanné : seul l'organisateur le rembourse (RG-REF-04)", async () => {
     const a = await setup({ policy: "NON_REFUNDABLE" });
     await expect(
@@ -346,6 +387,11 @@ describe("commandes (US-ORD-01, RG-ORD-02)", () => {
     ).toBe(0);
     await requestRefund(s.token, [s.tickets[0]!.id], null);
     const r = await searchOrders(s.ctx, { filter: "REFUND_REQUESTED" });
-    expect(r).toMatchObject({ total: 1, pendingRequests: 1 });
+    // une commande gratuite : une annulation demandée, pas un remboursement (RG-REF-12)
+    expect(r).toMatchObject({
+      total: 1,
+      pendingRequests: 1,
+      pendingFree: true,
+    });
   });
 });

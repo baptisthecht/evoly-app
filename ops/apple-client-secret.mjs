@@ -6,8 +6,10 @@
 //
 // Usage :
 //   node ops/apple-client-secret.mjs --team-id ABCDE12345 --key-id XYZ987WVU6 \
-//     --services-id me.evoly.app.signin --key ~/Downloads/AuthKey_XYZ987WVU6.p8 [--days 180]
-// Affiche le secret (à mettre dans AUTH_APPLE_SECRET) et sa date d'expiration. Aucune dépendance : node:crypto seul.
+//     --services-id me.evoly.app.signin --key ~/Downloads/AuthKey_XYZ987WVU6.p8 [--days 180] [--copier]
+// Affiche le secret (à mettre dans AUTH_APPLE_SECRET) et sa date d'expiration. Avec --copier (Mac) : le demande d'abord à
+// Apple, puis met les deux lignes du .env dans le presse-papiers sans les afficher. Aucune dépendance : Node seul.
+import { execFileSync } from "node:child_process";
 import { createPrivateKey, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -67,13 +69,36 @@ export function appleClientSecret({
   };
 }
 
+/**
+ * Apple reconnaît-il ce secret ? On lui présente un jeton de renouvellement inventé : il le refuse toujours, par
+ * « invalid_client » si le secret est faux (vérifié avec une clé inventée), par « invalid_grant » s'il l'a reconnu. Un
+ * code de connexion inventé ne prouverait rien : Apple répond « invalid_grant » sans regarder le secret. Renvoie null
+ * quand le secret est accepté, sinon la raison donnée par Apple.
+ */
+export async function appleRefusal({ servicesId, token }) {
+  const res = await fetch("https://appleid.apple.com/auth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: servicesId,
+      client_secret: token,
+      grant_type: "refresh_token",
+      refresh_token: `r${"a".repeat(32)}.0.rtxz.${"b".repeat(22)}`,
+    }),
+  });
+  const { error } = await res.json().catch(() => ({}));
+  return error === "invalid_grant" ? null : (error ?? `HTTP ${res.status}`);
+}
+
+const FLAGS = new Set(["copier"]);
+
 function args(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) continue;
     const [k, inline] = a.slice(2).split("=", 2);
-    out[k] = inline ?? argv[++i];
+    out[k] = FLAGS.has(k) ? true : (inline ?? argv[++i]);
   }
   return out;
 }
@@ -83,7 +108,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const keyPath = (a.key ?? "").replace(/^~(?=\/)/, homedir());
   if (!a["team-id"] || !a["key-id"] || !a["services-id"] || !keyPath) {
     console.error(
-      "Usage : node ops/apple-client-secret.mjs --team-id <Team ID> --key-id <Key ID> --services-id <Services ID> --key <AuthKey_….p8> [--days 180]",
+      "Usage : node ops/apple-client-secret.mjs --team-id <Team ID> --key-id <Key ID> --services-id <Services ID> --key <AuthKey_….p8> [--days 180] [--copier]",
     );
     process.exit(1);
   }
@@ -95,7 +120,22 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       privateKeyPem: readFileSync(keyPath, "utf8"),
       days: a.days ? Number(a.days) : MAX_DAYS,
     });
-    console.log(`AUTH_APPLE_SECRET=${token}`);
+    if (a.copier) {
+      const refusal = await appleRefusal({
+        servicesId: a["services-id"],
+        token,
+      });
+      if (refusal)
+        throw new Error(
+          `Apple refuse ce secret (${refusal}) : vérifiez le Services ID, le Key ID et le Team ID, et que la clé et le Services ID portent bien « Sign in with Apple ». Rien n'a été copié.`,
+        );
+      execFileSync("pbcopy", {
+        input: `AUTH_APPLE_ID=${a["services-id"]}\nAUTH_APPLE_SECRET=${token}\n`,
+      });
+      console.log(
+        "Apple accepte ce secret. Les deux lignes du .env sont dans le presse-papiers (elles ne s'affichent pas ici).",
+      );
+    } else console.log(`AUTH_APPLE_SECRET=${token}`);
     console.log(
       `Expire le ${expiresAt.toISOString().slice(0, 10)} (${expiresAt.toUTCString()}) : à renouveler avant, puis redéployer.`,
     );

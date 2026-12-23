@@ -57,7 +57,7 @@ export function PromoTable({
       align: "right",
       width: "9rem",
       cell: (p) => (
-        <span className="inline-grid justify-items-end gap-1">
+        <span className="inline-grid justify-items-start gap-1 md:justify-items-end">
           <span className="tabular-nums">
             {p.max != null
               ? t("usesOf", { used: p.used, max: p.max })

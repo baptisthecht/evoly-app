@@ -108,6 +108,7 @@ describe("liens des bénévoles du scanner (RG-SCN-01, RG-SCN-07)", () => {
       orgSlug="club"
       eventId="e1"
       linkId="l1"
+      label="Entrée principale"
       url="https://scanner.evoly.me/s/jeton"
       qrSvg="<svg></svg>"
       active={active}
@@ -120,7 +121,12 @@ describe("liens des bénévoles du scanner (RG-SCN-01, RG-SCN-07)", () => {
 
   it("copie du lien et QR code affiché ou masqué", () => {
     wrap(link(true));
-    expect(screen.getByRole("button", { name: t.copyLink })).toBeTruthy();
+    // « Copier » à l'écran ; son nom dit quel lien, l'en-tête de la page copiant celui de l'événement
+    expect(
+      screen.getByRole("button", {
+        name: "Copier le lien « Entrée principale »",
+      }).textContent,
+    ).toBe("Copier");
     const qr = screen.getByRole("button", { name: t.showQr });
     fireEvent.click(qr);
     expect([

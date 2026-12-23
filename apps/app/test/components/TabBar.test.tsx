@@ -92,7 +92,7 @@ describe("barre d'onglets du téléphone", () => {
     const r = render(view());
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    const sheet = screen.getByRole("dialog", { name: "Autres pages" });
+    const sheet = screen.getByRole("dialog", { name: "Plus" });
     expect(
       within(sheet)
         .getByRole("link", { name: "Paramètres" })
@@ -151,7 +151,7 @@ describe("feuille « Plus » : tuiles et poignée", () => {
       return () => fireEvent.pointerUp(grab, { clientY: to, pointerId: 1 });
     };
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    const sheet = screen.getByRole("dialog", { name: "Autres pages" });
+    const sheet = screen.getByRole("dialog", { name: "Plus" });
     let release = pull(100, 140, 400);
     expect(sheet.style.transform).toBe("translateY(40px)"); // la feuille suit le doigt
     release();
@@ -170,7 +170,7 @@ describe("feuille « Plus » : tuiles et poignée", () => {
     nav.path = "/o/club/brand";
     render(view());
     await userEvent.setup().click(screen.getByRole("button", { name: "Plus" }));
-    const sheet = screen.getByRole("dialog", { name: "Autres pages" });
+    const sheet = screen.getByRole("dialog", { name: "Plus" });
     const tiles = within(sheet).getAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([
       "Paramètres",

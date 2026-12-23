@@ -13,7 +13,6 @@ const view = () => (
       nav={<p>barre de navigation</p>}
       orgSwitcher={<p>organisation</p>}
       account={<p>compte</p>}
-      bell={<a href="/notifications">cloche</a>}
       tabBar={
         <TabBar
           label="Navigation de l’organisation"
@@ -50,8 +49,18 @@ describe("coquille de l'espace organisateur", () => {
       screen.getByRole("navigation", { name: "Navigation de l’organisation" }),
     ).toBeTruthy();
     await userEvent.setup().click(screen.getByRole("button", { name: "Plus" }));
-    const sheet = screen.getByRole("dialog", { name: "Autres pages" });
-    expect(within(sheet).getByText("organisation")).toBeTruthy();
+    const sheet = screen.getByRole("dialog", { name: "Plus" });
+    // l'organisation en haut, les pages, puis le compte (maquette « Plus »)
+    const texte = sheet.textContent!;
+    expect(
+      ["Plus", "organisation", "Paramètres", "compte"].map((x) =>
+        texte.indexOf(x),
+      ),
+    ).toEqual(
+      ["Plus", "organisation", "Paramètres", "compte"]
+        .map((x) => texte.indexOf(x))
+        .sort((a, b) => a - b),
+    );
     expect(within(sheet).getByText("compte")).toBeTruthy();
     expect(screen.getByText("contenu de la page")).toBeTruthy();
   });

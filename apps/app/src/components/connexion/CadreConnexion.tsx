@@ -16,6 +16,8 @@ import { PanneauConnexion } from "./PanneauConnexion";
 export async function CadreConnexion({ children }: { children: ReactNode }) {
   const l = await getTranslations("legalLinks");
   const site = siteUrl();
+  // 24 px à toucher au téléphone, sans déplacer ce qui les entoure
+  const legal = cn(LIEN, "-my-0.5 inline-flex min-h-6 items-center");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,37.5rem)_minmax(30rem,1fr)]">
       <aside className="sticky top-0 hidden h-dvh lg:block">
@@ -29,10 +31,10 @@ export async function CadreConnexion({ children }: { children: ReactNode }) {
             aria-label={l("label")}
             className="flex flex-wrap justify-center gap-x-5 gap-y-1"
           >
-            <a href={`${site}/privacy/`} className={LIEN}>
+            <a href={`${site}/privacy/`} className={legal}>
               {l("privacy")}
             </a>
-            <a href={`${site}/cgu/`} className={LIEN}>
+            <a href={`${site}/cgu/`} className={legal}>
               {l("terms")}
             </a>
           </nav>

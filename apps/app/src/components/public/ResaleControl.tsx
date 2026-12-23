@@ -88,7 +88,7 @@ export function ResaleControl({
           <button
             type="button"
             disabled={busy}
-            className="pub-link justify-self-start font-medium"
+            className="pub-link pub-tap justify-self-start font-medium"
             onClick={async () => {
               setBusy(true);
               const res = await withdrawListingAction(token, listing.id);
@@ -113,7 +113,7 @@ export function ResaleControl({
     return (
       <button
         type="button"
-        className="pub-link text-sm font-medium"
+        className="pub-link pub-tap text-sm font-medium"
         onClick={() => setOpen(true)}
       >
         {t("resell")}

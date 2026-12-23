@@ -86,7 +86,11 @@
     },
     "REFUND_REQUESTED": {
       "title": "Rimborso richiesto per {event}",
-      "body": "Richiesta di rimborso per l’ordine {reference}."
+      "body": "Richiesta di rimborso per l’ordine {reference}.",
+      "free": {
+        "title": "Annullamento richiesto per {event}",
+        "body": "Richiesta di annullamento per l’ordine {reference}."
+      }
     },
     "EVENT_PUBLISHED": {
       "title": "{event} è online",

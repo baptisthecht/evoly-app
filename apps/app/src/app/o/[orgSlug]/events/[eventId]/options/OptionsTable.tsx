@@ -99,7 +99,7 @@ export function OptionsTable({
       align: "right",
       width: "9rem",
       cell: (o) => (
-        <span className="inline-grid justify-items-end gap-1">
+        <span className="inline-grid justify-items-start gap-1 md:justify-items-end">
           <span className="tabular-nums">
             {o.stock != null ? `${o.sold} / ${o.stock}` : o.sold}
           </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { venueFull } from "@evoly/core";
 import { formatMoney } from "@evoly/i18n";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -137,7 +138,7 @@ function Preview({
       }).format(d!)
     : t("previewDate");
   const where = ev.locationName
-    ? [ev.locationName, ev.addressLine1, ev.city].filter(Boolean).join(", ")
+    ? venueFull({ ...ev, postalCode: null })
     : t("previewPlace");
   const n = parseInt(ev.quantity, 10);
   const p = Number(ev.price.replace(",", ".")) || 0;

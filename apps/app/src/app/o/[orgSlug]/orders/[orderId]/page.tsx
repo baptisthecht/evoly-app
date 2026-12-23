@@ -87,11 +87,21 @@ export default async function OrderDetailPage({
       : "tickets";
   // « Bloquer cet acheteur » : adresse et nom préremplis, cartes de ses commandes dans l'organisation
   const block =
-    tab === "buyer" && manage ? await blockPreview(ctx, order.id) : null;
+    tab === "buyer" && manage && order.buyerEmail
+      ? await blockPreview(ctx, order.id)
+      : null;
   const refundable = order.tickets.filter(
     (tk) =>
       (tk.status === "VALID" || tk.status === "CHECKED_IN") &&
       !pendingRefundTicketIds.has(tk.id),
+  );
+  // RG-REF-12 : une commande gratuite se dit « annulée », jamais « remboursée »
+  const free = order.totalMinor === 0;
+  // RG-OPT-07 : les options non retirées partent avec les derniers billets ; leur prix s'ajoute au montant annoncé
+  const optionsLeftMinor = order.options.reduce(
+    (n, o) =>
+      n + Math.max(0, o.quantity - o.redeemed - o.refunded) * o.unitPriceMinor,
+    0,
   );
   // une ligne « libellé, valeur » d'une liste à filets (paiement, réponses)
   const pair = "flex items-baseline justify-between gap-6";
@@ -107,6 +117,10 @@ export default async function OrderDetailPage({
                 orgSlug={orgSlug}
                 orderId={order.id}
                 currency={order.currency}
+                free={free}
+                optionsWithLastTicketsMinor={
+                  pendingRefundTicketIds.size ? 0 : optionsLeftMinor
+                }
                 title={
                   <h2 className={blockTitle}>
                     {t("ticketsTitle", { count: order.tickets.length })}
@@ -143,7 +157,10 @@ export default async function OrderDetailPage({
                       {tk.checkIns[0]
                         ? `, ${t("scannedAt", { time: formatDateTime(tk.checkIns[0].scannedAt, tz, locale, "short"), gate: tk.checkIns[0].gate ?? "" })}`
                         : ""}
-                      {tk.voidReason ? `, ${t(`void_${tk.voidReason}`)}` : ""}
+                      {/* « annulé » se lit déjà à droite : une commande gratuite ne dit pas « remboursé » */}
+                      {tk.voidReason && !(free && tk.voidReason === "REFUNDED")
+                        ? `, ${t(`void_${tk.voidReason}`)}`
+                        : ""}
                     </span>
                   </div>
                   <div className="min-w-0 max-md:col-start-1 max-md:row-start-2 md:flex-1">
@@ -164,7 +181,11 @@ export default async function OrderDetailPage({
                   </div>
                   <div className="max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end md:flex-none">
                     <TicketStatusBadge status={tk.status}>
-                      {t(`ticket_${tk.status}`)}
+                      {t(
+                        free && tk.status === "REFUNDED"
+                          ? "ticket_CANCELLED"
+                          : `ticket_${tk.status}`,
+                      )}
                     </TicketStatusBadge>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 max-md:col-span-full max-md:-ml-3.5 md:flex-none md:justify-end [&:has(form)]:ml-0 md:[&:has(form)]:basis-full">
@@ -219,9 +240,13 @@ export default async function OrderDetailPage({
               <li
                 className={`${rowClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-2`}
               >
-                <span className="min-w-0 [overflow-wrap:anywhere]">
-                  {order.buyerEmail}
-                </span>
+                {order.buyerEmail ? (
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {order.buyerEmail}
+                  </span>
+                ) : (
+                  <span className="text-ink-soft">{t("noEmail")}</span>
+                )}
                 {manage ? (
                   <CorrectEmail
                     orgSlug={orgSlug}
@@ -363,13 +388,19 @@ export default async function OrderDetailPage({
           </section>
           {order.refunds.length > 0 ? (
             <section className="grid gap-4">
-              <h2 className={blockTitle}>{t("refundsTitle")}</h2>
+              <h2 className={blockTitle}>
+                {t(free ? "freeRefundsTitle" : "refundsTitle")}
+              </h2>
               <ul className={rowsClass}>
                 {order.refunds.map((r) => (
                   <li key={r.id} className={`${rowClass} grid gap-3`}>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                       <b className="font-medium tabular-nums">
-                        {r.amountMinor === 0 ? t("free") : money(r.amountMinor)}
+                        {free
+                          ? t("ticketsTitle", { count: r.items.length })
+                          : r.amountMinor === 0
+                            ? t("free")
+                            : money(r.amountMinor)}
                       </b>
                       <Badge
                         tone={REFUND_TONES[r.status]}
@@ -384,7 +415,11 @@ export default async function OrderDetailPage({
                         }
                         dot
                       >
-                        {t(`refund_${r.status}`)}
+                        {t(
+                          free && r.status === "SUCCEEDED"
+                            ? "freeRefund_SUCCEEDED"
+                            : `refund_${r.status}`,
+                        )}
                       </Badge>
                       {r.isOutOfDeadline ? (
                         <Badge tone="warning" dot>
@@ -435,6 +470,7 @@ export default async function OrderDetailPage({
                         orderId={order.id}
                         refundId={r.id}
                         mode="pending"
+                        free={free}
                       />
                     ) : null}
                     {refunds && r.status === "FAILED" ? (

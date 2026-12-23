@@ -1,4 +1,4 @@
-import { netOfSums, salesPace, salesWindow } from "@evoly/core";
+import { netOfSums, salesPace, salesWindow, venueShort } from "@evoly/core";
 import { db } from "@/lib/db";
 import type { OrgContext } from "./context";
 
@@ -134,7 +134,7 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
       doorsOpenAt: e.doorsOpenAt,
       timezone: e.timezone,
       // refonte A3 (maquettes UIUX/) : le lieu puis la ville (« Salle des fêtes, Wépion »)
-      place: [e.locationName, e.city].filter(Boolean).join(", "),
+      place: venueShort(e) ?? "",
       free:
         e.ticketTypes.length > 0 &&
         e.ticketTypes.every((t) => t.priceMinor === 0),
@@ -185,7 +185,6 @@ export async function homeOverview(ctx: OrgContext, now = new Date()) {
     /** Les événements à venir, le prochain en vente exclu (il a son bandeau). */
     fill: fill.filter((_, i) => i !== nextIndex),
     todo: {
-      mollie: !ctx.mollie?.ready,
       noCover,
       /** Les événements à venir sans lieu (« Lieu à préciser » dans le tableau), brouillons compris. */
       noPlace: upcoming

@@ -132,7 +132,10 @@ export async function walletTicketById(
     locale,
     brand,
     valid,
-    void: valid ? null : (voidReasonOf(t.status, t.voidReason) ?? "OTHER"),
+    void: valid
+      ? null
+      : (voidReasonOf(t.status, t.voidReason, t.faceValueMinor === 0) ??
+        "OTHER"),
   };
 }
 

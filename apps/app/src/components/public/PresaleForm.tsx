@@ -31,7 +31,7 @@ export function PresaleForm({
     return (
       <button
         type="button"
-        className="text-sm underline underline-offset-4"
+        className="pub-tap text-sm underline underline-offset-4"
         onClick={() => setOpen(true)}
       >
         {labels.ask}
