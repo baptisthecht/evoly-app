@@ -71,9 +71,10 @@ export function NewScannerLink({
       </Button>
     );
   return (
-    // refonte A3 : un cadre fin autour du formulaire ouvert dans la page, les champs sur deux colonnes
-    <div className="grid max-w-[640px] gap-4 rounded-[10px] border border-line p-4">
-      <h3 className="text-[14.5px] leading-[normal] font-semibold">
+    // nouvelle charte : un cadre fin autour du formulaire ouvert dans la page (coins de la charte, 24 px de marge), le
+    // titre en Stack Sans Headline 18 px, les champs sur deux colonnes
+    <div className="evoly-corner grid max-w-[640px] gap-4 rounded-[var(--r-md)] border border-line p-6">
+      <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
         {t("newLink")}
       </h3>
       <form {...formProps} className="grid gap-3.5" noValidate>
@@ -210,7 +211,7 @@ export function LinkActions({
       {qr ? (
         <div
           // ph-no-capture : le code d'accès au scanner n'apparaît jamais dans une session enregistrée (docs/TRACKING.md)
-          className="ph-no-capture w-48 rounded-md bg-blanc p-2 [&_svg]:h-auto [&_svg]:w-full"
+          className="ph-no-capture evoly-corner w-48 rounded-[var(--r-sm)] bg-blanc p-2 ring-1 ring-line [&_svg]:h-auto [&_svg]:w-full"
           role="img"
           aria-label={t("qrLabel")}
           dangerouslySetInnerHTML={{ __html: qrSvg }}

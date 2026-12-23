@@ -43,7 +43,9 @@ export default async function DistributionPage({
   if (!hasFeature(ctx.features, "DISTRIBUTION")) {
     return (
       <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+        <p className="max-w-[720px] text-[0.875rem] text-ink-soft">
+          {t("intro")}
+        </p>
         <ProLocked
           orgSlug={orgSlug}
           feature="DISTRIBUTION"
@@ -59,11 +61,11 @@ export default async function DistributionPage({
   ]);
   const locale = (await getLocale()) as Locale;
   const canEdit = can(ctx.membership, "EVENTS_EDIT");
-  // refonte A3 : l'export à droite des onglets en boutons (BarActions), le bilan en tableau comme Finances (en-têtes
-  // gris de 12,5 px, filets, le total sous un trait charbon), puis les réseaux en rangées
+  // nouvelle charte : l'export à droite des onglets en boutons (BarActions), le bilan comme les tableaux de la charte
+  // (en-têtes de 40 px en 14 px gris, cellules de 16 px, le total sous un trait foncé), puis les réseaux en rangées
   const th =
-    "border-b border-line px-2.5 py-[7px] text-[12.5px] leading-[normal] font-medium whitespace-nowrap text-ink-muted";
-  const td = "border-b border-line p-2.5 tabular-nums";
+    "h-10 border-b border-line px-4 text-[0.875rem] font-medium whitespace-nowrap text-ink-soft";
+  const td = "h-14 border-b border-line px-4 py-2 tabular-nums";
   return (
     <>
       {canEdit ? (
@@ -78,7 +80,9 @@ export default async function DistributionPage({
         </BarActions>
       ) : null}
       <div className="grid gap-6">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+        <p className="max-w-[720px] text-[0.875rem] text-ink-soft">
+          {t("intro")}
+        </p>
         <section aria-labelledby="report-title">
           <SectionTitle id="report-title" title={t("reportTitle")} />
           <div className="overflow-x-auto">
@@ -139,7 +143,7 @@ export default async function DistributionPage({
             className="mb-0"
           />
           {data.distributors.length === 0 ? (
-            <p className="text-[13px] text-ink-muted">{t("empty")}</p>
+            <p className="text-[0.875rem] text-ink-soft">{t("empty")}</p>
           ) : (
             <ul role="list">
               {data.distributors.map((d) => (
@@ -149,22 +153,22 @@ export default async function DistributionPage({
                 >
                   <div className="grid min-w-0 gap-0.5">
                     <span className="font-medium">{d.name}</span>
-                    <span className="text-[13px] text-ink-muted">
+                    <span className="text-[0.875rem] text-ink-soft">
                       {t(`kind_${d.kind}`)}
                     </span>
                   </div>
-                  <dl className="flex flex-wrap gap-6 text-[13px]">
+                  <dl className="flex flex-wrap gap-6 text-[0.875rem]">
                     <div className="grid">
                       <dt className="text-ink-muted">{t("allocated")}</dt>
-                      <dd className="font-semibold">{d.allocated}</dd>
+                      <dd className="font-medium">{d.allocated}</dd>
                     </div>
                     <div className="grid">
                       <dt className="text-ink-muted">{t("imported")}</dt>
-                      <dd className="font-semibold">{d.imported}</dd>
+                      <dd className="font-medium">{d.imported}</dd>
                     </div>
                     <div className="grid">
                       <dt className="text-ink-muted">{t("entered")}</dt>
-                      <dd className="font-semibold">{d.entered}</dd>
+                      <dd className="font-medium">{d.entered}</dd>
                     </div>
                   </dl>
                   {canEdit && d.allocated > d.imported ? (
@@ -275,7 +279,7 @@ export default async function DistributionPage({
               title={t("seatsTitle")}
               className="mb-0"
             />
-            <p className="max-w-[720px] text-[13px] text-ink-muted">
+            <p className="max-w-[720px] text-[0.875rem] text-ink-soft">
               {t("seatsBody")}
             </p>
             <div>
@@ -295,7 +299,7 @@ export default async function DistributionPage({
                 title={t("allocationsTitle")}
                 className="mb-0.5"
               />
-              <p className="max-w-[720px] text-[13px] text-ink-muted">
+              <p className="max-w-[720px] text-[0.875rem] text-ink-soft">
                 {t("allocationsHint")}
               </p>
             </div>
@@ -309,7 +313,7 @@ export default async function DistributionPage({
                   <h3 id={`alloc-${tt.id}`} className="font-medium">
                     {tt.name}
                   </h3>
-                  <span className="text-[13px] text-ink-muted">
+                  <span className="text-[0.875rem] text-ink-soft">
                     {tt.onlineLeft == null
                       ? t("onlineUnlimited")
                       : t("onlineLeft", { count: tt.onlineLeft })}

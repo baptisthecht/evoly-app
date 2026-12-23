@@ -41,12 +41,16 @@ export default async function EventCashPage({
   ).currency;
   const cashLocale = (await getLocale()) as Locale;
   const eid = (await params).eventId;
-  const row =
-    "flex flex-wrap justify-between gap-3 border-b border-line py-[9px]";
-  // refonte A3 : l'export à droite des onglets en boutons (BarActions), les ventes et la remise de caisse en rangées
+  const row = "flex flex-wrap justify-between gap-3 border-b border-line py-3";
+  // nouvelle charte : l'export à droite des onglets en boutons (BarActions), les ventes et la remise de caisse en rangées
   // entre des filets, sous des titres de section
   if (!cash.length)
-    return <EmptyState title={(await getTranslations("nav"))("cashEmpty")} />;
+    return (
+      <EmptyState
+        icon="i-card"
+        title={(await getTranslations("nav"))("cashEmpty")}
+      />
+    );
   return (
     <>
       <BarActions>
@@ -92,7 +96,7 @@ export default async function EventCashPage({
                     ? ` · ${t("cashDevice", { device: h.device })}`
                     : ""}
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="font-medium tabular-nums">
                   {formatMoney(h.amountMinor, cashCurrency, cashLocale, {
                     trimZeroCents: true,
                   })}

@@ -21,6 +21,8 @@ export interface EventTab {
   items: EventTabItem[];
   /** Nombre dans une pastille après le libellé (« Participants 312 », maquette UIUX/appli-charte). */
   count?: number;
+  /** Pages comptées dans la partie sans figurer dans une seconde rangée (Apparence : ses e-mails). */
+  match?: string[];
 }
 export interface HiddenFeature {
   key: "seating" | "options" | "ambassadors";
@@ -82,11 +84,10 @@ export function buildEventTabs(input: {
       key: "appearance",
       label: t("groupAppearance"),
       href: `${base}/appearance`,
-      items: [
-        item("eventPage", "appearance"),
-        item("images", "appearance/images"),
-        item("emails", "emails"),
-      ],
+      // nouvelle charte (maquette « Apparence de l'événement ») : plus de seconde rangée (« Style de la billetterie,
+      // Images, E-mails ») : l'éditeur commun de l'apparence la remplace ; ses pages restent dans la partie
+      items: [],
+      match: [`${base}/emails`],
     },
     {
       key: "sales",
@@ -135,7 +136,7 @@ export function activeEventTab(
       tab.key !== "overview" &&
       (tab.items.length
         ? tab.items.some((i) => under(i.href))
-        : under(tab.href))
+        : under(tab.href) || !!tab.match?.some(under))
     )
       return tab.key;
   const feature = hidden.find((h) => under(h.href));

@@ -65,20 +65,20 @@ export default async function EntriesPage({
       {occupancy ? <OccupancyPlan data={occupancy} /> : null}
       <AutoRefresh everyMs={10_000} maxTimes={2_000} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        {/* refonte A3 : l'indicateur comme ceux de l'accueil (27 px), la jauge de 6 px, les tarifs en dessous */}
+        {/* nouvelle charte : l'indicateur comme ceux de l'accueil (« .stat », 28 px), la jauge, les tarifs en dessous */}
         <section
           className="grid content-start gap-3.5"
           aria-label={t("present")}
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[13px] text-ink-muted">{t("present")}</p>
-              <p className="mt-0.5 font-figures text-[27px] leading-[1.15] tracking-[var(--tracking-figures)] tabular-nums">
+              <p className="text-[0.875rem] text-ink-soft">{t("present")}</p>
+              <p className="mt-1 font-display text-[1.75rem] leading-[1.15] font-medium tracking-[-0.01em] tabular-nums">
                 {stats.present}{" "}
-                <span className="text-ink-muted">/ {stats.total}</span>
+                <span className="text-ink-soft">/ {stats.total}</span>
               </p>
             </div>
-            <p className="font-figures text-[27px] leading-[1.15] tracking-[var(--tracking-figures)] tabular-nums">
+            <p className="font-display text-[1.75rem] leading-[1.15] font-medium tracking-[-0.01em] tabular-nums">
               {Math.round(stats.rateBps / 100)} %
             </p>
           </div>
@@ -97,7 +97,7 @@ export default async function EntriesPage({
                 key={row.name}
                 className="grid gap-1.5 border-b border-line py-2.5"
               >
-                <div className="flex justify-between text-[13px]">
+                <div className="flex justify-between text-[0.875rem]">
                   <span>{row.name}</span>
                   <span className="font-medium tabular-nums">
                     {row.present} / {row.total}
@@ -112,7 +112,7 @@ export default async function EntriesPage({
         <section className="grid content-start" aria-labelledby="recent-scans">
           <SectionTitle id="recent-scans" title={t("recentTitle")} />
           {stats.recent.length === 0 ? (
-            <p className="border-b border-line py-[9px] text-ink-muted">
+            <p className="border-b border-line py-3 text-ink-soft">
               {t("noScans")}
             </p>
           ) : null}
@@ -120,16 +120,16 @@ export default async function EntriesPage({
             {stats.recent.map((r) => (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-3 border-b border-line py-[9px]"
+                className="flex items-center justify-between gap-3 border-b border-line py-3"
               >
                 <span className="min-w-0 truncate">
                   <span className="font-medium tabular-nums">{time(r.at)}</span>{" "}
                   · {r.holder ?? t("unknownTicket")}
                   {r.gate ? (
-                    <span className="text-ink-muted"> · {r.gate}</span>
+                    <span className="text-ink-soft"> · {r.gate}</span>
                   ) : null}
                   {r.offline ? (
-                    <span className="text-ink-muted"> · {t("offline")}</span>
+                    <span className="text-ink-soft"> · {t("offline")}</span>
                   ) : null}
                 </span>
                 <Badge
@@ -140,6 +140,13 @@ export default async function EntriesPage({
                         ? "warning"
                         : "danger"
                   }
+                  icon={
+                    r.result === "VALID"
+                      ? "s-ok"
+                      : r.result === "ALREADY_USED"
+                        ? "s-warn"
+                        : "s-ko"
+                  }
                 >
                   {t(`result_${r.result}`)}
                 </Badge>
@@ -147,7 +154,7 @@ export default async function EntriesPage({
             ))}
           </ol>
           {stats.byGate.length > 0 ? (
-            <p className="pt-2 text-[13px] text-ink-muted">
+            <p className="pt-3 text-[0.875rem] text-ink-soft">
               {t("byGate")}{" "}
               {stats.byGate.map((g) => `${g.gate} (${g.count})`).join(", ")}
             </p>
@@ -163,10 +170,12 @@ export default async function EntriesPage({
               title={t("linksTitle")}
               className="mb-0.5"
             />
-            <p className="text-[13px] text-ink-muted">{t("linksIntro")}</p>
+            <p className="text-[0.875rem] text-ink-soft">{t("linksIntro")}</p>
           </div>
           {links.filter((l) => !l.personal).length === 0 ? (
-            <EmptyState title={t("noLinks")}>{t("noLinksBody")}</EmptyState>
+            <EmptyState icon="i-scan" title={t("noLinks")}>
+              {t("noLinksBody")}
+            </EmptyState>
           ) : null}
           <ul role="list">
             {links.map((l, i) => {
@@ -181,11 +190,14 @@ export default async function EntriesPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">{l.displayLabel}</p>
                       {l.personal ? <Badge>{t("personal")}</Badge> : null}
-                      <Badge tone={status === "ACTIVE" ? "success" : "neutral"}>
+                      <Badge
+                        tone={status === "ACTIVE" ? "success" : "neutral"}
+                        icon={status === "ACTIVE" ? "s-ok" : undefined}
+                      >
                         {t(`status_${status}`)}
                       </Badge>
                     </div>
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-[0.875rem] text-ink-soft">
                       {t("expires", {
                         date: formatDateTime(
                           l.expiresAt,
@@ -203,7 +215,7 @@ export default async function EntriesPage({
                     </p>
                     {status === "ACTIVE" ? (
                       <p
-                        className="min-w-0 truncate rounded-[8px] bg-surface-soft px-3 py-2 text-[12.5px] text-ink-body"
+                        className="evoly-corner min-w-0 truncate rounded-[var(--r-sm)] bg-surface-sunken px-3 py-2 text-[0.875rem] text-ink-soft"
                         data-testid="scanner-url"
                       >
                         {l.url}

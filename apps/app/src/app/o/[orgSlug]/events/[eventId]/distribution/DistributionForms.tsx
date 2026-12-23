@@ -59,7 +59,7 @@ export function AddDistributorForm({
         </Field>
       </div>
       {state?.ok ? (
-        <p role="status" className="text-[13px] text-ink-muted">
+        <p role="status" className="text-[0.875rem] text-ink-soft">
           {t("added")}
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export function AllocationForm(props: {
   return (
     <form
       {...formProps}
-      className="grid gap-2 rounded-[10px] border border-line p-3"
+      className="evoly-corner grid gap-2 rounded-[var(--r-md)] border border-line p-4"
       noValidate
     >
       <input type="hidden" name="distributorId" value={props.distributorId} />
@@ -124,7 +124,7 @@ export function AllocationForm(props: {
       </Field>
       <FormError state={state} />
       {state?.ok ? (
-        <p role="status" className="text-[13px] text-ink-muted">
+        <p role="status" className="text-[0.875rem] text-ink-soft">
           {t("saved")}
         </p>
       ) : null}
@@ -162,7 +162,7 @@ export function ReleaseUnsoldButton({
       </SubmitButton>
       <FormError state={state} />
       {state?.ok ? (
-        <p role="status" className="text-[13px] text-ink-muted">
+        <p role="status" className="text-[0.875rem] text-ink-soft">
           {t("released", { count: state.data.released })}
         </p>
       ) : null}
@@ -188,12 +188,12 @@ export function PrecreatedCodesForm(props: {
   return (
     <form
       {...formProps}
-      className="grid w-full gap-3 rounded-[10px] border border-line p-4"
+      className="evoly-corner grid w-full gap-3 rounded-[var(--r-md)] border border-line p-6"
       noValidate
     >
       <div className="grid gap-1">
         <p className="font-medium">{t("codesTitle")}</p>
-        <p className="text-[13px] text-ink-muted">{t("codesHint")}</p>
+        <p className="text-[0.875rem] text-ink-soft">{t("codesHint")}</p>
       </div>
       <input type="hidden" name="distributorId" value={props.distributorId} />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -222,7 +222,7 @@ export function PrecreatedCodesForm(props: {
       </div>
       <FormError state={state} />
       {state?.ok ? (
-        <p role="status" className="text-[13px] text-ink-muted">
+        <p role="status" className="text-[0.875rem] text-ink-soft">
           {t("codesCreated", { count: state.data.created })}
         </p>
       ) : null}
@@ -233,7 +233,7 @@ export function PrecreatedCodesForm(props: {
         {props.existing > 0 || state?.ok ? (
           <a
             href={download}
-            className="text-[13px] font-medium underline underline-offset-4"
+            className="text-[0.875rem] font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink"
           >
             {t("codesDownload", {
               count: props.existing + (state?.ok ? state.data.created : 0),

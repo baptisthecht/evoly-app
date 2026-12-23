@@ -100,7 +100,13 @@ export function eventTabBar(
               {
                 label: tab.label,
                 href: tab.href,
-                icon: tab.key === "settings" ? "gear" : "grid",
+                // une partie d'une seule page : Réglages, ou Apparence (l'éditeur commun, plus de seconde rangée)
+                icon:
+                  tab.key === "settings"
+                    ? "gear"
+                    : tab.key === "appearance"
+                      ? "palette"
+                      : "grid",
               },
             ],
       });

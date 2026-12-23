@@ -39,13 +39,13 @@ export function ImportHistory({
       {batches.map((b) => (
         <li
           key={b.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface-sunken p-4"
+          className="evoly-corner flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] bg-surface-sunken p-4"
         >
           <div className="grid min-w-0 gap-0.5">
-            <span className="truncate font-semibold">
+            <span className="truncate font-medium">
               {t("historyLine", { file: b.fileName, network: b.distributor })}
             </span>
-            <span className="text-sm text-ink-muted">
+            <span className="text-[0.875rem] text-ink-soft">
               {b.createdBy
                 ? t("historyMeta", {
                     date: date(b.createdAt),
@@ -56,7 +56,7 @@ export function ImportHistory({
               {t("historyCreated", { count: b.created })}
             </span>
             {b.status === "DELETED" && b.deletedAt ? (
-              <span className="text-sm text-ink-muted">
+              <span className="text-[0.875rem] text-ink-soft">
                 {t("historyDeletedOn", {
                   date: date(b.deletedAt),
                   deleted: b.deletedCount ?? 0,

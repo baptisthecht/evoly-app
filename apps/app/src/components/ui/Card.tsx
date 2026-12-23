@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "./cn";
-import { Picto } from "./Picto";
+import { Picto, type PictoName } from "./Picto";
 
 export function Card({
   className,
@@ -139,25 +139,39 @@ export function Banner({
 }
 
 /**
- * État vide (refonte A3) : comme le tableau vide des maquettes, le titre en 15 px demi-gras et l'explication en 13 px
- * grise, centrés entre deux filets.
+ * État vide (nouvelle charte, maquette UIUX/appli-charte « .empty ») : un pictogramme dans une tuile grise de 44 px, le
+ * titre en Stack Sans Headline 18 px (graisse 500), l'explication en 16 px, tous deux en gris, centrés, puis l'action
+ * 24 px plus bas ; sans filets.
  */
 export function EmptyState({
   title,
   children,
   action,
+  icon,
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
+  /** Le pictogramme de la tuile (maquette : un billet pour les commandes, le réseau coupé pour un chargement raté). */
+  icon?: PictoName;
 }) {
   return (
-    <div className="grid justify-items-center gap-2 border-y border-line px-6 py-14 text-center">
-      <p className="text-[15px] font-semibold">{title}</p>
-      {children ? (
-        <div className="max-w-md text-[13px] text-ink-muted">{children}</div>
+    <div className="grid justify-items-center gap-2 px-6 py-16 text-center">
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className="evoly-corner mb-3 grid size-11 place-items-center rounded-[var(--r-sm)] bg-surface-sunken text-ink"
+        >
+          <Picto name={icon} className="size-[1.375rem]" />
+        </span>
       ) : null}
-      {action ? <div className="pt-2">{action}</div> : null}
+      <p className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em] text-balance text-ink-soft">
+        {title}
+      </p>
+      {children ? (
+        <div className="max-w-[40ch] text-pretty text-ink-soft">{children}</div>
+      ) : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }

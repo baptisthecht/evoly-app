@@ -42,11 +42,10 @@ describe("onglets d'un événement : construction", () => {
       n.tables,
       n.seating,
     ]);
-    expect(tabs[3]!.items.map((i) => i.label)).toEqual([
-      n.eventPage,
-      n.images,
-      n.emails,
-    ]);
+    // nouvelle charte (maquette « Apparence de l'événement ») : plus de seconde rangée sous Apparence ; ses e-mails
+    // restent dans la partie
+    expect(tabs[3]!.items).toEqual([]);
+    expect(tabs[3]!.match).toEqual(["/o/club/events/e1/emails"]);
     expect(tabs[4]!.items.map((i) => i.label)).toEqual([
       n.diffusion,
       n.promo,
@@ -86,6 +85,14 @@ describe("onglets d'un événement : construction", () => {
     expect(activeEventTab(tabs, hidden, `${base}/settings/`)).toBe("settings");
     expect(activeEventTab(tabs, hidden, `${base}/seating`)).toBe("ticketing");
     expect(activeEventTab(tabs, hidden, `${base}/ambassadors`)).toBe("sales");
+    // Apparence, sans seconde rangée : son éditeur, ses images et ses e-mails restent dans la partie
+    expect(activeEventTab(tabs, hidden, `${base}/appearance`)).toBe(
+      "appearance",
+    );
+    expect(activeEventTab(tabs, hidden, `${base}/appearance/images`)).toBe(
+      "appearance",
+    );
+    expect(activeEventTab(tabs, hidden, `${base}/emails`)).toBe("appearance");
   });
 });
 

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
+import { EmptyState } from "./Card";
 import { cn } from "./cn";
 import { SearchField } from "./Controls";
+import type { PictoName } from "./Picto";
 
 /**
  * Tableau Evoly, inspiré du tableau de beUI : tri, sélection et actions groupées, en-tête qui
@@ -85,7 +87,12 @@ export function DataTable<T>({
     onChange: (value: string) => void;
     placeholder?: string;
   };
-  emptyState?: { title: string; description?: string; action?: ReactNode };
+  emptyState?: {
+    title: string;
+    description?: string;
+    action?: ReactNode;
+    icon?: PictoName;
+  };
   loading?: boolean;
   defaultSort?: TableSort;
   /** Sous le tableau : pagination, total… */
@@ -205,20 +212,15 @@ export function DataTable<T>({
     ) : null;
 
   const empty = !loading && sorted.length === 0;
+  // nouvelle charte (« .empty ») : l'état vide commun, son pictogramme si la page en donne un
   const emptyBlock = (
-    <div className="grid justify-items-center gap-2 px-6 py-14 text-center">
-      <p className="text-[15px] font-semibold">
-        {emptyState?.title ?? t("empty")}
-      </p>
-      {emptyState?.description ? (
-        <p className="max-w-md text-[13px] text-ink-muted">
-          {emptyState.description}
-        </p>
-      ) : null}
-      {emptyState?.action ? (
-        <div className="pt-2">{emptyState.action}</div>
-      ) : null}
-    </div>
+    <EmptyState
+      title={emptyState?.title ?? t("empty")}
+      icon={emptyState?.icon}
+      action={emptyState?.action}
+    >
+      {emptyState?.description}
+    </EmptyState>
   );
 
   // une seule construction : sur ordinateur un tableau ; sur téléphone (maquette « Sur téléphone »), chaque ligne devient

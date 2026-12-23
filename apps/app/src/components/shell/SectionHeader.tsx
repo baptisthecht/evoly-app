@@ -207,11 +207,11 @@ export async function SectionHeader({
       const canNew =
         hasFeature(ctx.features, "EMAIL_MARKETING") &&
         can(ctx.membership, "MARKETING_MANAGE");
-      // refonte A3 (maquette Marketing) : « Contacts et e-mails », « Modèles » et « Nouvelle campagne »
-      const tm = await getTranslations("marketing");
+      // nouvelle charte (maquette « Marketing ») : le titre « Marketing », comme dans la barre latérale ; « Modèles » et
+      // « Nouvelle campagne »
       return (
         <PageHeader
-          title={tm("title")}
+          title={nav("marketing")}
           tabsLabel={s("tabs")}
           tabs={tabs([
             [s("tab_contacts"), `${base}/marketing`],
@@ -242,13 +242,16 @@ export async function SectionHeader({
       );
     }
     case "brand":
+      // nouvelle charte (maquette « La marque ») : « Apparence », « Page de l'organisation », « E-mails », « Adresse et
+      // domaines »
       return (
         <PageHeader
           title={nav("brand")}
           tabsLabel={s("tabs")}
           tabs={tabs([
-            [s("tab_brand"), `${base}/brand`],
+            [nav("groupAppearance"), `${base}/brand`],
             [s("tab_orgPage"), `${base}/brand?tab=page`],
+            [nav("emails"), `${base}/brand?tab=emails`],
             [s("tab_address"), `${base}/brand?tab=domains`],
           ])}
         />
