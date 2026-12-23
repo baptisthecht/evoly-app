@@ -62,12 +62,15 @@ export function Stat({
   note?: ReactNode;
 }) {
   return (
-    <div className="@container row-span-3 grid min-w-0 grid-rows-subgrid gap-1">
+    <div className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1">
       <p className="self-end text-sm text-ink-soft">{label}</p>
-      {/* au téléphone, le chiffre suit la largeur de sa colonne (18 à 28 px), comme dans la maquette */}
-      <p className="font-display text-[max(1.125rem,min(1.75rem,23.6cqi))] leading-[1.15] font-medium tracking-[-0.01em] sm:text-[1.75rem] sm:whitespace-nowrap">
-        {value}
-      </p>
+      {/* le conteneur des tailles en cqi est la valeur, pas l'indicateur : un conteneur ne peut pas suivre la grille */}
+      <div className="@container min-w-0">
+        {/* au téléphone, le chiffre suit la largeur de sa colonne (18 à 28 px), comme dans la maquette */}
+        <p className="font-display text-[max(1.125rem,min(1.75rem,23.6cqi))] leading-[1.15] font-medium tracking-[-0.01em] sm:text-[1.75rem] sm:whitespace-nowrap">
+          {value}
+        </p>
+      </div>
       {note ? <p className="text-sm text-ink-soft">{note}</p> : null}
     </div>
   );

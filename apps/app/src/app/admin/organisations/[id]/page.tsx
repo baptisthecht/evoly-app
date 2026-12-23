@@ -268,7 +268,7 @@ export default async function OrganizationSheetPage({
                     <option value="free">Formule gratuite</option>
                   </Select>
                 </Field>
-                <Field label="Jusqu’au" htmlFor="jusquau" optional="facultatif">
+                <Field label="Jusqu’au" htmlFor="jusquau" optional="Facultatif">
                   <Input id="jusquau" name="until" type="date" />
                 </Field>
                 {renewsWithMollie(sub) ? (
