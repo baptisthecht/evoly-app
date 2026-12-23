@@ -50,7 +50,7 @@ export default async function ResaleAdminPage({
   const manage = can(ctx.membership, "RESALE_MANAGE") && !ctx.readOnly;
   return (
     // refonte A3 : les chiffres comme ceux de l'accueil (sans cadre, séparés par des filets), la phrase des réglages
-    <div className="grid gap-5">
+    <div className="grid gap-12">
       <StatRow label={t("statActive")}>
         {[
           {
@@ -75,43 +75,50 @@ export default async function ResaleAdminPage({
           </StatCell>
         ))}
       </StatRow>
-      <p className="text-[13px] text-ink-muted">
-        {event.resaleEnabled
-          ? t("enabled", { hours: event.resaleCutoffMinutes / 60 })
-          : t("disabled")}{" "}
-        <Link
-          href={`/o/${orgSlug}/events/${eventId}/settings/sales`}
-          className="font-medium text-ink underline underline-offset-4"
-        >
-          {t("changeSettings")}
-        </Link>
-      </p>
-      <EventResaleTable
-        orgSlug={orgSlug}
-        eventId={eventId}
-        rows={listings.map((l) => ({
-          id: l.id,
-          code: l.ticket.shortCode,
-          type: l.ticket.ticketType.name,
-          seller: l.sellerEmail,
-          price: l.priceMinor === 0 ? null : money(l.priceMinor),
-          priceMinor: l.priceMinor,
-          face: money(l.faceValueMinor),
-          status: l.status,
-          statusLabel: t(`status_${l.status}`),
-          tone: TONES[l.status],
-          listed: formatDateTime(l.createdAt, event.timezone, locale, "short"),
-          listedAt: l.createdAt.getTime(),
-          sold: l.soldAt
-            ? formatDateTime(l.soldAt, event.timezone, locale, "short")
-            : null,
-          refund:
-            l.sellerRefundMinor != null && l.sellerRefundMinor > 0
-              ? money(l.sellerRefundMinor)
+      <div className="grid gap-6">
+        <p className="text-sm text-ink-muted">
+          {event.resaleEnabled
+            ? t("enabled", { hours: event.resaleCutoffMinutes / 60 })
+            : t("disabled")}{" "}
+          <Link
+            href={`/o/${orgSlug}/events/${eventId}/settings/sales`}
+            className="font-medium text-ink underline underline-offset-4"
+          >
+            {t("changeSettings")}
+          </Link>
+        </p>
+        <EventResaleTable
+          orgSlug={orgSlug}
+          eventId={eventId}
+          rows={listings.map((l) => ({
+            id: l.id,
+            code: l.ticket.shortCode,
+            type: l.ticket.ticketType.name,
+            seller: l.sellerEmail,
+            price: l.priceMinor === 0 ? null : money(l.priceMinor),
+            priceMinor: l.priceMinor,
+            face: money(l.faceValueMinor),
+            status: l.status,
+            statusLabel: t(`status_${l.status}`),
+            tone: TONES[l.status],
+            listed: formatDateTime(
+              l.createdAt,
+              event.timezone,
+              locale,
+              "short",
+            ),
+            listedAt: l.createdAt.getTime(),
+            sold: l.soldAt
+              ? formatDateTime(l.soldAt, event.timezone, locale, "short")
               : null,
-          cancellable: manage && l.status === "ACTIVE",
-        }))}
-      />
+            refund:
+              l.sellerRefundMinor != null && l.sellerRefundMinor > 0
+                ? money(l.sellerRefundMinor)
+                : null,
+            cancellable: manage && l.status === "ACTIVE",
+          }))}
+        />
+      </div>
     </div>
   );
 }

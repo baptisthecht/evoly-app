@@ -42,7 +42,7 @@ export function EventResaleTable({
       mobile: "title",
       cell: (r) => (
         <span className="grid min-w-0">
-          <span className="font-mono font-semibold tracking-wide">
+          <span className="font-medium whitespace-nowrap tabular-nums">
             {r.code}
           </span>
           <span className="truncate text-sm text-ink-muted">{r.type}</span>
@@ -66,9 +66,9 @@ export function EventResaleTable({
       cell: (r) => (
         <span className="inline-grid justify-items-end">
           {r.price ? (
-            <span className="font-semibold">{r.price}</span>
+            <span className="tabular-nums">{r.price}</span>
           ) : (
-            <Badge tone="lilas">{t("transfer")}</Badge>
+            <Badge tone="neutral">{t("transfer")}</Badge>
           )}
           <span className="text-xs text-ink-muted">
             {t("faceValue", { value: r.face })}
@@ -130,7 +130,11 @@ export function EventResaleTable({
       getRowId={(r) => r.id}
       caption={t("tableCaptionEvent")}
       defaultSort={{ key: "listed", dir: "desc" }}
-      emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+      emptyState={{
+        title: t("emptyTitle"),
+        description: t("emptyBody"),
+        icon: "i-resale",
+      }}
     />
   );
 }

@@ -27,7 +27,7 @@ export default async function WaitlistPage({
   const waitlist = await waitlistCounts(eventId);
   if (!waitlist.length)
     return (
-      <EmptyState title={t("waitlistEmptyTitle")}>
+      <EmptyState title={t("waitlistEmptyTitle")} icon="i-bell">
         {t("waitlistEmptyBody")}
       </EmptyState>
     );
@@ -47,7 +47,10 @@ export default async function WaitlistPage({
         <SectionTitle id="waitlist-title" title={t("waitlistTitle")} />
         <ul role="list">
           {waitlist.map((w) => (
-            <li key={w.ticketTypeId} className="border-b border-line py-[9px]">
+            <li
+              key={w.ticketTypeId}
+              className="border-b border-line py-3 text-sm"
+            >
               {t("waitlistLine", {
                 name:
                   event.ticketTypes.find((tt) => tt.id === w.ticketTypeId)

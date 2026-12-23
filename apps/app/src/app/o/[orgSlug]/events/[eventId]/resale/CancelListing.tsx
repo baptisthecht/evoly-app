@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { FormError } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
+import { useHydrated } from "@/components/useHydrated";
 import { cancelListingAction } from "../../actions";
 
 export function CancelListing({
@@ -15,6 +16,7 @@ export function CancelListing({
   eventId: string;
   listingId: string;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("resaleAdmin");
   const [state, action, pending] = useActionState(
     cancelListingAction.bind(null, orgSlug, eventId, listingId),
@@ -27,7 +29,12 @@ export function CancelListing({
         if (!window.confirm(t("confirmCancel"))) e.preventDefault();
       }}
     >
-      <Button type="submit" size="sm" variant="secondary" disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="secondary"
+        disabled={pending || !hydrated}
+      >
         {t("cancelListing")}
       </Button>
       <FormError state={state} />

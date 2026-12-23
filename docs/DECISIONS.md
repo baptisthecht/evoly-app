@@ -625,6 +625,10 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   dans la Diffusion).
 - **Tables d'un événement** (sans maquette) : une rangée de réglages par tarif, comme avant ; « Consommations
   comprises » prend l'intitulé d'un champ, et l'état vide sa tuile (les personnes).
+- **Liste d'attente et revente d'un événement** (sans maquette) : une ligne à 14 px par tarif entre des filets pour la
+  liste d'attente ; la revente de l'événement reprend la Revente de l'organisation (48 px entre les chiffres et le
+  reste, code du billet comme un numéro de commande, prix en graisse normale, « Transfert » en badge neutre). Les deux
+  états vides ont leur tuile (la cloche, la revente).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
