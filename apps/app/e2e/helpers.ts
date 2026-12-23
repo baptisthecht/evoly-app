@@ -3,8 +3,13 @@ import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
 import { firstLink, lastEmail } from "./outbox";
 
+let drawn = 0;
+/**
+ * Huit chiffres propres à chaque appel : l'heure, le numéro du processus de test et un compteur. Les processus démarrent à
+ * la même milliseconde : avec deux chiffres au hasard, deux parcours recevaient parfois la même adresse e-mail.
+ */
 export const uid = () =>
-  `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 90 + 10)}`;
+  `${Date.now().toString().slice(-6)}${process.env.TEST_PARALLEL_INDEX ?? 0}${drawn++ % 10}`;
 
 /** Requête SQL directe sur la base de test (préparation de cas : compte Mollie prêt, commande payée…). */
 export function sql(query: string): string {

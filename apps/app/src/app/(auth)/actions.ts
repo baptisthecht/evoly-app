@@ -62,6 +62,29 @@ function apiCode(e: unknown): { status: number; code: string } | null {
 const verified = (email: string, next = "/onboarding") =>
   `/verify-email/suite?pour=${addressTag(email)}&next=${encodeURIComponent(next)}`;
 
+/**
+ * Pourquoi un compte n'a pas été créé : l'adresse est prise, ou le mot de passe n'a pas la bonne longueur. Deux envois au
+ * même instant (double envoi, deux appareils) cherchent tous deux le compte avant qu'il n'existe : la base en refuse un,
+ * et c'est aussi une adresse prise. Toute autre erreur reste une erreur.
+ */
+async function signUpRefused(e: unknown, address: string) {
+  const code = apiCode(e)?.code;
+  if (
+    code === "USER_ALREADY_EXISTS" ||
+    code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" ||
+    (code === "FAILED_TO_CREATE_USER" &&
+      (await db.user.count({ where: { email: address } })) > 0)
+  )
+    return { ok: false, error: "EMAIL_TAKEN" } as const;
+  if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG")
+    return {
+      ok: false,
+      error: "INVALID_INPUT",
+      fields: { password: "validation.passwordLength" },
+    } as const;
+  throw e;
+}
+
 /** US-AUTH-01 : création de compte, puis vérification de l'adresse. */
 export async function registerAction(
   _: ActionState,
@@ -90,19 +113,7 @@ export async function registerAction(
       headers: await headers(),
     });
   } catch (e) {
-    const c = apiCode(e);
-    if (
-      c?.code === "USER_ALREADY_EXISTS" ||
-      c?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
-    )
-      return { ok: false, error: "EMAIL_TAKEN" };
-    if (c?.code === "PASSWORD_TOO_SHORT" || c?.code === "PASSWORD_TOO_LONG")
-      return {
-        ok: false,
-        error: "INVALID_INPUT",
-        fields: { password: "validation.passwordLength" },
-      };
-    throw e;
+    return signUpRefused(e, parsed.data.email);
   }
   await queueTrackedEvent("sign_up"); // compte créé : conversion envoyée par la page suivante, avec consentement
   redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`);
@@ -358,19 +369,7 @@ export async function quickStartAction(
     });
     userId = res.user.id;
   } catch (e) {
-    const c = apiCode(e);
-    if (
-      c?.code === "USER_ALREADY_EXISTS" ||
-      c?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
-    )
-      return { ok: false, error: "EMAIL_TAKEN" };
-    if (c?.code === "PASSWORD_TOO_SHORT" || c?.code === "PASSWORD_TOO_LONG")
-      return {
-        ok: false,
-        error: "INVALID_INPUT",
-        fields: { password: "validation.passwordLength" },
-      };
-    throw e;
+    return signUpRefused(e, d.email);
   }
   await queueTrackedEvent("sign_up");
   try {
