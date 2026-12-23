@@ -1,18 +1,15 @@
-import { formatDateTime } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { platformAccounts, requireStaff } from "@/server/platform";
 import { AdminShell } from "../AdminShell";
 import { screenTitle } from "../ui";
 import { AccountsTable } from "./AccountsTable";
+import { moment } from "../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Comptes - Back-office Evoly",
   robots: { index: false, follow: false },
 };
-
-/** « 22 déc. 2026, 23:17 », à l'heure de Bruxelles. */
-const at = (d: Date) => formatDateTime(d, "Europe/Brussels", "fr", "short");
 
 /** Section 9.24, RG-ADM-04 : les personnes inscrites, avec ou sans organisation. */
 export default async function AdminAccounts() {
@@ -37,9 +34,9 @@ export default async function AdminAccounts() {
           verified: a.verified,
           staff: a.staff,
           method: a.method,
-          created: at(a.createdAt),
+          created: moment(a.createdAt),
           createdAt: a.createdAt.getTime(),
-          seen: a.lastSeenAt ? at(a.lastSeenAt) : null,
+          seen: a.lastSeenAt ? moment(a.lastSeenAt) : null,
           seenAt: a.lastSeenAt?.getTime() ?? null,
           organizations: a.organizations,
         }))}

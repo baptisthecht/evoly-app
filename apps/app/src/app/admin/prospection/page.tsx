@@ -30,6 +30,7 @@ import {
   statsGrid4,
   tabLink,
 } from "../ui";
+import { moment } from "../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -63,14 +64,6 @@ const TON: Record<string, BadgeTone> = {
   ECHEC: "danger",
   RETIRE: "neutral",
 };
-const heure = (d: Date) =>
-  new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "Europe/Brussels",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
 const bouton = buttonClass("secondary", "sm");
 
 /** Prospection d'Evoly : capacité du jour toutes boîtes confondues, import du lot réparti entre les boîtes, suivi des envois. */
@@ -144,7 +137,7 @@ export default async function ProspectionPage({
             <p className="text-sm">
               Aucune boîte active :{" "}
               <Link href="/admin/prospection/boites" className={adminLink}>
-                ajoute ta première boîte d&apos;envoi
+                ajouter une première boîte d’envoi
               </Link>
               .
             </p>
@@ -161,7 +154,7 @@ export default async function ProspectionPage({
             [
               "Programmés",
               o.programmes
-                ? `${o.programmes}${o.prochain ? `, prochain à ${heure(o.prochain).split(" ").pop()}` : ""}`
+                ? `${o.programmes}${o.prochain ? `, prochain à ${moment(o.prochain).split(" ").pop()}` : ""}`
                 : "0",
             ],
             ["En attente", String(o.aEnvoyer)],
@@ -211,10 +204,10 @@ export default async function ProspectionPage({
                   <Badge tone={TON[e.status] ?? "neutral"} dot>
                     {ETAT[e.status]}
                     {e.status === "PROGRAMME" && e.scheduledAt
-                      ? ` · ${heure(e.scheduledAt)}`
+                      ? ` · ${moment(e.scheduledAt)}`
                       : ""}
                     {e.status === "ENVOYE" && e.sentAt
-                      ? ` · ${heure(e.sentAt)}`
+                      ? ` · ${moment(e.sentAt)}`
                       : ""}
                   </Badge>
                 </div>

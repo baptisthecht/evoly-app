@@ -14,6 +14,7 @@ import {
 import { AdminShell } from "../../AdminShell";
 import { buttonClass } from "@/components/ui/Button";
 import { blockTitle, fieldBare, screenTitle } from "../../ui";
+import { isoDay, nearDay } from "../../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -26,14 +27,6 @@ const card = "border-t border-line pt-6";
 // le champ du socle (42 px dans le back-office), sans largeur imposée
 const champ = `${fieldBare} w-full min-w-0`;
 const bouton = buttonClass("secondary", "sm");
-const jour = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
-const court = (d: Date) =>
-  new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "Europe/Brussels",
-    day: "numeric",
-    month: "short",
-  }).format(d);
 
 function Champs({ b }: { b?: ProspectMailbox }) {
   return (
@@ -137,7 +130,7 @@ function Champs({ b }: { b?: ProspectMailbox }) {
         <input
           name="startedAt"
           type="date"
-          defaultValue={jour(b?.startedAt ?? new Date())}
+          defaultValue={isoDay(b?.startedAt ?? new Date())}
           className={champ}
         />
       </label>
@@ -188,7 +181,7 @@ export default async function BoitesPage({
                       .map((st, i) =>
                         i === 0
                           ? `${st.perDay} e-mails par jour aujourd'hui`
-                          : `${st.perDay} dès le ${court(new Date(st.from))}`,
+                          : `${st.perDay} dès le ${nearDay(new Date(st.from))}`,
                       )
                       .join(" · ")
                   : "Désactivée"}
@@ -196,7 +189,7 @@ export default async function BoitesPage({
             </div>
             <p className="text-sm text-ink-muted">
               {b.smtpHost}:{b.smtpPort} · plafond {b.maxPerDay} · depuis le{" "}
-              {jour(b.startedAt)}
+              {isoDay(b.startedAt)}
             </p>
             <div className="flex flex-wrap gap-2">
               <form action={testMailboxAction.bind(null, b.id)}>

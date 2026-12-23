@@ -8,6 +8,7 @@ import { AdminShell } from "../../../AdminShell";
 import { buttonClass } from "@/components/ui/Button";
 import { TEXTAREA_CLASS } from "@/components/ui/Field";
 import { adminLink, blockTitle, fieldBare, screenTitle } from "../../../ui";
+import { isoDay, moment } from "../../../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -26,17 +27,6 @@ const ETAT: Record<string, string> = {
   ECHEC: "Échec",
   RETIRE: "Retiré",
 };
-const quand = (d: Date) =>
-  new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "Europe/Brussels",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
-const iso = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
 
 /** Fiche d'un prospect : statut en un geste, notes, relance, e-mails envoyés et historique. */
 export default async function ProspectPage({
@@ -62,10 +52,10 @@ export default async function ProspectPage({
               {p.email}
             </a>
             {p.lastContactAt
-              ? ` · dernier contact le ${quand(p.lastContactAt)}`
+              ? ` · dernier contact le ${moment(p.lastContactAt)}`
               : ""}
             {p.respondedAt
-              ? ` · première réponse le ${quand(p.respondedAt)}`
+              ? ` · première réponse le ${moment(p.respondedAt)}`
               : ""}
           </p>
           {p.source ? (
@@ -103,7 +93,7 @@ export default async function ProspectPage({
             <input
               name="nextActionAt"
               type="date"
-              defaultValue={p.nextActionAt ? iso(p.nextActionAt) : ""}
+              defaultValue={p.nextActionAt ? isoDay(p.nextActionAt) : ""}
               className={`${fieldBare} w-48`}
             />
           </label>
@@ -132,9 +122,9 @@ export default async function ProspectPage({
               <p className="text-xs text-ink-muted">
                 {ETAT[e.status]}
                 {e.sentAt
-                  ? ` le ${quand(e.sentAt)}`
+                  ? ` le ${moment(e.sentAt)}`
                   : e.scheduledAt
-                    ? ` pour le ${quand(e.scheduledAt)}`
+                    ? ` pour le ${moment(e.scheduledAt)}`
                     : ""}
                 {e.box?.address || e.mailbox
                   ? ` · depuis ${e.box?.address ?? e.mailbox}`
@@ -156,7 +146,7 @@ export default async function ProspectPage({
               {p.activities.map((a) => (
                 <li key={a.id}>
                   <span className="text-ink-muted">
-                    {quand(a.createdAt)} ·{" "}
+                    {moment(a.createdAt)} ·{" "}
                   </span>
                   {a.label}
                 </li>

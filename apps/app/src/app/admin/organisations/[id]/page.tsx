@@ -1,5 +1,5 @@
 import { effectivePlan, renewsWithMollie } from "@evoly/core";
-import { formatDateTime, formatMoney } from "@evoly/i18n";
+import { formatMoney } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/Button";
@@ -28,6 +28,7 @@ import {
   screenTitle,
   statsGrid,
 } from "../../ui";
+import { auditAction, auditActor, moment } from "../../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -101,7 +102,7 @@ export default async function OrganizationSheetPage({
   // de 0,49 € ne s'arrondissent pas à 0 €)
   const amount = (v: number) =>
     formatMoney(v, org.currency, "fr", { trimZeroCents: true });
-  const when = (d: Date) => formatDateTime(d, org.timezone, "fr", "short");
+  const when = (d: Date) => moment(d, org.timezone);
   const sub = org.subscription;
   // nouveau modèle : une seule formule, gratuite, ou l'offre Partenaire attribuée par Evoly (RG-FEE-04)
   const partner = effectivePlan(sub, new Date()) === "partner";
@@ -471,11 +472,11 @@ export default async function OrganizationSheetPage({
                   key={a.id}
                   className="grid gap-0.5 border-b border-line py-2.5"
                 >
-                  <span className="font-mono [overflow-wrap:anywhere]">
-                    {a.action}
+                  <span className="[overflow-wrap:anywhere]" title={a.action}>
+                    {auditAction(a.action)}
                   </span>
                   <span className="text-ink-soft">
-                    {a.actorType} · {when(a.createdAt)}
+                    {when(a.createdAt)}, {auditActor(a.actorType)}
                   </span>
                 </li>
               ))}

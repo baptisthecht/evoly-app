@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from "@evoly/i18n";
+import { formatMoney } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -19,6 +19,7 @@ import {
   screenTitle,
   statsGrid,
 } from "./ui";
+import { day, statusLabel } from "./mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -160,7 +161,7 @@ function SearchResults({
       results.organizations.map((o) => ({
         href: `/admin/organisations/${o.id}`,
         label: o.name,
-        meta: `${o.slug} · ${o.status}`,
+        meta: `${o.slug} · ${statusLabel("organization", o.status)}`,
       })),
     ],
     [
@@ -180,7 +181,7 @@ function SearchResults({
       results.events.map((e) => ({
         href: `/admin/organisations/${e.organization.id}`,
         label: e.title,
-        meta: `${e.organization.name} · ${formatDate(e.startsAt, "Europe/Brussels", "fr")} · ${e.status}`,
+        meta: `${e.organization.name} · ${day(e.startsAt)} · ${statusLabel("event", e.status)}`,
       })),
     ],
     [
@@ -188,7 +189,7 @@ function SearchResults({
       results.orders.map((o) => ({
         href: `/admin/organisations/${o.organization.id}`,
         label: o.reference,
-        meta: `${o.buyerEmail} · ${eur(o.totalMinor)} · ${o.status} · ${o.organization.name}`,
+        meta: `${o.buyerEmail} · ${eur(o.totalMinor)} · ${statusLabel("order", o.status)} · ${o.organization.name}`,
       })),
     ],
     [
@@ -196,7 +197,7 @@ function SearchResults({
       results.tickets.map((t) => ({
         href: `/admin/organisations/${t.order.organization.id}`,
         label: t.shortCode,
-        meta: `${t.status} · ${t.order.reference}`,
+        meta: `${statusLabel("ticket", t.status)} · ${t.order.reference}`,
       })),
     ],
     [
@@ -204,7 +205,7 @@ function SearchResults({
       results.listings.map((l) => ({
         href: `/admin/organisations/${l.event.organization.id}`,
         label: l.linkCode,
-        meta: `${l.status} · ${eur(l.priceMinor)} · ${l.event.title}`,
+        meta: `${statusLabel("listing", l.status)} · ${eur(l.priceMinor)} · ${l.event.title}`,
       })),
     ],
   ] as const;

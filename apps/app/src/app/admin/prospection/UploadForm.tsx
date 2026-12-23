@@ -5,20 +5,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { TEXTAREA_CLASS } from "@/components/ui/Field";
 import { fileInput } from "../ui";
 import { importLotAction, type ImportState } from "./actions";
-
-const local = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
-function jourLabel(jour: string) {
-  const now = new Date();
-  if (jour === local(now)) return "aujourd'hui";
-  if (jour === local(new Date(now.getTime() + 86_400_000))) return "demain";
-  return new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "UTC",
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  }).format(new Date(`${jour}T12:00:00Z`));
-}
+import { sendingDay } from "../mots";
 
 /** Import du lot : fichier JSON ou contenu collé ; réparti entre les boîtes et programmé jour après jour. */
 export function UploadForm() {
@@ -81,7 +68,7 @@ export function UploadForm() {
           {state.report.parJour.length ? (
             <p>
               {state.report.parJour
-                .map((j) => `${jourLabel(j.jour)} : ${j.count}`)
+                .map((j) => `${sendingDay(j.jour)} : ${j.count}`)
                 .join(" · ")}
             </p>
           ) : null}

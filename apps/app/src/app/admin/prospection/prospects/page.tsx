@@ -11,6 +11,7 @@ import { AdminShell } from "../../AdminShell";
 import { buttonClass } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Field";
 import { Stat, fieldBare, screenTitle, statsGrid4 } from "../../ui";
+import { isoDay, nearDay } from "../../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -21,14 +22,6 @@ export const metadata: Metadata = {
 // le champ du socle (42 px dans le back-office), sans largeur imposée
 const champ = `${fieldBare} w-full min-w-0`;
 const LIBELLE = Object.fromEntries(PROSPECT_STATUTS) as Record<string, string>;
-const jour = (d: Date) =>
-  new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "Europe/Brussels",
-    day: "numeric",
-    month: "short",
-  }).format(d);
-const iso = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
 
 /** Suivi des organisations démarchées : chiffres, filtres, statut, relance et notes. */
 export default async function ProspectsPage({
@@ -124,10 +117,10 @@ export default async function ProspectsPage({
                 <p className="text-sm text-ink-soft">
                   {LIBELLE[p.status]} · {p._count.emails} e-mail(s)
                   {p.lastContactAt
-                    ? ` · contacté le ${jour(p.lastContactAt)}`
+                    ? ` · contacté le ${nearDay(p.lastContactAt)}`
                     : ""}
                   {p.nextActionAt
-                    ? ` · relance le ${jour(p.nextActionAt)}${p.nextActionAt <= aujourdhui ? " (à faire)" : ""}`
+                    ? ` · relance le ${nearDay(p.nextActionAt)}${p.nextActionAt <= aujourdhui ? " (à faire)" : ""}`
                     : ""}
                 </p>
               </div>
@@ -147,7 +140,7 @@ export default async function ProspectsPage({
                 <input
                   name="nextActionAt"
                   type="date"
-                  defaultValue={p.nextActionAt ? iso(p.nextActionAt) : ""}
+                  defaultValue={p.nextActionAt ? isoDay(p.nextActionAt) : ""}
                   aria-label={`Relance de ${p.organisation}`}
                   className={champ}
                 />

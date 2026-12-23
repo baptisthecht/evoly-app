@@ -14,6 +14,7 @@ import {
   tdClass,
   thClass,
 } from "../ui";
+import { day } from "../mots";
 
 export const metadata: Metadata = { title: "Acquisition" };
 
@@ -178,7 +179,7 @@ export default async function AcquisitionPage({
                     </Link>
                   </td>
                   <td className={`${tdClass} whitespace-nowrap`}>
-                    {d.createdAt.toLocaleDateString("fr-BE")}
+                    {day(d.createdAt)}
                   </td>
                   <td className={tdClass}>
                     {d.source} / {d.medium}
@@ -186,9 +187,7 @@ export default async function AcquisitionPage({
                   <td className={tdClass}>{d.campaign}</td>
                   <td className={tdClass}>{d.published ? "oui" : "non"}</td>
                   <td className={`${tdClass} whitespace-nowrap`}>
-                    {d.firstSaleAt
-                      ? d.firstSaleAt.toLocaleDateString("fr-BE")
-                      : "-"}
+                    {d.firstSaleAt ? day(d.firstSaleAt) : "-"}
                   </td>
                 </tr>
               ))}

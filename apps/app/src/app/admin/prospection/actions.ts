@@ -22,6 +22,7 @@ import {
   updateProspect,
   withdrawEmail,
 } from "@/server/prospection";
+import { sendingDay } from "../mots";
 
 export type ImportState =
   { ok: true; report: ImportReport } | { ok: false; error: string } | null;
@@ -140,25 +141,12 @@ export async function prospectStatusAction(id: string, status: string) {
 const boites = (info: string) =>
   redirect(`/admin/prospection/boites?info=${encodeURIComponent(info)}`);
 
-const local = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
-function jourLabel(jour: string) {
-  const now = new Date();
-  if (jour === local(now)) return "aujourd'hui";
-  if (jour === local(new Date(now.getTime() + 86_400_000))) return "demain";
-  return new Intl.DateTimeFormat("fr-BE", {
-    timeZone: "UTC",
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  }).format(new Date(`${jour}T12:00:00Z`));
-}
 /** Après tout changement de boîte, les e-mails pas encore partis sont redistribués ; le message dit comment. */
 async function redistribuer(debut: string) {
   const r = await rebalance();
   if (r.programmes === 0 && r.enAttente === 0) return debut;
   const jours = r.parJour
-    .map((j) => `${jourLabel(j.jour)} : ${j.count}`)
+    .map((j) => `${sendingDay(j.jour)} : ${j.count}`)
     .join(" · ");
   return `${debut} Répartition mise à jour pour ${r.programmes} e-mail(s)${jours ? ` (${jours})` : ""}${r.enAttente ? `, ${r.enAttente} en attente faute de boîte active` : ""}.`;
 }

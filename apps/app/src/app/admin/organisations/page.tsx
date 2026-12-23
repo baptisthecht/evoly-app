@@ -1,9 +1,10 @@
-import { formatDate, formatMoney } from "@evoly/i18n";
+import { formatMoney } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { platformOrganizations, requireStaff } from "@/server/platform";
 import { AdminShell } from "../AdminShell";
 import { screenTitle } from "../ui";
 import { OrganizationsTable } from "./OrganizationsTable";
+import { day } from "../mots";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default async function AdminOrganizations() {
           events: o.events,
           sales: formatMoney(o.sales30Minor, o.currency, "fr"),
           salesMinor: o.sales30Minor,
-          created: formatDate(o.createdAt, o.timezone, "fr"),
+          created: day(o.createdAt, o.timezone),
           createdAt: o.createdAt.getTime(),
         }))}
       />
