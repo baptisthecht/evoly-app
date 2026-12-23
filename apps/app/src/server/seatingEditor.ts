@@ -563,7 +563,7 @@ export async function moveTicketSeat(
   });
   const order = ticket.order;
   const locale = toLocale(order.buyerLocale); // langue de l'acheteur : e-mail et noms de places dans les 7 langues
-  const brand = await emailBrandFor(order.organizationId);
+  const brand = await emailBrandFor(order.organizationId, order.event.id);
   const mail = seatChangedEmail({
     ...mailEvent(order.event, locale),
     brand,

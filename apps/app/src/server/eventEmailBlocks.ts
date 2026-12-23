@@ -103,7 +103,7 @@ export async function previewEventEmailBlock(
     if (Array.isArray(r.content)) r.content.forEach(walk);
   };
   walk(content);
-  const brand = await emailBrandFor(ctx.organization.id);
+  const brand = await emailBrandFor(ctx.organization.id, e.id);
   const locale = toLocale(ctx.organization.locale);
   const firstName = ctx.user.name.trim().split(/\s+/)[0] || "Léa";
   const where = [e.locationName, e.city].filter(Boolean).join(", ");

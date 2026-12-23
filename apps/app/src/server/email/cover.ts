@@ -79,3 +79,73 @@ export async function darken(bytes: Uint8Array): Promise<Uint8Array> {
     await out.jpeg({ quality: 80, mozjpeg: true }).toBuffer(),
   );
 }
+
+/**
+ * L'affiche d'un événement en vignette dans ses e-mails (RG-BRD-05, maquette de l'application : « l'affiche en
+ * vignette », disposition « Affiche ») : dans l'en-tête, à gauche du nom et de la date de l'événement, dans une case de
+ * 64 × 80 pixels. L'affiche y est entière, jamais recadrée (comme sur la page), ses coins arrondis à 6 pixels, calée à
+ * gauche et au milieu de la case sur un fond transparent, préparée au double. Servie par
+ * `/api/email/poster/<événement>-<version>.png` ; la version suit l'adresse de l'affiche importée.
+ */
+export const POSTER = { w: 64, h: 80, radius: 6 } as const;
+const posters = createBytesCache(8 * 1024 * 1024);
+
+/** L'adresse de la vignette de l'affiche d'un événement, ou rien s'il n'en a pas. */
+export function eventPoster(
+  event: { id: string; posterImageUrl: string | null } | null | undefined,
+): string | null {
+  if (!event?.posterImageUrl) return null;
+  return `${env().NEXT_PUBLIC_APP_URL}/api/email/poster/${event.id}-${imageVersion(event.posterImageUrl)}.png`;
+}
+
+/** La vignette (PNG), gardée en mémoire par adresse ; un échec (fichier illisible, réseau) n'est pas gardé. */
+export async function posterThumb(url: string): Promise<Uint8Array | null> {
+  const hit = posters.get(url);
+  if (hit) return hit;
+  const source = await brandImageBytes(url, TYPES);
+  if (!source) return null;
+  try {
+    const out = await thumb(source.bytes);
+    posters.set(url, out);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** L'affiche entière dans la case (au double), coins arrondis, calée à gauche et centrée en hauteur. */
+export async function thumb(bytes: Uint8Array): Promise<Uint8Array> {
+  const sharp = (await import("sharp")).default;
+  const W = POSTER.w * 2;
+  const H = POSTER.h * 2;
+  const fitted = await sharp(Buffer.from(bytes), {
+    limitInputPixels: 40_000_000,
+  })
+    .rotate()
+    .resize({ width: W, height: H, fit: "inside" })
+    .ensureAlpha()
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = fitted.info;
+  const r = POSTER.radius * 2;
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" rx="${r}" ry="${r}"/></svg>`,
+  );
+  const rounded = await sharp(fitted.data)
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  const top = Math.floor((H - height) / 2);
+  return new Uint8Array(
+    await sharp(rounded)
+      .extend({
+        top,
+        bottom: H - height - top,
+        left: 0,
+        right: W - width,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png({ compressionLevel: 9 })
+      .toBuffer(),
+  );
+}

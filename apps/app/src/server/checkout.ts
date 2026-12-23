@@ -1439,7 +1439,9 @@ export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
   });
   // section 10 : order.late_payment_refunded, pour que l'acheteur comprenne le débit puis le remboursement
   const locale = toLocale(order.buyerLocale);
-  const brand = await emailBrandFor(order.organizationId).catch(() => null);
+  const brand = await emailBrandFor(order.organizationId, order.event.id).catch(
+    () => null,
+  );
   const mail = latePaymentRefundEmail({
     ...mailEvent(order.event, locale),
     brand,

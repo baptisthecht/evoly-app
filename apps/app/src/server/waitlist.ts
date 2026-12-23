@@ -184,7 +184,9 @@ export async function joinWaitlist(
           consentAt: now,
         },
       });
-  const brand = await emailBrandFor(tt.event.organizationId).catch(() => null);
+  const brand = await emailBrandFor(tt.event.organizationId, tt.event.id).catch(
+    () => null,
+  );
   const mail = waitlistJoinedEmail({
     brand,
     locale: lang,
@@ -287,7 +289,9 @@ async function sendOffer(entryId: string) {
     },
   });
   const locale = toLocale(e.locale);
-  const brand = await emailBrandFor(e.event.organizationId).catch(() => null);
+  const brand = await emailBrandFor(e.event.organizationId, e.event.id).catch(
+    () => null,
+  );
   const mail = waitlistOfferEmail({
     brand,
     locale,
@@ -473,7 +477,9 @@ export async function offerResaleToWaitlist(
     where: { id: l.id },
     data: { publicFrom: until },
   });
-  const brand = await emailBrandFor(l.event.organizationId).catch(() => null);
+  const brand = await emailBrandFor(l.event.organizationId, l.event.id).catch(
+    () => null,
+  );
   for (const w of waiting) {
     const locale = toLocale(w.locale);
     const mail = waitlistResaleEmail({

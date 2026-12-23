@@ -115,7 +115,7 @@ export async function sendSalesOpenAlerts(now = new Date(), limit = 200) {
     if (claimed.count === 0) continue; // déjà pris par une exécution parallèle
     const e = a.event;
     const locale = toLocale(a.locale);
-    const brand = await emailBrandFor(e.organizationId).catch(() => null);
+    const brand = await emailBrandFor(e.organizationId, e.id).catch(() => null);
     const mail = salesOpenEmail({
       brand,
       locale,

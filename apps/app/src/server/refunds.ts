@@ -81,7 +81,7 @@ async function mailBuyer(
     },
   });
   const locale = toLocale(o.buyerLocale); // e-mails de remboursement dans les 7 langues
-  const brand = await emailBrandFor(o.organizationId);
+  const brand = await emailBrandFor(o.organizationId, o.event.id);
   const mail = refundEmail({
     ...mailEvent(o.event, locale),
     brand,

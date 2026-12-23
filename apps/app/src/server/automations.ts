@@ -176,7 +176,7 @@ export async function runDueReminders(now = new Date()): Promise<number> {
           _count: { select: { tickets: { where: { status: "VALID" } } } },
         },
       });
-      const brand = await emailBrandFor(event.organizationId);
+      const brand = await emailBrandFor(event.organizationId, event.id);
       const siteBase = organizationPublicUrl(
         event.organization.subdomain ?? event.organization.slug,
       );

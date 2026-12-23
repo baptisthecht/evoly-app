@@ -96,11 +96,21 @@ export interface TitleFont {
   /** Échelle des tailles (une police étroite grandit, comme sur la page de vente). */
   scale: number;
   upper: boolean;
+  /** La règle `@font-face` d'une police prête ou importée (RG-BRD-05), pour les messageries qui la chargent. */
+  css?: string;
+}
+
+/** Ce que la page d'un événement montre en haut, repris dans ses e-mails (RG-BRD-05). */
+export interface MailLook {
+  /** La photo, assombrie pour l'en-tête : seulement quand la page l'a en bannière ou en plein écran. */
+  image: { dark: string } | null;
+  /** L'affiche, en vignette à côté de l'événement dans l'en-tête : quand la page l'a en haut. */
+  poster: string | null;
 }
 
 /** La marque : celle d'Evoly, ou celle de l'organisateur (RG-BRD-02). Sans couleur, l'e-mail garde celles d'Evoly. */
 export type MailBrand =
-  | { kind: "evoly" }
+  | { kind: "evoly"; look?: MailLook }
   | {
       kind: "org";
       name: string;
@@ -112,6 +122,7 @@ export type MailBrand =
       /** Le logo, avec ses dimensions quand on les connaît (il garde ses proportions, 36 px de haut). */
       logo: { src: string; w?: number; h?: number } | null;
       font?: TitleFont | null;
+      look?: MailLook;
     };
 
 export interface Mail {
@@ -122,6 +133,8 @@ export interface Mail {
   brand: MailBrand;
   /** L'image de l'événement, assombrie par le serveur pour le texte blanc (en-tête). */
   image?: { dark: string } | null;
+  /** L'affiche de l'événement, en vignette à gauche de son nom et de sa date, dans l'en-tête (RG-BRD-05). */
+  poster?: string | null;
   /** L'événement dont parle l'e-mail : il va dans l'en-tête, sous le titre (sinon celui du récapitulatif). */
   event?: { name: string; lines: MailLine[] } | null;
   blocks: MailBlock[];
@@ -321,6 +334,7 @@ interface Ctx {
   btnInk: string;
   btnNight: boolean;
   pale: string | null;
+  poster: string | null;
 }
 
 function ctx(msg: Mail, o: RenderOptions): Ctx {
@@ -349,6 +363,7 @@ function ctx(msg: Mail, o: RenderOptions): Ctx {
     btnInk,
     btnNight,
     pale,
+    poster: msg.poster ?? null,
   };
 }
 
@@ -1450,6 +1465,16 @@ function head(msg: Mail, c: Ctx, h: HeadText): string {
           "</p>"
         : "")
     : "";
+  /* L'affiche en vignette (RG-BRD-05, « l'affiche en vignette » de la maquette de l'application) : 64 × 80 pixels, à
+   * gauche du nom et de la date ; l'image porte ses coins arrondis et son fond transparent. */
+  const event =
+    info && c.poster
+      ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="64" style="width:64px;padding:0 12px 0 0;vertical-align:middle"><img src="' +
+        esc(c.poster) +
+        '" width="64" height="80" alt="" style="display:block;width:64px;height:80px;border:0"></td><td style="vertical-align:middle">' +
+        info +
+        "</td></tr></table>"
+      : info;
   const sym = symbolOf(h, c);
   return (
     '<tr><td class="cc" bgcolor="' +
@@ -1473,7 +1498,7 @@ function head(msg: Mail, c: Ctx, h: HeadText): string {
         "</td>") +
     "</tr><tr>" +
     '<td class="wl2" style="padding:16px 0 24px 20px;vertical-align:bottom">' +
-    info +
+    event +
     "</td>" +
     /* Avec l'événement, la marque remonte de 6 px : son bas sur la ligne de base de la dernière ligne. */
     '<td class="wr2"' +

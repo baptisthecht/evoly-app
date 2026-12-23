@@ -454,6 +454,15 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - Prospection (sans maquette) : les mêmes pièces ; quatre ou huit indicateurs vont par quatre sur un grand écran (par
   trois, il en resterait un ou deux seuls sur la dernière ligne) ; l'état d'un e-mail est un badge, les lots se
   choisissent comme une période, et le bouton du sélecteur de fichier prend le dessin du petit bouton gris.
+- **E-mails aux acheteurs, personnalisation** (RG-BRD-05, dans la limite de la maquette validée des e-mails) : le
+  bouton prend la couleur de l'organisateur, sinon la teinte du style prêt, celle du billet (Cobalt et Ciel en bleu,
+  Jaune, Lie-de-vin, Nuit), et non le bouton de la page du style : en Jaune et en Ciel, ce bouton est à l'encre et
+  l'e-mail perdrait la couleur du style ; une couleur trop pâle donne déjà un bouton à l'encre au texte de la couleur,
+  comme la page en Jaune. Comme sur le billet, la photo n'est en haut de l'e-mail que si la page l'a en bannière ou en
+  plein écran ; l'affiche va en vignette (64 × 80) à gauche du nom et de la date de l'événement, dans l'en-tête, où le
+  modèle C met l'événement (l'aperçu de la maquette de l'application la met à côté de l'événement, en bas). La police
+  des titres : une police prête avec son fichier (Apple Mail) et sa police proche ailleurs, une police importée avec
+  la police du système ailleurs. Les campagnes gardent la marque de l'organisation.
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

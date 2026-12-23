@@ -65,13 +65,19 @@ export function mailBrand(
   brand: EmailBrand | null | undefined,
   o: { organizationName: string; eventColor?: string | null },
 ): MailBrand {
+  /* La marque lue avec l'événement (`look`) porte déjà ses couleurs, réglage par réglage (RG-BRD-05). */
   const color = brand
-    ? (o.eventColor ?? brand.accent ?? brand.primary ?? null)
+    ? ((brand.look ? null : o.eventColor) ??
+      brand.accent ??
+      brand.primary ??
+      null)
     : null;
   /* Sans logo ni couleur, le thème d'Evoly entier (maquette : « Aucune marque »), sauf si l'organisateur a retiré la
    * mention d'Evoly : alors ses initiales, jamais le logo d'Evoly. */
   if (!brand || (brand.showPoweredBy && !brand.logoUrl && !color))
-    return { kind: "evoly" };
+    return brand?.look
+      ? { kind: "evoly", look: brand.look }
+      : { kind: "evoly" };
   const name = brand.fromName || o.organizationName;
   return {
     kind: "org",
@@ -82,7 +88,8 @@ export function mailBrand(
     logo: brand.logoUrl
       ? { src: brand.logoUrl, ...(brand.logoSize ? brand.logoSize : {}) }
       : null,
-    font: titleFontOf(brand.headingFont),
+    font: brand.titleFont ?? titleFontOf(brand.headingFont),
+    ...(brand.look ? { look: brand.look } : {}),
   };
 }
 
@@ -104,6 +111,7 @@ function french<T>(v: T): T {
           "href",
           "dark",
           "lang",
+          "poster",
         ].includes(k)
           ? x
           : french(x),
@@ -112,12 +120,33 @@ function french<T>(v: T): T {
   return v;
 }
 
+/**
+ * RG-BRD-05 : l'e-mail d'un événement montre en haut ce que montre sa page : sa photo seulement en bannière ou en plein
+ * écran, dans les e-mails qui ont la place d'une image ; son affiche en vignette, à côté de l'événement.
+ */
+function withLook(mail: Mail): Mail {
+  const look = mail.brand.look;
+  if (!look) return mail;
+  return {
+    ...mail,
+    image: mail.image === undefined ? undefined : look.image,
+    poster: look.poster,
+  };
+}
+
 /** L'e-mail prêt à partir : objet, HTML du gabarit et version texte. */
 export function renderEmail(mail: Mail): RenderedEmail {
-  const m = mail.lang === "fr" ? { ...french(mail), brand: mail.brand } : mail;
+  const shown = withLook(mail);
+  const m =
+    shown.lang === "fr" ? { ...french(shown), brand: shown.brand } : shown;
+  const assets = mailAssets();
+  const face = m.brand.kind === "org" ? m.brand.font?.css : undefined;
   return {
     subject: m.subject,
-    html: renderMailHtml(m, mailAssets()),
+    html: renderMailHtml(
+      m,
+      face ? { ...assets, fontFaces: (assets.fontFaces ?? "") + face } : assets,
+    ),
     text: renderMailText(m),
   };
 }

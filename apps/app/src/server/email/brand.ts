@@ -1,10 +1,28 @@
 import "server-only";
-import { effectivePlan, hasFeature, imageSize, sniffImage } from "@evoly/core";
+import {
+  COLOR_STYLE_TICKET,
+  FONT_FILE_TYPES,
+  PAGE_FONTS,
+  appearanceFor,
+  customFontId,
+  effectiveLayout,
+  effectivePlan,
+  hasFeature,
+  imageSize,
+  isColorStyle,
+  isFontFormat,
+  isPageFont,
+  sniffImage,
+} from "@evoly/core";
 import { BRAND_FONTS, controlRadiusFor, inkOn, isBrandFont } from "@evoly/ui";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
+import { themeForEvent } from "../brand";
 import { getPlans } from "../plans";
 import { publicFileUrl, readLocalFile } from "../storage";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
+import { eventImage, eventPoster } from "./cover";
+import type { MailLook, TitleFont } from "./render";
 
 export interface EmailBrand {
   fromName: string;
@@ -21,26 +39,119 @@ export interface EmailBrand {
   buttonRadius: string;
   /** Police des titres de la marque, avec des polices de repli (les messageries chargent rarement les polices web). */
   headingFont: string | null;
+  /**
+   * Police des titres prête ou importée (RG-BRD-05), avec sa règle `@font-face` : Apple Mail la charge, Gmail et
+   * Outlook montrent la police proche. Elle passe avant `headingFont` (les polices d'avant la personnalisation).
+   */
+  titleFont?: TitleFont | null;
+  /** L'e-mail d'un événement (RG-BRD-05) : ce que sa page montre en haut. Absent sans événement. */
+  look?: MailLook;
 }
 
-/** RG-BRD-02 : marque de l'organisation dans les e-mails aux acheteurs et les PDF (Pro), sinon thème Evoly (RG-BRD-03). */
+/** Les réglages d'un événement que lisent ses e-mails (RG-BRD-05), avec sa photo et son affiche. */
+const EVENT_LOOK = {
+  id: true,
+  coverImageUrl: true,
+  posterImageUrl: true,
+  primaryColor: true,
+  accentColor: true,
+  backgroundColor: true,
+  radius: true,
+  headingFont: true,
+  layout: true,
+  colorStyle: true,
+} as const;
+
+/** La police du système, celle que montrent les messageries quand une police importée ne se charge pas. */
+const SYSTEM_SANS =
+  "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+
+/**
+ * Police des titres d'une marque (RG-BRD-05) : une police prête (son fichier WOFF, sa graisse, son interlettrage et sa
+ * pile de polices, dont la dernière sert à Gmail et Outlook ; une police étroite grandit, comme sur la page) ou une
+ * police importée (servie par l'application, la police du système à sa place ailleurs). Stack Sans, celle d'Evoly,
+ * est déjà celle des e-mails.
+ */
+async function titleFontFor(
+  organizationId: string,
+  key: string | null | undefined,
+): Promise<TitleFont | null> {
+  if (!key) return null;
+  const app = env().NEXT_PUBLIC_APP_URL;
+  if (isPageFont(key)) {
+    const f = PAGE_FONTS[key];
+    if (!f.web) return null;
+    const [face, ...near] = f.family
+      .split(",")
+      .map((x) => x.trim().replace(/"/g, "'"));
+    return {
+      face: face!,
+      near: near.join(","),
+      weight: f.weight,
+      ls: f.tracking ? `${f.tracking}em` : "0",
+      scale: /Narrow|Condensed/i.test(f.family) ? 1.3 : 1,
+      upper: false,
+      css: `@font-face{font-family:${face};src:url(${app}/fonts/brand/${f.web}) format('woff');font-weight:${f.weight};font-display:swap}`,
+    };
+  }
+  const id = customFontId(key);
+  const font = id
+    ? await db.brandFont.findFirst({
+        where: { id, organizationId },
+        select: { id: true, format: true },
+      })
+    : null;
+  if (!font || !isFontFormat(font.format)) return null;
+  const face = `'Evoly ${font.id}'`;
+  return {
+    face,
+    near: SYSTEM_SANS,
+    weight: 400,
+    ls: "0",
+    scale: 1,
+    upper: false,
+    css: `@font-face{font-family:${face};src:url(${app}/api/public/fonts/${font.id}) format('${FONT_FILE_TYPES[font.format].css}');font-display:swap}`,
+  };
+}
+
+/**
+ * RG-BRD-02 : marque de l'organisation dans les e-mails aux acheteurs et les PDF (Pro), sinon thème Evoly (RG-BRD-03).
+ * Pour l'e-mail d'un événement (RG-BRD-05), ses réglages remplacent ceux de la marque, réglage par réglage, comme sur
+ * sa page : la couleur du bouton (la sienne, sinon la teinte de son style prêt, celle du billet), la police des titres,
+ * l'arrondi, et en haut ce que la page montre (la photo en bannière ou en plein écran ; l'affiche, en vignette à côté
+ * de l'événement).
+ */
 export async function emailBrandFor(
   organizationId: string,
+  eventId?: string | null,
 ): Promise<EmailBrand> {
-  const org = await db.organization.findUniqueOrThrow({
-    where: { id: organizationId },
-    select: {
-      name: true,
-      contactEmail: true,
-      brand: true,
-      subscription: { select: PLAN_SUBSCRIPTION_SELECT },
-    },
-  });
+  const [org, event] = await Promise.all([
+    db.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: {
+        name: true,
+        contactEmail: true,
+        brand: true,
+        subscription: { select: PLAN_SUBSCRIPTION_SELECT },
+      },
+    }),
+    eventId
+      ? db.event.findFirst({
+          where: { id: eventId, organizationId },
+          select: EVENT_LOOK,
+        })
+      : null,
+  ]);
   const features = (await getPlans())[
     effectivePlan(org.subscription, new Date())
   ].features;
-  const b = hasFeature(features, "BRANDING") ? org.brand : null;
-  const accent = b?.accentColor ?? b?.primaryColor ?? null;
+  const branded = hasFeature(features, "BRANDING");
+  const b = branded ? themeForEvent(org.brand, event) : null;
+  const style = isColorStyle(b?.colorStyle) ? b.colorStyle : null;
+  const accent =
+    b?.accentColor ??
+    b?.primaryColor ??
+    (style ? COLOR_STYLE_TICKET[style] : null);
   const logo = await brandImageBytes(b?.logoUrl ?? null, [
     "image/png",
     "image/jpeg",
@@ -60,10 +171,34 @@ export async function emailBrandFor(
       b?.headingFont && isBrandFont(b.headingFont)
         ? BRAND_FONTS[b.headingFont].family
         : null,
+    titleFont: await titleFontFor(organizationId, b?.headingFont),
+    look:
+      event && branded
+        ? lookOf(event, appearanceFor(org.brand, event).layout)
+        : undefined,
     showPoweredBy: !(
       hasFeature(features, "REMOVE_EVOLY_BRANDING") &&
       (org.brand?.hideEvolyBranding ?? false) // sans marque réglée, la mention Evoly reste (formule unique)
     ),
+  };
+}
+
+/** Le haut de la page, dans l'e-mail : la photo pour la bannière et le plein écran, l'affiche pour l'affiche. */
+function lookOf(
+  event: {
+    id: string;
+    coverImageUrl: string | null;
+    posterImageUrl: string | null;
+  },
+  layout: Parameters<typeof effectiveLayout>[0],
+): MailLook {
+  const shown = effectiveLayout(layout, {
+    photo: event.coverImageUrl,
+    poster: event.posterImageUrl,
+  });
+  return {
+    image: shown === "banner" || shown === "full" ? eventImage(event) : null,
+    poster: shown === "poster" ? eventPoster(event) : null,
   };
 }
 

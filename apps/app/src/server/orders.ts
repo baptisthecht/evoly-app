@@ -100,7 +100,7 @@ export async function sendOrderConfirmation(
         ]
           .filter(Boolean)
           .join(", ");
-  const brand = await emailBrandFor(order.organizationId);
+  const brand = await emailBrandFor(order.organizationId, e.id);
   const email = orderConfirmationEmail({
     brand,
     custom: e.ticketEmailContent,

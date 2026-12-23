@@ -290,7 +290,7 @@ async function closeListings(
     )
       continue;
     const locale = toLocale(l.sellerOrder.buyerLocale); // e-mails de revente dans les 7 langues
-    const brand = await emailBrandFor(l.event.organizationId);
+    const brand = await emailBrandFor(l.event.organizationId, l.event.id);
     const mail = resaleSellerEmail({
       ...mailEvent(l.event, locale),
       brand,
@@ -700,7 +700,7 @@ export async function settleResale(buyerOrderId: string): Promise<void> {
       data: { sellerRefundMinor: 0 },
     });
   }
-  const brand = await emailBrandFor(order.organizationId);
+  const brand = await emailBrandFor(order.organizationId, listing.event.id);
   const mail = resaleSellerEmail({
     ...mailEvent(listing.event, locale),
     brand,
