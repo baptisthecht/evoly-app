@@ -3,10 +3,13 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { SavedNote } from "@/components/ui/Controls";
+import { useHydrated } from "@/components/useHydrated";
 
+// les tableaux de la maquette : en-têtes de 14 px, graisse 500, gris, 40 px de haut ; cellules de 14 px, marge 8 px 16 px
+// (8 px au téléphone, pour laisser de la place au nom de la notification)
 const th =
-  "border-b border-line px-2.5 py-[7px] text-[12.5px] leading-[normal] font-medium whitespace-nowrap text-ink-muted";
-const td = "border-b border-line p-2.5 align-middle";
+  "h-10 border-b border-line px-4 text-sm font-medium whitespace-nowrap text-ink-muted max-sm:px-2";
+const td = "border-b border-line px-4 py-2 align-middle text-sm max-sm:px-2";
 import { savePreferencesAction } from "./actions";
 
 type Row = {
@@ -36,6 +39,7 @@ export function PreferencesForm({
   const [state, setState] = useState(rows);
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
+  const hydrated = useHydrated();
   const toggle = (type: string, key: "inApp" | "email") => {
     setSaved(false);
     setState((s) =>
@@ -44,7 +48,7 @@ export function PreferencesForm({
   };
   return (
     <form
-      className="grid gap-3.5"
+      className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -57,7 +61,7 @@ export function PreferencesForm({
         });
       }}
     >
-      {/* refonte A3 : en-têtes gris de 12,5 px, cellules à 10 px de marge, un filet sous chaque ligne */}
+      {/* nouvelle charte : un filet sous chaque ligne, les cases de la charte */}
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
@@ -103,7 +107,7 @@ export function PreferencesForm({
         </table>
       </div>
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || !hydrated}>
           {labels.save}
         </Button>
         {saved ? <SavedNote id="prefs-status">{labels.saved}</SavedNote> : null}

@@ -395,6 +395,12 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   - Au téléphone, la barre reste à la fin du formulaire : la barre des onglets occupe le bas de l'écran.
   - Sous la devise fixée, le texte reste « Non modifiable après la première vente. » : même sens que celui de la
     maquette, déjà traduit dans les 7 langues.
+- **Notifications** (sans maquette) : la liste en rangées séparées par un filet, comme les listes de la charte, au lieu
+  des cartes. Une notification non lue a le point rose et son titre en graisse 500 ; une fois lue, la place du point
+  reste vide pour garder les titres alignés. Le type et la date sont en gris à droite, sous le titre au téléphone.
+  - Préférences : les en-têtes et cellules des tableaux de la maquette (8 px de marge au téléphone), le bouton
+    inactif jusqu'au chargement de React, et le titre de l'onglet du navigateur, qui manquait (« Préférences de
+    notification »).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
