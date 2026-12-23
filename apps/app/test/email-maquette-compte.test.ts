@@ -35,8 +35,9 @@ import {
  */
 
 const EVOLY: Setting = { brand: "none" };
+// jeton d'exemple (adresse fictive, signature inventée), celui de la maquette
 const VERIFY =
-  "https://app.evoly.me/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImxlYUBleGVtcGxlLmJlIn0.7Hq2Lx9PbR4tWm3ZkY8vN6cJd5sQf1Ga&callbackURL=%2Fbienvenue";
+  "https://app.evoly.me/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImxlYUBleGVtcGxlLmJlIn0.7Hq2Lx9PbR4tWm3ZkY8vN6cJd5sQf1Ga&callbackURL=%2Fbienvenue"; // ggignore
 const RESET =
   "https://app.evoly.me/api/auth/reset-password/9Kp4Rt7Wq2Lm8Xz3Vb6Nc1Jd5Hs0Gf4?callbackURL=%2Fnouveau-mot-de-passe";
 const INVITE =
