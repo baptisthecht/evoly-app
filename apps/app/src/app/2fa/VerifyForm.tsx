@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { SubmitButton } from "@/components/forms";
+import { Field, Input } from "@/components/ui/Field";
 import { verifyAction } from "./actions";
 
 export function VerifyForm({ next }: { next: string }) {
@@ -11,29 +13,25 @@ export function VerifyForm({ next }: { next: string }) {
     null,
   );
   return (
-    <form action={action} className="grid gap-3">
-      <label className="grid gap-1.5 text-sm font-semibold">
-        {t("code")}
-        <input
+    <form action={action} className="grid gap-8">
+      {/* le code de l'application (6 chiffres) ou un code de secours (lettres et chiffres) : clavier ordinaire */}
+      <Field
+        label={t("codeOrRecovery")}
+        htmlFor="tf-code"
+        hint={t("recoveryHint")}
+        error={error ? t(error) : null}
+      >
+        <Input
+          id="tf-code"
           name="code"
           autoComplete="one-time-code"
+          autoCapitalize="characters"
+          spellCheck={false}
           maxLength={12}
-          className="h-12 rounded-xl bg-surface px-4 text-center font-mono text-xl tracking-[0.25em] shadow-[inset_0_0_0_1.5px_var(--line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+          className="text-center text-xl tracking-[0.5em] tabular-nums"
         />
-      </label>
-      <p className="text-xs text-ink-muted">{t("recoveryHint")}</p>
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {t(error)}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-12 rounded-full bg-surface-inverse font-semibold text-ink-inverse"
-      >
-        {t("verify")}
-      </button>
+      </Field>
+      <SubmitButton pending={pending}>{t("verify")}</SubmitButton>
     </form>
   );
 }

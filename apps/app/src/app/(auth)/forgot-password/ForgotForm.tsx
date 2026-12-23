@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { LIEN } from "@/components/connexion/liens";
+import { cn } from "@/components/ui/cn";
 import { useTranslations } from "next-intl";
 import {
   FormError,
@@ -27,16 +29,13 @@ export function ForgotForm() {
         >
           {t("resetSent")}
         </p>
-        <Link
-          href="/login"
-          className="text-center text-sm font-semibold underline underline-offset-4"
-        >
+        <Link href="/login" className={cn(LIEN, "justify-self-center text-sm")}>
           {t("backToLogin")}
         </Link>
       </div>
     );
   return (
-    <form {...formProps} className="grid gap-5" noValidate>
+    <form {...formProps} className="grid gap-8" noValidate>
       <FormError state={state} />
       <Field label={t("email")} htmlFor="email" error={fieldError("email")}>
         <Input
@@ -49,13 +48,12 @@ export function ForgotForm() {
           invalid={!!fieldError("email")}
         />
       </Field>
-      <SubmitButton pending={pending}>{t("sendResetLink")}</SubmitButton>
-      <Link
-        href="/login"
-        className="text-center text-sm font-semibold underline underline-offset-4"
-      >
-        {t("backToLogin")}
-      </Link>
+      <div className="grid gap-4">
+        <SubmitButton pending={pending}>{t("sendResetLink")}</SubmitButton>
+        <Link href="/login" className={cn(LIEN, "justify-self-center text-sm")}>
+          {t("backToLogin")}
+        </Link>
+      </div>
     </form>
   );
 }

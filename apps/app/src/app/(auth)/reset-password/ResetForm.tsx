@@ -7,7 +7,8 @@ import {
   useActionForm,
   useFieldError,
 } from "@/components/forms";
-import { Field, Input } from "@/components/ui/Field";
+import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "../PasswordInput";
 import { resetPasswordAction } from "../actions";
 
 export function ResetForm({ token }: { token: string }) {
@@ -18,7 +19,7 @@ export function ResetForm({ token }: { token: string }) {
   );
   const fieldError = useFieldError(state);
   return (
-    <form {...formProps} className="grid gap-5" noValidate>
+    <form {...formProps} className="grid gap-8" noValidate>
       <FormError state={state} />
       <input type="hidden" name="token" value={token} />
       <Field
@@ -27,10 +28,9 @@ export function ResetForm({ token }: { token: string }) {
         hint={t("passwordHint")}
         error={fieldError("password")}
       >
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={10}
           required

@@ -1,0 +1,187 @@
+/*
+ * Connexion et inscription, nouvelle charte (maquette UIUX/appli-charte, « Connexion », panneau A, provisoire) :
+ * le panneau d'encre et son nuage de « + » (fond D de la charte), qui scintille en deux moitiés et dérive doucement ;
+ * un bouton met tout en pause (rien ne bouge plus de 5 secondes sans pause, décision du 18 décembre 2026).
+ * Les dessins du nuage sont dans public/connexion (scripts/nuage-connexion.mjs les refait).
+ */
+.cx-panneau {
+  --focus-ring: #ffffff; /* le focus reste visible sur l'encre : un anneau blanc */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  padding: 2.5rem 3rem 3rem;
+  background: var(--evoly-encre);
+  color: #ffffff;
+}
+.cx-nuage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: cx-derive 16s ease-in-out infinite alternate;
+}
+.cx-nuage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: cx-scintille 4.5s ease-in-out infinite alternate;
+}
+.cx-nuage > img + img {
+  animation-delay: -2.25s;
+}
+.cx-accroche {
+  margin: 0;
+  max-width: 11ch;
+  font-family: var(--type-display);
+  font-size: 4.25rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.cx-accroche > span {
+  color: #85858f;
+}
+.cx-pause {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 3;
+  display: inline-grid;
+  place-items: center;
+  width: var(--h-s);
+  height: var(--h-s);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  corner-shape: var(--corner);
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  cursor: pointer;
+}
+.cx-pause:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.cx-pause:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.cx-panneau.is-paused,
+.cx-panneau.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Au téléphone : un bandeau en haut de la connexion, sous la zone de la barre d'état */
+.cx-panneau.is-bande {
+  gap: 1rem;
+  min-height: calc(11rem + env(safe-area-inset-top, 0px));
+  padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1.25rem 1.5rem;
+}
+.cx-panneau.is-bande .cx-accroche {
+  max-width: 13ch;
+  font-size: 2rem;
+}
+.cx-panneau.is-bande .cx-pause {
+  right: 1rem;
+  bottom: 1rem;
+}
+
+@keyframes cx-scintille {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes cx-derive {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-12px, 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-nuage,
+  .cx-nuage > img {
+    animation: none !important;
+  }
+  .cx-pause {
+    display: none;
+  }
+}
+
+/*
+ * « Continuer avec Google » : le thème neutre des consignes de marque de Google (aplat #F2F2F2 sans contour, texte
+ * #1F1F1F), le plus proche du bouton secondaire gris de la maquette ; la nuit, le thème sombre (jetons --google-*).
+ * « Continuer avec Apple » : le bouton noir des consignes d'Apple, blanc la nuit.
+ */
+.cx-google {
+  background: #f2f2f2;
+  color: #1f1f1f;
+}
+.cx-google:hover {
+  background: #e9e9ea;
+}
+.cx-apple {
+  background: #000000;
+  color: #ffffff;
+}
+.cx-apple:hover {
+  background: #26262b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cx-google {
+    background: var(--google-fill);
+    color: var(--google-ink);
+    box-shadow: inset 0 0 0 1px var(--google-stroke);
+  }
+  :root:not([data-theme="light"]) .cx-google:hover {
+    background: var(--google-hover);
+  }
+  :root:not([data-theme="light"]) .cx-apple {
+    background: #ffffff;
+    color: #000000;
+  }
+  :root:not([data-theme="light"]) .cx-apple:hover {
+    background: #e9e9ea;
+  }
+}
+:root[data-theme="dark"] .cx-google {
+  background: var(--google-fill);
+  color: var(--google-ink);
+  box-shadow: inset 0 0 0 1px var(--google-stroke);
+}
+:root[data-theme="dark"] .cx-google:hover {
+  background: var(--google-hover);
+}
+:root[data-theme="dark"] .cx-apple {
+  background: #ffffff;
+  color: #000000;
+}
+:root[data-theme="dark"] .cx-apple:hover {
+  background: #e9e9ea;
+}
+
+/* « ou » entre les boutons Google et Apple et le formulaire : deux filets */
+.cx-ou {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+.cx-ou::before,
+.cx-ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

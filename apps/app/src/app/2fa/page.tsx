@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
+import {
+  CorpsConnexion,
+  HautConnexion,
+} from "@/components/connexion/CadreConnexion";
+import { Picto } from "@/components/ui/Picto";
 import { db } from "@/lib/db";
 import { getSession } from "@/server/session";
 import { twoFactorSatisfied } from "@/server/twoFactor";
@@ -31,15 +35,24 @@ export default async function TwoFactorVerifyPage({
   if (await twoFactorSatisfied(user, session.session.id)) redirect(target);
   const t = await getTranslations("twoFactor");
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
-      <div className="grid w-full max-w-sm gap-5 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line">
-        <Logo className="h-8 w-auto" />
-        <h1 className="font-display text-2xl tracking-[-0.03em]">
-          {t("verifyTitle")}
-        </h1>
-        <p className="text-ink-muted">{t("verifyBody")}</p>
-        <VerifyForm next={target} />
-      </div>
-    </main>
+    <>
+      <HautConnexion />
+      <CorpsConnexion>
+        {/* maquette UIUX/appli-charte, « Double authentification » */}
+        <div className="grid gap-8">
+          <header className="grid gap-4">
+            <span
+              aria-hidden="true"
+              className="inline-grid size-14 place-items-center rounded-[var(--r-sm)] bg-surface-sunken text-ink"
+            >
+              <Picto name="i-lock" className="size-7" />
+            </span>
+            <h1 className="page-title">{t("verifyTitle")}</h1>
+            <p className="text-ink-muted">{t("verifyBody")}</p>
+          </header>
+          <VerifyForm next={target} />
+        </div>
+      </CorpsConnexion>
+    </>
   );
 }

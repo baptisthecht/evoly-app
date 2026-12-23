@@ -35,7 +35,7 @@ const OpenContext = createContext<Opener | null>(null);
 
 // lien dans le texte : la forme des liens de la page (« Mot de passe oublié ? »), un bouton
 const link =
-  "cursor-pointer rounded-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-default disabled:text-ink-muted disabled:no-underline aria-disabled:cursor-default";
+  "cursor-pointer rounded-sm font-medium text-ink underline decoration-[var(--line-strong)] decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-default disabled:text-ink-muted disabled:no-underline aria-disabled:cursor-default";
 const alert = "rounded-md bg-danger-soft px-4 py-3 text-sm text-danger";
 
 const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+$/.test(v);
@@ -111,8 +111,8 @@ export function CodeSignInLink() {
   const opener = useContext(OpenContext);
   const ready = useHydrated(); // inactif tant que la page n'est pas active
   return (
-    // 16 px sous le bouton, comme la maquette (le formulaire espace ses lignes de 20 px)
-    <p className="-mt-1 text-center text-sm text-ink-muted">
+    // 16 px sous le bouton, comme la maquette
+    <p className="text-center text-sm text-ink-muted">
       {t("ask")}{" "}
       <button
         type="button"
@@ -275,7 +275,7 @@ function CodeStep({
   return (
     <form ref={form} {...formProps} className="grid gap-5" noValidate>
       <div className="grid gap-2">
-        <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="font-display text-lg font-medium tracking-[-0.005em] text-ink">
           {t("title")}
         </h2>
         <p className="text-ink-muted">

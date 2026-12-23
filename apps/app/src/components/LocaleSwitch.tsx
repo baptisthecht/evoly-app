@@ -9,28 +9,38 @@ import { cn } from "./ui/cn";
  */
 /**
  * align : bord du sélecteur sur lequel s'aligne la liste (« end » par défaut, pour un sélecteur placé à droite) ;
- * direction : sens d'ouverture (« up » pour un sélecteur placé en bas d'une barre latérale).
+ * direction : sens d'ouverture (« up » pour un sélecteur placé en bas d'une barre latérale) ;
+ * look : « select », la petite liste de la charte (34 px, le nom de la langue en entier), sur les écrans de connexion.
  */
 export async function LocaleSwitch({
   className,
   align = "end",
   direction = "down",
+  look = "pill",
 }: {
   className?: string;
   align?: "start" | "end";
   direction?: "down" | "up";
+  look?: "pill" | "select";
 }) {
   const current = (await getLocale()) as Locale;
   return (
     <details className={cn("group relative", className)}>
       <summary
-        className="flex h-9 cursor-pointer list-none items-center gap-1 rounded-full bg-surface-sunken px-3 font-label text-xs font-bold uppercase text-ink [&::-webkit-details-marker]:hidden"
+        className={
+          look === "select"
+            ? "flex h-[var(--h-s)] cursor-pointer list-none items-center gap-2 rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface pr-2.5 pl-3 text-sm text-ink transition-[border-color] hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] [&::-webkit-details-marker]:hidden"
+            : "flex h-9 cursor-pointer list-none items-center gap-1 rounded-full bg-surface-sunken px-3 font-label text-xs font-bold uppercase text-ink [&::-webkit-details-marker]:hidden"
+        }
         aria-label={LOCALE_NAMES[current]}
       >
-        {current}
+        {look === "select" ? LOCALE_NAMES[current] : current}
         <svg
           viewBox="0 0 12 12"
-          className="size-3 transition-transform group-open:rotate-180"
+          className={cn(
+            "transition-transform group-open:rotate-180",
+            look === "select" ? "size-3.5 text-ink-muted" : "size-3",
+          )}
           aria-hidden="true"
         >
           <path

@@ -31,6 +31,9 @@ export default defineConfig({
         "src/app/o/[orgSlug]/events/[eventId]/settings/EventSettingsSection.tsx", // réglages en parties : parcours complets
         "src/app/o/[orgSlug]/HomeWidgets.tsx", // accueil vivant : composants serveur asynchrones, parcours complets
         "src/app/(auth)/SocialButtons.tsx",
+        // 23 décembre 2026 : le cadre des écrans de connexion (composant serveur asynchrone, ses textes lus côté serveur) ;
+        // ses parties en client (le panneau A, le champ du mot de passe) ont leurs tests ; parcours complets
+        "src/components/connexion/CadreConnexion.tsx",
         "src/app/onboarding/Steps.tsx",
         "src/components/LocaleSwitch.tsx",
         "src/components/public/DisabledSite.tsx",

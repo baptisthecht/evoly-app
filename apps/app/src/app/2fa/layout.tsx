@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import { ThemePro } from "@/components/theme/ThemePro";
+import { CadreConnexion } from "@/components/connexion/CadreConnexion";
 
-/** Thème pro de l'application des organisateurs. */
+/** Double authentification : le cadre des écrans de connexion (panneau A, components/connexion). */
 export default function Layout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <ThemePro />
-      {children}
-    </>
-  );
+  return <CadreConnexion>{children}</CadreConnexion>;
 }

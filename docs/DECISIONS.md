@@ -285,6 +285,29 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   (`formatEventWhen`). Dans Compte > Sécurité, « sans mot de passe ni code par e-mail » : la double authentification
   reste demandée avec une clé (RG-AUTH-11).
 
+## 23 décembre 2026 : la connexion dans la nouvelle charte
+
+Maquette de l'application validée le 22 décembre (« Connexion », panneau A, provisoire). Écarts et choix de la nuit du
+23, sans question au porteur :
+
+- Le panneau A est un composant à part, sans logique (`components/connexion/PanneauConnexion.tsx`) : le remplacer ne
+  touche à aucun formulaire. Le nuage de « + » est servi en deux images (`public/connexion`), refaites par
+  `scripts/nuage-connexion.mjs` avec le calcul de la maquette, identiques au « + » près.
+- Sur un ordinateur, le panneau garde ses 37,5 rem dès 1024 px de large, sauf si la colonne du formulaire tombait sous
+  30 rem (jusqu'à 1080 px environ) : il cède alors la place.
+- Au téléphone, le bandeau ne porte pas la barre d'état de la maquette : 11 rem plus la zone sûre de l'écran.
+- Les liens légaux (confidentialité, conditions), absents de la maquette, restent sous le formulaire : Google les veut
+  là où l'on se connecte. Au téléphone, le choix de la langue les rejoint (la maquette ne le montre pas).
+- « Continuer avec Google » garde le logo « G » et prend le thème neutre des consignes de Google (#F2F2F2, sans
+  contour), le plus proche du bouton secondaire gris de la maquette ; la nuit, son thème sombre. « Continuer avec
+  Apple » reste noir (blanc la nuit) : les consignes d'Apple n'ont pas de bouton gris.
+- L'inscription garde Google et Apple, absents de sa maquette : en haut, puis « ou », comme sur la connexion.
+- Les écrans sans maquette (mot de passe oublié, nouveau mot de passe, adresse à confirmer) prennent le même cadre, sans
+  lien vers l'autre écran en haut : leur lien « Retour à la connexion » reste sous le formulaire.
+- Ces écrans quittent le thème de l'espace organisateur : champs de 50 px et texte de 16 px, comme la maquette.
+- Double authentification : le champ accepte aussi les codes de secours (lettres et chiffres), d'où le clavier
+  ordinaire plutôt que le pavé numérique de la maquette.
+
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
 Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-office » de `UIUX/appli-charte/index.html`

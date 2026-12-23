@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AuthSwitch } from "../AuthSwitch";
+import Link from "next/link";
+import {
+  CorpsConnexion,
+  HautConnexion,
+} from "@/components/connexion/CadreConnexion";
+import { LIEN } from "@/components/connexion/liens";
+import { cn } from "@/components/ui/cn";
 import { SocialButtons } from "../SocialButtons";
 import { SocialError } from "../SocialError";
 import { redirectIfSignedIn } from "../redirectIfSignedIn";
@@ -31,29 +37,48 @@ export default async function LoginPage({
   const t = await getTranslations("auth");
   const { reset } = await searchParams;
   return (
-    <div className="grid gap-8">
-      <header className="grid gap-3">
-        <h1 className="page-title">{t("loginTitle")}</h1>
-        <p className="text-ink-muted">{t("loginIntro")}</p>
-      </header>
-      {reset ? (
-        <p
-          role="status"
-          className="rounded-md bg-success-soft px-4 py-3 text-sm text-success"
-        >
-          {t("resetDone")}
-        </p>
-      ) : null}
-      <SocialError error={(await searchParams).error} />
-      {/* US-AUTH-08, RG-AUTH-12 : la clé d'accès dans le champ de l'adresse, le code par e-mail sous le bouton */}
-      <PasskeySignIn next={next} />
-      <CodeSignIn next={next}>
-        <LoginForm>
-          <CodeSignInLink />
-        </LoginForm>
-        <SocialButtons next={next} />
-      </CodeSignIn>
-      <AuthSwitch to="register" />
-    </div>
+    <>
+      {/* maquette UIUX/appli-charte : au téléphone, le bandeau du panneau A, puis « Connexion » et le lien vers
+          l'inscription sur une ligne ; sur un ordinateur, le titre et sa phrase, le lien en haut à droite */}
+      <HautConnexion vers="register" bande />
+      <CorpsConnexion className="max-lg:pt-6">
+        <div className="grid gap-8">
+          <header className="grid gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+              <h1 className="font-display text-[1.375rem] leading-[1.15] font-medium tracking-[-0.01em] text-balance lg:text-[1.75rem] lg:font-normal">
+                {t("loginTitle")}
+              </h1>
+              <Link
+                href="/register"
+                className={cn(
+                  LIEN,
+                  "-my-0.5 inline-flex min-h-6 items-center text-sm lg:hidden",
+                )}
+              >
+                {t("register")}
+              </Link>
+            </div>
+            <p className="text-ink-muted max-lg:hidden">{t("loginIntro")}</p>
+          </header>
+          {reset ? (
+            <p
+              role="status"
+              className="rounded-md bg-success-soft px-4 py-3 text-sm text-success"
+            >
+              {t("resetDone")}
+            </p>
+          ) : null}
+          <SocialError error={(await searchParams).error} />
+          {/* US-AUTH-08, RG-AUTH-12 : la clé d'accès dans le champ de l'adresse, le code par e-mail sous le bouton */}
+          <PasskeySignIn next={next} />
+          <CodeSignIn next={next}>
+            <SocialButtons next={next} />
+            <LoginForm>
+              <CodeSignInLink />
+            </LoginForm>
+          </CodeSignIn>
+        </div>
+      </CorpsConnexion>
+    </>
   );
 }

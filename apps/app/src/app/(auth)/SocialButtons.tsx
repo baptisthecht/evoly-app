@@ -1,28 +1,29 @@
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import "@/components/connexion/connexion.css";
+import { buttonClass } from "@/components/ui/Button";
 import { env } from "@/lib/env";
 import { socialSignInAction } from "./actions";
 
-/** Taille du bouton principal (« Se connecter », « Créer mon compte ») : les deux boutons restent identiques. */
-const CONTROL =
-  "inline-flex w-full items-center justify-center rounded-[var(--control-radius)] " +
-  "h-[var(--control-h-lg)] px-3 text-[length:var(--control-text-lg)] font-medium " +
-  "transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] select-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]";
-
 /**
- * Bouton personnalisé conforme aux consignes de marque de Google : couleurs du
- * thème (--google-*, clair et sombre), 10 px entre le logo et le texte, logo
- * « G » officiel en couleurs (fichier fourni par Google, déposé dans
- * public/brand/google-g.svg ; jamais redessiné ni recoloré).
+ * Boutons conformes aux consignes de marque de Google et d'Apple (components/connexion/connexion.css) : Google dans
+ * son thème neutre, gris comme le bouton secondaire de la maquette, avec le logo « G » officiel (fichier fourni par
+ * Google, public/brand/google-g.svg, jamais redessiné ni recoloré) à 10 px du texte ; Apple en noir.
  */
-const GOOGLE =
-  "gap-2.5 bg-[var(--google-fill)] text-[var(--google-ink)] " +
-  "shadow-[inset_0_0_0_1px_var(--google-stroke)] hover:bg-[var(--google-hover)]";
-const APPLE = "gap-2.5 bg-noir text-blanc hover:opacity-90";
+const PROVIDER = { google: "cx-google gap-2.5", apple: "cx-apple gap-2.5" };
+
+/** Apple d'abord sur iPhone, iPad et Safari (décision du 20 décembre 2026), Google d'abord ailleurs. */
+function appleFirst(ua: string) {
+  return (
+    /iPhone|iPad|iPod/.test(ua) ||
+    (/Safari\//.test(ua) &&
+      !/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR/.test(ua))
+  );
+}
 
 /**
- * US-AUTH-02 : boutons Google et Apple, sous le bouton principal comme sur la
- * maquette validée, affichés seulement si leurs identifiants sont configurés.
+ * US-AUTH-02 : boutons Google et Apple, en haut du formulaire comme sur la maquette (UIUX/appli-charte), puis « ou »,
+ * affichés seulement si leurs identifiants sont configurés.
  */
 export async function SocialButtons({ next }: { next?: string | null }) {
   const e = env();
@@ -31,27 +32,35 @@ export async function SocialButtons({ next }: { next?: string | null }) {
     ...(e.AUTH_APPLE_ID && e.AUTH_APPLE_SECRET ? (["apple"] as const) : []),
   ];
   if (providers.length === 0) return null;
+  if (appleFirst((await headers()).get("user-agent") ?? ""))
+    providers.reverse();
   const t = await getTranslations("auth");
   return (
-    // 12 px sous le bouton principal (espacement de la page : 32 px)
-    <div className="-mt-5 grid gap-3">
-      {providers.map((p) => (
-        <form key={p} action={socialSignInAction.bind(null, p, next ?? null)}>
-          <button
-            type="submit"
-            className={`${CONTROL} ${p === "google" ? GOOGLE : APPLE}`}
-          >
-            {p === "google" ? (
-              <span
-                aria-hidden="true"
-                data-google-logo
-                className="size-[18px] shrink-0 bg-[url('/brand/google-g.svg')] bg-contain bg-center bg-no-repeat"
-              />
-            ) : null}
-            {t(p === "google" ? "continueWithGoogle" : "continueWithApple")}
-          </button>
-        </form>
-      ))}
-    </div>
+    <>
+      <div className="grid gap-3">
+        {providers.map((p) => (
+          <form key={p} action={socialSignInAction.bind(null, p, next ?? null)}>
+            <button
+              type="submit"
+              className={buttonClass(
+                "secondary",
+                "lg",
+                `w-full ${PROVIDER[p]}`,
+              )}
+            >
+              {p === "google" ? (
+                <span
+                  aria-hidden="true"
+                  data-google-logo
+                  className="size-[18px] shrink-0 bg-[url('/brand/google-g.svg')] bg-contain bg-center bg-no-repeat"
+                />
+              ) : null}
+              {t(p === "google" ? "continueWithGoogle" : "continueWithApple")}
+            </button>
+          </form>
+        ))}
+      </div>
+      <p className="cx-ou">{t("or")}</p>
+    </>
   );
 }
