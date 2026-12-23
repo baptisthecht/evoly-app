@@ -15,6 +15,7 @@ import {
   humanCode,
   meetsMinimumCharge,
   normalizePromoCode,
+  onlineSalesEnd,
   orderReference,
   priceOrder,
   secretToken,
@@ -248,6 +249,7 @@ export async function reserveOrder(
     // RG-ONB-03 : vente en ligne, tarifs payants refusés tant que les paiements de l'organisation ne sont pas prêts
     // (au guichet, les espèces n'en dépendent pas ; le paiement en ligne reste refusé sans eux, PAYMENTS_UNAVAILABLE)
     requirePaymentsReady?: boolean;
+    atDoor?: boolean; // vente à la caisse, ouverte pendant l'événement (RG-POS-09)
   },
   now = new Date(),
 ): Promise<Reservation> {
@@ -303,11 +305,15 @@ export async function reserveOrder(
       const offer = input.waitlistToken
         ? await validOffer(tx, input.waitlistToken, event.id, now)
         : null;
-      const blocked = await blockedForPublic(
-        tx,
-        input.lines.map((l) => l.ticketTypeId),
-        now,
-      );
+      // RG-POS-09 : la vente en ligne fermée, plus aucun inscrit ne peut acheter ; à la caisse, ces places se vendent
+      const blocked =
+        input.atDoor && now >= onlineSalesEnd(event)
+          ? new Set<string>()
+          : await blockedForPublic(
+              tx,
+              input.lines.map((l) => l.ticketTypeId),
+              now,
+            );
       for (const l of input.lines) {
         if (
           blocked.has(l.ticketTypeId) &&
@@ -427,7 +433,11 @@ export async function reserveOrder(
         })),
         input.lines,
         now,
-        { unlocksHidden: !!promo?.unlocksHidden, paymentsReady },
+        {
+          unlocksHidden: !!promo?.unlocksHidden,
+          paymentsReady,
+          atDoor: input.atDoor,
+        },
       );
       // RG-OPT-03 : options seules (vestiaire seul…) : aucun billet, et seulement des options vendables sans billet (contrôlées au chiffrage)
       const optionsOnly =

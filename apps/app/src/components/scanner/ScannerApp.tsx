@@ -54,6 +54,7 @@ interface Manifest {
     expiresAt: string;
   };
   sale?: {
+    open?: boolean;
     currency: string;
     ticketTypes: Array<{
       id: string;

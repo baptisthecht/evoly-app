@@ -228,19 +228,34 @@ export type ResolvedLink = NonNullable<
 >["link"];
 
 /** RG-SCN-03 : liste locale du scanner. Codes hachés avec un sel propre au lien, aucune donnée financière (RG-SCN-06). */
-/** Tarifs en vente sur place : prix du moment (paliers compris) et places restantes, comme sur la page de vente. */
-async function saleCatalog(eventId: string) {
+/**
+ * Tarifs en vente sur place : prix du moment (paliers compris) et places restantes, comme sur la page de vente. La caisse
+ * vend aussi pendant l'événement (RG-POS-09) ; un tarif hors de ses propres dates (« Prévente ») n'y est pas proposé.
+ */
+async function saleCatalog(eventId: string, now = new Date()) {
   const { loadPublicEvent } = await import("./publicEvents");
-  const data = await loadPublicEvent({ id: eventId });
+  const data = await loadPublicEvent({ id: eventId }, { atDoor: true });
   if (!data) return null;
+  const sold = new Set(
+    data.event.ticketTypes
+      .filter(
+        (t) =>
+          (!t.salesStartAt || t.salesStartAt <= now) &&
+          (!t.salesEndAt || now < t.salesEndAt),
+      )
+      .map((t) => t.id),
+  );
   return {
+    open: data.salesOpen, // ventes en pause ou pas encore ouvertes : la caisse le dit au lieu de proposer des tarifs
     currency: data.event.currency,
-    ticketTypes: data.ticketTypes.map((t) => ({
-      id: t.id,
-      name: t.name,
-      priceMinor: t.priceMinor,
-      remaining: t.remaining,
-    })),
+    ticketTypes: data.ticketTypes
+      .filter((t) => sold.has(t.id))
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        priceMinor: t.priceMinor,
+        remaining: t.remaining,
+      })),
     // options vendables sans billet (offre Pro contrôlée par saleOptions) : vestiaire seul… (RG-OPT-03)
     options: (await (await import("./options")).saleOptions(eventId))
       .filter((o) => o.standalone)

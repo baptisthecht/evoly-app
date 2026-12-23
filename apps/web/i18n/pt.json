@@ -1815,7 +1815,7 @@
   "72166f3b6c": "Os meus participantes recebem um lembrete?",
   "2a92fb55c6": "Sim. Por predefinição, é enviado um e-mail de lembrete sete dias antes, na véspera e no próprio dia, a cada titular de um bilhete válido. Pode desativar cada um destes lembretes.",
   "a53d44f588": "Posso vender bilhetes à entrada?",
-  "3be7446e2a": "Sim, a partir do telemóvel de um membro da equipa com essa permissão: o cliente paga lendo um código QR com o seu próprio telemóvel, ou em dinheiro, e a entrada fica logo registada. Os bilhetes saem do mesmo stock que a venda online, e um relatório de caixa detalha as vendas por vendedor e por método de pagamento. O pagamento por código QR precisa de rede. Para isso, defina o fecho das vendas para depois do início do evento.",
+  "23601133d1": "Sim, a partir do telemóvel de um membro da equipa com essa permissão: o cliente paga lendo um código QR com o seu próprio telemóvel, ou em dinheiro, e a entrada fica logo registada. Os bilhetes saem do mesmo stock que a venda online, e um relatório de caixa detalha as vendas por vendedor e por método de pagamento. A caixa vende durante todo o evento, mesmo depois de fechada a venda online; para isso, precisa de rede.",
   "4c18e1f613": "O balanço, os seus participantes e a edição seguinte.",
   "4c2dc62f03": "O que acontece à página do evento depois de terminado?",
   "23b9c4ced6": "O evento passa automaticamente a «terminado» à hora de fim. A página continua online como arquivo e apresenta os seus próximos eventos.",

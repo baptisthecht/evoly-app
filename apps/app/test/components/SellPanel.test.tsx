@@ -33,12 +33,13 @@ beforeEach(() => {
   );
 });
 afterEach(() => vi.unstubAllGlobals());
-const draw = () =>
-  render(
-    <Fr>
-      <SellPanel token="jeton" deviceId="appareil-1" sale={sale} />
-    </Fr>,
-  );
+type Sale = Parameters<typeof SellPanel>[0]["sale"];
+const panel = (s: Sale) => (
+  <Fr>
+    <SellPanel token="jeton" deviceId="appareil-1" sale={s} />
+  </Fr>
+);
+const draw = (s: Sale = sale) => render(panel(s));
 const plus = async (
   user: ReturnType<typeof userEvent.setup>,
   name: string,
@@ -68,6 +69,8 @@ describe("vente sur place (scanner)", () => {
     ]);
     await plus(user, "Entrée", 5); // il n'en reste que 3
     expect(cash().textContent).toMatch(/30/);
+    // la vente suivante commence : la confirmation de la précédente ne passe pas pour la sienne
+    expect(screen.queryByText(/Vente enregistrée/)).toBeNull();
   });
 
   it("une option ne dépasse jamais son stock ; vendue seule, elle donne un code de retrait", async () => {
@@ -111,15 +114,83 @@ describe("vente sur place (scanner)", () => {
     vi.restoreAllMocks();
   });
 
-  it("refus du serveur : message, le stock affiché ne bouge pas", async () => {
-    reply = () => json({ error: "NOT_ENOUGH_STOCK" }, 409);
+  it("refus du serveur : sa raison s'affiche, le stock affiché ne bouge pas", async () => {
+    reply = () =>
+      json(
+        {
+          error: "NOT_ENOUGH_STOCK",
+          detail: { ticketTypeId: "t1", available: 3 },
+        },
+        409,
+      );
     draw();
     const user = userEvent.setup();
     await plus(user, "Entrée", 5);
     await user.click(cash());
-    await screen.findByText(fr.scanner.sellError);
+    await screen.findByText("Il ne reste que 3 places pour ce tarif.");
     await plus(user, "Entrée", 1);
     expect(cash().textContent).toMatch(/50/); // toujours 5 au maximum
+    // panne du serveur, trop d'essais : pas de places en cause, le message ne les accuse pas
+    reply = () => json({ error: "UNKNOWN" }, 500);
+    await user.click(cash());
+    await screen.findByText(fr.checkout.error_UNKNOWN);
+    reply = () => json({ error: "RATE_LIMITED" }, 429);
+    await user.click(cash());
+    await screen.findByText(fr.checkout.error_RATE_LIMITED);
+    // réponse illisible (portail wifi, par exemple) : message général
+    reply = () => new Response("<html>", { status: 502 });
+    await user.click(cash());
+    await screen.findByText(fr.scanner.sellError);
+  });
+
+  it("minimum du tarif, ventes en pause depuis : le vendeur lit pourquoi la vente est refusée", async () => {
+    reply = () =>
+      json({ error: "BELOW_MIN", detail: { ticketTypeId: "t1", min: 2 } }, 409);
+    draw();
+    const user = userEvent.setup();
+    await plus(user, "Entrée", 1);
+    await user.click(cash());
+    await screen.findByText("Ce tarif se vend par 2 au minimum.");
+    reply = () => json({ error: "EVENT_NOT_ON_SALE", detail: {} }, 409);
+    await user.click(
+      screen.getByRole("button", { name: /Paiement par QR code/ }),
+    );
+    await screen.findByText(fr.errors.EVENT_NOT_ON_SALE);
+  });
+
+  it("rien en vente (ventes en pause, ou tarifs tous fermés) : l'écran le dit, sans tarif ni encaissement", () => {
+    const { rerender } = draw({ ...sale, open: false });
+    expect(screen.getByText(fr.errors.EVENT_NOT_ON_SALE)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+    rerender(panel({ ...sale, open: true, ticketTypes: [], options: [] }));
+    expect(screen.getByText(fr.errors.EVENT_NOT_ON_SALE)).toBeTruthy();
+    rerender(panel({ ...sale, open: true }));
+    expect(cash()).toBeTruthy();
+  });
+
+  it("liste rafraîchie pendant la soirée : places à jour, un tarif qui ouvre se vend aussitôt, un tarif fermé quitte la vente", async () => {
+    reply = () => json({ tickets: 1 });
+    const { rerender } = draw();
+    const user = userEvent.setup();
+    await plus(user, "Entrée", 2);
+    rerender(
+      panel({
+        currency: "EUR",
+        ticketTypes: [
+          { id: "t2", name: "Sur place", priceMinor: 1_500, remaining: 1 },
+        ],
+        options: [],
+      }),
+    );
+    expect((cash() as HTMLButtonElement).disabled).toBe(true); // « Entrée » n'est plus proposée : plus dans la vente
+    await plus(user, "Sur place", 2); // une seule place
+    expect(cash().textContent).toMatch(/15/);
+    await user.click(cash());
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({
+      lines: [{ ticketTypeId: "t2", quantity: 1 }],
+      options: [],
+    });
   });
 
   it("paiement par QR code : le code s'affiche, puis la vente est confirmée quand le paiement arrive", async () => {

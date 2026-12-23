@@ -3,6 +3,20 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 23 décembre 2026 : la vente à l'entrée, pendant l'événement
+
+La caisse refusait toute vente dès le début de l'événement, sauf fermeture des ventes réglée plus tard. Règle retenue
+(RG-POS-09) : seuls la validité de son lien et la pause des ventes l'arrêtent. Écrans sans maquette :
+
+- **Rien en vente** (ventes en pause ou pas encore ouvertes, tarifs tous fermés) : une phrase grise centrée, comme
+  « Aucun résultat » de la recherche, à la place des tarifs et des boutons.
+- **Refus** : sa raison sous les boutons (« Il ne reste que 3 places pour ce tarif. », « Ce tarif se vend par 2 au
+  minimum. »), avec les textes déjà écrits pour l'achat en ligne ; plus de « vérifiez les places » pour tout.
+- **Confirmation** d'une vente : effacée dès que la suivante commence, pour ne pas passer pour la sienne.
+- **Textes** : « Fermeture » ne concerne plus que la vente en ligne, et la rangée « Ventes » des réglages le dit ; le
+  lien bénévole annonce « espèces ou QR code ». Sur le site, l'aide et les pages gala, souper, cercles et bal de rhéto
+  ne demandent plus de régler la fermeture après le début ; leurs maquettes portent le même texte.
+
 ## 23 décembre 2026 : personnalisation de la billetterie, côté serveur
 
 Maquette de l'application validée par le porteur (section « La personnalisation »). Choix faits la nuit du 23, sans

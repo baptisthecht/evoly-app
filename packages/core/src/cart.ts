@@ -117,6 +117,13 @@ function inWindow(
   return "OPEN";
 }
 
+/** Fin de la vente en ligne : l'heure réglée par l'organisateur, sinon le début de l'événement. */
+export function onlineSalesEnd(
+  event: Pick<EventForSale, "salesEndAt" | "startsAt">,
+): Date {
+  return event.salesEndAt ?? event.startsAt;
+}
+
 /**
  * Contrôles d'un panier avant réservation. Renvoie la liste des erreurs (vide si le panier est valide).
  * La réservation elle-même reste atomique en base (RG-BUY-01) : ce contrôle ne la remplace pas.
@@ -130,6 +137,11 @@ export function checkCart(
     unlocksHidden?: boolean;
     /** RG-ONB-03 : compte de paiement de l'organisation prêt (sinon, ses tarifs payants sont « bientôt en vente ») */
     paymentsReady?: boolean;
+    /**
+     * RG-POS-09 : vente à la caisse. La fermeture de la vente en ligne (par défaut, au début de l'événement) ne l'arrête
+     * pas, et les maximums par commande, faits pour les acheteurs en ligne, ne la limitent pas.
+     */
+    atDoor?: boolean;
   } = {},
 ): CartError[] {
   const errors: CartError[] = [];
@@ -137,7 +149,7 @@ export function checkCart(
   const eventWindow = inWindow(
     now,
     event.salesStartAt,
-    event.salesEndAt ?? event.startsAt,
+    options.atDoor ? null : onlineSalesEnd(event),
   );
   if (eventWindow === "BEFORE") return [{ code: "EVENT_SALES_NOT_STARTED" }];
   if (eventWindow === "AFTER") return [{ code: "EVENT_SALES_ENDED" }];
@@ -188,13 +200,13 @@ export function checkCart(
     else if (w === "AFTER") errors.push({ code: "SALES_ENDED", ticketTypeId });
     if (quantity < tt.minPerOrder)
       errors.push({ code: "BELOW_MIN", ticketTypeId, min: tt.minPerOrder });
-    if (quantity > tt.maxPerOrder)
+    if (quantity > tt.maxPerOrder && !options.atDoor)
       errors.push({ code: "ABOVE_MAX", ticketTypeId, max: tt.maxPerOrder });
     const available = remaining(tt);
     if (quantity > available)
       errors.push({ code: "NOT_ENOUGH_STOCK", ticketTypeId, available });
   }
-  if (total > event.maxTicketsPerOrder)
+  if (total > event.maxTicketsPerOrder && !options.atDoor)
     errors.push({ code: "ORDER_LIMIT", max: event.maxTicketsPerOrder });
   if (event.capacity != null) {
     const eventLeft = Math.max(

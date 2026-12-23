@@ -1815,7 +1815,7 @@
   "72166f3b6c": "Erhalten meine Gäste eine Erinnerung?",
   "2a92fb55c6": "Ja. Standardmäßig geht eine Erinnerungs-E-Mail sieben Tage vorher, am Vortag und am Tag selbst an jeden Inhaber eines gültigen Tickets. Sie können jede dieser Erinnerungen deaktivieren.",
   "a53d44f588": "Kann ich am Einlass Tickets verkaufen?",
-  "3be7446e2a": "Ja, über das Smartphone eines Teammitglieds mit der entsprechenden Berechtigung: Der Kunde zahlt, indem er mit seinem eigenen Smartphone einen QR-Code scannt, oder bar, und sein Ticket wird sofort als eingelassen markiert. Die Plätze stammen aus demselben Kontingent wie der Online-Verkauf, und ein Kassenbericht schlüsselt die Verkäufe nach Verkäufer und Zahlungsart auf. Das Kassieren per QR-Code braucht eine Netzverbindung. Legen Sie dafür das Verkaufsende auf einen Zeitpunkt nach Beginn der Veranstaltung.",
+  "23601133d1": "Ja, über das Smartphone eines Teammitglieds mit der entsprechenden Berechtigung: Der Kunde zahlt, indem er mit seinem eigenen Smartphone einen QR-Code scannt, oder bar, und sein Ticket wird sofort als eingelassen markiert. Die Plätze stammen aus demselben Kontingent wie der Online-Verkauf, und ein Kassenbericht schlüsselt die Verkäufe nach Verkäufer und Zahlungsart auf. Die Kasse verkauft während der gesamten Veranstaltung, auch wenn der Online-Verkauf schon beendet ist; dafür braucht sie eine Netzverbindung.",
   "4c18e1f613": "Die Bilanz, Ihre Gäste und die nächste Ausgabe.",
   "4c2dc62f03": "Was wird aus der Seite der Veranstaltung, wenn sie vorbei ist?",
   "23b9c4ced6": "Die Veranstaltung wechselt zu ihrer Endzeit automatisch auf „Beendet“. Ihre Seite bleibt als Archiv online und stellt Ihre nächsten Veranstaltungen vor.",

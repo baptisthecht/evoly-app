@@ -3,6 +3,7 @@ import {
   availableFor,
   effectivePrice,
   nextTier,
+  onlineSalesEnd,
   type PriceTierInput,
 } from "@evoly/core";
 import { cache } from "react";
@@ -197,6 +198,8 @@ export function loadPublicEvent(
     allowDraft?: boolean;
     codeOnly?: boolean;
     presaleCode?: string | null;
+    /** RG-POS-09 : ce que vend la caisse, même une fois la vente en ligne fermée */
+    atDoor?: boolean;
   } = {},
 ) {
   return loadPublicEventOnce(
@@ -204,6 +207,7 @@ export function loadPublicEvent(
     !!options.allowDraft,
     !!options.codeOnly,
     options.presaleCode ?? "",
+    !!options.atDoor,
   );
 }
 
@@ -214,11 +218,13 @@ const loadPublicEventOnce = cache(
     allowDraft: boolean,
     codeOnly: boolean,
     presaleCode: string,
+    atDoor: boolean,
   ) =>
     loadPublicEventUncached(JSON.parse(where), {
       allowDraft,
       codeOnly,
       presaleCode: presaleCode || null,
+      atDoor,
     }),
 );
 
@@ -228,6 +234,7 @@ async function loadPublicEventUncached(
     allowDraft?: boolean;
     codeOnly?: boolean;
     presaleCode?: string | null;
+    atDoor?: boolean;
   } = {},
 ) {
   const event = await db.event.findFirst({
@@ -269,19 +276,24 @@ async function loadPublicEventUncached(
     opensAt > now &&
     event.status === "PUBLISHED" &&
     (await presaleUsable(event, options.presaleCode, now));
+  const onlineClosed = now >= onlineSalesEnd(event);
   const salesOpen =
     event.status === "PUBLISHED" &&
     (presale || !opensAt || opensAt <= now) &&
-    now < (event.salesEndAt ?? event.startsAt);
+    (!onlineClosed || !!options.atDoor);
   const includedRows = await db.includedOption.findMany({
     where: { ticketTypeId: { in: event.ticketTypes.map((t) => t.id) } },
     include: { option: { select: { name: true } } },
   });
-  const waitlisted = await blockedForPublic(
-    db,
-    event.ticketTypes.map((t) => t.id),
-    now,
-  ); // section 9.30 : places réservées aux inscrits
+  // section 9.30 : places réservées aux inscrits, tant qu'ils peuvent les acheter en ligne (RG-POS-09)
+  const waitlisted =
+    options.atDoor && onlineClosed
+      ? new Set<string>()
+      : await blockedForPublic(
+          db,
+          event.ticketTypes.map((t) => t.id),
+          now,
+        );
   const mollie = await db.mollieAccount.findUnique({
     where: { organizationId: event.organizationId },
   });

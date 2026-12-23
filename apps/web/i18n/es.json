@@ -1815,7 +1815,7 @@
   "72166f3b6c": "¿Mis asistentes reciben un recordatorio?",
   "2a92fb55c6": "Sí. Por defecto, se envía un correo de recordatorio siete días antes, la víspera y el mismo día, a cada titular de una entrada válida. Puedes desactivar cada uno de estos recordatorios.",
   "a53d44f588": "¿Puedo vender entradas en la puerta?",
-  "3be7446e2a": "Sí, desde el móvil de un miembro del equipo que tenga permiso: el cliente paga escaneando un código QR con su propio móvil, o en efectivo, y su entrada se marca al instante como validada. Las plazas salen del mismo cupo que la venta online, y un informe de caja detalla las ventas por vendedor y por medio de pago. El cobro con código QR necesita cobertura. Para ello, configura el cierre de la venta después del inicio del evento.",
+  "23601133d1": "Sí, desde el móvil de un miembro del equipo que tenga permiso: el cliente paga escaneando un código QR con su propio móvil, o en efectivo, y su entrada se marca al instante como validada. Las plazas salen del mismo cupo que la venta online, y un informe de caja detalla las ventas por vendedor y por medio de pago. La caja vende durante todo el evento, incluso con la venta online ya cerrada; para ello necesita cobertura.",
   "4c18e1f613": "El balance, tus asistentes y la siguiente edición.",
   "4c2dc62f03": "¿Qué pasa con la página del evento una vez terminado?",
   "23b9c4ced6": "El evento pasa solo a «terminado» a su hora de fin. Su página sigue online como archivo y presenta tus próximos eventos.",

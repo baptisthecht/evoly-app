@@ -9,12 +9,6 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   de l'annonce (remplacer les titres classés « Faible »). Le titre « 3 mois de Pro offerts », s'il est encore dans
   l'annonce, est à retirer dès maintenant : le nouveau modèle est en ligne et le Pro n'est plus proposé (par
   exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni commission », dans la limite de 30 caractères).
-- Vente sur place : sans date de fermeture des ventes, la caisse refuse de vendre dès le début de l'événement
-  (`checkCart` de `packages/core/src/cart.ts` ferme la vente à `startsAt`, et `apps/app/src/server/boxOffice.ts` passe
-  par la même réservation). Un cercle qui vend à l'entrée pendant son TD en serait bloqué. À vérifier sur un
-  événement de test, puis corriger (la caisse vend pendant l'événement) ou le dire dans l'écran de la caisse ; en
-  attendant, les maquettes des pages par type d'événement conseillent de régler la fermeture après le début (relevé
-  le 21 décembre 2026).
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 

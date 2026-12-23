@@ -119,6 +119,93 @@ describe("liste d'attente : tâche planifiée et comptage (RG-ATT-02, RG-ATT-03,
     expect(await statusOf(s.cancelled.id)).toBe("CANCELLED");
   });
 
+  it("place libérée : proposée tant que la vente en ligne est ouverte ; ensuite, en pause ou tarif fermé, aucune offre ne part (RG-ATT-02)", async () => {
+    const s = await setup();
+    const past = new Date(Date.now() - min);
+    const wait = () =>
+      db.waitlistEntry.update({
+        where: { id: s.waiting.id },
+        data: { status: "WAITING", offeredAt: null, offerExpiresAt: null },
+      });
+    // les 2 places du tarif complet se libèrent (l'offre sans commande de la mise en place est échue)
+    await db.ticketType.update({
+      where: { id: s.full.id },
+      data: { quantitySold: 0 },
+    });
+    const closed: Array<
+      [string, () => Promise<unknown>, () => Promise<unknown>]
+    > = [
+      [
+        "événement commencé",
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { startsAt: past },
+          }),
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { startsAt: s.event.startsAt },
+          }),
+      ],
+      [
+        "vente en ligne fermée par l'organisateur",
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { salesEndAt: past },
+          }),
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { salesEndAt: null },
+          }),
+      ],
+      [
+        "ventes en pause",
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { status: "SALES_PAUSED" },
+          }),
+        () =>
+          db.event.update({
+            where: { id: s.event.id },
+            data: { status: "PUBLISHED" },
+          }),
+      ],
+      [
+        "tarif fermé",
+        () =>
+          db.ticketType.update({
+            where: { id: s.full.id },
+            data: { salesEndAt: past },
+          }),
+        () =>
+          db.ticketType.update({
+            where: { id: s.full.id },
+            data: { salesEndAt: null },
+          }),
+      ],
+    ];
+    for (const [why, close, reopen] of closed) {
+      await close();
+      await dispatchWaitlist();
+      expect(await statusOf(s.waiting.id), why).toBe("WAITING");
+      await reopen();
+    }
+    await dispatchWaitlist();
+    expect(await statusOf(s.waiting.id)).toBe("OFFERED");
+    // fermeture réglée après le début (vente en ligne ouverte pendant l'événement) : l'offre part aussi
+    await wait();
+    await db.event.update({
+      where: { id: s.event.id },
+      data: { startsAt: past, salesEndAt: new Date(Date.now() + 60 * min) },
+    });
+    await dispatchWaitlist();
+    expect(await statusOf(s.waiting.id)).toBe("OFFERED");
+  });
+
   it("comptage pour l'organisateur : inscrits en attente et places proposées seulement, avec les places demandées", async () => {
     const s = await setup();
     const before = (await waitlistCounts(s.event.id)).find(

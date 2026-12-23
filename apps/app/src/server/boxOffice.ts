@@ -71,13 +71,14 @@ export async function sellCash(
     throw new CoreError("BOX_OFFICE_FORBIDDEN");
   const email = input.email?.trim().toLowerCase() || null;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    throw new CoreError("INVALID_EMAIL");
+    throw new CoreError("ORDER_EMAIL_INVALID");
   const r = await reserveOrder(
     {
       eventId: link.eventId,
       lines: input.lines,
       options: input.options ?? [],
       locale: "fr",
+      atDoor: true, // RG-POS-09
     },
     now,
   );
@@ -144,6 +145,7 @@ export async function startQrSale(
       lines: input.lines,
       options: input.options ?? [],
       locale: "fr",
+      atDoor: true, // RG-POS-09
     },
     now,
   );

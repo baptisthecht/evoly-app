@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { appUrl, organizer, publishedFreeEvent, sql } from "./helpers";
+import { appUrl, organizer, publishedFreeEvent, siteUrl, sql } from "./helpers";
 
 test("vente sur place : onglet Vente du scanner en espèces, rapport de caisse, puis paiement par QR code sur le téléphone du client (section 9.27)", async ({
   page,
@@ -12,7 +12,9 @@ test("vente sur place : onglet Vente du scanner en espèces, rapport de caisse, 
   await page.goto(`${eventUrl}/entries`);
   await page.getByRole("button", { name: "Nouveau lien bénévole" }).click();
   await page.getByLabel("Libellé").fill("Caisse 1");
-  await page.getByLabel("Autoriser la vente sur place (espèces)").check();
+  await page
+    .getByLabel("Autoriser la vente sur place (espèces ou QR code)")
+    .check();
   await page.getByRole("button", { name: "Créer le lien" }).click();
   await expect(page.getByText("Caisse 1")).toBeVisible();
   const url = (await page.getByTestId("scanner-url").textContent())!;
@@ -96,4 +98,79 @@ test("vente sur place : onglet Vente du scanner en espèces, rapport de caisse, 
   expect(
     sql(`select status from "Ticket" where "orderId" = '${sale.orderId}'`),
   ).toBe("CHECKED_IN");
+});
+
+test("vente à l'entrée pendant la soirée : la page publique ne vend plus, la caisse vend en espèces et par QR code (RG-POS-09)", async ({
+  page,
+  browser,
+}) => {
+  const { id, slug } = await organizer(page);
+  const eventUrl = await publishedFreeEvent(page, slug, `Bal ${id}`, 4);
+  const eventId = eventUrl.split("/").pop()!;
+  await page.goto(`${eventUrl}/entries`);
+  await page.getByRole("button", { name: "Nouveau lien bénévole" }).click();
+  await page.getByLabel("Libellé").fill("Caisse");
+  await page
+    .getByLabel("Autoriser la vente sur place (espèces ou QR code)")
+    .check();
+  await page.getByRole("button", { name: "Créer le lien" }).click();
+  const url = (await page.getByTestId("scanner-url").textContent())!;
+
+  // aucune date de fermeture n'est réglée, et la soirée a commencé il y a une heure
+  sql(
+    `update "Event" set "startsAt" = now() - interval '1 hour' where id = '${eventId}'`,
+  );
+  const phone = {
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    locale: "fr-BE",
+  };
+  const guest = await (await browser.newContext(phone)).newPage();
+  await guest.goto(siteUrl(slug, `/bal-${id}`));
+  await expect(guest.getByText("La vente est terminée.").first()).toBeVisible();
+
+  const scan = await (await browser.newContext(phone)).newPage();
+  await scan.goto(url);
+  await scan.getByRole("button", { name: "Vente" }).click();
+  await scan.getByRole("button", { name: "+ Fosse" }).click();
+  await scan.getByRole("button", { name: "+ Fosse" }).click();
+  await scan.getByRole("button", { name: /^Encaisser .* en espèces$/ }).click();
+  await expect(
+    scan.getByText("Vente enregistrée : 2 billets, entrée validée."),
+  ).toBeVisible();
+
+  // le client paie sur son téléphone : l'adresse du QR code affiché par la caisse
+  await scan.getByRole("button", { name: "+ Fosse" }).click();
+  const started = scan.waitForResponse(
+    (r) => r.url().includes("/sell") && r.request().method() === "POST",
+  );
+  await scan.getByRole("button", { name: /^Paiement par QR code/ }).click();
+  const sale = (await (await started).json()) as { url: string };
+  await expect(
+    scan.getByText("Le client scanne ce code et paie sur son téléphone."),
+  ).toBeVisible();
+  await guest.goto(sale.url);
+  await guest.getByLabel("Prénom").first().fill("Noah");
+  await guest.getByLabel("Nom", { exact: true }).fill("Lambert");
+  await guest.getByLabel("Adresse e-mail").fill(`noah${id}@exemple.be`);
+  await guest.getByRole("button", { name: "Confirmer ma réservation" }).click();
+  await guest.waitForURL(/\/billets\/[A-Za-z0-9_-]{43}$/);
+  await expect(
+    scan.getByText("Payé : 1 billet, entrée validée."),
+  ).toBeVisible();
+  expect(
+    sql(
+      `select count(*) from "Ticket" where "eventId" = '${eventId}' and status = 'CHECKED_IN'`,
+    ),
+  ).toBe("3");
+
+  // ventes mises en pause : la caisse s'arrête aussi, et le dit au vendeur
+  await scan.getByRole("button", { name: "Nouvelle vente" }).click();
+  await scan.getByRole("button", { name: "+ Fosse" }).click();
+  sql(`update "Event" set status = 'SALES_PAUSED' where id = '${eventId}'`);
+  await scan.getByRole("button", { name: /^Encaisser .* en espèces$/ }).click();
+  await expect(
+    scan.getByText("Cet événement n’est pas en vente."),
+  ).toBeVisible();
 });

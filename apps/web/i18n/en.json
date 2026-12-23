@@ -1815,7 +1815,7 @@
   "72166f3b6c": "Do my attendees get a reminder?",
   "2a92fb55c6": "Yes. By default, a reminder email goes out seven days before, the day before and on the day itself, to every holder of a valid ticket. You can turn off each of these reminders.",
   "a53d44f588": "Can I sell tickets at the door?",
-  "3be7446e2a": "Yes, from the phone of a team member who has permission: the customer pays by scanning a QR code with their own phone, or in cash, and their ticket is immediately marked as checked in. The tickets come from the same stock as online sales, and a cash report breaks down sales by seller and by payment method. Taking payment by QR code needs a connection. For this, set sales to close after the event starts.",
+  "23601133d1": "Yes, from the phone of a team member who has permission: the customer pays by scanning a QR code with their own phone, or in cash, and their ticket is immediately marked as checked in. The tickets come from the same stock as online sales, and a cash report breaks down sales by seller and by payment method. The cash desk sells throughout the event, even once online sales have closed; it needs a connection.",
   "4c18e1f613": "The results, your attendees, and the next edition.",
   "4c2dc62f03": "What happens to the event page once it is over?",
   "23b9c4ced6": "The event switches to “Ended” on its own at its end time. Its page stays online as an archive, and shows your upcoming events.",

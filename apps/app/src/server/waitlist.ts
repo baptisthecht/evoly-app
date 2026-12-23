@@ -351,9 +351,21 @@ export async function dispatchWaitlist(now = new Date()) {
       data: { status: "EXPIRED" },
     })
   ).count;
+  // une offre ne part que si elle peut servir : vente en ligne en cours, pour l'événement et pour le tarif (RG-ATT-02) ;
+  // ensuite, une place libérée se vend à la caisse (RG-POS-09)
   const types = await db.waitlistEntry.groupBy({
     by: ["ticketTypeId"],
-    where: { status: "WAITING" },
+    where: {
+      status: "WAITING",
+      event: {
+        status: "PUBLISHED",
+        OR: [
+          { salesEndAt: { gt: now } },
+          { salesEndAt: null, startsAt: { gt: now } },
+        ],
+      },
+      ticketType: { OR: [{ salesEndAt: null }, { salesEndAt: { gt: now } }] },
+    },
   });
   const offered: string[] = [];
   for (const { ticketTypeId } of types) {

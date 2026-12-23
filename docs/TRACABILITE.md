@@ -1,8 +1,8 @@
 # Traçabilité du cahier des charges
 
-État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (412 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
+État de chaque récit utilisateur (US) et règle de gestion (RG) de `docs/CDC.md` (415 au total). « Fait, testé » : l'identifiant est cité dans le code et dans au moins un test ; « fait » : cité dans le code, ou vérifié à la relecture (colonne de droite) ; « partiel » et « à faire » : écarts connus ; « non applicable » : règle ou récit supprimé le 13 décembre 2026 avec le nouveau modèle économique (formule unique, frais de service payés par l'acheteur), dont l'identifiant reste cité.
 
-**Bilan** : fait, testé : 248 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
+**Bilan** : fait, testé : 249 · fait : 151 · partiel : 5 · hors périmètre : 1 · non applicable : 9.
 
 ## Écarts connus
 
@@ -332,6 +332,7 @@
 | RG-POS-06 | | un encaissement par carte ou par QR code exige le réseau ; le scan des billets reste possible hors ligne. | fait | message hors réseau (SellPanel.tsx) ; non testé |
 | RG-POS-07 | | rapport de caisse par appareil, par vendeur et par mode de paiement (nombre de ventes, montants, espèces à remettre), ex | fait, testé | par caisse, par appareil et par mode, espèces à remettre, export avec l'appareil (boxOffice.ts, boxoffice.test.ts, onsite-sales.spec.ts) |
 | RG-POS-08 | | une vente sur place se rembourse depuis le tableau de bord, comme une commande en ligne (section 9.14) ; une vente en es | fait, testé | boxoffice.test.ts, refunds.ts |
+| RG-POS-09 | | la caisse vend pendant l'événement. La fermeture de la vente en ligne (par défaut, le début de l'événement) ne l'arrête | fait, testé | cart.ts, boxOffice.ts, SellPanel.tsx, cart.test.ts, boxoffice.test.ts, SellPanel.test.tsx, onsite-sales.spec.ts |
 | US-AMB-01 | | en tant qu'organisateur, je crée en quelques secondes un lien de vente pour chaque membre de mon équipe ou chaque promot | fait | section 9.26 à 9.31 |
 | US-AMB-02 | | en tant qu'ambassadeur, je partage mon lien, et je suis mes ventes et mon rang sans créer de compte. | fait | section 9.26 à 9.31 |
 | US-AMB-03 | | en tant qu'organisateur, je vois le classement des ventes par ambassadeur et j'en exporte les résultats. | fait | section 9.26 à 9.31 |
@@ -359,7 +360,7 @@
 | US-ATT-02 | | en tant qu'inscrit, je suis prévenu dès qu'une place se libère, et je dispose d'un délai réservé pour l'acheter. | fait | section 9.26 à 9.31 |
 | US-ATT-03 | | en tant qu'organisateur, je vois la liste et je décide d'ouvrir des places supplémentaires. | fait | section 9.26 à 9.31 |
 | RG-ATT-01 | | inscription sur un tarif complet, avec l'e-mail, le nombre de places souhaitées (1 à 4, dans la limite du maximum par co | fait, testé | conquete.spec.ts, waitlist.test.ts, waitlist.ts |
-| RG-ATT-02 | | une place se libère quand une commande est remboursée ou expire, quand l'organisateur augmente le stock, ou quand une pl | fait, testé | waitlist.test.ts, waitlist.ts |
+| RG-ATT-02 | | une place se libère quand une commande est remboursée ou expire, quand l'organisateur augmente le stock, ou quand une pl | fait, testé | waitlist.test.ts, waitlist-dispatch.test.ts, waitlist.ts |
 | RG-ATT-03 | | les inscrits sont prévenus dans l'ordre d'inscription ; chacun reçoit un lien personnel qui lui réserve les places penda | fait, testé | waitlist.test.ts, waitlist.ts |
 | RG-ATT-04 | | une place mise en revente est d'abord proposée aux inscrits pendant le délai réservé, au prix fixé par le vendeur, par l | fait, testé | waitlist.test.ts, waitlist.ts |
 | RG-ATT-05 | | un inscrit se désinscrit en un clic ; la liste est supprimée après l'événement. | fait, testé | désinscription en un clic, liste supprimée le lendemain de l'événement (retention.ts, retention-conquete.test.ts) |

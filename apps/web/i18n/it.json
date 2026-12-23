@@ -1815,7 +1815,7 @@
   "72166f3b6c": "I miei partecipanti ricevono un promemoria?",
   "2a92fb55c6": "Sì. Per impostazione predefinita, un’e-mail di promemoria parte sette giorni prima, il giorno prima e il giorno stesso, a ogni titolare di un biglietto valido. Puoi disattivare ciascuno di questi promemoria.",
   "a53d44f588": "Posso vendere biglietti all’ingresso?",
-  "3be7446e2a": "Sì, dal telefono di un membro del team che ne ha il permesso: il cliente paga scansionando un codice QR con il proprio telefono, o in contanti, e il suo biglietto viene subito segnato come entrato. I posti provengono dalla stessa disponibilità della vendita online, e un rapporto di cassa dettaglia le vendite per venditore e per metodo di pagamento. L’incasso con codice QR richiede la rete. Per questo, imposta la chiusura delle vendite dopo l’inizio dell’evento.",
+  "23601133d1": "Sì, dal telefono di un membro del team che ne ha il permesso: il cliente paga scansionando un codice QR con il proprio telefono, o in contanti, e il suo biglietto viene subito segnato come entrato. I posti provengono dalla stessa disponibilità della vendita online, e un rapporto di cassa dettaglia le vendite per venditore e per metodo di pagamento. La cassa vende per tutta la durata dell’evento, anche a vendita online chiusa; per farlo le serve la rete.",
   "4c18e1f613": "Il bilancio, i tuoi partecipanti, e l’edizione successiva.",
   "4c2dc62f03": "Cosa succede alla pagina dell’evento una volta terminato?",
   "23b9c4ced6": "L’evento passa da solo a «terminato» all’ora di fine. La sua pagina resta online come archivio, e presenta i tuoi prossimi eventi.",

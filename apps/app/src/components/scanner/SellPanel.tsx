@@ -11,7 +11,34 @@ const step =
 const stepLess = `${step} bg-[var(--scan-surface)] text-[var(--scan-ink)] hover:bg-[var(--scan-surface-2)]`;
 const stepMore = `${step} bg-[var(--scan-ink)] text-[var(--scan-bg)] hover:bg-[var(--scan-ink-hover)]`;
 
-/** Vente sur place en espèces depuis le scanner (section 9.27) : tarifs, total, e-mail facultatif, entrée validée. */
+type Sale = {
+  /** false : ventes en pause ou pas encore ouvertes (absent d'une liste gardée par le téléphone avant cette version) */
+  open?: boolean;
+  currency: string;
+  ticketTypes: Array<{
+    id: string;
+    name: string;
+    priceMinor: number;
+    remaining: number;
+  }>;
+  options?: Array<{
+    id: string;
+    name: string;
+    priceMinor: number;
+    left: number;
+  }>;
+};
+type Refusal = {
+  error: string;
+  detail?: { min?: number; available?: number };
+};
+const stock = (sale: Sale): Record<string, number> =>
+  Object.fromEntries([
+    ...sale.ticketTypes.map((tt) => [tt.id, tt.remaining] as const),
+    ...(sale.options ?? []).map((o) => [o.id, o.left] as const),
+  ]);
+
+/** Vente sur place depuis le scanner (section 9.27) : tarifs, total, e-mail facultatif, entrée validée. */
 export function SellPanel({
   token,
   deviceId,
@@ -19,38 +46,27 @@ export function SellPanel({
 }: {
   token: string;
   deviceId: string;
-  sale: {
-    currency: string;
-    ticketTypes: Array<{
-      id: string;
-      name: string;
-      priceMinor: number;
-      remaining: number;
-    }>;
-    options?: Array<{
-      id: string;
-      name: string;
-      priceMinor: number;
-      left: number;
-    }>;
-  };
+  sale: Sale;
 }) {
   const t = useTranslations("scanner");
+  const te = useTranslations("errors");
+  const tc = useTranslations("checkout");
   const locale = useLocale() as Locale;
   const [qty, setQty] = useState<Record<string, number>>({});
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<
     | { ok: true; tickets: number; passCode?: string | null }
-    | { ok: false; error: string }
+    | ({ ok: false } & Refusal)
     | null
   >(null);
-  const [left, setLeft] = useState<Record<string, number>>(
-    Object.fromEntries([
-      ...sale.ticketTypes.map((tt) => [tt.id, tt.remaining] as const),
-      ...(sale.options ?? []).map((o) => [o.id, o.left] as const),
-    ]),
-  );
+  const [left, setLeft] = useState(() => stock(sale));
+  // liste rafraîchie par le scanner (RG-SCN-04) : places restantes à jour, et un tarif qui vient d'ouvrir se vend aussitôt
+  const [seen, setSeen] = useState(sale);
+  if (seen !== sale) {
+    setSeen(sale);
+    setLeft(stock(sale));
+  }
   // paiement par QR code : le client scanne et paie sur son téléphone, l'écran suit le paiement
   const [qr, setQr] = useState<{
     orderId: string;
@@ -95,26 +111,45 @@ export function SellPanel({
       (n, o) => n + (qty[o.id] ?? 0) * o.priceMinor,
       0,
     );
-  const count = Object.values(qty).reduce((n, q) => n + q, 0);
+  // seulement ce que l'écran propose : un tarif fermé entre-temps ne reste pas dans la vente sans qu'on le voie
+  const lines = sale.ticketTypes
+    .map((tt) => ({ ticketTypeId: tt.id, quantity: qty[tt.id] ?? 0 }))
+    .filter((l) => l.quantity > 0);
+  const options = (sale.options ?? [])
+    .map((o) => ({ optionId: o.id, quantity: qty[o.id] ?? 0 }))
+    .filter((o) => o.quantity > 0);
+  const count = lines.length + options.length;
+  /** Refus du serveur : sa raison, dans la langue du vendeur ; à défaut, le message général. */
+  const refused = async (res: Response | null) => {
+    const data = (await res?.json().catch(() => null)) as Refusal | null;
+    setResult({ ok: false, error: data?.error ?? "", detail: data?.detail });
+  };
+  const reason = ({ error, detail }: Refusal) =>
+    error === "OFFLINE"
+      ? t("sellOffline")
+      : error === "EMPTY"
+        ? t("sellEmpty")
+        : error && te.has(error)
+          ? te(error, {
+              min: detail?.min ?? 1,
+              available: detail?.available ?? 0,
+            })
+          : error && tc.has(`error_${error}`)
+            ? tc(`error_${error}`)
+            : t("sellError");
   const money = (v: number) =>
     formatMoney(v, sale.currency, locale, { trimZeroCents: true });
-  const set = (id: string, v: number) =>
+  const set = (id: string, v: number) => {
+    setResult(null); // vente suivante : la confirmation de la précédente ne doit pas passer pour la sienne
     setQty((q) => ({
       ...q,
       [id]: Math.max(0, Math.min(v, left[id] ?? 0, 50)),
     }));
+  };
   const sell = async () => {
     if (count === 0) return setResult({ ok: false, error: "EMPTY" });
     if (!navigator.onLine) return setResult({ ok: false, error: "OFFLINE" });
     setPending(true);
-    const isOption = (id: string) =>
-      (sale.options ?? []).some((o) => o.id === id);
-    const lines = Object.entries(qty)
-      .filter(([id, q]) => q > 0 && !isOption(id))
-      .map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity }));
-    const options = Object.entries(qty)
-      .filter(([id, q]) => q > 0 && isOption(id))
-      .map(([optionId, quantity]) => ({ optionId, quantity }));
     const res = await fetch(`/api/scanner/${token}/sell`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -127,7 +162,7 @@ export function SellPanel({
       }),
     }).catch(() => null);
     setPending(false);
-    if (!res || !res.ok) return setResult({ ok: false, error: "FAILED" });
+    if (!res || !res.ok) return refused(res);
     const data = (await res.json()) as {
       tickets: number;
       optionsShortCode?: string | null;
@@ -150,21 +185,13 @@ export function SellPanel({
     if (count === 0) return setResult({ ok: false, error: "EMPTY" });
     if (!navigator.onLine) return setResult({ ok: false, error: "OFFLINE" });
     setPending(true);
-    const isOption = (id: string) =>
-      (sale.options ?? []).some((o) => o.id === id);
-    const lines = Object.entries(qty)
-      .filter(([id, q]) => q > 0 && !isOption(id))
-      .map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity }));
-    const options = Object.entries(qty)
-      .filter(([id, q]) => q > 0 && isOption(id))
-      .map(([optionId, quantity]) => ({ optionId, quantity }));
     const res = await fetch(`/api/scanner/${token}/sell`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "qr", lines, options, deviceId }),
     }).catch(() => null);
     setPending(false);
-    if (!res || !res.ok) return setResult({ ok: false, error: "FAILED" });
+    if (!res || !res.ok) return refused(res);
     const data = (await res.json()) as {
       orderId: string;
       qrSvg: string;
@@ -226,6 +253,18 @@ export function SellPanel({
       </section>
     );
   }
+  // rien à vendre : ventes en pause ou pas encore ouvertes, ou tarifs tous hors de leurs propres dates
+  if (
+    sale.open === false ||
+    (sale.ticketTypes.length === 0 && !sale.options?.length)
+  )
+    return (
+      <section aria-label={t("tab_sell")}>
+        <p className="py-6 text-center text-[var(--scan-soft)]">
+          {te("EVENT_NOT_ON_SALE")}
+        </p>
+      </section>
+    );
   return (
     <section aria-label={t("tab_sell")} className="grid gap-4">
       <ul className="grid">
@@ -376,11 +415,7 @@ export function SellPanel({
       ) : null}
       {result && !result.ok ? (
         <p role="alert" className="text-sm font-medium text-[var(--scan-ko)]">
-          {result.error === "OFFLINE"
-            ? t("sellOffline")
-            : result.error === "EMPTY"
-              ? t("sellEmpty")
-              : t("sellError")}
+          {reason(result)}
         </p>
       ) : null}
     </section>

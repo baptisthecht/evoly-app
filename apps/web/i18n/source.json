@@ -18297,8 +18297,8 @@
       "aide"
     ]
   },
-  "3be7446e2a": {
-    "fr": "Oui, depuis le téléphone d’un membre de l’équipe qui en a le droit : le client paie en scannant un QR code avec son propre téléphone, ou en espèces, et son billet est aussitôt marqué entré. Les places viennent du même stock que la vente en ligne, et un rapport de caisse détaille les ventes par vendeur et par mode de paiement. L’encaissement par QR code demande du réseau. Réglez pour cela la fermeture des ventes après le début de l’événement.",
+  "23601133d1": {
+    "fr": "Oui, depuis le téléphone d’un membre de l’équipe qui en a le droit : le client paie en scannant un QR code avec son propre téléphone, ou en espèces, et son billet est aussitôt marqué entré. Les places viennent du même stock que la vente en ligne, et un rapport de caisse détaille les ventes par vendeur et par mode de paiement. La caisse vend pendant tout l’événement, même une fois la vente en ligne fermée ; elle a besoin du réseau.",
     "genre": "phrase",
     "ou": "p",
     "pages": [

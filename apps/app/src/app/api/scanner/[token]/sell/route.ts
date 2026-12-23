@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { qrSaleStatus, sellCash, startQrSale } from "@/server/boxOffice";
+import { CartRejected } from "@/server/checkout";
 import { failure, json, linkOr410, rateLimited } from "../../shared";
 
 export const runtime = "nodejs";
@@ -56,6 +57,11 @@ export async function POST(
         : await sellCash(r.link, parsed.data),
     );
   } catch (err) {
+    // panier refusé (complet, ventes en pause, minimum du tarif…) : la raison, que l'écran affiche au vendeur
+    if (err instanceof CartRejected) {
+      const { code, ...detail } = err.errors[0]!;
+      return json({ error: code, detail }, 409);
+    }
     return failure(err);
   }
 }

@@ -4,6 +4,7 @@ import {
   checkCart,
   EUR_TERMS,
   meetsMinimumCharge,
+  onlineSalesEnd,
   priceOrder,
   remaining,
   type EventForSale,
@@ -281,6 +282,76 @@ describe("contrôle du panier", () => {
       code: "EVENT_FULL",
       available: 1,
     });
+  });
+});
+
+describe("vente à la caisse (RG-POS-09)", () => {
+  const une = [{ ticketTypeId: "fosse", quantity: 1 }];
+  const door = { atDoor: true };
+  const started = { ...event, startsAt: new Date("2026-10-20T11:00:00Z") };
+  it("fin de la vente en ligne : l'heure réglée, sinon le début de l'événement", () => {
+    expect(onlineSalesEnd(event)).toEqual(event.startsAt);
+    const salesEndAt = new Date("2026-11-13T18:00:00Z");
+    expect(onlineSalesEnd({ ...event, salesEndAt })).toEqual(salesEndAt);
+  });
+  it("l'événement commencé, la vente en ligne est fermée et la caisse vend toujours, même après une fermeture réglée plus tôt", () => {
+    expect(checkCart(started, [fosse], une, now)).toEqual([
+      { code: "EVENT_SALES_ENDED" },
+    ]);
+    expect(checkCart(started, [fosse], une, now, door)).toEqual([]);
+    const closed = { ...event, salesEndAt: new Date("2026-10-19T18:00:00Z") };
+    expect(checkCart(closed, [fosse], une, now)).toEqual([
+      { code: "EVENT_SALES_ENDED" },
+    ]);
+    expect(checkCart(closed, [fosse], une, now, door)).toEqual([]);
+  });
+  it("les ventes en pause, l'ouverture des ventes et les dates propres à un tarif valent aussi à la caisse", () => {
+    expect(
+      checkCart(
+        { ...started, status: "SALES_PAUSED" },
+        [fosse],
+        une,
+        now,
+        door,
+      ),
+    ).toEqual([{ code: "EVENT_NOT_ON_SALE" }]);
+    expect(
+      checkCart(
+        { ...event, salesStartAt: new Date("2026-10-21T00:00:00Z") },
+        [fosse],
+        une,
+        now,
+        door,
+      ),
+    ).toEqual([{ code: "EVENT_SALES_NOT_STARTED" }]);
+    expect(
+      checkCart(
+        started,
+        [{ ...fosse, salesEndAt: new Date("2026-10-20T10:00:00Z") }],
+        une,
+        now,
+        door,
+      ),
+    ).toEqual([{ code: "SALES_ENDED", ticketTypeId: "fosse" }]);
+  });
+  it("aucun maximum par commande à la caisse, mais toujours le minimum du tarif, le stock et la jauge", () => {
+    const douze = [{ ticketTypeId: "fosse", quantity: 12 }];
+    expect(checkCart(event, [fosse], douze, now).map((e) => e.code)).toEqual([
+      "ABOVE_MAX",
+      "ORDER_LIMIT",
+    ]);
+    expect(checkCart(started, [fosse], douze, now, door)).toEqual([]);
+    expect(
+      checkCart(started, [{ ...fosse, minPerOrder: 2 }], une, now, door),
+    ).toEqual([{ code: "BELOW_MIN", ticketTypeId: "fosse", min: 2 }]);
+    expect(
+      checkCart(started, [{ ...fosse, quantity: 10 }], douze, now, door),
+    ).toEqual([
+      { code: "NOT_ENOUGH_STOCK", ticketTypeId: "fosse", available: 10 },
+    ]);
+    expect(
+      checkCart({ ...started, capacity: 8 }, [fosse], douze, now, door),
+    ).toEqual([{ code: "EVENT_FULL", available: 8 }]);
   });
 });
 

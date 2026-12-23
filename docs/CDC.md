@@ -1313,6 +1313,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 - RG-POS-06 : un encaissement par carte ou par QR code exige le réseau ; le scan des billets reste possible hors ligne.
 - RG-POS-07 : rapport de caisse par appareil, par vendeur et par mode de paiement (nombre de ventes, montants, espèces à remettre), exportable.
 - RG-POS-08 : une vente sur place se rembourse depuis le tableau de bord, comme une commande en ligne (section 9.14) ; une vente en espèces se rembourse en espèces, hors d'Evoly.
+- RG-POS-09 (23 décembre 2026) : la caisse vend pendant l'événement. La fermeture de la vente en ligne (par défaut, le début de l'événement) ne l'arrête pas : elle vend tant que son lien est valable (RG-SCN-05) et que l'événement est en vente ; des ventes en pause ou pas encore ouvertes l'arrêtent aussi, et l'écran le dit. Un tarif garde ses propres dates de vente : hors de ces dates, il n'est pas proposé à la caisse. Les maximums par commande ne valent que pour les acheteurs en ligne. Un refus donne sa raison au vendeur (plus de place, minimum du tarif).
 
 **Critères d'acceptation**
 
@@ -1380,7 +1381,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 **Règles de gestion**
 
 - RG-ATT-01 : inscription sur un tarif complet, avec l'e-mail, le nombre de places souhaitées (1 à 4, dans la limite du maximum par commande) et le consentement ; une inscription par e-mail et par tarif ; protection anti-robots (RG-BUY-10).
-- RG-ATT-02 : une place se libère quand une commande est remboursée ou expire, quand l'organisateur augmente le stock, ou quand une place est mise en revente.
+- RG-ATT-02 : une place se libère quand une commande est remboursée ou expire, quand l'organisateur augmente le stock, ou quand une place est mise en revente. Elle n'est proposée que si l'inscrit peut encore l'acheter : une fois la vente en ligne fermée (événement ou tarif) ou en pause, aucune offre ne part, et les places qui restent se vendent à la caisse (RG-POS-09).
 - RG-ATT-03 : les inscrits sont prévenus dans l'ordre d'inscription ; chacun reçoit un lien personnel qui lui réserve les places pendant 30 minutes (durée réglable, à valider en section 17) ; sans achat, l'offre passe au suivant.
 - RG-ATT-04 : une place mise en revente est d'abord proposée aux inscrits pendant le délai réservé, au prix fixé par le vendeur, par le parcours habituel de la revente (section 9.13) ; le vendeur est remboursé dès la vente.
 - RG-ATT-05 : un inscrit se désinscrit en un clic ; la liste est supprimée après l'événement.

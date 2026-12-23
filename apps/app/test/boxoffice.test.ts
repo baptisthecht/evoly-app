@@ -10,9 +10,20 @@ import {
   startQrSale,
 } from "@/server/boxOffice";
 import { waitlistCsv } from "@/server/waitlist";
-import { finalizeOrder, reservationByToken } from "@/server/checkout";
+import {
+  finalizeOrder,
+  reservationByToken,
+  reserveOrder,
+} from "@/server/checkout";
 import { refundTickets } from "@/server/refunds";
 import { findOrgContext } from "@/server/context";
+import {
+  createScannerLink,
+  resolveScannerLink,
+  scannerManifest,
+  scannerToken,
+} from "@/server/scanner";
+import { POST as sellRoute } from "@/app/api/scanner/[token]/sell/route";
 
 const DAY = 86_400_000;
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -406,5 +417,214 @@ describe("vente sur place en espèces (section 9.27)", () => {
         },
       ]),
     ).toEqual([{ label: "Bar", device: null, amountMinor: 1200 }]);
+  });
+});
+
+describe("vente à l'entrée, pendant l'événement (RG-POS-09)", () => {
+  const HOUR = 3_600_000;
+  const une = (s: Awaited<ReturnType<typeof setup>>, quantity = 1) => [
+    { ticketTypeId: s.type.id, quantity },
+  ];
+  const enLigne = (s: Awaited<ReturnType<typeof setup>>) =>
+    reserveOrder({ eventId: s.event.id, lines: une(s), locale: "fr" });
+  const commence = (eventId: string, ilYA: number) =>
+    db.event.update({
+      where: { id: eventId },
+      data: { startsAt: new Date(Date.now() - ilYA) },
+    });
+  /** Le lien de la caisse, comme le téléphone de l'équipe l'ouvre. */
+  const caisseDe = async (s: Awaited<ReturnType<typeof setup>>) => {
+    const { id } = await createScannerLink(s.ctx, s.event.id, {
+      label: "Entrée",
+      duration: "24H",
+      allowManualSearch: true,
+      canSell: true,
+    });
+    const token = scannerToken(id);
+    const { link } = (await resolveScannerLink(token))!;
+    return {
+      link,
+      catalogue: async () => (await scannerManifest(link)).sale!,
+      vendre: async (body: Record<string, unknown>) => {
+        const res = await sellRoute(
+          new Request(`http://scanner.localhost/api/scanner/${token}/sell`, {
+            method: "POST",
+            body: JSON.stringify({ action: "cash", lines: [], ...body }),
+          }),
+          { params: Promise.resolve({ token }) },
+        );
+        return { status: res.status, body: await res.json() };
+      },
+    };
+  };
+
+  it("sans date de fermeture : l'événement commencé, la vente en ligne est fermée ; la caisse vend en espèces et par QR code, jusqu'au bout de la nuit", async () => {
+    const s = await setup();
+    const caisse = await s.lien({ canSell: true });
+    await commence(s.event.id, HOUR);
+    await expect(enLigne(s)).rejects.toMatchObject({
+      errors: [{ code: "EVENT_SALES_ENDED" }],
+    });
+    expect((await sellCash(caisse, { lines: une(s) })).tickets).toBe(1);
+    const q = await startQrSale(caisse, { lines: une(s) });
+    await db.order.update({
+      where: { id: q.orderId },
+      data: {
+        buyerEmail: `client.${rid()}@exemple.be`,
+        buyerFirstName: "Alex",
+        buyerLastName: "Martin",
+      },
+    });
+    expect(await finalizeOrder(q.orderId)).toBe("PAID"); // le client a payé sur son téléphone
+    expect(await qrSaleStatus(caisse, q.orderId)).toEqual({
+      status: "PAID",
+      tickets: 1,
+    });
+    // huit heures plus tard, au-delà de la durée par défaut d'un événement (RG-EVT-06) : seul le lien ferme la caisse
+    await commence(s.event.id, 8 * HOUR);
+    expect((await sellCash(caisse, { lines: une(s) })).tickets).toBe(1);
+  });
+
+  it("vente en ligne fermée la veille par l'organisateur : la caisse vend, avant et pendant l'événement, avec les places qui restent", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    await db.event.update({
+      where: { id: s.event.id },
+      data: { salesEndAt: new Date(Date.now() - DAY) },
+    });
+    await expect(enLigne(s)).rejects.toMatchObject({
+      errors: [{ code: "EVENT_SALES_ENDED" }],
+    });
+    expect(await caisse.catalogue()).toMatchObject({
+      open: true,
+      ticketTypes: [{ id: s.type.id, remaining: 5 }],
+    });
+    expect(await caisse.vendre({ lines: une(s, 2) })).toMatchObject({
+      status: 200,
+      body: { tickets: 2 },
+    });
+    await commence(s.event.id, HOUR);
+    expect((await caisse.catalogue()).ticketTypes[0]!.remaining).toBe(3);
+    expect(await caisse.vendre({ lines: une(s, 3) })).toMatchObject({
+      status: 200,
+      body: { tickets: 3 },
+    });
+    // plus de place : la raison part avec le refus, pour le vendeur (RG-POS-01)
+    expect(await caisse.vendre({ lines: une(s) })).toEqual({
+      status: 409,
+      body: {
+        error: "NOT_ENOUGH_STOCK",
+        detail: { ticketTypeId: s.type.id, available: 0 },
+      },
+    });
+  });
+
+  it("un groupe de douze à l'entrée : le maximum par commande, fait pour les acheteurs en ligne, ne vaut pas à la caisse", async () => {
+    const s = await setup();
+    const caisse = await s.lien({ canSell: true });
+    await db.ticketType.update({
+      where: { id: s.type.id },
+      data: { quantity: 50, maxPerOrder: 4 },
+    });
+    await expect(
+      reserveOrder({ eventId: s.event.id, lines: une(s, 12), locale: "fr" }),
+    ).rejects.toThrow();
+    expect((await sellCash(caisse, { lines: une(s, 12) })).tickets).toBe(12);
+  });
+
+  it("ventes en pause ou pas encore ouvertes : la caisse ne vend pas, et sa liste le dit", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    await db.event.update({
+      where: { id: s.event.id },
+      data: { status: "SALES_PAUSED" },
+    });
+    expect((await caisse.catalogue()).open).toBe(false);
+    expect(await caisse.vendre({ lines: une(s) })).toMatchObject({
+      status: 409,
+      body: { error: "EVENT_NOT_ON_SALE" },
+    });
+    await db.event.update({
+      where: { id: s.event.id },
+      data: {
+        status: "PUBLISHED",
+        salesStartAt: new Date(Date.now() + DAY),
+      },
+    });
+    expect((await caisse.catalogue()).open).toBe(false);
+    expect(await caisse.vendre({ lines: une(s) })).toMatchObject({
+      status: 409,
+      body: { error: "EVENT_SALES_NOT_STARTED" },
+    });
+  });
+
+  it("un tarif garde ses propres dates : la prévente fermée n'est plus proposée à la caisse, un tarif « sur place » y arrive à son heure", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    await commence(s.event.id, HOUR);
+    await db.ticketType.update({
+      where: { id: s.type.id },
+      data: { salesEndAt: new Date(Date.now() - DAY) },
+    });
+    const tarif = (name: string, salesStartAt: Date) =>
+      db.ticketType.create({
+        data: {
+          eventId: s.event.id,
+          name,
+          priceMinor: 1500,
+          currency: "EUR",
+          quantity: 20,
+          salesStartAt,
+        },
+      });
+    const surPlace = await tarif("Sur place", new Date(Date.now() - HOUR));
+    await tarif("Après minuit", new Date(Date.now() + HOUR));
+    expect((await caisse.catalogue()).ticketTypes.map((t) => t.name)).toEqual([
+      "Sur place",
+    ]);
+    expect(await caisse.vendre({ lines: une(s) })).toMatchObject({
+      status: 409,
+      body: { error: "SALES_ENDED" },
+    });
+    expect(
+      await caisse.vendre({
+        lines: [{ ticketTypeId: surPlace.id, quantity: 1 }],
+      }),
+    ).toMatchObject({ status: 200, body: { totalMinor: 1500 } });
+  });
+
+  it("liste d'attente : les places gardées aux inscrits se vendent à la caisse dès que la vente en ligne est fermée, pas avant (RG-ATT-02)", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    await db.waitlistEntry.create({
+      data: {
+        eventId: s.event.id,
+        ticketTypeId: s.type.id,
+        email: `inscrit.${rid()}@exemple.be`,
+        status: "WAITING",
+        token: `t-${rid()}`,
+      },
+    });
+    // la vente en ligne est ouverte : un inscrit peut encore acheter, sa place lui est gardée
+    expect((await caisse.catalogue()).ticketTypes[0]!.remaining).toBe(0);
+    expect(await caisse.vendre({ lines: une(s) })).toMatchObject({
+      status: 409,
+      body: { error: "NOT_ENOUGH_STOCK" },
+    });
+    await commence(s.event.id, HOUR);
+    expect((await caisse.catalogue()).ticketTypes[0]!.remaining).toBe(5);
+    expect(await caisse.vendre({ lines: une(s) })).toMatchObject({
+      status: 200,
+      body: { tickets: 1 },
+    });
+  });
+
+  it("adresse e-mail du client mal saisie : refusée avec sa raison, rien n'est vendu (RG-POS-05)", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    expect(
+      await caisse.vendre({ lines: une(s), email: "client@exemple" }),
+    ).toEqual({ status: 400, body: { error: "ORDER_EMAIL_INVALID" } });
+    expect((await caisse.catalogue()).ticketTypes[0]!.remaining).toBe(5);
   });
 });
