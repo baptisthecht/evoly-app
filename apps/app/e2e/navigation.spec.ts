@@ -1,18 +1,21 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator } from "./fixtures";
 import { appUrl, organizer, publishedFreeEvent } from "./helpers";
 
-/** Une couleur du thème (fond), telle que le navigateur la calcule. */
-const background = (page: Page, value: string) =>
-  page.evaluate((v) => {
+/**
+ * Une couleur du thème, telle que le navigateur la calcule dans un élément : la barre latérale porte les couleurs de
+ * la nuit, ses rôles (--surface-2, --ink) n'y ont pas la valeur de la page.
+ */
+const colorIn = (scope: Locator, value: string) =>
+  scope.evaluate((el, v) => {
     const d = document.createElement("div");
-    d.style.backgroundColor = v;
-    document.body.appendChild(d);
-    const c = getComputedStyle(d).backgroundColor;
+    d.style.color = v;
+    el.appendChild(d);
+    const c = getComputedStyle(d).color;
     d.remove();
     return c;
   }, value);
 
-test("barre latérale (refonte A3) : page active sur le charbon clair avec le trait rose, autres pages sans fond, fond au survol", async ({
+test("barre latérale (nouvelle charte) : page active sur le gris de la nuit en graisse 600, autres pages en gris sans fond, texte à l'encre au survol", async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -22,17 +25,25 @@ test("barre latérale (refonte A3) : page active sur le charbon clair avec le tr
   const { slug } = await organizer(page);
   await page.goto(appUrl(`/o/${slug}`));
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
-  // maquettes UIUX/ : la page active sur le gris du charbon (--sidebar-raised), en demi-gras, marquée d'un trait rose
-  const raised = await background(page, "var(--sidebar-raised)");
+  // maquette UIUX/appli-charte (« .side-g a ») : la page active sur --surface-2, à l'encre, en graisse 600 ; les autres
+  // en --ink-soft, sans fond ; au survol, seul le texte passe à l'encre (aucun fond)
   const home = nav.getByRole("link", { name: "Accueil" });
   await expect(home).toHaveAttribute("aria-current", "page");
-  await expect(home).toHaveCSS("background-color", raised);
+  await expect(home).toHaveCSS(
+    "background-color",
+    await colorIn(nav, "var(--surface-2)"),
+  );
   await expect(home).toHaveCSS("font-weight", "600");
   const finances = nav.getByRole("link", { name: "Finances" });
   await expect(finances).not.toHaveAttribute("aria-current", "page");
   await expect(finances).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(finances).toHaveCSS(
+    "color",
+    await colorIn(nav, "var(--ink-soft)"),
+  );
   await finances.hover();
-  await expect(finances).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(finances).toHaveCSS("color", await colorIn(nav, "var(--ink)"));
+  await expect(finances).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("événement : la barre de l'organisation reste, sept parties en onglets, toutes les pages de la partie ouverte, retour", async ({
