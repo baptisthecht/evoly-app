@@ -3,6 +3,17 @@ import Link from "next/link";
 import { acquisitionFunnel } from "@/server/acquisitionReport";
 import { requireStaff } from "@/server/platform";
 import { AdminShell } from "../AdminShell";
+import {
+  Stat,
+  adminLink,
+  blockTitle,
+  screenTitle,
+  statsGrid,
+  tabLink,
+  tableClass,
+  tdClass,
+  thClass,
+} from "../ui";
 
 export const metadata: Metadata = { title: "Acquisition" };
 
@@ -37,102 +48,144 @@ export default async function AcquisitionPage({
   );
   return (
     <AdminShell staff={st} current="acquisition">
-      <div className="grid min-w-0 gap-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl">Acquisition</h1>
-            <p className="text-sm text-ink-muted">
-              Organisations créées ces {days} derniers jours, par source de la
-              première visite de leur créateur.
-            </p>
-          </div>
-          <nav className="flex gap-3 text-sm">
+      <header className="grid gap-4">
+        <div className="grid gap-2">
+          <h1 className={screenTitle}>Acquisition</h1>
+          <p className="text-[0.9375rem] text-ink-soft">
+            Organisations créées ces {days} derniers jours, par source de la
+            première visite de leur créateur.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Période" className="flex flex-wrap gap-1">
             {[30, 90, 365].map((d) => (
               <Link
                 key={d}
                 href={`/admin/acquisition?jours=${d}`}
-                className={d === days ? "font-bold" : "underline"}
+                aria-current={d === days ? "page" : undefined}
+                className={tabLink}
               >
                 {d} jours
               </Link>
             ))}
-            <a
-              href={`/admin/acquisition/export?jours=${days}`}
-              className="underline"
-            >
-              Conversions pour Google Ads (CSV)
-            </a>
           </nav>
-        </header>
-        <p className="text-sm">
-          {total.o} organisations · {total.p} ont publié (
-          {pct(total.p, total.o)}) · {total.s} ont vendu (
-          {pct(total.s, total.o)})
-        </p>
+          <a
+            href={`/admin/acquisition/export?jours=${days}`}
+            className={`${adminLink} text-sm`}
+          >
+            Conversions pour Google Ads (CSV)
+          </a>
+        </div>
+      </header>
+      <section aria-label="Bilan" className={statsGrid}>
+        <Stat label="Organisations créées" value={String(total.o)} />
+        <Stat
+          label="Ont publié"
+          value={String(total.p)}
+          note={pct(total.p, total.o)}
+        />
+        <Stat
+          label="Ont vendu"
+          value={String(total.s)}
+          note={pct(total.s, total.o)}
+        />
+      </section>
+      <section aria-labelledby="sources" className="grid min-w-0 gap-3">
+        <h2 id="sources" className={blockTitle}>
+          Par source
+        </h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className={tableClass}>
             <thead>
-              <tr className="text-left">
-                <th>Source</th>
-                <th>Support</th>
-                <th>Campagne</th>
-                <th className="text-right">Organisations</th>
-                <th className="text-right">Ont publié</th>
-                <th className="text-right">Ont vendu</th>
+              <tr>
+                {["Source", "Support", "Campagne"].map((h, i) => (
+                  <th
+                    key={h}
+                    scope="col"
+                    className={`${thClass} text-left ${i === 0 ? "ps-0" : ""}`}
+                  >
+                    {h}
+                  </th>
+                ))}
+                {["Organisations", "Ont publié", "Ont vendu"].map((h) => (
+                  <th
+                    key={h}
+                    scope="col"
+                    className={`${thClass} text-right last:pe-0`}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr
-                  key={`${r.source}|${r.medium}|${r.campaign}`}
-                  className="border-t border-line"
-                >
-                  <td>{r.source}</td>
-                  <td>{r.medium}</td>
-                  <td>{r.campaign}</td>
-                  <td className="text-right tabular-nums">{r.organizations}</td>
-                  <td className="text-right tabular-nums">
-                    {r.published} · {pct(r.published, r.organizations)}
-                  </td>
-                  <td className="text-right tabular-nums">
-                    {r.firstSale} · {pct(r.firstSale, r.organizations)}
-                  </td>
-                </tr>
-              ))}
+              {rows.map((r) => {
+                const num = `${tdClass} text-right tabular-nums whitespace-nowrap last:pe-0`;
+                return (
+                  <tr key={`${r.source}|${r.medium}|${r.campaign}`}>
+                    <td className={`${tdClass} ps-0`}>{r.source}</td>
+                    <td className={tdClass}>{r.medium}</td>
+                    <td className={tdClass}>{r.campaign}</td>
+                    <td className={num}>{r.organizations}</td>
+                    <td className={num}>
+                      {r.published} · {pct(r.published, r.organizations)}
+                    </td>
+                    <td className={num}>
+                      {r.firstSale} · {pct(r.firstSale, r.organizations)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-        <h2 className="font-display text-xl">Dernières organisations</h2>
+      </section>
+      <section aria-labelledby="dernieres" className="grid min-w-0 gap-3">
+        <h2 id="dernieres" className={blockTitle}>
+          Dernières organisations
+        </h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className={tableClass}>
             <thead>
-              <tr className="text-left">
-                <th>Organisation</th>
-                <th>Créée le</th>
-                <th>Source</th>
-                <th>Campagne</th>
-                <th>Publié</th>
-                <th>Première vente</th>
+              <tr>
+                {[
+                  "Organisation",
+                  "Créée le",
+                  "Source",
+                  "Campagne",
+                  "Publié",
+                  "Première vente",
+                ].map((h, i) => (
+                  <th
+                    key={h}
+                    scope="col"
+                    className={`${thClass} text-left ${i === 0 ? "ps-0" : ""}`}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {detail.slice(0, 100).map((d) => (
-                <tr key={d.id} className="border-t border-line">
-                  <td>
+                <tr key={d.id}>
+                  <td className={`${tdClass} ps-0`}>
                     <Link
                       href={`/admin/organisations/${d.id}`}
-                      className="underline"
+                      className={adminLink}
                     >
                       {d.name}
                     </Link>
                   </td>
-                  <td>{d.createdAt.toLocaleDateString("fr-BE")}</td>
-                  <td>
+                  <td className={`${tdClass} whitespace-nowrap`}>
+                    {d.createdAt.toLocaleDateString("fr-BE")}
+                  </td>
+                  <td className={tdClass}>
                     {d.source} / {d.medium}
                   </td>
-                  <td>{d.campaign}</td>
-                  <td>{d.published ? "oui" : "non"}</td>
-                  <td>
+                  <td className={tdClass}>{d.campaign}</td>
+                  <td className={tdClass}>{d.published ? "oui" : "non"}</td>
+                  <td className={`${tdClass} whitespace-nowrap`}>
                     {d.firstSaleAt
                       ? d.firstSaleAt.toLocaleDateString("fr-BE")
                       : "-"}
@@ -142,7 +195,7 @@ export default async function AcquisitionPage({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </AdminShell>
   );
 }

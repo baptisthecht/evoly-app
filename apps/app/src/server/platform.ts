@@ -188,6 +188,7 @@ export async function organizationSheet(id: string, now = new Date()) {
       subscription: true,
       mollieAccount: true,
       featureFlags: true,
+      brand: { select: { primaryColor: true } }, // la marque de l'organisation, en tête de sa fiche
       _count: { select: { members: true, events: true } },
     },
   });

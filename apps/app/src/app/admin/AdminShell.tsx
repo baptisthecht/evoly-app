@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Brand";
-import { personInitials } from "@/components/shell/initials";
+import { Avatar } from "@/components/ui/Avatar";
 import type { Staff } from "@/server/platform";
 
 /** Rubrique courante du back-office, marquée dans l'en-tête (aria-current). */
@@ -39,7 +39,7 @@ const LINKS: {
 ];
 
 const link =
-  "inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-[0.625rem] px-3 text-sm font-medium text-ink-soft no-underline hover:text-ink aria-[current=page]:bg-surface-sunken aria-[current=page]:font-semibold aria-[current=page]:text-ink";
+  "inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-[0.625rem] px-3 text-sm font-medium text-ink-soft no-underline hover:text-ink aria-[current=page]:bg-surface-2 aria-[current=page]:font-semibold aria-[current=page]:text-ink";
 
 /**
  * Cadre du back-office Evoly (maquette UIUX/appli-charte, « Le back-office ») : les mêmes composants que l'application,
@@ -89,12 +89,7 @@ export function AdminShell({
           )}
         </nav>
         <span className="ms-auto flex items-center gap-2 lg:ms-0">
-          <span
-            aria-hidden="true"
-            className="inline-grid size-8 flex-none place-items-center rounded-[0.72rem] bg-surface-sunken text-[0.76rem] leading-none font-medium text-ink"
-          >
-            {personInitials(staff.user.name)}
-          </span>
+          <Avatar name={staff.user.name} />
           <span className="text-sm">
             {staff.user.name} · {admin ? "Admin" : "Support"}
           </span>

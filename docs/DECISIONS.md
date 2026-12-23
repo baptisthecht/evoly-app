@@ -361,6 +361,16 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   suivent la règle des initiales de l'application (« PN » pour Kot à projet Namur, la maquette montre « KP ») ; sur la
   couleur d'une organisation, ses initiales sont à l'encre ou en blanc selon ce qui se lit le mieux (la maquette les
   met toujours en blanc, sur des couleurs foncées).
+- **Back-office, habillage** (après le socle) : les pages sans maquette (fiche d'une organisation, acquisition, frais de
+  service) reprennent les pièces du tableau de bord et du socle : titre de 28 px, blocs à filets, indicateurs du tableau
+  de bord, rangées de réglages de l'espace organisateur pour les actions de la fiche, tableaux aux formes de ceux de
+  l'application, choix d'une période comme les rubriques de l'en-tête. Au téléphone, les indicateurs vont par deux,
+  comme ceux de l'espace organisateur.
+- Sur la fiche, l'état de l'organisation est un badge en français (« Active », « Suspendue », comme dans la liste) au
+  lieu du code anglais, et une seule action principale : « Consulter l'app en lecture seule » ; les autres boutons sont
+  gris, la suspension et la suppression en rouge.
+- Montants : le tableau de bord arrondit ses totaux à l'euro, comme la maquette (« 48 912 € ») ; la fiche d'une
+  organisation garde les centimes quand il y en a (des frais de 0,49 € ne doivent pas s'afficher « 0 € »).
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

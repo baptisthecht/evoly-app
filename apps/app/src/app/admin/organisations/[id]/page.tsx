@@ -1,8 +1,11 @@
 import { effectivePlan, renewsWithMollie } from "@evoly/core";
 import { formatDateTime, formatMoney } from "@evoly/i18n";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@/components/ui/Button";
+import { Badge, type BadgeTone } from "@/components/ui/Card";
+import { SettingsRow } from "@/components/ui/Controls";
+import { Input, Select } from "@/components/ui/Field";
 import { organizationSheet, requireStaff } from "@/server/platform";
 import {
   assignPlanAction,
@@ -15,6 +18,16 @@ import {
   supportViewAction,
 } from "../../actions";
 import { AdminShell } from "../../AdminShell";
+import {
+  Notice,
+  OrgMark,
+  Stat,
+  blockTitle,
+  rowItem,
+  rowsList,
+  screenTitle,
+  statsGrid,
+} from "../../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -22,14 +35,30 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = "rounded-2xl bg-surface-raised p-5 ring-1 ring-line";
-const input = "h-11 rounded-xl bg-surface-raised px-3 ring-1 ring-line-strong";
-const btn =
-  "h-11 rounded-full bg-[var(--evoly-charbon)] px-5 text-sm font-semibold text-[var(--evoly-creme)]";
 const RISK: Record<string, string> = {
   NEW_ORG_HIGH_PRICE: "Nouvelle organisation, billet à prix élevé",
   HIGH_DISPUTE_RATE: "Taux de litiges anormal",
   MANY_REFUNDS: "Nombreux remboursements",
+};
+// l'état de l'organisation, en badge comme dans la liste des organisations
+const STATUS: Record<string, [BadgeTone, string]> = {
+  ACTIVE: ["success", "Active"],
+  SUSPENDED: ["danger", "Suspendue"],
+  DELETED: ["neutral", "Supprimée"],
+};
+// les mots de l'espace organisateur (messages events.status)
+const EVENT_STATUS: Record<string, string> = {
+  DRAFT: "Brouillon",
+  PUBLISHED: "En vente",
+  SALES_PAUSED: "Ventes en pause",
+  CANCELLED: "Annulé",
+  ENDED: "Terminé",
+  ARCHIVED: "Archivé",
+};
+const ONBOARDING: Record<string, string> = {
+  NEEDS_DATA: "informations à donner à Mollie",
+  IN_REVIEW: "vérification en cours chez Mollie",
+  COMPLETED: "vérifié",
 };
 
 /** Section 9.24 : fiche organisation et actions du back-office. */
@@ -47,6 +76,11 @@ const ERREURS: Record<string, string> = {
 };
 const erreurEnClair = (code: string) =>
   ERREURS[code] ?? `Action impossible (${code}).`;
+const plural = (n: number, one: string, many: string) =>
+  `${n}\u00a0${n > 1 ? many : one}`;
+
+/** Une case à cocher et son libellé, 15 px. */
+const checkRow = "flex items-start gap-3 text-[0.9375rem] leading-[1.35]";
 
 export default async function OrganizationSheetPage({
   params,
@@ -63,303 +97,383 @@ export default async function OrganizationSheetPage({
   const { org } = sheet;
   const admin = st.user.platformRole === "ADMIN";
   const eur = (v: number) => formatMoney(v, org.currency, "fr");
+  // les indicateurs : sans « ,00 », mais au centime près (les montants d'une organisation peuvent être petits : des frais
+  // de 0,49 € ne s'arrondissent pas à 0 €)
+  const amount = (v: number) =>
+    formatMoney(v, org.currency, "fr", { trimZeroCents: true });
+  const when = (d: Date) => formatDateTime(d, org.timezone, "fr", "short");
   const sub = org.subscription;
   // nouveau modèle : une seule formule, gratuite, ou l'offre Partenaire attribuée par Evoly (RG-FEE-04)
   const partner = effectivePlan(sub, new Date()) === "partner";
+  const [tone, statusLabel] = STATUS[org.status] ?? ["neutral", org.status];
+  const offer = [
+    partner
+      ? "Partenaire (sans frais de service pour ses acheteurs)"
+      : "Formule gratuite",
+    partner && sub?.currentPeriodEnd
+      ? `jusqu’au ${when(sub.currentPeriodEnd)}`
+      : null,
+    // ancien modèle : un abonnement encore prélevé par Mollie bloque l'attribution (RG-ADM-02)
+    renewsWithMollie(sub) ? "abonnement Mollie en cours" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const mollie = org.mollieAccount
+    ? [
+        org.mollieAccount.mollieOrganizationId,
+        org.mollieAccount.disconnectedAt
+          ? "déconnecté"
+          : (ONBOARDING[org.mollieAccount.onboardingStatus] ??
+            org.mollieAccount.onboardingStatus),
+        org.mollieAccount.testmode ? "mode test" : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "non relié";
   return (
     <AdminShell staff={st} current="organisations">
-      <div className="grid min-w-0 max-w-6xl gap-5">
-        <header className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
+      <header className="grid max-w-5xl gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <OrgMark name={org.name} color={org.brand?.primaryColor} />
+          <h1 className={`${screenTitle} min-w-0 [overflow-wrap:anywhere]`}>
             {org.name}
           </h1>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${org.status === "ACTIVE" ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}
-          >
-            {org.status}
-          </span>
+          <Badge tone={tone} dot>
+            {statusLabel}
+          </Badge>
           {sheet.risks.map((r) => (
-            <span
-              key={r}
-              className="rounded-full bg-warning-soft px-3 py-1 text-xs font-bold text-warning"
-            >
+            <Badge key={r} tone="warning" dot>
               {RISK[r]}
-            </span>
+            </Badge>
           ))}
-        </header>
-        <p className="text-sm text-ink-muted">
+        </div>
+        <p className="text-[0.9375rem] text-ink-soft [overflow-wrap:anywhere]">
           {org.slug} · {org.subdomain ?? "sans sous-domaine"} · {org.country} ·
-          créée le {formatDateTime(org.createdAt, org.timezone, "fr", "short")}{" "}
-          · {org._count.members} membre(s) · {org._count.events} événement(s)
+          créée le {when(org.createdAt)} ·{" "}
+          {plural(org._count.members, "membre", "membres")} ·{" "}
+          {plural(org._count.events, "événement", "événements")}
         </p>
         <form action={supportViewAction.bind(null, org.id)}>
-          <button
-            type="submit"
-            className="h-11 rounded-full bg-[var(--evoly-lilas)] px-5 text-sm font-semibold"
-          >
+          <button type="submit" className={buttonClass("primary", "md")}>
             Consulter l’app en lecture seule (journalisé)
           </button>
         </form>
-        <section
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          aria-label="Volumes"
-        >
+      </header>
+      <section aria-label="Volumes" className="grid max-w-5xl gap-8">
+        <div className={statsGrid}>
+          <Stat label="Commandes payées" value={String(sheet.sales.orders)} />
+          <Stat label="Ventes brutes" value={amount(sheet.sales.grossMinor)} />
+          <Stat
+            label="Frais de service"
+            value={amount(sheet.sales.serviceFeeMinor)}
+            note="payés par les acheteurs"
+          />
+          <Stat
+            label="Remboursements"
+            value={amount(sheet.refunds.amountMinor)}
+            note={plural(
+              sheet.refunds.count,
+              "remboursement",
+              "remboursements",
+            )}
+          />
+          <Stat
+            label="Litiges"
+            value={String(sheet.disputes.total)}
+            note={`dont ${sheet.disputes.open} ouvert${sheet.disputes.open > 1 ? "s" : ""}`}
+          />
+        </div>
+        <dl className={rowsList}>
           {[
-            ["Commandes payées", String(sheet.sales.orders)],
-            ["Ventes brutes", eur(sheet.sales.grossMinor)],
-            ["Frais de service", eur(sheet.sales.serviceFeeMinor)],
-            [
-              "Remboursements",
-              `${sheet.refunds.count} · ${eur(sheet.refunds.amountMinor)}`,
-            ],
-            [
-              "Litiges (ouverts)",
-              `${sheet.disputes.total} (${sheet.disputes.open})`,
-            ],
-            [
-              "Offre",
-              [
-                partner
-                  ? "Partenaire (sans frais de service pour ses acheteurs)"
-                  : "Formule gratuite",
-                partner && sub?.currentPeriodEnd
-                  ? `jusqu’au ${formatDateTime(sub.currentPeriodEnd, org.timezone, "fr", "short")}`
-                  : null,
-                // ancien modèle : un abonnement encore prélevé par Mollie bloque l'attribution (RG-ADM-02)
-                renewsWithMollie(sub) ? "abonnement Mollie en cours" : null,
-              ]
-                .filter(Boolean)
-                .join(" · "),
-            ],
-            [
-              "Mollie",
-              org.mollieAccount
-                ? [
-                    org.mollieAccount.mollieOrganizationId,
-                    org.mollieAccount.disconnectedAt
-                      ? "déconnecté"
-                      : org.mollieAccount.onboardingStatus,
-                    org.mollieAccount.testmode ? "mode test" : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "non relié",
-            ],
+            ["Offre", offer],
+            ["Mollie", mollie],
           ].map(([k, v]) => (
-            <div key={k} className={card}>
-              <p className="text-xs font-bold text-ink-muted">{k}</p>
-              <p className="break-words font-semibold">{v}</p>
+            <div
+              key={k}
+              className={`${rowItem} flex-wrap justify-between gap-x-6 gap-y-1`}
+            >
+              <dt className="text-ink-soft">{k}</dt>
+              <dd className="min-w-0 font-medium [overflow-wrap:anywhere]">
+                {v}
+              </dd>
             </div>
           ))}
-        </section>
-        {admin ? (
-          <section className={`${card} grid gap-4`} aria-label="Actions">
-            <h2 className="font-display text-lg">Actions</h2>
+        </dl>
+      </section>
+      {admin ? (
+        <section aria-labelledby="actions" className="grid max-w-5xl gap-3">
+          <h2 id="actions" className={blockTitle}>
+            Actions
+          </h2>
+          {ok && !erreur ? (
+            <Notice tone="success">Modification enregistrée.</Notice>
+          ) : null}
+          {erreur ? (
+            <Notice tone="danger">{erreurEnClair(erreur)}</Notice>
+          ) : null}
+          <div className="border-t border-line">
             {org.status === "ACTIVE" ? (
-              <form
-                action={suspendAction.bind(null, org.id)}
-                className="flex flex-wrap gap-2"
+              <SettingsRow
+                title="Suspendre"
+                description="La page publique ferme et le propriétaire reçoit le motif par e-mail."
               >
-                <input
-                  name="reason"
-                  required
-                  minLength={5}
-                  placeholder="Motif de la suspension (envoyé au propriétaire)"
-                  aria-label="Motif de la suspension"
-                  className={`${input} min-w-0 flex-1`}
+                <form
+                  action={suspendAction.bind(null, org.id)}
+                  className="flex flex-wrap gap-3"
+                >
+                  <Input
+                    name="reason"
+                    required
+                    minLength={5}
+                    placeholder="Motif de la suspension (envoyé au propriétaire)"
+                    aria-label="Motif de la suspension"
+                    className="min-w-0 flex-1 basis-56"
+                  />
+                  <button type="submit" className={buttonClass("danger", "md")}>
+                    Suspendre l’organisation
+                  </button>
+                </form>
+              </SettingsRow>
+            ) : (
+              <SettingsRow
+                title="Réactiver"
+                description="La page publique rouvre et les ventes reprennent."
+              >
+                <form action={reactivateAction.bind(null, org.id)}>
+                  <button
+                    type="submit"
+                    className={buttonClass("secondary", "md")}
+                  >
+                    Réactiver l’organisation
+                  </button>
+                </form>
+              </SettingsRow>
+            )}
+            <SettingsRow
+              title="Offre"
+              description="L’offre Partenaire retire les frais de service de ses acheteurs. À sa date de fin, l’organisation revient à la formule gratuite ; sans date, l’offre n’a pas de fin."
+            >
+              <form
+                action={assignPlanAction.bind(null, org.id)}
+                className="grid gap-3"
+              >
+                <Select name="plan" aria-label="Offre attribuée">
+                  <option value="partner">
+                    Partenaire (sans frais de service pour ses acheteurs)
+                  </option>
+                  <option value="free">Formule gratuite</option>
+                </Select>
+                <div className="flex flex-wrap gap-3">
+                  <Input
+                    name="until"
+                    type="date"
+                    aria-label="Jusqu’au"
+                    className="min-w-0 flex-1 basis-44"
+                  />
+                  <button
+                    type="submit"
+                    className={buttonClass("secondary", "md")}
+                  >
+                    Attribuer l’offre
+                  </button>
+                </div>
+                {renewsWithMollie(sub) ? (
+                  <label className={checkRow}>
+                    <input type="checkbox" name="resilier" />
+                    Résilier l’abonnement Mollie en cours
+                  </label>
+                ) : null}
+              </form>
+            </SettingsRow>
+            <SettingsRow
+              title="Renvoyer une commande"
+              description="Les e-mails de la commande repartent vers l’acheteur."
+            >
+              <form
+                action={resendOrderAction.bind(null, org.id)}
+                className="flex flex-wrap gap-3"
+              >
+                <Input
+                  name="orderId"
+                  placeholder="Identifiant de commande"
+                  aria-label="Identifiant de commande"
+                  className="min-w-0 flex-1 basis-56"
                 />
                 <button
                   type="submit"
-                  className="h-11 rounded-full bg-danger px-5 text-sm font-semibold text-blanc"
+                  className={buttonClass("secondary", "md")}
                 >
-                  Suspendre l’organisation
+                  Renvoyer les e-mails de la commande
                 </button>
               </form>
-            ) : (
-              <form action={reactivateAction.bind(null, org.id)}>
-                <button type="submit" className={btn}>
-                  Réactiver l’organisation
-                </button>
-              </form>
-            )}
-            {ok && !erreur ? (
-              <p
-                role="status"
-                className="rounded-xl bg-surface-sunken p-3 text-sm font-semibold"
-              >
-                Modification enregistrée.
-              </p>
-            ) : null}
-            {erreur ? (
-              <p
-                role="alert"
-                className="rounded-2xl p-4 text-sm font-semibold text-danger ring-1 ring-danger"
-              >
-                {erreurEnClair(erreur)}
-              </p>
-            ) : null}
-            <form
-              action={assignPlanAction.bind(null, org.id)}
-              className="flex flex-wrap items-center gap-2"
+            </SettingsRow>
+            <SettingsRow
+              title="Fonctionnalité"
+              description="Active ou retire une fonction en essai, pour cette organisation seulement."
             >
-              <select
-                name="plan"
-                aria-label="Offre attribuée"
-                className={input}
-              >
-                <option value="partner">
-                  Partenaire (sans frais de service pour ses acheteurs)
-                </option>
-                <option value="free">Formule gratuite</option>
-              </select>
-              <input
-                name="until"
-                type="date"
-                aria-label="Jusqu’au"
-                className={input}
-              />
-              {renewsWithMollie(sub) ? (
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="resilier" className="size-5" />
-                  Résilier l’abonnement Mollie en cours
-                </label>
-              ) : null}
-              <button type="submit" className={btn}>
-                Attribuer l’offre
-              </button>
-            </form>
-            <form
-              action={resendOrderAction.bind(null, org.id)}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <input
-                name="orderId"
-                placeholder="Identifiant de commande"
-                aria-label="Identifiant de commande"
-                className={`${input} min-w-0 flex-1`}
-              />
-              <button type="submit" className={btn}>
-                Renvoyer les e-mails de la commande
-              </button>
-            </form>
-            <form
-              action={featureFlagAction.bind(null, org.id)}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <input
-                name="key"
-                placeholder="clé de fonctionnalité"
-                aria-label="Clé de fonctionnalité"
-                className={input}
-              />
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="enabled"
-                  defaultChecked
-                  className="size-5"
-                />{" "}
-                activée
-              </label>
-              <button type="submit" className={btn}>
-                Enregistrer
-              </button>
-            </form>
-            {org.status !== "DELETED" ? (
               <form
-                action={deleteOrganizationAction.bind(null, org.id)}
-                className="grid gap-3 border-t border-line pt-4"
+                action={featureFlagAction.bind(null, org.id)}
+                className="grid gap-3"
               >
-                <h3 className="font-semibold">Supprimer l’organisation</h3>
-                <p className="max-w-prose text-sm text-ink-muted">
-                  Sa page, sa marque, ses domaines, ses contacts et les accès de
-                  son équipe sont supprimés. Ses commandes sont gardées pour la
-                  comptabilité, sans le nom ni l’adresse des acheteurs. La
-                  suppression est définitive.
-                </p>
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="comptes" className="size-5" />
-                  Supprimer aussi les comptes de ses membres qui n’appartiennent
-                  à aucune autre organisation
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  <input
+                <Input
+                  name="key"
+                  placeholder="clé de fonctionnalité"
+                  aria-label="Clé de fonctionnalité"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className={checkRow}>
+                    <input type="checkbox" name="enabled" defaultChecked />
+                    activée
+                  </label>
+                  <button
+                    type="submit"
+                    className={buttonClass("secondary", "md")}
+                  >
+                    Enregistrer
+                  </button>
+                </div>
+              </form>
+            </SettingsRow>
+            {org.status !== "DELETED" ? (
+              <SettingsRow
+                title="Supprimer l’organisation"
+                description="Sa page, sa marque, ses domaines, ses contacts et les accès de son équipe sont supprimés. Ses commandes sont gardées pour la comptabilité, sans le nom ni l’adresse des acheteurs. La suppression est définitive."
+              >
+                <form
+                  action={deleteOrganizationAction.bind(null, org.id)}
+                  className="grid gap-3"
+                >
+                  <label className={checkRow}>
+                    <input type="checkbox" name="comptes" />
+                    Supprimer aussi les comptes de ses membres qui
+                    n’appartiennent à aucune autre organisation
+                  </label>
+                  <Input
                     name="confirmation"
                     required
                     autoComplete="off"
                     placeholder={`Pour confirmer, saisissez : ${org.name}`}
                     aria-label="Nom de l’organisation, pour confirmer la suppression"
-                    className={`${input} min-w-0 flex-1`}
                   />
-                  <button
-                    type="submit"
-                    className="h-11 rounded-full bg-danger px-5 text-sm font-semibold text-blanc"
-                  >
-                    Supprimer définitivement
-                  </button>
-                </div>
-              </form>
+                  <div>
+                    <button
+                      type="submit"
+                      className={buttonClass("danger", "md")}
+                    >
+                      Supprimer définitivement
+                    </button>
+                  </div>
+                </form>
+              </SettingsRow>
             ) : null}
-          </section>
-        ) : null}
-        {sheet.failedListings.length ? (
-          <section
-            className={`${card} grid gap-2`}
-            aria-label="Reventes en échec"
-          >
-            <h2 className="font-display text-lg">Reventes en échec</h2>
+          </div>
+        </section>
+      ) : null}
+      {sheet.failedListings.length ? (
+        <section aria-labelledby="reventes" className="grid max-w-5xl gap-3">
+          <h2 id="reventes" className={blockTitle}>
+            Reventes en échec
+          </h2>
+          <ul className={rowsList}>
             {sheet.failedListings.map((l) => (
-              <div
-                key={l.id}
-                className="flex flex-wrap items-center justify-between gap-2 text-sm"
-              >
-                <span>
-                  {l.event.title} · {l.linkCode} · {eur(l.priceMinor)} ·{" "}
-                  {l.failureReason}
+              <li key={l.id} className={`${rowItem} flex-wrap`}>
+                <span className="min-w-0 flex-1 basis-64">
+                  <b className="block font-medium">{l.event.title}</b>
+                  <span className="block text-sm text-ink-soft">
+                    {l.linkCode} · {eur(l.priceMinor)} · {l.failureReason}
+                  </span>
                 </span>
                 {admin ? (
                   <form action={retryResaleAction.bind(null, org.id, l.id)}>
-                    <button type="submit" className={btn}>
+                    <button
+                      type="submit"
+                      className={buttonClass("secondary", "sm")}
+                    >
                       Relancer le remboursement du vendeur
                     </button>
                   </form>
                 ) : null}
-              </div>
+              </li>
             ))}
-          </section>
-        ) : null}
-        <section className="grid gap-5 lg:grid-cols-2">
-          <div className={`${card} grid content-start gap-2`}>
-            <h2 className="font-display text-lg">Événements récents</h2>
-            {sheet.events.map((e) => (
-              <p key={e.id} className="text-sm">
-                {e.title} ·{" "}
-                {formatDateTime(e.startsAt, org.timezone, "fr", "short")} ·{" "}
-                {e.status}
-              </p>
-            ))}
-            <h2 className="mt-3 font-display text-lg">Fonctionnalités</h2>
-            {org.featureFlags.length === 0 ? (
-              <p className="text-sm text-ink-muted">Aucune.</p>
+          </ul>
+        </section>
+      ) : null}
+      <div className="grid max-w-5xl gap-12 lg:grid-cols-2">
+        <div className="grid content-start gap-12">
+          <section aria-labelledby="evenements" className="grid gap-3">
+            <h2 id="evenements" className={blockTitle}>
+              Événements récents
+            </h2>
+            {sheet.events.length === 0 ? (
+              <p className="text-sm text-ink-soft">Aucun événement.</p>
             ) : (
-              org.featureFlags.map((f) => (
-                <p key={f.id} className="text-sm font-mono">
-                  {f.key} · {f.enabled ? "activée" : "désactivée"}
-                </p>
-              ))
+              <ul className={rowsList}>
+                {sheet.events.map((e) => (
+                  <li key={e.id} className={rowItem}>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-medium [overflow-wrap:anywhere]">
+                        {e.title}
+                      </b>
+                      <span className="block text-sm text-ink-soft">
+                        {when(e.startsAt)}
+                      </span>
+                    </span>
+                    <Badge>{EVENT_STATUS[e.status] ?? e.status}</Badge>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
-          <div className={`${card} grid content-start gap-1`}>
-            <h2 className="font-display text-lg">Journal d’audit</h2>
-            <ul className="grid max-h-[28rem] gap-1 overflow-y-auto text-xs">
+          </section>
+          <section aria-labelledby="fonctionnalites" className="grid gap-3">
+            <h2 id="fonctionnalites" className={blockTitle}>
+              Fonctionnalités
+            </h2>
+            {org.featureFlags.length === 0 ? (
+              <p className="text-sm text-ink-soft">Aucune.</p>
+            ) : (
+              <ul className={rowsList}>
+                {org.featureFlags.map((f) => (
+                  <li key={f.id} className={rowItem}>
+                    <span className="min-w-0 flex-1 font-mono text-sm [overflow-wrap:anywhere]">
+                      {f.key}
+                    </span>
+                    <Badge tone={f.enabled ? "success" : "neutral"} dot>
+                      {f.enabled ? "activée" : "désactivée"}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <section aria-labelledby="journal" className="grid content-start gap-3">
+          <h2 id="journal" className={blockTitle}>
+            Journal d’audit
+          </h2>
+          {sheet.auditLog.length === 0 ? (
+            <p className="text-sm text-ink-soft">Aucune entrée.</p>
+          ) : (
+            // une liste qui défile : atteignable au clavier, nommée par son titre
+            <ul
+              className={`${rowsList} max-h-[32rem] overflow-y-auto text-sm`}
+              tabIndex={0}
+              aria-labelledby="journal"
+            >
               {sheet.auditLog.map((a) => (
-                <li key={a.id} className="border-t border-line pt-1">
-                  <span className="font-mono">{a.action}</span> · {a.actorType}{" "}
-                  · {formatDateTime(a.createdAt, org.timezone, "fr", "short")}
+                <li
+                  key={a.id}
+                  className="grid gap-0.5 border-b border-line py-2.5"
+                >
+                  <span className="font-mono [overflow-wrap:anywhere]">
+                    {a.action}
+                  </span>
+                  <span className="text-ink-soft">
+                    {a.actorType} · {when(a.createdAt)}
+                  </span>
                 </li>
               ))}
             </ul>
-          </div>
+          )}
         </section>
       </div>
     </AdminShell>

@@ -78,13 +78,14 @@ test("back-office : double authentification, recherche, consultation, suspension
     .getByLabel("Motif de la suspension")
     .fill("Vérification d’identité en cours");
   await page.getByRole("button", { name: "Suspendre l’organisation" }).click();
-  await expect(page.getByText("SUSPENDED", { exact: true })).toBeVisible();
+  // l'état de l'organisation, en badge (« Suspendue », « Active ») comme dans la liste des organisations
+  await expect(page.getByText("Suspendue", { exact: true })).toBeVisible();
   expect((await page.goto(siteUrl(b.slug, `/bal-${b.id}`)))?.status()).toBe(
     404,
   );
   await page.goto(appUrl(`/admin/organisations/${orgB}`));
   await page.getByRole("button", { name: "Réactiver l’organisation" }).click();
-  await expect(page.getByText("ACTIVE", { exact: true })).toBeVisible();
+  await expect(page.getByText("Active", { exact: true })).toBeVisible();
   expect((await page.goto(siteUrl(b.slug, `/bal-${b.id}`)))?.status()).toBe(
     200,
   );

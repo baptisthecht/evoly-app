@@ -6,8 +6,19 @@ import {
   platformSearch,
   requireStaff,
 } from "@/server/platform";
+import { buttonClass } from "@/components/ui/Button";
 import { AdminShell } from "./AdminShell";
-import { OrgMark, SearchGlyph, adminLink, blockTitle, screenTitle } from "./ui";
+import {
+  OrgMark,
+  SearchGlyph,
+  Stat,
+  adminLink,
+  blockTitle,
+  rowItem,
+  rowsList,
+  screenTitle,
+  statsGrid,
+} from "./ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -35,11 +46,13 @@ export default async function AdminHome({
     q ? platformSearch(q) : Promise.resolve(null),
   ]);
   const eur = (v: number) => formatMoney(v, "EUR", "fr");
+  // les indicateurs, arrondis à l'euro comme dans la maquette (« 48 912 € ») ; les commandes trouvées gardent leurs cents
+  const euros = (v: number) => formatMoney(v, "EUR", "fr", { units: true });
   const stats: [string, string, string?][] = [
-    ["Ventes (30 j)", eur(dash.grossMinor)],
+    ["Ventes (30 j)", euros(dash.grossMinor)],
     [
       "Frais de service (30 j)",
-      eur(dash.serviceFeeMinor),
+      euros(dash.serviceFeeMinor),
       "payés par les acheteurs, TVA comprise",
     ],
     ["Organisations actives", String(dash.activeOrganizations)],
@@ -70,7 +83,7 @@ export default async function AdminHome({
       ) : null}
       <div className="grid gap-8">
         <form role="search" className="flex flex-wrap items-center gap-3">
-          <span className="flex min-h-[42px] w-full max-w-[34rem] items-center rounded-[0.5625rem] border border-ink-muted bg-surface transition-colors focus-within:border-ink hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-ink">
+          <span className="evoly-corner flex min-h-[var(--h-m)] w-full max-w-[34rem] items-center rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface transition-[border-color] duration-[var(--motion-base)] focus-within:border-ink hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]">
             <SearchGlyph className="ms-4 size-5 flex-none text-ink-soft" />
             <input
               type="search"
@@ -78,33 +91,18 @@ export default async function AdminHome({
               defaultValue={q ?? ""}
               aria-label="Rechercher"
               placeholder="Organisation, e-mail, événement, commande, billet, revente"
-              className="h-10 min-w-0 flex-1 border-0 bg-transparent ps-3 pe-4 text-[0.9375rem] outline-none"
+              className="h-10 min-w-0 flex-1 border-0 bg-transparent ps-3 pe-4 text-[16px] text-ink outline-none placeholder:text-[var(--placeholder)] lg:text-[0.9375rem]"
             />
           </span>
-          <button
-            type="submit"
-            className="min-h-[42px] rounded-[0.9375rem] bg-ink px-[1.125rem] text-[0.9375rem] font-medium text-surface transition-transform active:scale-[0.97]"
-          >
+          <button type="submit" className={buttonClass("primary", "md")}>
             Rechercher
           </button>
         </form>
         {results ? <SearchResults results={results} eur={eur} /> : null}
       </div>
-      <section
-        aria-label="Indicateurs"
-        className="grid grid-cols-1 gap-y-8 sm:grid-cols-3"
-      >
+      <section aria-label="Indicateurs" className={statsGrid}>
         {stats.map(([k, v, note]) => (
-          <div
-            key={k}
-            className="grid min-w-0 content-start gap-1 sm:border-l sm:border-line sm:px-6 sm:[&:nth-child(3n+1)]:border-l-0 sm:[&:nth-child(3n+1)]:ps-0"
-          >
-            <p className="text-sm text-ink-soft">{k}</p>
-            <p className="font-display text-[1.75rem] leading-[1.15] font-medium tracking-[-0.01em] whitespace-nowrap tabular-nums">
-              {v}
-            </p>
-            {note ? <p className="text-sm text-ink-soft">{note}</p> : null}
-          </div>
+          <Stat key={k} label={k} value={v} note={note} />
         ))}
       </section>
       <section aria-labelledby="risques" className="grid gap-3">
@@ -114,12 +112,9 @@ export default async function AdminHome({
         {dash.risky.length === 0 ? (
           <p className="text-sm text-ink-soft">Aucun signal.</p>
         ) : (
-          <ul className="border-t border-line text-[0.9375rem]">
+          <ul className={rowsList}>
             {dash.risky.map((r) => (
-              <li
-                key={r.id}
-                className="flex min-h-14 items-center gap-3 border-b border-line py-3"
-              >
+              <li key={r.id} className={rowItem}>
                 <OrgMark name={r.name} color={r.color} />
                 <div className="min-w-0 flex-1">
                   <b className="block font-medium">{r.name}</b>
