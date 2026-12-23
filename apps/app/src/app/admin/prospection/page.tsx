@@ -89,7 +89,7 @@ export default async function ProspectionPage({
   const emails = lot ? await lotEmails(lot) : [];
   return (
     <AdminShell staff={st} current="prospection">
-      <div className="grid min-w-0 max-w-4xl gap-6">
+      <div className="grid min-w-0 max-w-5xl gap-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className={screenTitle}>Prospection</h1>
           <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">

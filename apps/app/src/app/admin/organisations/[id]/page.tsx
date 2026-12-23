@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { Badge, type BadgeTone } from "@/components/ui/Card";
 import { SettingsRow } from "@/components/ui/Controls";
-import { Input, Select } from "@/components/ui/Field";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { organizationSheet, requireStaff } from "@/server/platform";
 import {
   assignPlanAction,
@@ -217,19 +217,22 @@ export default async function OrganizationSheetPage({
                 title="Suspendre"
                 description="La page publique ferme et le propriétaire reçoit le motif par e-mail."
               >
+                {/* toutes les rangées d'actions : le champ en pleine largeur avec son libellé, le bouton dessous à gauche */}
                 <form
                   action={suspendAction.bind(null, org.id)}
-                  className="flex flex-wrap gap-3"
+                  className="grid gap-3"
                 >
-                  <Input
-                    name="reason"
-                    required
-                    minLength={5}
-                    placeholder="Motif de la suspension (envoyé au propriétaire)"
-                    aria-label="Motif de la suspension"
-                    className="min-w-0 flex-1 basis-56"
-                  />
-                  <button type="submit" className={buttonClass("danger", "md")}>
+                  <Field label="Motif de la suspension" htmlFor="motif">
+                    <Input id="motif" name="reason" required minLength={5} />
+                  </Field>
+                  <button
+                    type="submit"
+                    className={buttonClass(
+                      "danger",
+                      "md",
+                      "justify-self-start",
+                    )}
+                  >
                     Suspendre l’organisation
                   </button>
                 </form>
@@ -257,32 +260,33 @@ export default async function OrganizationSheetPage({
                 action={assignPlanAction.bind(null, org.id)}
                 className="grid gap-3"
               >
-                <Select name="plan" aria-label="Offre attribuée">
-                  <option value="partner">
-                    Partenaire (sans frais de service pour ses acheteurs)
-                  </option>
-                  <option value="free">Formule gratuite</option>
-                </Select>
-                <div className="flex flex-wrap gap-3">
-                  <Input
-                    name="until"
-                    type="date"
-                    aria-label="Jusqu’au"
-                    className="min-w-0 flex-1 basis-44"
-                  />
-                  <button
-                    type="submit"
-                    className={buttonClass("secondary", "md")}
-                  >
-                    Attribuer l’offre
-                  </button>
-                </div>
+                <Field label="Offre attribuée" htmlFor="offre">
+                  <Select id="offre" name="plan">
+                    <option value="partner">
+                      Partenaire (sans frais de service pour ses acheteurs)
+                    </option>
+                    <option value="free">Formule gratuite</option>
+                  </Select>
+                </Field>
+                <Field label="Jusqu’au" htmlFor="jusquau" optional="facultatif">
+                  <Input id="jusquau" name="until" type="date" />
+                </Field>
                 {renewsWithMollie(sub) ? (
                   <label className={checkRow}>
                     <input type="checkbox" name="resilier" />
                     Résilier l’abonnement Mollie en cours
                   </label>
                 ) : null}
+                <button
+                  type="submit"
+                  className={buttonClass(
+                    "secondary",
+                    "md",
+                    "justify-self-start",
+                  )}
+                >
+                  Attribuer l’offre
+                </button>
               </form>
             </SettingsRow>
             <SettingsRow
@@ -291,17 +295,18 @@ export default async function OrganizationSheetPage({
             >
               <form
                 action={resendOrderAction.bind(null, org.id)}
-                className="flex flex-wrap gap-3"
+                className="grid gap-3"
               >
-                <Input
-                  name="orderId"
-                  placeholder="Identifiant de commande"
-                  aria-label="Identifiant de commande"
-                  className="min-w-0 flex-1 basis-56"
-                />
+                <Field label="Identifiant de commande" htmlFor="commande">
+                  <Input id="commande" name="orderId" />
+                </Field>
                 <button
                   type="submit"
-                  className={buttonClass("secondary", "md")}
+                  className={buttonClass(
+                    "secondary",
+                    "md",
+                    "justify-self-start",
+                  )}
                 >
                   Renvoyer les e-mails de la commande
                 </button>
@@ -315,23 +320,23 @@ export default async function OrganizationSheetPage({
                 action={featureFlagAction.bind(null, org.id)}
                 className="grid gap-3"
               >
-                <Input
-                  name="key"
-                  placeholder="clé de fonctionnalité"
-                  aria-label="Clé de fonctionnalité"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className={checkRow}>
-                    <input type="checkbox" name="enabled" defaultChecked />
-                    activée
-                  </label>
-                  <button
-                    type="submit"
-                    className={buttonClass("secondary", "md")}
-                  >
-                    Enregistrer
-                  </button>
-                </div>
+                <Field label="Clé de fonctionnalité" htmlFor="cle">
+                  <Input id="cle" name="key" />
+                </Field>
+                <label className={checkRow}>
+                  <input type="checkbox" name="enabled" defaultChecked />
+                  Activée
+                </label>
+                <button
+                  type="submit"
+                  className={buttonClass(
+                    "secondary",
+                    "md",
+                    "justify-self-start",
+                  )}
+                >
+                  Enregistrer
+                </button>
               </form>
             </SettingsRow>
             {org.status !== "DELETED" ? (
@@ -355,14 +360,16 @@ export default async function OrganizationSheetPage({
                     placeholder={`Pour confirmer, saisissez : ${org.name}`}
                     aria-label="Nom de l’organisation, pour confirmer la suppression"
                   />
-                  <div>
-                    <button
-                      type="submit"
-                      className={buttonClass("danger", "md")}
-                    >
-                      Supprimer définitivement
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    className={buttonClass(
+                      "danger",
+                      "md",
+                      "justify-self-start",
+                    )}
+                  >
+                    Supprimer définitivement
+                  </button>
                 </form>
               </SettingsRow>
             ) : null}

@@ -757,6 +757,12 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - Prospection (sans maquette) : les mêmes pièces ; quatre ou huit indicateurs vont par quatre sur un grand écran (par
   trois, il en resterait un ou deux seuls sur la dernière ligne) ; l'état d'un e-mail est un badge, les lots se
   choisissent comme une période, et le bouton du sélecteur de fichier prend le dessin du petit bouton gris.
+- Après la relecture neuve du 23 décembre : deux largeurs seulement, toute la page pour le tableau de bord, la liste
+  et l'acquisition, la colonne de 1 024 px pour la fiche, les frais et la prospection ; dans les actions de la fiche,
+  chaque champ a son libellé visible, en pleine largeur, et son bouton dessous à gauche ; les indicateurs d'une même
+  rangée gardent leurs valeurs sur une ligne quand un libellé passe sur deux ; les taux s'écrivent « 0,3 % ».
+- **Scanner, réglages de la soirée** : « Entrée | Vérification » et « Caméra | Lecteur » sont masqués pendant un
+  résultat (au téléphone, la barre collante du bas les recouvrait) et reviennent avec « Scanner le suivant ».
 - **E-mails aux acheteurs, personnalisation** (RG-BRD-05, dans la limite de la maquette validée des e-mails) : le
   bouton prend la couleur de l'organisateur, sinon la teinte du style prêt, celle du billet (Cobalt et Ciel en bleu,
   Jaune, Lie-de-vin, Nuit), et non le bouton de la page du style : en Jaune et en Ciel, ce bouton est à l'encre et

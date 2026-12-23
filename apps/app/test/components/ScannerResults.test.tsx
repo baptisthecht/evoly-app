@@ -200,6 +200,9 @@ describe("scanner : les six résultats de la maquette", () => {
     expect(camera.tone).toBe("warn");
     await act(async () => void (await vi.advanceTimersByTimeAsync(5_000)));
     expect(card()).not.toBeNull(); // un problème ne s'efface pas tout seul
+    // les réglages de la soirée laissent la place au résultat : la barre du bas les recouvrait au téléphone
+    expect(screen.queryByRole("group", { name: s.modeLabel })).toBeNull();
+    expect(screen.queryByRole("group", { name: s.readerSwitch })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: s.seeTicket }));
     expect(card()).toBeNull();
     expect(
@@ -210,6 +213,7 @@ describe("scanner : les six résultats de la maquette", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: s.tab_scan }));
     expect(screen.getByPlaceholderText(s.shortCode!)).toBeTruthy();
+    expect(screen.getByRole("group", { name: s.modeLabel })).toBeTruthy();
   });
 
   it("billet désactivé : la raison en une phrase, puis le nom ; refusé jusqu'à « Scanner le suivant »", async () => {

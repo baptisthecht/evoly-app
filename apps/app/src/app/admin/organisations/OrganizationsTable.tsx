@@ -109,7 +109,7 @@ export function OrganizationsTable({ rows }: { rows: OrganizationRow[] }) {
       search={{
         value: query,
         onChange: setQuery,
-        placeholder: "Nom ou adresse de l’organisation",
+        placeholder: "Nom ou adresse",
       }}
       emptyState={{
         title: q ? "Aucune organisation trouvée" : "Aucune organisation",

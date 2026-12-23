@@ -393,16 +393,25 @@ export default async function OrderDetailPage({
                       ) : null}
                     </div>
                     <p className={captionClass}>
-                      {t(`initiator_${r.initiator}`)}, {t(`reason_${r.reason}`)}
-                      ,{" "}
-                      {r.items
-                        .map((i) => spaced(i.ticket.shortCode))
+                      {[
+                        // « Par l'acheteur » redirait « Demande de l'acheteur » : le motif suffit
+                        r.initiator === "BUYER" && r.reason === "BUYER_REQUEST"
+                          ? null
+                          : t(`initiator_${r.initiator}`),
+                        t(`reason_${r.reason}`),
+                        r.items
+                          .map((i) => spaced(i.ticket.shortCode))
+                          .join(", ") || null,
+                        formatDateTime(r.createdAt, tz, locale, "short"),
+                        // RG-REF-10 : remboursement moins les frais, demandé par l'acheteur
+                        r.feesWithheldMinor > 0
+                          ? t("feesWithheld", {
+                              amount: money(r.feesWithheldMinor),
+                            })
+                          : null,
+                      ]
+                        .filter(Boolean)
                         .join(", ")}
-                      , {formatDateTime(r.createdAt, tz, locale, "short")}
-                      {/* RG-REF-10 : remboursement moins les frais, demandé par l'acheteur */}
-                      {r.feesWithheldMinor > 0
-                        ? `, ${t("feesWithheld", { amount: money(r.feesWithheldMinor) })}`
-                        : ""}
                     </p>
                     {r.message ? (
                       <p className="text-[0.9375rem]">« {r.message} »</p>

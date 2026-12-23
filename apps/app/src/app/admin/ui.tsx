@@ -47,7 +47,11 @@ export const statsGrid =
 export const statsGrid4 =
   "grid grid-cols-2 gap-x-6 gap-y-8 max-[19.75rem]:grid-cols-1 lg:grid-cols-4 lg:gap-x-0 lg:[&>*]:border-l lg:[&>*]:border-line lg:[&>*]:px-6 lg:[&>*:nth-child(4n+1)]:border-l-0 lg:[&>*:nth-child(4n+1)]:ps-0";
 
-/** Un indicateur : le libellé, la valeur en grand (28 px, graisse 500), une note ; ses filets viennent de sa grille. */
+/**
+ * Un indicateur : le libellé, la valeur en grand (28 px, graisse 500), une note ; ses filets viennent de sa grille.
+ * Ses trois lignes suivent celles de la grille (subgrid) : quand un libellé passe sur deux lignes, les valeurs de la
+ * rangée restent sur la même ligne, et chaque libellé se pose juste au-dessus de sa valeur.
+ */
 export function Stat({
   label,
   value,
@@ -58,8 +62,8 @@ export function Stat({
   note?: ReactNode;
 }) {
   return (
-    <div className="@container grid min-w-0 content-start gap-1">
-      <p className="text-sm text-ink-soft">{label}</p>
+    <div className="@container row-span-3 grid min-w-0 grid-rows-subgrid gap-1">
+      <p className="self-end text-sm text-ink-soft">{label}</p>
       {/* au téléphone, le chiffre suit la largeur de sa colonne (18 à 28 px), comme dans la maquette */}
       <p className="font-display text-[max(1.125rem,min(1.75rem,23.6cqi))] leading-[1.15] font-medium tracking-[-0.01em] sm:text-[1.75rem] sm:whitespace-nowrap">
         {value}

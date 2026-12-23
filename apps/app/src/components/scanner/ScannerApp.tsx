@@ -1318,8 +1318,9 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
             </form>
           </>
         ) : null}
-        {tab === "sell" ? null : (
-          // les réglages de la soirée, choisis une fois : le mode (entrée, vérification, bar) et la caméra ou le lecteur
+        {tab === "sell" || result ? null : (
+          // les réglages de la soirée, choisis une fois : le mode (entrée, vérification, bar) et la caméra ou le lecteur ;
+          // masqués pendant un résultat, que la barre du bas recouvrirait au téléphone
           <div className="flex flex-wrap items-center gap-3">
             {manifest.link.checkOnly ? null : (
               <div

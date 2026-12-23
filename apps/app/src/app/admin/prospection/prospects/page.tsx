@@ -48,7 +48,7 @@ export default async function ProspectsPage({
   const aujourdhui = new Date();
   return (
     <AdminShell staff={st} current="prospection">
-      <div className="grid min-w-0 max-w-4xl gap-5">
+      <div className="grid min-w-0 max-w-5xl gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className={screenTitle}>Prospects</h1>
           <nav className="flex flex-wrap gap-4 text-sm [&_a]:font-medium [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[0.28em] [&_a:hover]:decoration-current">

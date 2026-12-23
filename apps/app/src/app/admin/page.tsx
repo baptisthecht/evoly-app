@@ -48,6 +48,12 @@ export default async function AdminHome({
   const eur = (v: number) => formatMoney(v, "EUR", "fr");
   // les indicateurs, arrondis à l'euro comme dans la maquette (« 48 912 € ») ; les commandes trouvées gardent leurs cents
   const euros = (v: number) => formatMoney(v, "EUR", "fr", { units: true });
+  // un taux déjà en pour cent (0,3 pour 0,3 %), écrit à la française : « 0,3 % »
+  const pct = (v: number) =>
+    new Intl.NumberFormat("fr-BE", {
+      style: "percent",
+      maximumFractionDigits: 1,
+    }).format(v / 100);
   const stats: [string, string, string?][] = [
     ["Ventes (30 j)", euros(dash.grossMinor)],
     [
@@ -61,8 +67,8 @@ export default async function AdminHome({
       "Mollie relié",
       `${dash.mollieLinked}\u00a0sur ${dash.activeOrganizations}`,
     ],
-    ["Taux de litiges (90 j)", `${dash.disputeRate} %`],
-    ["Taux de remboursements (90 j)", `${dash.refundRate} %`],
+    ["Taux de litiges (90 j)", pct(dash.disputeRate)],
+    ["Taux de remboursements (90 j)", pct(dash.refundRate)],
   ];
   return (
     <AdminShell staff={st} current="tableau">
@@ -90,7 +96,7 @@ export default async function AdminHome({
               name="q"
               defaultValue={q ?? ""}
               aria-label="Rechercher"
-              placeholder="Organisation, e-mail, événement, commande, billet, revente"
+              placeholder="Organisation, e-mail, commande…"
               className="h-10 min-w-0 flex-1 border-0 bg-transparent ps-3 pe-4 text-[16px] text-ink outline-none placeholder:text-[var(--placeholder)] lg:text-[0.9375rem]"
             />
           </span>

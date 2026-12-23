@@ -10,7 +10,7 @@ import {
   rowClass,
   rowsClass,
 } from "@/components/orders/StatusBadges";
-import { ButtonLink } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 import { Badge, EmptyState } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -148,13 +148,14 @@ export default async function FinancesPage({
               ))}
             </FilterSelect>
           </form>
-          <ButtonLink
+          {/* un simple lien : le lien préchargé de Next lançait l'export à chaque visite de la page */}
+          <a
             href={`/o/${orgSlug}/finances/export/orders?${query}`}
-            variant="secondary"
+            className={buttonClass("secondary", "md")}
           >
             <DownloadIcon />
             {t("exportOrders")}
-          </ButtonLink>
+          </a>
         </div>
 
         {/* les totaux comme un calcul : ventes, remboursements avec un vrai signe moins, puis le total */}
@@ -215,14 +216,13 @@ export default async function FinancesPage({
           <h2 id="by-event" className={blockTitle}>
             {t("byEvent")}
           </h2>
-          <ButtonLink
+          <a
             href={`/o/${orgSlug}/finances/export/tickets?${query}`}
-            variant="ghost"
-            size="sm"
+            className={buttonClass("ghost", "sm")}
           >
             <DownloadIcon />
             {t("exportTickets")}
-          </ButtonLink>
+          </a>
         </div>
         {overview.byEvent.length === 0 ? (
           <EmptyState icon="i-card" title={t("emptyTitle")}>
@@ -295,14 +295,13 @@ export default async function FinancesPage({
             <h2 id="options-title" className={blockTitle}>
               {t("optionsTitle")}
             </h2>
-            <ButtonLink
+            <a
               href={`/o/${orgSlug}/finances/export/options?${query}`}
-              variant="ghost"
-              size="sm"
+              className={buttonClass("ghost", "sm")}
             >
               <DownloadIcon />
               {t("exportOptions")}
-            </ButtonLink>
+            </a>
           </div>
           <FinanceOptionsTable
             labels={{

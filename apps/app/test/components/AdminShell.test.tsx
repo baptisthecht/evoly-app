@@ -161,9 +161,7 @@ describe("liste des organisations du back-office", () => {
         <OrganizationsTable rows={rows} />
       </Fr>,
     );
-    const search = screen.getByPlaceholderText(
-      "Nom ou adresse de l’organisation",
-    );
+    const search = screen.getByPlaceholderText("Nom ou adresse");
     fireEvent.change(search, { target: { value: "QUAI" } });
     expect(screen.queryByText("Kot à projet Namur")).toBeNull();
     expect(screen.getByText("Les Nuits du Quai")).toBeTruthy();
