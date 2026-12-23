@@ -196,7 +196,7 @@ export function EventFields({
               <span className="font-medium">
                 {t("atVenue", { name: venue.name })}
               </span>
-              <span className="block text-[13px] text-ink-muted">
+              <span className="block text-[0.875rem] text-ink-soft">
                 {[
                   venue.addressLine1,
                   [venue.postalCode, venue.city].filter(Boolean).join(" "),
@@ -204,7 +204,7 @@ export function EventFields({
                   .filter(Boolean)
                   .join(", ")}
               </span>
-              <span className="block text-[12.5px] text-ink-muted">
+              <span className="block text-[0.875rem] text-ink-soft">
                 {t("atVenueInfo")}
               </span>
             </span>

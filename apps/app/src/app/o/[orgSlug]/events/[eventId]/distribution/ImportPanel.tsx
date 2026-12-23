@@ -146,9 +146,10 @@ export function ImportPanel({
   const marketingReady = !marketing || (hasEmail && (byColumn || attested));
 
   return (
-    <div className="grid w-full gap-4 rounded-md bg-surface p-4">
+    // nouvelle charte : un panneau plat (filet de 1 px, coins de la charte, 24 px de marge), sous les chiffres du réseau
+    <div className="evoly-corner grid w-full gap-4 rounded-[var(--r-md)] border border-line p-6">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-[0.875rem] font-medium text-danger">
           {te.has(error) ? te(error) : t("importError")}
         </p>
       ) : null}
@@ -164,7 +165,7 @@ export function ImportPanel({
         </>
       ) : !preview ? (
         <form
-          className="grid gap-3"
+          className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             void read();
@@ -180,7 +181,8 @@ export function ImportPanel({
               type="file"
               accept=".csv,.txt,.xlsx,.xls"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="text-sm"
+              // le bouton du fichier : le bouton secondaire de 34 px de la charte
+              className="text-[0.875rem] text-ink-soft file:mr-3 file:min-h-[var(--btn-h-sm)] file:cursor-pointer file:rounded-[var(--btn-r-sm)] file:border-0 file:bg-surface-sunken file:px-[var(--btn-px-sm)] file:font-medium file:text-ink file:[corner-shape:var(--corner)] hover:file:bg-surface-2"
             />
           </Field>
           <div>
@@ -192,23 +194,27 @@ export function ImportPanel({
       ) : (
         <div className="grid gap-4">
           <div className="grid gap-1">
-            <p className="font-semibold">{preview.fileName}</p>
-            <p className="text-sm text-ink-muted">{t("mappingIntro")}</p>
+            <p className="text-[1rem] leading-[1.5] font-medium [overflow-wrap:anywhere]">
+              {preview.fileName}
+            </p>
+            <p className="text-[0.875rem] text-ink-soft">{t("mappingIntro")}</p>
             {preview.remembered ? (
-              <p className="text-sm text-ink-muted">{t("mappingRemembered")}</p>
+              <p className="text-[0.875rem] text-ink-soft">
+                {t("mappingRemembered")}
+              </p>
             ) : null}
           </div>
           {preview.warnings.length ? (
             <ul
               role="alert"
-              className="grid gap-1 rounded-md bg-surface-sunken p-3 text-sm"
+              className="evoly-corner grid gap-1 rounded-[var(--r-sm)] bg-surface-sunken px-4 py-3 text-[0.875rem]"
             >
               {preview.warnings.map((w) => (
                 <li key={w}>{t(`warn_${w}`)}</li>
               ))}
             </ul>
           ) : null}
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-3">
             <input
               type="checkbox"
               checked={header}
@@ -217,7 +223,7 @@ export function ImportPanel({
             {t("mappingHeader")}
           </label>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-[0.875rem]">
               <caption className="sr-only">{t("mappingPreview")}</caption>
               <thead>
                 <tr>
@@ -225,7 +231,7 @@ export function ImportPanel({
                     <th
                       key={i}
                       scope="col"
-                      className="max-w-48 truncate p-2 font-semibold"
+                      className="h-10 max-w-48 truncate border-b border-line px-3 font-medium whitespace-nowrap text-ink-soft"
                     >
                       {columnLabel(i)}
                     </th>
@@ -234,11 +240,11 @@ export function ImportPanel({
               </thead>
               <tbody>
                 {dataRows.map((r, k) => (
-                  <tr key={k} className="border-t border-line">
+                  <tr key={k}>
                     {Array.from({ length: width }, (_, i) => (
                       <td
                         key={i}
-                        className="max-w-48 truncate p-2 text-ink-muted"
+                        className="max-w-48 truncate border-b border-line px-3 py-2 text-ink-soft"
                       >
                         {r[i] ?? ""}
                       </td>
@@ -248,16 +254,16 @@ export function ImportPanel({
               </tbody>
             </table>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {IMPORT_FIELDS.map((f) => {
               const c = choices[f];
               return (
-                <fieldset
-                  key={f}
-                  className="grid gap-1.5 rounded-md bg-surface-sunken p-3"
-                >
+                <fieldset key={f} className="grid content-start gap-2">
                   <legend className="sr-only">{t(`field_${f}`)}</legend>
-                  <span aria-hidden="true" className="text-sm font-semibold">
+                  <span
+                    aria-hidden="true"
+                    className="font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink"
+                  >
                     {t(`field_${f}`)}
                   </span>
                   <Select
@@ -282,7 +288,7 @@ export function ImportPanel({
                       </option>
                     ))}
                   </Select>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-2 text-[0.875rem] text-ink-soft">
                     <input
                       type="checkbox"
                       aria-label={t("mappingAbsentFor", {
@@ -302,7 +308,7 @@ export function ImportPanel({
               );
             })}
           </div>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-3">
             <input
               type="checkbox"
               checked={fullFile}
@@ -311,7 +317,7 @@ export function ImportPanel({
             />
             <span>{t("importFullFile")}</span>
           </label>
-          <fieldset className="grid gap-2 rounded-md bg-surface-sunken p-3 text-sm">
+          <fieldset className="evoly-corner grid gap-2 rounded-[var(--r-md)] bg-surface-sunken p-4">
             <legend className="sr-only">{t("marketingTitle")}</legend>
             <label className="flex items-start gap-2">
               <input
@@ -324,11 +330,15 @@ export function ImportPanel({
               <span>{t("marketingOption")}</span>
             </label>
             {!hasEmail ? (
-              <p className="text-ink-muted">{t("marketingNoEmail")}</p>
+              <p className="text-[0.875rem] text-ink-soft">
+                {t("marketingNoEmail")}
+              </p>
             ) : null}
             {marketing && hasEmail ? (
               byColumn ? (
-                <p className="text-ink-muted">{t("marketingByColumn")}</p>
+                <p className="text-[0.875rem] text-ink-soft">
+                  {t("marketingByColumn")}
+                </p>
               ) : (
                 <label className="flex items-start gap-2">
                   <input
@@ -342,7 +352,7 @@ export function ImportPanel({
               )
             ) : null}
           </fieldset>
-          <p role="status" className="text-sm text-ink-muted">
+          <p role="status" className="text-[0.875rem] text-ink-soft">
             {remaining > 0
               ? t("mappingRemaining", { count: remaining })
               : !hasKey
@@ -370,8 +380,8 @@ export function ImportPanel({
 function ImportSummary({ report }: { report: ImportReport }) {
   const t = useTranslations("distribution");
   return (
-    <div role="status" className="grid gap-2 text-sm">
-      <p className="font-semibold">
+    <div role="status" className="grid gap-2 text-[0.875rem]">
+      <p className="text-[1rem] leading-[1.5] font-medium">
         {t("reportCounts", {
           created: report.created,
           updated: report.updated,
@@ -395,7 +405,7 @@ function ImportSummary({ report }: { report: ImportReport }) {
         </p>
       ) : null}
       {report.seatsSoldOnEvoly.length ? (
-        <p role="alert" className="font-semibold text-danger">
+        <p role="alert" className="font-medium text-danger">
           {t("reportDoubleSale", {
             seats: report.seatsSoldOnEvoly.map((s) => s.seat).join(", "),
           })}
@@ -421,7 +431,7 @@ function ImportSummary({ report }: { report: ImportReport }) {
           <summary className="cursor-pointer">
             {t("reportIgnored", { count: report.ignored.length })}
           </summary>
-          <ul className="mt-1 grid gap-0.5 text-ink-muted">
+          <ul className="mt-1 grid gap-0.5 text-ink-soft">
             {report.ignored.slice(0, 50).map((i) => (
               <li key={`${i.line}-${i.reason}`}>
                 {t("reportIgnoredLine", {

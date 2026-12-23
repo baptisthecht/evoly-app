@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { PICTOS } from "./Picto";
 
 /** Icônes du thème (traits, couleur du texte) : à la place des caractères de coche et de croix (règle typographique). */
 type IconProps = SVGProps<SVGSVGElement> & { label?: string };
@@ -49,15 +50,15 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Svg>
 );
-/** Plus (« ajouter », « nouveau »), à la place du caractère « + » dans les boutons (refonte A3). */
+/** Plus (« ajouter », « nouveau »), à la place du caractère « + » dans les boutons : le « + » de la nouvelle charte. */
 export const PlusIcon = (p: IconProps) => (
-  <Svg strokeWidth={2} strokeLinecap="butt" strokeLinejoin="miter" {...p}>
-    <path d="M12 5v14M5 12h14" />
+  <Svg strokeWidth={1.75} {...p}>
+    {PICTOS["i-plus"]}
   </Svg>
 );
-/** Téléchargement (« Exporter »), le trait des maquettes (bouts droits). */
+/** Téléchargement (« Exporter ») : le pictogramme de la nouvelle charte (« #i-download » de la maquette). */
 export const DownloadIcon = (p: IconProps) => (
-  <Svg strokeWidth={2} strokeLinecap="butt" strokeLinejoin="miter" {...p}>
-    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  <Svg strokeWidth={1.75} {...p}>
+    {PICTOS["i-download"]}
   </Svg>
 );

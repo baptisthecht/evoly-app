@@ -124,7 +124,7 @@ export default async function DistributionPage({
                     </td>
                   </tr>
                 ))}
-                <tr className="font-semibold [&>*]:border-t-[1.5px] [&>*]:border-b-0 [&>*]:border-t-ink-strong">
+                <tr className="font-medium [&>*]:border-t [&>*]:border-b-0 [&>*]:border-t-line-strong">
                   <th scope="row" className={td}>
                     {t("total")}
                   </th>

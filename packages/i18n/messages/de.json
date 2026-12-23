@@ -3891,6 +3891,9 @@
     "clearSelection": "Auswahl aufheben",
     "search": "Suchen",
     "empty": "Noch nichts",
+    "noResults": "Keine Ergebnisse für „{query}“",
+    "noResultsHint": "Prüfen Sie die Schreibweise oder versuchen Sie es mit einem anderen Wort.",
+    "clearSearch": "Suche löschen",
     "selectAll": "Alle auswählen",
     "selectRow": "Zeile {row} auswählen"
   },

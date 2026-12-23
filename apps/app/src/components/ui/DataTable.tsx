@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
+import { Button } from "./Button";
 import { EmptyState } from "./Card";
 import { cn } from "./cn";
 import { SearchField } from "./Controls";
@@ -89,6 +90,7 @@ export function DataTable<T>({
     onChange: (value: string) => void;
     placeholder?: string;
   };
+  /** L'état vide ; pendant une recherche, seul son titre compte (« Aucun produit ne correspond à votre recherche. »). */
   emptyState?: {
     title: string;
     description?: string;
@@ -214,8 +216,24 @@ export function DataTable<T>({
     ) : null;
 
   const empty = !loading && sorted.length === 0;
-  // nouvelle charte (« .empty ») : l'état vide commun, son pictogramme si la page en donne un
-  const emptyBlock = (
+  // nouvelle charte (« .empty ») : l'état vide commun, son pictogramme si la page en donne un. Une recherche sans
+  // résultat a le sien, sur toutes les pages : la loupe, le titre de la page (une page qui a une recherche donne son
+  // « rien ne correspond »), sinon la recherche rappelée, ce qu'on peut faire et « Effacer la recherche » (le champ n'a
+  // pas de croix) ; la description et l'action de la page ne valent que sans recherche
+  const query = search?.value.trim() ?? "";
+  const emptyBlock = query ? (
+    <EmptyState
+      title={emptyState?.title ?? t("noResults", { query })}
+      icon="i-search"
+      action={
+        <Button variant="secondary" onClick={() => search?.onChange("")}>
+          {t("clearSearch")}
+        </Button>
+      }
+    >
+      {t("noResultsHint")}
+    </EmptyState>
+  ) : (
     <EmptyState
       title={emptyState?.title ?? t("empty")}
       icon={emptyState?.icon}

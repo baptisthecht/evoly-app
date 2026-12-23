@@ -3891,6 +3891,9 @@
     "clearSelection": "Désélectionner",
     "search": "Rechercher",
     "empty": "Rien pour l’instant",
+    "noResults": "Aucun résultat pour « {query} »",
+    "noResultsHint": "Vérifiez l’orthographe ou essayez un autre mot.",
+    "clearSearch": "Effacer la recherche",
     "selectAll": "Tout sélectionner",
     "selectRow": "Sélectionner la ligne {row}"
   },

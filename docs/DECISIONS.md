@@ -478,11 +478,17 @@ salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc
   alignées par le bas, pour qu'un libellé sur deux lignes ne décale pas sa case. Les couleurs des catégories restent
   celles de l'organisateur.
 - **Jour J** (contrôle des entrées, caisse, retraits hors ligne, réseaux de vente) : formes de la charte ; la
-  Publication était déjà conforme.
+  Publication était déjà conforme. L'import des ventes d'un réseau (sans maquette) devient un panneau plat : chaque
+  information en champ avec son libellé (plus de boîte grise par information), l'aperçu du fichier aux mesures du
+  tableau de la maquette, le total du bilan comme « tr.is-total » (graisse 500, filet gris foncé de 1 px).
 - **Composants communs, détails de la maquette** : plus de seconde rangée sous Apparence (l'éditeur commun la remplace ;
   Images et E-mails restent dans la partie, et au téléphone « Plus » propose Apparence d'un seul lien) ; onglets de la
   marque « Apparence, Page de l'organisation, E-mails, Adresse et domaines » ; la page Marketing s'intitule
   « Marketing ».
+- **Recherche sans résultat** (sans maquette) : l'état vide commun avec la loupe, le titre « rien ne correspond » de la
+  page (sinon « Aucun résultat pour « … » »), « Vérifiez l'orthographe ou essayez un autre mot. » et « Effacer la
+  recherche » (le champ de recherche n'a pas de croix) ; la description et l'action de la page ne valent que sans
+  recherche. Les pictogrammes « + » et « Exporter » des boutons sont ceux de la maquette, sur toutes les pages.
 - **Pas vérifié** : parcours complets (lancés par la session principale), lecteur d'écran réel, vrai téléphone.
 
 ## 23 décembre 2026 : la connexion dans la nouvelle charte

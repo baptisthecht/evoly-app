@@ -3891,6 +3891,9 @@
     "clearSelection": "Deselecteren",
     "search": "Zoeken",
     "empty": "Nog niets",
+    "noResults": "Geen resultaten voor ‘{query}’",
+    "noResultsHint": "Controleer de spelling of probeer een ander woord.",
+    "clearSearch": "Zoekopdracht wissen",
     "selectAll": "Alles selecteren",
     "selectRow": "Rij {row} selecteren"
   },

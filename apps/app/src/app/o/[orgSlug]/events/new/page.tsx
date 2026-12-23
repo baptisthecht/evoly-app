@@ -34,7 +34,7 @@ export default async function NewEventPage({
   return (
     // refonte A3 : le titre est dans la bande d'en-tête (« Nouvel événement ») ; ici, l'explication puis les rangées
     <div className="grid gap-2">
-      <p className="max-w-[720px] text-[13px] text-ink-muted">
+      <p className="max-w-[720px] text-[0.875rem] leading-[1.5] text-ink-soft">
         {t("newEventIntro")}
       </p>
       <NewEventForm

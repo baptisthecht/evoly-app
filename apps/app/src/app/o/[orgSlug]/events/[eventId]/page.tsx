@@ -191,7 +191,7 @@ export default async function EventOverview({
                 {!c.done ? (
                   <Link
                     href={c.href}
-                    className="shrink-0 text-[13px] font-medium underline underline-offset-[3px]"
+                    className="shrink-0 text-[0.875rem] leading-[1.45] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
                   >
                     {t(`checkFix_${c.key}`)}
                   </Link>

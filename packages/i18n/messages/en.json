@@ -3891,6 +3891,9 @@
     "clearSelection": "Deselect",
     "search": "Search",
     "empty": "Nothing yet",
+    "noResults": "No results for “{query}”",
+    "noResultsHint": "Check the spelling or try another word.",
+    "clearSearch": "Clear search",
     "selectAll": "Select all",
     "selectRow": "Select row {row}"
   },

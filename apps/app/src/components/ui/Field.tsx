@@ -91,7 +91,9 @@ export function Field({
           ) : null}
         </label>
         {optional ? (
-          <span className="text-xs text-ink-muted">{optional}</span>
+          <span className="text-[0.875rem] leading-[1.45] text-ink-soft">
+            {optional}
+          </span>
         ) : null}
         {done ? (
           <CheckIcon

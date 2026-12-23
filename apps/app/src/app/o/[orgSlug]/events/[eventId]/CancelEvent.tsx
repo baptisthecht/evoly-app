@@ -90,7 +90,9 @@ export function CancelEvent({
         </Button>
       </div>
       {typed && typed.trim() !== title.trim() ? (
-        <p className="text-[13px] text-danger">{t("cancelTitleMismatch")}</p>
+        <p className="text-[0.875rem] font-medium text-danger">
+          {t("cancelTitleMismatch")}
+        </p>
       ) : null}
     </form>
   );

@@ -128,11 +128,11 @@ function QuestionForm({
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset className="grid content-start gap-2">
-          <legend className="mb-1 font-label text-[0.8rem] font-bold">
+          <legend className="mb-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
             {t("scope")}
           </legend>
           {(["ORDER", "TICKET"] as const).map((s) => (
-            <label key={s} className="flex items-center gap-3 text-sm">
+            <label key={s} className="flex items-center gap-3">
               <input
                 type="radio"
                 name="scope"
@@ -145,11 +145,11 @@ function QuestionForm({
           ))}
         </fieldset>
         <fieldset className="grid content-start gap-2">
-          <legend className="mb-1 font-label text-[0.8rem] font-bold">
+          <legend className="mb-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
             {t("ticketTypes")}
           </legend>
           {ticketTypes.map((tt) => (
-            <label key={tt.id} className="flex items-center gap-3 text-sm">
+            <label key={tt.id} className="flex items-center gap-3">
               <input
                 type="checkbox"
                 name="ticketTypeIds"
@@ -165,7 +165,7 @@ function QuestionForm({
           </p>
         </fieldset>
       </div>
-      <label className="flex items-center gap-3 text-sm">
+      <label className="flex items-center gap-3">
         <input
           type="checkbox"
           name="required"

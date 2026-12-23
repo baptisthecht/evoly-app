@@ -165,7 +165,7 @@ export function EmptyState({
           <Picto name={icon} className="size-[1.375rem]" />
         </span>
       ) : null}
-      <p className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em] text-balance text-ink-soft">
+      <p className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em] text-balance [overflow-wrap:anywhere] text-ink-soft">
         {title}
       </p>
       {children ? (
