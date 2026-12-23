@@ -460,6 +460,11 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   Le code du billet prend la forme du numéro de commande de la maquette (Stack Sans Text, graisse 500, chiffres
   alignés) au lieu de la police à chasse fixe ; le prix est en graisse normale, comme les colonnes de chiffres. La
   pastille « Transfert gratuit » passe au ton neutre, sans l'ancien nom « lilas ».
+- **Réglages d'un événement** (Général, Lieu, Vente, Avancé) **et Publication** (sans maquette) : les formes des
+  Paramètres de l'organisation. Il y a 16 px entre deux champs, 24 px entre deux colonnes et les textes sont à 14 px.
+  La dernière rangée visible d'un onglet n'a pas de filet dessous : les autres rangées sont masquées, pas retirées,
+  pour l'enregistrement automatique. Le tableau des codes de prévente prend les mesures des tableaux de la maquette,
+  et le code la forme du numéro de commande.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

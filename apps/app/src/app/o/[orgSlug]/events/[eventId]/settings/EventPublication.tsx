@@ -68,7 +68,7 @@ export function EventPublication(p: Props) {
     <>
       <SettingsRow title={t("title")} description={t("intro")}>
         {p.status ? (
-          <p role="status" className="text-[13px] text-ink-body">
+          <p role="status" className="text-sm text-ink-body">
             {p.status}
             {p.waiting > 0
               ? ` ${t("alertsWaiting", { count: p.waiting })}`
@@ -134,7 +134,7 @@ export function EventPublication(p: Props) {
                   <span className="block font-medium">
                     {t(m === "HIDDEN" ? "modeHidden" : "modeTeaser")}
                   </span>
-                  <small className="text-[12.5px] text-ink-muted">
+                  <small className="text-sm text-ink-muted">
                     {t(m === "HIDDEN" ? "modeHiddenHint" : "modeTeaserHint")}
                   </small>
                 </span>
@@ -168,7 +168,7 @@ export function EventPublication(p: Props) {
               msg.ok ? (
                 <SavedNote id="publication-status">{msg.text}</SavedNote>
               ) : (
-                <p role="status" className="text-[13px] text-danger">
+                <p role="status" className="text-sm text-danger">
                   {msg.text}
                 </p>
               )

@@ -92,15 +92,16 @@ export function EventPresale(p: Props) {
     window.setTimeout(() => setCopied(null), 2000);
   };
   // refonte A3 (maquette « Réglages de l'événement ») : trois rangées, la date, la création des codes, puis les codes
+  // nouvelle charte : les mesures des tableaux de la maquette (en-têtes de 40 px, cellules de 14 px, marge de 16 px)
   const th =
-    "border-b border-line px-2.5 py-[7px] text-left text-[12.5px] leading-[normal] font-medium whitespace-nowrap text-ink-muted";
-  const td = "border-b border-line p-2.5 align-middle";
-  const rowLink = "text-[13px] text-ink-muted hover:text-ink";
+    "h-10 border-b border-line px-4 text-left text-sm font-medium whitespace-nowrap text-ink-muted";
+  const td = "border-b border-line px-4 py-2 align-middle text-sm";
+  const rowLink = "text-sm font-medium text-ink-muted hover:text-ink";
   return (
     <>
       <SettingsRow title={t("title")} description={t("intro")}>
-        <fieldset className="grid gap-3.5" disabled={p.readOnly}>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <fieldset className="grid gap-4" disabled={p.readOnly}>
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
             <Field
               label={t("startLabel", { tz: p.timezone })}
               htmlFor="presaleStart"
@@ -130,7 +131,7 @@ export function EventPresale(p: Props) {
       </SettingsRow>
       {!p.readOnly ? (
         <SettingsRow title={t("generateTitle")} fieldset>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
             <Field label={t("quantityLabel")} htmlFor="presaleQuantity">
               <Input
                 id="presaleQuantity"
@@ -189,7 +190,7 @@ export function EventPresale(p: Props) {
               msg.ok ? (
                 <SavedNote id="presale-status">{msg.text}</SavedNote>
               ) : (
-                <p role="status" className="text-[13px] text-danger">
+                <p role="status" className="text-sm text-danger">
                   {msg.text}
                 </p>
               )
@@ -232,10 +233,12 @@ export function EventPresale(p: Props) {
                 <tbody>
                   {p.overview.codes.map((c) => (
                     <tr key={c.id} className={c.active ? "" : "text-ink-muted"}>
-                      <td className={`${td} font-medium tracking-wide`}>
+                      <td
+                        className={`${td} font-medium whitespace-nowrap tabular-nums`}
+                      >
                         {c.code}
                         {c.active ? null : (
-                          <span className="ml-2 text-[12.5px] font-normal">
+                          <span className="ml-2 text-sm font-normal">
                             ({t("disabled")})
                           </span>
                         )}
@@ -271,7 +274,7 @@ export function EventPresale(p: Props) {
               </table>
             </div>
             {p.overview.count > p.overview.codes.length ? (
-              <p className="text-[12.5px] text-ink-muted">{t("latest")}</p>
+              <p className="text-sm text-ink-muted">{t("latest")}</p>
             ) : null}
           </>
         ) : null}

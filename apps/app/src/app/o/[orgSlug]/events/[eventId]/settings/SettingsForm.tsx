@@ -189,7 +189,7 @@ export function SettingsForm({
             <span
               id="save-status"
               role="status"
-              className="text-[13px] text-ink-muted"
+              className="text-sm text-ink-muted"
             >
               {status}
             </span>
@@ -208,22 +208,23 @@ export function SettingsForm({
         {concurrent ? (
           <p
             role="alert"
-            className="rounded-[8px] bg-warning-soft px-3 py-2.5 text-[13px] font-medium text-warning"
+            className="rounded-[var(--r-md)] bg-warning-soft px-3 py-2.5 text-sm font-medium text-warning"
           >
             {t("concurrentEdit")}
           </p>
         ) : null}
         {section ? null : (
-          <p
-            id="save-status"
-            role="status"
-            className="text-[13px] text-ink-muted"
-          >
+          <p id="save-status" role="status" className="text-sm text-ink-muted">
             {status || t("autosave")}
           </p>
         )}
         <FormError state={state} />
-        <fieldset disabled={readOnly} className="grid">
+        {/* comme les Paramètres de l'organisation : la dernière rangée visible de l'onglet (les autres sont masquées,
+            pas retirées, pour l'enregistrement automatique) n'a pas de filet dessous */}
+        <fieldset
+          disabled={readOnly}
+          className="grid [&>*:not(:has(~:not([hidden])))]:border-b-0"
+        >
           <EventFields
             values={values}
             error={error}
@@ -241,7 +242,7 @@ export function SettingsForm({
             title={t("audienceTitle")}
             description={t("audienceDesc")}
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
               <Field
                 label={t("capacity")}
                 htmlFor="capacity"
@@ -298,7 +299,7 @@ export function SettingsForm({
           </SettingsRow>
           <div hidden={!!section && section !== "sales"}>
             <SettingsRow title={t("sectionSales")} description={t("salesDesc")}>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
                 <Field
                   label={t("salesStart")}
                   htmlFor="salesStartLocal"
@@ -329,7 +330,7 @@ export function SettingsForm({
             </SettingsRow>
 
             <SettingsRow title={t("limitsTitle")} description={t("limitsDesc")}>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
                 <Field
                   label={t("maxTicketsPerOrder")}
                   htmlFor="maxTicketsPerOrder"
@@ -427,7 +428,7 @@ export function SettingsForm({
                 />
               ) : null}
               {refundPolicy !== "NON_REFUNDABLE" ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
                   <Field label={t("refundMode")} htmlFor="refundMode">
                     <Select
                       id="refundMode"
@@ -522,8 +523,8 @@ export function SettingsForm({
                 value={values.resaleCutoffHours * 60}
               />
               {resaleEnabled && resaleMore ? (
-                <div className="grid gap-3.5">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4">
+                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
                     <Field
                       label={t("resaleCutoff")}
                       htmlFor="resaleCutoffHours"

@@ -95,7 +95,7 @@ export default async function EventSettingsAdvanced({
         </SettingsRow>
       ) : null}
       {event.status === "CANCELLED" ? (
-        <p className="mt-5 rounded-[8px] bg-danger-soft px-3 py-2.5 text-[13px] text-danger">
+        <p className="mt-5 rounded-[var(--r-md)] bg-danger-soft px-3 py-2.5 text-sm text-danger">
           {t("cancelledNotice", { reason: event.cancellationReason ?? "" })}
         </p>
       ) : null}
