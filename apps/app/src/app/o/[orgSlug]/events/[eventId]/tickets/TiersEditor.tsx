@@ -45,8 +45,8 @@ export function TiersEditor({
   } | null>(null);
   if (!enabled && initial.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface-accent px-4 py-3">
-        <p className="text-sm">{t("proPitch")}</p>
+      <div className="evoly-corner flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3">
+        <p className="text-[0.875rem]">{t("proPitch")}</p>
         <Badge tone="dark">Pro</Badge>
       </div>
     );
@@ -62,9 +62,10 @@ export function TiersEditor({
   return (
     <section className="grid gap-4" aria-labelledby={`tiers-${ticketTypeId}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* nouvelle charte : le titre comme celui de « Limiter par personne », son aide 2 px dessous */}
         <h4
           id={`tiers-${ticketTypeId}`}
-          className="text-[0.9375rem] font-semibold"
+          className="text-[1rem] leading-[1.5] font-medium"
         >
           {t("title")}
         </h4>
@@ -72,14 +73,16 @@ export function TiersEditor({
           <Badge>{t(enabled ? "lockedBadge" : "keptAfterDowngrade")}</Badge>
         ) : null}
       </div>
-      <p className="-mt-2 text-sm text-ink-muted">{t("intro")}</p>
+      <p className="-mt-3.5 text-[0.875rem] leading-[1.5] text-ink-soft">
+        {t("intro")}
+      </p>
       <ol className="grid gap-3">
         {rows.map((row, i) => (
           <li
             key={row.id ?? `new-${i}`}
-            className="grid gap-3 rounded-md bg-surface-sunken p-4"
+            className="evoly-corner grid gap-4 rounded-[var(--r-md)] bg-surface-sunken p-4"
           >
-            <label className="grid gap-1 text-xs font-bold">
+            <label className="grid gap-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
               {t("name")}
               <Input
                 placeholder={t("namePlaceholder")}
@@ -96,8 +99,8 @@ export function TiersEditor({
               onPrice={(v) => update(i, { price: v })}
               locked={readOnly || row.sold > 0}
             />
-            <div className="grid items-end gap-3 sm:grid-cols-3">
-              <label className="grid gap-1 text-xs font-bold">
+            <div className="grid items-end gap-4 sm:grid-cols-3">
+              <label className="grid gap-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
                 {t("from")}
                 <Input
                   type="datetime-local"
@@ -106,7 +109,7 @@ export function TiersEditor({
                   readOnly={readOnly}
                 />
               </label>
-              <label className="grid gap-1 text-xs font-bold">
+              <label className="grid gap-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
                 {t("until")}
                 <Input
                   type="datetime-local"
@@ -115,7 +118,7 @@ export function TiersEditor({
                   readOnly={readOnly}
                 />
               </label>
-              <label className="grid gap-1 text-xs font-bold">
+              <label className="grid gap-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
                 {t("limit")}
                 <Input
                   type="number"
@@ -127,7 +130,7 @@ export function TiersEditor({
                 />
               </label>
             </div>
-            <div className="flex items-center justify-between gap-2 text-sm text-ink-muted">
+            <div className="flex items-center justify-between gap-2 text-[0.875rem] text-ink-soft">
               <span>
                 {row.sold > 0
                   ? t("soldOnTier", { count: row.sold })
@@ -228,8 +231,8 @@ export function TiersEditor({
             message.tone === "ok"
               ? "text-sm text-success"
               : message.tone === "warn"
-                ? "rounded-md bg-warning-soft px-4 py-3 text-sm text-warning"
-                : "rounded-md bg-danger-soft px-4 py-3 text-sm text-danger"
+                ? "evoly-corner rounded-[var(--r-sm)] bg-warning-soft px-4 py-3 text-[0.875rem] text-warning"
+                : "evoly-corner rounded-[var(--r-sm)] bg-danger-soft px-4 py-3 text-[0.875rem] text-danger"
           }
         >
           {message.text}

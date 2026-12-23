@@ -58,7 +58,9 @@ export function DistributorSeatPanel(props: {
     );
   return (
     <Card className="grid gap-3">
-      <h3 className="font-semibold">{t("networkTitle")}</h3>
+      <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
+        {t("networkTitle")}
+      </h3>
       <Field
         label={t("soldBy")}
         htmlFor={id}
@@ -123,7 +125,9 @@ export function DistributorBlockPanel(props: {
     );
   return (
     <Card className="grid gap-3">
-      <h3 className="font-semibold">{t("networkTitle")}</h3>
+      <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
+        {t("networkTitle")}
+      </h3>
       <Field label={t("networkChoose")} htmlFor={id} hint={t("networkHint")}>
         <Select
           id={id}

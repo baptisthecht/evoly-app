@@ -39,10 +39,12 @@ export interface TableColumn<T> {
 }
 export type TableSort = { key: string; dir: "asc" | "desc" } | null;
 
+// l'alignement des colonnes ne vaut que pour le tableau : au téléphone, une fiche se lit à gauche (un détail aligné à
+// droite dans sa moitié de fiche semblait flotter au milieu)
 const ALIGN = {
   left: "text-left",
-  right: "text-right",
-  center: "text-center",
+  right: "md:text-right",
+  center: "md:text-center",
 } as const;
 const INTERACTIVE = "a,button,input,label,select,textarea,[role=menuitem]";
 
@@ -225,13 +227,16 @@ export function DataTable<T>({
 
   // une seule construction : sur ordinateur un tableau ; sur téléphone (maquette « Sur téléphone »), chaque ligne devient
   // une rangée séparée par un filet (titre, sous-titre, pastilles, détails avec leur intitulé) ; les rôles explicites
-  // gardent la structure partout ; sur téléphone seulement (max-md) : sur ordinateur, la cellule garde le texte du tableau
+  // gardent la structure partout ; sur téléphone seulement (max-md) : sur ordinateur, la cellule garde le texte du tableau.
+  // Tailles de la nouvelle charte, comme les rangées en lignes : titre 15 px en graisse 500, le reste en 14 px, gris pour
+  // le sous-titre et l'intitulé d'un détail
   const MOBILE = {
-    title: "order-1 basis-full max-md:text-[14px] max-md:font-semibold",
+    title: "order-1 basis-full max-md:text-[0.9375rem] max-md:font-medium",
     titleEnd: "order-1",
-    subtitle: "order-2 basis-full max-md:text-[13px] max-md:text-ink-muted",
-    badge: "order-3",
-    meta: "order-4 basis-[calc(50%-0.375rem)] max-md:text-[12.5px] max-md:before:block max-md:before:text-ink-muted max-md:before:content-[attr(data-label)]",
+    subtitle: "order-2 basis-full max-md:text-[0.875rem] max-md:text-ink-soft",
+    // les pastilles sur leur propre ligne, avant les détails (elles ne se glissent plus entre deux détails)
+    badge: "order-3 basis-full",
+    meta: "order-4 basis-[calc(50%-0.375rem)] max-md:text-[0.875rem] max-md:before:block max-md:before:text-ink-soft max-md:before:content-[attr(data-label)]",
     metaEnd: "order-4",
     hidden: "max-md:hidden",
   } as const;

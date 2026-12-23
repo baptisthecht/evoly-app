@@ -408,7 +408,7 @@ export function SeatingEditor({
       {error ? (
         <p
           role="alert"
-          className="rounded-[var(--r-card)] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger"
+          className="evoly-corner rounded-[var(--r-sm)] bg-danger-soft px-4 py-3 text-[0.875rem] font-medium text-danger"
         >
           {t.has(`error_${error}`) ? t(`error_${error}`) : t("errorGeneric")}
         </p>
@@ -419,7 +419,10 @@ export function SeatingEditor({
           aria-labelledby="plan-title"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="plan-title" className="text-[0.9375rem] font-semibold">
+            <h2
+              id="plan-title"
+              className="text-[1rem] leading-[1.5] font-medium"
+            >
               {t("planTitle")}
             </h2>
             {!readOnly ? (
@@ -485,7 +488,7 @@ export function SeatingEditor({
                 return (
                   <div
                     role="status"
-                    className="grid gap-2 rounded-[var(--r-card)] bg-lilas/40 p-4 text-sm"
+                    className="evoly-corner grid gap-2 rounded-[var(--r-md)] bg-surface-sunken p-4 text-[0.875rem]"
                   >
                     <p>
                       {target
@@ -917,7 +920,7 @@ function PlanCanvas({
         viewBox={viewBox}
         role="img"
         aria-label={t("planLabel", { seats: state.seats.length })}
-        className="h-[clamp(360px,62vh,760px)] w-full touch-none select-none rounded-[var(--r-card)] border border-line bg-surface-sunken"
+        className="evoly-corner h-[clamp(360px,62vh,760px)] w-full touch-none select-none rounded-[var(--r-md)] border border-line bg-surface-sunken"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -1061,9 +1064,9 @@ function Panel({
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
+      className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6"
     >
-      <h3 id={id} className="text-[0.9375rem] font-semibold">
+      <h3 id={id} className="text-[1rem] leading-[1.5] font-medium">
         {title}
       </h3>
       {children}
@@ -1090,7 +1093,7 @@ function NumberField({
   disabled?: boolean;
 }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-2">
       <label htmlFor={id} className="font-label text-sm font-bold">
         {label}
       </label>
@@ -1215,7 +1218,7 @@ function BlockPanel({
     onChange: (v: string) => void,
     label: string,
   ) => (
-    <div className="grid gap-1">
+    <div className="grid gap-2">
       <label htmlFor={id} className="font-label text-sm font-bold">
         {label}
       </label>
@@ -1243,7 +1246,7 @@ function BlockPanel({
   }) as { style: string; start: string; skip: string[] };
   return (
     <Panel title={t("blockTitle", { name: block.name })}>
-      <div className="grid gap-1">
+      <div className="grid gap-2">
         <label htmlFor="blk-name" className="font-label text-sm font-bold">
           {t("name")}
         </label>
@@ -1255,7 +1258,7 @@ function BlockPanel({
           onChange={(e) => setB({ ...b, name: e.target.value })}
         />
       </div>
-      <div className="grid gap-1">
+      <div className="grid gap-2">
         <label htmlFor="blk-rot" className="font-label text-sm font-bold">
           {t("rotation", { deg: Math.round(b.rotation) })}
         </label>
@@ -1273,7 +1276,7 @@ function BlockPanel({
       </div>
       {b.kind === "ROWS" ? (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
             <NumberField
               id="blk-rows"
               label={t("rows")}
@@ -1311,7 +1314,7 @@ function BlockPanel({
               onChange={(v) => set("seatsLast", v)}
             />
           </div>
-          <div className="grid gap-1">
+          <div className="grid gap-2">
             <label htmlFor="blk-curve" className="font-label text-sm font-bold">
               {t("curve")}
             </label>
@@ -1337,7 +1340,7 @@ function BlockPanel({
             />
             {t("centerAisle")}
           </label>
-          <div className="grid gap-1">
+          <div className="grid gap-2">
             <label htmlFor="blk-num" className="font-label text-sm font-bold">
               {t("numbering")}
             </label>
@@ -1354,8 +1357,8 @@ function BlockPanel({
               ))}
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="grid gap-1">
+          <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
+            <div className="grid gap-2">
               <label htmlFor="blk-rl" className="font-label text-sm font-bold">
                 {t("rowLabels")}
               </label>
@@ -1375,7 +1378,7 @@ function BlockPanel({
                 <option value="numbers">{t("rowNumbers")}</option>
               </Select>
             </div>
-            <div className="grid gap-1">
+            <div className="grid gap-2">
               <label htmlFor="blk-rs" className="font-label text-sm font-bold">
                 {t("rowStart")}
               </label>
@@ -1394,7 +1397,7 @@ function BlockPanel({
             </div>
           </div>
           {labels.style === "letters" ? (
-            <div className="grid gap-1">
+            <div className="grid gap-2">
               <label
                 htmlFor="blk-skip"
                 className="font-label text-sm font-bold"
@@ -1454,7 +1457,7 @@ function BlockPanel({
         </>
       ) : null}
       {b.kind === "TABLE_ROUND" || b.kind === "TABLE_RECT" ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
           <NumberField
             id="blk-tables"
             label={t("tables")}
@@ -1504,7 +1507,7 @@ function BlockPanel({
             onChange={(v) => set("labelStart", v)}
           />
           {b.kind === "TABLE_RECT" ? (
-            <div className="col-span-2 grid gap-1">
+            <div className="col-span-2 grid gap-2">
               <label
                 htmlFor="blk-ends"
                 className="font-label text-sm font-bold"
@@ -1536,9 +1539,9 @@ function BlockPanel({
         </div>
       ) : null}
       {b.kind === "STANDING" || b.kind === "SHAPE" ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
           {b.kind === "SHAPE" ? (
-            <div className="col-span-2 grid gap-1">
+            <div className="col-span-2 grid gap-2">
               <label
                 htmlFor="blk-shape"
                 className="font-label text-sm font-bold"
@@ -1567,7 +1570,7 @@ function BlockPanel({
               </Select>
             </div>
           ) : null}
-          <div className="col-span-2 grid gap-1">
+          <div className="col-span-2 grid gap-2">
             <label htmlFor="blk-text" className="font-label text-sm font-bold">
               {t("label")}
             </label>
@@ -1621,14 +1624,14 @@ function BlockPanel({
         </div>
       ) : null}
       {block.kind !== "SHAPE" ? (
-        <div className="grid gap-2 rounded-md bg-surface-sunken p-3">
+        <div className="evoly-corner grid gap-2 rounded-[var(--r-sm)] bg-surface-sunken p-3">
           <p className="font-label text-sm font-bold">{t("viewTitle")}</p>
           {typeof block.params.viewUrl === "string" ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={block.params.viewUrl}
               alt={t("viewAlt", { name: block.name })}
-              className="max-h-40 w-full rounded-md object-cover"
+              className="evoly-corner max-h-40 w-full rounded-[var(--r-sm)] object-cover"
             />
           ) : (
             <p className="text-sm text-ink-muted">{t("viewHint")}</p>
@@ -1726,7 +1729,7 @@ function SeatPanel({
         {t(`status_${seat.status}`)}
       </p>
       {seat.status === "SOLD" && seat.holder ? (
-        <div className="grid gap-2 rounded-md bg-surface-sunken p-3 text-sm">
+        <div className="evoly-corner grid gap-2 rounded-[var(--r-sm)] bg-surface-sunken p-3 text-[0.875rem]">
           <p>
             <strong>{seat.holder.name}</strong> · {seat.holder.reference}
             {seat.holder.entered ? ` · ${t("entered")}` : ""}
@@ -1743,7 +1746,7 @@ function SeatPanel({
           ) : null}
         </div>
       ) : null}
-      <div className="grid gap-1">
+      <div className="grid gap-2">
         <label htmlFor="seat-label" className="font-label text-sm font-bold">
           {t("seatLabel")}
         </label>
@@ -1775,7 +1778,7 @@ function SeatPanel({
         />
         {t("blocked")}
       </label>
-      <div className="grid gap-1">
+      <div className="grid gap-2">
         <label htmlFor="seat-note" className="font-label text-sm font-bold">
           {t("note")}
         </label>
@@ -1845,7 +1848,7 @@ function SaveLayout({
           });
         }}
       >
-        <div className="grid gap-1">
+        <div className="grid gap-2">
           <label htmlFor="lay-name" className="font-label text-sm font-bold">
             {t("layoutName")}
           </label>
@@ -1859,7 +1862,7 @@ function SaveLayout({
             }}
           />
         </div>
-        <div className="grid gap-1">
+        <div className="grid gap-2">
           <label htmlFor="lay-city" className="font-label text-sm font-bold">
             {t("layoutCity")}
           </label>
@@ -1887,7 +1890,7 @@ function SaveLayout({
           {t("saveLayoutDo")}
         </Button>
         {saved ? (
-          <p role="status" className="text-sm font-semibold text-success">
+          <p role="status" className="text-[0.875rem] font-medium text-success">
             {t("layoutSaved")}
           </p>
         ) : null}
@@ -2006,7 +2009,7 @@ function Categories({
             aria-label={t("color")}
             value={newColor}
             onChange={(e) => setNewColor(e.target.value)}
-            className="h-11 w-12 rounded-md border border-line"
+            className="evoly-corner h-11 w-12 rounded-[var(--r-sm)] border border-line"
           />
           <div className="grid min-w-0 flex-1 gap-1">
             <label htmlFor="cat-new" className="font-label text-sm font-bold">
@@ -2050,7 +2053,7 @@ function CategoryRow({
   const [color, setColor] = useState(category.color);
   const [types, setTypes] = useState<string[]>(category.ticketTypeIds);
   return (
-    <fieldset className="grid gap-2 rounded-md border border-line p-3">
+    <fieldset className="evoly-corner grid gap-2 rounded-[var(--r-md)] border border-line p-3">
       <legend className="px-1 font-label text-sm font-bold">
         {category.name}
       </legend>
@@ -2061,7 +2064,7 @@ function CategoryRow({
           value={color}
           disabled={readOnly}
           onChange={(e) => setColor(e.target.value)}
-          className="h-11 w-12 rounded-md border border-line"
+          className="evoly-corner h-11 w-12 rounded-[var(--r-sm)] border border-line"
         />
         <div className="grid min-w-0 flex-1 gap-1">
           <label htmlFor={`cat-${category.id}`} className="sr-only">
@@ -2238,26 +2241,27 @@ function TemplatePicker({
       {error ? (
         <p
           role="alert"
-          className="rounded-[var(--r-card)] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger"
+          className="evoly-corner rounded-[var(--r-sm)] bg-danger-soft px-4 py-3 text-[0.875rem] font-medium text-danger"
         >
           {t.has(`error_${error}`) ? t(`error_${error}`) : t("errorGeneric")}
         </p>
       ) : null}
       {canCancel ? (
-        <p className="text-sm font-semibold text-warning">
+        <p className="text-[0.875rem] font-medium text-warning">
           {hasSales ? t("templateLocked") : t("templateReplaces")}
         </p>
       ) : null}
       <div className="flex flex-wrap items-start gap-4">
         <fieldset className="grid min-w-0 flex-[999_1_520px] grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
-          <legend className="mb-2 text-[14.5px] leading-[normal] font-semibold">
+          <legend className="mb-3 text-[1rem] leading-[1.5] font-medium">
             {t("chooseTemplate")}
           </legend>
           {SEATING_TEMPLATES.map((tpl) => (
             <label
               key={tpl}
-              // refonte A3 : un choix en carte, filet de 1 px (charbon quand il est choisi), arrondi 10 px
-              className={`grid cursor-pointer content-start gap-1 rounded-[var(--r-card)] border px-3.5 py-3 ${template === tpl ? "border-ink-strong shadow-[inset_0_0_0_0.5px_var(--ink-strong)]" : "border-line-strong hover:bg-surface-hover"} bg-surface-raised`}
+              // nouvelle charte (maquette, « .dv-card ») : un choix en carte plate, filet de 1 px, 2 px d'encre une fois
+              // choisi, arrondi de 12 px
+              className={`evoly-corner grid cursor-pointer content-start gap-1 rounded-[var(--r-lg)] px-3.5 py-3 transition-colors duration-[var(--motion-base)] ${template === tpl ? "shadow-[inset_0_0_0_2px_var(--ink)]" : "shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-[var(--wash)]"}`}
             >
               <span className="flex items-center gap-2">
                 <input
@@ -2267,11 +2271,11 @@ function TemplatePicker({
                   checked={template === tpl}
                   onChange={() => choose(tpl)}
                 />
-                <span className="text-[14px] font-semibold">
+                <span className="text-[0.9375rem] font-medium">
                   {t(`tpl_${tpl}`)}
                 </span>
               </span>
-              <span className="text-[13px] text-ink-muted">
+              <span className="text-[0.875rem] text-ink-soft">
                 {t(`tplDesc_${tpl}`)}
               </span>
             </label>
@@ -2279,16 +2283,16 @@ function TemplatePicker({
         </fieldset>
         <section
           aria-labelledby="tpl-dims"
-          className="grid min-w-0 flex-[1_1_280px] content-start gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
+          className="evoly-corner grid min-w-0 flex-[1_1_360px] content-start gap-4 rounded-[var(--r-md)] border border-line p-6"
         >
           <h2
             id="tpl-dims"
-            className="text-[14.5px] leading-[normal] font-semibold"
+            className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
           >
             {t("dimensions", { name: t(`tpl_${template}`) })}
           </h2>
           {ROW_TEMPLATES.has(template) ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
               {field("rows", t("rows"), 1, 100)}
               {field(
                 "seatsFirst",
@@ -2314,7 +2318,7 @@ function TemplatePicker({
             </div>
           ) : null}
           {TABLE_TEMPLATES.has(template) ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4">
               {field("tables", t("tables"), 1, 200)}
               {field("seatsPerTable", t("seatsPerTable"), 1, 30)}
             </div>
@@ -2334,7 +2338,7 @@ function TemplatePicker({
                   {t("centerAisle")}
                 </label>
               ) : null}
-              <div className="grid gap-1">
+              <div className="grid gap-2">
                 <label
                   htmlFor="tpl-num"
                   className="font-label text-sm font-bold"
@@ -2358,7 +2362,7 @@ function TemplatePicker({
                   ))}
                 </Select>
               </div>
-              <div className="grid gap-1">
+              <div className="grid gap-2">
                 <label
                   htmlFor="tpl-rows"
                   className="font-label text-sm font-bold"
@@ -2385,7 +2389,7 @@ function TemplatePicker({
                   <option value="numbers">{t("rowNumbers")}</option>
                 </Select>
               </div>
-              <div className="grid gap-1">
+              <div className="grid gap-2">
                 <label
                   htmlFor="tpl-cats"
                   className="font-label text-sm font-bold"
@@ -2425,15 +2429,18 @@ function TemplatePicker({
               </Button>
             ) : null}
           </div>
-          <p className="text-sm text-ink-muted">{t("adjustLater")}</p>
+          <p className="text-[0.875rem] text-ink-soft">{t("adjustLater")}</p>
         </section>
       </div>
       <PhotoPlan photo={photo} pending={pending} hasSales={hasSales} />
       <section
         aria-labelledby="lay-title"
-        className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
+        className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6"
       >
-        <h2 id="lay-title" className="font-display text-lg">
+        <h2
+          id="lay-title"
+          className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
+        >
           {t("layoutsTitle")}
         </h2>
         <p className="-mt-1 text-sm text-ink-muted">{t("layoutsHint")}</p>
@@ -2469,7 +2476,7 @@ function TemplatePicker({
           {layouts.map((l) => (
             <li
               key={l.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line p-3"
+              className="evoly-corner flex flex-wrap items-center justify-between gap-2 rounded-[var(--r-md)] border border-line p-3"
             >
               <span className="text-sm">
                 <strong>{l.name}</strong>
@@ -2556,9 +2563,12 @@ function PhotoPlan({
   return (
     <section
       aria-labelledby="photo-title"
-      className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
+      className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6"
     >
-      <h2 id="photo-title" className="font-display text-lg">
+      <h2
+        id="photo-title"
+        className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
+      >
         {t("photoTitle")}
       </h2>
       {!photo ? (
@@ -2609,7 +2619,7 @@ function PhotoPlan({
                   viewBox={preview.viewBox}
                   role="img"
                   aria-label={t("photoPreview")}
-                  className="h-auto max-h-80 w-full rounded-md bg-surface-sunken"
+                  className="evoly-corner h-auto max-h-80 w-full rounded-[var(--r-sm)] bg-surface-sunken"
                 >
                   {plan.blocks
                     .filter((b) => b.kind === "SHAPE" || b.kind === "STANDING")
@@ -2656,17 +2666,19 @@ function PhotoPlan({
                   {t("photoRetry")}
                 </Button>
               </div>
-              <p className="text-sm text-ink-muted">{t("adjustLater")}</p>
+              <p className="text-[0.875rem] text-ink-soft">
+                {t("adjustLater")}
+              </p>
             </div>
           )}
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-danger">
+            <p role="alert" className="text-[0.875rem] font-medium text-danger">
               {t.has(`error_${error}`)
                 ? t(`error_${error}`)
                 : t("errorGeneric")}
             </p>
           ) : null}
-          <p className="text-xs text-ink-muted">{t("photoPrivacy")}</p>
+          <p className="text-[0.875rem] text-ink-soft">{t("photoPrivacy")}</p>
         </>
       )}
     </section>
@@ -2710,9 +2722,12 @@ function SalesHeatmap({ heat }: { heat: SeatSalesHeat }) {
   return (
     <section
       aria-labelledby="heat-title"
-      className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
+      className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6"
     >
-      <h3 id="heat-title" className="font-display text-lg">
+      <h3
+        id="heat-title"
+        className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
+      >
         {t("heatTitle")}
       </h3>
       <p className="text-sm" role="status">
@@ -2722,7 +2737,7 @@ function SalesHeatmap({ heat }: { heat: SeatSalesHeat }) {
         viewBox={box}
         role="img"
         aria-label={t("heatLabel", { sold: heat.sold })}
-        className="h-auto max-h-[60vh] w-full rounded-md bg-surface-sunken"
+        className="evoly-corner h-auto max-h-[60vh] w-full rounded-[var(--r-sm)] bg-surface-sunken"
       >
         {heat.blocks.map((b) =>
           b.kind === "SHAPE" ? (
@@ -2758,7 +2773,7 @@ function SalesHeatmap({ heat }: { heat: SeatSalesHeat }) {
           />
         ))}
       </svg>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+      <div className="flex flex-wrap items-center gap-2 text-[0.875rem] text-ink-soft">
         <span>{t("heatFirst")}</span>
         <span
           aria-hidden="true"

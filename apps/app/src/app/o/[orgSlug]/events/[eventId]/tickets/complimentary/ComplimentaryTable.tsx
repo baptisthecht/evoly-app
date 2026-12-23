@@ -46,8 +46,10 @@ export function ComplimentaryTable({
       mobile: "title",
       cell: (r) => (
         <span className="grid min-w-0">
-          <span className="truncate font-semibold">{r.name}</span>
-          <span className="truncate text-sm text-ink-muted">{r.email}</span>
+          <span className="truncate font-medium">{r.name}</span>
+          <span className="truncate text-[0.875rem] text-ink-soft">
+            {r.email}
+          </span>
         </span>
       ),
     },
@@ -71,7 +73,7 @@ export function ComplimentaryTable({
       mobile: "badge",
       cell: (r) =>
         r.entered >= r.tickets ? (
-          <Badge tone="success" dot>
+          <Badge tone="success" icon="s-ok">
             {t("allIn")}
           </Badge>
         ) : r.entered > 0 ? (
@@ -127,7 +129,11 @@ export function ComplimentaryTable({
         rowHref={(r) => r.href}
         caption={t("tableCaption")}
         defaultSort={{ key: "sent", dir: "desc" }}
-        emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+        emptyState={{
+          title: t("emptyTitle"),
+          description: t("emptyBody"),
+          icon: "i-mail",
+        }}
       />
     </>
   );

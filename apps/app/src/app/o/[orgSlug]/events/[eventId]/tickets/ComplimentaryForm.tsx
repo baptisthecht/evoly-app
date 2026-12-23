@@ -33,7 +33,7 @@ export function ComplimentaryForm({
   // refonte A3 (maquette « Nouveau tarif ») : dans la fenêtre, les boutons dans son pied (DialogFooter)
   return (
     <div className="grid gap-4">
-      <p className="text-[13px] text-ink-muted">{t("intro")}</p>
+      <p className="text-[0.875rem] text-ink-soft">{t("intro")}</p>
       <form id={formId} {...formProps} className="grid gap-4" noValidate>
         <FormError state={state} />
         <Field
@@ -95,7 +95,7 @@ export function ComplimentaryForm({
       </form>
       {data ? (
         <div
-          className="grid gap-1.5 rounded-[8px] bg-surface-soft px-3 py-2.5 text-[13px]"
+          className="evoly-corner grid gap-1.5 rounded-[var(--r-sm)] bg-surface-sunken px-3 py-2.5 text-[0.875rem]"
           role="status"
         >
           <p className="font-medium">{t("sent", { count: sent })}</p>

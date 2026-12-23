@@ -160,7 +160,9 @@ function QuestionForm({
               {tt.name}
             </label>
           ))}
-          <p className="text-[12.5px] text-ink-muted">{t("ticketTypesHint")}</p>
+          <p className="text-[0.875rem] text-ink-soft">
+            {t("ticketTypesHint")}
+          </p>
         </fieldset>
       </div>
       <label className="flex items-center gap-3 text-sm">
@@ -228,9 +230,9 @@ export function QuestionsManager({
       mobile: "title",
       cell: (q) => (
         <span className="grid min-w-0">
-          <span className="font-semibold">{q.label}</span>
+          <span className="font-medium">{q.label}</span>
           {q.helpText ? (
-            <span className="truncate text-sm text-ink-muted">
+            <span className="truncate text-[0.875rem] text-ink-soft">
               {q.helpText}
             </span>
           ) : null}
@@ -345,7 +347,12 @@ export function QuestionsManager({
         </BarActions>
       ) : null}
       <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+        {/* sans question, l'état vide porte déjà cette explication : pas deux fois */}
+        {active.length ? (
+          <p className="max-w-[720px] text-[0.875rem] text-ink-soft">
+            {t("intro")}
+          </p>
+        ) : null}
         {message ? (
           <SavedNote id="questions-status">{message}</SavedNote>
         ) : null}
@@ -355,10 +362,14 @@ export function QuestionsManager({
           columns={columns}
           getRowId={(q) => q.id}
           caption={t("title")}
-          emptyState={{ title: t("emptyTitle"), description: t("intro") }}
+          emptyState={{
+            title: t("emptyTitle"),
+            description: t("intro"),
+            icon: "i-info",
+          }}
         />
         {questions.some((q) => q.archived) ? (
-          <p className="text-[12.5px] text-ink-muted">
+          <p className="text-[0.875rem] text-ink-soft">
             {t("archivedCount", {
               count: questions.filter((q) => q.archived).length,
             })}

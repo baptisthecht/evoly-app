@@ -41,10 +41,10 @@ export default async function SeatingPage({
   ]);
   return (
     <div className="grid gap-4">
-      <p className="max-w-3xl text-ink-muted">{t("intro")}</p>
+      <p className="max-w-3xl text-ink-soft">{t("intro")}</p>
       <a
         href={`/o/${orgSlug}/events/${eventId}/etiquettes`}
-        className="w-fit text-sm font-semibold underline underline-offset-4"
+        className="w-fit text-[0.875rem] leading-[1.45] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
       >
         {(await getTranslations("seatKit"))("openKit")}
       </a>

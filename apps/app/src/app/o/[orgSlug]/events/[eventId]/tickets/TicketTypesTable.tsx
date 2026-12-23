@@ -126,10 +126,11 @@ export function TicketTypesTable({
     {
       key: "sold",
       header: t("tableSold"),
-      // maquette (« .gcell ») : « 120 sur 120 », puis la jauge fine 8 px plus bas, sur 13rem au moins
+      // maquette (« .gcell ») : « 120 sur 120 », puis la jauge fine 8 px plus bas, sur 13rem au moins dans le tableau ; au
+      // téléphone, la largeur de sa moitié de fiche (sinon la jauge sortait de l'écran)
       cell: (r) =>
         r.quantity ? (
-          <div className="grid min-w-[13rem] gap-2">
+          <div className="grid gap-2 md:min-w-[13rem]">
             <span>
               {t("soldOf", { sold: r.quantitySold, total: Number(r.quantity) })}
             </span>
@@ -209,7 +210,11 @@ export function TicketTypesTable({
         getRowId={(r) => r.id}
         onRowClick={manage ? (r) => setEditing(r.id) : undefined}
         caption={t("tableCaption")}
-        emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
+        emptyState={{
+          title: t("emptyTitle"),
+          description: t("emptyBody"),
+          icon: "i-ticket",
+        }}
       />
       <Dialog
         open={!!current}

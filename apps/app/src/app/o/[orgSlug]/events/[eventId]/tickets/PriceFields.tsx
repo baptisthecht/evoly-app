@@ -43,7 +43,8 @@ export function PriceFields({
     />
   );
   return compact ? (
-    <label className="grid gap-1 text-xs font-bold">
+    // nouvelle charte : le libellé des champs (16 px, graisse 500), 8 px au-dessus de sa case
+    <label className="grid gap-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
       {label}
       {priceInput}
     </label>
