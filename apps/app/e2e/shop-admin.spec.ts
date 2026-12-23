@@ -92,6 +92,11 @@ test("boutique : produit avec photo, tailles et stock, mis en vente après l'ajo
   await point.getByRole("button", { name: "Ajouter" }).click();
   await expect(point).toHaveCount(0);
   await expect(page.getByText("Accueil du théâtre").first()).toBeVisible();
+  // au téléphone, les liens de la rangée (Modifier, Ne plus proposer, Supprimer) tiennent dans la carte : la page ne
+  // s'élargit pas (elle passait à 474 px pour 390 et le toucher suivant tombait sur un autre champ)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page
     .getByRole("button", { name: "Ajouter un mode de livraison" })
     .click();
@@ -103,6 +108,10 @@ test("boutique : produit avec photo, tailles et stock, mis en vente après l'ajo
   await method.getByRole("button", { name: "Ajouter" }).click();
   await expect(method).toHaveCount(0);
   await expect(page.getByText(/4,90\s€/).first()).toBeVisible();
+  // de même pour la rangée d'un mode de livraison
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
 
   // le produit se met en vente ; le catalogue le montre, avec son prix « à partir de » et son stock
   await page.goto(productUrl);

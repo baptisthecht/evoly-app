@@ -137,8 +137,11 @@ export function DeliveryView({
             key: "actions",
             header: <span className="sr-only">{t("actions")}</span>,
             align: "right" as const,
+            // au téléphone, les liens ont toute la largeur de la carte et passent à la ligne : la moitié de carte d'un
+            // détail ne les contenait pas, la page s'élargissait et un toucher tombait à côté (parcours complet)
+            className: "max-md:basis-full",
             cell: (p: PickupPointItem) => (
-              <span className="inline-flex items-center gap-3">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 md:inline-flex md:flex-nowrap">
                 <PickupPointDialog orgSlug={orgSlug} point={p} />
                 <DeliveryCommand
                   orgSlug={orgSlug}
@@ -183,8 +186,11 @@ export function DeliveryView({
             key: "actions",
             header: <span className="sr-only">{t("actions")}</span>,
             align: "right" as const,
+            // au téléphone, les liens ont toute la largeur de la carte et passent à la ligne : la moitié de carte d'un
+            // détail ne les contenait pas, la page s'élargissait et un toucher tombait à côté (parcours complet)
+            className: "max-md:basis-full",
             cell: (m: ShippingMethodItem) => (
-              <span className="inline-flex items-center gap-3">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 md:inline-flex md:flex-nowrap">
                 <ShippingMethodDialog
                   orgSlug={orgSlug}
                   symbol={symbol}
@@ -270,7 +276,7 @@ function DeliveryCommand({
   return (
     <form
       action={action}
-      className="inline-flex items-center gap-3"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 md:inline-flex md:flex-nowrap"
       onSubmit={(e) => {
         const command = (e.nativeEvent as SubmitEvent).submitter?.getAttribute(
           "value",
