@@ -27,6 +27,7 @@ import { EventCommand } from "./EventCommands";
 import { AutoRefresh } from "@/components/public/AutoRefresh";
 import { CheckIcon } from "@/components/ui/icons";
 import { SalesChart } from "@/components/events/overview/SalesChart";
+import { paceBadgeTone } from "@/components/events/paceTone";
 import { RecentOrders, TiersTable } from "@/components/events/overview/Widgets";
 import { eventOverview, parsePeriod } from "@/server/eventOverview";
 
@@ -116,13 +117,9 @@ export default async function EventOverview({
   });
   const signed = (n: number, text: string) =>
     n > 0 ? `+${text}` : n < 0 ? `\u2212${text}` : text;
-  // la pastille du rythme (badges A) : verte en avance, dans le rythme ou complet, orange quand c'est lent
-  const paceTone =
-    pace.pace === "ahead" || pace.pace === "onTrack" || pace.pace === "soldOut"
-      ? "success"
-      : pace.pace === "behind"
-        ? "warning"
-        : "neutral";
+  // la pastille du rythme (badges A), la même qu'à l'accueil : verte en avance, dans le rythme ou complet, orange
+  // quand c'est lent
+  const paceTone = paceBadgeTone(pace.pace);
   // au téléphone, la forme courte (« En avance ») : le mot du rythme, la majuscule en tête
   const tp = await getTranslations("pace");
   const paceShortKey =
@@ -211,7 +208,10 @@ export default async function EventOverview({
                 variant="primary"
               />
             ) : null}
-            <Link href={`${base}/preview`} className={buttonClass("secondary")}>
+            <Link
+              href={`${base}/preview`}
+              className={buttonClass("secondary", "lg")}
+            >
               {t("preview")}
             </Link>
           </div>

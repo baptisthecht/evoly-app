@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
 import { buttonClass } from "@/components/ui/Button";
-import { Badge, type BadgeTone } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Card";
+import { paceBadgeTone } from "@/components/events/paceTone";
 import { SectionTitle } from "@/components/ui/Controls";
 import {
   BandCountdown,
@@ -80,12 +81,7 @@ export async function NextEventBand({
     next.pace.pace === "unknown" || next.pace.pace === "notStarted"
       ? null
       : tp(next.pace.pace);
-  const tone: BadgeTone =
-    next.pace.pace === "ahead" || next.pace.pace === "soldOut"
-      ? "success"
-      : next.pace.pace === "behind"
-        ? "warning"
-        : "neutral";
+  const tone = paceBadgeTone(next.pace.pace);
   // à l'euro près, comme la maquette (« 312 sur 400, 4 998 € ») ; le détail est sur la page de l'événement
   const cash = next.free
     ? t("free")

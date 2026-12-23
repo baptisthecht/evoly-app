@@ -108,107 +108,123 @@ export function SalesChart({
   const lastX = center(n - 1);
   const todayEnd = W - lastX < 36;
   const fmt = (n: number) => Number(n.toFixed(1));
+  // le dessin garde ses unités (872 × 214), mais seules les barres et les traits s'étirent avec la largeur : le SVG
+  // couvre la zone des barres (x de 32 à 872) sans proportion fixe, sur 214 px de haut. Les textes sont en HTML, à
+  // 12 px quelle que soit la largeur (étirés avec le dessin, ils montaient à 15 px à 1 096 px et tombaient à 8 px à
+  // 600 px) ; la marge de gauche reste de 32 px, l'échelle s'y aligne à 22 px
+  const atX = (x: number) =>
+    `calc(${X0}px + (100% - ${X0}px) * ${Number(((x - X0) / (W - X0)).toFixed(4))})`;
+  const label = "pointer-events-none absolute whitespace-nowrap";
 
   return (
     <>
-      <svg
-        viewBox={`0 0 ${W} 214`}
+      <div
         role="img"
         aria-label={labels.summary({ from, to, total, today: todayCount })}
-        className="block h-auto w-full overflow-visible text-[12px] tabular-nums"
+        className="relative h-[214px] text-[12px] leading-none tabular-nums"
       >
-        <g>
-          {ticks.map((v) => (
-            <line
-              key={v}
-              x1={X0}
-              x2={W}
-              y1={fmt(y(v))}
-              y2={fmt(y(v))}
-              className="stroke-line"
-            />
-          ))}
-        </g>
+        <svg
+          viewBox={`${X0} 0 ${W - X0} 214`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 left-8 block h-full w-[calc(100%-2rem)] overflow-visible"
+        >
+          <g>
+            {ticks.map((v) => (
+              <line
+                key={v}
+                x1={X0}
+                x2={W}
+                y1={fmt(y(v))}
+                y2={fmt(y(v))}
+                vectorEffect="non-scaling-stroke"
+                className="stroke-line"
+              />
+            ))}
+          </g>
+          {days.map((d, i) => {
+            const now = i === n - 1;
+            const x = center(i) - bw / 2;
+            return (
+              <g key={d.day} className="group">
+                <title>
+                  {labels.bar({
+                    count: d.tickets,
+                    date: long.format(asDate(d.day)),
+                    today: now,
+                  })}
+                </title>
+                <rect
+                  x={fmt(X0 + i * slot)}
+                  y={TOP}
+                  width={fmt(slot)}
+                  height={H}
+                  fill="transparent"
+                />
+                {d.tickets > 0 ? (
+                  <path
+                    d={bar(x, bw, y(d.tickets))}
+                    className={
+                      now
+                        ? "fill-[var(--chart-now)] transition-opacity duration-[var(--motion-base)] group-hover:opacity-75"
+                        : "fill-[var(--chart-bar)] transition-opacity duration-[var(--motion-base)] group-hover:opacity-75"
+                    }
+                  />
+                ) : null}
+              </g>
+            );
+          })}
+          <line
+            x1={X0}
+            x2={W}
+            y1={BASE}
+            y2={BASE}
+            vectorEffect="non-scaling-stroke"
+            className="stroke-line-strong"
+          />
+        </svg>
+        {/* l'échelle, alignée à droite à 22 px, centrée sur son trait */}
         {[0, ...ticks].map((v) => (
-          <text
+          <span
             key={v}
-            x="22"
-            y={fmt(y(v) + 4)}
-            textAnchor="end"
-            className="fill-ink-soft"
+            data-chart-label
+            className={`${label} right-[calc(100%-22px)] -translate-y-1/2 text-ink-soft`}
+            style={{ top: fmt(y(v)) }}
           >
             {num.format(v)}
-          </text>
+          </span>
         ))}
-        {days.map((d, i) => {
-          const now = i === n - 1;
-          const x = center(i) - bw / 2;
-          return (
-            <g key={d.day} className="group">
-              <title>
-                {labels.bar({
-                  count: d.tickets,
-                  date: long.format(asDate(d.day)),
-                  today: now,
-                })}
-              </title>
-              <rect
-                x={fmt(X0 + i * slot)}
-                y={TOP}
-                width={fmt(slot)}
-                height={H}
-                fill="transparent"
-              />
-              {d.tickets > 0 ? (
-                <path
-                  d={bar(x, bw, y(d.tickets))}
-                  className={
-                    now
-                      ? "fill-[var(--chart-now)] transition-opacity duration-[var(--motion-base)] group-hover:opacity-75"
-                      : "fill-[var(--chart-bar)] transition-opacity duration-[var(--motion-base)] group-hover:opacity-75"
-                  }
-                />
-              ) : null}
-            </g>
-          );
-        })}
+        {/* les jours, la ligne de base à 208 */}
         {days.map((d, i) =>
           i % every === 0 && (n - 1 - i) * slot >= 90 ? (
-            <text
+            <span
               key={d.day}
-              x={fmt(center(i))}
-              y="208"
-              textAnchor="middle"
-              className="fill-ink-soft"
+              data-chart-label
+              data-anchor="middle"
+              className={`${label} top-[198px] -translate-x-1/2 text-ink-soft`}
+              style={{ left: atX(center(i)) }}
             >
               {short.format(asDate(d.day))}
-            </text>
+            </span>
           ) : null,
         )}
-        <text
-          x={fmt(lastX)}
-          y={fmt(y(todayCount) - 8)}
-          textAnchor="middle"
-          className="fill-ink text-[13px] font-semibold"
+        {/* le chiffre du jour, au-dessus de sa barre */}
+        <span
+          data-chart-label
+          className={`${label} -translate-x-1/2 -translate-y-full text-[13px] font-semibold text-ink`}
+          style={{ left: atX(lastX), top: fmt(y(todayCount) - 5) }}
         >
           {num.format(todayCount)}
-        </text>
-        <text
-          x={todayEnd ? W : fmt(lastX)}
-          y="208"
-          textAnchor={todayEnd ? "end" : "middle"}
-          className="fill-ink font-medium"
+        </span>
+        <span
+          data-chart-label
+          data-anchor={todayEnd ? "end" : "middle"}
+          className={`${label} top-[198px] font-medium text-ink ${todayEnd ? "right-0" : "-translate-x-1/2"}`}
+          style={todayEnd ? undefined : { left: atX(lastX) }}
         >
           {labels.today}
-        </text>
-        <line
-          x1={X0}
-          x2={W}
-          y1={BASE}
-          y2={BASE}
-          className="stroke-line-strong"
-        />
-      </svg>
+        </span>
+      </div>
       <table className="sr-only">
         <caption>{labels.caption({ from, to: toYear })}</caption>
         <tbody>

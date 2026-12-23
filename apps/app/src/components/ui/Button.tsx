@@ -63,16 +63,23 @@ export function ButtonLink({
   variant = "primary",
   size = "md",
   className,
+  prefetch,
   children,
 }: {
   href: string;
   variant?: Variant;
   size?: Size;
   className?: string;
+  /** false pour une route qui fait un travail (un export) : le préchargement le lancerait à chaque visite. */
+  prefetch?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className={buttonClass(variant, size, className)}>
+    <Link
+      href={href}
+      prefetch={prefetch}
+      className={buttonClass(variant, size, className)}
+    >
       {children}
     </Link>
   );

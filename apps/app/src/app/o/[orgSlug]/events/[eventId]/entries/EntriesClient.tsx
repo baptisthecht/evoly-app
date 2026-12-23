@@ -10,6 +10,7 @@ import {
   useFieldError,
 } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { Field, Input, Select } from "@/components/ui/Field";
 import {
   createScannerLinkAction,
@@ -43,9 +44,12 @@ export function OpenScanner({
 export function NewScannerLink({
   orgSlug,
   eventId,
+  centered = false,
 }: {
   orgSlug: string;
   eventId: string;
+  /** Dans l'état vide : le bouton centré sous le texte, le formulaire ouvert aligné à gauche. */
+  centered?: boolean;
 }) {
   const t = useTranslations("entries");
   const [open, setOpen] = useState(false);
@@ -63,7 +67,7 @@ export function NewScannerLink({
       <Button
         type="button"
         variant="secondary"
-        className="justify-self-start"
+        className={centered ? "justify-self-center" : "justify-self-start"}
         onClick={() => setOpen(true)}
       >
         <PlusIcon />
@@ -73,7 +77,12 @@ export function NewScannerLink({
   return (
     // nouvelle charte : un cadre fin autour du formulaire ouvert dans la page (coins de la charte, 24 px de marge), le
     // titre en Stack Sans Headline 18 px, les champs sur deux colonnes
-    <div className="evoly-corner grid max-w-[640px] gap-4 rounded-[var(--r-md)] border border-line p-6">
+    <div
+      className={cn(
+        "evoly-corner grid max-w-[640px] gap-4 rounded-[var(--r-md)] border border-line p-6",
+        centered && "w-full text-left",
+      )}
+    >
       <h3 className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]">
         {t("newLink")}
       </h3>

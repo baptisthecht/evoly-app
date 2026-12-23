@@ -173,7 +173,14 @@ export default async function EntriesPage({
             <p className="text-[0.875rem] text-ink-soft">{t("linksIntro")}</p>
           </div>
           {links.filter((l) => !l.personal).length === 0 ? (
-            <EmptyState icon="i-scan" title={t("noLinks")}>
+            // l'action sous le texte, centrée, 24 px plus bas : celle de l'état vide commun
+            <EmptyState
+              icon="i-scan"
+              title={t("noLinks")}
+              action={
+                <NewScannerLink orgSlug={orgSlug} eventId={eventId} centered />
+              }
+            >
               {t("noLinksBody")}
             </EmptyState>
           ) : null}
@@ -234,7 +241,9 @@ export default async function EntriesPage({
               );
             })}
           </ul>
-          <NewScannerLink orgSlug={orgSlug} eventId={eventId} />
+          {links.filter((l) => !l.personal).length === 0 ? null : (
+            <NewScannerLink orgSlug={orgSlug} eventId={eventId} />
+          )}
         </section>
       ) : null}
     </div>

@@ -131,6 +131,7 @@ export async function SectionHeader({
               <ButtonLink
                 href={`${base}/finances/export/orders?period=ALL`}
                 variant="secondary"
+                prefetch={false}
               >
                 <DownloadIcon />
                 {to("export")}

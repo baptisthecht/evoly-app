@@ -67,7 +67,9 @@ export async function EventHeader({
             <Picto name="i-open" className="size-5" />
             {t("viewPage")}
           </Link>
-          <CopyLinkButton url={url} variant="primary" />
+          {/* un brouillon n'a pas encore de page en ligne : rien à copier, et « Publier » reste la seule action
+              principale */}
+          {live ? <CopyLinkButton url={url} variant="primary" /> : null}
         </>
       }
       tabsNode={<EventTabs tabs={tabs} hidden={hidden} />}

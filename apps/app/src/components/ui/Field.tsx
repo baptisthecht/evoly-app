@@ -14,10 +14,13 @@ import { CheckIcon } from "./icons";
 import { FIELD_ICON_CLASS, FieldIcon, type FieldIconName } from "./fieldIcons";
 
 // refonte A3 (maquettes UIUX/, « .inp ») : dans l'espace organisateur, 40 px, arrondi 8 px, 12 px de marge, 14 px
+// au focus, au clavier comme au clic (Chrome montre :focus-visible sur un champ texte cliqué) : la bordure passe à
+// 2 px, à l'encre, en rouge en erreur, sans anneau décalé (décision du porteur : jamais de contour noir au clic) ;
+// le contour transparent reste pour le mode à contraste forcé
 const look =
   "evoly-field w-full rounded-[var(--field-radius)] bg-surface px-[var(--field-px)] text-[length:var(--field-text)] text-ink placeholder:text-[var(--placeholder)] " +
-  "border-[length:var(--field-border)] border-[var(--field-line)] transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] " +
-  "aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-sunken disabled:text-ink-mute";
+  "border-[length:var(--field-border)] border-[var(--field-line)] transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus:border-ink focus:shadow-[inset_0_0_0_1px_var(--color-ink)] focus-visible:outline-hidden " +
+  "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[inset_0_0_0_1px_var(--color-danger)] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-sunken disabled:text-ink-mute";
 const control = `block h-[var(--field-h)] ${look}`;
 /** Style commun des champs, repris par les listes sur mesure (choix des polices). */
 export const FIELD_CONTROL_CLASS = control;

@@ -46,7 +46,13 @@ export function TicketsSpark({
           style={{ height: `${(d.tickets / max) * 100}%` }}
         />
       ))}
-      <b className="absolute top-0 right-0 text-[0.75rem] leading-none font-semibold tabular-nums">
+      {/* le chiffre du jour, 4 px au-dessus de sa barre (les 16 px du haut laissent la place au plus haut) */}
+      <b
+        className="absolute right-0 text-[0.75rem] leading-none font-semibold tabular-nums"
+        style={{
+          bottom: `calc(4.5rem * ${(days.at(-1)?.tickets ?? 0) / max} + 4px)`,
+        }}
+      >
         {days.at(-1)?.tickets ?? 0}
       </b>
     </div>

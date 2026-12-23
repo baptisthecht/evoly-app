@@ -516,6 +516,15 @@ salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc
   montre toute sa vente par défaut, ses 14 derniers jours n'en ayant plus.
 - **Réseaux de vente au téléphone** : le bilan par canal en liste, comme les réseaux plus bas (le tableau coupait les
   noms mot à mot et cachait la recette).
+- **Relecture d'ensemble de la nuit** : le nom de l'organisation en entier dans la barre latérale (marque de 32 px, nom
+  qui passe à la ligne, comme la maquette) ; le nombre de notifications seulement dans le menu, qui ne coupe plus ni
+  le nom ni l'adresse. Textes indicatifs au gris du texte secondaire (maquette, 7,5:1 ; 3,65:1 avant). Champ au
+  focus, au clavier comme au clic : bordure de 2 px (encre, rouge en erreur), sans anneau décalé, d'après « jamais de
+  contour noir au clic ». Rythme : la même pastille à l'accueil et dans la vue d'ensemble (verte en avance, dans le
+  rythme ou complet). Brouillon : pas de « Copier le lien » avant la publication, « Aperçu » à la taille de
+  « Publier ». Graphiques : le chiffre du jour 4 px au-dessus de sa barre ; les textes de la vue d'ensemble à 12 px
+  quelle que soit la largeur, seules les barres s'étirent. Logo : anneau rose dans la barre latérale, tout à l'encre
+  sur la sécurité du compte et le back-office (maquette ; `[--logo-anneau:currentColor]` sur leur `Logo`).
 - **Pas vérifié** : parcours complets (lancés par la session principale), lecteur d'écran réel, vrai téléphone.
 
 ## 23 décembre 2026 : la connexion dans la nouvelle charte

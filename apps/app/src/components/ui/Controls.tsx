@@ -13,7 +13,7 @@ import { Picto } from "./Picto";
  * Marketing) : 42 px, coins de 9 px, filet gris (3:1), fond blanc, 15 px ; l'encre au survol et au focus.
  */
 export const toolFieldClass =
-  "evoly-corner flex h-[var(--h-m)] items-center gap-2 rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface px-4 text-[0.9375rem] text-ink-soft whitespace-nowrap transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus-within:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]";
+  "evoly-corner flex h-[var(--h-m)] items-center gap-2 rounded-[var(--r-md)] border border-[var(--field-line)] bg-surface px-4 text-[0.9375rem] text-ink-soft whitespace-nowrap transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus-within:border-ink focus-within:shadow-[inset_0_0_0_1px_var(--color-ink)] has-[:focus-visible]:outline-hidden";
 
 /**
  * Champ de recherche d'une barre d'outils : la loupe de 20 px à 16 px du bord, le texte 12 px après (16 px sur téléphone,

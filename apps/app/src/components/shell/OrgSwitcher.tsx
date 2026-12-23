@@ -81,12 +81,12 @@ export async function OrgSwitcher({
             <img
               src={logoUrl}
               alt=""
-              className="evoly-corner size-9 shrink-0 rounded-[var(--r-sm)] bg-surface-2 object-contain"
+              className="evoly-corner size-8 shrink-0 rounded-[var(--r-sm)] bg-surface-2 object-contain"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="evoly-corner grid size-9 shrink-0 place-items-center rounded-[var(--r-sm)] bg-surface-2 text-[0.8125rem] leading-none font-semibold text-ink"
+              className="evoly-corner grid size-8 shrink-0 place-items-center rounded-[var(--r-sm)] bg-surface-2 text-[0.8125rem] leading-none font-semibold text-ink"
               style={
                 color && /^#[0-9a-f]{6}$/i.test(color)
                   ? { background: color, color: encreOuBlanc(color) }
@@ -97,7 +97,9 @@ export async function OrgSwitcher({
             </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate">{currentName}</span>
+            <span className="block [overflow-wrap:anywhere]">
+              {currentName}
+            </span>
             {/* sous le nom : l'offre Partenaire, sinon « Organisation » (la maquette) */}
             <small
               className={
@@ -109,14 +111,10 @@ export async function OrgSwitcher({
               {plan ? plan.text : t("organization")}
             </small>
           </span>
+          {/* le nombre de notifications est dans le menu (maquette : le nom seul, en entier) ; ici pour les lecteurs
+              d'écran */}
           {unread > 0 ? (
-            <span
-              className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-vif px-1.5 text-[0.75rem] font-semibold text-encre tabular-nums"
-              data-testid="unread-count"
-              aria-label={tn("bell", { count: unread })}
-            >
-              {unread > 99 ? "99+" : unread}
-            </span>
+            <span className="sr-only">{tn("bell", { count: unread })}</span>
           ) : null}
           <svg
             aria-hidden="true"
@@ -141,7 +139,7 @@ export async function OrgSwitcher({
           >
             {orgInitials(o.name)}
           </span>
-          <span className="truncate">{o.name}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
         </Link>
       ))}
       <Link href="/onboarding" className={item}>
@@ -152,10 +150,10 @@ export async function OrgSwitcher({
         <>
           <hr className="my-1 border-line" />
           <div className="min-w-0 px-2 py-1">
-            <p className="truncate text-[0.875rem] font-medium text-ink">
+            <p className="text-[0.875rem] font-medium [overflow-wrap:anywhere] text-ink">
               {account.name}
             </p>
-            <p className="truncate text-[0.8125rem] text-ink-soft">
+            <p className="text-[0.8125rem] [overflow-wrap:anywhere] text-ink-soft">
               {account.email}
             </p>
           </div>
@@ -168,7 +166,10 @@ export async function OrgSwitcher({
             )}
             <span className="flex-1 truncate">{tn("title")}</span>
             {unread > 0 ? (
-              <span className="text-[0.8125rem] text-ink tabular-nums">
+              <span
+                className="text-[0.8125rem] text-ink tabular-nums"
+                data-testid="unread-count"
+              >
                 {unread > 99 ? "99+" : unread}
               </span>
             ) : null}

@@ -50,13 +50,18 @@ describe("billets vendus par jour (graphique de la vue d'ensemble)", () => {
     const { container } = render(
       <SalesChart days={fortnight} locale="fr" labels={labels} />,
     );
-    const svg = screen.getByRole("img");
-    expect(svg.getAttribute("aria-label")).toBe(
+    const chart = screen.getByRole("img");
+    expect(chart.getAttribute("aria-label")).toBe(
       "Billets vendus par jour, du 9 au 22 décembre : 122 au total ; aujourd'hui, 13.",
     );
-    const texts = [...container.querySelectorAll("svg text")].map(
+    // les textes sont en HTML, à 12 px quelle que soit la largeur ; seules les barres s'étirent
+    const texts = [...container.querySelectorAll("[data-chart-label]")].map(
       (t) => t.textContent,
     );
+    expect(
+      container.querySelector("svg")!.getAttribute("preserveAspectRatio"),
+    ).toBe("none");
+    expect(container.querySelector("svg text")).toBeNull();
     // l'échelle (0, 5, 10, 15), les jours nommés (9, 11, …, 19 déc.), jamais le 21 sous « aujourd'hui »
     for (const v of ["0", "5", "10", "15", "9 déc.", "19 déc.", "13"])
       expect(texts).toContain(v);
@@ -99,9 +104,9 @@ describe("billets vendus par jour (graphique de la vue d'ensemble)", () => {
       "du 28 novembre au 4 décembre",
     );
     expect(container.querySelectorAll("svg path")).toHaveLength(4);
-    const last = [...container.querySelectorAll("svg text")].at(-1)!;
+    const last = [...container.querySelectorAll("[data-chart-label]")].at(-1)!;
     expect(last.textContent).toBe("aujourd'hui");
-    expect(last.getAttribute("text-anchor")).toBe("middle");
+    expect(last.getAttribute("data-anchor")).toBe("middle");
     expect(
       [...container.querySelectorAll("svg g title")].at(-1)!.textContent,
     ).toBe("0 billets le 4 décembre (aujourd'hui)");
