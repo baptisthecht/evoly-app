@@ -402,6 +402,7 @@ model Organization {
   referredByVenue     VenuePartner?         @relation("VenueReferrals", fields: [referredByVenueId], references: [id], onDelete: SetNull)
   referredByVenueAt   DateTime?
   brand               OrganizationBrand?
+  fonts               BrandFont[] // polices importées (RG-BRD-06)
   members             OrganizationMember[]
   roles               Role[]
   invitations         Invitation[]
@@ -496,10 +497,28 @@ model OrganizationBrand {
   bodyFont          String?
   buttonLabel       String? // texte du bouton d'achat (« Réserver », « Je participe »…)
   socialLinks       Json? // { website, instagram, facebook, tiktok, linkedin, youtube }
+  // personnalisation de la nouvelle charte (RG-BRD-04, @evoly/core appearance.ts) ; vide : Evoly
+  layout            String? // haut de la page de vente : color (en-tête de couleur), banner, poster, full
+  colorStyle        String? // style prêt : evoly, night, cobalt, yellow, wine, sky ; vide : Evoly ou les couleurs réglées
+  pageSections      Json? // [{ key, visible }] : ordre et sections montrées sous les billets
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/// Police importée par une organisation (RG-BRD-06) : WOFF2, OTF ou TTF, choisie par la clé custom:<id>
+model BrandFont {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String // nom montré dans les choix
+  fileUrl        String // fichier public, servi aux pages de vente et lu pour le nom de l'événement sur le billet PDF
+  format         String // woff2, otf, ttf (lu dans le fichier)
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
 enum Permission {
@@ -749,6 +768,13 @@ model Event {
   headingFont               String?
   bodyFont                  String?
   buttonLabel               String?
+  // personnalisation de la nouvelle charte (RG-BRD-04) : vide = le réglage de la marque
+  layout                    String?
+  colorStyle                String?
+  pageSections              Json?
+  posterImageUrl            String? // affiche, montrée en entier, sans recadrage
+  galleryImageUrls          String[]        @default([]) // photos en plus, 12 au plus
+  pageBackground            String? // derrière la page : none, photo (la photo de l'événement, floutée)
   subdomain                 String?         @unique // Pro : nuit-electrique.evoly.me
   publishedAt               DateTime?
   publishAt                 DateTime? // publication programmée : avant cette date, invisible ou annonce, et aucun achat

@@ -3,6 +3,27 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 23 décembre 2026 : personnalisation de la billetterie, côté serveur
+
+Maquette de l'application validée par le porteur (section « La personnalisation »). Choix faits la nuit du 23, sans
+question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
+
+- Les cinq polices prêtes sont servies aux pages et aux e-mails en WOFF (`public/fonts/brand`), deux fois plus légères
+  que les TTF de la maquette : les mêmes tables, compressées sans rien y changer (mêmes dessins, mêmes mesures dans
+  Chromium). Les TTF dessinent le nom de l'événement sur le billet PDF.
+- Une police importée (WOFF2, OTF ou TTF, que la maquette ne limite pas) : 2 Mo au plus et 10 par organisation, pour
+  que la page se charge vite ; elle est servie par `/api/public/fonts/<id>`, à l'adresse de la page qui l'utilise, la
+  politique de sécurité des pages n'autorisant que leurs propres polices. Son nom est celui de la police.
+- Les couleurs d'un événement vont ensemble dès qu'il a son propre style prêt (style, fond, boutons, en-tête, une
+  couleur vide restant « Automatique ») : la section « Couleurs » de la maquette se règle d'un bloc. Un événement réglé
+  avant, sans style prêt, garde son mélange couleur par couleur.
+- Texte du bouton : 24 signes, comme la maquette (40 avant) ; un texte plus long déjà enregistré est gardé tant qu'il
+  ne change pas.
+- Images d'un événement : 10 Mo au plus, comme la maquette, puis réduites à l'import (photo à 2 400 px, affiche dans
+  1 600 × 2 400 px, photos en plus à 2 000 px), dans leur format. La bannière et le plein écran sans photo, l'affiche
+  sans affiche donnent l'en-tête de couleur (la note « Sans affiche : l'en-tête de couleur » de la marque).
+- La copie d'un événement garde toute son apparence (avant, seulement ses deux couleurs).
+
 ## 22 décembre 2026 : billets PDF et pass Wallet dans la nouvelle charte
 
 Maquette validée par le porteur le 22 décembre (« Je valide », avec les réglages par défaut) :

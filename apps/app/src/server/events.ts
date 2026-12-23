@@ -588,6 +588,18 @@ export async function duplicateEvent(ctx: OrgContext, eventId: string) {
           faq: source.faq ?? undefined,
           primaryColor: source.primaryColor,
           accentColor: source.accentColor,
+          // la copie garde toute l'apparence de l'événement (RG-BRD-04)
+          backgroundColor: source.backgroundColor,
+          radius: source.radius,
+          headingFont: source.headingFont,
+          bodyFont: source.bodyFont,
+          buttonLabel: source.buttonLabel,
+          layout: source.layout,
+          colorStyle: source.colorStyle,
+          pageSections: source.pageSections ?? undefined,
+          posterImageUrl: source.posterImageUrl,
+          galleryImageUrls: source.galleryImageUrls,
+          pageBackground: source.pageBackground,
           createdById: ctx.user.id,
           ticketTypes: {
             create: source.ticketTypes.map((t) => ({

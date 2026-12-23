@@ -98,7 +98,7 @@ describe("marque : réseaux sociaux", () => {
 });
 
 describe("marque : thème", () => {
-  it("couleur, arrondi ou police inconnus refusés ; texte du bouton coupé à 40 caractères ; vide : rien d'imposé", () => {
+  it("couleur, arrondi ou police inconnus refusés ; texte du bouton coupé à 24 caractères (maquette de la personnalisation, 40 avant) ; vide : rien d'imposé", () => {
     expect(() => themeFields({ backgroundColor: "rose" })).toThrow(
       expect.objectContaining({ code: "BRAND_COLOR_INVALID" }),
     );
@@ -114,7 +114,7 @@ describe("marque : thème", () => {
     expect(
       themeFields({ buttonLabel: `  ${"Je prends ma place ".repeat(4)}` })
         .buttonLabel,
-    ).toHaveLength(40);
+    ).toHaveLength(24);
     expect(themeFields({})).toEqual({
       backgroundColor: null,
       radius: null,
