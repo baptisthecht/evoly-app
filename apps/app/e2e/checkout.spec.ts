@@ -44,7 +44,7 @@ test("achat gratuit : réservation, coordonnées, billets avec QR codes, e-mail,
 
   await page.waitForURL(/\/billets\/[A-Za-z0-9_-]{43}$/);
   await expect(
-    page.getByRole("heading", { name: "Vos billets" }),
+    page.getByRole("heading", { name: "C’est réservé" }),
   ).toBeVisible();
   await expect(
     page.getByRole("img", { name: /QR code du billet/ }),

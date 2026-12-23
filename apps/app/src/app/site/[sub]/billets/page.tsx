@@ -26,11 +26,12 @@ export default async function LookupPage({
   const t = await getTranslations("orders");
   return (
     <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-xl gap-6 px-5 pt-6 pb-16 sm:px-8">
-        <h1 className="font-display text-[clamp(2rem,6vw,3rem)] leading-[0.95] tracking-[-0.05em]">
-          {t("lookupTitle")}
-        </h1>
-        <p className="text-ink-muted">{t("lookupIntro")}</p>
+      {/* maquette « Retrouver mes billets » : le titre et son explication, le champ, puis le bouton, 32 px entre chacun */}
+      <div className="mx-auto grid max-w-[30rem] gap-8 px-5 pt-10 pb-16">
+        <header className="grid gap-2">
+          <h1 className="pub-screen">{t("lookupTitle")}</h1>
+          <p className="text-ink-muted">{t("lookupIntro")}</p>
+        </header>
         <LookupForm sub={sub} />
       </div>
     </PublicShell>

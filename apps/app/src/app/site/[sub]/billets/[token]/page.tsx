@@ -1,5 +1,6 @@
-import { formatDate, formatMoney, formatTime, type Locale } from "@evoly/i18n";
+import { formatEventWhen, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { ShareFriendLink } from "@/components/public/ShareFriendLink";
 import { friendCodeFor } from "@/server/seating";
 import { organizationPublicUrl } from "@/server/urls";
@@ -34,6 +35,13 @@ import { getPublicOrganization } from "@/server/publicEvents";
 import { withEventTheme } from "@/server/brand";
 import { siteGate } from "@/server/siteGuard";
 import { NotifyOpener } from "@/components/public/NotifyOpener";
+import {
+  TicketCarousel,
+  type TicketWallet,
+} from "@/components/public/TicketCarousel";
+import { Picto, type PictoName } from "@/components/ui/Picto";
+import { cn } from "@/components/ui/cn";
+import { groupCode, holderName } from "@/server/ticketDesign/model";
 
 export const dynamic = "force-dynamic";
 
@@ -213,70 +221,243 @@ export default async function BuyerTicketsPage({
     !!order.holdExpiresAt &&
     order.holdExpiresAt > new Date();
 
+  const paid = order.status === "PAID" || order.status === "PARTIALLY_REFUNDED";
+  const listed = (ticketId: string) =>
+    openListings.some((l) => l.ticketId === ticketId);
+  // la date et le lieu sur chaque billet, écrits comme sur la page de vente
+  const when = formatEventWhen(e.startsAt, e.timezone, locale);
+  // US-POST-03 : les liens Wallet de chaque billet encore valable (le carrousel montre ceux du billet affiché)
+  const walletLinks: TicketWallet[] = order.tickets.map((tk) =>
+    (wallet.apple || wallet.google) &&
+    tk.status !== "REFUNDED" &&
+    tk.status !== "VOID" &&
+    !listed(tk.id)
+      ? {
+          apple: wallet.apple
+            ? `/billets/${token}/wallet/${tk.id}/apple`
+            : null,
+          google: wallet.google
+            ? `/billets/${token}/wallet/${tk.id}/google`
+            : null,
+        }
+      : null,
+  );
+  // une commande non payée : son titre, sa pastille d'état et, après un refus, le bouton pour réessayer
+  const retry = mollieFailed && holdActive;
+  const state: [PictoName, string] = retry
+    ? ["s-ko", "var(--danger)"]
+    : order.status === "PENDING"
+      ? holdActive
+        ? ["s-info", "var(--evoly-info)"]
+        : ["s-warn", "var(--warning)"]
+      : e.status === "CANCELLED"
+        ? ["s-warn", "var(--warning)"]
+        : ["s-info", "var(--evoly-info)"];
+  const qrBox =
+    "w-full max-w-[12rem] rounded-[var(--r-lg)] bg-blanc p-3 [corner-shape:var(--corner)] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full";
+  const icon = (name: PictoName, color: string, size = "size-6") => (
+    <span
+      aria-hidden="true"
+      className="flex shrink-0"
+      style={{ "--state-c": color } as CSSProperties}
+    >
+      <Picto name={name} className={size} />
+    </span>
+  );
+
   return (
     <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-3xl gap-8 px-5 pt-4 pb-16 sm:px-8">
+      <div className="mx-auto grid max-w-[30rem] gap-6 px-5 pt-6 pb-10">
         <NotifyOpener
           tickets={order.tickets.length}
           amountMinor={order.totalMinor + order.serviceFeeMinor}
           currency={order.currency}
         />
-        {order.status === "PAID" || order.status === "PARTIALLY_REFUNDED" ? (
+        {paid ? (
           <>
             <header className="grid gap-2">
-              <p className="font-label text-sm font-bold text-ink-muted">
-                {t("reference", { reference: order.reference })}
-              </p>
-              <h1 className="font-display text-[clamp(2rem,6vw,3rem)] leading-[0.95] tracking-[-0.05em]">
-                {t("ticketsTitle")}
+              <h1 className="pub-screen flex items-start gap-2 [&>span]:mt-1">
+                {icon("s-ok", "var(--positive)")}
+                {t("reservedTitle")}
               </h1>
-              <p className="text-ink-muted">
-                {t("ticketsIntro", { count: order.tickets.length })}
+              <p className="text-ink-muted [overflow-wrap:anywhere]">
+                {t("sentTo", {
+                  count: order.tickets.length,
+                  email: order.buyerEmail,
+                })}
               </p>
             </header>
-            <section
-              className="grid gap-1 rounded-lg bg-surface-sunken p-5"
-              aria-label={e.title}
+            <TicketCarousel
+              label={t("ticketsTitle")}
+              wallet={walletLinks}
+              badges={badges}
+              actions={
+                <>
+                  {e.locationType !== "PHYSICAL" && e.onlineUrl ? (
+                    <a
+                      href={e.onlineUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonClass("primary", "md", "w-full")}
+                    >
+                      {t("joinOnline")}
+                    </a>
+                  ) : null}
+                  <a
+                    href={`/billets/${token}/billets.pdf`}
+                    className={buttonClass("secondary", "md", "w-full")}
+                  >
+                    {t("downloadPdf")}
+                  </a>
+                  <a
+                    href={`/billets/${token}/calendrier.ics`}
+                    className={buttonClass("secondary", "md", "w-full")}
+                  >
+                    {t("addToCalendar")}
+                  </a>
+                </>
+              }
             >
-              <p className="font-display text-xl tracking-[-0.03em]">
-                {e.title}
-              </p>
-              <p>
-                {formatDate(e.startsAt, e.timezone, locale)} ·{" "}
-                {formatTime(e.startsAt, e.timezone, locale)}
-              </p>
-              {place ? <p className="text-ink-muted">{place}</p> : null}
-              {e.locationType !== "PHYSICAL" && e.onlineUrl ? (
-                <a
-                  href={e.onlineUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 font-semibold underline underline-offset-4"
-                >
-                  {t("joinOnline")}
-                </a>
-              ) : null}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <a
-                  href={`/billets/${token}/calendrier.ics`}
-                  className={buttonClass("secondary", "sm")}
-                >
-                  {t("addToCalendar")}
-                </a>
-                <a
-                  href={`/billets/${token}/billets.pdf`}
-                  className={buttonClass("secondary", "sm")}
-                >
-                  {t("downloadPdf")}
-                </a>
-              </div>
-            </section>
+              <ol className="flex gap-4">
+                {order.tickets.map((tk, i) => {
+                  const editable =
+                    e.allowHolderChange &&
+                    e.startsAt > new Date() &&
+                    tk.status === "VALID" &&
+                    !listed(tk.id);
+                  const holder = holderName(
+                    tk.holderFirstName,
+                    tk.holderLastName,
+                  );
+                  // sans QR code : billet remboursé, revendu, annulé ou en revente
+                  const blocked =
+                    tk.status === "REFUNDED"
+                      ? t("ticketStatus_REFUNDED")
+                      : tk.status === "VOID"
+                        ? t(
+                            tk.voidReason === "RESOLD"
+                              ? "ticketResold"
+                              : "ticketStatus_VOID",
+                          )
+                        : listed(tk.id)
+                          ? t("qrHiddenWhileListed")
+                          : null;
+                  return (
+                    <li
+                      key={tk.id}
+                      className="grid w-full shrink-0 snap-start content-start rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken [corner-shape:var(--corner)]"
+                    >
+                      <div className="grid gap-1 px-6 pt-6 pb-4">
+                        <p className="text-sm text-ink-muted">
+                          {t("ticketOf", {
+                            index: i + 1,
+                            count: order.tickets.length,
+                          })}
+                          {" · "}
+                          {tk.ticketType.name}
+                        </p>
+                        <p className="pub-h">{e.title}</p>
+                        <p className="text-sm text-ink-muted">
+                          {place ? `${when} · ${place}` : when}
+                        </p>
+                        {tk.tableLabel ? (
+                          <p className="text-sm font-medium">{tk.tableLabel}</p>
+                        ) : null}
+                        {tk.seat ? (
+                          <p className="text-sm font-medium" data-testid="seat">
+                            {t("seat", {
+                              row: tk.seat.row.name,
+                              seat: tk.seat.label,
+                            })}
+                          </p>
+                        ) : null}
+                      </div>
+                      <div aria-hidden="true" className="pub-ticket-cut" />
+                      <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-4 px-6 pt-4 pb-6 text-center">
+                        {blocked ? (
+                          <p
+                            className={cn(
+                              "w-full rounded-[var(--r-lg)] bg-surface px-4 py-6 text-sm [corner-shape:var(--corner)]",
+                              tk.status !== "VALID" && "font-medium",
+                            )}
+                          >
+                            {blocked}
+                          </p>
+                        ) : (
+                          <div
+                            className={qrBox}
+                            role="img"
+                            aria-label={t("qrLabel", { code: tk.shortCode })}
+                            dangerouslySetInnerHTML={{ __html: qrs[i]! }}
+                          />
+                        )}
+                        {holder || !blocked ? (
+                          <div className="grid justify-items-center gap-0.5">
+                            {holder ? (
+                              <p className="font-medium">{holder}</p>
+                            ) : null}
+                            {blocked ? null : (
+                              <p className="text-sm text-ink-muted tabular-nums">
+                                {groupCode(tk.shortCode)}
+                              </p>
+                            )}
+                          </div>
+                        ) : null}
+                        {editable ? (
+                          <HolderEditor
+                            token={token}
+                            ticketId={tk.id}
+                            firstName={tk.holderFirstName ?? ""}
+                            lastName={tk.holderLastName ?? ""}
+                            showName={false}
+                          />
+                        ) : null}
+                        {tk.status === "CHECKED_IN" ? (
+                          <p className="flex items-center gap-1.5 text-sm font-medium">
+                            {icon("s-warn", "var(--warning)", "size-4")}
+                            {t("ticketStatus_CHECKED_IN")}
+                          </p>
+                        ) : null}
+                        {tk.status === "VALID" && quotes.get(tk.id) ? (
+                          <ResaleControl
+                            token={token}
+                            ticketId={tk.id}
+                            currency={order.currency}
+                            faceValueMinor={tk.faceValueMinor}
+                            terms={quotes.get(tk.id)!.terms}
+                            serviceTerms={quotes.get(tk.id)!.serviceTerms}
+                            sellerPaidOnline={!!order.molliePaymentId}
+                            canResell={quotes.get(tk.id)!.blockers.length === 0}
+                            listing={(() => {
+                              const l = openListings.find(
+                                (x) => x.ticketId === tk.id,
+                              );
+                              return l
+                                ? {
+                                    id: l.id,
+                                    status: l.status,
+                                    priceMinor: l.priceMinor,
+                                    url: resaleShortUrl(l.linkCode),
+                                  }
+                                : null;
+                            })()}
+                          />
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </TicketCarousel>
+            <p className="text-center text-sm text-ink-muted">
+              {t("showAtEntrance")}
+            </p>
             {order.options.length ? (
               <section
-                className="grid gap-2 rounded-lg bg-surface-sunken p-5"
+                className="grid gap-2 rounded-[var(--r-lg)] bg-surface-sunken p-4 [corner-shape:var(--corner)]"
                 aria-label={t("optionsTitle")}
               >
-                <h2 className="font-semibold">{t("optionsTitle")}</h2>
+                <h2 className="pub-h">{t("optionsTitle")}</h2>
                 <p className="text-sm text-ink-muted">{t("optionsHint")}</p>
                 <ul className="grid gap-1 text-sm">
                   {order.options.map((o) => (
@@ -298,194 +479,31 @@ export default async function BuyerTicketsPage({
                   ))}
                 </ul>
                 {passQr ? (
-                  <div className="grid justify-items-center gap-2 pt-2">
-                    <p className="text-sm font-semibold">{t("optionsPass")}</p>
+                  <div className="grid justify-items-center gap-2 pt-2 text-center">
+                    <p className="text-sm font-medium">{t("optionsPass")}</p>
                     <div
-                      className="w-full max-w-[15rem] rounded-md bg-blanc p-2 [&_svg]:h-auto [&_svg]:w-full"
+                      className={qrBox}
                       role="img"
                       aria-label={t("qrLabel", {
                         code: order.optionsShortCode ?? "",
                       })}
                       dangerouslySetInnerHTML={{ __html: passQr }}
                     />
-                    <p className="font-mono text-lg tracking-[0.2em]">
-                      {order.optionsShortCode}
+                    <p className="text-sm text-ink-muted tabular-nums">
+                      {groupCode(order.optionsShortCode ?? "")}
                     </p>
                   </div>
                 ) : null}
               </section>
             ) : null}
-            <ol className="grid gap-4 sm:grid-cols-2">
-              {order.tickets.map((tk, i) => (
-                <li
-                  key={tk.id}
-                  className="grid min-w-0 justify-items-center gap-3 rounded-[var(--r-panel)] bg-surface-raised p-5 text-center shadow-md ring-1 ring-line [&>*]:max-w-full"
-                >
-                  <p className="font-label text-xs font-bold text-ink-muted">
-                    {t("ticketOf", {
-                      index: i + 1,
-                      count: order.tickets.length,
-                    })}
-                  </p>
-                  <p className="font-display text-lg tracking-[-0.03em]">
-                    {tk.ticketType.name}
-                  </p>
-                  {tk.tableLabel ? (
-                    <p className="text-sm font-semibold">{tk.tableLabel}</p>
-                  ) : null}
-                  {tk.seat ? (
-                    <p className="text-sm font-semibold" data-testid="seat">
-                      {t("seat", {
-                        row: tk.seat.row.name,
-                        seat: tk.seat.label,
-                      })}
-                    </p>
-                  ) : null}
-                  {(() => {
-                    const listing = openListings.find(
-                      (l) => l.ticketId === tk.id,
-                    );
-                    if (tk.status === "REFUNDED")
-                      return (
-                        <p className="rounded-md bg-surface-sunken px-4 py-6 text-sm font-semibold">
-                          {t("ticketStatus_REFUNDED")}
-                        </p>
-                      );
-                    if (tk.status === "VOID")
-                      return (
-                        <p className="rounded-md bg-surface-sunken px-4 py-6 text-sm font-semibold">
-                          {t(
-                            tk.voidReason === "RESOLD"
-                              ? "ticketResold"
-                              : "ticketStatus_VOID",
-                          )}
-                        </p>
-                      );
-                    if (listing)
-                      return (
-                        <p className="rounded-md bg-surface-sunken px-4 py-6 text-sm">
-                          {t("qrHiddenWhileListed")}
-                        </p>
-                      );
-                    return (
-                      <>
-                        <div
-                          className="w-full max-w-[15rem] rounded-md bg-blanc p-2 [&_svg]:h-auto [&_svg]:w-full"
-                          role="img"
-                          aria-label={t("qrLabel", { code: tk.shortCode })}
-                          dangerouslySetInnerHTML={{ __html: qrs[i]! }}
-                        />
-                        <p className="font-mono text-lg tracking-[0.2em]">
-                          {tk.shortCode}
-                        </p>
-                        {/* US-POST-03 : ajout au portefeuille du téléphone (si Evoly est configuré pour Apple ou Google) */}
-                        {wallet.apple || wallet.google ? (
-                          <div className="flex flex-wrap justify-center gap-2">
-                            {wallet.apple ? (
-                              <a
-                                href={`/billets/${token}/wallet/${tk.id}/apple`}
-                                className={
-                                  badges.apple
-                                    ? "inline-flex"
-                                    : "inline-flex h-11 items-center rounded-lg bg-noir px-4 text-sm font-semibold text-blanc"
-                                }
-                              >
-                                {badges.apple ? (
-                                  <img
-                                    src={badges.apple}
-                                    alt={t("addToAppleWallet")}
-                                    className="h-11 w-auto"
-                                  />
-                                ) : (
-                                  t("addToAppleWallet")
-                                )}
-                              </a>
-                            ) : null}
-                            {wallet.google ? (
-                              <a
-                                href={`/billets/${token}/wallet/${tk.id}/google`}
-                                rel="noreferrer"
-                                className={
-                                  badges.google
-                                    ? "inline-flex"
-                                    : "inline-flex h-11 items-center rounded-lg bg-noir px-4 text-sm font-semibold text-blanc"
-                                }
-                              >
-                                {badges.google ? (
-                                  <img
-                                    src={badges.google}
-                                    alt={t("addToGoogleWallet")}
-                                    className="h-11 w-auto"
-                                  />
-                                ) : (
-                                  t("addToGoogleWallet")
-                                )}
-                              </a>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </>
-                    );
-                  })()}
-                  {e.allowHolderChange &&
-                  e.startsAt > new Date() &&
-                  tk.status === "VALID" &&
-                  !openListings.some((l) => l.ticketId === tk.id) ? (
-                    <HolderEditor
-                      token={token}
-                      ticketId={tk.id}
-                      firstName={tk.holderFirstName ?? ""}
-                      lastName={tk.holderLastName ?? ""}
-                    />
-                  ) : tk.holderFirstName ? (
-                    <p className="text-sm">
-                      {`${tk.holderFirstName} ${tk.holderLastName ?? ""}`.trim()}
-                    </p>
-                  ) : null}
-                  {tk.status === "CHECKED_IN" ? (
-                    <p className="text-sm font-semibold text-warning">
-                      {t("ticketStatus_CHECKED_IN")}
-                    </p>
-                  ) : null}
-                  {tk.status === "VALID" && quotes.get(tk.id) ? (
-                    <ResaleControl
-                      token={token}
-                      ticketId={tk.id}
-                      currency={order.currency}
-                      faceValueMinor={tk.faceValueMinor}
-                      terms={quotes.get(tk.id)!.terms}
-                      serviceTerms={quotes.get(tk.id)!.serviceTerms}
-                      sellerPaidOnline={!!order.molliePaymentId}
-                      canResell={quotes.get(tk.id)!.blockers.length === 0}
-                      listing={(() => {
-                        const l = openListings.find(
-                          (x) => x.ticketId === tk.id,
-                        );
-                        return l
-                          ? {
-                              id: l.id,
-                              status: l.status,
-                              priceMinor: l.priceMinor,
-                              url: resaleShortUrl(l.linkCode),
-                            }
-                          : null;
-                      })()}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-            <p className="text-center text-sm text-ink-muted">
-              {t("showAtEntrance")}
-            </p>
             {refundsList.length > 0 ? (
               <ul className="grid gap-2">
                 {refundsList.map((r) => (
                   <li
                     key={r.id}
-                    className="rounded-md bg-surface-sunken px-4 py-3 text-sm"
+                    className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3 text-sm [corner-shape:var(--corner)]"
                   >
-                    <p className="font-semibold">
+                    <p className="font-medium">
                       {t(`refundState_${r.status}`, { count: r.items.length })}
                     </p>
                     {r.responseMessage ? (
@@ -526,6 +544,7 @@ export default async function BuyerTicketsPage({
               <ShareFriendLink url={friendUrl} eventTitle={e.title} />
             ) : null}
             <div className="grid gap-1 text-center text-sm text-ink-muted">
+              <p>{t("reference", { reference: order.reference })}</p>
               {feeReceipt ? (
                 <p>
                   {t("paidBreakdown", {
@@ -560,66 +579,79 @@ export default async function BuyerTicketsPage({
             </div>
           </>
         ) : (
-          <section
-            className="grid gap-4 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line"
-            aria-live="polite"
-          >
-            <h1 className="font-display text-2xl tracking-[-0.03em]">
-              {t(
-                order.status === "PENDING"
-                  ? confirming
-                    ? "confirmingTitle"
-                    : mollieFailed && holdActive
-                      ? "paymentFailedTitle"
-                      : holdActive
-                        ? "heldTitle"
-                        : "expiredTitle"
-                  : e.status === "CANCELLED"
-                    ? "status_EVENT_CANCELLED"
-                    : `status_${order.status}`,
-              )}
-            </h1>
-            <p className="text-ink-muted">
-              {t(
-                order.status === "PENDING"
-                  ? confirming
-                    ? "confirmingBody"
-                    : mollieFailed && holdActive
-                      ? "paymentFailedBody"
-                      : holdActive
-                        ? "heldBody"
-                        : "expiredBody"
-                  : e.status === "CANCELLED"
-                    ? "statusBody_EVENT_CANCELLED"
-                    : `statusBody_${order.status}`,
-              )}
-            </p>
+          <section className="grid gap-6" aria-live="polite">
+            <div className="grid gap-2">
+              <h1 className="pub-screen flex items-start gap-2 [&>span]:mt-1">
+                {confirming ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-6 shrink-0 rounded-full border-[2.5px] border-current border-r-transparent motion-safe:animate-spin"
+                  />
+                ) : (
+                  icon(state[0], state[1])
+                )}
+                {t(
+                  order.status === "PENDING"
+                    ? confirming
+                      ? "confirmingTitle"
+                      : retry
+                        ? "paymentFailedTitle"
+                        : holdActive
+                          ? "heldTitle"
+                          : "expiredTitle"
+                    : e.status === "CANCELLED"
+                      ? "status_EVENT_CANCELLED"
+                      : `status_${order.status}`,
+                )}
+              </h1>
+              <p className="text-ink-muted">
+                {t(
+                  order.status === "PENDING"
+                    ? confirming
+                      ? "confirmingBody"
+                      : retry
+                        ? "paymentFailedBody"
+                        : holdActive
+                          ? "heldBody"
+                          : "expiredBody"
+                    : e.status === "CANCELLED"
+                      ? "statusBody_EVENT_CANCELLED"
+                      : `statusBody_${order.status}`,
+                )}
+              </p>
+            </div>
             {confirming ? <AutoRefresh /> : null}
-            {mollieFailed && holdActive ? (
+            <div className="grid gap-3">
+              {retry ? (
+                <Link
+                  href={`/payer/${token}`}
+                  className={buttonClass("primary", "lg", "w-full")}
+                >
+                  {t("paymentRetry")}
+                </Link>
+              ) : null}
               <Link
-                href={`/payer/${token}`}
-                className={buttonClass("primary", "lg", "justify-self-start")}
+                href={eventHref}
+                className={buttonClass(
+                  retry ? "secondary" : "primary",
+                  "lg",
+                  "w-full",
+                )}
               >
-                {t("paymentRetry")}
+                {t("backToEvent")}
               </Link>
-            ) : null}
-            <Link
-              href={eventHref}
-              className={buttonClass("dark", "lg", "justify-self-start")}
-            >
-              {t("backToEvent")}
-            </Link>
+            </div>
           </section>
         )}
+        <p className="text-center text-sm">
+          <a
+            href={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/mon-espace`}
+            className="pub-link font-medium"
+          >
+            {t("allMyTickets")}
+          </a>
+        </p>
       </div>
-      <p className="mx-auto mt-6 max-w-xl px-5 text-center text-sm">
-        <a
-          href={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/mon-espace`}
-          className="font-semibold underline underline-offset-4"
-        >
-          {t("allMyTickets")}
-        </a>
-      </p>
     </PublicShell>
   );
 }

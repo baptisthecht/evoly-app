@@ -32,6 +32,23 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : la page des billets et « Retrouver mes billets », écarts avec la maquette
+
+Comparées à la maquette (cadres « Billet » et « Retrouver mes billets ») à 390 px : « C’est réservé » et sa pastille,
+l'adresse où les billets sont partis, un billet à la fois (l'événement, sa date et son lieu en haut, une découpe à
+encoches, le QR code, le titulaire et le code), les flèches et « Billet 1 sur 2 », puis « Ajouter à Apple Wallet »
+pour le billet affiché et « Télécharger le PDF ». Écarts :
+
+- L'en-tête et le pied de l'organisation restent, comme sur ses autres pages.
+- Gardés sur le billet : « Ajouter un titulaire » (ou « Modifier le titulaire ») et « Revendre ce billet » ; sous
+  les boutons, « Ajouter au calendrier » (et « Rejoindre en ligne » pour un événement en ligne).
+- Gardés en bas, en petit : « Un QR code par personne », le remboursement, la référence de la commande et le total
+  payé, puis « Tous mes billets Evoly ».
+- Les badges officiels d'Apple et de Google remplacent les boutons Wallet s'ils sont déposés dans `public/wallet`.
+- Une commande non payée (paiement refusé, en cours de confirmation, réservation expirée) garde le même titre d'écran
+  avec la pastille de son état, puis « Réessayer le paiement » ou « Retour à l'événement ».
+- Sur ordinateur (sans maquette), la même colonne, centrée.
+
 ## 23 décembre 2026 : l'étape de paiement, écarts avec la maquette
 
 Comparée à la maquette (cadres « Paiement en cours » et « Paiement refusé ») à 390 px : au téléphone, une étape à

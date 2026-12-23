@@ -64,7 +64,7 @@ export function RefundRequest({
         <p className="text-sm text-ink-muted">{policyText}</p>
         <button
           type="button"
-          className="text-sm font-semibold underline underline-offset-4"
+          className="pub-link text-sm font-medium"
           onClick={() => setOpen(true)}
         >
           {t("refundRequest")}
@@ -76,7 +76,7 @@ export function RefundRequest({
       className="grid gap-4 rounded-[var(--r-panel)] bg-surface-raised p-5 ring-1 ring-line"
       aria-labelledby="refund-title"
     >
-      <h2 id="refund-title" className="font-display text-xl tracking-[-0.03em]">
+      <h2 id="refund-title" className="pub-h">
         {t("refundRequest")}
       </h2>
       <p className="text-sm">
@@ -87,9 +87,7 @@ export function RefundRequest({
             : t("refundReviewed")}
       </p>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-semibold">
-          {t("refundWhich")}
-        </legend>
+        <legend className="mb-1 text-sm font-medium">{t("refundWhich")}</legend>
         {tickets.map((tk) => (
           <label key={tk.id} className="flex items-center gap-3 text-sm">
             <input
@@ -110,7 +108,7 @@ export function RefundRequest({
       </fieldset>
       {selected.length > 0 && gross > 0 ? (
         <p className="grid gap-0.5 text-sm" aria-live="polite">
-          <span className="font-semibold">
+          <span className="font-medium">
             {t("refundAmount", { amount: money(gross - withheld) })}
           </span>
           {withheld > 0 ? (
@@ -120,7 +118,7 @@ export function RefundRequest({
           ) : null}
         </p>
       ) : null}
-      <label className="grid gap-1 text-sm font-semibold">
+      <label className="grid gap-1 text-sm font-medium">
         {t("refundMessage")}
         <textarea
           value={message}

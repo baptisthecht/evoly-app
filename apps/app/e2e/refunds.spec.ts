@@ -60,7 +60,7 @@ test("commandes : recherche, détail, renvoi des billets, correction de l'e-mail
   );
   await page.goto(link);
   await expect(
-    page.getByRole("heading", { name: "Vos billets" }),
+    page.getByRole("heading", { name: "C’est réservé" }),
   ).toBeVisible();
 });
 

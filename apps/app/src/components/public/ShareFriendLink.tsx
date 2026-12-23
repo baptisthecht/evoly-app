@@ -16,9 +16,9 @@ export function ShareFriendLink({
   return (
     <section
       aria-labelledby="friends-title"
-      className="grid gap-3 rounded-lg bg-surface-sunken p-5"
+      className="grid gap-3 rounded-[var(--r-lg)] bg-surface-sunken p-4 [corner-shape:var(--corner)]"
     >
-      <h2 id="friends-title" className="font-display text-lg">
+      <h2 id="friends-title" className="pub-h">
         {t("friendsTitle")}
       </h2>
       <p className="text-sm">{t("friendsBody")}</p>
@@ -35,7 +35,7 @@ export function ShareFriendLink({
         />
         <button
           type="button"
-          className="min-h-11 rounded-full bg-surface-inverse px-4 text-sm font-semibold text-ink-inverse"
+          className="min-h-[var(--btn-h-md)] rounded-[var(--btn-r-md)] bg-[var(--btn-primary-bg,var(--surface-inverse))] px-4 text-sm font-medium text-[var(--btn-primary-ink,var(--ink-inverse))]"
           onClick={async () => {
             if (navigator.share) {
               try {
@@ -53,7 +53,7 @@ export function ShareFriendLink({
         </button>
       </div>
       {copied ? (
-        <p role="status" className="text-sm font-semibold">
+        <p role="status" className="text-sm font-medium">
           {t("friendsCopied")}
         </p>
       ) : null}

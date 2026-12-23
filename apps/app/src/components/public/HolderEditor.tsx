@@ -13,11 +13,14 @@ export function HolderEditor({
   ticketId,
   firstName,
   lastName,
+  showName = true,
 }: {
   token: string;
   ticketId: string;
   firstName: string;
   lastName: string;
+  /** false : la page affiche déjà le nom (billet de la maquette « C'est réservé »), seul le bouton reste */
+  showName?: boolean;
 }) {
   const t = useTranslations("orders");
   const router = useRouter();
@@ -29,10 +32,10 @@ export function HolderEditor({
   if (!editing)
     return (
       <div className="grid justify-items-center gap-1 text-sm">
-        {name ? <p>{name}</p> : null}
+        {showName && name ? <p className="font-medium">{name}</p> : null}
         <button
           type="button"
-          className="font-semibold underline underline-offset-4"
+          className="pub-link font-medium"
           onClick={() => setEditing(true)}
         >
           {name ? t("changeHolder") : t("addHolder")}

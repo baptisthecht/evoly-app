@@ -64,8 +64,8 @@ export function ResaleControl({
 
   if (listing) {
     return (
-      <div className="grid w-full min-w-0 gap-2 rounded-md bg-surface-accent p-3 text-left text-sm">
-        <p className="font-semibold">
+      <div className="grid w-full min-w-0 gap-2 rounded-[var(--r-lg)] bg-surface p-3 text-left text-sm [corner-shape:var(--corner)]">
+        <p className="font-medium">
           {listing.priceMinor === 0
             ? t("listedFree")
             : t("listedAt", { price: money(listing.priceMinor) })}
@@ -77,7 +77,7 @@ export function ResaleControl({
         )}
         <div className="flex w-full min-w-0 items-center gap-2">
           <span
-            className="min-w-0 flex-1 truncate rounded-md bg-surface-raised px-2 py-1.5 font-mono text-xs"
+            className="min-w-0 flex-1 truncate rounded-[var(--r-md)] bg-surface-sunken px-2 py-1.5 font-mono text-xs"
             data-testid="resale-url"
           >
             {listing.url}
@@ -88,7 +88,7 @@ export function ResaleControl({
           <button
             type="button"
             disabled={busy}
-            className="justify-self-start font-semibold underline underline-offset-4"
+            className="pub-link justify-self-start font-medium"
             onClick={async () => {
               setBusy(true);
               const res = await withdrawListingAction(token, listing.id);
@@ -113,7 +113,7 @@ export function ResaleControl({
     return (
       <button
         type="button"
-        className="text-sm font-semibold underline underline-offset-4"
+        className="pub-link text-sm font-medium"
         onClick={() => setOpen(true)}
       >
         {t("resell")}
@@ -134,8 +134,8 @@ export function ResaleControl({
         )
       : null;
   return (
-    <div className="grid w-full min-w-0 gap-3 rounded-md bg-surface-sunken p-3 text-left text-sm">
-      <label className="grid gap-1 font-semibold">
+    <div className="grid w-full min-w-0 gap-3 rounded-[var(--r-lg)] bg-surface p-3 text-left text-sm [corner-shape:var(--corner)]">
+      <label className="grid gap-1 font-medium">
         {t("priceLabel", { max: money(faceValueMinor) })}
         <Input
           inputMode="decimal"

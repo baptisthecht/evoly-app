@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { lookupTicketsAction } from "@/app/site/[sub]/[eventSlug]/actions";
 import { Button } from "../ui/Button";
 import { Field, Input } from "../ui/Field";
+import { Picto } from "../ui/Picto";
 import { useHydrated } from "../useHydrated";
 
 export function LookupForm({ sub }: { sub: string }) {
@@ -18,14 +19,21 @@ export function LookupForm({ sub }: { sub: string }) {
     return (
       <p
         role="status"
-        className="rounded-md bg-success-soft px-4 py-3 text-success"
+        className="flex items-start gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45] [corner-shape:var(--corner)]"
       >
+        <span
+          aria-hidden="true"
+          className="mt-px flex shrink-0"
+          style={{ "--state-c": "var(--positive)" } as CSSProperties}
+        >
+          <Picto name="s-ok" className="size-5" />
+        </span>
         {t("lookupSent")}
       </p>
     );
   return (
     <form
-      className="grid gap-4"
+      className="grid gap-8"
       onSubmit={async (e) => {
         e.preventDefault();
         // adresse lue dans le champ, jamais dans un état de React : saisie ou remplie automatiquement avant que la page
@@ -55,9 +63,8 @@ export function LookupForm({ sub }: { sub: string }) {
       <Button
         type="submit"
         size="lg"
-        variant="dark"
         disabled={busy || !ready}
-        className="w-full sm:w-auto sm:justify-self-start"
+        className="w-full"
       >
         {t("lookupSubmit")}
       </Button>

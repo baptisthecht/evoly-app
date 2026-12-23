@@ -35,6 +35,20 @@
   letter-spacing: var(--head-tracking, -0.02em);
 }
 
+/* Le titre d'un écran (maquette « .h-screen » : « C'est réservé », « Retrouver mes billets ») : 28 px en graisse 400 ;
+   une police de l'organisateur garde sa graisse et son interlettrage */
+.pub-screen {
+  font-family: var(--type-headline);
+  font-size: max(1.75rem, 28px);
+  line-height: 1.15;
+  font-weight: var(--head-weight, 400);
+  letter-spacing: var(--head-tracking, -0.01em);
+}
+.pub-page[data-head="big-shoulders"] .pub-screen {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
 /* Le titre de l'en-tête : 52 px au téléphone (42 px sous 360 px de large), 64 px sur ordinateur */
 .pub-cover-title {
   font-size: 3.25rem;
@@ -222,5 +236,25 @@
 
 /* Étape « Vos coordonnées » (maquette) : elle a son titre et son retour ; celui du bloc des billets s'efface */
 #billets:has(.pub-checkout) > #tickets-title {
+  display: none;
+}
+
+/* Le billet (maquette « C'est réservé ») : la découpe entre l'événement et le QR code, deux encoches de la couleur de la
+   page et un filet */
+.pub-ticket-cut {
+  position: relative;
+  height: 1.5rem;
+  margin-inline: -1px;
+  background:
+    radial-gradient(circle at 0 50%, var(--surface) 12px, transparent 12.5px),
+    radial-gradient(circle at 100% 50%, var(--surface) 12px, transparent 12.5px);
+}
+.pub-ticket-cut::after {
+  content: "";
+  position: absolute;
+  inset: 0.75rem 1.25rem auto;
+  border-top: 1px solid var(--line-strong);
+}
+.pub-tickets::-webkit-scrollbar {
   display: none;
 }
