@@ -2,37 +2,41 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import { requestLinkAction } from "./actions";
 
+/** Maquette UIUX/appli-charte, « Mes billets » : l'adresse, puis le bouton pleine largeur (actif une fois la page prête). */
 export function LinkForm() {
   const t = useTranslations("participant");
+  const hydrated = useHydrated();
   const [sent, action, pending] = useActionState(requestLinkAction, false);
   if (sent)
     return (
       <p
-        className="rounded-md bg-success-soft px-4 py-3 text-sm font-semibold text-success"
+        className="rounded-[var(--r-md)] bg-success-soft px-4 py-3 text-sm font-medium text-success"
         role="status"
       >
         {t("sent")}
       </p>
     );
   return (
-    <form action={action} className="grid gap-3">
-      <label className="grid gap-1.5 text-sm font-semibold">
-        {t("email")}
-        <input
+    <form action={action} className="grid gap-8">
+      <Field label={t("email")} htmlFor="mb-mail">
+        <Input
+          id="mb-mail"
           name="email"
           type="email"
           inputMode="email"
           autoComplete="email"
           required
-          className="h-12 rounded-xl bg-surface px-4 shadow-[inset_0_0_0_1.5px_var(--line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
         />
-      </label>
+      </Field>
       <button
         type="submit"
-        disabled={pending}
-        className="h-12 rounded-full bg-surface-inverse font-semibold text-ink-inverse"
+        disabled={pending || !hydrated}
+        className={buttonClass("primary", "lg", "w-full")}
       >
         {t("send")}
       </button>

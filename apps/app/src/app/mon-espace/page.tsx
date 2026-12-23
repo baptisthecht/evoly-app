@@ -1,7 +1,10 @@
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
+import { CadreSimple } from "@/components/connexion/CadreSimple";
+import { LIEN } from "@/components/connexion/liens";
+import { buttonClass } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { participantEmail, participantOverview } from "@/server/participant";
 import { logoutAction, preferenceAction } from "./actions";
 import { LinkForm } from "./LinkForm";
@@ -14,8 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const card =
-  "rounded-[var(--r-card)] bg-surface-raised p-5 shadow-sm ring-1 ring-line";
+// titre de bloc et rangées à filets de la charte (pas de carte)
+const titre =
+  "font-display text-lg leading-[1.3] font-medium tracking-[-0.005em]";
+const rangees =
+  "grid divide-y divide-[var(--line)] border-y border-[var(--line)]";
 
 /** Section 9.23 : espace participant (compte facultatif, lien de connexion par e-mail). */
 export default async function ParticipantSpace({
@@ -29,13 +35,13 @@ export default async function ParticipantSpace({
   const expired = (await searchParams).lien === "expire";
   if (!email)
     return (
-      <main className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
-        <div className="grid w-full max-w-sm gap-5 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line">
-          <Logo className="h-8 w-auto" />
-          <h1 className="font-display text-2xl tracking-[-0.03em]">
-            {t("title")}
-          </h1>
-          <p className="text-ink-muted">{t("intro")}</p>
+      // maquette UIUX/appli-charte, « Mes billets » : le titre et son texte, l'adresse, le bouton pleine largeur
+      <CadreSimple>
+        <div className="grid gap-8">
+          <header className="grid gap-2">
+            <h1 className="page-title">{t("title")}</h1>
+            <p className="text-ink-muted">{t("intro")}</p>
+          </header>
           {expired ? (
             <p role="alert" className="text-sm text-danger">
               {t("expired")}
@@ -43,7 +49,7 @@ export default async function ParticipantSpace({
           ) : null}
           <LinkForm />
         </div>
-      </main>
+      </CadreSimple>
     );
   const data = await participantOverview(email);
   const Section = ({
@@ -54,73 +60,70 @@ export default async function ParticipantSpace({
     rows: typeof data.upcoming;
   }) => (
     <section className="grid gap-3" aria-label={title}>
-      <h2 className="font-display text-xl tracking-[-0.02em]">{title}</h2>
+      <h2 className={titre}>{title}</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-ink-muted">{t("none")}</p>
-      ) : null}
-      <ul className="grid gap-2">
-        {rows.map((o) => (
-          <li key={o.id}>
-            <a
-              href={o.url}
-              className={`${card} grid gap-1 transition-shadow hover:shadow-md`}
-            >
-              <span className="text-xs font-semibold text-ink-muted">
-                {o.organization}
-              </span>
-              <span className="font-semibold">{o.title}</span>
-              <span className="text-sm text-ink-muted">
-                {formatDateTime(o.startsAt, o.timezone, locale, "long")}
-                {o.place ? ` · ${o.place}` : ""}
-              </span>
-              <span className="text-sm">
-                {o.cancelled
-                  ? t("cancelled")
-                  : o.refunded
-                    ? t("refunded")
-                    : t("tickets", { count: o.tickets })}{" "}
-                · {o.reference}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      ) : (
+        <ul className={rangees}>
+          {rows.map((o) => (
+            <li key={o.id}>
+              <a
+                href={o.url}
+                className="-mx-3 grid gap-1 rounded-[var(--r-md)] px-3 py-4 transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <span className="text-[0.8125rem] text-ink-muted">
+                  {o.organization}
+                </span>
+                <span className="font-medium">{o.title}</span>
+                <span className="text-sm text-ink-muted">
+                  {formatDateTime(o.startsAt, o.timezone, locale, "long")}
+                  {o.place ? ` · ${o.place}` : ""}
+                </span>
+                <span className="text-sm">
+                  {o.cancelled
+                    ? t("cancelled")
+                    : o.refunded
+                      ? t("refunded")
+                      : t("tickets", { count: o.tickets })}{" "}
+                  · {o.reference}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
   return (
-    <main className="min-h-dvh bg-surface px-5 py-8">
-      <div className="mx-auto grid max-w-2xl gap-8">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <Logo className="h-8 w-auto" />
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="text-sm font-semibold underline underline-offset-4"
-            >
-              {t("logout")}
-            </button>
-          </form>
+    <CadreSimple
+      large
+      droite={
+        <form action={logoutAction}>
+          <button type="submit" className={cn(LIEN, "text-sm")}>
+            {t("logout")}
+          </button>
+        </form>
+      }
+    >
+      <div className="grid gap-10">
+        <header className="grid gap-2">
+          <h1 className="page-title">{t("title")}</h1>
+          <p className="text-ink-muted [overflow-wrap:anywhere]">
+            {t("signedAs", { email })}
+          </p>
         </header>
-        <div className="grid gap-1">
-          <h1 className="font-display text-3xl tracking-[-0.04em]">
-            {t("title")}
-          </h1>
-          <p className="text-ink-muted">{t("signedAs", { email })}</p>
-        </div>
         <Section title={t("upcoming")} rows={data.upcoming} />
         {data.listings.length ? (
           <section className="grid gap-3" aria-label={t("resales")}>
-            <h2 className="font-display text-xl tracking-[-0.02em]">
-              {t("resales")}
-            </h2>
-            <ul className="grid gap-2">
+            <h2 className={titre}>{t("resales")}</h2>
+            <ul className={rangees}>
               {data.listings.map((l) => (
                 <li
                   key={l.id}
-                  className={`${card} flex flex-wrap justify-between gap-2 text-sm`}
+                  className="flex flex-wrap justify-between gap-2 py-3 text-sm"
                 >
-                  <span className="font-semibold">{l.title}</span>
-                  <span>
+                  <span className="font-medium">{l.title}</span>
+                  <span className="text-ink-muted">
                     {formatMoney(l.priceMinor, l.currency, locale)} ·{" "}
                     {t(`listing_${l.status}`)}
                   </span>
@@ -131,18 +134,16 @@ export default async function ParticipantSpace({
         ) : null}
         <Section title={t("past")} rows={data.past} />
         <section className="grid gap-3" aria-label={t("preferences")}>
-          <h2 className="font-display text-xl tracking-[-0.02em]">
-            {t("preferences")}
-          </h2>
+          <h2 className={titre}>{t("preferences")}</h2>
           <p className="text-sm text-ink-muted">{t("preferencesIntro")}</p>
-          <ul className="grid gap-2">
+          <ul className={rangees}>
             {data.preferences.map((p) => (
               <li
                 key={p.organizationId}
-                className={`${card} flex flex-wrap items-center justify-between gap-3`}
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
               >
                 <span>
-                  <span className="block font-semibold">{p.organization}</span>
+                  <span className="block font-medium">{p.organization}</span>
                   <span className="text-sm text-ink-muted">
                     {p.marketing ? t("subscribed") : t("unsubscribed")}
                   </span>
@@ -156,7 +157,7 @@ export default async function ParticipantSpace({
                 >
                   <button
                     type="submit"
-                    className="rounded-full px-4 py-2 text-sm font-semibold shadow-[inset_0_0_0_1.5px_var(--line-strong)]"
+                    className={buttonClass("secondary", "sm")}
                   >
                     {p.marketing ? t("unsubscribe") : t("subscribe")}
                   </button>
@@ -166,6 +167,6 @@ export default async function ParticipantSpace({
           </ul>
         </section>
       </div>
-    </main>
+    </CadreSimple>
   );
 }

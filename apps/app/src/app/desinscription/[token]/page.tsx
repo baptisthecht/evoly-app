@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
+import { CadreSimple } from "@/components/connexion/CadreSimple";
 import { buttonClass } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { applyUnsubscribe, readUnsubscribeToken } from "@/server/unsubscribe";
@@ -45,16 +45,15 @@ export default async function UnsubscribePage({
     redirect(`/desinscription/${token}?done=${scope.toLowerCase()}`);
   }
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
-      <div className="grid w-full max-w-md gap-5 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line">
-        <Logo className="h-8 w-auto" />
+    <CadreSimple>
+      <div className="grid gap-2">
         {!data || !org ? (
-          <p>{t("invalid")}</p>
+          <p className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3">
+            {t("invalid")}
+          </p>
         ) : done ? (
           <>
-            <h1 className="font-display text-2xl tracking-[-0.03em]">
-              {t("doneTitle")}
-            </h1>
+            <h1 className="page-title">{t("doneTitle")}</h1>
             <p className="text-ink-muted">
               {done === "event" && event
                 ? t("doneEvent", { event: event.title })
@@ -63,13 +62,11 @@ export default async function UnsubscribePage({
           </>
         ) : (
           <>
-            <h1 className="font-display text-2xl tracking-[-0.03em]">
-              {t("title")}
-            </h1>
+            <h1 className="page-title">{t("title")}</h1>
             <p className="text-ink-muted">
               {t("intro", { email: data.email })}
             </p>
-            <div className="grid gap-2">
+            <div className="mt-6 grid gap-3">
               {event ? (
                 <form action={unsubscribe.bind(null, "EVENT")}>
                   <button
@@ -83,16 +80,16 @@ export default async function UnsubscribePage({
               <form action={unsubscribe.bind(null, "ORGANIZATION")}>
                 <button
                   type="submit"
-                  className={buttonClass("dark", "lg", "w-full")}
+                  className={buttonClass("primary", "lg", "w-full")}
                 >
                   {t("organizationButton", { organization: org.name })}
                 </button>
               </form>
             </div>
-            <p className="text-xs text-ink-muted">{t("transactional")}</p>
+            <p className="mt-4 text-sm text-ink-muted">{t("transactional")}</p>
           </>
         )}
       </div>
-    </main>
+    </CadreSimple>
   );
 }

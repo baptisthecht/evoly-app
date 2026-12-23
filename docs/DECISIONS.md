@@ -315,6 +315,11 @@ Maquette de l'application validée le 22 décembre (« Connexion », panneau A, 
   bloc, le champ du code, un bouton pleine largeur, le gris pour les actions secondaires ; les clés d'accès sous un filet.
 - Bandeau des cookies, sans maquette dans l'application : celui du nouveau site (la fenêtre du design system posée en
   bas sans voile, aux marges de la page, trois boutons au même rang, empilés en pleine largeur au téléphone).
+- Petites pages ouvertes depuis un e-mail (espace des acheteurs, liste d'attente, alerte, rappel, désinscription, page
+  d'un ambassadeur) : la barre du téléphone de « Mes billets » (le logo à gauche, une action à droite) et une colonne
+  de 25 rem, 40 pour les listes. « Mes billets » suit la maquette, sans l'exemple d'adresse dans le champ (il faudrait
+  le traduire dans les 7 langues). Les listes de l'espace en rangées à filets, sans carte ; les messages de fin dans un
+  encart, vert pour une réussite, gris sinon.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
