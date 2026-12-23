@@ -15,7 +15,7 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
   // formule unique (docs/FRAIS_DE_SERVICE.md) : marque et domaines sont ouverts à toute organisation, sans offre Pro
 
-  // US-BRD-01 : logo et couleurs, mention Evoly retirée (US-BRD-02)
+  // US-BRD-01 : logo et couleurs
   await page.goto(appUrl(`/o/${slug}/brand`));
   await page
     .getByTestId("logo-input")
@@ -38,9 +38,8 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
   await expect(
     page.locator("header img").filter({ visible: true }).first(),
   ).toBeVisible();
-  await expect(page.getByText("Billetterie propulsée par Evoly")).toHaveCount(
-    0,
-  );
+  // régler sa marque ne retire pas la mention Evoly (RG-BRD-03)
+  await expect(page.getByText("Billetterie propulsée par Evoly")).toBeVisible();
   // la couleur de la marque teinte l'en-tête de la page de vente : un dégradé tiré d'elle, comme le billet (maquette,
   // « La personnalisation »), et elle colore les boutons
   const tint = ticketColors("#1B4D8C", null);
@@ -65,6 +64,20 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
           .toLowerCase(),
       ),
   ).toBe("#1b4d8c");
+
+  // US-BRD-02 : l'organisation retire elle-même la mention Evoly, dans « Page de l'organisation »
+  await page.goto(appUrl(`/o/${slug}/brand?tab=page`));
+  const mention = page.getByRole("switch", { name: /^Retirer la mention/ });
+  await mention.check();
+  // l'onglet a deux formulaires (l'événement mis en avant et la page) : celui de l'interrupteur
+  const pageForm = page.locator("form").filter({ has: mention });
+  await pageForm.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(pageForm.getByText("Modifications enregistrées.")).toBeVisible();
+  await page.goto(siteUrl(slug, `/soiree-${id}`));
+  await expect(page.getByRole("button", { name: "Continuer" })).toBeVisible();
+  await expect(page.getByText("Billetterie propulsée par Evoly")).toHaveCount(
+    0,
+  );
 
   // US-BRD-05 : sous-domaine dédié à l'événement
   await page.goto(`${eventUrl}/diffusion`); // le sous-domaine de l'événement : Vente, Diffusion
