@@ -21,6 +21,17 @@ describe("relecture d'ensemble", () => {
     expect(classes).toContain("placeholder:text-[var(--placeholder)]");
   });
 
+  it("un champ en lecture seule garde sa valeur en encre sur blanc, sous le filet clair des cartes (maquette)", () => {
+    render(
+      <Input aria-label="Personnes par table" readOnly defaultValue="8" />,
+    );
+    const field = screen.getByRole("textbox", { name: "Personnes par table" });
+    expect(field.hasAttribute("readonly")).toBe(true);
+    // le filet clair au repos et au survol (plus fort que hover:border-ink), la bordure de 2 px au focus
+    expect(field.className).toContain("[&[readonly]:not(:focus)]:border-line");
+    expect(field.className).not.toContain("read-only:");
+  });
+
   it("le rythme a la même couleur à l'accueil et dans la vue d'ensemble : verte dans le rythme", () => {
     expect(
       ["ahead", "onTrack", "soldOut", "behind", "notStarted", "unknown"].map(
