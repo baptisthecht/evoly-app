@@ -2462,6 +2462,8 @@
     "emptyBody": "Chaque acheteur devient un contact, avec son consentement s’il l’a donné.",
     "unsubscribed": "Désinscrit le {date}",
     "consent": "Accepte les actualités depuis le {date}",
+    "consentBadge": "Accepte les actualités",
+    "consentSince": "depuis le {date}",
     "noConsent": "Sans consentement marketing",
     "history": "{orders, plural, one {# commande} other {# commandes}}, {tickets, plural, one {# billet} other {# billets}}",
     "tabs": "Contacts ou campagnes",

@@ -5,23 +5,19 @@ import { type ReactNode, useState, useTransition } from "react";
 import { enableLastTicketsAction } from "./actions";
 import { Button } from "@/components/ui/Button";
 import { Badge, type BadgeTone } from "@/components/ui/Card";
+import { Picto } from "@/components/ui/Picto";
 import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { Gauge } from "@/components/ui/Gauge";
 import { Dialog } from "@/components/ui/Dialog";
 
-const initials = (name: string) =>
-  name
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("") || "?";
 export interface ContactRow {
   id: string;
   name: string;
   email: string;
   consent: "yes" | "no" | "unsubscribed";
   consentLabel: string;
+  /** « depuis le 22 déc. 2026 », en gris sous la pastille (maquette). */
+  consentDetail?: string | null;
   orders: number;
   tickets: number;
   spent: string;
@@ -45,24 +41,16 @@ export function ContactsTable({ rows }: { rows: ContactRow[] }) {
       sortable: true,
       mobile: "title",
       cell: (c) => (
-        // comme la maquette « Équipe, membres » : l'avatar de 30 px, le nom et l'adresse ; au moins 220 px, sans quoi le
-        // tableau rognerait le nom
-        <span className="flex min-w-[220px] items-center gap-[11px]">
-          <span
-            aria-hidden="true"
-            className="grid size-[30px] shrink-0 place-items-center rounded-full bg-avatar text-[11.5px] leading-[normal] font-semibold text-ink-soft"
-          >
-            {initials(c.name)}
-          </span>
-          <span className="grid min-w-0">
-            <span className="truncate font-semibold">{c.name}</span>
-            {/* sans nom, l'adresse tient lieu de nom : pas deux fois la même ligne */}
-            {c.name !== c.email ? (
-              <span className="truncate text-[12.5px] text-ink-muted">
-                {c.email}
-              </span>
-            ) : null}
-          </span>
+        // nouvelle charte (maquette, écran Marketing) : le nom et l'adresse en gris, sans initiales ; au moins 220 px,
+        // sans quoi le tableau rognerait le nom
+        <span className="grid min-w-[220px]">
+          <span className="truncate font-medium">{c.name}</span>
+          {/* sans nom, l'adresse tient lieu de nom : pas deux fois la même ligne */}
+          {c.name !== c.email ? (
+            <span className="truncate font-normal text-ink-muted">
+              {c.email}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -70,11 +58,20 @@ export function ContactsTable({ rows }: { rows: ContactRow[] }) {
       key: "consent",
       header: t("tableConsent"),
       mobile: "badge",
-      cell: (c) => (
-        <Badge tone={tone[c.consent]} dot>
-          {c.consentLabel}
-        </Badge>
-      ),
+      // maquette : la pastille et sa date en gris dessous ; sans consentement, un texte gris, sans pastille
+      cell: (c) =>
+        c.consent === "no" ? (
+          <span className="text-ink-muted">{c.consentLabel}</span>
+        ) : (
+          <span className="grid justify-items-start gap-0.5">
+            <Badge tone={tone[c.consent]} dot>
+              {c.consentLabel}
+            </Badge>
+            {c.consentDetail ? (
+              <span className="text-ink-muted">{c.consentDetail}</span>
+            ) : null}
+          </span>
+        ),
     },
     {
       key: "orders",
@@ -161,10 +158,8 @@ export function CampaignsTable({ rows }: { rows: CampaignRow[] }) {
       mobile: "title",
       cell: (c) => (
         <>
-          <b className="block font-semibold">{c.name}</b>
-          <small className="text-[12.5px] text-ink-muted">
-            {c.subjectLine}
-          </small>
+          <b className="block font-medium">{c.name}</b>
+          <span className="block text-ink-muted">{c.subjectLine}</span>
         </>
       ),
     },
@@ -194,16 +189,16 @@ export function CampaignsTable({ rows }: { rows: CampaignRow[] }) {
       cell: (c) =>
         c.opensPct != null ? (
           <>
-            <div className="mb-[5px] flex justify-between text-[13px]">
+            <div className="mb-1.5 flex justify-between">
               <span>{pct(c.opensPct)}</span>
-              <span className="text-[12.5px] text-ink-muted">{c.opens}</span>
+              <span className="text-ink-muted">{c.opens}</span>
             </div>
             <Gauge ratio={c.opensPct / 100} />
           </>
         ) : c.status === "SCHEDULED" ? (
-          <span className="text-[13px] text-ink-faint">{t("notSentYet")}</span>
+          <span className="text-ink-muted">{t("notSentYet")}</span>
         ) : (
-          <span className="text-[13px]">{faint}</span>
+          faint
         ),
     },
     {
@@ -225,10 +220,10 @@ export function CampaignsTable({ rows }: { rows: CampaignRow[] }) {
           <>
             {c.day}
             <br />
-            <small className="text-[12.5px] text-ink-muted">{c.time}</small>
+            <span className="text-ink-muted">{c.time}</span>
           </>
         ) : (
-          <small className="text-[12.5px] text-ink-muted">{c.day}</small>
+          <span className="text-ink-muted">{c.day}</span>
         ),
     },
   ];
@@ -255,7 +250,9 @@ export function ImportDialog({
   const [open, setOpen] = useState(false);
   return (
     <>
+      {/* maquette : « Importer des contacts » avec le pictogramme d'envoi */}
       <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
+        <Picto name="i-upload" />
         {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={label}>

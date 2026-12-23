@@ -2775,6 +2775,8 @@
     "emptyBody": "Cada comprador torna-se um contacto, com o consentimento dele, se o tiver dado.",
     "unsubscribed": "Cancelou a subscrição a {date}",
     "consent": "Aceita as novidades desde {date}",
+    "consentBadge": "Aceita as novidades",
+    "consentSince": "desde {date}",
     "noConsent": "Sem consentimento de marketing",
     "history": "{orders, plural, one {# encomenda} other {# encomendas}}, {tickets, plural, one {# bilhete} other {# bilhetes}}",
     "tabs": "Contactos ou campanhas",

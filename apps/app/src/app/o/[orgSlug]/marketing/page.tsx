@@ -85,7 +85,7 @@ export default async function MarketingPage({
   const banner = suspended ? (
     <p
       role="alert"
-      className="rounded-lg bg-danger-soft px-5 py-4 font-semibold text-danger"
+      className="rounded-[var(--r-md)] bg-danger-soft px-5 py-4 font-medium text-danger"
     >
       {t("suspended")}
     </p>
@@ -143,7 +143,7 @@ export default async function MarketingPage({
       <div className="grid gap-6">
         {banner}
         <HighlightBand className="gap-2">
-          <p className="font-semibold">{t("remindersTitle")}</p>
+          <p className="font-medium">{t("remindersTitle")}</p>
           <p className="text-sm">
             {pro ? t("remindersPro") : t("remindersFree")}
           </p>
@@ -195,7 +195,7 @@ export default async function MarketingPage({
       .sort((a, b) => b.sold / b.capacity! - a.sold / a.capacity!)[0];
     const canManage = can(ctx.membership, "MARKETING_MANAGE") && !ctx.readOnly;
     return (
-      <div className="grid gap-6">
+      <div className="grid gap-12">
         {banner}
         {contactStats}
         {!pro ? (
@@ -298,85 +298,92 @@ export default async function MarketingPage({
       year: "numeric",
     }).format(d);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-12">
       {banner}
       {contactStats}
-      {/* refonte A3 (maquette « Commandes ») : la recherche de 300 px et le filtre, l'import à droite */}
-      <div className="flex flex-wrap items-center gap-2">
-        <form className="flex flex-wrap items-center gap-2" role="search">
-          <SearchField
-            label={t("search")}
-            name="q"
-            defaultValue={sp.q ?? ""}
-            placeholder={t("searchPlaceholder")}
-            className="w-full sm:w-[300px]"
-          />
-          <FilterSelect
-            valueLabel={t(`filter_${filter}`)}
-            name="filter"
-            defaultValue={filter}
-            autoSubmit
-          >
-            {FILTERS.map((f) => (
-              <option key={f} value={f}>
-                {t(`filter_${f}`)}
-              </option>
-            ))}
-          </FilterSelect>
-        </form>
-        {can(ctx.membership, "MARKETING_MANAGE") ? (
-          <span className="sm:ml-auto">
-            <ImportDialog label={t("importTitle")}>
-              <ImportContacts
-                orgSlug={orgSlug}
-                labels={{
-                  title: t("importTitle"),
-                  intro: t("importIntro"),
-                  file: t("importFile"),
-                  consent: t("importConsent"),
-                  submit: t("importSubmit"),
-                  doneTemplate: t.raw("importDone") as string,
-                  errors: {
-                    IMPORT_CONSENT_REQUIRED: t("importConsentRequired"),
-                    IMPORT_TOO_LARGE: t("importTooLarge"),
-                  },
-                  fallbackError: t("importError"),
-                }}
-              />
-            </ImportDialog>
-          </span>
-        ) : null}
+      {/* nouvelle charte (maquette, écran Marketing) : les chiffres, puis 48 px plus bas les outils et le tableau, 24 px
+          entre eux ; la recherche de 300 px et le filtre, l'import à droite */}
+      <div className="grid gap-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <form className="flex flex-wrap items-center gap-2" role="search">
+            <SearchField
+              label={t("search")}
+              name="q"
+              defaultValue={sp.q ?? ""}
+              placeholder={t("searchPlaceholder")}
+              className="w-full sm:w-[300px]"
+            />
+            <FilterSelect
+              valueLabel={t(`filter_${filter}`)}
+              name="filter"
+              defaultValue={filter}
+              autoSubmit
+            >
+              {FILTERS.map((f) => (
+                <option key={f} value={f}>
+                  {t(`filter_${f}`)}
+                </option>
+              ))}
+            </FilterSelect>
+          </form>
+          {can(ctx.membership, "MARKETING_MANAGE") ? (
+            <span className="sm:ml-auto">
+              <ImportDialog label={t("importTitle")}>
+                <ImportContacts
+                  orgSlug={orgSlug}
+                  labels={{
+                    title: t("importTitle"),
+                    intro: t("importIntro"),
+                    file: t("importFile"),
+                    consent: t("importConsent"),
+                    submit: t("importSubmit"),
+                    doneTemplate: t.raw("importDone") as string,
+                    errors: {
+                      IMPORT_CONSENT_REQUIRED: t("importConsentRequired"),
+                      IMPORT_TOO_LARGE: t("importTooLarge"),
+                    },
+                    fallbackError: t("importError"),
+                  }}
+                />
+              </ImportDialog>
+            </span>
+          ) : null}
+        </div>
+        <ContactsTable
+          rows={result.rows.map((c) => ({
+            id: c.id,
+            name:
+              [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email,
+            email: c.email,
+            consent: c.unsubscribedAt
+              ? "unsubscribed"
+              : c.marketingConsent
+                ? "yes"
+                : "no",
+            // dates courtes (« 8 sept. 2026 »), comme la maquette : « Accepte les actualités » sur la pastille, la date
+            // dessous en gris
+            consentLabel: c.unsubscribedAt
+              ? t("unsubscribed", { date: shortDay(c.unsubscribedAt) })
+              : c.marketingConsent
+                ? t("consentBadge")
+                : t("noConsent"),
+            consentDetail:
+              !c.unsubscribedAt && c.marketingConsent && c.consentAt
+                ? t("consentSince", { date: shortDay(c.consentAt) })
+                : null,
+            orders: c.ordersCount,
+            tickets: c.ticketsCount,
+            spent: formatMoney(
+              c.totalSpentMinor,
+              ctx.organization.currency,
+              locale,
+            ),
+            spentMinor: c.totalSpentMinor,
+            last: c.lastOrderAt ? shortDay(c.lastOrderAt) : null,
+            lastAt: c.lastOrderAt ? c.lastOrderAt.getTime() : 0,
+          }))}
+        />
       </div>
-      <ContactsTable
-        rows={result.rows.map((c) => ({
-          id: c.id,
-          name: [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email,
-          email: c.email,
-          consent: c.unsubscribedAt
-            ? "unsubscribed"
-            : c.marketingConsent
-              ? "yes"
-              : "no",
-          // dates courtes (« 8 sept. 2026 »), comme la maquette : la pastille reste sur une ligne
-          consentLabel: c.unsubscribedAt
-            ? t("unsubscribed", { date: shortDay(c.unsubscribedAt) })
-            : c.marketingConsent
-              ? t("consent", {
-                  date: c.consentAt ? shortDay(c.consentAt) : "-",
-                })
-              : t("noConsent"),
-          orders: c.ordersCount,
-          tickets: c.ticketsCount,
-          spent: formatMoney(
-            c.totalSpentMinor,
-            ctx.organization.currency,
-            locale,
-          ),
-          spentMinor: c.totalSpentMinor,
-          last: c.lastOrderAt ? shortDay(c.lastOrderAt) : null,
-          lastAt: c.lastOrderAt ? c.lastOrderAt.getTime() : 0,
-        }))}
-      />
     </div>
   );
 }

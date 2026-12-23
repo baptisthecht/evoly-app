@@ -401,6 +401,15 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   - Préférences : les en-têtes et cellules des tableaux de la maquette (8 px de marge au téléphone), le bouton
     inactif jusqu'au chargement de React, et le titre de l'onglet du navigateur, qui manquait (« Préférences de
     notification »).
+- **Marketing** (maquette, écran Marketing) : les chiffres, puis 48 px plus bas les outils et le tableau ; « Importer
+  des contacts » avec le pictogramme d'envoi ; le contact sans initiales (le nom, l'adresse en gris). « Accepte les
+  actualités » est sur la pastille, et « depuis le … » en gris dessous ; sans consentement, un texte gris, sans
+  pastille.
+  - Écart restant : le titre de la page reste « Contacts et e-mails » au lieu de « Marketing » ; il vient de l'en-tête
+    commun (session Application), à qui l'écart est signalé.
+  - Sans maquette : l'éditeur de campagne, la fiche d'une campagne et la fenêtre d'import passent aux tailles de la
+    charte. Les titres des parties sont en Stack Sans Headline, 18 px, graisse 500, et le titre de la fiche prend le
+    style des titres de page.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

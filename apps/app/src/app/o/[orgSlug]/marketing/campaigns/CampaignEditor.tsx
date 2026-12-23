@@ -145,7 +145,7 @@ export function CampaignEditor({
             </Field>
           </Card>
           <section className="grid gap-4" aria-label={t("content")}>
-            <h2 className="text-[0.9375rem] font-semibold">{t("content")}</h2>
+            <h2 className="font-display text-lg font-medium">{t("content")}</h2>
             <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <EmailEditor
                 orgSlug={orgSlug}
@@ -164,7 +164,9 @@ export function CampaignEditor({
         </div>
         <aside className="grid content-start gap-4 lg:sticky lg:top-6">
           <Card className="grid gap-3">
-            <h2 className="text-[0.9375rem] font-semibold">{t("audience")}</h2>
+            <h2 className="font-display text-lg font-medium">
+              {t("audience")}
+            </h2>
             <Select
               aria-label={t("audience")}
               value={v.segment.kind}
@@ -230,7 +232,7 @@ export function CampaignEditor({
                   ).eventIds.includes(tt.eventId),
                 ) ? (
                   <fieldset className="grid gap-2">
-                    <legend className="mb-1 text-sm font-semibold">
+                    <legend className="mb-1 text-sm font-medium">
                       {t("ticketTypes")}
                     </legend>
                     {ticketTypes
@@ -326,7 +328,7 @@ export function CampaignEditor({
             <p className="font-medium" data-testid="audience-count">
               {count == null ? "…" : t("recipients", { count })}
             </p>
-            <p className="text-[12.5px] text-ink-muted">{t("audienceHint")}</p>
+            <p className="text-sm text-ink-muted">{t("audienceHint")}</p>
           </Card>
           {/* refonte A3 : les actions par groupes, chaque bouton à sa taille (aucun bouton étiré) : enregistrer, vérifier,
               envoyer */}
@@ -408,7 +410,7 @@ export function CampaignEditor({
             </div>
             {status === "SCHEDULED" ? (
               <div className="grid justify-items-start gap-2 border-t border-line pt-3.5">
-                <p className="text-[13px]">
+                <p className="text-sm">
                   {t("scheduledFor", {
                     date: scheduledAt
                       ? new Date(scheduledAt).toLocaleString(locale)
@@ -490,13 +492,13 @@ export function CampaignEditor({
               </div>
             )}
             {!id ? (
-              <p className="text-[12.5px] text-ink-muted">{t("saveFirst")}</p>
+              <p className="text-sm text-ink-muted">{t("saveFirst")}</p>
             ) : null}
             {message ? (
               message.ok ? (
                 <SavedNote id="campaign-status">{message.text}</SavedNote>
               ) : (
-                <p role="alert" className="text-[13px] text-danger">
+                <p role="alert" className="text-sm text-danger">
                   {message.text}
                 </p>
               )
@@ -524,13 +526,13 @@ export function CampaignEditor({
               {t("mobile")}
             </Button>
           </div>
-          <div className="overflow-x-auto rounded-md bg-surface-sunken p-4">
+          <div className="overflow-x-auto rounded-[var(--r-md)] bg-surface-sunken p-4">
             <iframe
               title={t("preview")}
               srcDoc={preview.html}
               sandbox=""
               style={{ width: preview.width, height: 640 }}
-              className="mx-auto block rounded-md bg-blanc ring-1 ring-line"
+              className="mx-auto block rounded-[var(--r-md)] bg-blanc ring-1 ring-line"
             />
           </div>
         </Card>

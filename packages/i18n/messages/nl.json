@@ -2775,6 +2775,8 @@
     "emptyBody": "Elke koper wordt een contact, met zijn toestemming als hij die gaf.",
     "unsubscribed": "Uitgeschreven op {date}",
     "consent": "Aanvaardt nieuws sinds {date}",
+    "consentBadge": "Aanvaardt nieuws",
+    "consentSince": "sinds {date}",
     "noConsent": "Zonder toestemming voor marketing",
     "history": "{orders, plural, one {# bestelling} other {# bestellingen}}, {tickets, plural, one {# ticket} other {# tickets}}",
     "tabs": "Contacten of campagnes",

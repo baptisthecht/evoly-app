@@ -2462,6 +2462,8 @@
     "emptyBody": "Every buyer becomes a contact, with their consent if they gave it.",
     "unsubscribed": "Unsubscribed on {date}",
     "consent": "Accepts news since {date}",
+    "consentBadge": "Accepts news",
+    "consentSince": "since {date}",
     "noConsent": "No marketing consent",
     "history": "{orders, plural, one {# order} other {# orders}}, {tickets, plural, one {# ticket} other {# tickets}}",
     "tabs": "Contacts or campaigns",

@@ -203,6 +203,7 @@ describe("marketing, commandes, revente", () => {
             email: "ines@x.be",
             consent: "yes",
             consentLabel: "Accepte",
+            consentDetail: "depuis le 1 mai",
             orders: 2,
             tickets: 3,
             spent: "45 €",
@@ -214,7 +215,9 @@ describe("marketing, commandes, revente", () => {
       />,
     );
     expect(within(table()).getByText("Accepte")).toBeTruthy();
-    expect(within(table()).getByText("IB")).toBeTruthy();
+    // nouvelle charte (maquette, écran Marketing) : la date en gris sous la pastille, plus d'initiales
+    expect(within(table()).getByText("depuis le 1 mai")).toBeTruthy();
+    expect(within(table()).queryByText("IB")).toBeNull();
     unmount();
     draw(
       <CampaignsTable

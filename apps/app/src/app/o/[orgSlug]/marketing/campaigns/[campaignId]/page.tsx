@@ -149,14 +149,12 @@ export default async function CampaignPage({
       <header className="grid gap-1">
         <Link
           href={`/o/${orgSlug}/marketing?tab=campaigns`}
-          className="w-fit text-[12.5px] text-ink-muted hover:text-ink"
+          className="w-fit text-sm text-ink-muted hover:text-ink"
         >
           {t("back")}
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]">
-            {campaign?.name ?? t("newTitle")}
-          </h1>
+          <h1 className="page-title">{campaign?.name ?? t("newTitle")}</h1>
           {campaign ? (
             <Badge
               tone={
@@ -196,7 +194,7 @@ export default async function CampaignPage({
       </header>
       {locked && campaign ? (
         <>
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {campaign.sentAt
               ? t("sentOn", {
                   date: formatDateTime(
@@ -227,7 +225,7 @@ export default async function CampaignPage({
               </StatCell>
             ))}
           </StatRow>
-          <p className="text-[12.5px] text-ink-muted">{t("statsHint")}</p>
+          <p className="text-sm text-ink-muted">{t("statsHint")}</p>
         </>
       ) : (
         // clé : un changement de modèle recrée l'éditeur (sinon son état garderait le contenu précédent)

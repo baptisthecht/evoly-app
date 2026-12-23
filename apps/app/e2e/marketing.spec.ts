@@ -37,9 +37,11 @@ test("contacts : consentement, export, désinscription en un clic sans connexion
 
   await page.goto(appUrl(`/o/${slug}/marketing`));
   await expect(page.getByText(email)).toBeVisible();
+  // nouvelle charte (maquette) : « Accepte les actualités » sur la pastille, « depuis le … » en gris dessous
   await expect(
-    page.getByText("Accepte les actualités depuis le", { exact: false }),
+    page.getByText("Accepte les actualités", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText(/^depuis le /)).toBeVisible();
   const csv = await page.request.get(appUrl(`/o/${slug}/marketing/export`));
   expect(await csv.text()).toContain(`${email};Léa;Martin;fr;oui;`);
 

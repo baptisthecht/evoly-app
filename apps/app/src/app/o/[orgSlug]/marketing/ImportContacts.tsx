@@ -43,7 +43,7 @@ export function ImportContacts({
   // fenêtre, le bouton va dans son pied
   return (
     <div className="grid gap-4">
-      <p className="text-[13px] text-ink-muted">{labels.intro}</p>
+      <p className="text-sm text-ink-muted">{labels.intro}</p>
       <form
         id={formId}
         className="grid gap-4"
@@ -86,10 +86,10 @@ export function ImportContacts({
             accept=".csv,text/csv,text/plain"
             required
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="text-[13px] text-ink-muted file:mr-3 file:h-[34px] file:cursor-pointer file:rounded-[8px] file:border file:border-line-strong file:bg-surface-raised file:px-[13px] file:text-[13.5px] file:font-medium file:text-ink"
+            className="text-sm text-ink-muted file:mr-3 file:h-[34px] file:cursor-pointer file:rounded-[8px] file:border file:border-line-strong file:bg-surface-raised file:px-[13px] file:text-[13.5px] file:font-medium file:text-ink"
           />
         </label>
-        <label className="flex items-start gap-2.5 text-[13.5px]">
+        <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
             className="mt-0.5"
@@ -103,7 +103,7 @@ export function ImportContacts({
           msg.ok ? (
             <SavedNote id={`${id}-status`}>{msg.text}</SavedNote>
           ) : (
-            <p role="status" className="text-[13px] text-danger">
+            <p role="status" className="text-sm text-danger">
               {msg.text}
             </p>
           )
