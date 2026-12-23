@@ -4,11 +4,17 @@ import { describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
 import { AlertForm } from "@/components/public/AlertForm";
 import { LookupForm } from "@/components/public/LookupForm";
+import { ResaleBuy } from "@/components/public/ResaleBuy";
 import { Fr } from "./intl";
 
 vi.mock("@/app/site/[sub]/[eventSlug]/actions", () => ({
   lookupTicketsAction: vi.fn(),
+  reserveResaleAction: vi.fn(),
   subscribeAlertAction: vi.fn(),
+}));
+// le tunnel d'achat ne s'affiche qu'après la réservation : rien de lui n'est utile ici
+vi.mock("@/components/public/CheckoutPanel", () => ({
+  CheckoutPanel: () => null,
 }));
 const o = fr.orders as Record<string, string>;
 const labels = {
@@ -53,6 +59,28 @@ describe("formulaires publics avant que la page soit active (garde d'envoi, 16 n
       (
         screen.getByRole("button", {
           name: o.lookupSubmit,
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
+  });
+
+  it("« Acheter cette place » d'une revente : inactif dans la page du serveur, actif une fois la page active (23 décembre 2026)", () => {
+    const buy = (
+      <Fr>
+        <ResaleBuy
+          linkCode="cabaret-AB12"
+          label="Acheter cette place"
+          organizationName="Club"
+          requirePhone={false}
+        />
+      </Fr>
+    );
+    expect(serverButton(renderToString(buy), "Acheter cette place")).toBe(true);
+    render(buy);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Acheter cette place",
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(false);

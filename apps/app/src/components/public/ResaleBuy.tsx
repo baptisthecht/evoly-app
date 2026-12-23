@@ -7,6 +7,7 @@ import {
   type ReservationView,
 } from "@/app/site/[sub]/[eventSlug]/actions";
 import { Button } from "../ui/Button";
+import { useHydrated } from "../useHydrated";
 import { CheckoutPanel } from "./CheckoutPanel";
 import { Notice } from "./Notice";
 
@@ -27,6 +28,8 @@ export function ResaleBuy({
   const [reservation, setReservation] = useState<ReservationView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // un appui avant que la page soit active se perdrait : le bouton attend
+  const hydrated = useHydrated();
   if (reservation)
     return (
       <CheckoutPanel
@@ -43,7 +46,7 @@ export function ResaleBuy({
         type="button"
         size="lg"
         className="w-full"
-        disabled={busy}
+        disabled={busy || !hydrated}
         onClick={async () => {
           setBusy(true);
           setError(null);
