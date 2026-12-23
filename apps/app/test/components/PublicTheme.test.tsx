@@ -24,13 +24,14 @@ describe("thème de la billetterie publique (RG-BRD-04, RG-BRD-07)", () => {
   it("sans réglage : la charte d'Evoly, seule la teinte de l'en-tête est posée ; en-tête de couleur, sections par défaut", () => {
     const t = publicTheme(null);
     expect(t.css.startsWith(":root:root:root{")).toBe(true);
+    // la lueur bleue et la tuile bleue de la maquette (base.py : --org, --org-from, --org-to, marque en #1E6BFF)
     expect([
       v(t.css, "--head-glow"),
       v(t.css, "--head-from"),
       v(t.css, "--head-to"),
-    ]).toEqual(["#55555f", "#1c1c22", "#0b0b0e"]);
-    expect(v(t.css, "--mark")).toBe("var(--ink)");
-    expect(v(t.css, "--mark-ink")).toBe("var(--surface)");
+    ]).toEqual(["#3b6dff", "#1a2a66", "#0b1230"]);
+    expect(v(t.css, "--mark")).toBe("#1e6bff");
+    expect(v(t.css, "--mark-ink")).toBe("#ffffff");
     // les couleurs suivent le thème de l'appareil (« Automatique »)
     expect(v(t.css, "--surface")).toBeNull();
     expect(v(t.css, "--btn-primary-bg")).toBeNull();

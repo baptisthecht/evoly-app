@@ -95,7 +95,7 @@ export async function GET(
   const { branded, hidePowered } = visible
     ? await hasFeatureForOrg(
         e.organizationId,
-        e.organization.brand?.hideEvolyBranding ?? true,
+        e.organization.brand?.hideEvolyBranding ?? false,
       )
     : { branded: false, hidePowered: false };
   const bg =

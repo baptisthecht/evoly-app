@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { findOrgContext } from "@/server/context";
 import { createEvent } from "@/server/events";
 import { featuredSettings, saveFeatured } from "@/server/orgPage";
+import { readyMollieAccount } from "./helpers/mollieFake";
 import {
   featuredOf,
   loadPublicEvent,
@@ -21,7 +22,11 @@ const essentials = {
   city: "Paris",
   country: "FR",
 };
-async function published(price = "0", quantity: number | null = 100) {
+async function published(
+  price = "0",
+  quantity: number | null = 100,
+  { payments = true }: { payments?: boolean } = {},
+) {
   const id = rid();
   const owner = await db.user.create({
     data: {
@@ -52,6 +57,8 @@ async function published(price = "0", quantity: number | null = 100) {
       status: "ACTIVE",
     },
   });
+  // RG-ONB-03 : sans paiements activés, un tarif payant est annoncé, pas encore en vente
+  if (payments) await readyMollieAccount(org.id, id);
   const ctx = {
     ...(await findOrgContext(owner.id, org.slug))!,
     user: { id: owner.id, name: owner.name ?? "", email: owner.email },
@@ -96,6 +103,24 @@ async function addType(
 }
 
 describe("vitrine : prix « dès » et places restantes", () => {
+  it("paiements pas encore activés : ni « dès » ni « Réserver » tant que rien ne s'achète ; un tarif gratuit s'achète (RG-ONB-03)", async () => {
+    const { eventId, first } = await published("8", 100, { payments: false });
+    let card = (await publicEventCards([{ id: eventId }])).get(eventId)!;
+    expect(card).toMatchObject({
+      fromPriceMinor: null,
+      awaitingPayments: true,
+      soldOut: false,
+    });
+    await addType(first, {
+      name: "Invité",
+      priceMinor: 0,
+      quantity: 5,
+      quantitySold: 0,
+    });
+    card = (await publicEventCards([{ id: eventId }])).get(eventId)!;
+    expect(card).toMatchObject({ fromPriceMinor: 0, awaitingPayments: false });
+  });
+
   it("places restantes ; « dès » sur les seuls tarifs encore en vente ; tout vendu : complet", async () => {
     const { eventId, first } = await published("8", 100);
     await db.ticketType.update({

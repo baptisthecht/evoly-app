@@ -72,6 +72,25 @@
     font-size: 5.5rem;
   }
 }
+/* Une page à colonne centrée : la barre du haut et le pied prennent les bords de la colonne (un seul bord gauche) */
+@media (min-width: 64rem) {
+  .pub-page[data-col="org"] .pub-bar {
+    padding-inline: max(3rem, calc((100% - 46rem) / 2));
+  }
+  .pub-page[data-col="billets"] .pub-bar {
+    padding-inline: max(3rem, calc((100% - 27.5rem) / 2));
+  }
+}
+/* L'aperçu du téléphone (Marque > Apparence) garde les tailles du téléphone, quelle que soit la largeur de la fenêtre :
+   le titre s'y coupe comme sur la vraie page à 390 px */
+@media (min-width: 64rem) {
+  .ap-prev .pub-cover-title {
+    font-size: 3.25rem;
+  }
+  .ap-prev.pub-page[data-head="big-shoulders"] .pub-cover-title {
+    font-size: 3.5rem;
+  }
+}
 .pub-page[data-head="big-shoulders"] .pub-hs {
   font-size: 2.25rem;
   line-height: 1;

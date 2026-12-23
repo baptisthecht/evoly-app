@@ -19,7 +19,8 @@ export function HolderEditor({
   ticketId: string;
   firstName: string;
   lastName: string;
-  /** false : la page affiche déjà le nom (billet de la maquette « C'est réservé »), seul le bouton reste */
+  /** false : la page affiche déjà un nom, le titulaire ou l'acheteur (billet de la maquette « C'est réservé ») : seul
+   * le bouton reste, « Modifier le titulaire » */
   showName?: boolean;
 }) {
   const t = useTranslations("orders");
@@ -38,7 +39,7 @@ export function HolderEditor({
           className="pub-link font-medium"
           onClick={() => setEditing(true)}
         >
-          {name ? t("changeHolder") : t("addHolder")}
+          {name || !showName ? t("changeHolder") : t("addHolder")}
         </button>
       </div>
     );

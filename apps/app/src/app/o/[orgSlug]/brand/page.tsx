@@ -149,7 +149,7 @@ export default async function BrandPage({
               faviconUrl: brand?.faviconUrl ?? "",
               emailFromName: brand?.emailFromName ?? "",
               emailReplyTo: brand?.emailReplyTo ?? "",
-              hideEvolyBranding: brand?.hideEvolyBranding ?? true,
+              hideEvolyBranding: brand?.hideEvolyBranding ?? false,
               socials: Object.fromEntries(
                 SOCIAL_KEYS.map((k) => [
                   k,

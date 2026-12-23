@@ -33,6 +33,10 @@ export const COLOR_STYLE_TICKET: Readonly<Record<ColorStyle, string | null>> = {
   sky: "#1e6bff",
 };
 
+/** La couleur d'une organisation qui n'en a choisi aucune : le bleu de la maquette de l'application (base.py, « celle
+ * d'un événement créé sans choisir »), pour la tuile des initiales et la teinte de l'en-tête de sa billetterie. */
+export const DEFAULT_ORG_COLOR = "#1e6bff";
+
 /** Couleurs d'une page d'un style prêt (maquette, mesurées) : fond, surfaces, filets, textes, boutons, pastille. */
 export interface StylePalette {
   background: string;

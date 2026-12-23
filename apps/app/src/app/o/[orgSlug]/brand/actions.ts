@@ -96,7 +96,7 @@ async function storedBrand(organizationId: string): Promise<BrandInput> {
     accentColor: b?.accentColor,
     emailFromName: b?.emailFromName,
     emailReplyTo: b?.emailReplyTo,
-    hideEvolyBranding: b?.hideEvolyBranding ?? true,
+    hideEvolyBranding: b?.hideEvolyBranding ?? false,
     backgroundColor: b?.backgroundColor,
     radius: b?.radius,
     headingFont: b?.headingFont,

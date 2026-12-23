@@ -261,7 +261,7 @@ export default async function OrganizationPublicPage({
   const featuredLeft = featured ? left(featured.id) : null;
 
   return (
-    <PublicShell org={org} homeHref="/" theme={theme}>
+    <PublicShell org={org} homeHref="/" theme={theme} column="org">
       <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-8 px-5 pt-8 pb-6 lg:gap-12 lg:px-0 lg:pt-12 lg:pb-16">
         <header className="flex flex-col items-start gap-3">
           <OrgMark name={name} logoUrl={org.brand?.logoUrl} size="lg" />
@@ -336,7 +336,9 @@ export default async function OrganizationPublicPage({
                 ) : null}
               </div>
               <ButtonLink href={`/${featured.slug}`} className="flex-none">
-                {featuredLeft?.full ? t("orgSee") : book}
+                {featuredLeft?.full || cards.get(featured.id)?.awaitingPayments
+                  ? t("orgSee")
+                  : book}
               </ButtonLink>
             </div>
           </section>

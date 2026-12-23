@@ -1,4 +1,4 @@
-import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
+import { formatEventWhen, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CadreSimple } from "@/components/connexion/CadreSimple";
@@ -76,7 +76,7 @@ export default async function ParticipantSpace({
                 </span>
                 <span className="font-medium">{o.title}</span>
                 <span className="text-sm text-ink-muted">
-                  {formatDateTime(o.startsAt, o.timezone, locale, "long")}
+                  {formatEventWhen(o.startsAt, o.timezone, locale)}
                   {o.place ? ` · ${o.place}` : ""}
                 </span>
                 <span className="text-sm">

@@ -14,7 +14,10 @@ import {
 
 // refonte A3 : les champs de l'application (40 px, filet de 1 px, arrondi 8 px)
 const field = FIELD_CONTROL_CLASS;
-const legend = "mb-1.5 text-[13px] font-medium";
+// les libellés des champs de la charte (Field : 15 px, graisse et police des libellés)
+const labelText =
+  "font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink";
+const legend = `mb-2 ${labelText}`;
 
 /** Kit d'installation de salle (section 9.33) : formats, modèles, options, aperçu de la première feuille et téléchargements. */
 export default async function SeatLabelsPage({
@@ -77,7 +80,8 @@ export default async function SeatLabelsPage({
               ))}
             </select>
             <p className="text-[12.5px] text-ink-muted">{t("customHint")}</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {/* les champs alignés par le bas : un libellé sur deux lignes ne décale plus son champ */}
+            <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
               {(
                 [
                   ["colonnes", "columns", opts.format.columns],
@@ -88,10 +92,7 @@ export default async function SeatLabelsPage({
                   ["espaceY", "gapY", opts.format.gapY],
                 ] as const
               ).map(([name, key, value]) => (
-                <label
-                  key={name}
-                  className="grid gap-1.5 text-[13px] font-medium"
-                >
+                <label key={name} className={`grid gap-2 ${labelText}`}>
                   {t(key)}
                   <input
                     name={name}
@@ -184,22 +185,27 @@ export default async function SeatLabelsPage({
             ))}
           </fieldset>
           <ExampleNote>{t("printHint")}</ExampleNote>
-          <div className="flex flex-wrap gap-2">
+          <div>
             <button type="submit" className={buttonClass("secondary")}>
               {t("refresh")}
             </button>
+          </div>
+          {/* un seul bouton principal ; les étiquettes et le guide attendent des places, la page test non. Au téléphone,
+              les boutons pleine largeur l'un sous l'autre */}
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
             {(
               [
-                ["etiquettes.pdf", "downloadLabels"],
-                ["guide-de-pose.pdf", "downloadGuide"],
-                ["page-test.pdf", "downloadTest"],
+                ["etiquettes.pdf", "downloadLabels", "primary", true],
+                ["guide-de-pose.pdf", "downloadGuide", "secondary", true],
+                ["page-test.pdf", "downloadTest", "secondary", false],
               ] as const
-            ).map(([file, label]) => (
+            ).map(([file, label, variant, needsSeats]) => (
               <button
                 key={file}
                 type="submit"
                 formAction={`${base}/${file}`}
-                className={buttonClass("primary")}
+                disabled={needsSeats && kit.seats.length === 0}
+                className={buttonClass(variant)}
               >
                 {t(label)}
               </button>
@@ -207,12 +213,15 @@ export default async function SeatLabelsPage({
           </div>
         </form>
         <section aria-label={t("preview")} className="grid content-start gap-2">
-          <h2 className="text-[14.5px] leading-[normal] font-semibold">
-            {t("preview")}
-          </h2>
-          <p className="text-[13px] text-ink-muted">
-            {t("summaryLine", { labels: kit.seats.length, sheets: kit.sheets })}
-          </p>
+          <SectionTitle title={t("preview")} className="mb-0" />
+          {kit.seats.length > 0 ? (
+            <p className="text-[13px] text-ink-muted">
+              {t("summaryLine", {
+                labels: kit.seats.length,
+                sheets: kit.sheets,
+              })}
+            </p>
+          ) : null}
           {/* la première feuille, au dessin exact du PDF : seatLabelsPdf.ts, en SVG (glyphes de Stack Sans compris) */}
           <div
             role="img"

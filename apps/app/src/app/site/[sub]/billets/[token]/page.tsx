@@ -266,7 +266,7 @@ export default async function BuyerTicketsPage({
   );
 
   return (
-    <PublicShell org={org} homeHref="/">
+    <PublicShell org={org} homeHref="/" column="billets">
       <div className="mx-auto grid max-w-[30rem] gap-6 px-5 pt-6 pb-10">
         <NotifyOpener
           tickets={order.tickets.length}
@@ -325,10 +325,10 @@ export default async function BuyerTicketsPage({
                     e.startsAt > new Date() &&
                     tk.status === "VALID" &&
                     !listed(tk.id);
-                  const holder = holderName(
-                    tk.holderFirstName,
-                    tk.holderLastName,
-                  );
+                  // sans titulaire, le nom de l'acheteur, comme la maquette « Billet » (« Léa Martin » sous le QR code)
+                  const holder =
+                    holderName(tk.holderFirstName, tk.holderLastName) ||
+                    holderName(order.buyerFirstName, order.buyerLastName);
                   // sans QR code : billet remboursé, revendu, annulé ou en revente
                   const blocked =
                     tk.status === "REFUNDED"

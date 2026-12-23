@@ -261,11 +261,13 @@ export function CheckoutPanel({
       className="pub-checkout fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-surface lg:static lg:z-auto lg:overflow-visible lg:bg-transparent"
     >
       <div className="mx-auto grid max-w-[36rem] gap-5 px-5 pt-2 pb-10 lg:max-w-none lg:p-0">
-        <div className="flex min-h-14 items-center gap-1">
+        {/* sur ordinateur, le haut du titre reste celui de « Billets », aligné sur « Date » et « Lieu » : la rangée prend la
+            hauteur du titre, le bouton retour déborde autour de lui */}
+        <div className="flex min-h-14 items-center gap-1 lg:min-h-0">
           <Button
             type="button"
             variant="ghost"
-            className="-ml-3 size-[var(--btn-h-md)] px-0!"
+            className="-ml-3 size-[var(--btn-h-md)] px-0! lg:my-[calc((1.5rem_-_var(--btn-h-md))/2)]"
             aria-label={t("changeSelection")}
             onClick={back}
           >

@@ -362,16 +362,21 @@ export async function publicEventCards(events: { id: string }[], limit = 12) {
       fromPriceMinor: number | null;
       remaining: number | null;
       soldOut: boolean;
+      /** RG-ONB-03 : les tarifs restants attendent les paiements de l'organisation, rien ne s'achète encore */
+      awaitingPayments: boolean;
       currency: string;
     }
   >();
   for (const e of events.slice(0, limit)) {
     const data = await loadPublicEvent({ id: e.id });
     if (!data) continue;
-    const open = data.ticketTypes.filter((t) => t.remaining > 0);
-    const prices = (open.length ? open : data.ticketTypes).map(
-      (t) => t.priceMinor,
-    );
+    const available = data.ticketTypes.filter((t) => t.remaining > 0);
+    const open = available.filter((t) => !t.awaitingPayments);
+    // rien ne s'achète avant les paiements : ni « dès », ni « Réserver » (la page dit « Bientôt en vente »)
+    const awaitingPayments = available.length > 0 && open.length === 0;
+    const prices = awaitingPayments
+      ? []
+      : (open.length ? open : data.ticketTypes).map((t) => t.priceMinor);
     const sum = data.ticketTypes.reduce(
       (n, t) => n + Math.max(0, Math.min(t.remaining, UNLIMITED)),
       0,
@@ -381,6 +386,7 @@ export async function publicEventCards(events: { id: string }[], limit = 12) {
       fromPriceMinor: prices.length ? Math.min(...prices) : null,
       remaining: left >= UNLIMITED ? null : left,
       soldOut: data.soldOut,
+      awaitingPayments,
       currency: data.event.currency,
     });
   }

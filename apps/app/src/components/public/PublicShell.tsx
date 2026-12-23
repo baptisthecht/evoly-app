@@ -21,6 +21,7 @@ export async function PublicShell({
   children,
   theme: given,
   topBar = "always",
+  column,
 }: {
   org: PublicOrganization;
   homeHref: string;
@@ -28,6 +29,9 @@ export async function PublicShell({
   /** Thème déjà calculé avec les images de l'événement (page de vente) ; sinon, celui de la marque. */
   theme?: PublicTheme;
   topBar?: "always" | "desktop";
+  /** Page à colonne centrée (page de l'organisation, billets) : sur ordinateur, la barre et le pied prennent ses bords
+   * (public.css, « data-col ») au lieu de la largeur de la page de vente. */
+  column?: "org" | "billets";
 }) {
   const t = await getTranslations("public");
   const theme = given ?? publicTheme(org.brand);
@@ -38,6 +42,7 @@ export async function PublicShell({
     <div
       className="pub-page public-scope relative min-h-dvh bg-surface text-ink [font-family:var(--type-body)]"
       {...theme.attrs}
+      data-col={column}
     >
       {/* posé à la racine : les variables qui en dérivent (champs, libellés) valent aussi pour le bandeau des cookies et
           les fenêtres ; valeurs sûres (couleurs vérifiées, polices de la liste fermée ou importées par leur identifiant) */}
@@ -52,7 +57,7 @@ export async function PublicShell({
       <div className="relative z-[1] flex min-h-dvh flex-col">
         <header
           className={cn(
-            "flex min-h-14 items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)] shadow-[inset_0_-1px_0_var(--line)] lg:min-h-16 lg:px-[max(3rem,calc((100%-74rem)/2))]",
+            "pub-bar flex min-h-14 items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)] shadow-[inset_0_-1px_0_var(--line)] lg:min-h-16 lg:px-[max(3rem,calc((100%-74rem)/2))]",
             topBar === "desktop" && "max-lg:hidden",
           )}
         >
@@ -67,7 +72,7 @@ export async function PublicShell({
         <main className="flex-1">{children}</main>
         <footer
           className={cn(
-            "flex flex-col gap-3 border-t border-line px-5 pt-8 text-sm text-ink-muted lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-8",
+            "pub-bar flex flex-col gap-3 border-t border-line px-5 pt-8 text-sm text-ink-muted lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-8",
             topBar === "desktop" ? "pb-24" : "pb-8",
           )}
         >

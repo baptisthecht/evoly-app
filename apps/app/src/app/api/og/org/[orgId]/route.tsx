@@ -97,7 +97,7 @@ export async function GET(
   });
   const c = pick(ORG_OG, org?.locale);
   const { branded, hidePowered } = org
-    ? await hasFeatureForOrg(orgId, org.brand?.hideEvolyBranding ?? true)
+    ? await hasFeatureForOrg(orgId, org.brand?.hideEvolyBranding ?? false)
     : { branded: false, hidePowered: false };
   const name = org
     ? branded

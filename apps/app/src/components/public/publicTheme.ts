@@ -2,6 +2,7 @@ import {
   appearanceFor,
   COLOR_STYLE_PALETTES,
   COLOR_STYLE_TICKET,
+  DEFAULT_ORG_COLOR,
   PALETTE,
   customFontId,
   effectiveLayout,
@@ -177,15 +178,14 @@ export interface ThemeBrand {
   pageSections?: unknown;
 }
 
-/** Teinte de l'en-tête de la page de vente, celle du billet et du pass : la couleur de l'en-tête, sinon du style prêt. */
+/** Teinte de l'en-tête de la page de vente : la couleur de l'en-tête, sinon du style prêt, sinon le bleu par défaut. */
 export function headTint(b: ThemeBrand) {
   const colorStyle = appearanceFor(b).colorStyle;
   return ticketColors(
     isHex(b.primaryColor)
       ? b.primaryColor
-      : colorStyle
-        ? COLOR_STYLE_TICKET[colorStyle]
-        : null,
+      : ((colorStyle ? COLOR_STYLE_TICKET[colorStyle] : null) ??
+          DEFAULT_ORG_COLOR),
     null,
   );
 }
@@ -243,9 +243,9 @@ export function publicTheme(
     "--head-glow": tint.glow,
     "--head-from": tint.from,
     "--head-to": tint.to,
-    "--mark": palette?.mark ?? header ?? "var(--ink)",
-    "--mark-ink":
-      palette?.markInk ?? (header ? inkFor(header) : "var(--surface)"),
+    // la tuile des initiales : la couleur de l'organisation, sinon le bleu par défaut (maquette, « NM » en bleu)
+    "--mark": palette?.mark ?? header ?? DEFAULT_ORG_COLOR,
+    "--mark-ink": palette?.markInk ?? inkFor(header ?? DEFAULT_ORG_COLOR),
   });
   // formes : celles de la maquette ; « Arrondi » et l'ancien « Très arrondi » gardent leur rendu d'avant
   const shape = b.radius ? SHAPES[b.radius] : undefined;

@@ -87,6 +87,28 @@ envoyé. Écarts :
   et Poppins, coins carrés, logo ; fond indigo, Playfair Display et Lora, très arrondi) : couleurs, polices, formes
   et logo gardés. Le parcours d'achat de nuit et à 390 px, dans les sept langues : aucun débordement relevé.
 
+## 23 décembre 2026 : la billetterie, constats de la relecture d'ensemble
+
+- **Sans réglage** (ni couleur ni style prêt), l'en-tête et les vignettes prennent la lueur bleue de la maquette de
+  l'application (« celle d'un événement créé sans choisir » : #3B6DFF sur #1A2A66 vers #0B1230) et la tuile des
+  initiales le bleu #1E6BFF, au lieu de la teinte grise du billet par défaut. Le billet en PDF et le pass gardent leur
+  défaut validé (maquette des billets du 22 décembre).
+- La mention « Billetterie propulsée par Evoly » reste au premier enregistrement de la marque (l'éditeur et
+  l'enregistrement la supposaient masquée sans réglage, la page la montrait), comme dans les images d'aperçu des liens.
+- Paiements pas encore activés : un événement dont rien ne s'achète encore n'a sur la page de l'organisation ni
+  « dès » ni « Réserver », mais « Voir l'événement » (la page dit « Bientôt en vente ») ; un tarif gratuit s'achète.
+- Page des billets : sans titulaire, le nom de l'acheteur sous le QR code (maquette « Billet »), avec « Modifier le
+  titulaire ». Gardé : « Demander un remboursement » sur une commande gratuite, qui annule la place (US-REF-01,
+  parcours des remboursements) ; ses mots pour 0 € restent à revoir dans les sept langues.
+- Sur ordinateur, le titre « Vos coordonnées » garde le haut de « Billets », aligné sur « Date » et « Lieu » ; la
+  barre du haut et le pied de la page de l'organisation et de la page des billets prennent les bords de leur colonne.
+  « Mes billets » écrit la date comme le billet. L'aperçu du téléphone de l'Apparence garde les titres du téléphone
+  (52 px, 56 px en Big Shoulders), quelle que soit la largeur de la fenêtre.
+- Écran Étiquettes (sans maquette, formes de la charte) : un seul bouton principal, « Télécharger les étiquettes » ; le
+  guide et la page test en secondaires, sur une ligne à l'ordinateur et pleine largeur au téléphone. Sans place, les
+  étiquettes et le guide sont inactifs et le résumé « 0 étiquettes » disparaît (la page test reste). Libellés des
+  champs et titre de l'aperçu comme ailleurs dans l'application ; les champs d'une rangée alignés par le bas.
+
 ## 23 décembre 2026 : la billetterie, retours des parcours complets
 
 - Au téléphone, la page de vente n'a pas de barre du haut (maquette) : le logo de l'organisateur, s'il en a un, se
