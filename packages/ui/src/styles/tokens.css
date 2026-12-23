@@ -281,7 +281,9 @@
   }
 }
 
-:root[data-theme="dark"] {
+/* .theme-nuit : les mêmes rôles sur une partie d'une page de jour (le scanner, toujours de nuit) */
+:root[data-theme="dark"],
+.theme-nuit {
   --surface: var(--evoly-encre);
   --surface-raised: #1b1b20;
   --surface-sunken: #1b1b20;
@@ -408,7 +410,8 @@
     --seg-shadow: none;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.theme-nuit {
   --sidebar-bg: var(--evoly-encre);
   --sidebar-edge: inset -1px 0 0 rgba(255, 255, 255, 0.1);
   --dialog-edge: 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -436,6 +439,25 @@
   --seg-shadow: none;
 }
 /* tout ce qui est posé dans la barre latérale (sélecteur d'organisation, liens, compte) prend les rôles de la nuit */
+/* .theme-nuit, suite : les rôles tirés d'un autre rôle se recalculent sur l'élément (déclarés sur la page, ils y
+   garderaient leur valeur de jour) ; le texte et le fond par défaut restent sous les classes de l'écran */
+.theme-nuit {
+  --elev-outline: 0 0 0 1px var(--line-strong);
+  --btn-primary-bg: var(--ink);
+  --btn-primary-ink: var(--surface);
+  --field-line: var(--ink-mute);
+  --placeholder: var(--ink-mute);
+  --field-focus: inset 0 0 0 1px var(--ink);
+  --ink-caption: var(--ink-muted);
+  --chart-bar: var(--ink-mute);
+}
+@layer base {
+  .theme-nuit {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+}
+
 .theme-sidebar {
   --surface: var(--evoly-encre);
   --surface-raised: #1b1b20;

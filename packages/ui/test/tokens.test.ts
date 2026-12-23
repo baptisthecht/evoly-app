@@ -58,9 +58,46 @@ describe("feuilles de style", () => {
     const system = block(
       /:root:not\(\[data-theme="light"\]\) \{([\s\S]*?)\n  \}/,
     );
-    const forced = block(/:root\[data-theme="dark"\] \{([\s\S]*?)\n\}/);
+    const forced = block(
+      /:root\[data-theme="dark"\],\n\.theme-nuit \{([\s\S]*?)\n\}/,
+    );
     expect(system.length).toBeGreaterThan(10);
     expect(forced).toEqual(system);
+  });
+  it(".theme-nuit : les rôles de la nuit sur une partie d'une page de jour ; chaque rôle tiré d'un rôle de nuit y est recalculé", () => {
+    const decls = (body: string) =>
+      new Map(
+        [
+          ...body
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g),
+        ].map((m) => [m[1]!, m[2]!.replace(/\s+/g, "")]),
+      );
+    const bodies = (re: RegExp) => [...tokens.matchAll(re)].map((m) => m[1]!);
+    const page = new Map(
+      bodies(/\n:root \{([\s\S]*?)\n\}/g).flatMap((b) => [...decls(b)]),
+    );
+    const night = new Set(
+      bodies(
+        /:root\[data-theme="dark"\],\n\.theme-nuit \{([\s\S]*?)\n\}/g,
+      ).flatMap((b) => [...decls(b).keys()]),
+    );
+    const own = decls(
+      bodies(/(?<!,)\n\.theme-nuit \{([\s\S]*?)\n\}/g).join("\n"),
+    );
+    const refs = (k: string, seen = new Set<string>()): string[] => {
+      if (seen.has(k)) return [];
+      seen.add(k);
+      return [...(page.get(k) ?? "").matchAll(/var\((--[a-z0-9-]+)/g)].flatMap(
+        (m) => [m[1]!, ...refs(m[1]!, seen)],
+      );
+    };
+    const derived = [...page.keys()]
+      .filter((k) => !night.has(k) && refs(k).some((r) => night.has(r)))
+      .sort();
+    expect(night.size).toBeGreaterThan(30);
+    expect([...own.keys()].sort()).toEqual(derived);
+    for (const k of derived) expect(own.get(k)).toBe(page.get(k));
   });
 });
 
