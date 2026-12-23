@@ -43,6 +43,7 @@ export default async function EventsPage({
   const q = (sp.q ?? "").trim().toLowerCase();
   const ctx = await requireOrgContext(orgSlug);
   const t = await getTranslations("events");
+  const tt = await getTranslations("table");
   const locale = (await getLocale()) as Locale;
   const all = (await orgEvents(ctx.organization.id)).map((e) => ({
     ...e,
@@ -100,10 +101,22 @@ export default async function EventsPage({
           </p>
         </div>
 
-        {list.length === 0 ? (
-          <p className="border-y border-line py-4 text-ink-soft">
-            {t("emptyTab")}
-          </p>
+        {/* rien dans l'onglet : l'état vide commun ; après une recherche, celui du tableau commun (la loupe, la
+            recherche rappelée, « Effacer la recherche » : le champ n'a pas de croix) */}
+        {list.length === 0 && q ? (
+          <EmptyState
+            icon="i-search"
+            title={tt("noResults", { query: (sp.q ?? "").trim() })}
+            action={
+              <ButtonLink href={eventTabHref(base, tab)} variant="secondary">
+                {tt("clearSearch")}
+              </ButtonLink>
+            }
+          >
+            {tt("noResultsHint")}
+          </EmptyState>
+        ) : list.length === 0 ? (
+          <EmptyState icon="i-cal" title={t("emptyTab")} />
         ) : (
           <EventsTable
             events={list}

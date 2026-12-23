@@ -488,7 +488,8 @@ salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc
 - **Recherche sans résultat** (sans maquette) : l'état vide commun avec la loupe, le titre « rien ne correspond » de la
   page (sinon « Aucun résultat pour « … » »), « Vérifiez l'orthographe ou essayez un autre mot. » et « Effacer la
   recherche » (le champ de recherche n'a pas de croix) ; la description et l'action de la page ne valent que sans
-  recherche. Les pictogrammes « + » et « Exporter » des boutons sont ceux de la maquette, sur toutes les pages.
+  recherche. La liste des événements, qui a sa propre recherche, fait de même ; un onglet vide y prend l'état vide
+  commun. Les pictogrammes « + » et « Exporter » des boutons sont ceux de la maquette, sur toutes les pages.
 - **Premier jour** (aucun événement), comme le cadre « Le premier jour : rien encore », mesuré à 1280 px : plus de
   chiffres à zéro ni de graphique vide ; l'avis Mollie en une phrase, le « i » à l'encre et le lien à la fin, avec les
   textes de la maquette (aussi sur Finances ; les autres états de Mollie gardent leur couleur) ; l'état vide au
