@@ -84,6 +84,29 @@ describe("billets PDF : polices de la nouvelle charte", () => {
     expect(f).not.toMatch(/Lora|Helvetica/);
   });
 
+  it("polices prêtes de la personnalisation (RG-BRD-05) : sur le nom de l'événement, avec leur fichier ; Stack Sans : rien de plus", async () => {
+    for (const [key, name] of [
+      ["young-serif", /YoungSerif/],
+      ["big-shoulders", /BigShoulders/],
+      ["gloock", /Gloock/],
+      ["national-park", /NationalPark/],
+      ["crimson-pro", /CrimsonPro/],
+    ] as const) {
+      const f = await fontsOf(
+        await buildTicketsPdf(base({ headingFont: key })),
+      );
+      expect(f, key).toMatch(name);
+      expect(f, key).toMatch(/StackSansText/);
+    }
+    const stack = await fontsOf(
+      await buildTicketsPdf(base({ headingFont: "stack-sans" })),
+    );
+    expect(stack).toMatch(/StackSansHeadline/);
+    expect(stack).not.toMatch(
+      /YoungSerif|BigShoulders|Gloock|NationalPark|CrimsonPro|Helvetica/,
+    );
+  });
+
   it("lettres absentes de la police de l'événement : Stack Sans prend le relais lettre par lettre, rien n'est retiré", async () => {
     const bytes = await buildTicketsPdf(
       base({ title: "Bal de Łódź", headingFont: "playfair-display" }),

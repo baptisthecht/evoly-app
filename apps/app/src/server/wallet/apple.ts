@@ -3,7 +3,13 @@ import { createHash, createHmac } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
 import forge from "node-forge";
 import { env } from "@/lib/env";
-import { appleRgb, grayColors } from "../ticketDesign/colors";
+import { PHOTO_VEIL } from "../ticketDesign/art";
+import {
+  appleRgb,
+  grayColors,
+  photoColors,
+  type TicketColors,
+} from "../ticketDesign/colors";
 import { ticketCopy, voidLabel } from "../ticketDesign/copy";
 import { ticketDayMonth, ticketTime, ticketWhen } from "../ticketDesign/format";
 import {
@@ -19,6 +25,7 @@ import { appleIcon } from "./images";
 import {
   appleBackground,
   appleChip,
+  applePhotoBackground,
   appleThumbnail,
   type Chip,
 } from "./passArt";
@@ -67,6 +74,17 @@ export function applePassToken(ticketId: string): string {
     .digest("hex");
 }
 
+/**
+ * Couleurs du pass : grisées pour un billet qui ne vaut plus ; sur la photo de l'événement, le texte reste lisible même
+ * là où elle serait blanche (RG-BRD-05).
+ */
+function passColors(t: WalletTicket): TicketColors {
+  const c = t.brand.photo
+    ? photoColors(t.brand.colors, PHOTO_VEIL.apple)
+    : t.brand.colors;
+  return t.valid !== false ? c : grayColors(c);
+}
+
 export function passJson(
   t: WalletTicket,
   creds: Pick<AppleCredentials, "passTypeIdentifier" | "teamIdentifier">,
@@ -74,7 +92,7 @@ export function passJson(
 ) {
   const c = ticketCopy(t.locale);
   const valid = t.valid !== false;
-  const col = valid ? t.brand.colors : grayColors(t.brand.colors);
+  const col = passColors(t);
   const { day, month } = ticketDayMonth(t.startsAt, t.timezone, t.locale);
   const price = priceText(t.priceMinor, t.currency, t.locale);
   const city =
@@ -251,13 +269,17 @@ async function passImages(
   const scales = [1, 2, 3];
   const suffix = (s: number) => (s === 1 ? "" : `@${s}x`);
   const valid = t.valid !== false;
-  const col = valid ? t.brand.colors : grayColors(t.brand.colors);
+  const col = passColors(t);
   const { day, month } = ticketDayMonth(t.startsAt, t.timezone, t.locale);
   const files: Record<string, Uint8Array> = {};
   const icon = t.brand.iconUrl ? await appleIcon(t.brand.iconUrl) : null;
   for (const s of scales) {
     files[`icon${suffix(s)}.png`] = icon?.[s - 1] ?? (await evolyIcon(29 * s));
-    files[`background${suffix(s)}.png`] = await appleBackground(col, s);
+    // la photo de l'événement sous la teinte profonde (bannière ou plein écran), sinon le dégradé
+    files[`background${suffix(s)}.png`] =
+      (t.brand.photo
+        ? await applePhotoBackground(t.brand.photo, col, s, !valid)
+        : null) ?? (await appleBackground(col, s));
     files[`thumbnail${suffix(s)}.png`] = await appleThumbnail(
       day,
       month,

@@ -57,6 +57,7 @@ const ticket = (over: Partial<WalletTicket> = {}): WalletTicket => ({
     headingFont: null,
     contact: "contact@club.example",
     poweredBy: true,
+    photo: null,
   },
   valid: true,
   void: null,

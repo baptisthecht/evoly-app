@@ -40,7 +40,7 @@ import {
 } from "./ticketDesign/model";
 import { logoPlacement, walletBrandInput } from "./wallet/identity";
 import { logoPixels, pdfLogo } from "./wallet/images";
-import { emailBrandFor } from "./email/brand";
+import { brandImageBytes, emailBrandFor } from "./email/brand";
 import { eventImage } from "./email/cover";
 import { organizationPublicUrl } from "./urls";
 import { safeError } from "@/lib/redact";
@@ -52,6 +52,9 @@ import {
   organizationCreator,
   productAnalyticsEnabled,
 } from "./productAnalytics";
+
+/** Formats de la photo d'un événement, en haut du billet PDF. */
+const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
 export function ticketsUrl(
   org: { subdomain: string | null; slug: string },
@@ -244,6 +247,9 @@ export async function ticketsPdfFor(
       // aucune marque réglée : le thème d'Evoly et son anneau dans la pastille (RG-BRD-03)
       evoly: !b?.custom,
       headingFont: b?.headingFont ?? null,
+      photo: b?.photo
+        ? ((await brandImageBytes(b.photo, PHOTO_TYPES))?.bytes ?? null)
+        : null,
       poweredBy: b?.poweredBy ?? true,
       contact: b?.contact ?? null,
     },
@@ -295,14 +301,17 @@ export async function ticketsPdfFor(
         : []),
     ],
   };
-  // RG-FILE-02 : PDF gardé en mémoire, indexé par l'empreinte de tout ce qui le compose (marque, logo, événement,
-  // billets, langue) : un billet revendu, un titulaire changé ou un événement déplacé donnent un nouveau PDF
+  // RG-FILE-02 : PDF gardé en mémoire, indexé par l'empreinte de tout ce qui le compose (marque, logo, photo,
+  // événement, billets, langue) : un billet revendu, un titulaire changé ou un événement déplacé donnent un nouveau PDF
   const key = createHash("sha256")
     .update(
       JSON.stringify({
         ...input,
         brand: {
           ...input.brand,
+          photo: input.brand.photo
+            ? createHash("sha256").update(input.brand.photo).digest("hex")
+            : null,
           logo: input.brand.logo
             ? {
                 ...input.brand.logo,

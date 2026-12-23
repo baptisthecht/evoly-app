@@ -241,6 +241,26 @@ export function ticketColors(
   };
 }
 
+/**
+ * Couleurs du texte sur la photo voilée de l'événement (`veil` : la part la plus faible de la teinte profonde). Sur
+ * le fond le plus clair possible, celui d'une photo toute blanche, libellés, mot du bandeau, mois et jour gardent leur
+ * couleur s'ils y restent à 4,5:1, sinon ils passent au blanc, atténué juste assez.
+ */
+export function photoColors(c: TicketColors, veil: number): TicketColors {
+  const ground = mix(rgbOf(c.to), W, veil);
+  const readable = (hex: string) => contrast(rgbOf(hex), ground) >= 4.5;
+  let a = 0.7;
+  while (contrast(mix(W, ground, a), ground) < 4.5 && a < 1) a += 0.05;
+  const label = c.labelOpacity === 1 && readable(c.label) ? c.label : null;
+  return {
+    ...c,
+    label: label ?? WHITE,
+    labelOpacity: label ? 1 : Math.min(1, a),
+    labelSolid: label ?? hexOf(mix(W, ground, Math.min(1, a))),
+    day: readable(c.day) ? c.day : WHITE,
+  };
+}
+
 /** Une couleur en gris, comme le filtre `grayscale(1)` de la maquette. */
 export function gray(hex: string): string {
   const [r, g, b] = rgbOf(hex);

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Locale } from "@evoly/i18n";
@@ -9,9 +9,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as walletImage } from "@/app/api/wallet/images/[file]/route";
 import { db } from "@/lib/db";
 import { reserveOrder, submitBuyer } from "@/server/checkout";
+import { ticketsPdfFor } from "@/server/orders";
 import { putPublicFile } from "@/server/storage";
 import { buildPkpass } from "@/server/wallet/apple";
-import { appleRgb, ticketColors } from "@/server/ticketDesign/colors";
+import { PHOTO_VEIL } from "@/server/ticketDesign/art";
+import {
+  appleRgb,
+  contrast,
+  hexOf,
+  mix,
+  photoColors,
+  rgbOf,
+  ticketColors,
+} from "@/server/ticketDesign/colors";
 import { evolyIcon } from "@/server/wallet/assets";
 import { googleImages, googleWalletClaims } from "@/server/wallet/google";
 import {
@@ -520,6 +530,7 @@ describe("pass Wallet aux couleurs de l'organisateur (RG-BRD-02, RG-BRD-03)", ()
       poweredBy: false,
       headingFont: null,
       contact: null,
+      photo: null,
     });
   });
 });
@@ -602,6 +613,276 @@ describe("images Google Wallet servies par Evoly", () => {
   });
 });
 
+describe("billets et pass qui suivent la personnalisation (RG-BRD-05)", () => {
+  const WHITE: [number, number, number] = [255, 255, 255];
+  /** Écart le plus grand, canal par canal, entre deux couleurs #RRVVBB. */
+  const gap = (a: string, b: string) =>
+    Math.max(...rgbOf(a).map((v, i) => Math.abs(v - rgbOf(b)[i]!)));
+  const rgbText = (css: string) =>
+    css.match(/\d+/g)!.map(Number) as [number, number, number];
+
+  it("style prêt sans couleur réglée : la teinte profonde de la maquette (Cobalt et Ciel, Nuit, Jaune, Lie-de-vin) ; une couleur réglée l'emporte ; Evoly garde son thème", async () => {
+    const tints = {
+      cobalt: ["#3b6dff", "#1a2a66", "#0b1230"],
+      sky: ["#3b6dff", "#1a2a66", "#0b1230"],
+      night: ["#55555f", "#26262c", "#0b0b0e"],
+      yellow: ["#b29109", "#5a4a12", "#1f1a06"],
+      wine: ["#c4405f", "#4d1222", "#1d060c"],
+    };
+    for (const [style, tint] of Object.entries(tints)) {
+      const org = await organisateur({
+        brand: async () => ({ colorStyle: style }),
+      });
+      const b = await walletBrandInput(org.id, null);
+      expect(b.custom, style).toBe(true);
+      const c = ticketColors(b.primary, b.accent);
+      expect([c.glow, c.from, c.to], style).toEqual(tint);
+    }
+    const evoly = await organisateur({
+      brand: async () => ({ colorStyle: "evoly" }),
+    });
+    expect(await walletBrandInput(evoly.id, null)).toMatchObject({
+      custom: false,
+      primary: null,
+    });
+    const org = await organisateur({
+      brand: async () => ({ colorStyle: "cobalt", primaryColor: "#0E4D3A" }),
+    });
+    expect((await walletBrandInput(org.id, null)).primary).toBe("#0E4D3A");
+    // le style de l'événement remplace celui de la marque, couleurs comprises
+    const gala = await billet(org.id, { colorStyle: "wine" });
+    expect([gala.brand.colors.from, gala.brand.colors.to]).toEqual([
+      "#4d1222",
+      "#1d060c",
+    ]);
+  });
+
+  it("photo de l'événement : sur les billets en bannière et en plein écran ; en-tête de couleur, affiche ou sans photo : la couleur seule", async () => {
+    const org = await organisateur({
+      brand: async () => ({ layout: "banner" }),
+    });
+    const cover = await stored(
+      org.id,
+      "cover",
+      await image(800, 400, "#336699"),
+    );
+    const poster = await stored(
+      org.id,
+      "poster",
+      await image(400, 600, "#993366"),
+    );
+    const photoOf = async (theme: Record<string, string | null>) =>
+      (await billet(org.id, theme)).brand.photo;
+    expect(await photoOf({ coverImageUrl: cover })).toBe(cover);
+    expect(await photoOf({ coverImageUrl: cover, layout: "full" })).toBe(cover);
+    expect(await photoOf({ coverImageUrl: cover, layout: "color" })).toBeNull();
+    expect(
+      await photoOf({
+        coverImageUrl: cover,
+        posterImageUrl: poster,
+        layout: "poster",
+      }),
+    ).toBeNull();
+    // une affiche sans affiche : la disposition par défaut, sans photo
+    expect(
+      await photoOf({ coverImageUrl: cover, layout: "poster" }),
+    ).toBeNull();
+    expect(await photoOf({ layout: "full" })).toBeNull();
+    // sans réglage : l'en-tête de couleur
+    const plain = await organisateur();
+    expect(
+      (await billet(plain.id, { coverImageUrl: cover })).brand.photo,
+    ).toBeNull();
+  });
+
+  it("pass Apple : la photo en fond sous la teinte profonde à 76 % (l'iPhone la floute), la vignette de la date gardée ; libellés lisibles même sur une photo blanche ; billet qui ne vaut plus : en gris", async () => {
+    const org = await organisateur({
+      brand: async () => ({ layout: "banner", colorStyle: "yellow" }),
+    });
+    const blanche = await stored(
+      org.id,
+      "cover",
+      await image(1200, 600, "#FFFFFF"),
+    );
+    const t = await billet(org.id, { coverImageUrl: blanche });
+    const { files, pass } = await pkpass(t);
+    expect(Object.keys(files).sort()).toEqual(FILES);
+    expect(await size(files["background.png"]!)).toEqual([180, 220]);
+    expect(await size(files["background@3x.png"]!)).toEqual([540, 660]);
+    const ground = hexOf(mix(rgbOf("#1f1a06"), WHITE, PHOTO_VEIL.apple));
+    for (const [x, y] of [
+      [5, 5],
+      [180, 220],
+      [355, 435],
+    ] as const) {
+      const p = await pixel(files["background@2x.png"]!, x, y);
+      expect(gap(p.color, ground), `${x}, ${y}`).toBeLessThanOrEqual(2);
+    }
+    for (const color of [pass.labelColor, pass.foregroundColor])
+      expect(
+        contrast(rgbText(color), rgbOf(ground)),
+        color,
+      ).toBeGreaterThanOrEqual(4.5);
+    // une photo foncée : elle transparaît sous la teinte
+    const rouge = await stored(
+      org.id,
+      "cover",
+      await image(1200, 600, "#C00000"),
+    );
+    const sombre = await pkpass(await billet(org.id, { coverImageUrl: rouge }));
+    const red = await pixel(sombre.files["background.png"]!, 90, 110);
+    expect(
+      gap(red.color, hexOf(mix(rgbOf("#1f1a06"), rgbOf("#c00000"), 0.76))),
+    ).toBeLessThanOrEqual(2);
+    // billet qui ne vaut plus : la photo et sa teinte en gris
+    const gris = await pkpass({ ...t, valid: false, void: "REFUNDED" });
+    const g = rgbOf(
+      (await pixel(gris.files["background.png"]!, 90, 110)).color,
+    );
+    expect(Math.max(...g) - Math.min(...g)).toBeLessThanOrEqual(1);
+    // photo introuvable : le fond sans photo
+    const perdue = await pkpass({
+      ...t,
+      brand: { ...t.brand, photo: `${blanche}-perdue.png` },
+    });
+    expect(same(perdue.files["background.png"], files["background.png"]!)).toBe(
+      false,
+    );
+    expect(await size(perdue.files["background.png"]!)).toEqual([180, 220]);
+  });
+
+  it("billet PDF d'une vraie commande : la photo de l'événement en haut, sous la teinte du style ; la police prête sur son nom", async () => {
+    const org = await organisateur({
+      brand: async () => ({
+        layout: "banner",
+        colorStyle: "cobalt",
+        headingFont: "gloock",
+      }),
+    });
+    const rouge = await stored(
+      org.id,
+      "cover",
+      await image(1600, 900, "#C00000"),
+    );
+    const t = await billet(org.id, { coverImageUrl: rouge });
+    const order = await db.order.findFirstOrThrow({
+      where: { eventId: t.eventId },
+      include: {
+        organization: { select: { name: true } },
+        event: true,
+        tickets: {
+          include: { ticketType: { select: { name: true } } },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        },
+      },
+    });
+    const bytes = await ticketsPdfFor(order, "fr");
+    const file = join(dir, `commande-${rid()}.pdf`);
+    writeFileSync(file, bytes);
+    expect(execFileSync("pdffonts", [file], { encoding: "utf8" })).toMatch(
+      /Gloock/,
+    );
+    execFileSync("pdftoppm", [
+      "-r",
+      "96",
+      "-png",
+      "-singlefile",
+      file,
+      `${file}-p`,
+    ]);
+    const png = new Uint8Array(readFileSync(`${file}-p.png`));
+    // au milieu du bandeau, au bord droit (sans texte) : le rouge sous la teinte profonde de Cobalt à 72 %
+    let h = 0;
+    while (h < 600 && (await pixel(png, 790, h)).color !== "#FFFFFF") h++;
+    const mid = (await pixel(png, 790, Math.round(h / 2))).color;
+    expect(
+      gap(mid, hexOf(mix(rgbOf("#0b1230"), rgbOf("#c00000"), 0.72))),
+    ).toBeLessThanOrEqual(8);
+  });
+
+  it("carte Google : la photo en bandeau, 1 032 × 336, servie à sa version ; version périmée, autre organisation ou sans photo : introuvable", async () => {
+    const org = await organisateur({ brand: async () => ({ layout: "full" }) });
+    const cover = await stored(
+      org.id,
+      "cover",
+      await image(2000, 1000, "#336699"),
+    );
+    const t = await billet(org.id, { coverImageUrl: cover });
+    const name = `${org.id}-photo-${t.eventId}-${imageVersion(cover)}.jpg`;
+    const cls = googleWalletClaims(t, google, "https://x").payload
+      .eventTicketClasses[0]!;
+    expect(cls.heroImage?.sourceUri.uri).toMatch(
+      new RegExp(`/api/wallet/images/${name}$`),
+    );
+    const res = await image$(name);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/jpeg");
+    const jpg = new Uint8Array(await res.arrayBuffer());
+    expect(await size(jpg)).toEqual([1032, 336]);
+    expect(
+      gap((await pixel(jpg, 516, 168)).color, "#336699"),
+    ).toBeLessThanOrEqual(3);
+    expect(
+      (await image$(name.replace(imageVersion(cover), "0".repeat(12)))).status,
+    ).toBe(404);
+    const other = await organisateur({
+      brand: async () => ({ layout: "full" }),
+    });
+    expect((await image$(name.replace(org.id, other.id))).status).toBe(404);
+    const sans = await billet(org.id);
+    expect(
+      googleWalletClaims(sans, google, "https://x").payload
+        .eventTicketClasses[0]!.heroImage,
+    ).toBeUndefined();
+    expect(
+      (
+        await image$(
+          `${org.id}-photo-${sans.eventId}-${imageVersion(cover)}.jpg`,
+        )
+      ).status,
+    ).toBe(404);
+  });
+
+  it("photo voilée : libellés, mot du bandeau, date et texte à 4,5:1 au moins sur le fond le plus clair possible (une photo blanche sous le voile), pour chaque teinte", () => {
+    const colors = [
+      null,
+      "#1e6bff",
+      "#17171c",
+      "#ffd43b",
+      "#7a1f35",
+      "#fff6b0",
+      "#12b76a",
+      "#ff5a1f",
+      "#ffffff",
+      "#777777",
+    ];
+    for (const color of colors)
+      for (const accent of [null, "#FF8A3D", "#E8C15A", "#FFFFFF", "#000000"])
+        for (const veil of [PHOTO_VEIL.band, PHOTO_VEIL.apple]) {
+          const c = photoColors(ticketColors(color, accent), veil);
+          const ground = mix(rgbOf(c.to), WHITE, veil);
+          const at = `${color} ${accent} ${veil}`;
+          expect(
+            contrast(rgbOf(c.labelSolid), ground),
+            at,
+          ).toBeGreaterThanOrEqual(4.5);
+          expect(
+            contrast(mix(rgbOf(c.label), ground, c.labelOpacity), ground),
+            at,
+          ).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(rgbOf(c.day), ground), at).toBeGreaterThanOrEqual(
+            4.5,
+          );
+          expect(contrast(rgbOf(c.text), ground), at).toBeGreaterThanOrEqual(
+            4.5,
+          );
+        }
+    // une couleur qui reste lisible garde sa place : l'accent clair d'un fond très profond
+    const c = ticketColors("#7a1f35", "#FFFFFF");
+    expect(photoColors(c, PHOTO_VEIL.band).label).toBe(c.label);
+  });
+});
+
 describe("vignette de la date du pass Apple", () => {
   it("le jour et le mois calés à droite tiennent dans l'image : aucune encre dans la dernière colonne, l'encre à un point du bord", async () => {
     const c = ticketColors("#1E6BFF", null);
@@ -646,6 +927,7 @@ describe("règle de l'identité du pass", () => {
     poweredBy: false,
     headingFont: null,
     contact: null,
+    photo: null,
     ...over,
   });
   const px = (...colors: Array<[number, number, number, number]>) =>

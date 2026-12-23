@@ -23,6 +23,14 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
   1 600 × 2 400 px, photos en plus à 2 000 px), dans leur format. La bannière et le plein écran sans photo, l'affiche
   sans affiche donnent l'en-tête de couleur (la note « Sans affiche : l'en-tête de couleur » de la marque).
 - La copie d'un événement garde toute son apparence (avant, seulement ses deux couleurs).
+- Billets et pass (RG-BRD-05) : un style prêt sans couleur réglée donne au billet la teinte de la maquette (Cobalt et
+  Ciel, Nuit, Jaune profond, Lie-de-vin). La photo n'est sur le billet PDF, le pass Apple et la carte Google que si la
+  page l'a en bannière ou en plein écran, comme dans la maquette ; sur la carte Google, en bandeau, sans voile (Google
+  n'y pose aucun texte). Sur la photo voilée, libellés, mot du bandeau et date gardent leur couleur s'ils restent à
+  4,5:1 sur une photo toute blanche, sinon ils passent au blanc : on ne connaît pas la photo que l'organisateur
+  choisira.
+- Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
+  mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
 ## 22 décembre 2026 : billets PDF et pass Wallet dans la nouvelle charte
 

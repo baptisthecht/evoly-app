@@ -18,6 +18,8 @@ import {
 } from "@/server/ticketDesign/art";
 import {
   contrast,
+  hexOf,
+  mix,
   oklch,
   rgbOf,
   ticketColors,
@@ -414,6 +416,78 @@ describe("billet PDF : maquette du 22 décembre 2026 (section 9.12)", () => {
     expect(oklch(rgbOf(ticketColors("#ffffff", null).glow))[1]).toBeLessThan(
       0.01,
     );
+  });
+
+  it("RG-BRD-05 : la photo de l'événement en haut du billet, sous la teinte profonde à 82 %, 72 % puis 86 % ; le nom de la marque y reste en entier", async () => {
+    const sharp = (await import("sharp")).default;
+    const photo = async (background: string) =>
+      new Uint8Array(
+        await sharp({
+          create: { width: 1600, height: 900, channels: 3, background },
+        })
+          .png()
+          .toBuffer(),
+      );
+    /** La page à 96 dpi (un pixel par px de la maquette) ; sa couleur en un point, en #RRVVBB. */
+    const render = async (
+      bytes: Uint8Array | null,
+      name = "Cercle des étudiants en droit",
+    ) => {
+      const { file } = await pdf(
+        input({ brand: { ...input().brand, name, photo: bytes } }),
+      );
+      const out = join(dir, `photo-${Math.random().toString(36).slice(2)}`);
+      execFileSync("pdftoppm", ["-r", "96", "-png", "-singlefile", file, out]);
+      const { data, info } = await sharp(`${out}.png`)
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const at = (x: number, y: number) =>
+        hexOf([
+          ...data.subarray(
+            (y * info.width + x) * 3,
+            (y * info.width + x) * 3 + 3,
+          ),
+        ] as [number, number, number]);
+      return { file, at };
+    };
+    const gap = (a: string, b: string) =>
+      Math.max(...rgbOf(a).map((v, i) => Math.abs(v - rgbOf(b)[i]!)));
+    const to = rgbOf(ticketColors("#1e6bff", null).to);
+    const white = await render(await photo("#ffffff"));
+    // hauteur du bandeau : jusqu'au blanc de la page, au bord droit
+    let h = 0;
+    while (h < 600 && white.at(790, h) !== "#ffffff") h++;
+    expect(h).toBeGreaterThan(150);
+    for (const [y, veil] of [
+      [1, 0.82],
+      [Math.round(h / 2), 0.72],
+      [h - 2, 0.86],
+    ] as const) {
+      expect(
+        gap(white.at(790, y), hexOf(mix(to, [255, 255, 255], veil))),
+        `${y}`,
+      ).toBeLessThanOrEqual(8);
+    }
+    const black = await render(await photo("#000000"));
+    expect(
+      gap(black.at(790, Math.round(h / 2)), hexOf(mix(to, [0, 0, 0], 0.72))),
+    ).toBeLessThanOrEqual(8);
+    // sans photo : le dégradé et sa lueur, comme avant
+    const plain = await render(null);
+    expect(gap(plain.at(790, 1), white.at(790, 1))).toBeGreaterThan(20);
+    // une photo abîmée : le billet sans photo
+    const broken = await render(
+      new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]),
+    );
+    expect(broken.at(790, 1)).toBe(plain.at(790, 1));
+    // sur la photo, aucune lueur claire : un nom long va jusqu'à la marge, sans points de suspension
+    const name =
+      "Association royale des anciens étudiants de la faculté de philosophie et lettres de Namur";
+    const long = await render(await photo("#ffffff"), name);
+    const row = wordsOf(long.file).filter((w) => w.y1 < 100);
+    expect(row.at(-1)!.w).toMatch(/…$/);
+    expect(row.at(-1)!.x1).toBeGreaterThan(794 - 56 - 40);
   });
 
   it("contenu très long : tout tient sur la page, sans déborder ni toucher le pied ; un billet par page", async () => {

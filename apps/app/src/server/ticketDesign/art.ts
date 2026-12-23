@@ -70,7 +70,9 @@ export type Layer =
       cx: number;
       cy: number;
       stops: Stop[];
-    };
+    }
+  /** Image opaque (RVB) qui couvre tout le fond, déjà à la taille du dessin (une photo en `cover`). */
+  | { kind: "image"; width: number; height: number; data: Uint8Array };
 
 const stop = (hex: string, at: number, alpha = 1): Stop => ({
   color: rgbOf(hex),
@@ -119,6 +121,79 @@ export const bandLayers = (c: TicketColors): Layer[] => [
   },
   { kind: "linear", angle: 160, stops: [stop(c.from, 0), stop(c.to, 1)] },
 ];
+
+/**
+ * Bandeau du billet avec la photo de l'événement (maquette de la personnalisation, quand la page l'a en bannière ou en
+ * plein écran) : la photo sous la teinte la plus profonde, à 82 % en haut, 72 % au milieu et 86 % en bas.
+ */
+export const photoBandLayers = (c: TicketColors, photo: Layer): Layer[] => [
+  {
+    kind: "linear",
+    angle: 180,
+    stops: [stop(c.to, 0, 0.82), stop(c.to, 0.5, 0.72), stop(c.to, 1, 0.86)],
+  },
+  photo,
+];
+/** Part la plus faible du voile sur la photo : le bandeau du billet, le fond du pass Apple. */
+export const PHOTO_VEIL = { band: 0.72, apple: 0.76 } as const;
+
+/** Fond du pass Apple avec la photo : sous la teinte la plus profonde à 76 % ; l'iPhone floute le tout. */
+export const applePhotoLayers = (c: TicketColors, photo: Layer): Layer[] => [
+  {
+    kind: "linear",
+    angle: 180,
+    stops: [stop(c.to, 0, PHOTO_VEIL.apple), stop(c.to, 1, PHOTO_VEIL.apple)],
+  },
+  photo,
+];
+
+/** Une photo toute blanche, le pire fond d'un texte clair : la lisibilité sous le voile se vérifie dessus. */
+export const WHITE_PHOTO: Layer = {
+  kind: "linear",
+  angle: 180,
+  stops: [stop("#ffffff", 0), stop("#ffffff", 1)],
+};
+
+/** La photo si elle se lit (une image abîmée ne doit pas changer les couleurs du texte prévues pour la photo). */
+export async function readablePhoto(
+  bytes: Uint8Array,
+): Promise<Uint8Array | null> {
+  const sharp = (await import("sharp")).default;
+  try {
+    await sharp(Buffer.from(bytes), { limitInputPixels: 60_000_000 })
+      .resize(8, 8)
+      .raw()
+      .toBuffer();
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+/** Une photo à la taille du dessin (`cover`, centrée), en pixels RVB ; null si elle ne se lit pas. */
+export async function photoLayer(
+  bytes: Uint8Array,
+  width: number,
+  height: number,
+  scale: number,
+): Promise<Layer | null> {
+  const W = Math.round(width * scale);
+  const H = Math.round(height * scale);
+  const sharp = (await import("sharp")).default;
+  try {
+    const data = await sharp(Buffer.from(bytes), {
+      limitInputPixels: 60_000_000,
+    })
+      .rotate()
+      .resize({ width: W, height: H, fit: "cover" })
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    return { kind: "image", width: W, height: H, data: new Uint8Array(data) };
+  } catch {
+    return null;
+  }
+}
 
 /** Fond du pass Apple : deux lueurs en bas, sur le même dégradé (le billet du Wallet de l'accueil). */
 export const appleLayers = (c: TicketColors): Layer[] => [
@@ -169,6 +244,15 @@ export function colorAt(
   let b = 0;
   for (let i = layers.length - 1; i >= 0; i--) {
     const l = layers[i]!;
+    if (l.kind === "image") {
+      const ix = Math.min(l.width - 1, Math.floor((x / width) * l.width));
+      const iy = Math.min(l.height - 1, Math.floor((y / height) * l.height));
+      const at = (Math.max(0, iy) * l.width + Math.max(0, ix)) * 3;
+      r = l.data[at]!;
+      g = l.data[at + 1]!;
+      b = l.data[at + 2]!;
+      continue;
+    }
     let t: number;
     if (l.kind === "linear") {
       const a = (l.angle * Math.PI) / 180;

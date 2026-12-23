@@ -45,6 +45,24 @@ async function variants(
 const png = async (s: Sharp) => new Uint8Array(await s.png().toBuffer());
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
 
+/** Photo de l'événement en bandeau de la carte Google (RG-BRD-05) : 1 032 × 336, la taille que Google conseille. */
+export async function googleHero(url: string): Promise<Uint8Array | null> {
+  const out = await variants(
+    "google-hero",
+    url,
+    1,
+    async (img) =>
+      new Uint8Array(
+        await img()
+          .rotate()
+          .resize({ width: 1032, height: 336, fit: "cover" })
+          .jpeg({ quality: 85 })
+          .toBuffer(),
+      ),
+  );
+  return out?.[0] ?? null;
+}
+
 /** Pixels du logo (RVBA) à la taille du pass Apple (160 × 50 au plus), pour savoir s'il ressort sur un fond. */
 export async function logoPixels(url: string): Promise<Uint8Array | null> {
   const out = await variants("pixels", url, 1, async (img) => {

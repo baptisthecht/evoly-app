@@ -47,7 +47,7 @@ const text = (value: string, language: string) => ({
  * logo opaque), sinon la pastille de la maquette (l'initiale sur un disque blanc, l'anneau d'Evoly sans marque).
  */
 export function googleImages(
-  t: Pick<WalletTicket, "organizationId" | "brand">,
+  t: Pick<WalletTicket, "organizationId" | "eventId" | "brand">,
 ) {
   const base = `${env().NEXT_PUBLIC_APP_URL}/api/wallet/images`;
   const b = t.brand;
@@ -69,6 +69,10 @@ export function googleImages(
         : b.evoly || !b.initial
           ? `${base}/evoly.png`
           : `${base}/${initialImageName(b.initial, b.colors.chipInk)}`,
+    // la photo de l'événement en bandeau (RG-BRD-05), quand sa page l'a en bannière ou en plein écran
+    hero: b.photo
+      ? `${base}/${t.organizationId}-photo-${t.eventId}-${imageVersion(b.photo)}.jpg`
+      : null,
   };
 }
 
@@ -131,6 +135,14 @@ export function googleWalletClaims(
           // RG-BRD-02 : nom, logo et couleur de l'organisateur (style propre de l'événement)
           issuerName: t.brand.name,
           logo: image(images.logo),
+          ...(images.hero
+            ? {
+                heroImage: {
+                  sourceUri: { uri: images.hero },
+                  contentDescription: text(t.title, lang),
+                },
+              }
+            : {}),
           reviewStatus: "UNDER_REVIEW",
           eventName: text(t.title, lang),
           ...(venue

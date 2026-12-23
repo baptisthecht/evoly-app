@@ -1,5 +1,12 @@
 import "server-only";
-import { effectivePlan, hasFeature } from "@evoly/core";
+import {
+  appearanceFor,
+  effectiveLayout,
+  effectivePlan,
+  hasFeature,
+  isColorStyle,
+  ticketLook,
+} from "@evoly/core";
 import { db } from "@/lib/db";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
 import { themeForEvent } from "../brand";
@@ -15,7 +22,10 @@ export interface WalletBrandInput {
   /** Logo et favicon de la marque (Pro). */
   logoUrl: string | null;
   iconUrl: string | null;
-  /** Couleurs (Pro) : celles de l'événement, réglage par réglage, sinon celles de la marque. */
+  /**
+   * Couleurs (Pro) : celles de l'événement, réglage par réglage, sinon celles de la marque ; sans couleur réglée, celle
+   * du style prêt (RG-BRD-05).
+   */
   primary: string | null;
   accent: string | null;
   /** Fond de la page de l'événement, sinon de la marque. */
@@ -30,6 +40,11 @@ export interface WalletBrandInput {
   headingFont: string | null;
   /** Adresse de contact de l'organisation, affichée aux participants. */
   contact: string | null;
+  /**
+   * Photo de l'événement, en haut du billet et en fond du pass Apple, quand sa page l'a en bannière ou en plein écran
+   * (RG-BRD-05) ; en bandeau de la carte Google.
+   */
+  photo: string | null;
 }
 
 /** Place du logo de la marque sur le billet et les pass. */
@@ -85,6 +100,8 @@ export interface WalletIdentity {
   headingFont: string | null;
   contact: string | null;
   poweredBy: boolean;
+  /** Photo de l'événement (bannière ou plein écran) : en haut du pass Apple, en bandeau de la carte Google. */
+  photo: string | null;
 }
 
 /** RG-BRD-02 : marque de l'organisation (Pro) avec le style propre de l'événement, sinon thème Evoly (RG-BRD-03). */
@@ -107,6 +124,8 @@ export async function walletBrandInput(
           backgroundColor: true,
           headingFont: true,
           hideEvolyBranding: true,
+          layout: true,
+          colorStyle: true,
         },
       },
       subscription: { select: PLAN_SUBSCRIPTION_SELECT },
@@ -125,28 +144,42 @@ export async function walletBrandInput(
             accentColor: true,
             backgroundColor: true,
             headingFont: true,
+            layout: true,
+            colorStyle: true,
+            coverImageUrl: true,
+            posterImageUrl: true,
           },
         })
       : null;
   const theme = branded ? themeForEvent(org.brand, event) : null;
   const brand = branded ? org.brand : null;
+  // la teinte du style prêt et la photo de l'événement, dans la limite du dessin validé (RG-BRD-05)
+  const photo = event?.coverImageUrl ?? null;
+  const look = ticketLook({
+    layout: effectiveLayout(appearanceFor(brand, event).layout, {
+      photo,
+      poster: event?.posterImageUrl ?? null,
+    }),
+    colorStyle: isColorStyle(theme?.colorStyle) ? theme.colorStyle : null,
+    color: theme?.primaryColor ?? null,
+    photo,
+  });
   return {
     name: brand?.displayName ?? org.name,
     logoUrl: brand?.logoUrl ?? null,
     iconUrl: brand?.faviconUrl ?? null,
-    primary: theme?.primaryColor ?? null,
+    primary: branded ? look.color : null,
     accent: theme?.accentColor ?? null,
     page: theme?.backgroundColor ?? null,
     branded,
-    custom:
-      branded &&
-      !!(brand?.displayName || brand?.logoUrl || theme?.primaryColor),
+    custom: branded && !!(brand?.displayName || brand?.logoUrl || look.color),
     poweredBy: !(
       hasFeature(features, "REMOVE_EVOLY_BRANDING") &&
       (org.brand?.hideEvolyBranding ?? false) // sans marque réglée, la mention Evoly reste (formule unique)
     ),
     headingFont: theme?.headingFont ?? null,
     contact: org.contactEmail ?? null,
+    photo: branded ? look.photo : null,
   };
 }
 
@@ -238,6 +271,7 @@ export function walletIdentity(
     headingFont: b.headingFont,
     contact: b.contact,
     poweredBy: b.poweredBy,
+    photo: b.photo,
   };
 }
 

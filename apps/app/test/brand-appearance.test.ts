@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { customFontKey, type PlanFeature } from "@evoly/core";
@@ -17,6 +18,7 @@ import {
 } from "@/server/brand";
 import type { OrgContext } from "@/server/context";
 import { duplicateEvent } from "@/server/events";
+import { buildTicketsPdf } from "@/server/ticketsPdf";
 import { publicFileUrl } from "@/server/storage";
 
 /** Personnalisation de la billetterie, côté serveur (RG-BRD-04 à RG-BRD-07). */
@@ -473,5 +475,64 @@ describe("polices importées (RG-BRD-06)", () => {
     ]).toEqual([null, "crimson-pro", "young-serif", null]);
     expect(await db.brandFont.findUnique({ where: { id: f.id } })).toBeNull();
     expect(await customFontFile(f.id)).toBeNull();
+  });
+
+  it("police importée sur le nom de l'événement du billet PDF (RG-BRD-05) ; retirée : Stack Sans", async () => {
+    const s = await setup();
+    const f = await uploadFont(
+      s.ctx,
+      await font("assets/fonts/BigShoulders-Bold.ttf"),
+    );
+    const pdfFonts = async (headingFont: string) => {
+      const bytes = await buildTicketsPdf({
+        locale: "fr",
+        brand: {
+          name: "Cercle",
+          color: "#1e6bff",
+          accent: null,
+          logo: null,
+          initial: "C",
+          evoly: false,
+          headingFont,
+          poweredBy: true,
+          contact: null,
+        },
+        event: {
+          title: "Gala de printemps",
+          startsAt: new Date("2027-02-20T19:00:00Z"),
+          timezone: "Europe/Brussels",
+          venue: "La Madeleine, Bruxelles",
+          address: null,
+          refund: null,
+        },
+        reference: "EVO-AB12-CD34",
+        pages: [
+          {
+            kind: "ticket",
+            code: "EVO-TICKET-0001-QRCODE",
+            shortCode: "AB12CD34",
+            type: "Entrée · Gratuit",
+            free: true,
+            holder: "Léa Martin",
+            index: [1, 1],
+          },
+        ],
+      });
+      // noms des polices intégrées
+      const doc = await PDFDocument.load(bytes);
+      const names: string[] = [];
+      for (const [, obj] of doc.context.enumerateIndirectObjects())
+        if (
+          obj instanceof PDFDict &&
+          obj.get(PDFName.of("Type")) === PDFName.of("Font")
+        )
+          names.push(String(obj.get(PDFName.of("BaseFont"))));
+      return names.join(" ");
+    };
+    expect(await pdfFonts(f.key)).toMatch(/BigShoulders/);
+    await deleteBrandFont(s.ctx, f.id);
+    const after = await pdfFonts(f.key);
+    expect(after).not.toMatch(/BigShoulders/);
+    expect(after).toMatch(/StackSansHeadline/);
   });
 });

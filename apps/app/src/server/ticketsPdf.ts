@@ -13,9 +13,14 @@ import {
   bandLayers,
   legibleUntil,
   paintImage,
+  PHOTO_VEIL,
+  photoBandLayers,
+  photoLayer,
+  readablePhoto,
   RING_PATH,
   squircle,
   VOID_ICON,
+  WHITE_PHOTO,
 } from "./ticketDesign/art";
 import {
   DANGER_DEEP,
@@ -27,10 +32,12 @@ import {
   WHITE,
   gray,
   grayColors,
+  photoColors,
   rgbOf,
   ticketColors,
   type TicketColors,
 } from "./ticketDesign/colors";
+import { eventFace } from "./ticketDesign/eventFont";
 import { ticketCopy, type VoidReason } from "./ticketDesign/copy";
 import { ticketDayMonth, ticketTime, ticketWhen } from "./ticketDesign/format";
 import { eyebrow, groupCode, seatLong } from "./ticketDesign/model";
@@ -39,8 +46,6 @@ import { PdfText } from "./ticketDesign/pdfText";
 import {
   baselineIn,
   ellipsize,
-  eventFontFile,
-  loadFace,
   measure,
   stackFace,
   wrap,
@@ -97,6 +102,11 @@ export interface TicketsPdfInput {
     evoly: boolean;
     /** Police du nom de l'événement (réglage de l'événement, sinon de la marque). */
     headingFont?: string | null;
+    /**
+     * Photo de l'événement en haut du billet, sous la teinte profonde (RG-BRD-05), quand sa page l'a en bannière ou en
+     * plein écran : ses octets (PNG, JPEG ou WebP).
+     */
+    photo?: Uint8Array | null;
     poweredBy: boolean;
     contact?: string | null;
   };
@@ -215,6 +225,8 @@ interface Faces {
   textMedium: Face;
   notch: Face;
   event: Face | null;
+  /** Interlettrage du nom de l'événement, en em. */
+  eventTracking: number;
 }
 
 const style = (
@@ -231,7 +243,9 @@ function planPage(
 ): { ops: Op[]; bottom: number } {
   const c = ticketCopy(o.locale);
   const valid = !p.void;
-  const base = ticketColors(o.brand.color, o.brand.accent);
+  const plain = ticketColors(o.brand.color, o.brand.accent);
+  // sur la photo voilée, le texte reste lisible même là où elle serait blanche
+  const base = o.brand.photo ? photoColors(plain, PHOTO_VEIL.band) : plain;
   const col: TicketColors = valid ? base : grayColors(base);
   const ops: Op[] = [];
   const text = (
@@ -337,7 +351,7 @@ function planPage(
   const nameStyle = (size: number): TextStyle => ({
     faces: nameFaces,
     size,
-    letterSpacing: -0.02 * size,
+    letterSpacing: (f.event ? f.eventTracking : -0.02) * size,
   });
   // comme la maquette : le nom garde ses mots, la police baisse jusqu'à 34 px, puis trois lignes au plus
   let size = 46;
@@ -392,7 +406,7 @@ function planPage(
       legibleUntil(
         PAGE_W,
         band.h,
-        bandLayers(base),
+        o.brand.photo ? photoBandLayers(base, WHITE_PHOTO) : bandLayers(base),
         col.text,
         brandName.x,
         PAGE_W - SIDE,
@@ -697,17 +711,24 @@ class Painter {
         // le dégradé en image, à deux fois la résolution de la maquette ; le texte reste vectoriel par-dessus
         const img = await this.image(
           `band:${op.h.toFixed(2)}:${gray}`,
-          async () =>
-            this.pdf.embedJpg(
+          async () => {
+            // la photo de l'événement sous la teinte profonde, sinon le dégradé et sa lueur
+            const photo = this.o.brand.photo
+              ? await photoLayer(this.o.brand.photo, PAGE_W, op.h, 2)
+              : null;
+            return this.pdf.embedJpg(
               await paintImage(
                 PAGE_W,
                 op.h,
                 2,
-                bandLayers(this.colors),
+                photo
+                  ? photoBandLayers(this.colors, photo)
+                  : bandLayers(this.colors),
                 "jpeg",
                 { gray },
               ),
-            ),
+            );
+          },
         );
         return this.page.drawImage(img, {
           x: 0,
@@ -786,21 +807,29 @@ class Painter {
 }
 
 /** PDF d'une commande : une page par billet, et la page de retrait des options achetées sans billet (RG-OPT-03). */
-export async function buildTicketsPdf(o: TicketsPdfInput): Promise<Uint8Array> {
+export async function buildTicketsPdf(
+  input: TicketsPdfInput,
+): Promise<Uint8Array> {
+  // une photo qui ne se lit pas : le billet sans photo, avec ses couleurs
+  const photo = input.brand.photo
+    ? await readablePhoto(input.brand.photo)
+    : null;
+  const o = { ...input, brand: { ...input.brand, photo } };
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(`${o.event.title} · ${o.reference}`);
   pdf.setLanguage(o.locale);
   pdf.setCreator("Evoly");
   pdf.setProducer("Evoly");
-  const eventFile = eventFontFile(o.brand.headingFont);
+  const event = await eventFace(o.brand.headingFont);
   const f: Faces = {
     headline: await stackFace("headline"),
     headlineMedium: await stackFace("headlineMedium"),
     text: await stackFace("text"),
     textMedium: await stackFace("textMedium"),
     notch: await stackFace("notch"),
-    event: eventFile ? await loadFace(eventFile) : null,
+    event: event?.face ?? null,
+    eventTracking: event?.tracking ?? -0.02,
   };
   const painter = new Painter(
     pdf,

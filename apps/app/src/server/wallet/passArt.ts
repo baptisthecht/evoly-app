@@ -3,7 +3,9 @@ import { createBytesCache } from "@/lib/bytesCache";
 import {
   RING_PATH,
   appleLayers,
+  applePhotoLayers,
   paintImage,
+  photoLayer,
   squircle,
 } from "../ticketDesign/art";
 import { ROSE, WHITE, type TicketColors } from "../ticketDesign/colors";
@@ -59,6 +61,39 @@ export function appleBackground(
   return cached(`apple-bg:${scale}:${JSON.stringify(c)}`, () =>
     paintImage(180, 220, scale, appleLayers(c), "png"),
   );
+}
+
+/**
+ * Fond du pass Apple avec la photo de l'événement (RG-BRD-05, maquette de la personnalisation) : la photo sous la
+ * teinte profonde à 76 %, 180 × 220 points ; iOS la floute. null : photo illisible (le fond sans photo la remplace).
+ */
+export async function applePhotoBackground(
+  url: string,
+  c: TicketColors,
+  scale: number,
+  gray = false,
+): Promise<Uint8Array | null> {
+  try {
+    return await cached(
+      `apple-photo:${scale}:${gray}:${url}:${JSON.stringify(c)}`,
+      async () => {
+        const source = await brandImageBytes(url, [
+          "image/png",
+          "image/jpeg",
+          "image/webp",
+        ] as const);
+        const photo = source
+          ? await photoLayer(source.bytes, 180, 220, scale)
+          : null;
+        if (!photo) throw new Error("photo illisible");
+        return paintImage(180, 220, scale, applePhotoLayers(c, photo), "png", {
+          gray,
+        });
+      },
+    );
+  } catch {
+    return null;
+  }
 }
 
 /** Vignette du pass Apple (thumbnail.png) : le jour en grand et le mois, calés à droite dans 90 points. */
