@@ -5,7 +5,8 @@ import { prenomDe } from "./prenom";
 
 /*
  * Ce qui répond au formulaire dans l'éventail de la connexion, sans que le formulaire le sache : le panneau écoute la
- * page. Rien ne sort d'ici : le nom est écrit sur un billet de décor, jamais envoyé ni enregistré.
+ * page. Rien ne sort d'ici : le nom est écrit sur un billet de décor, jamais envoyé, et « ph-no-capture » garde tout
+ * l'éventail hors des sessions enregistrées (docs/TRACKING.md).
  */
 
 /** L'éventail : il s'ouvre un peu plus, puis revient, quand un champ du formulaire reçoit le focus. */
@@ -27,7 +28,11 @@ export function Ouverture({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={eventail} className="cx-eventail" aria-hidden="true">
+    <div
+      ref={eventail}
+      className="cx-eventail ph-no-capture"
+      aria-hidden="true"
+    >
       {children}
     </div>
   );

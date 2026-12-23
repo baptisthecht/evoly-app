@@ -835,7 +835,7 @@
       "event": "Lichterball",
       "month": "Jan.",
       "date": "Sa., 9. Jan., 20 Uhr",
-      "venue": "Freiburg",
+      "venue": "Ulm",
       "price": "Normal · 22,00 €",
       "holder": "Lea Becker"
     },
@@ -844,7 +844,7 @@
       "org": "Heimatverein",
       "event": "Frühlingsball",
       "month": "März",
-      "date": "Fr., 5. März",
+      "date": "Sa., 20. März",
       "venue": "Wien",
       "price": "Normal · 20,00 €",
       "holder": "Marie Wolf"
@@ -860,7 +860,7 @@
       "holder": "Noah Braun"
     },
     "gala": {
-      "letter": "E",
+      "letter": "T",
       "org": "Fachschaft Technik",
       "event": "Galaball",
       "month": "Feb.",
@@ -874,7 +874,7 @@
       "org": "Tennisclub am See",
       "event": "Vereinsessen",
       "month": "Feb.",
-      "date": "Sa., 6. Feb., 19 Uhr",
+      "date": "Sa., 6. Feb.",
       "venue": "Konstanz",
       "price": "Normal · 25,00 €",
       "holder": "Emma Klein"

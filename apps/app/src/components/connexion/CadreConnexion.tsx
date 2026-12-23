@@ -65,10 +65,16 @@ export async function HautConnexion({
         <span className="flex-1" />
         {vers ? (
           <>
-            <span className="text-sm text-ink-muted">
+            {/* la question part quand la colonne est étroite (jusqu'à 1 152 px) : le bouton suffit, sur une ligne */}
+            <span className="text-sm text-ink-muted max-[72rem]:hidden">
               {t(vers === "register" ? "noAccount" : "haveAccount")}
             </span>
-            <ButtonLink href={href} variant="secondary" size="sm">
+            <ButtonLink
+              href={href}
+              variant="secondary"
+              size="sm"
+              className="whitespace-nowrap"
+            >
               {label}
             </ButtonLink>
           </>

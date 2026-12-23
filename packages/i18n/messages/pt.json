@@ -835,16 +835,16 @@
       "event": "Baile das Luzes",
       "month": "jan.",
       "date": "Sáb., 9 jan., 20h",
-      "venue": "Coimbra",
+      "venue": "Tomar",
       "price": "Normal · 22,00 €",
-      "holder": "Beatriz Silva"
+      "holder": "Ana Silva"
     },
     "spring": {
       "letter": "C",
       "org": "Comissão de Festas",
       "event": "Baile da Primavera",
       "month": "mar.",
-      "date": "Sex., 5 mar., 20h",
+      "date": "Sáb., 20 mar., 20h",
       "venue": "Braga",
       "price": "Normal · 20,00 €",
       "holder": "Clara Dias"
@@ -861,7 +861,7 @@
     },
     "gala": {
       "letter": "E",
-      "org": "Núcleo de Engenharia",
+      "org": "Engenharia",
       "event": "Gala de Engenharia",
       "month": "fev.",
       "date": "Sáb., 13 fev., 19h",

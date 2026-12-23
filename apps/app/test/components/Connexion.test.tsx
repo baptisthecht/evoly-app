@@ -34,6 +34,8 @@ describe("panneau de la connexion : l'éventail de billets", () => {
     ).toBe("https://evoly.example");
     const eventail = container.querySelector(".cx-eventail")!;
     expect(eventail.getAttribute("aria-hidden")).toBe("true");
+    // le prénom tapé s'y écrit : tout l'éventail reste hors des sessions enregistrées (docs/TRACKING.md)
+    expect(eventail.className).toContain("ph-no-capture");
     expect(eventail.querySelectorAll(".cx-billet")).toHaveLength(5);
     expect(eventail.querySelectorAll(".cx-billet-qr")).toHaveLength(5);
     const devant = eventail.querySelector(".is-lights")!;
@@ -127,11 +129,10 @@ describe("prénom tiré d'une adresse", () => {
   it.each([
     ["camille.dupont@exemple.be", "Camille"],
     ["Camille_Dupont@exemple.be", "Camille"],
-    ["lea22@exemple.be", "Lea"],
-    ["élodie@exemple.fr", "Élodie"],
+    ["élodie.durand@exemple.fr", "Élodie"],
     ["bjorn.nilsen@exemple.no", "Bjorn"],
-    ["christophe", "Christophe"],
-    ["ca", "Ca"],
+    ["christophe-martin", "Christophe"],
+    ["camille.de.ryck@exemple.be", "Camille"],
   ])("%s : %s", (adresse, attendu) => {
     expect(prenomDe(adresse)).toBe(attendu);
   });
@@ -142,8 +143,15 @@ describe("prénom tiré d'une adresse", () => {
     "c",
     "c.dupont@exemple.be",
     "cdupont@exemple.be",
+    "camille@exemple.be",
+    "camilledupont@exemple.be",
+    "lea22@exemple.be",
+    "jm.dupont@exemple.be",
     "info@exemple.be",
     "contact.bal@exemple.be",
+    "les.amis@exemple.be",
+    "van.damme@exemple.be",
+    "madame.dupont@exemple.be",
     "penningmeester@exemple.be",
     "festivaldesarts2027@exemple.be",
     "1234@exemple.be",

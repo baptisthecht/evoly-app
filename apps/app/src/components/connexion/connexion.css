@@ -9,9 +9,9 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 3.5rem;
+  gap: 4rem;
   overflow: hidden;
-  padding: 2.5rem 3rem 3rem;
+  padding: 2rem 3rem 3rem; /* le logo à la hauteur de la barre d'à côté */
   background: var(--surface-sunken);
   color: var(--ink);
 }
@@ -43,6 +43,7 @@
   perspective: 1500px;
   perspective-origin: 50% 0;
   pointer-events: none;
+  forced-color-adjust: none; /* contraste élevé : sans leurs dégradés, les billets se liraient l'un à travers l'autre */
 }
 .cx-billet {
   position: absolute;
@@ -246,6 +247,10 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Sur le billet de devant, un prénom composé passe à la ligne après son trait d'union */
+.cx-panneau:not(.is-bande) .is-lights .cx-billet-champs > div:last-child > b {
+  white-space: normal;
+}
 /* Cinq codes de décor dans une image (public/connexion/qr.svg), un par billet, dans l'ordre de l'éventail */
 .cx-billet-qr {
   display: grid;
@@ -271,7 +276,9 @@
 .cx-panneau.is-bande {
   gap: 0.75rem;
   min-height: calc(11rem + env(safe-area-inset-top, 0px));
-  padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1.25rem 1.25rem;
+  /* calé sur la colonne du formulaire (25 rem), que l'écran soit étroit ou large */
+  --marge: max(1.25rem, 50% - 11.25rem);
+  padding: calc(1.25rem + env(safe-area-inset-top, 0px)) var(--marge) 1.25rem;
 }
 .cx-panneau.is-bande .cx-accroche {
   max-width: 11.5rem;
@@ -286,7 +293,7 @@
   --fond: 0px;
   --leve: 2rem;
   --taille: 0.58;
-  right: 4.75rem;
+  right: calc(var(--marge) + 3.825rem);
   left: auto;
   height: 8.5rem;
 }
@@ -305,12 +312,29 @@
     right: 0.5rem;
   }
 }
+@media (min-width: 40rem) {
+  .cx-panneau.is-bande {
+    --marge: calc(50% - 12.5rem);
+  }
+  .cx-panneau.is-bande .cx-eventail {
+    right: calc(var(--marge) + 5.075rem);
+  }
+}
+/* texte du navigateur agrandi : la phrase prend toute la place (l'unité suit la taille du texte) */
+@media (max-width: 19.5rem) {
+  .cx-panneau.is-bande .cx-eventail {
+    display: none;
+  }
+}
 @media (min-width: 64rem) and (max-width: 67rem) {
   .cx-panneau .cx-accroche {
     font-size: 3.9rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cx-eventail {
+    --p: 1 !important; /* un champ qui reçoit le focus ne bouge rien */
+  }
   .cx-billet {
     animation: none;
     transition: none;

@@ -232,6 +232,10 @@ publier. Les bloquants et les constats importants de cette relecture sont corrig
   deux mille), traité deux fois par le serveur : la première ouvre la session, la seconde, « déjà vérifiée », mène à la
   connexion sans session. Sans doute le navigateur, qui double la demande pendant que le service worker de l'application
   démarre. L'adresse est bien vérifiée ; la personne doit seulement se connecter.
+- **Noms d'exemple proches de vrais cercles** (relevé le 23 décembre 2026) : « Cercle des étudiants en droit » à Namur, où
+  existe un Cercle Droit, et ses traductions (Galway, Leuven, Salamanque, Bologne, Coimbra), sur le site, dans les
+  e-mails et sur les billets des maquettes. Fait pour la connexion, l'image de partage et le site allemand (« Fachschaft
+  Jura », Fribourg, était le nom exact d'un vrai cercle) ; ailleurs, changer la ville pour une ville sans faculté.
 - **Pas encore vus à l'écran** : une revente avec des annonces, une liste d'attente avec des inscrits, la fenêtre
   d'invitation de l'Équipe, une campagne envoyée, une commande de la boutique, un paiement refusé.
 

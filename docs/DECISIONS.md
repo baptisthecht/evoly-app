@@ -14,16 +14,24 @@ file à l'entrée, éventail de billets. **Il a retenu le 4, « avec les billets
 - **La phrase** : « Toutes vos soirées sont ici. », celle de la maquette, n'était « pas hyper beau ». « Votre public vous
   attend. » la remplace : la forme du slogan (« Ton prochain souvenir t'attend. »), adressée à l'organisateur.
 - **Le billet de devant** porte « Organisé par » et le prénom de la personne, lu pendant la frappe dans son nom ou dans son
-  adresse. Une boîte partagée (« info@ », « tresorerie@ »), une initiale collée au nom ou des mots collés gardent
-  l'exemple. Le prénom ne quitte pas la page.
+  adresse, seulement si elle le sépare du reste (« camille.dupont@ ») : « camilledupont@ » ou « cdupont@ » donneraient un
+  faux prénom. Une boîte partagée (« contact.bal@ ») garde l'exemple. Le prénom ne quitte pas la page : l'éventail entier
+  est tenu hors des sessions enregistrées par PostHog.
+- **Au téléphone et sur tablette**, le bandeau se cale sur la colonne du formulaire. Texte du navigateur agrandi : la
+  phrase prend toute la place, sans les billets.
 - **Mouvement** : l'éventail s'ouvre une fois, puis respire quand un champ reçoit le focus. Rien ne tourne en boucle :
   le bouton pause part avec le nuage.
 - **Écarts avec la maquette** : l'épaisseur et le grain des billets, invisibles à cette taille, ne sont pas repris ; noms,
   prix et dates raccourcis là où un billet finissait par des points de suspension.
 - **L'image de partage** (site et connexion, sept langues) : le logo, « Votre billetterie, en 2 minutes. » et l'éventail.
+  Le titre est sur deux lignes pour tenir dans le carré du milieu, que WhatsApp et Messenger montrent souvent.
   Avant, une photo du haut de l'accueil, trop petite pour être lue dans un fil. `apps/web/tools/og.mjs` la refait depuis
   l'accueil de chaque langue ; « Ingenieursgala » et « Ingenieursball », coupés au milieu du mot sur ces billets,
   deviennent « Galabal » et « Galaball ».
+- **Les villes du billet de devant** changent dans ces deux dessins (Dinant, Ulm, Lier…) : « Cercle de droit » à Namur et
+  « Fachschaft Jura » à Fribourg existent vraiment, et l'image aurait laissé croire qu'ils vendent avec Evoly.
+- **Relecture** par un relecteur neuf avant de montrer le résultat codé : trois bloquants et trois constats importants,
+  tous corrigés (sessions enregistrées, animations réduites, texte agrandi, faux prénoms, alignement, noms réels).
 - **Les bracelets** de la piste 1, qu'il « adore », sont gardés pour un service à venir (`docs/A_FAIRE.md`, « Plus tard »).
 - **Pas vérifié** : un vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau pendant la frappe).
 

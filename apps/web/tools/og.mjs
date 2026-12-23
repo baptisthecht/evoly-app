@@ -25,17 +25,26 @@ const { chromium } = createRequire(join(WEB, "../app/package.json"))(
 );
 const BASE = (process.argv[2] || "http://127.0.0.1:8081").replace(/\/$/, "");
 const LANGUES = ["fr", "en", "nl", "de", "es", "it", "pt"];
-// Le billet de devant se lit en entier : un nom court là où celui de l'accueil finit par des points de suspension
-const ORGANISATEURS = {
-  fr: ["D", "Cercle de droit"],
-  es: ["D", "Club de Derecho"],
-  it: ["D", "Circolo di Diritto"],
+// Sur le billet de devant, une ville sans faculté de droit : dans un fil lu par les cercles étudiants, son nom ne doit pas
+// passer pour celui d'un vrai. Et un nom court là où celui de l'accueil finit par des points de suspension.
+const BILLETS = {
+  fr: { ville: "Dinant", devant: ["D", "Cercle de droit"] },
+  en: { ville: "Westport" },
+  nl: { ville: "Lier" },
+  de: { ville: "Ulm" },
+  es: {
+    ville: "Ronda",
+    devant: ["D", "Club de Derecho"],
+    bord: ["T", "Club de Tenis"],
+  },
+  it: { ville: "Orvieto", devant: ["D", "Circolo di Diritto"] },
+  pt: { ville: "Tomar", bord: ["T", "Clube de Ténis"] },
 };
 const STYLE = `
 .og { --logo-anneau: #ff3d8b; position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; background: #f4f4f6; color: #121216 }
-.og > .logo { position: absolute; left: 50%; top: 50px; width: 216px; height: auto; aspect-ratio: 555.93 / 104.58; transform: translateX(-50%) }
-.og > p { position: absolute; left: 50%; top: 120px; margin: 0; font: 400 82px/1 "Stack Sans Headline"; letter-spacing: -0.02em; white-space: nowrap; transform: translateX(-50%) }
-.og > div { position: absolute; left: 600px; top: 266px }
+.og > .logo { position: absolute; left: 50%; top: 34px; width: 188px; height: auto; aspect-ratio: 555.93 / 104.58; transform: translateX(-50%) }
+.og > p { position: absolute; left: 50%; top: 84px; margin: 0; font: 400 80px/1 "Stack Sans Headline"; letter-spacing: -0.02em; text-align: center; white-space: pre; transform: translateX(-50%) }
+.og > div { position: absolute; left: 600px; top: 274px }
 .og > div > div { position: absolute; left: -140px; top: 0; width: 280px; transform-origin: 50% 0; transform: translate(calc(var(--i) * 222px), calc(var(--i) * var(--i) * 11px)) rotate(calc(var(--i) * 7.5deg)) scale(1.5) }`;
 
 mkdirSync(join(WEB, "static/og"), { recursive: true });
@@ -55,7 +64,7 @@ try {
     if (!r || r.status() !== 200)
       throw new Error(`${url} : statut ${r && r.status()}`);
     await p.addStyleTag({ content: STYLE });
-    await p.evaluate(async (organisateur) => {
+    await p.evaluate(async (textes) => {
       await document.fonts.ready;
       const og = document.createElement("div");
       og.className = "og";
@@ -65,27 +74,31 @@ try {
         og.querySelector("p"),
         og.querySelector("div"),
       ];
-      titre.textContent = document
-        .querySelector("h1")
-        .innerText.replace(/\s*\n\s*/g, " ");
+      // sur deux lignes, comme en haut de l'accueil
+      titre.textContent = document.querySelector("h1").innerText.trim();
       for (const b of document.querySelectorAll(".h1-pz")) {
         const i = Number(b.style.getPropertyValue("--i"));
         const billet = document.createElement("div");
         billet.style.cssText = `--i: ${i}; z-index: ${9 - Math.abs(i)}`;
         billet.append(b.querySelector(".pzw").cloneNode(true));
-        if (!i && organisateur)
+        const nom = i ? i === 2 && textes.bord : textes.devant;
+        if (nom)
           [...billet.querySelectorAll(".pz-org, .pz-org + span")].forEach(
-            (e, k) => (e.textContent = organisateur[k]),
+            (e, k) => (e.textContent = nom[k]),
           );
+        // les champs se lisent sur le billet de devant ; ailleurs, le bord de l'image les couperait
+        const champs = billet.querySelectorAll(".pz-f b");
+        if (i) billet.querySelector(".pz-f").style.visibility = "hidden";
+        else champs[1].textContent = textes.ville;
         eventail.append(billet);
       }
       document.body.append(og);
-      // une ligne dans chaque langue : le titre rétrécit s'il dépasse 1072 px
+      // WhatsApp et Messenger montrent souvent le carré du milieu : le titre y tient en entier, dans chaque langue
       const large = titre.getBoundingClientRect().width;
-      if (large > 1072)
-        titre.style.fontSize = `${Math.floor((82 * 1072) / large)}px`;
+      if (large > 600)
+        titre.style.fontSize = `${Math.floor((80 * 600) / large)}px`;
       await new Promise((ok) => setTimeout(ok, 400));
-    }, ORGANISATEURS[lg]);
+    }, BILLETS[lg]);
     const sortie = join(WEB, "static/og", `${lg}.jpg`);
     const image = await p.screenshot({ type: "jpeg", quality: 90 });
     writeFileSync(sortie, image);

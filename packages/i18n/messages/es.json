@@ -835,16 +835,16 @@
       "event": "Gala de las Luces",
       "month": "ene",
       "date": "Sáb, 9 ene, 20:00",
-      "venue": "Salamanca",
+      "venue": "Ronda",
       "price": "General · 22,00 €",
-      "holder": "Lucía García"
+      "holder": "Lucía Vega"
     },
     "spring": {
       "letter": "C",
       "org": "Comisión de Fiestas",
       "event": "Baile de Primavera",
       "month": "mar",
-      "date": "Vie, 5 mar, 20:00",
+      "date": "Sáb, 20 mar",
       "venue": "Sevilla",
       "price": "General · 20,00 €",
       "holder": "Paula Vidal"
@@ -864,7 +864,7 @@
       "org": "Club Politécnico",
       "event": "Gala de Ingenieros",
       "month": "feb",
-      "date": "Sáb, 13 feb, 19:00",
+      "date": "Sáb, 13 feb",
       "venue": "Valencia",
       "price": "Gala · 45,00 €",
       "holder": "Inés Ruiz"

@@ -189,7 +189,7 @@
       "event": "Bal des Lumières",
       "month": "janv.",
       "date": "Sam. 9 janv., 20 h",
-      "venue": "Namur",
+      "venue": "Dinant",
       "price": "Normal · 22,00 €",
       "holder": "Léa Martin"
     },
@@ -198,7 +198,7 @@
       "org": "Comité des fêtes",
       "event": "Bal de Printemps",
       "month": "mars",
-      "date": "Ven. 5 mars, 20 h",
+      "date": "Sam. 20 mars",
       "venue": "Lille",
       "price": "Normal · 20,00 €",
       "holder": "Chloé Roy"
@@ -218,10 +218,10 @@
       "org": "Cercle polytechnique",
       "event": "Gala des Ingénieurs",
       "month": "févr.",
-      "date": "Sam. 13 févr., 19 h",
+      "date": "Sam. 13 févr.",
       "venue": "Mons",
       "price": "Gala · 45,00 €",
-      "holder": "Inès Lambert"
+      "holder": "Inès Blin"
     },
     "club": {
       "letter": "T",
