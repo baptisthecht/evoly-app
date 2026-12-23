@@ -23,7 +23,9 @@ export function CadreCompte({
     <div className="min-h-dvh">
       <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-5 sm:px-6">
         <div className="justify-self-start">{gauche}</div>
-        <Logo className="h-auto w-[5.5rem] text-ink" />
+        {/* maquette « Sécurité du compte » : le logo tout à l'encre, anneau compris (le cadre des petites pages,
+            comme « Mes billets », garde l'anneau rose vif) */}
+        <Logo className="h-auto w-[5.5rem] text-ink [--logo-anneau:currentColor]" />
         <div className="justify-self-end">{droite}</div>
       </header>
       <main

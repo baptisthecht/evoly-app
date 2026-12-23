@@ -97,7 +97,10 @@ describe("cadre du compte", () => {
     );
     const haut = screen.getByRole("banner");
     expect(haut.textContent).toBe("RetourLangue");
-    expect(screen.getByRole("img", { name: "Evoly" })).toBeTruthy();
+    // le logo tout à l'encre, anneau compris, comme la maquette « Sécurité du compte »
+    expect(
+      screen.getByRole("img", { name: "Evoly" }).getAttribute("class"),
+    ).toContain("[--logo-anneau:currentColor]");
     expect(screen.getByRole("main").contains(screen.getByRole("heading"))).toBe(
       true,
     );
