@@ -10,12 +10,37 @@ mise en ligne, une personne dont c’est la langue relit chacune d’elles (`doc
 - Les exemples (noms, villes, associations) suivent `i18n/exemples.md` ; les prix, heures et grands nombres prennent
   seuls le format de la langue.
 
+## Deuxième relecture, le 23 décembre 2026
+
+Chaque langue a été relue une seconde fois par Claude, par un relecteur neuf qui n’avait pas vu la traduction se
+faire : sens, fautes, ton, mots clés de `docs/SEO.md` et doutes ci-dessous. Ses corrections sûres sont faites (88 en
+tout) ; ses propositions de style, non appliquées, sont dans `i18n/propositions.md`. Les doutes ci-dessous sont
+gardés, sauf ceux que cette section dit changés. Son avis : les six langues sont publiables, ces corrections faites ;
+une personne de la langue reste la meilleure juge du ton et des propositions.
+
+- Anglais : 27 corrections, surtout des calques du français (« no longer gets in », « a code to copy », « in HTTPS »,
+  « always still »), un accord (« Two minutes is enough ») et le H1 du guide, qui porte maintenant la recherche visée
+  « sell event tickets online for free » ; plus d’ordinal dans « 1 December ». 34 propositions.
+- Néerlandais : 15 corrections : « Britse pond », « dag zelf » sans article, « Een tarief voor iedereen » (le
+  contraire du français), « je omgeving » devenu « je organisatoromgeving », et trois mots clés ajoutés (descriptions
+  des fonctionnalités et des associations, title des comparatifs). 11 propositions.
+- Allemand : 9 corrections : « Was zahlt der Käufer? » devenu « Was sieht der Käufer? » (le sens du français),
+  « Was erlebt der Käufer? », l’accord donné à la réception des nouvelles, une virgule, une majuscule. 12
+  propositions.
+- Espagnol : 10 corrections : le même titre (« ¿Qué precio ve el comprador? »), « comprador » plutôt que « cliente »,
+  « funciones de pago », un subjonctif, « Tarifa reducida » comme dans les exemples. 10 propositions.
+- Italien : 9 corrections : le même titre (« Che prezzo vede l’acquirente? »), l’accord de « resta da completare »,
+  « è stato creato », « carta di credito », « menzione di Evoly », « Scansiona il successivo ». 8 propositions.
+- Portugais : 18 corrections : le même titre (« Que preço vê o comprador? »), « 1 de dezembro » sans ordinal, « área
+  de organizador » partout, des accords, des sujets ambigus, « no próprio site » (celui de Billetweb). Le title de
+  l’accueil est gardé : il porte l’expression de tête, « vender bilhetes online ». 18 propositions.
+
 Les points ci-dessous sont ceux dont les traducteurs ont douté ; l’identifiant permet de retrouver chaque texte.
 
 ## Partout
 
 - Certains titres, boutons et noms d’exemple sont plus courts que la traduction mot à mot, pour tenir sur une ligne
-  comme en français (par exemple « And promo codes? », « Was zahlt der Käufer? », « Núcleo de Direito ») : une autre
+  comme en français (par exemple « And promo codes? », « Núcleo de Direito ») : une autre
   formulation garde à peu près la même longueur, et `python3 apps/web/build.py --apercu DOSSIER` montre le résultat.
 - Les citations des concurrents (pages Eventbrite, Weezevent, Billetweb et Comparatifs) sont traduites du français, pas
   reprises de leurs sites dans la langue : les remplacer par leur texte officiel s’il existe.
@@ -111,15 +136,15 @@ soon », « Draft »…). Points à relire :
 
 - Une phrase reçoit un nombre (« Il reste ${NOMBRES[…]} avant de le publier ») : elle est tournée pour accepter « un
   détail » comme « trois détails » (`102137c517`, `d0d617a6e3`) : « Just one detail left », « Noch eine Angabe vor
-  der Veröffentlichung », « Para publicarlo, falta completar un detalle », « Per pubblicarlo, resta da completare un
+  der Veröffentlichung », « Para publicarlo, falta completar un detalle », « Per pubblicarlo, devi ancora completare un
   dettaglio », « Para o publicar, falta completar um detalhe ».
 - « Bon retour » sans genre en italien et en portugais (« Ciao di nuovo », « Olá de novo ») ; « Hola de nuevo » en
   espagnol.
 - « En ligne » (un événement publié) : « Live » en anglais, « Online » ailleurs, « En línea » en espagnol.
 - « Légende » (le texte à coller sous une publication) : « caption », « bijschrift », « Text » en allemand
   (`a74eb110e9`), « texto » en espagnol, « didascalia », « legenda ».
-- « Votre espace » : « your dashboard », « je omgeving », « Ihr Bereich », « tu panel », « la tua area », « a sua
-  área ».
+- « Votre espace » : « your dashboard », « je organisatoromgeving », « Ihr Bereich », « tu panel », « la tua area »,
+  « a sua área ».
 - « À choisir », « À fixer » : « to be set », « te kiezen » ou « te bepalen », « offen », « por elegir » ou « por
   fijar », « da scegliere » ou « da fissare », « por escolher » ou « por definir ».
 

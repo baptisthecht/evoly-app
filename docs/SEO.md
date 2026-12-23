@@ -129,7 +129,7 @@ Propositions à faire relire par une personne de la langue et à peser avec le K
 | Français    | billetterie en ligne gratuite                | Comment créer une billetterie en ligne gratuite ? | Comment créer une billetterie en ligne gratuite ?       |
 | Néerlandais | online tickets verkopen                      | Gratis online tickets verkopen voor je evenement  | Hoe verkoop je gratis online tickets voor je evenement? |
 | Allemand    | tickets online verkaufen                     | Tickets online kostenlos verkaufen                | Wie kann ich Tickets online kostenlos verkaufen?        |
-| Anglais     | sell tickets online, free ticketing platform | Sell tickets online for free                      | How to sell tickets online for free                     |
+| Anglais     | sell tickets online, free ticketing platform | Sell tickets online for free                      | How to sell event tickets online for free               |
 | Espagnol    | vender entradas online                       | Vender entradas online gratis                     | ¿Cómo vender entradas online gratis?                    |
 | Italien     | vendere biglietti online                     | Biglietteria online gratis                        | Come creare una biglietteria online gratis?             |
 | Portugais   | vender bilhetes online                       | Vender bilhetes online grátis                     | Como vender bilhetes online gratuitamente?              |

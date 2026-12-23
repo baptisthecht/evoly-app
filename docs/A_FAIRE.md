@@ -106,7 +106,9 @@ site :
    (`apps/web`, sur sa branche, pas encore publié) : les 28 pages en français, conformes au pixel près
    (`docs/DECISIONS.md`), et les 17 pages des 6 autres langues, traduites par Claude le 22 décembre 2026 : chaque
    langue est à faire relire par une personne qui la parle avant la mise en ligne (`docs/SEO.md`), en partant des
-   doutes des traducteurs (`apps/web/i18n/relecture.md`). Suivent le référencement, le suivi et `/start`.
+   doutes des traducteurs (`apps/web/i18n/relecture.md`). Suivent le référencement, le suivi et `/start`. Seconde
+   relecture par Claude le 23 décembre 2026 : 88 fautes corrigées, les six langues jugées publiables, 93 propositions
+   de style à trancher (`apps/web/i18n/propositions.md`).
 4. **La suite de la barre de création rapide** (« Créer mon événement ») : un parcours très efficace, avec le moins de
    clics possible jusqu'à l'événement créé, pour convertir au maximum. Quatre parcours proposés le 19 décembre 2026
    (`UIUX/creation-rapide.html`) ; le porteur garde le 2 (« Une question à la fois »). Deuxième tour le jour même
@@ -201,9 +203,12 @@ fois. Rien de nouveau sur le serveur : ni variable, ni tâche planifiée, ni ser
    4. sous « Origines JavaScript autorisées », cliquer « Ajouter un URI » et taper `https://evoly.me` ;
    5. cliquer « Enregistrer ».
 2. **Serveur**, en tant qu'evoly dans `/opt/evoly` :
-   1. lancer la commande qui affiche les adresses sans secret (`docs/DEPLOIEMENT.md`, section 7 ; Claude la donne) ;
-      la première ligne doit dire `NEXT_PUBLIC_SITE_URL : https://evoly.me` ;
-   2. si elle dit `absent`, `vide` ou une autre adresse : `nano .env`, y mettre la ligne
+   1. une simple vérification, sans rien changer : la commande qui affiche les adresses sans secret
+      (`docs/DEPLOIEMENT.md`, section 7 ; Claude la donne) ; la première ligne dit
+      `NEXT_PUBLIC_SITE_URL : https://evoly.me`. C'est déjà le cas : la page de connexion en ligne mène à
+      `https://evoly.me/privacy/`, une adresse figée à la construction de l'image à partir de cette ligne (vu le
+      23 décembre 2026) ;
+   2. seulement si elle dit `absent`, `vide` ou une autre adresse : `nano .env`, y mettre la ligne
       `NEXT_PUBLIC_SITE_URL="https://evoly.me"` (à la place de l'ancienne s'il y en a une), puis Ctrl+O, Entrée,
       Ctrl+X ; le déploiement du jour J la prendra ;
    3. `df -h /` : au moins 5 Go libres dans la colonne « Avail » (l'image précédente est gardée ce jour-là).
@@ -214,7 +219,7 @@ fois. Rien de nouveau sur le serveur : ni variable, ni tâche planifiée, ni ser
    1. votre accord pour que Claude ajoute `https://evoly.me` aux adresses autorisées du projet PostHog après la
       bascule (cartes de clics du site) ;
    2. la relecture des six autres langues par des personnes qui les parlent (point 3 de la section précédente), ou
-      votre décision de publier sans ;
+      votre décision de publier sans (la seconde relecture par Claude, le 23 décembre 2026, les juge publiables) ;
    3. les restes des points 5 à 8 de la section précédente (application, billets, kit de salle, e-mails), que leurs
       sessions suivent.
 5. **Le moment** : une heure creuse, sans événement d'un organisateur ni ouverture de ventes ce jour-là, et pas
@@ -230,10 +235,10 @@ En tant qu'evoly dans `/opt/evoly`, quand Claude dit que main est prêt :
    caractères), puis `docker tag evoly-app:latest evoly-app:precedente`, puis `cp -aT apps/web/dist ~/site-precedent`.
 3. `ops/deploy.sh`. Durée : celle d'un déploiement habituel, plus une minute pour le site. Le script récupère main,
    construit le site (en ligne aussitôt), construit l'image de l'app (le plus long : pendant ce temps, la création
-   rapide ne peut pas encore créer d'événement, l'ancienne app ne la connaît pas), applique trois migrations
-   (seulement des ajouts : les détails laissés à plus tard, le rappel du lendemain, les clés d'accès), bascule sans
-   coupure, puis vérifie et recrée Caddy (une ou deux secondes de coupure). Fin attendue : « Déployé sans coupure :
-   Evoly répond. »
+   rapide ne peut pas encore créer d'événement, l'ancienne app ne la connaît pas ; le porteur l'accepte, 23 décembre
+   2026), applique trois migrations (seulement des ajouts : les détails laissés à plus tard, le rappel du lendemain,
+   les clés d'accès), bascule sans coupure, puis vérifie et recrée Caddy (une ou deux secondes de coupure). Fin
+   attendue : « Déployé sans coupure : Evoly répond. »
 4. Toute autre fin (« Caddyfile refusé », « La nouvelle version ne démarre pas », une erreur) : copier les dernières
    lignes à Claude, sans rien relancer. Si le site a déjà changé, Claude dit s'il faut revenir en arrière.
 5. `python3 -I apps/web/tools/indexnow.py ~/site-precedent/sitemap.xml apps/web/dist/sitemap.xml` (attendu :

@@ -103,7 +103,9 @@ Le français est écrit dans les sources ; les 6 autres langues en partent, page
 - Un texte nouveau ou modifié : `python3 apps/web/build.py --catalogue`, puis sa traduction dans chaque
   `i18n/<langue>.json` ; la construction s'arrête tant qu'il en manque une.
 - Les traductions de décembre 2026 sont faites par Claude : à faire relire par une personne de la langue avant la mise
-  en ligne (`docs/SEO.md`), avec les doutes des traducteurs, listés dans `i18n/relecture.md`.
+  en ligne (`docs/SEO.md`), avec les doutes des traducteurs, listés dans `i18n/relecture.md`. Une seconde relecture
+  par Claude, le 23 décembre 2026, en a corrigé les fautes et les juge publiables (`i18n/relecture.md`, « Deuxième
+  relecture ») ; ses propositions de style sont dans `i18n/propositions.md`.
 
 ## Référencement
 
