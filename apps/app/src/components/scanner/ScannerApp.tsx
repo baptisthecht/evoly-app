@@ -947,9 +947,9 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
     <main style={NIGHT} className={`${scanScreen} flex flex-col`}>
       <header
         ref={header}
-        className="sticky top-0 z-10 bg-[var(--scan-bg)] pt-[env(safe-area-inset-top)]"
+        className="@container sticky top-0 z-10 bg-[var(--scan-bg)] pt-[env(safe-area-inset-top)]"
       >
-        <div className="flex min-h-16 flex-wrap items-center gap-x-2 gap-y-1 ps-2 pe-5 pb-2 sm:flex-nowrap sm:pb-0">
+        <div className="flex min-h-16 items-center gap-2 ps-2 pe-5 @max-[19rem]:flex-wrap @max-[19rem]:gap-y-1 @max-[19rem]:pb-2">
           <a
             href="/"
             aria-label={t("quit")}
@@ -957,7 +957,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
           >
             <CloseIcon className="size-5" />
           </a>
-          <div className="order-1 min-w-0 flex-[1_1_100%] ps-3 [overflow-wrap:anywhere] sm:order-none sm:flex-1 sm:ps-0">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere] @max-[19rem]:order-1 @max-[19rem]:basis-full @max-[19rem]:ps-3">
             <h1 className="font-display text-lg leading-[1.3] font-medium tracking-[-0.005em]">
               {manifest.event.title}
             </h1>
@@ -977,7 +977,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
         </div>
       </header>
 
-      <div className="relative flex flex-1 flex-col gap-6 px-5 pt-4">
+      <div className="@container relative flex flex-1 flex-col gap-6 px-5 pt-6 @max-[19rem]:pt-4">
         {verify ? (
           <p role="status" className={notice}>
             {t("checkBanner")}
@@ -1078,7 +1078,7 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
                     ? "pointer-events-none absolute inset-x-5 top-4 opacity-0"
                     : result
                       ? ""
-                      : "max-sm:order-first"
+                      : "@max-[19rem]:order-first"
                 }
               >
                 <CameraScanner
@@ -1096,20 +1096,20 @@ export function ScannerApp({ token, gone }: { token: string; gone?: Dead }) {
             key={`${result.kind}-${result.title}-${result.lines.map((l) => l.text).join("|")}`}
             role={tone(result.kind) === "ok" ? "status" : "alert"}
             data-testid="scan-feedback"
-            className="flex flex-wrap items-start gap-x-4 gap-y-2 rounded-[1.125rem] bg-[var(--scan-surface)] p-4"
+            className="flex items-start gap-4 rounded-[1.125rem] bg-[var(--scan-surface)] p-6 @max-[19rem]:flex-wrap @max-[19rem]:gap-y-2 @max-[19rem]:p-4"
           >
             <StateMark
               tone={tone(result.kind)}
-              className={`size-7 shrink-0 ${toneColor[tone(result.kind)]}`}
+              className={`-mt-[0.3rem] size-10 shrink-0 @max-[19rem]:mt-0 @max-[19rem]:size-7 ${toneColor[tone(result.kind)]}`}
             />
-            <div className="grid min-w-0 flex-[1_1_10rem] gap-1 [overflow-wrap:anywhere]">
-              <p className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance hyphens-auto">
+            <div className="@container grid min-w-0 flex-1 gap-1 [overflow-wrap:anywhere] @max-[19rem]:basis-40">
+              <p className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance @max-[14rem]:hyphens-auto">
                 {result.title}
               </p>
               {result.lines.map((l, i) => (
                 <p
                   key={i}
-                  className={`${i === 0 ? "" : "text-sm"} text-[var(--scan-soft)] ${l.name ? "" : "hyphens-auto"}`}
+                  className={`${i === 0 ? "" : "text-sm"} text-[var(--scan-soft)] ${l.name ? "" : "@max-[14rem]:hyphens-auto"}`}
                 >
                   {l.text}
                 </p>
