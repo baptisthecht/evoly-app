@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/Button";
 import { PALETTE } from "@evoly/core";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -53,19 +54,21 @@ export function OccupancyPlan({ data }: { data: SeatOccupancy }) {
   return (
     <section
       aria-labelledby="occ-title"
-      className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-5 print:border-0 print:p-0"
+      className="evoly-corner grid gap-3 rounded-[var(--r-md)] border border-line p-6 print:border-0 print:p-0"
     >
+      {/* nouvelle charte : un panneau plat comme ceux de l'éditeur du plan, le titre des sections, un petit bouton
+          secondaire (plus de pilule) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="occ-title"
-          className="font-display text-xl tracking-[var(--tracking-title)]"
+          className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
         >
           {t("title")}
         </h2>
         <button
           type="button"
           onClick={() => window.print()}
-          className="min-h-11 rounded-full px-4 font-label text-sm font-bold ring-1 ring-line-strong print:hidden"
+          className={buttonClass("secondary", "sm", "print:hidden")}
         >
           {t("print")}
         </button>
@@ -85,7 +88,7 @@ export function OccupancyPlan({ data }: { data: SeatOccupancy }) {
           entered: data.counts.entered,
           sold: data.counts.sold,
         })}
-        className="h-auto max-h-[70vh] w-full rounded-md bg-surface-sunken print:max-h-none"
+        className="evoly-corner h-auto max-h-[70vh] w-full rounded-[var(--r-sm)] bg-surface-sunken print:max-h-none"
       >
         {data.blocks.map((b) =>
           b.kind === "SHAPE" ? (
@@ -137,7 +140,7 @@ export function OccupancyPlan({ data }: { data: SeatOccupancy }) {
         ))}
       </svg>
       <ul
-        className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted"
+        className="flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] text-ink-soft"
         aria-label={t("legend")}
       >
         {(["IN", "SOLD", "HELD", "FREE", "BLOCKED"] as const).map((k) => (

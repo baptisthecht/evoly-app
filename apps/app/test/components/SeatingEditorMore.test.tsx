@@ -285,6 +285,51 @@ describe("éditeur de plan de salle : modèle, catégorie, zoom", () => {
     expect(color().value).toBe("#d9b8f0");
   });
 
+  it("carte de chaleur : de l'encre (vendues en premier) au rose vif (vendues en dernier), les invendues blanches", () => {
+    const heat = {
+      categories: [],
+      blocks: [],
+      rows: [{ id: "r1", name: "A", blockId: null }],
+      seats: [0, 1, null].map((h, k) => ({
+        id: `h${k}`,
+        rowId: "r1",
+        row: "A",
+        blockId: null,
+        label: String(k + 1),
+        x: k * 30,
+        y: 0,
+        angle: 0,
+        categoryId: "c1",
+        blocked: false,
+        heat: h,
+      })),
+      sold: 2,
+      total: 3,
+      fastRows: [],
+      slowRows: [],
+    };
+    render(
+      <Fr>
+        <SeatingEditor
+          orgSlug="club"
+          eventId="e1"
+          state={state()}
+          layouts={[]}
+          heat={heat as never}
+          photoEnabled={false}
+          readOnly={false}
+        />
+      </Fr>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: t.heatToggle }));
+    const map = document.querySelector('[aria-labelledby="heat-title"]')!;
+    expect(
+      [...map.querySelectorAll("svg[role=img] > rect")].map((r) =>
+        r.getAttribute("fill"),
+      ),
+    ).toEqual(["rgb(18,18,22)", "rgb(255,61,139)", "#ffffff"]);
+  });
+
   it("zoom : « + » resserre le cadrage du plan, « − » le rélargit", () => {
     const { container } = render(<></>);
     void container;

@@ -2710,17 +2710,14 @@ function PhotoPlan({
 // -- carte de chaleur des ventes --
 
 /** Couleur d'une place vendue : charbon (vendue la première) → rose → crème (la dernière). */
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** Carte de chaleur (nouvelle charte) : de l'encre (vendues en premier) au rose vif (vendues en dernier) ; les places
+ * invendues restent blanches et cerclées, les places bloquées grises. */
 function heatColor(h: number) {
-  const stops = [
-    [34, 34, 34],
-    [255, 184, 232],
-    [255, 240, 230],
-  ] as const;
-  const [a, b, k] =
-    h < 0.5
-      ? [stops[0], stops[1], h / 0.5]
-      : [stops[1], stops[2], (h - 0.5) / 0.5];
-  return `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * k)).join(",")})`;
+  const a = rgb(PALETTE.charbon);
+  const b = rgb(PALETTE.rose);
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * h)).join(",")})`;
 }
 
 function SalesHeatmap({ heat }: { heat: SeatSalesHeat }) {
@@ -2801,7 +2798,7 @@ function SalesHeatmap({ heat }: { heat: SeatSalesHeat }) {
           aria-hidden="true"
           className="h-3 w-32 rounded-full"
           style={{
-            background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(0.5)}, ${heatColor(1)})`,
+            background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(1)})`,
           }}
         />
         <span>{t("heatLast")}</span>

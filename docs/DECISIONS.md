@@ -687,7 +687,10 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   de l'ancienne charte disparaît ; un plan déjà dessiné garde ses couleurs) ; « Nouvelle catégorie » propose la première
   de ces couleurs encore libre. Une rangée par catégorie, séparée par un filet, au lieu d'un cadre à légende ; la
   pastille de couleur a la hauteur et l'arrondi d'un champ ; le choix d'une photo prend le dessin d'un petit bouton
-  secondaire. Pas changé : la scène et les places, dessinées avec la page de l'acheteur (session des billets).
+  secondaire. La carte de chaleur des ventes va de l'encre (vendues en premier) au rose vif (en dernier), au lieu du
+  charbon, du rose pâle et de la crème ; le plan d'occupation du jour J prend le panneau plat de l'éditeur, le titre des
+  sections et un petit bouton secondaire « Imprimer » (plus de pilule). Pas changé : la scène et les places, dessinées
+  avec la page de l'acheteur (session des billets).
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et
