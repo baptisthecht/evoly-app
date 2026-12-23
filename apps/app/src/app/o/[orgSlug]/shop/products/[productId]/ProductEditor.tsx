@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { SavedNote, SettingsRow, SwitchRow } from "@/components/ui/Controls";
 import { Field, Input, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { PlusIcon } from "@/components/ui/icons";
+import { useHydrated } from "@/components/useHydrated";
 import {
   addImageAction,
   deleteProductAction,
@@ -29,7 +30,7 @@ import type { ProductStatus } from "../../ProductsTable";
 
 /** Lien d'action discret, comme dans les tableaux. */
 const LINK =
-  "text-[13px] font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
+  "text-sm font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
 
 /**
  * Statut du produit (US-SHOP-01, RG-SHOP-05) : brouillon, en vente ou archivé. La mise en vente demande une variante
@@ -46,6 +47,7 @@ export function ProductStatusForm({
   status: ProductStatus;
   readOnly: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   // action de formulaire directe : le bouton cliqué (son statut) fait partie de l'envoi
   const [state, action, pending] = useActionState(
@@ -83,7 +85,7 @@ export function ProductStatusForm({
                 name="status"
                 value={value}
                 variant={variant}
-                disabled={pending}
+                disabled={pending || !hydrated}
               >
                 {label}
               </Button>
@@ -119,6 +121,7 @@ export function ProductInfoForm({
   symbol: string;
   readOnly: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const { state, pending, formProps } = useActionForm(
     updateProductAction.bind(null, orgSlug, productId),
@@ -211,7 +214,11 @@ export function ProductInfoForm({
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button
+              type="submit"
+              disabled={pending || !hydrated}
+              aria-busy={pending}
+            >
               {t("save")}
             </Button>
             {state?.ok ? (
@@ -294,7 +301,7 @@ export function ProductImages({
       {error ? (
         <p
           role="alert"
-          className="rounded-md bg-danger-soft px-4 py-3 text-sm text-danger"
+          className="rounded-[var(--r-md)] bg-danger-soft px-4 py-3 text-sm text-danger"
         >
           {error}
         </p>
@@ -309,10 +316,10 @@ export function ProductImages({
               <img
                 src={img.url}
                 alt={img.alt || name}
-                className="aspect-square w-full rounded-[8px] object-cover"
+                className="aspect-square w-full rounded-[var(--r-sm)] object-cover"
               />
               {i === 0 ? (
-                <small className="text-[12px] font-medium text-ink-muted">
+                <small className="text-sm font-medium text-ink-muted">
                   {t("mainImage")}
                 </small>
               ) : null}
@@ -329,7 +336,7 @@ export function ProductImages({
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-ink-muted">{t("noImage")}</p>
+        <p className="text-sm text-ink-muted">{t("noImage")}</p>
       )}
       {readOnly ? null : (
         <div className="flex flex-wrap items-center gap-3">
@@ -356,7 +363,7 @@ export function ProductImages({
           <label htmlFor="product-images" className="sr-only">
             {t("addImages")}
           </label>
-          <small className="text-[12.5px] text-ink-muted">
+          <small className="text-sm text-ink-muted">
             {full ? t("imagesFull") : t("imagesLimits")}
           </small>
         </div>
@@ -378,6 +385,7 @@ function ImageCommands({
   first: boolean;
   last: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const [state, action, pending] = useActionState(
     imageCommandAction.bind(null, orgSlug, productId, image.id),
@@ -395,13 +403,13 @@ function ImageCommands({
           e.preventDefault();
       }}
     >
-      <label className="grid gap-1 text-[12px] text-ink-muted">
+      <label className="grid gap-1 text-sm text-ink-muted">
         {t("alt")}
-        <input
+        <Input
           name="alt"
           defaultValue={image.alt}
           maxLength={200}
-          className="h-8 rounded-[7px] border border-line-strong bg-surface-raised px-2 text-[13px] text-ink"
+          className="[--field-h:var(--h-s)]"
         />
       </label>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -410,7 +418,7 @@ function ImageCommands({
           name="command"
           value="alt"
           className={LINK}
-          disabled={pending}
+          disabled={pending || !hydrated}
         >
           {t("saveAlt")}
         </button>
@@ -420,7 +428,7 @@ function ImageCommands({
             name="command"
             value="first"
             className={LINK}
-            disabled={pending}
+            disabled={pending || !hydrated}
           >
             {t("makeMain")}
           </button>
@@ -431,7 +439,7 @@ function ImageCommands({
             name="command"
             value="up"
             className={LINK}
-            disabled={pending}
+            disabled={pending || !hydrated}
             aria-label={t("moveEarlier")}
           >
             ←
@@ -443,7 +451,7 @@ function ImageCommands({
             name="command"
             value="down"
             className={LINK}
-            disabled={pending}
+            disabled={pending || !hydrated}
             aria-label={t("moveLater")}
           >
             →
@@ -454,7 +462,7 @@ function ImageCommands({
           name="command"
           value="remove"
           className={LINK}
-          disabled={pending}
+          disabled={pending || !hydrated}
         >
           {t("remove")}
         </button>
@@ -513,7 +521,7 @@ function ValuesInput({
           {values.map((v, i) => (
             <li
               key={v.id ?? `new-${i}`}
-              className="inline-flex items-center gap-1 rounded-[7px] bg-surface-sunken py-0.5 pr-1 pl-2 text-[13px]"
+              className="inline-flex items-center gap-1 rounded-[var(--r-sm)] bg-surface-sunken py-0.5 pr-1 pl-2 text-sm"
             >
               {v.name}
               <button
@@ -559,6 +567,7 @@ export function ProductOptionsEditor({
   groups: OptionGroupItem[];
   readOnly: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const [groups, setGroups] = useState<OptionGroupItem[]>(initial);
   const { state, pending, formProps } = useActionForm(
@@ -623,16 +632,14 @@ export function ProductOptionsEditor({
             ) : null}
             <Button
               type="submit"
-              disabled={pending || tooMany}
+              disabled={pending || tooMany || !hydrated}
               aria-busy={pending}
             >
               {t("saveOptions")}
             </Button>
             <small
               className={
-                tooMany
-                  ? "text-[12.5px] text-danger"
-                  : "text-[12.5px] text-ink-muted"
+                tooMany ? "text-sm text-danger" : "text-sm text-ink-muted"
               }
             >
               {tooMany
@@ -679,6 +686,7 @@ export function VariantsForm({
   symbol: string;
   readOnly: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const { state, pending, formProps } = useActionForm(
     saveVariantsAction.bind(null, orgSlug, productId),
@@ -698,9 +706,9 @@ export function VariantsForm({
           value={variants.map((v) => v.id).join(",")}
         />
         <FormError state={state} />
-        <fieldset disabled={readOnly} className="grid gap-2">
+        <fieldset disabled={readOnly} className="grid gap-2 sm:gap-0">
           <legend className="sr-only">{t("variantsTitle")}</legend>
-          <div className="hidden grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] gap-3 px-1 text-[12px] font-medium text-ink-muted sm:grid">
+          <div className="hidden h-10 grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] items-center gap-3 border-b border-line px-1 text-sm font-medium text-ink-muted sm:grid">
             <span>{t("variant")}</span>
             <span>{`${t("supplement")} (${symbol})`}</span>
             <span>{t("stock")}</span>
@@ -713,7 +721,11 @@ export function VariantsForm({
         </fieldset>
         {readOnly ? null : (
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button
+              type="submit"
+              disabled={pending || !hydrated}
+              aria-busy={pending}
+            >
               {t("saveStock")}
             </Button>
             {state?.ok ? (
@@ -730,18 +742,16 @@ function VariantRow({ v, single }: { v: VariantItem; single: boolean }) {
   const t = useTranslations("shop");
   const name = single ? t("singleVariant") : v.label;
   const cell = (label: string, child: ReactNode) => (
-    <label className="grid gap-1 text-[12px] text-ink-muted sm:block">
+    <label className="grid gap-1 text-sm text-ink-muted sm:block">
       <span className="sm:sr-only">{label}</span>
       {child}
     </label>
   );
   return (
-    <div className="grid grid-cols-2 items-center gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-3 sm:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] sm:border-0 sm:bg-transparent sm:p-1">
+    <div className="grid grid-cols-2 items-center gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-3 sm:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] sm:rounded-none sm:border-x-0 sm:border-t-0 sm:bg-transparent sm:px-1 sm:py-2">
       <span className="col-span-2 min-w-0 sm:col-span-1">
-        <b className="block truncate text-[14px] font-semibold">{name}</b>
-        <small className="text-[12.5px] text-ink-muted tabular-nums">
-          {v.price}
-        </small>
+        <b className="block truncate text-sm font-medium">{name}</b>
+        <small className="text-sm text-ink-muted tabular-nums">{v.price}</small>
       </span>
       {cell(
         t("supplement"),
@@ -764,7 +774,7 @@ function VariantRow({ v, single }: { v: VariantItem; single: boolean }) {
           aria-label={`${t("stock")} : ${name}`}
         />,
       )}
-      <label className="flex items-center gap-2 text-[13px]">
+      <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           role="switch"
@@ -774,7 +784,7 @@ function VariantRow({ v, single }: { v: VariantItem; single: boolean }) {
         />
         <span className="sm:sr-only">{t("onSaleShort")}</span>
       </label>
-      <small className="text-[12.5px] text-ink-muted tabular-nums sm:w-24 sm:text-right">
+      <small className="text-sm text-ink-muted tabular-nums sm:w-24 sm:text-right">
         {v.held > 0
           ? t("heldAndSold", { held: v.held, sold: v.sold })
           : t("soldCount", { count: v.sold })}
@@ -795,6 +805,7 @@ export function DeleteProduct({
   name: string;
   sold: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const [state, action, pending] = useActionState(
     deleteProductAction.bind(null, orgSlug, productId),
@@ -803,7 +814,7 @@ export function DeleteProduct({
   return (
     <SettingsRow title={t("deleteTitle")} description={t("deleteHint")}>
       {sold ? (
-        <p className="text-[13px] text-ink-muted">{t("deleteSold")}</p>
+        <p className="text-sm text-ink-muted">{t("deleteSold")}</p>
       ) : (
         <form
           action={action}
@@ -816,7 +827,11 @@ export function DeleteProduct({
         >
           <FormError state={state} />
           <div>
-            <Button type="submit" variant="danger" disabled={pending}>
+            <Button
+              type="submit"
+              variant="danger"
+              disabled={pending || !hydrated}
+            >
               {t("deleteProduct")}
             </Button>
           </div>

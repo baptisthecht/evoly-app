@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
 import {
@@ -860,5 +861,32 @@ describe("Fiche d'un produit", () => {
         "p1",
       ]),
     );
+  });
+});
+
+describe("boutique avant que la page soit active (nouvelle charte, 23 décembre 2026)", () => {
+  it("« Supprimer le produit » : inactif dans la page du serveur, actif une fois la page active", () => {
+    const form = (
+      <DeleteProduct
+        orgSlug="club"
+        productId="p1"
+        name="T-shirt"
+        sold={false}
+      />
+    );
+    const box = document.createElement("div");
+    box.innerHTML = renderToString(<Fr>{form}</Fr>);
+    const server = [...box.querySelectorAll("button")].find(
+      (b) => b.textContent === s.deleteProduct,
+    );
+    expect(server?.hasAttribute("disabled")).toBe(true);
+    wrap(form);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: s.deleteProduct,
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
   });
 });

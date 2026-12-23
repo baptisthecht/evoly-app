@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CameraScanner } from "@/components/scanner/CameraScanner";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import {
   pickupConfirmAction,
   pickupLookupAction,
@@ -17,6 +18,7 @@ import {
  * la commande s'affiche (articles, état), puis « Remettre la commande » la marque retirée, une seule fois.
  */
 export function PickupScanner({ orgSlug }: { orgSlug: string }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shopOrders");
   const te = useTranslations("formErrors");
   const [code, setCode] = useState("");
@@ -79,14 +81,14 @@ export function PickupScanner({ orgSlug }: { orgSlug: string }) {
             maxLength={20}
           />
         </Field>
-        <Button type="submit" variant="secondary" disabled={busy}>
+        <Button type="submit" variant="secondary" disabled={busy || !hydrated}>
           {t("pickupFind")}
         </Button>
       </form>
       {message ? (
         <p
           role={message.ok ? "status" : "alert"}
-          className={`rounded-[10px] px-3.5 py-3 text-[14px] ${message.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}
+          className={`rounded-[var(--r-md)] px-3.5 py-3 text-sm ${message.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}
         >
           {message.text}
         </p>
@@ -96,10 +98,10 @@ export function PickupScanner({ orgSlug }: { orgSlug: string }) {
           aria-labelledby="pickup-order"
           className="grid gap-3 rounded-[var(--r-card)] border border-line bg-surface-raised p-4"
         >
-          <h2 id="pickup-order" className="text-[15px] font-semibold">
+          <h2 id="pickup-order" className="font-display text-lg font-medium">
             {order.buyer} · {order.reference}
           </h2>
-          <ul className="grid gap-1 text-[14px]">
+          <ul className="grid gap-1 text-sm">
             {order.lines.map((l, i) => (
               <li key={i}>
                 {l.quantity - l.refunded} × {l.name}
@@ -107,14 +109,14 @@ export function PickupScanner({ orgSlug }: { orgSlug: string }) {
             ))}
           </ul>
           {order.withdrawal ? (
-            <p className="text-[13px] text-danger">{t("withdrawalBadge")}</p>
+            <p className="text-sm text-danger">{t("withdrawalBadge")}</p>
           ) : null}
           {done ? (
-            <p className="text-[14px] font-semibold text-warning">
+            <p className="text-sm font-medium text-warning">
               {t("alreadyPickedUp")}
             </p>
           ) : refunded ? (
-            <p className="text-[14px] font-semibold text-warning">
+            <p className="text-sm font-medium text-warning">
               {t("payment_REFUNDED")}
             </p>
           ) : (
@@ -133,7 +135,7 @@ export function PickupScanner({ orgSlug }: { orgSlug: string }) {
           )}
           <Link
             href={`/o/${orgSlug}/shop/orders/${order.id}`}
-            className="text-[13px] underline underline-offset-[3px]"
+            className="text-sm underline underline-offset-[3px]"
           >
             {t("openOrder")}
           </Link>

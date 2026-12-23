@@ -77,8 +77,8 @@ export function ShopOrdersTable({ rows }: { rows: ShopOrderItem[] }) {
       mobile: "title",
       cell: (o) => (
         <span className="grid min-w-0">
-          <b className="truncate font-semibold">{o.buyer || o.email}</b>
-          <small className="truncate text-[12.5px] text-ink-muted">
+          <b className="truncate font-medium">{o.buyer || o.email}</b>
+          <small className="truncate text-sm text-ink-muted">
             {o.reference}
           </small>
         </span>
@@ -123,7 +123,7 @@ export function ShopOrdersTable({ rows }: { rows: ShopOrderItem[] }) {
       sortable: true,
       sortValue: (o) => o.dateAt,
       cell: (o) => (
-        <small className="text-[12.5px] whitespace-nowrap text-ink-muted">
+        <small className="text-sm whitespace-nowrap text-ink-muted">
           {o.date}
         </small>
       ),

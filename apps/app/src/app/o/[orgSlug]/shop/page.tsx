@@ -40,8 +40,8 @@ export default async function ShopPage({
   const t = await getTranslations("shop");
   if (!hasFeature(ctx.features, "SHOP"))
     return (
-      <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <div className="grid gap-6">
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
         <ProLocked
           orgSlug={orgSlug}
           feature="SHOP"
@@ -68,7 +68,7 @@ export default async function ShopPage({
     ]);
     const base = `/o/${ctx.organization.slug}/shop?tab=orders`;
     return (
-      <div className="grid gap-3.5">
+      <div className="grid gap-6">
         <ButtonTabs
           label={tl("filters")}
           current={`${base}&state=${filter}`}
@@ -133,8 +133,8 @@ export default async function ShopPage({
   }
   const products = await listProducts(ctx);
   return (
-    <div className="grid gap-3.5">
-      <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+    <div className="grid gap-6">
+      <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
       <ProductsTable
         orgSlug={ctx.organization.slug}
         canManage={canManage}

@@ -9,6 +9,7 @@ import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Field, Input, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { PlusIcon } from "@/components/ui/icons";
+import { useHydrated } from "@/components/useHydrated";
 import {
   deliveryCommandAction,
   savePickupPointAction,
@@ -36,7 +37,7 @@ export interface ShippingMethodItem {
 
 /** Lien d'action d'une ligne, comme « Débloquer » dans les personnes bloquées. */
 const LINK =
-  "text-[13px] font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
+  "text-sm font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
 
 /** Titre d'une partie de l'onglet, son explication et son bouton d'ajout. */
 function Part({
@@ -53,13 +54,13 @@ function Part({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="grid gap-3">
+    <section aria-labelledby={id} className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-[68ch]">
-          <h2 id={id} className="text-[14.5px] leading-[normal] font-semibold">
+          <h2 id={id} className="font-display text-lg font-medium">
             {title}
           </h2>
-          <p className="mt-1 text-[13px] text-ink-muted">{description}</p>
+          <p className="mt-2 text-sm text-ink-muted">{description}</p>
         </div>
         {action}
       </div>
@@ -101,14 +102,14 @@ export function DeliveryView({
       header: t("pickupName"),
       sortable: true,
       mobile: "title",
-      cell: (p) => <b className="font-semibold">{p.name}</b>,
+      cell: (p) => <b className="font-medium">{p.name}</b>,
     },
     {
       key: "address",
       header: t("pickupAddress"),
       mobile: "subtitle",
       cell: (p) => (
-        <span className="text-[13.5px] whitespace-pre-line">{p.address}</span>
+        <span className="text-sm whitespace-pre-line">{p.address}</span>
       ),
     },
     {
@@ -116,11 +117,11 @@ export function DeliveryView({
       header: t("pickupInstructions"),
       cell: (p) =>
         p.instructions ? (
-          <span className="line-clamp-2 text-[13px] text-ink-body">
+          <span className="line-clamp-2 text-sm text-ink-body">
             {p.instructions}
           </span>
         ) : (
-          <span className="text-[13px] text-ink-muted">-</span>
+          <span className="text-sm text-ink-muted">-</span>
         ),
     },
     {
@@ -158,7 +159,7 @@ export function DeliveryView({
       header: t("shippingName"),
       sortable: true,
       mobile: "title",
-      cell: (m) => <b className="font-semibold">{m.name}</b>,
+      cell: (m) => <b className="font-medium">{m.name}</b>,
     },
     {
       key: "price",
@@ -203,7 +204,7 @@ export function DeliveryView({
       : []),
   ];
   return (
-    <div className="grid gap-9">
+    <div className="grid gap-12">
       <Part
         id="pickup-points"
         title={t("pickupTitle")}
@@ -260,6 +261,7 @@ function DeliveryCommand({
   active: boolean;
   name: string;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const [state, action, pending] = useActionState(
     deliveryCommandAction.bind(null, orgSlug, kind, id),
@@ -285,7 +287,7 @@ function DeliveryCommand({
         name="command"
         value={active ? "disable" : "enable"}
         className={LINK}
-        disabled={pending}
+        disabled={pending || !hydrated}
       >
         {active ? t("stopOffering") : t("offer")}
       </button>
@@ -294,7 +296,7 @@ function DeliveryCommand({
         name="command"
         value="delete"
         className={LINK}
-        disabled={pending}
+        disabled={pending || !hydrated}
       >
         {t("delete")}
       </button>
@@ -346,6 +348,7 @@ function PickupPointForm({
   point?: PickupPointItem;
   onDone: () => void;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const tc = useTranslations("common");
   const { state, pending, formProps } = useActionForm(
@@ -414,7 +417,7 @@ function PickupPointForm({
         <Button
           type="submit"
           form={id("form")}
-          disabled={pending}
+          disabled={pending || !hydrated}
           aria-busy={pending}
         >
           {point ? t("save") : t("add")}
@@ -472,6 +475,7 @@ function ShippingMethodForm({
   method?: ShippingMethodItem;
   onDone: () => void;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const tc = useTranslations("common");
   const { state, pending, formProps } = useActionForm(
@@ -524,7 +528,7 @@ function ShippingMethodForm({
         <Button
           type="submit"
           form={id("form")}
-          disabled={pending}
+          disabled={pending || !hydrated}
           aria-busy={pending}
         >
           {method ? t("save") : t("add")}

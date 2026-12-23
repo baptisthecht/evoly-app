@@ -433,6 +433,11 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   - Sans maquette : l'éditeur de campagne, la fiche d'une campagne et la fenêtre d'import passent aux tailles de la
     charte. Les titres des parties sont en Stack Sans Headline, 18 px, graisse 500, et le titre de la fiche prend le
     style des titres de page.
+- **Boutique** (sans maquette) : les formes de la charte. Les textes sont à 14 px, en graisse 500 au plus. Les
+  parties de « Retrait et livraison » ont leur titre en Stack Sans Headline (18 px, graisse 500), 24 px avant leur
+  tableau et 48 px entre elles. Les déclinaisons du stock prennent la forme des tableaux de la charte : en-têtes de
+  40 px, un filet sous chaque rangée. Le texte de remplacement d'une image passe dans le champ du socle, en 34 px.
+  Les boutons d'envoi restent inactifs tant que la page n'est pas active.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

@@ -50,7 +50,7 @@ export default async function ShopOrderPage({
       {order.withdrawalRequestedAt ? (
         <p
           role="status"
-          className="mt-4 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[14px] text-danger"
+          className="mt-4 rounded-[var(--r-md)] bg-danger-soft px-3.5 py-3 text-sm text-danger"
         >
           {t("withdrawalRequested", {
             date: when(order.withdrawalRequestedAt)!,
@@ -62,7 +62,7 @@ export default async function ShopOrderPage({
         description={t(`fulfillment_${order.fulfillmentStatus}`)}
       >
         {order.fulfillmentMode === "SHIPPING" ? (
-          <p className="text-[14px] whitespace-pre-line">
+          <p className="text-sm whitespace-pre-line">
             <strong>{t("shipTo")}</strong>
             {"\n"}
             {shippingAddressLines(order, locale).join("\n")}
@@ -70,7 +70,7 @@ export default async function ShopOrderPage({
           </p>
         ) : null}
         {order.trackingUrl ? (
-          <p className="text-[14px]">
+          <p className="text-sm">
             {t("tracking", {
               carrier: order.carrier ?? "",
               number: order.trackingNumber ?? "",
@@ -86,14 +86,14 @@ export default async function ShopOrderPage({
           </p>
         ) : null}
         {order.fulfillmentMode === "PICKUP" && order.pickupName ? (
-          <p className="text-[14px] whitespace-pre-line">
+          <p className="text-sm whitespace-pre-line">
             <strong>{order.pickupName}</strong>
             {"\n"}
             {order.pickupAddress}
             {order.pickupInstructions ? `\n${order.pickupInstructions}` : ""}
           </p>
         ) : null}
-        <ul className="grid gap-1 text-[13px] text-ink-muted">
+        <ul className="grid gap-1 text-sm text-ink-muted">
           {[
             [t("paidAt"), when(order.paidAt)],
             [t("readyAt"), when(order.readyAt)],
@@ -132,14 +132,14 @@ export default async function ShopOrderPage({
           {order.lines.map((l) => (
             <li
               key={l.id}
-              className="flex items-baseline justify-between gap-3 text-[14px]"
+              className="flex items-baseline justify-between gap-3 text-sm"
             >
               <span>
                 {l.quantity} × {l.productName}
                 {l.variantLabel ? (
                   <span className="text-ink-muted"> ({l.variantLabel})</span>
                 ) : null}
-                <small className="block text-[12.5px] text-ink-muted">
+                <small className="block text-sm text-ink-muted">
                   {t("vatRate", { rate: formatVatRate(l.vatRateBps, locale) })}
                   {l.refundedQuantity
                     ? ` · ${t("refundedQuantity", { count: l.refundedQuantity })}`
@@ -152,21 +152,21 @@ export default async function ShopOrderPage({
             </li>
           ))}
         </ul>
-        <div className="grid gap-1 border-t border-line pt-3 text-[14px]">
+        <div className="grid gap-1 border-t border-line pt-3 text-sm">
           {order.shippingMinor > 0 ? (
             <p className="flex justify-between">
               <span>{t("shippingLine")}</span>
               <span className="tabular-nums">{money(order.shippingMinor)}</span>
             </p>
           ) : null}
-          <p className="flex justify-between font-semibold">
+          <p className="flex justify-between font-medium">
             <span>{t("total")}</span>
             <span className="tabular-nums">{money(order.totalMinor)}</span>
           </p>
           {totals.vat.map((v) => (
             <p
               key={v.rateBps}
-              className="flex justify-between text-[13px] text-ink-muted"
+              className="flex justify-between text-sm text-ink-muted"
             >
               <span>
                 {t("vatIncluded", { rate: formatVatRate(v.rateBps, locale) })}
@@ -177,7 +177,7 @@ export default async function ShopOrderPage({
         </div>
       </SettingsRow>
       <SettingsRow title={t("buyerTitle")}>
-        <ul className="grid gap-1 text-[14px]">
+        <ul className="grid gap-1 text-sm">
           <li>
             {[order.buyerFirstName, order.buyerLastName]
               .filter(Boolean)
@@ -198,7 +198,7 @@ export default async function ShopOrderPage({
       </SettingsRow>
       {/* nouveau modèle (maquette, point 3) : plus de frais de paiement estimés ; ils se lisent chez Mollie (RG-SHOP-08) */}
       <SettingsRow title={t("paymentTitle")}>
-        <ul className="grid gap-1 text-[14px]">
+        <ul className="grid gap-1 text-sm">
           <li className="flex justify-between">
             <span>{t("paid")}</span>
             <span className="tabular-nums">{money(order.totalMinor)}</span>
@@ -213,7 +213,7 @@ export default async function ShopOrderPage({
           ) : null}
         </ul>
         {order.refunds.length ? (
-          <ul className="grid gap-1 text-[13px] text-ink-muted">
+          <ul className="grid gap-1 text-sm text-ink-muted">
             {order.refunds.map((r) => (
               <li key={r.id}>
                 {when(r.createdAt)} · {money(r.amountMinor)} ·{" "}

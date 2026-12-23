@@ -9,6 +9,7 @@ import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Field, Input, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { PlusIcon } from "@/components/ui/icons";
+import { useHydrated } from "@/components/useHydrated";
 import { createProductAction } from "./actions";
 
 export type ProductStatus = "DRAFT" | "ON_SALE" | "ARCHIVED";
@@ -51,12 +52,12 @@ function Thumb({ url }: { url: string | null }) {
     <img
       src={url}
       alt=""
-      className="size-10 shrink-0 rounded-[8px] border border-line object-cover"
+      className="size-10 shrink-0 rounded-[var(--r-sm)] border border-line object-cover"
     />
   ) : (
     <span
       aria-hidden="true"
-      className="size-10 shrink-0 rounded-[8px] border border-dashed border-line-strong bg-surface-sunken"
+      className="size-10 shrink-0 rounded-[var(--r-sm)] border border-dashed border-line-strong bg-surface-sunken"
     />
   );
 }
@@ -94,11 +95,9 @@ export function ProductsTable({
         <span className="flex min-w-0 items-center gap-3">
           <Thumb url={p.imageUrl} />
           <span className="min-w-0">
-            <b className="block truncate font-semibold">{p.name}</b>
+            <b className="block truncate font-medium">{p.name}</b>
             {p.featured ? (
-              <small className="text-[12px] text-ink-muted">
-                {t("featured")}
-              </small>
+              <small className="text-sm text-ink-muted">{t("featured")}</small>
             ) : null}
           </span>
         </span>
@@ -121,7 +120,7 @@ export function ProductsTable({
       sortValue: (p) => (p.stock == null ? Number.MAX_SAFE_INTEGER : p.stock),
       cell: (p) =>
         p.stock == null ? (
-          <span className="text-[13px] text-ink-muted">{t("unlimited")}</span>
+          <span className="text-sm text-ink-muted">{t("unlimited")}</span>
         ) : p.stock === 0 ? (
           <Badge tone="danger">{t("soldOut")}</Badge>
         ) : (
@@ -223,6 +222,7 @@ function NewProductForm({
   defaultVat: string;
   onCancel: () => void;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shop");
   const tc = useTranslations("common");
   const { state, pending, formProps } = useActionForm(
@@ -307,7 +307,7 @@ function NewProductForm({
         <Button
           type="submit"
           form="product-new"
-          disabled={pending}
+          disabled={pending || !hydrated}
           aria-busy={pending}
         >
           {t("create")}
@@ -330,12 +330,12 @@ export function ShopPreview() {
       {rows.map(([name, price, stock]) => (
         <div
           key={name}
-          className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-raised px-3 py-2"
+          className="flex items-center gap-3 rounded-[var(--r-md)] border border-line bg-surface-raised px-3 py-2"
         >
-          <span className="size-9 rounded-[8px] bg-surface-sunken" />
-          <span className="flex-1 text-[13.5px] font-semibold">{name}</span>
-          <span className="text-[13px] tabular-nums">{price}</span>
-          <span className="w-10 text-right text-[13px] text-ink-muted tabular-nums">
+          <span className="size-9 rounded-[var(--r-sm)] bg-surface-sunken" />
+          <span className="flex-1 text-sm font-medium">{name}</span>
+          <span className="text-sm tabular-nums">{price}</span>
+          <span className="w-10 text-right text-sm text-ink-muted tabular-nums">
             {stock}
           </span>
         </div>

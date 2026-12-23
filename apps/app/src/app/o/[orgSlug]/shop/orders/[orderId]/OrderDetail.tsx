@@ -6,6 +6,7 @@ import { FormError } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
 import { SavedNote, SettingsRow, SwitchRow } from "@/components/ui/Controls";
 import { Field, Input } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import {
   fulfillmentAction,
   refundShopOrderAction,
@@ -27,6 +28,7 @@ export function FulfillmentButtons({
   status: string;
   canManage: boolean;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shopOrders");
   // action de formulaire directe : le bouton cliqué (l'étape) fait partie de l'envoi
   const [state, action, pending] = useActionState(
@@ -39,7 +41,12 @@ export function FulfillmentButtons({
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
         {status === "TO_PREPARE" ? (
-          <Button type="submit" name="step" value="READY" disabled={pending}>
+          <Button
+            type="submit"
+            name="step"
+            value="READY"
+            disabled={pending || !hydrated}
+          >
             {t("markReady")}
           </Button>
         ) : null}
@@ -48,7 +55,7 @@ export function FulfillmentButtons({
           name="step"
           value="PICKED_UP"
           variant={status === "TO_PREPARE" ? "secondary" : "primary"}
-          disabled={pending}
+          disabled={pending || !hydrated}
         >
           {t("markPickedUp")}
         </Button>
@@ -68,6 +75,7 @@ export function ShipForm({
   orgSlug: string;
   orderId: string;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shopOrders");
   const [state, action, pending] = useActionState(
     shipOrderAction.bind(null, orgSlug, orderId),
@@ -76,7 +84,7 @@ export function ShipForm({
   return (
     <form action={action} className="grid gap-3">
       <FormError state={state} />
-      <p className="text-[13px] text-ink-muted">{t("shipIntro")}</p>
+      <p className="text-sm text-ink-muted">{t("shipIntro")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("carrier")} htmlFor="ship-carrier">
           <Input
@@ -111,7 +119,11 @@ export function ShipForm({
         />
       </Field>
       <div>
-        <Button type="submit" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          disabled={pending || !hydrated}
+          aria-busy={pending}
+        >
           {t("shipSubmit")}
         </Button>
       </div>
@@ -151,6 +163,7 @@ export function RefundForm({
   /** livraison encore remboursable (une seule fois) : son montant */
   shipping?: { amountMinor: number } | null;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("shopOrders");
   const [qty, setQty] = useState<Record<string, number>>(() =>
     // rétractation : tout ce qui reste est proposé
@@ -190,10 +203,10 @@ export function RefundForm({
                 className="flex items-center justify-between gap-3"
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-[14px] font-medium">
+                  <span className="block truncate text-sm font-medium">
                     {l.name}
                   </span>
-                  <small className="text-[12.5px] text-ink-muted">
+                  <small className="text-sm text-ink-muted">
                     {t("refundLeft", { count: l.left, price: l.unitPrice })}
                   </small>
                 </span>
@@ -234,7 +247,7 @@ export function RefundForm({
           <Button
             type="submit"
             variant="danger"
-            disabled={pending || amount <= 0}
+            disabled={pending || amount <= 0 || !hydrated}
           >
             {t("refundSubmit", { amount: money.format(amount / 100) })}
           </Button>
