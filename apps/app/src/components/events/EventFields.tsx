@@ -25,6 +25,41 @@ export const TIMEZONES = [
   "UTC",
 ];
 
+/** Décalage du jour par rapport à UTC, comme la maquette « Paramètres » : « UTC+1 », « UTC+5:30 », « UTC ». */
+export function utcOffset(zone: string, at: Date = new Date()): string {
+  let name = "";
+  try {
+    name =
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: zone,
+        timeZoneName: "longOffset",
+      })
+        .formatToParts(at)
+        .find((p) => p.type === "timeZoneName")?.value ?? "";
+  } catch {
+    return "";
+  }
+  const m = /([+-])(\d{2}):(\d{2})/.exec(name);
+  if (!m || (m[2] === "00" && m[3] === "00")) return "UTC";
+  return `UTC${m[1]}${Number(m[2])}${m[3] === "00" ? "" : `:${m[3]}`}`;
+}
+
+/**
+ * Libellé d'un fuseau, comme la maquette « Paramètres » : la ville traduite et le décalage du jour (« Bruxelles
+ * (UTC+1) ») ; la valeur enregistrée reste l'identifiant (« Europe/Brussels »). Un fuseau hors de la liste garde le nom
+ * de sa ville en anglais.
+ */
+export function useZoneLabel(): (zone: string) => string {
+  const t = useTranslations("timezones");
+  return (zone) => {
+    if (zone === "UTC") return "UTC";
+    const key = zone.split("/").pop() ?? zone;
+    const city = t.has(key) ? t(key) : key.replace(/_/g, " ");
+    const offset = utcOffset(zone);
+    return offset ? `${city} (${offset})` : city;
+  };
+}
+
 export interface EventFieldValues {
   atVenue?: boolean;
   title: string;
@@ -67,6 +102,7 @@ export function EventFields({
   const [locationType, setLocationType] = useState(values.locationType);
   const [country, setCountry] = useState(values.country);
   const [atVenue, setAtVenue] = useState(!!venue && values.atVenue !== false);
+  const zoneLabel = useZoneLabel();
   const zones = TIMEZONES.includes(values.timezone)
     ? TIMEZONES
     : [values.timezone, ...TIMEZONES];
@@ -103,7 +139,7 @@ export function EventFields({
             >
               {zones.map((z) => (
                 <option key={z} value={z}>
-                  {z.replace("_", " ")}
+                  {zoneLabel(z)}
                 </option>
               ))}
             </Select>

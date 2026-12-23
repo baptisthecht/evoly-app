@@ -157,7 +157,8 @@ tbody tr:hover .evoly-gauge-m {
 }
 /* cases à cocher de la charte (« .check ») : 20 px, filet de 1,5 px, coins de 6 px en super-ellipse ; cochée, l'encre
    avec une coche du fond */
-:root:has(.theme-pro) input[type="checkbox"]:not([role="switch"]) {
+:root:has(.theme-pro) input[type="checkbox"]:not([role="switch"]),
+input[type="checkbox"].check {
   appearance: none;
   display: inline-grid;
   place-items: center;
@@ -173,12 +174,14 @@ tbody tr:hover .evoly-gauge-m {
   cursor: pointer;
 }
 :root:has(.theme-pro)
-  input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate) {
+  input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate),
+input[type="checkbox"].check:checked {
   border-color: var(--ink-strong);
   background: var(--ink-strong);
 }
 :root:has(.theme-pro)
-  input[type="checkbox"]:not([role="switch"]):checked::after {
+  input[type="checkbox"]:not([role="switch"]):checked::after,
+input[type="checkbox"].check:checked::after {
   content: "";
   width: 0.8125rem;
   height: 0.8125rem;

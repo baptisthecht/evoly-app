@@ -15,6 +15,7 @@ const labels = {
   type: "Notification",
   inApp: "Dans l'app",
   email: "Par e-mail",
+  noEmail: "Pas d'e-mail pour cette notification",
   save: "Enregistrer",
   saved: "Préférences enregistrées.",
 };
@@ -34,6 +35,18 @@ beforeEach(() => {
 });
 
 describe("préférences de notification (nouvelle charte)", () => {
+  it("type sans e-mail : un tiret en gris secondaire (7,4:1), lu « Pas d'e-mail pour cette notification »", () => {
+    render(<PreferencesForm orgSlug="club" rows={rows} labels={labels} />);
+    const row = screen.getByRole("row", { name: /Nouvelle commande/ });
+    const dash = [...row.querySelectorAll("span")].find(
+      (s) => s.textContent === "-",
+    )!;
+    expect(dash.getAttribute("aria-hidden")).toBe("true");
+    expect(dash.className).toContain("text-ink-muted");
+    expect(dash.className).not.toContain("text-ink-faint");
+    expect(row.textContent).toContain(labels.noEmail);
+  });
+
   it("une rangée par type ; décocher puis enregistrer envoie les types coupés, dans l'app et par e-mail", async () => {
     render(<PreferencesForm orgSlug="club" rows={rows} labels={labels} />);
     expect(screen.getAllByRole("row")).toHaveLength(3); // l'en-tête et deux types

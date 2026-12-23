@@ -22,6 +22,8 @@ type Labels = {
   type: string;
   inApp: string;
   email: string;
+  /** Texte lu à la place du tiret d'un type sans e-mail. */
+  noEmail: string;
   save: string;
   saved: string;
 };
@@ -91,7 +93,13 @@ export function PreferencesForm({
                 </td>
                 <td className={`${td} text-center`}>
                   {r.email === null ? (
-                    <span className="text-ink-faint">-</span>
+                    <>
+                      {/* le tiret en gris secondaire (7,4:1) ; un lecteur d'écran lit la phrase */}
+                      <span aria-hidden="true" className="text-ink-muted">
+                        -
+                      </span>
+                      <span className="sr-only">{labels.noEmail}</span>
+                    </>
                   ) : (
                     <input
                       type="checkbox"

@@ -2713,6 +2713,7 @@
     "prefsType": "Notification",
     "prefsInApp": "In the app",
     "prefsEmail": "By email",
+    "prefsNoEmail": "No email for this notification",
     "prefsSave": "Save",
     "prefsSaved": "Preferences saved.",
     "type_EVENT_PUBLISHED": "Event published",
@@ -4387,5 +4388,20 @@
     "emailsTitle": "Emails",
     "emailsText": "The name and reply address of the emails sent to your buyers.",
     "mentionTitle": "Evoly mention"
+  },
+  "timezones": {
+    "Brussels": "Brussels",
+    "Paris": "Paris",
+    "Luxembourg": "Luxembourg",
+    "Amsterdam": "Amsterdam",
+    "Berlin": "Berlin",
+    "Vienna": "Vienna",
+    "Zurich": "Zurich",
+    "Madrid": "Madrid",
+    "Rome": "Rome",
+    "Lisbon": "Lisbon",
+    "Dublin": "Dublin",
+    "London": "London",
+    "Helsinki": "Helsinki"
   }
 }

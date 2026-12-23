@@ -6,6 +6,7 @@ import {
   EventFields,
   type EventFieldValues,
   type PartnerVenueOption,
+  utcOffset,
 } from "@/components/events/EventFields";
 import { Fr } from "./intl";
 
@@ -92,10 +93,23 @@ describe("informations d'un événement : champs du lieu (section 9.6)", () => {
     const select = screen.getByLabelText(
       new RegExp(ev.timezone!),
     ) as HTMLSelectElement;
-    expect([select.value, select.options[0]!.textContent]).toEqual([
-      "America/New_York",
-      "America/New York",
-    ]);
+    expect(select.value).toBe("America/New_York");
+    expect(select.options[0]!.textContent).toMatch(/^New York \(UTC-[45]\)$/);
+  });
+
+  it("fuseaux : la ville traduite et le décalage du jour (« Bruxelles (UTC+1) »), la valeur reste l'identifiant", () => {
+    draw(values({ timezone: "Europe/Brussels" }));
+    const select = screen.getByLabelText(
+      new RegExp(ev.timezone!),
+    ) as HTMLSelectElement;
+    const option = (v: string) =>
+      [...select.options].find((o) => o.value === v)!.textContent;
+    expect(select.value).toBe("Europe/Brussels");
+    expect(option("Europe/Brussels")).toMatch(/^Bruxelles \(UTC\+[12]\)$/);
+    expect(option("Europe/London")).toMatch(/^Londres \(UTC(\+1)?\)$/);
+    expect(option("UTC")).toBe("UTC");
+    expect(utcOffset("Asia/Kolkata")).toBe("UTC+5:30");
+    expect(utcOffset("Pas/Un_Fuseau")).toBe("");
   });
 
   it("erreurs affichées sous leur champ, et le champ signalé", () => {

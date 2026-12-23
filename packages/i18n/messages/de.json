@@ -2888,6 +2888,7 @@
     "prefsType": "Benachrichtigung",
     "prefsInApp": "In der App",
     "prefsEmail": "Per E-Mail",
+    "prefsNoEmail": "Keine E-Mail für diese Benachrichtigung",
     "prefsSave": "Speichern",
     "prefsSaved": "Einstellungen gespeichert.",
     "type_EVENT_PUBLISHED": "Veranstaltung veröffentlicht",
@@ -4387,5 +4388,20 @@
     "emailsTitle": "E-Mails",
     "emailsText": "Der Name und die Antwortadresse der E-Mails an Ihre Käufer.",
     "mentionTitle": "Hinweis auf Evoly"
+  },
+  "timezones": {
+    "Brussels": "Brüssel",
+    "Paris": "Paris",
+    "Luxembourg": "Luxemburg",
+    "Amsterdam": "Amsterdam",
+    "Berlin": "Berlin",
+    "Vienna": "Wien",
+    "Zurich": "Zürich",
+    "Madrid": "Madrid",
+    "Rome": "Rom",
+    "Lisbon": "Lissabon",
+    "Dublin": "Dublin",
+    "London": "London",
+    "Helsinki": "Helsinki"
   }
 }

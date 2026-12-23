@@ -299,7 +299,9 @@ export function SettingsForm({
           </SettingsRow>
           <div hidden={!!section && section !== "sales"}>
             <SettingsRow title={t("sectionSales")} description={t("salesDesc")}>
-              <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
+              {/* vides, les dates affichent la valeur réellement appliquée (« Au début de l'événement ») : en gris
+                  secondaire (7,4:1), pas dans la couleur pâle d'un texte indicatif */}
+              <div className="grid gap-4 [--placeholder:var(--ink-muted)] sm:grid-cols-2 sm:gap-x-6">
                 <Field
                   label={t("salesStart")}
                   htmlFor="salesStartLocal"

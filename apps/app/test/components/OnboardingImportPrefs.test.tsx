@@ -60,6 +60,30 @@ describe("création d'une organisation à l'inscription (US-ONB-01)", () => {
     expect(sub().value).toBe("monclub2026");
   });
 
+  it("la case des conditions est celle de la charte (« .check », jamais écrasée) ; « Vous êtes » en segmenté gris, sans contour", () => {
+    render(
+      <Fr>
+        <OrganizationForm baseDomain="evoly.me" siteUrl="https://evoly.me" />
+      </Fr>,
+    );
+    const terms = document.querySelector<HTMLInputElement>(
+      'input[name="terms"]',
+    )!;
+    expect(terms.classList.contains("check")).toBe(true);
+    const radios = [
+      ...document.querySelectorAll<HTMLInputElement>('input[name="type"]'),
+    ];
+    expect(radios).toHaveLength(4);
+    for (const r of radios) {
+      const label = r.closest("label")!;
+      expect(label.className).not.toMatch(/\bborder\b/);
+      expect(label.className).toContain("has-[:checked]:bg-[var(--seg-on)]");
+    }
+    expect(radios[0]!.closest("label")!.parentElement!.className).toContain(
+      "bg-surface-sunken",
+    );
+  });
+
   it("disponibilité vérifiée 400 ms après la dernière frappe ; adresse prise signalée ; une réponse en retard n'écrase jamais la plus récente", async () => {
     vi.useFakeTimers();
     const replies: Array<(v: unknown) => void> = [];
@@ -203,6 +227,7 @@ const prefLabels = {
   type: "Type",
   inApp: "Dans l'application",
   email: "Par e-mail",
+  noEmail: "Pas d'e-mail pour cette notification",
   save: "Enregistrer",
   saved: "Enregistré",
 };

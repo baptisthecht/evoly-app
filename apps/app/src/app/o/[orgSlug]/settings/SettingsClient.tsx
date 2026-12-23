@@ -3,7 +3,7 @@
 import { LOCALE_NAMES, LOCALES } from "@evoly/i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
-import { TIMEZONES } from "@/components/events/EventFields";
+import { TIMEZONES, useZoneLabel } from "@/components/events/EventFields";
 import {
   FormError,
   SubmitButton,
@@ -89,6 +89,7 @@ export function OrganizationSettingsForm({
       return values.currency;
     }
   })();
+  const zoneLabel = useZoneLabel();
   const zones = TIMEZONES.includes(values.timezone)
     ? TIMEZONES
     : [values.timezone, ...TIMEZONES];
@@ -279,7 +280,7 @@ export function OrganizationSettingsForm({
             <Select id="org-tz" name="timezone" defaultValue={values.timezone}>
               {zones.map((z) => (
                 <option key={z} value={z}>
-                  {z}
+                  {zoneLabel(z)}
                 </option>
               ))}
             </Select>
@@ -366,7 +367,12 @@ export function OrganizationSettingsForm({
             ) : null}
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button type="reset" variant="secondary" disabled={!dirty}>
+            <Button
+              type="reset"
+              variant="secondary"
+              size="lg"
+              disabled={!dirty}
+            >
               {tc("cancel")}
             </Button>
             <SubmitButton pending={pending}>{t("save")}</SubmitButton>

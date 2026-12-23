@@ -103,6 +103,16 @@ describe("paramètres de l'organisation : enregistrement et lecture seule", () =
     draw();
     const cancel = screen.getByRole("button", { name: fr.common.cancel });
     expect((cancel as HTMLButtonElement).disabled).toBe(true);
+    // « Annuler » à la taille d'« Enregistrer » : 50 px et le même arrondi
+    const save = screen.getByRole("button", { name: t.save! });
+    expect(cancel.className).toContain("var(--control-h-lg)");
+    expect(save.className).toContain("var(--control-h-lg)");
+    // le fuseau en ville traduite et décalage, la valeur reste l'identifiant
+    const tz = document.querySelector<HTMLSelectElement>("#org-tz")!;
+    expect(tz.value).toBe("Europe/Brussels");
+    expect(tz.selectedOptions[0]!.textContent).toMatch(
+      /^Bruxelles \(UTC\+[12]\)$/,
+    );
     expect(screen.queryByText(t.unsaved!)).toBeNull();
     const name = document.getElementById("org-name") as HTMLInputElement;
     const before = name.value;

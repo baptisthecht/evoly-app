@@ -47,6 +47,7 @@ export default async function NotificationPreferencesPage({
           type: t("prefsType"),
           inApp: t("prefsInApp"),
           email: t("prefsEmail"),
+          noEmail: t("prefsNoEmail"),
           save: t("prefsSave"),
           saved: t("prefsSaved"),
         }}

@@ -150,15 +150,17 @@ export function OrganizationForm({
             <legend className="mb-1.5 text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
               {t("type")}
             </legend>
-            <div className="grid grid-cols-2 gap-2">
+            {/* segmenté gris, comme « Entrée | Vérification » au scanner (jetons des onglets à boutons, le choix
+                visible de jour et de nuit) : jamais de bouton à contour */}
+            <div className="grid grid-cols-2 gap-1 rounded-[0.75rem] bg-surface-sunken p-1">
               {(
                 ["ASSOCIATION", "COMPANY", "INDIVIDUAL", "PUBLIC_BODY"] as const
               ).map((v, i) => (
                 <label
                   key={v}
                   className={cn(
-                    "flex min-h-[var(--h-m)] cursor-pointer items-center justify-center rounded-[var(--r-md)] border border-[var(--field-line)] px-2 text-center text-sm font-medium transition-colors hover:border-ink",
-                    "has-[:checked]:border-transparent has-[:checked]:bg-surface-inverse has-[:checked]:text-ink-inverse",
+                    "flex min-h-[var(--h-m)] cursor-pointer items-center justify-center rounded-[0.5625rem] px-2 text-center text-sm font-medium text-ink-muted transition-colors hover:text-ink",
+                    "has-[:checked]:bg-[var(--seg-on)] has-[:checked]:text-ink has-[:checked]:shadow-[var(--seg-shadow)]",
                     "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]",
                   )}
                 >
@@ -181,7 +183,8 @@ export function OrganizationForm({
         <input
           type="checkbox"
           name="terms"
-          className="mt-0.5 size-5 accent-[var(--ink)]"
+          // la case de la charte (globals.css, « .check ») : 20 × 20 px, jamais écrasée par le texte voisin
+          className="check"
           required
         />
         <span>
