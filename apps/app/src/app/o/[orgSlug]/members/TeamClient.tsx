@@ -155,6 +155,7 @@ export function RemoveMember({
         size="sm"
         aria-label={t("removeNamed", { name })}
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {t("remove")}
       </Button>
@@ -188,6 +189,7 @@ export function InvitationActions({
           variant="ghost"
           size="sm"
           disabled={resending || !hydrated}
+          data-attente={!hydrated || undefined}
         >
           {resendState?.ok ? t("resent") : t("resend")}
         </Button>
@@ -198,6 +200,7 @@ export function InvitationActions({
           variant="ghost"
           size="sm"
           disabled={revoking || !hydrated}
+          data-attente={!hydrated || undefined}
         >
           {t("revoke")}
         </Button>
@@ -291,6 +294,7 @@ export function LeaveOrganization({ orgSlug }: { orgSlug: string }) {
         variant="danger"
         className="justify-self-start"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {t("leave")}
       </Button>

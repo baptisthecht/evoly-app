@@ -46,6 +46,7 @@ export function FulfillmentButtons({
             name="step"
             value="READY"
             disabled={pending || !hydrated}
+            data-attente={!hydrated || undefined}
           >
             {t("markReady")}
           </Button>
@@ -56,6 +57,7 @@ export function FulfillmentButtons({
           value="PICKED_UP"
           variant={status === "TO_PREPARE" ? "secondary" : "primary"}
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
         >
           {t("markPickedUp")}
         </Button>
@@ -122,6 +124,7 @@ export function ShipForm({
         <Button
           type="submit"
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {t("shipSubmit")}

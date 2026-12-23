@@ -309,6 +309,7 @@ function NewProductForm({
           type="submit"
           form="product-new"
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {t("create")}

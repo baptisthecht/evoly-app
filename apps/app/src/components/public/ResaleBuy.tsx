@@ -47,6 +47,7 @@ export function ResaleBuy({
         size="lg"
         className="w-full"
         disabled={busy || !hydrated}
+        data-attente={!hydrated || undefined}
         onClick={async () => {
           setBusy(true);
           setError(null);

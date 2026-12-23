@@ -64,6 +64,7 @@ export function LookupForm({ sub }: { sub: string }) {
         type="submit"
         size="lg"
         disabled={busy || !ready}
+        data-attente={!ready || undefined}
         className="w-full"
       >
         {t("lookupSubmit")}

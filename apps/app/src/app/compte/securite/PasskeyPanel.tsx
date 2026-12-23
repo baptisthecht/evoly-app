@@ -110,6 +110,7 @@ function PasskeyItem({
         size="sm"
         className="shrink-0"
         disabled={!hydrated}
+        data-attente={!hydrated || undefined}
         aria-label={t("removeLabel", { device })}
         onClick={() => setOpen(true)}
       >

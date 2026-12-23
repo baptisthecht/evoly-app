@@ -95,6 +95,7 @@ export function RemoveOrigin({
         size="sm"
         variant="ghost"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {label}
       </Button>

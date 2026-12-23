@@ -34,6 +34,7 @@ export function CancelListing({
         size="sm"
         variant="secondary"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {t("cancelListing")}
       </Button>

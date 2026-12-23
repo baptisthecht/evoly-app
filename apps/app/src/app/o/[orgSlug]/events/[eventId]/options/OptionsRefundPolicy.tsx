@@ -52,6 +52,7 @@ export function OptionsRefundPolicy({
           form="options-refund-form"
           variant="primary"
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {t("refundPolicySave")}

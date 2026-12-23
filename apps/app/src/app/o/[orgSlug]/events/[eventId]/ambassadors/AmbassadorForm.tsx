@@ -162,6 +162,7 @@ export function AmbassadorCommand({
         size="sm"
         variant="secondary"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {label}
       </Button>

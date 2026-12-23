@@ -216,6 +216,7 @@ export function PromoForm({
               form="promo-form"
               variant="primary"
               disabled={pending || !hydrated}
+              data-attente={!hydrated || undefined}
               aria-busy={pending}
             >
               {t("create")}
@@ -253,6 +254,7 @@ export function PromoCommand({
         variant={command === "delete" ? "ghost" : "secondary"}
         className={command === "delete" ? "text-danger" : undefined}
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {label}
       </Button>

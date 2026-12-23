@@ -66,6 +66,7 @@ export function SubmitButton({
       value={value}
       variant={variant}
       disabled={pending || !hydrated}
+      data-attente={!hydrated || undefined}
       aria-busy={pending}
       // pleine largeur sur les pages publiques ; dans l'espace organisateur, à sa taille (globals.css, « .submit-default »)
       className={className ?? "submit-default w-full"}

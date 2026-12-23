@@ -86,6 +86,7 @@ export function ProductStatusForm({
                 value={value}
                 variant={variant}
                 disabled={pending || !hydrated}
+                data-attente={!hydrated || undefined}
               >
                 {label}
               </Button>
@@ -217,6 +218,7 @@ export function ProductInfoForm({
             <Button
               type="submit"
               disabled={pending || !hydrated}
+              data-attente={!hydrated || undefined}
               aria-busy={pending}
             >
               {t("save")}
@@ -419,6 +421,7 @@ function ImageCommands({
           value="alt"
           className={LINK}
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
         >
           {t("saveAlt")}
         </button>
@@ -429,6 +432,7 @@ function ImageCommands({
             value="first"
             className={LINK}
             disabled={pending || !hydrated}
+            data-attente={!hydrated || undefined}
           >
             {t("makeMain")}
           </button>
@@ -440,6 +444,7 @@ function ImageCommands({
             value="up"
             className={LINK}
             disabled={pending || !hydrated}
+            data-attente={!hydrated || undefined}
             aria-label={t("moveEarlier")}
           >
             ←
@@ -452,6 +457,7 @@ function ImageCommands({
             value="down"
             className={LINK}
             disabled={pending || !hydrated}
+            data-attente={!hydrated || undefined}
             aria-label={t("moveLater")}
           >
             →
@@ -463,6 +469,7 @@ function ImageCommands({
           value="remove"
           className={LINK}
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
         >
           {t("remove")}
         </button>
@@ -724,6 +731,7 @@ export function VariantsForm({
             <Button
               type="submit"
               disabled={pending || !hydrated}
+              data-attente={!hydrated || undefined}
               aria-busy={pending}
             >
               {t("saveStock")}
@@ -831,6 +839,7 @@ export function DeleteProduct({
               type="submit"
               variant="danger"
               disabled={pending || !hydrated}
+              data-attente={!hydrated || undefined}
             >
               {t("deleteProduct")}
             </Button>

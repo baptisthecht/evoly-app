@@ -79,6 +79,7 @@ export function AlertForm({
         <button
           type="submit"
           disabled={pending || !ready}
+          data-attente={!ready || undefined}
           className={buttonClass("primary")}
         >
           {labels.submit}

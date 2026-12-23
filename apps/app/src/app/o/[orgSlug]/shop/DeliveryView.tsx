@@ -294,6 +294,7 @@ function DeliveryCommand({
         value={active ? "disable" : "enable"}
         className={LINK}
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {active ? t("stopOffering") : t("offer")}
       </button>
@@ -303,6 +304,7 @@ function DeliveryCommand({
         value="delete"
         className={LINK}
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {t("delete")}
       </button>
@@ -424,6 +426,7 @@ function PickupPointForm({
           type="submit"
           form={id("form")}
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {point ? t("save") : t("add")}
@@ -535,6 +538,7 @@ function ShippingMethodForm({
           type="submit"
           form={id("form")}
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {method ? t("save") : t("add")}

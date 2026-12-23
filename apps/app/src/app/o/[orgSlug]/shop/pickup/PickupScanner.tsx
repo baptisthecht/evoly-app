@@ -81,7 +81,12 @@ export function PickupScanner({ orgSlug }: { orgSlug: string }) {
             maxLength={20}
           />
         </Field>
-        <Button type="submit" variant="secondary" disabled={busy || !hydrated}>
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={busy || !hydrated}
+          data-attente={!hydrated || undefined}
+        >
           {t("pickupFind")}
         </Button>
       </form>

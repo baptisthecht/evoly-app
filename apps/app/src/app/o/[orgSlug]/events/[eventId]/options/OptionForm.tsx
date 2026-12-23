@@ -189,6 +189,7 @@ export function OptionForm({
           form={formId}
           variant="primary"
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           aria-busy={pending}
         >
           {option ? t("save") : t("add")}
@@ -224,6 +225,7 @@ export function OptionCommand({
         size="sm"
         variant="secondary"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
       >
         {label}
       </Button>

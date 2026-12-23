@@ -1086,6 +1086,7 @@ export function AppearanceEditor({
                 <Button
                   type="submit"
                   disabled={pending || !hydrated}
+                  data-attente={!hydrated || undefined}
                   aria-busy={pending}
                 >
                   {pending ? t("saving") : t("save")}

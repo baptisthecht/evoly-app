@@ -115,7 +115,11 @@ export function PreferencesForm({
         </table>
       </div>
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={pending || !hydrated}>
+        <Button
+          type="submit"
+          disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
+        >
           {labels.save}
         </Button>
         {saved ? <SavedNote id="prefs-status">{labels.saved}</SavedNote> : null}

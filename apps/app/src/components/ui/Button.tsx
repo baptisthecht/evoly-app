@@ -7,10 +7,11 @@ type Size = "md" | "lg" | "sm";
 
 // evoly-btn : repère des icônes des boutons (globals.css), 18 px. Nouvelle charte (UIUX/appli-charte) : trois hauteurs
 // (34, 42 et 50 px), chacune son arrondi en super-ellipse, graisse 500, aucun contour ; désactivé, le gris de la charte
+// (inactif: dans globals.css), sauf pendant que la page devient active (data-attente, useHydrated.ts) : son dessin d'abord
 const base =
   "evoly-btn inline-flex items-center justify-center gap-[var(--btn-gap)] [font-weight:var(--control-weight)] leading-[1.25] tracking-[-0.0125em] [corner-shape:var(--corner)] transition-[background-color,color,box-shadow] duration-[var(--motion-base)] ease-[var(--motion-ease-out)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] select-none " +
-  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-mute disabled:shadow-none";
+  "inactif:cursor-not-allowed inactif:bg-surface-2 inactif:text-ink-mute inactif:shadow-none";
 
 // le bouton principal : l'encre (la couleur de l'organisateur sur sa billetterie, --btn-primary-bg) ; le secondaire :
 // le gris, sans contour ; le discret : rien, un voile au survol ; le dangereux : le rouge foncé de la charte
@@ -20,7 +21,8 @@ const variants: Record<Variant, string> = {
   dark: "bg-surface-inverse text-ink-inverse shadow-[var(--btn-glint)] hover:bg-[var(--ink-hover)]",
   secondary:
     "evoly-btn-secondary bg-surface-sunken text-ink hover:bg-surface-2",
-  ghost: "bg-transparent text-ink hover:bg-wash disabled:bg-transparent",
+  ghost:
+    "bg-transparent text-ink [--attente-bg:transparent] hover:bg-wash inactif:bg-transparent",
   danger:
     "bg-danger text-[var(--on-danger)] hover:bg-[color-mix(in_oklab,var(--color-danger),var(--evoly-encre)_14%)]",
 };

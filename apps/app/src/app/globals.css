@@ -2,6 +2,23 @@
 @import "@evoly/ui/tokens.css";
 @import "@evoly/ui/theme.css";
 
+/* un bouton désactivé, hors l'attente d'une page qui devient active (data-attente, src/components/useHydrated.ts) */
+@custom-variant inactif (&:disabled:not([data-attente]));
+
+/* Pendant cette attente, le bouton garde son dessin : il passait du gris à l'encre à chaque chargement. Si elle dure plus
+   d'une seconde (téléphone lent), il prend le gris des boutons inactifs : un appui ne ferait encore rien */
+@keyframes bouton-attente {
+  to {
+    background-color: var(--attente-bg, var(--surface-2));
+    color: var(--color-ink-mute);
+    box-shadow: none;
+  }
+}
+.evoly-btn[data-attente] {
+  cursor: default;
+  animation: bouton-attente 0.15s linear 1s forwards;
+}
+
 html {
   background: var(--surface);
   color: var(--ink);
@@ -45,7 +62,7 @@ tbody tr:hover .evoly-gauge-m {
   background: var(--surface-2);
 }
 :is(.bg-surface-sunken, .bg-surface-soft, tbody tr:hover)
-  .evoly-btn-secondary:not(:disabled) {
+  .evoly-btn-secondary:not(:disabled:not([data-attente])) {
   background: var(--surface-2);
 }
 :is(.bg-surface-sunken, .bg-surface-soft, tbody tr:hover)

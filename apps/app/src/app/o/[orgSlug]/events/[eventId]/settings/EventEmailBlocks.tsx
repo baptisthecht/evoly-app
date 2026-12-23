@@ -54,6 +54,7 @@ function Block({
           type="button"
           variant="secondary"
           disabled={pending || !hydrated}
+          data-attente={!hydrated || undefined}
           onClick={() =>
             start(async () => {
               const r = await saveEventEmailBlockAction(

@@ -36,6 +36,7 @@ export function LinkForm() {
       <button
         type="submit"
         disabled={pending || !hydrated}
+        data-attente={!hydrated || undefined}
         className={buttonClass("primary", "lg", "w-full")}
       >
         {t("send")}
