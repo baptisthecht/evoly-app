@@ -1,5 +1,6 @@
 "use client";
 
+import { LIEN } from "@/components/connexion/liens";
 import { slugify } from "@evoly/core";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -67,103 +68,113 @@ export function OrganizationForm({
       : null);
 
   return (
-    <form {...formProps} className="grid gap-6" noValidate>
+    <form {...formProps} className="grid gap-8" noValidate>
       <FormError state={state} />
-      <Field
-        label={t("organizationName")}
-        htmlFor="name"
-        error={fieldError("name")}
-      >
-        <Input
-          id="name"
-          name="name"
-          autoComplete="organization"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          invalid={!!fieldError("name")}
-        />
-      </Field>
-
-      <Field
-        label={t("pageAddress")}
-        htmlFor="subdomain"
-        error={subError}
-        hint={
-          availability === "available" ? (
-            <span className="text-success">{t("addressAvailable")}</span>
-          ) : availability === "checking" ? (
-            t("checking")
-          ) : (
-            t("pageAddressHint")
-          )
-        }
-      >
-        <div className="flex items-stretch overflow-hidden rounded-md shadow-[inset_0_0_0_1.5px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]">
-          <input
-            id="subdomain"
-            name="subdomain"
-            value={subdomain}
-            onChange={(e) => {
-              setTouched(true);
-              setSubdomain(
-                e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-              );
-            }}
-            inputMode="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-invalid={!!subError || undefined}
-            className="h-12 min-w-0 flex-1 bg-surface-raised px-4 text-base outline-none"
-            required
-          />
-          <span className="flex items-center bg-surface-sunken px-3 text-sm text-ink-muted">
-            .{baseDomain}
-          </span>
-        </div>
-      </Field>
-
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Field
-          label={t("country")}
-          htmlFor="country"
-          error={fieldError("country")}
+          label={t("organizationName")}
+          htmlFor="name"
+          error={fieldError("name")}
         >
-          <Select id="country" name="country" defaultValue="BE">
-            {LAUNCH_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name[locale]}
-              </option>
-            ))}
-          </Select>
+          <Input
+            id="name"
+            name="name"
+            autoComplete="organization"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            invalid={!!fieldError("name")}
+          />
         </Field>
-        <fieldset className="grid gap-1.5">
-          <legend className="mb-1.5 font-label text-[0.8rem] font-bold">
-            {t("type")}
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              ["ASSOCIATION", "COMPANY", "INDIVIDUAL", "PUBLIC_BODY"] as const
-            ).map((v, i) => (
-              <label
-                key={v}
-                className={cn(
-                  "flex h-11 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm font-medium shadow-[inset_0_0_0_1.5px_var(--line-strong)]",
-                  "has-[:checked]:bg-surface-inverse has-[:checked]:text-ink-inverse has-[:checked]:shadow-none",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="type"
-                  value={v}
-                  defaultChecked={i === 0}
-                  className="sr-only"
-                />
-                {t(`type_${v}`)}
-              </label>
-            ))}
+
+        <Field
+          label={t("pageAddress")}
+          htmlFor="subdomain"
+          error={subError}
+          hint={
+            availability === "available" ? (
+              <span className="text-success">{t("addressAvailable")}</span>
+            ) : availability === "checking" ? (
+              t("checking")
+            ) : (
+              t("pageAddressHint")
+            )
+          }
+        >
+          {/* champ à suffixe de la charte (« .affix » de la maquette) : l'adresse, puis le domaine en gris */}
+          <div
+            className={cn(
+              "evoly-field flex min-h-[var(--field-h)] items-center overflow-hidden rounded-[var(--field-radius)] border border-[var(--field-line)] bg-surface transition-[border-color]",
+              "hover:border-ink focus-within:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]",
+              "has-[input[aria-invalid=true]]:border-danger",
+            )}
+          >
+            <input
+              id="subdomain"
+              name="subdomain"
+              value={subdomain}
+              onChange={(e) => {
+                setTouched(true);
+                setSubdomain(
+                  e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                );
+              }}
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-invalid={!!subError || undefined}
+              className="h-[calc(var(--field-h)-2px)] min-w-0 flex-1 bg-transparent pl-[var(--field-px)] text-[length:var(--field-text)] text-ink outline-none"
+              required
+            />
+            <span className="flex-none pr-[var(--field-px)] whitespace-nowrap text-[length:var(--field-text)] text-ink-muted">
+              .{baseDomain}
+            </span>
           </div>
-        </fieldset>
+        </Field>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label={t("country")}
+            htmlFor="country"
+            error={fieldError("country")}
+          >
+            <Select id="country" name="country" defaultValue="BE">
+              {LAUNCH_COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name[locale]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <fieldset className="grid gap-1.5">
+            <legend className="mb-1.5 text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
+              {t("type")}
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                ["ASSOCIATION", "COMPANY", "INDIVIDUAL", "PUBLIC_BODY"] as const
+              ).map((v, i) => (
+                <label
+                  key={v}
+                  className={cn(
+                    "flex min-h-[var(--h-m)] cursor-pointer items-center justify-center rounded-[var(--r-md)] border border-[var(--field-line)] px-2 text-center text-sm font-medium transition-colors hover:border-ink",
+                    "has-[:checked]:border-transparent has-[:checked]:bg-surface-inverse has-[:checked]:text-ink-inverse",
+                    "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--focus-ring)]",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="type"
+                    value={v}
+                    defaultChecked={i === 0}
+                    className="sr-only"
+                  />
+                  {t(`type_${v}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </div>
 
       <label className="flex items-start gap-3 text-sm text-ink-muted">
@@ -180,7 +191,7 @@ export function OrganizationForm({
                 href={`${siteUrl}/cgu`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-ink underline underline-offset-4"
+                className={LIEN}
               >
                 {chunks}
               </a>
@@ -190,7 +201,7 @@ export function OrganizationForm({
                 href={`${siteUrl}/sous-traitance`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-ink underline underline-offset-4"
+                className={LIEN}
               >
                 {chunks}
               </a>
@@ -199,7 +210,7 @@ export function OrganizationForm({
         </span>
       </label>
       {fieldError("terms") ? (
-        <p className="-mt-4 text-sm text-danger">{fieldError("terms")}</p>
+        <p className="-mt-6 text-sm text-danger">{fieldError("terms")}</p>
       ) : null}
 
       <SubmitButton pending={pending}>{t("createOrganization")}</SubmitButton>

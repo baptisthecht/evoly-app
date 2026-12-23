@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PasswordInput } from "@/app/(auth)/PasswordInput";
+import { CadreCompte } from "@/components/connexion/CadreCompte";
 import { PanneauConnexion } from "@/components/connexion/PanneauConnexion";
 import { Fr } from "./intl";
 
@@ -84,5 +85,21 @@ describe("champ du mot de passe", () => {
     expect(
       screen.getByLabelText("Mot de passe").hasAttribute("aria-invalid"),
     ).toBe(false);
+  });
+});
+
+describe("cadre du compte", () => {
+  it("le retour à gauche, le logo au milieu, la langue à droite, puis la colonne", () => {
+    render(
+      <CadreCompte gauche={<a href="/">Retour</a>} droite={<span>Langue</span>}>
+        <h1>Sécurité du compte</h1>
+      </CadreCompte>,
+    );
+    const haut = screen.getByRole("banner");
+    expect(haut.textContent).toBe("RetourLangue");
+    expect(screen.getByRole("img", { name: "Evoly" })).toBeTruthy();
+    expect(screen.getByRole("main").contains(screen.getByRole("heading"))).toBe(
+      true,
+    );
   });
 });

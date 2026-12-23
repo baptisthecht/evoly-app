@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
 import { buttonClass } from "@/components/ui/Button";
 import { acceptInvitation, invitationPreview } from "@/server/team";
 import { getSession } from "@/server/session";
@@ -37,66 +36,62 @@ export default async function InvitationPage({
   const email = preview?.email ?? "";
   const matches = !!session?.user && session.user.email.toLowerCase() === email;
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
-      <div className="grid w-full max-w-md gap-5 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line">
-        <Logo className="h-8 w-auto" />
-        {!preview ? (
-          <p>{t("notFound")}</p>
-        ) : preview.usable !== "OK" ? (
-          <>
-            <h1 className="font-display text-2xl tracking-[-0.03em]">
-              {t(`state_${preview.usable}`)}
-            </h1>
-            <p className="text-ink-muted">
-              {t("askAgain", { organization: preview.organization.name })}
+    // le cadre du compte vient de la mise en page (invitations/layout.tsx) ; ici, la colonne de la maquette
+    <div className="grid gap-6">
+      {!preview ? (
+        <p>{t("notFound")}</p>
+      ) : preview.usable !== "OK" ? (
+        <>
+          <h1 className="page-title">{t(`state_${preview.usable}`)}</h1>
+          <p className="text-ink-muted">
+            {t("askAgain", { organization: preview.organization.name })}
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="page-title">
+            {t("title", { organization: preview.organization.name })}
+          </h1>
+          <p className="text-ink-muted">
+            {t("body", {
+              inviter: preview.invitedBy.name,
+              role: preview.role.name,
+            })}
+          </p>
+          {matches ? (
+            <form action={accept}>
+              <button
+                type="submit"
+                className={buttonClass("primary", "lg", "w-full")}
+              >
+                {t("accept")}
+              </button>
+            </form>
+          ) : session?.user ? (
+            <p className="rounded-[var(--r-md)] bg-warning-soft px-4 py-3 text-sm text-warning">
+              {t("wrongAccount", { email, current: session.user.email })}
             </p>
-          </>
-        ) : (
-          <>
-            <h1 className="font-display text-2xl tracking-[-0.03em]">
-              {t("title", { organization: preview.organization.name })}
-            </h1>
-            <p>
-              {t("body", {
-                inviter: preview.invitedBy.name,
-                role: preview.role.name,
-              })}
-            </p>
-            {matches ? (
-              <form action={accept}>
-                <button
-                  type="submit"
-                  className={buttonClass("primary", "lg", "w-full")}
-                >
-                  {t("accept")}
-                </button>
-              </form>
-            ) : session?.user ? (
-              <p className="rounded-md bg-warning-soft px-4 py-3 text-sm text-warning">
-                {t("wrongAccount", { email, current: session.user.email })}
+          ) : (
+            <div className="grid gap-3">
+              <Link
+                href={`/register?email=${encodeURIComponent(email)}`}
+                className={buttonClass("primary", "lg", "w-full")}
+              >
+                {t("register")}
+              </Link>
+              <Link
+                href={`/login?next=${encodeURIComponent(`/invitations/${token}`)}`}
+                className={buttonClass("secondary", "lg", "w-full")}
+              >
+                {t("login")}
+              </Link>
+              <p className="text-sm text-ink-muted">
+                {t("sameEmail", { email })}
               </p>
-            ) : (
-              <div className="grid gap-2">
-                <Link
-                  href={`/register?email=${encodeURIComponent(email)}`}
-                  className={buttonClass("primary", "lg", "w-full")}
-                >
-                  {t("register")}
-                </Link>
-                <Link
-                  href={`/login?next=${encodeURIComponent(`/invitations/${token}`)}`}
-                  className={buttonClass("secondary", "lg", "w-full")}
-                >
-                  {t("login")}
-                </Link>
-                <p className="text-xs text-ink-muted">
-                  {t("sameEmail", { email })}
-                </p>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </main>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }

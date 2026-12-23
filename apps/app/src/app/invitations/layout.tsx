@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { ThemePro } from "@/components/theme/ThemePro";
+import { CadreCompte } from "@/components/connexion/CadreCompte";
+import { LocaleSwitch } from "@/components/LocaleSwitch";
 
-/** Thème pro de l'application des organisateurs. */
+/** Invitation dans une équipe : le cadre du compte (logo en haut, colonne de 32 rem). */
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <ThemePro />
+    <CadreCompte droite={<LocaleSwitch look="select" />}>
       {children}
-    </>
+    </CadreCompte>
   );
 }

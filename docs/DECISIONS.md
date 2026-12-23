@@ -307,6 +307,9 @@ Maquette de l'application validée le 22 décembre (« Connexion », panneau A, 
 - Ces écrans quittent le thème de l'espace organisateur : champs de 50 px et texte de 16 px, comme la maquette.
 - Double authentification : le champ accepte aussi les codes de secours (lettres et chiffres), d'où le clavier
   ordinaire plutôt que le pavé numérique de la maquette.
+- La création de l'organisation et l'invitation, sans maquette, prennent le cadre de « Sécurité du compte » (le logo au
+  milieu en haut, une colonne de 32 rem), voisin de l'inscription ; la langue reste en haut à droite. Les étapes de la
+  création deviennent trois traits fins, l'encart de l'encaissement un encart gris de la charte.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

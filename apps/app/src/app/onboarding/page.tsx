@@ -30,9 +30,9 @@ export default async function OnboardingPage() {
   return (
     <>
       <Steps current={1} />
-      <header className="mb-8 grid gap-3">
+      <header className="mb-8 grid gap-2">
         <h1 className="page-title">{t("organizationTitle")}</h1>
-        <p className="max-w-prose text-ink-muted">{t("organizationIntro")}</p>
+        <p className="text-ink-muted">{t("organizationIntro")}</p>
       </header>
       <OrganizationForm
         baseDomain={e.NEXT_PUBLIC_BASE_DOMAIN}

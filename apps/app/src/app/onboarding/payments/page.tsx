@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/Button";
-import { Banner, Card } from "@/components/ui/Card";
+import { Banner } from "@/components/ui/Card";
 import { effectivePlan } from "@evoly/core";
 import { db } from "@/lib/db";
 import { mollieConnectConfigured } from "@/lib/mollie";
@@ -39,11 +39,12 @@ export default async function OnboardingPaymentsPage({
   return (
     <>
       <Steps current={2} />
-      <header className="mb-8 grid gap-3">
+      <header className="mb-8 grid gap-2">
         <h1 className="page-title">{t("paymentsTitle")}</h1>
-        <p className="max-w-prose text-ink-muted">{t("paymentsBody")}</p>
+        <p className="text-ink-muted">{t("paymentsBody")}</p>
       </header>
-      <Card className="grid gap-5">
+      {/* un encart gris de la charte (« .inset » de la maquette) */}
+      <div className="grid gap-5 rounded-[var(--r-xl)] bg-surface-sunken p-6">
         {result && result !== "connected" ? (
           <Banner
             tone={result === "denied" ? "info" : "danger"}
@@ -80,7 +81,7 @@ export default async function OnboardingPaymentsPage({
                 <li key={k} className="flex gap-3">
                   <span
                     aria-hidden="true"
-                    className="mt-2 size-2 shrink-0 rounded-full bg-accent ring-2 ring-ink"
+                    className="mt-[0.5625rem] size-1.5 shrink-0 rounded-full bg-[var(--evoly-rose-vif)]"
                   />
                   {t(k)}
                 </li>
@@ -103,7 +104,7 @@ export default async function OnboardingPaymentsPage({
             <p className="text-sm text-ink-muted">{t("paymentsLaterHint")}</p>
           </>
         )}
-      </Card>
+      </div>
     </>
   );
 }
