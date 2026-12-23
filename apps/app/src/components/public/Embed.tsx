@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { buttonClass } from "../ui/Button";
 import { sanitizeEmbedEvent } from "./embedEvents";
 
 /** Module intégrable : hauteur transmise à la page qui l'accueille, pour un cadre sans barre de défilement (section 9.26). */
@@ -55,7 +56,7 @@ export function EmbedBook({ url, label }: { url: string; label: string }) {
         if (window.parent !== window)
           window.parent.postMessage({ type: "evoly:open" }, "*");
       }}
-      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--evoly-charbon)] px-6 font-semibold text-[var(--evoly-creme)]"
+      className={buttonClass("primary", "lg", "w-full")}
     >
       {label}
     </a>

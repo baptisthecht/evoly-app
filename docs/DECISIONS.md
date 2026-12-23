@@ -32,6 +32,18 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : la boutique, la revente, le paiement sur place et la billetterie intégrée
+
+- Ces pages n'ont pas de maquette : elles reprennent les formes de la billetterie. Titres d'écran (28 px en 400),
+  images aux arrondis de la marque, rangées à filets (panier, tarifs de la billetterie intégrée), compteurs de
+  quantité de la page de vente, badges d'état de la charte (« Épuisé », état d'une commande), notes d'erreur en encart
+  gris avec leur pastille, boutons de la charte (le principal à la couleur de la marque).
+- Une valeur d'option (taille, couleur), « Retrait » ou « Livraison », un lieu de retrait ou un mode de livraison se
+  choisissent dans la carte de choix de la charte (filet gris, l'encre doublée quand elle est choisie), au lieu des
+  pilules noires d'avant.
+- La billetterie intégrée garde son fond blanc et prend le bouton principal de la charte : plus de charbon ni de
+  crème.
+
 ## 23 décembre 2026 : l'onglet « E-mails » de la Marque
 
 - Les onglets de la Marque suivent la maquette : Apparence, Page de l'organisation, E-mails, Adresse et domaines.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "../../ui/Card";
 
 export interface ProductGridItem {
   id: string;
@@ -23,8 +24,8 @@ export function ProductGrid({
     <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => (
         <li key={p.id}>
-          <Link href={`/boutique/${p.slug}`} className="grid gap-2.5">
-            <span className="relative block aspect-square overflow-hidden rounded-[1.4rem] bg-surface-sunken">
+          <Link href={`/boutique/${p.slug}`} className="grid gap-3">
+            <span className="relative block aspect-square overflow-hidden rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken">
               {p.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -35,13 +36,13 @@ export function ProductGrid({
                 />
               ) : null}
               {p.soldOut ? (
-                <span className="absolute top-3 right-3 rounded-xl bg-surface-inverse px-2.5 py-1.5 text-xs font-semibold text-ink-inverse">
-                  {soldOutLabel}
+                <span className="absolute top-3 right-3">
+                  <Badge dot>{soldOutLabel}</Badge>
                 </span>
               ) : null}
             </span>
             <span className="grid gap-0.5">
-              <span className="font-label font-bold">{p.name}</span>
+              <span className="font-medium break-words">{p.name}</span>
               <span className="text-sm text-ink-muted">{p.price}</span>
             </span>
           </Link>

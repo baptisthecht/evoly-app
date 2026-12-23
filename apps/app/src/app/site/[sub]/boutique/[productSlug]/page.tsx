@@ -48,20 +48,17 @@ export default async function ProductPage({ params }: Props) {
   const locale = (await getLocale()) as Locale;
   return (
     <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-16 sm:px-8">
+      <div className="grid gap-6 px-5 pt-6 pb-16 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/boutique"
-            className="text-sm underline underline-offset-4"
-          >
+          <Link href="/boutique" className="pub-link text-sm">
             {t("backToShop")}
           </Link>
           <CartLink organizationId={org.id} />
         </div>
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <ProductGallery name={product.name} images={product.images} />
           <div className="grid content-start gap-5">
-            <h1 className="font-display text-[clamp(1.8rem,5vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
+            <h1 className="pub-screen break-words hyphens-auto">
               {product.name}
             </h1>
             <ProductBuy

@@ -9,7 +9,9 @@ import {
   cartPreviewAction,
   reserveCartAction,
 } from "@/app/site/[sub]/boutique/actions";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { Picto } from "@/components/ui/Picto";
+import { Notice } from "../Notice";
 import type { CartPreviewLine } from "@/server/shopCheckout";
 import { readCart, writeCart, type CartLine } from "./cart";
 
@@ -84,10 +86,7 @@ export function CartView({
     return (
       <div className="grid justify-items-start gap-4">
         <p>{t("emptyCart")}</p>
-        <Link
-          href="/boutique"
-          className="inline-flex min-h-11 items-center rounded-full px-5 font-semibold ring-1 ring-line-strong"
-        >
+        <Link href="/boutique" className={buttonClass("secondary", "md")}>
           {t("backToShop")}
         </Link>
       </div>
@@ -99,26 +98,26 @@ export function CartView({
     lines.every((l) => l.shippingEnabled);
   return (
     <div className="grid gap-6">
-      <ul className="grid gap-3">
+      <ul className="grid border-t border-line">
         {lines.map((l) => (
           <li
             key={l.variantId}
-            className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 rounded-2xl bg-surface-raised p-3 ring-1 ring-line sm:grid-cols-[5rem_minmax(0,1fr)_auto]"
+            className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 border-b border-line py-4 sm:grid-cols-[5rem_minmax(0,1fr)_auto]"
           >
             {l.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={l.imageUrl}
                 alt=""
-                className="size-16 rounded-xl object-cover sm:size-20"
+                className="size-16 rounded-[var(--r-md)] [corner-shape:var(--corner)] object-cover sm:size-20"
               />
             ) : (
-              <span className="size-16 rounded-xl bg-surface-sunken sm:size-20" />
+              <span className="size-16 rounded-[var(--r-md)] [corner-shape:var(--corner)] bg-surface-sunken sm:size-20" />
             )}
             <div className="grid content-start gap-1">
               <Link
                 href={`/boutique/${l.productSlug}`}
-                className="font-semibold"
+                className="font-medium break-words"
               >
                 {l.productName}
               </Link>
@@ -129,10 +128,7 @@ export function CartView({
                 {money(l.unitPriceMinor)}
               </span>
               {l.problem ? (
-                <span
-                  className="text-sm font-semibold text-danger"
-                  role="alert"
-                >
+                <span className="text-sm font-medium text-danger" role="alert">
                   {l.problem === "UNAVAILABLE"
                     ? t("lineUnavailable")
                     : t("lineNotEnough", { count: l.available ?? 0 })}
@@ -140,21 +136,27 @@ export function CartView({
               ) : null}
             </div>
             <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:grid sm:justify-items-end">
-              <div className="inline-flex items-center gap-1 rounded-full ring-1 ring-line-strong">
-                <button
+              <div className="flex flex-none items-center gap-1">
+                <Button
                   type="button"
-                  className="grid size-10 place-items-center disabled:opacity-40"
+                  variant="secondary"
+                  className="size-[var(--btn-h-md)] px-0!"
                   aria-label={t("lessOf", { name: l.productName })}
                   onClick={() => change(l.variantId, l.quantity - 1)}
                 >
-                  -
-                </button>
-                <span className="w-7 text-center font-semibold tabular-nums">
+                  <Picto
+                    name="i-minus"
+                    className="size-[1.125rem] flex-none"
+                    strokeWidth={2}
+                  />
+                </Button>
+                <span className="w-7 text-center text-[0.9375rem] font-medium tabular-nums">
                   {l.quantity}
                 </span>
-                <button
+                <Button
                   type="button"
-                  className="grid size-10 place-items-center disabled:opacity-40"
+                  variant="secondary"
+                  className="size-[var(--btn-h-md)] px-0!"
                   aria-label={t("moreOf", { name: l.productName })}
                   disabled={
                     l.quantity >= 20 ||
@@ -162,12 +164,16 @@ export function CartView({
                   }
                   onClick={() => change(l.variantId, l.quantity + 1)}
                 >
-                  +
-                </button>
+                  <Picto
+                    name="i-plus"
+                    className="size-[1.125rem] flex-none"
+                    strokeWidth={2}
+                  />
+                </Button>
               </div>
               <button
                 type="button"
-                className="text-sm underline underline-offset-4"
+                className="pub-link text-sm"
                 onClick={() => change(l.variantId, 0)}
               >
                 {t("removeLine")}
@@ -176,28 +182,14 @@ export function CartView({
           </li>
         ))}
       </ul>
-      <div className="flex items-baseline justify-between border-t border-line pt-4">
-        <span className="font-semibold">{t("total")}</span>
-        <span className="font-label text-xl font-bold tabular-nums">
+      <div className="flex items-baseline justify-between">
+        <span className="font-medium">{t("total")}</span>
+        <span className="text-lg font-semibold tabular-nums">
           {money(total)}
         </span>
       </div>
-      {!modes ? (
-        <p
-          className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
-          role="alert"
-        >
-          {t("modesConflict")}
-        </p>
-      ) : null}
-      {message ? (
-        <p
-          className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
-          role="alert"
-        >
-          {message}
-        </p>
-      ) : null}
+      {!modes ? <Notice tone="warning">{t("modesConflict")}</Notice> : null}
+      {message ? <Notice tone="danger">{message}</Notice> : null}
       <Button
         type="button"
         size="lg"

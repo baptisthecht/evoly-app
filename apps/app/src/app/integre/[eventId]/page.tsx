@@ -1,3 +1,4 @@
+import "@/components/public/public.css";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -41,26 +42,26 @@ export default async function EmbedModule({
     <main className="grid gap-4 bg-surface p-4 text-ink">
       <EmbedHeight />
       <header className="grid gap-1">
-        <h1 className="font-display text-2xl tracking-[-0.03em]">{e.title}</h1>
+        <h1 className="pub-hs break-words hyphens-auto">{e.title}</h1>
         <p className="text-sm text-ink-muted">
           {formatDateTime(e.startsAt, e.timezone, locale)}
           {place ? ` · ${place}` : ""}
         </p>
       </header>
       {data.ticketTypes.length ? (
-        <ul className="grid gap-2">
+        <ul className="grid border-t border-line">
           {data.ticketTypes.map((tt) => (
             <li
               key={tt.id}
-              className="flex items-baseline justify-between gap-3 rounded-lg bg-surface-raised px-4 py-3 ring-1 ring-line"
+              className="flex items-baseline justify-between gap-3 border-b border-line py-3"
             >
-              <span className="font-semibold">{tt.name}</span>
+              <span className="min-w-0 font-medium break-words">{tt.name}</span>
               <span className="text-right text-sm tabular-nums">
                 {money(tt.priceMinor)}
                 {tt.remaining <= 0 ? (
                   <span className="block text-ink-muted">{t("soldOut")}</span>
                 ) : tt.remaining <= 10 ? (
-                  <span className="block text-warning">
+                  <span className="block text-ink-muted">
                     {t("fewLeft", { count: tt.remaining })}
                   </span>
                 ) : null}

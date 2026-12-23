@@ -34,11 +34,9 @@ export default async function ShopPage({ params }: Props) {
   const locale = (await getLocale()) as Locale;
   return (
     <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-16 sm:px-8">
+      <div className="grid gap-6 px-5 pt-8 pb-16 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-[clamp(1.9rem,6vw,3rem)] leading-[1] tracking-[-0.04em]">
-            {t("title")}
-          </h1>
+          <h1 className="pub-screen">{t("title")}</h1>
           <CartLink organizationId={org.id} />
         </div>
         {products.length ? (

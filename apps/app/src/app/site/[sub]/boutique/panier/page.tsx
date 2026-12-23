@@ -33,13 +33,11 @@ export default async function CartPage({
   const t = await getTranslations("shopPublic");
   return (
     <PublicShell org={org} homeHref="/">
-      <div className="mx-auto grid max-w-2xl gap-6 px-5 pb-16 sm:px-8">
-        <Link href="/boutique" className="text-sm underline underline-offset-4">
+      <div className="mx-auto grid max-w-[40rem] gap-6 px-5 pt-6 pb-16 lg:pt-10">
+        <Link href="/boutique" className="pub-link justify-self-start text-sm">
           {t("backToShop")}
         </Link>
-        <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] leading-[1] tracking-[-0.03em]">
-          {t("cartTitle")}
-        </h1>
+        <h1 className="pub-screen">{t("cartTitle")}</h1>
         <CartView
           sub={sub}
           organizationId={org.id}

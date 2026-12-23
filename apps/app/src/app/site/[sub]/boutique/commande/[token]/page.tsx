@@ -18,6 +18,8 @@ import {
   WithdrawButton,
 } from "@/components/public/shop/OrderActions";
 import { ShopCheckout } from "@/components/public/shop/ShopCheckout";
+import { buttonClass } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Card";
 import {
   findShopOrderIdByToken,
   shopReservation,
@@ -78,7 +80,7 @@ export default async function ShopOrderPage({
   const totals = shopOrderTotals(order.lines, shipping);
   const receipt = (
     <section aria-labelledby="receipt" className="grid gap-3">
-      <h2 id="receipt" className="font-display text-xl tracking-[-0.02em]">
+      <h2 id="receipt" className="pub-h">
         {t("receipt")}
       </h2>
       <ul className="grid gap-2">
@@ -109,7 +111,7 @@ export default async function ShopOrderPage({
             <span className="tabular-nums">{money(order.shippingMinor)}</span>
           </p>
         ) : null}
-        <p className="flex justify-between font-semibold">
+        <p className="flex justify-between font-medium">
           <span>
             {pending && reservation.shippingMethods.length
               ? t("subtotal")
@@ -150,17 +152,15 @@ export default async function ShopOrderPage({
   if (pending)
     return (
       <PublicShell org={org} homeHref="/">
-        <div className="mx-auto grid max-w-2xl gap-8 px-5 pb-16 sm:px-8">
-          <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] leading-[1] tracking-[-0.03em]">
-            {t("checkoutTitle")}
-          </h1>
+        <div className="mx-auto grid max-w-[40rem] gap-8 px-5 pt-6 pb-16 lg:pt-10">
+          <h1 className="pub-screen">{t("checkoutTitle")}</h1>
           {receipt}
           {confirming ? (
             <section
-              className="grid gap-2 rounded-[1.6rem] bg-surface-raised p-6 ring-1 ring-line"
+              className="grid gap-2 rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken p-6 [corner-shape:var(--corner)]"
               aria-live="polite"
             >
-              <h2 className="font-semibold">{t("confirmingTitle")}</h2>
+              <h2 className="pub-h">{t("confirmingTitle")}</h2>
               <p className="text-ink-muted">{t("confirmingBody")}</p>
               <AutoRefresh />
             </section>
@@ -193,10 +193,8 @@ export default async function ShopOrderPage({
   )
     return (
       <PublicShell org={org} homeHref="/">
-        <div className="mx-auto grid max-w-2xl gap-5 px-5 pb-16 sm:px-8">
-          <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] leading-[1] tracking-[-0.03em]">
-            {t("notCompletedTitle")}
-          </h1>
+        <div className="mx-auto grid max-w-[40rem] gap-5 px-5 pt-6 pb-16 lg:pt-10">
+          <h1 className="pub-screen">{t("notCompletedTitle")}</h1>
           <p>
             {order.refundedMinor > 0
               ? t("notCompletedRefunded")
@@ -204,7 +202,7 @@ export default async function ShopOrderPage({
           </p>
           <Link
             href="/boutique/panier"
-            className="justify-self-start rounded-full px-5 py-3 font-semibold ring-1 ring-line-strong"
+            className={buttonClass("secondary", "md", "justify-self-start")}
           >
             {t("backToCart")}
           </Link>
@@ -231,9 +229,9 @@ export default async function ShopOrderPage({
   return (
     <PublicShell org={org} homeHref="/">
       <ClearCart organizationId={org.id} />
-      <div className="mx-auto grid max-w-2xl gap-8 px-5 pb-16 sm:px-8">
+      <div className="mx-auto grid max-w-[40rem] gap-8 px-5 pt-6 pb-16 lg:pt-10">
         <header className="grid gap-2">
-          <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] leading-[1] tracking-[-0.03em]">
+          <h1 className="pub-screen">
             {order.status === "REFUNDED" || order.status === "CANCELLED"
               ? t("refundedTitle")
               : t("confirmedTitle")}
@@ -241,25 +239,32 @@ export default async function ShopOrderPage({
           <p className="text-ink-muted">
             {t("orderRef", { reference: order.reference })}
           </p>
-          <p className="justify-self-start rounded-full bg-surface-inverse px-4 py-2 font-label text-sm font-bold text-ink-inverse">
-            {t(`fulfillment_${order.fulfillmentStatus}`)}
+          <p className="justify-self-start">
+            <Badge
+              dot
+              tone={
+                order.fulfillmentStatus === "TO_PREPARE" ? "info" : "success"
+              }
+            >
+              {t(`fulfillment_${order.fulfillmentStatus}`)}
+            </Badge>
           </p>
         </header>
         {qr ? (
           <section
             aria-labelledby="pickup"
-            className="grid justify-items-center gap-3 rounded-[1.6rem] bg-surface-raised p-6 text-center ring-1 ring-line"
+            className="grid justify-items-center gap-3 rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken p-6 text-center [corner-shape:var(--corner)]"
           >
-            <h2 id="pickup" className="font-semibold">
+            <h2 id="pickup" className="pub-h">
               {t("pickupCodeTitle")}
             </h2>
             <div
-              className="w-56 max-w-full"
+              className="w-56 max-w-full rounded-[var(--r-lg)] bg-blanc p-3 [corner-shape:var(--corner)]"
               role="img"
               aria-label={t("pickupCodeAlt", { code: order.pickupCode })}
               dangerouslySetInnerHTML={{ __html: qr }}
             />
-            <p className="font-mono text-lg tracking-[0.2em]">
+            <p className="text-lg font-medium tracking-[0.08em] tabular-nums">
               {order.pickupCode}
             </p>
             {order.pickupName ? (
@@ -283,10 +288,7 @@ export default async function ShopOrderPage({
         ) : null}
         {order.fulfillmentMode === "SHIPPING" ? (
           <section aria-labelledby="shipping" className="grid gap-2">
-            <h2
-              id="shipping"
-              className="font-display text-xl tracking-[-0.02em]"
-            >
+            <h2 id="shipping" className="pub-h">
               {t("deliverTo")}
             </h2>
             <p className="text-sm whitespace-pre-line">
@@ -305,7 +307,7 @@ export default async function ShopOrderPage({
                   href={order.trackingUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="justify-self-start rounded-full bg-[var(--accent)] px-5 py-3 font-label font-bold text-[var(--accent-ink)]"
+                  className={buttonClass("primary", "md", "justify-self-start")}
                 >
                   {t("trackParcel")}
                 </a>
@@ -317,10 +319,7 @@ export default async function ShopOrderPage({
         ) : null}
         {receipt}
         <section aria-labelledby="withdrawal" className="grid gap-2">
-          <h2
-            id="withdrawal"
-            className="font-display text-xl tracking-[-0.02em]"
-          >
+          <h2 id="withdrawal" className="pub-h">
             {t("withdrawalTitle")}
           </h2>
           {order.withdrawalRequestedAt ? (

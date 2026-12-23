@@ -5,7 +5,8 @@ import { formatMoney, type Locale } from "@evoly/i18n";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { Picto } from "@/components/ui/Picto";
 import { useHydrated } from "@/components/useHydrated";
 import { addToCart, useCartCount } from "./cart";
 
@@ -42,7 +43,7 @@ export function ProductGallery({
     return (
       <div
         aria-hidden="true"
-        className="aspect-square w-full rounded-[1.6rem] bg-surface-sunken"
+        className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken"
       />
     );
   const main = images[Math.min(shown, images.length - 1)]!;
@@ -52,7 +53,7 @@ export function ProductGallery({
       <img
         src={main.url}
         alt={main.alt || name}
-        className="aspect-square w-full rounded-[1.6rem] bg-surface-sunken object-cover"
+        className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken object-cover"
       />
       {images.length > 1 ? (
         <ul className="flex gap-2 overflow-x-auto" aria-label={t("gallery")}>
@@ -63,7 +64,7 @@ export function ProductGallery({
                 onClick={() => setShown(i)}
                 aria-label={t("showPhoto", { n: i + 1 })}
                 aria-pressed={i === shown}
-                className={`block size-16 overflow-hidden rounded-xl ring-2 ${i === shown ? "ring-ink" : "ring-transparent"}`}
+                className={`block size-16 overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)] ring-2 ${i === shown ? "ring-ink" : "ring-transparent"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.url} alt="" className="size-full object-cover" />
@@ -111,12 +112,12 @@ export function ProductBuy({
     formatMoney(v, currency, locale, { trimZeroCents: true });
   return (
     <div className="grid gap-5">
-      <p className="font-label text-2xl font-bold" aria-live="polite">
+      <p className="text-2xl font-medium tabular-nums" aria-live="polite">
         {variant ? money(variant.priceMinor) : t("unavailable")}
       </p>
       {options.map((g) => (
         <fieldset key={g.id} className="grid gap-2">
-          <legend className="mb-2 text-sm font-semibold">{g.name}</legend>
+          <legend className="mb-2 text-sm font-medium">{g.name}</legend>
           <div className="flex flex-wrap gap-2">
             {g.values.map((v) => {
               const k = variantKey(
@@ -127,7 +128,7 @@ export function ProductBuy({
               return (
                 <label
                   key={v.id}
-                  className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold ring-1 has-[:checked]:bg-surface-inverse has-[:checked]:text-ink-inverse has-[:focus-visible]:outline-2 ${out || missing ? "text-ink-muted ring-line line-through" : "ring-line-strong"}`}
+                  className={`pub-chip ${out || missing ? "text-ink-muted line-through" : ""}`}
                 >
                   <input
                     type="radio"
@@ -152,41 +153,51 @@ export function ProductBuy({
       variant.available != null &&
       variant.available > 0 &&
       variant.available <= 5 ? (
-        <p className="text-sm font-semibold">
+        <p className="text-sm font-medium">
           {t("fewLeft", { count: variant.available })}
         </p>
       ) : null}
       {soldOut ? (
-        <p className="rounded-xl bg-surface-sunken px-4 py-3 text-sm font-semibold">
+        <p className="rounded-[var(--r-lg)] [corner-shape:var(--corner)] bg-surface-sunken px-4 py-3 text-[0.9375rem] font-medium">
           {t("soldOut")}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-1 rounded-full ring-1 ring-line-strong">
-            <button
+          <div className="flex flex-none items-center gap-1">
+            <Button
               type="button"
-              className="grid size-11 place-items-center text-lg disabled:opacity-40"
+              variant="secondary"
+              className="size-[var(--btn-h-md)] px-0!"
               aria-label={t("less")}
-              disabled={quantity <= 1}
+              disabled={!ready || quantity <= 1}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             >
-              -
-            </button>
+              <Picto
+                name="i-minus"
+                className="size-[1.125rem] flex-none"
+                strokeWidth={2}
+              />
+            </Button>
             <span
-              className="w-8 text-center font-semibold tabular-nums"
+              className="w-8 text-center text-[0.9375rem] font-medium tabular-nums"
               aria-live="polite"
             >
               {quantity}
             </span>
-            <button
+            <Button
               type="button"
-              className="grid size-11 place-items-center text-lg disabled:opacity-40"
+              variant="secondary"
+              className="size-[var(--btn-h-md)] px-0!"
               aria-label={t("more")}
-              disabled={quantity >= max}
+              disabled={!ready || quantity >= max}
               onClick={() => setQuantity((q) => Math.min(max, q + 1))}
             >
-              +
-            </button>
+              <Picto
+                name="i-plus"
+                className="size-[1.125rem] flex-none"
+                strokeWidth={2}
+              />
+            </Button>
           </div>
           <Button
             type="button"
@@ -204,10 +215,7 @@ export function ProductBuy({
       {added ? (
         <p role="status" className="text-sm">
           {t("added")}{" "}
-          <Link
-            href="/boutique/panier"
-            className="font-semibold underline underline-offset-4"
-          >
+          <Link href="/boutique/panier" className="pub-link font-medium">
             {t("viewCart", { count })}
           </Link>
         </p>
@@ -223,11 +231,11 @@ export function CartLink({ organizationId }: { organizationId: string }) {
   return (
     <Link
       href="/boutique/panier"
-      className="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-line"
+      className={buttonClass("secondary", "md", "gap-2")}
     >
       {t("cart")}
       {count > 0 ? (
-        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-xs font-bold text-[var(--accent-ink)] tabular-nums">
+        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[0.5rem] bg-[var(--btn-primary-bg)] px-1.5 text-xs font-medium text-[var(--btn-primary-ink)] tabular-nums [corner-shape:var(--corner)]">
           {count}
         </span>
       ) : null}

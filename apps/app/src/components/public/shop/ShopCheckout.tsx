@@ -9,6 +9,7 @@ import {
   submitShopBuyerAction,
 } from "@/app/site/[sub]/boutique/actions";
 import { Button } from "@/components/ui/Button";
+import { Notice } from "../Notice";
 import { Field, Input, Select } from "@/components/ui/Field";
 
 export interface PickupChoice {
@@ -198,15 +199,9 @@ export function ShopCheckout({
   if (left <= 0)
     return (
       <div className="grid gap-4">
-        <p
-          className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
-          role="alert"
-        >
-          {t("expired")}
-        </p>
+        <Notice tone="warning">{t("expired")}</Notice>
         <Button
           type="button"
-          variant="dark"
           size="lg"
           onClick={() => router.push("/boutique/panier")}
         >
@@ -220,12 +215,7 @@ export function ShopCheckout({
   return (
     <div className="grid gap-5">
       {paymentFailed ? (
-        <p
-          className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
-          role="alert"
-        >
-          {t("paymentFailed")}
-        </p>
+        <Notice tone="warning">{t("paymentFailed")}</Notice>
       ) : null}
       <p className="text-sm text-ink-muted" role="timer">
         {t("holdLeft", {
@@ -275,15 +265,10 @@ export function ShopCheckout({
       </Field>
       {points.length && shippingMethods.length ? (
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-semibold">
-            {t("modeTitle")}
-          </legend>
+          <legend className="mb-2 text-sm font-medium">{t("modeTitle")}</legend>
           <div className="flex flex-wrap gap-2">
             {(["PICKUP", "SHIPPING"] as const).map((m) => (
-              <label
-                key={m}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-line-strong has-[:checked]:bg-surface-inverse has-[:checked]:text-ink-inverse"
-              >
+              <label key={m} className="pub-chip">
                 <input
                   type="radio"
                   name="mode"
@@ -301,15 +286,15 @@ export function ShopCheckout({
       {mode === "SHIPPING" ? (
         <>
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-semibold">
+            <legend className="mb-2 text-sm font-medium">
               {t("shippingWhich")}
             </legend>
             {shippingMethods.map((m) => (
               <label
                 key={m.id}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-line has-[:checked]:ring-2 has-[:checked]:ring-ink"
+                className="pub-option flex items-center justify-between gap-3"
               >
-                <span className="flex items-center gap-2.5 font-semibold">
+                <span className="flex items-center gap-2.5 font-medium">
                   <input
                     type="radio"
                     name="shipping"
@@ -326,7 +311,7 @@ export function ShopCheckout({
             ))}
           </fieldset>
           <fieldset className="grid gap-3">
-            <legend className="mb-2 text-sm font-semibold">
+            <legend className="mb-2 text-sm font-medium">
               {t("addressTitle")}
             </legend>
             <Field label={t("addressName")} htmlFor="ship-name">
@@ -410,7 +395,7 @@ export function ShopCheckout({
         </>
       ) : (
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-semibold">
+          <legend className="mb-2 text-sm font-medium">
             {t("pickupWhere")}
           </legend>
           {points.length === 0 ? (
@@ -419,11 +404,8 @@ export function ShopCheckout({
             </p>
           ) : (
             points.map((p) => (
-              <label
-                key={p.id}
-                className="grid cursor-pointer gap-0.5 rounded-2xl p-4 ring-1 ring-line has-[:checked]:ring-2 has-[:checked]:ring-ink"
-              >
-                <span className="flex items-center gap-2.5 font-semibold">
+              <label key={p.id} className="pub-option grid gap-0.5">
+                <span className="flex items-center gap-2.5 font-medium">
                   <input
                     type="radio"
                     name="pickup"
@@ -458,9 +440,11 @@ export function ShopCheckout({
                 : money(method.priceMinor)}
             </span>
           </p>
-          <p className="flex items-baseline justify-between font-semibold">
+          <p className="flex items-baseline justify-between font-medium">
             <span>{t("total")}</span>
-            <span className="tabular-nums">{money(totalMinor)}</span>
+            <span className="text-lg font-semibold tabular-nums">
+              {money(totalMinor)}
+            </span>
           </p>
         </div>
       ) : null}
@@ -475,14 +459,7 @@ export function ShopCheckout({
       </label>
       {payable ? (
         <div className="grid gap-2">
-          {message ? (
-            <p
-              className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
-              role="alert"
-            >
-              {message}
-            </p>
-          ) : null}
+          {message ? <Notice tone="danger">{message}</Notice> : null}
           <Button
             type="button"
             size="lg"
@@ -498,12 +475,7 @@ export function ShopCheckout({
           </p>
         </div>
       ) : (
-        <p
-          className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
-          role="alert"
-        >
-          {t("error_PAYMENTS_UNAVAILABLE")}
-        </p>
+        <Notice tone="warning">{t("error_PAYMENTS_UNAVAILABLE")}</Notice>
       )}
       <p className="text-xs text-ink-muted">
         {t.rich("terms", {
@@ -513,7 +485,7 @@ export function ShopCheckout({
               href={`${site}/conditions-de-vente/`}
               target="_blank"
               rel="noreferrer"
-              className="underline underline-offset-4"
+              className="pub-link"
             >
               {c}
             </a>
@@ -523,7 +495,7 @@ export function ShopCheckout({
       <p className="text-xs text-ink-muted">{t("withdrawalInfo")}</p>
       <button
         type="button"
-        className="justify-self-start text-sm underline underline-offset-4"
+        className="pub-link justify-self-start text-sm"
         onClick={async () => {
           await cancelShopReservationAction(token);
           router.push("/boutique/panier");

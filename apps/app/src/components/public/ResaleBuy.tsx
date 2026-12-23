@@ -8,6 +8,7 @@ import {
 } from "@/app/site/[sub]/[eventSlug]/actions";
 import { Button } from "../ui/Button";
 import { CheckoutPanel } from "./CheckoutPanel";
+import { Notice } from "./Notice";
 
 /** Achat d'une place en revente : réservation de l'annonce, puis tunnel d'achat habituel. */
 export function ResaleBuy({
@@ -37,14 +38,7 @@ export function ResaleBuy({
     );
   return (
     <div className="grid gap-3">
-      {error ? (
-        <p
-          role="alert"
-          className="rounded-md bg-danger-soft px-4 py-3 text-sm text-danger"
-        >
-          {error}
-        </p>
-      ) : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
       <Button
         type="button"
         size="lg"

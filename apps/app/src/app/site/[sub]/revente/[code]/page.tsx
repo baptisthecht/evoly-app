@@ -51,11 +51,9 @@ export default async function ResaleListingPage({
   return (
     <PublicShell org={org} homeHref="/">
       <div className="mx-auto grid max-w-xl gap-6 px-5 pt-4 pb-16 sm:px-8">
-        <p className="font-label text-sm font-bold text-ink-muted">
-          {t("pageTitle")}
-        </p>
-        <section className="grid gap-1 rounded-lg bg-surface-sunken p-5">
-          <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] leading-[0.95] tracking-[-0.05em]">
+        <p className="text-sm font-medium text-ink-muted">{t("pageTitle")}</p>
+        <section className="grid gap-1 rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken p-6 [corner-shape:var(--corner)]">
+          <h1 className="pub-screen mb-1 break-words hyphens-auto">
             {e.title}
           </h1>
           <p>
@@ -68,10 +66,12 @@ export default async function ResaleListingPage({
             </p>
           ) : null}
         </section>
-        <section className="grid gap-4 rounded-[var(--r-panel)] bg-surface-raised p-5 shadow-md ring-1 ring-line">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold">{listing.ticket.ticketType.name}</p>
-            <p className="font-display text-2xl tabular-nums">{price}</p>
+        <section className="grid gap-4">
+          <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
+            <p className="min-w-0 font-medium break-words">
+              {listing.ticket.ticketType.name}
+            </p>
+            <p className="text-xl font-semibold tabular-nums">{price}</p>
           </div>
           <p className="text-sm text-ink-muted">{t("pageExplain")}</p>
           {available ? (
@@ -82,7 +82,7 @@ export default async function ResaleListingPage({
               requirePhone={e.requireBuyerPhone}
             />
           ) : (
-            <p className="rounded-md bg-surface-sunken px-4 py-3 text-sm">
+            <p className="rounded-[var(--r-lg)] bg-surface-sunken p-4 text-[0.9375rem] [corner-shape:var(--corner)]">
               {t(
                 listing.status === "RESERVED"
                   ? "unavailable_RESERVED"
