@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FinanceOptionsTable } from "@/app/o/[orgSlug]/finances/FinanceTables";
 import {
-  EmptyBlock,
   OrderStatusBadge,
   TicketStatusBadge,
   ToneBadge,
@@ -10,7 +9,7 @@ import {
 import { FilterSelect } from "@/components/ui/FilterSelect";
 
 // commandes et finances dans la nouvelle charte (maquette UIUX/appli-charte, « L'espace organisateur, validé ») :
-// statuts en badges A, état vide, tableau des options, liste de filtre
+// statuts en badges A, tableau des options, liste de filtre (l'état vide commun, EmptyState, a ses tests)
 const tone = (el: HTMLElement) =>
   el
     .querySelector<HTMLElement>("[style*='--state-c']")
@@ -78,31 +77,6 @@ describe("statuts d'une commande et d'un billet", () => {
     expect(tone(valid!)).toBe("var(--positive)");
     expect(tone(inside!)).toBe("var(--ink)");
     expect(dot(refunded!)).toBe("var(--ink-mute)");
-  });
-});
-
-describe("état vide", () => {
-  it("le pictogramme caché aux lecteurs d'écran, le titre, la phrase et l'action ; sans phrase ni action, le titre seul", () => {
-    const { container, rerender } = render(
-      <EmptyBlock
-        icon="i-ticket"
-        title="Aucune commande pour l'instant"
-        action={<button type="button">Copier le lien</button>}
-      >
-        Les commandes apparaissent ici dès la première vente.
-      </EmptyBlock>,
-    );
-    expect(container.querySelector("[aria-hidden='true'] svg")).not.toBeNull();
-    expect(screen.getByText("Aucune commande pour l'instant")).toBeTruthy();
-    expect(
-      screen.getByText("Les commandes apparaissent ici dès la première vente."),
-    ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Copier le lien" })).toBeTruthy();
-    rerender(
-      <EmptyBlock icon="i-card" title="Aucune vente sur cette période." />,
-    );
-    expect(container.querySelectorAll("p")).toHaveLength(1);
-    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 

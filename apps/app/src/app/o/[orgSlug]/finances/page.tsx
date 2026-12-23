@@ -7,12 +7,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import {
   blockTitle,
   captionClass,
-  EmptyBlock,
   rowClass,
   rowsClass,
 } from "@/components/orders/StatusBadges";
 import { ButtonLink } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Card";
+import { Badge, EmptyState } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { DownloadIcon } from "@/components/ui/icons";
@@ -226,9 +225,9 @@ export default async function FinancesPage({
           </ButtonLink>
         </div>
         {overview.byEvent.length === 0 ? (
-          <EmptyBlock icon="i-card" title={t("emptyTitle")}>
+          <EmptyState icon="i-card" title={t("emptyTitle")}>
             {t("emptyBody")}
-          </EmptyBlock>
+          </EmptyState>
         ) : (
           <FinanceEventsTable
             locale={locale}

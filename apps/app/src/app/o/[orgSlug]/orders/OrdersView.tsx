@@ -13,8 +13,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/Button";
 import { SearchField } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { EmptyState } from "@/components/ui/Card";
 import { Picto } from "@/components/ui/Picto";
-import { EmptyBlock } from "@/components/orders/StatusBadges";
 import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
 import { eventPublicUrl, organizationPublicUrl } from "@/server/urls";
 import { db } from "@/lib/db";
@@ -205,13 +205,13 @@ export async function OrdersView({
           ctx.organization.subdomain ?? ctx.organization.slug,
         );
     return (
-      <EmptyBlock
+      <EmptyState
         icon="i-ticket"
         title={t("emptyNoneTitle")}
         action={<CopyLinkButton url={url} variant="primary" />}
       >
         {t("emptyNoneBody")}
-      </EmptyBlock>
+      </EmptyState>
     );
   }
   return (
