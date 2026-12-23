@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Card";
+import { Picto, type PictoName } from "@/components/ui/Picto";
 
 /**
  * Statut d'une commande (nouvelle charte, badges A de la maquette « Commandes ») : payée, la pastille pleine verte ;
@@ -72,3 +73,36 @@ export const rowClass = "min-h-14 border-b border-line py-3";
 
 /** La ligne grise sous un nom (« .t-k ») : 14 px. */
 export const captionClass = "block text-[0.875rem] text-ink-soft";
+
+/**
+ * État vide (maquette UIUX/appli-charte, « .empty », cadre « Commandes, rien encore ») : le pictogramme dans un carré
+ * gris de 44 px, le titre de partie, une phrase grise de 40 caractères au plus, puis l'action ; centré, 64 px de marge en
+ * haut et en bas.
+ */
+export function EmptyBlock({
+  icon,
+  title,
+  children,
+  action,
+}: {
+  icon: PictoName;
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="grid justify-items-center gap-2 px-6 py-16 text-center">
+      <span
+        aria-hidden="true"
+        className="evoly-corner mb-3 grid size-11 place-items-center rounded-[var(--r-sm)] bg-surface-sunken text-ink"
+      >
+        <Picto name={icon} className="size-[1.375rem]" />
+      </span>
+      <p className={blockTitle}>{title}</p>
+      {children ? (
+        <p className="max-w-[40ch] text-pretty text-ink-soft">{children}</p>
+      ) : null}
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
+  );
+}

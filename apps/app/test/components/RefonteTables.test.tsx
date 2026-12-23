@@ -653,7 +653,7 @@ describe("billetterie et finances", () => {
     expect(screen.getByRole("dialog", { name: "Enfant" })).toBeTruthy();
   });
 
-  it("finances : remboursements en rouge doux, net en vert, ni commission ni frais bancaires, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {
+  it("finances : remboursements avec un vrai signe moins, total de la ligne en graisse 500, ni commission ni frais bancaires, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {
     draw(
       <>
         <FinanceEventsTable
@@ -698,7 +698,13 @@ describe("billetterie et finances", () => {
     );
     const row = within(table()).getAllByRole("row")[1]!;
     expect(row.textContent).toContain("−25 €");
-    expect(row.querySelector(".text-success")!.textContent).toBe("225 €");
+    // nouvelle charte (maquette « Finances ») : le total de la ligne à l'encre, en graisse 500 ; plus de vert ni de rouge
+    const cells = within(row).getAllByRole("cell");
+    expect(cells.at(-1)!.textContent).toBe("225 €");
+    expect(cells.at(-1)!.className).toContain("font-medium");
+    expect(row.querySelector(".text-success, .text-minus")).toBeNull();
+    // la feuille du calendrier est cachée aux lecteurs d'écran, qui lisent la date
+    expect(row.querySelector(".sr-only")!.textContent).toMatch(/^24 oct/);
     // Evoly gratuit pour l'organisateur : billets, ventes brutes, remboursements et net, rien d'autre
     expect(
       within(table())

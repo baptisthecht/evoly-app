@@ -1,6 +1,5 @@
-import type { Locale } from "@evoly/i18n";
+import { formatDate, type Locale } from "@evoly/i18n";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import { DateLeaf } from "@/components/ui/SalesGauge";
 
@@ -11,7 +10,7 @@ export interface FinanceEventRow {
   state: string;
   startsAt: Date | null;
   timezone: string;
-  /** Événement gratuit : un tiret gris dans chaque colonne de montant. */
+  /** Événement gratuit : un tiret dans chaque colonne de montant. */
   free: boolean;
   tickets: number;
   gross: string;
@@ -21,25 +20,37 @@ export interface FinanceEventRow {
   href: string;
 }
 
-// refonte A3 (maquettes UIUX/) : en-têtes en 12,5 px gris, cellules à 10 px de marge, un filet sous chaque ligne
-const thBase =
-  "border-b border-line px-2.5 py-[7px] text-[12.5px] leading-[normal] font-medium whitespace-nowrap text-ink-muted";
-const th = `${thBase} text-right`;
-const td = "border-b border-line p-2.5 align-middle tabular-nums";
-const num = cn(td, "text-right whitespace-nowrap");
-
-/** Un montant retiré : en rouge doux avec un vrai signe moins ; nul, « 0,00 € » en gris clair. */
-function Minus({ value, minor }: { value: string; minor: number }) {
-  return minor ? (
-    <span className="text-minus">−{value}</span>
-  ) : (
-    <span className="text-ink-faint">{value}</span>
-  );
+export interface FinanceOptionRow {
+  id: string;
+  name: string;
+  eventTitle: string;
+  sold: number;
+  redeemed: number;
+  amount: string;
 }
 
+// nouvelle charte (maquette UIUX/appli-charte, « .table ») : texte de 14 px, en-têtes de 40 px en graisse 500 grise,
+// lignes de 56 px au moins, cellules de 8 px sur 16 px, un filet sous chaque ligne, le survol discret ; les nombres à
+// droite, en chiffres de même largeur ; la ligne du total sous un filet plus marqué, en graisse 500
+const table = "w-full border-collapse text-[0.875rem] leading-[1.4]";
+const thBase =
+  "h-10 border-b border-line px-4 font-medium whitespace-nowrap text-ink-soft";
+const thLeft = `${thBase} text-left`;
+const thRight = `${thBase} text-right`;
+const td = "h-14 border-b border-line px-4 py-2 align-middle";
+const num = cn(td, "text-right whitespace-nowrap tabular-nums");
+const row =
+  "transition-colors duration-[var(--motion-base)] hover:bg-[var(--row-hover)]";
+const totalRow = "font-medium [&>td]:border-t [&>td]:border-t-line-strong";
+
+/** Un montant retiré, avec un vrai signe moins ; nul, « 0,00 € ». */
+const minus = (value: string, minor: number) =>
+  minor ? `\u2212${value}` : value;
+
 /**
- * Finances, par événement (refonte A3, maquette UIUX/pages-a3-suite.html) : la feuille de calendrier et l'état, les
- * billets, les ventes brutes, les retraits en rouge doux, le net en vert ; la dernière ligne fait le total de la période.
+ * Finances, par événement (maquette « Finances ») : la feuille de calendrier, le titre et l'état, les billets, les
+ * ventes, les remboursements, le total en graisse 500 ; un événement gratuit a un tiret dans les montants ; la dernière
+ * ligne fait le total de la période.
  */
 export function FinanceEventsTable({
   rows,
@@ -66,76 +77,137 @@ export function FinanceEventsTable({
   };
   locale: Locale;
 }) {
-  const dash: ReactNode = <span className="text-ink-faint">-</span>;
   return (
     <div className="overflow-x-auto">
-      <table
-        aria-label={labels.caption}
-        className="w-full min-w-[44rem] border-collapse"
-      >
+      <table aria-label={labels.caption} className={cn(table, "min-w-[44rem]")}>
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} text-left`}>
+            <th scope="col" className={thLeft}>
               {labels.event}
             </th>
-            <th scope="col" className={th}>
+            <th scope="col" className={thRight}>
               {labels.tickets}
             </th>
-            <th scope="col" className={th}>
+            <th scope="col" className={thRight}>
               {labels.gross}
             </th>
-            <th scope="col" className={th}>
+            <th scope="col" className={thRight}>
               {labels.refunded}
             </th>
-            <th scope="col" className={th}>
+            <th scope="col" className={thRight}>
               {labels.net}
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} className="hover:[&>td]:bg-surface-hover">
-              {/* comme la maquette (« td.evl ») : la première cellule est une rangée flexible */}
-              <td role="cell" className={cn(td, "flex items-center")}>
+            <tr key={r.id} className={row}>
+              {/* « .evcell » : la feuille (cachée aux lecteurs d'écran, qui lisent la date), le titre et l'état */}
+              <td className={td}>
                 <Link href={r.href} className="flex min-w-0 items-center gap-3">
                   {r.startsAt ? (
-                    <DateLeaf
-                      date={r.startsAt}
-                      timezone={r.timezone}
-                      locale={locale}
-                    />
+                    <>
+                      <DateLeaf
+                        date={r.startsAt}
+                        timezone={r.timezone}
+                        locale={locale}
+                      />
+                      <span className="sr-only">
+                        {formatDate(r.startsAt, r.timezone, locale)}
+                      </span>
+                    </>
                   ) : null}
                   <span className="min-w-0">
-                    <b className="block font-semibold">{r.title}</b>
-                    <small className="text-[12.5px] text-ink-muted">
-                      {r.state}
-                    </small>
+                    <b className="block font-medium">{r.title}</b>
+                    <span className="block text-ink-soft">{r.state}</span>
                   </span>
                 </Link>
               </td>
               <td className={num}>{r.tickets}</td>
-              <td className={num}>{r.free ? dash : r.gross}</td>
+              <td className={num}>{r.free ? "-" : r.gross}</td>
               <td className={num}>
-                {r.free ? (
-                  dash
-                ) : (
-                  <Minus value={r.refunded} minor={r.refundedMinor} />
-                )}
+                {r.free ? "-" : minus(r.refunded, r.refundedMinor)}
               </td>
-              <td className={cn(num, !r.free && "font-semibold text-success")}>
-                {r.free ? dash : r.net}
+              <td className={cn(num, !r.free && "font-medium")}>
+                {r.free ? "-" : r.net}
               </td>
             </tr>
           ))}
-          {/* le total de la période : un trait charbon au-dessus, en demi-gras, sans filet dessous */}
-          <tr className="font-semibold [&>td]:border-t-[1.5px] [&>td]:border-b-0 [&>td]:border-t-ink-strong">
+          <tr className={totalRow}>
             <td className={td}>{total.label}</td>
             <td className={num}>{total.tickets}</td>
             <td className={num}>{total.gross}</td>
             <td className={num}>
-              <Minus value={total.refunded} minor={total.refundedMinor} />
+              {minus(total.refunded, total.refundedMinor)}
             </td>
-            <td className={cn(num, "text-success")}>{total.net}</td>
+            <td className={num}>{total.net}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Les options vendues (hors maquette, au dessin du tableau par événement) : le nom de l'option en tête de sa ligne
+ * (lecteurs d'écran), l'événement, les quantités vendues et servies, le montant ; la dernière ligne fait le total.
+ */
+export function FinanceOptionsTable({
+  rows,
+  total,
+  labels,
+}: {
+  rows: FinanceOptionRow[];
+  total: { label: string; sold: number; redeemed: number; amount: string };
+  labels: {
+    option: string;
+    event: string;
+    sold: string;
+    redeemed: string;
+    amount: string;
+  };
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className={cn(table, "min-w-[36rem]")}>
+        <thead>
+          <tr>
+            <th scope="col" className={thLeft}>
+              {labels.option}
+            </th>
+            <th scope="col" className={thLeft}>
+              {labels.event}
+            </th>
+            <th scope="col" className={thRight}>
+              {labels.sold}
+            </th>
+            <th scope="col" className={thRight}>
+              {labels.redeemed}
+            </th>
+            <th scope="col" className={thRight}>
+              {labels.amount}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className={row}>
+              <th scope="row" className={cn(td, "text-left font-medium")}>
+                {r.name}
+              </th>
+              <td className={td}>{r.eventTitle}</td>
+              <td className={num}>{r.sold}</td>
+              <td className={num}>{r.redeemed}</td>
+              <td className={num}>{r.amount}</td>
+            </tr>
+          ))}
+          <tr className={totalRow}>
+            <td colSpan={2} className={td}>
+              {total.label}
+            </td>
+            <td className={num}>{total.sold}</td>
+            <td className={num}>{total.redeemed}</td>
+            <td className={num}>{total.amount}</td>
           </tr>
         </tbody>
       </table>

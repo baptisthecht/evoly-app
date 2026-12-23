@@ -499,6 +499,13 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   l'onglet), « E-mails » n'a plus de nombre (maquette). Sans maquette : les onglets Acheteur, Paiement, Options et
   E-mails reprennent le titre de partie et les listes à filets ; les remboursements s'ouvrent dans un encart gris,
   l'avertissement des frais avec sa pastille.
+- **Finances** (maquette « Finances ») : l'événement, la période (listes de 42 px) et « Exporter les commandes » ouvrent
+  la page sous le titre ; le total en grand chiffre rose (Stack Sans Notch, 44 px) avec l'écart sur la période d'avant
+  à l'euro près, son nombre en vert foncé quand il monte, comme à l'accueil (plus de pourcentage) ; les remboursements à
+  l'encre ; le tableau au dessin commun, le total de chaque ligne en graisse 500 ; la phrase sur Mollie dans l'ordre de
+  la maquette, sans le nom du compte (Evoly ne le connaît pas). Écarts : la liste des événements n'apparaît qu'à partir
+  de deux événements ; sans compte Mollie prêt, l'avis de l'accueil en haut de la page ; au téléphone, le total prend
+  toute la largeur et le tableau défile de côté. Sans maquette, dans le même dessin : les options vendues, les litiges.
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et

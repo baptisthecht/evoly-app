@@ -29,9 +29,11 @@ export function FilterSelect({
   prefix?: string;
   /**
    * field : le cadre des champs d'outils (34 px, « Événement : Tous ») ; inline : la liste compacte de la maquette (« .sel2 »,
-   * 32 px, la valeur seule en noir, le chevron gris de 14 px).
+   * 32 px, la valeur seule en noir, le chevron gris de 14 px) ; select : la liste de la nouvelle charte (UIUX/appli-charte,
+   * « .select .input.is-m » des pages Finances, Commandes et Marketing), le cadre des champs d'outils (42 px) avec la valeur
+   * seule en encre et en graisse normale, le chevron gris de 16 px à 16 px du bord et à 12 px du texte.
    */
-  variant?: "field" | "inline";
+  variant?: "field" | "inline" | "select";
   /** Texte de l'option choisie au premier affichage. */
   valueLabel: string;
   autoSubmit?: boolean;
@@ -45,6 +47,7 @@ export function FilterSelect({
     if (autoSubmit) e.currentTarget.form?.requestSubmit();
   };
   const inline = variant === "inline";
+  const plain = variant === "select";
   return (
     <label
       className={cn(
@@ -58,6 +61,8 @@ export function FilterSelect({
       {prefix ? <span>{prefix}</span> : null}
       {inline ? (
         <span>{shown}</span>
+      ) : plain ? (
+        <span className="text-ink">{shown}</span>
       ) : (
         <b className="font-medium text-ink-strong">{shown}</b>
       )}
@@ -68,7 +73,11 @@ export function FilterSelect({
         stroke="currentColor"
         strokeWidth={2}
         className={
-          inline ? "size-3.5 shrink-0 text-ink-muted" : "size-[15px] shrink-0"
+          inline
+            ? "size-3.5 shrink-0 text-ink-muted"
+            : plain
+              ? "ml-1 size-4 shrink-0"
+              : "size-[15px] shrink-0"
         }
       >
         <path d="m6 9 6 6 6-6" />

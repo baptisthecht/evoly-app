@@ -2,8 +2,6 @@ import { can, hasFeature, PERMISSIONS, vatRateInput } from "@evoly/core";
 import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireOrgContext } from "@/server/context";
-import { db } from "@/lib/db";
-import { FilterSelect } from "@/components/ui/FilterSelect";
 import { teamOverview } from "@/server/team";
 import { InviteDialog } from "@/app/o/[orgSlug]/members/MembersTable";
 import { RoleEditor } from "@/app/o/[orgSlug]/members/TeamClient";
@@ -20,15 +18,6 @@ import {
 import { orgEvents } from "@/components/events/orgEvents";
 import { PageHeader } from "./PageHeader";
 import { DownloadIcon, PlusIcon } from "@/components/ui/icons";
-
-/** Périodes de la page Finances, dans l'ordre de la liste (la première par défaut : les 30 derniers jours). */
-const FINANCE_PERIODS = [
-  "LAST_30_DAYS",
-  "THIS_MONTH",
-  "LAST_MONTH",
-  "THIS_YEAR",
-  "ALL",
-] as const;
 
 /** En-tête de chaque section de l'organisation : une seule configuration, le même rendu partout. */
 export async function SectionHeader({
@@ -140,83 +129,9 @@ export async function SectionHeader({
         />
       );
     }
-    case "finances": {
-      // refonte A3 (maquette Finances) : la période (liste compacte) et « Exporter les commandes » dans la bande du titre
-      const tf = await getTranslations("finances");
-      const period = (FINANCE_PERIODS as readonly string[]).includes(
-        query.period ?? "",
-      )
-        ? query.period!
-        : "LAST_30_DAYS";
-      const events = await db.event.findMany({
-        where: {
-          organizationId: ctx.organization.id,
-          deletedAt: null,
-          status: { not: "DRAFT" },
-        },
-        select: { id: true, title: true },
-        orderBy: { startsAt: "desc" },
-      });
-      const eventName =
-        events.find((e) => e.id === query.event)?.title ?? tf("allEvents");
-      const qs = new URLSearchParams({
-        period,
-        ...(query.event ? { event: query.event } : {}),
-      }).toString();
-      return (
-        <PageHeader
-          title={nav("finances")}
-          actions={
-            <>
-              <form
-                action={`${base}/finances`}
-                className="flex flex-wrap items-center gap-2"
-              >
-                {/* absent de la maquette : le filtre par événement, à côté de la période */}
-                {events.length > 1 ? (
-                  <FilterSelect
-                    variant="inline"
-                    name="event"
-                    aria-label={tf("event")}
-                    valueLabel={eventName}
-                    defaultValue={query.event ?? ""}
-                    autoSubmit
-                  >
-                    <option value="">{tf("allEvents")}</option>
-                    {events.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.title}
-                      </option>
-                    ))}
-                  </FilterSelect>
-                ) : null}
-                <FilterSelect
-                  variant="inline"
-                  name="period"
-                  aria-label={tf("period")}
-                  valueLabel={tf(`period_${period}`)}
-                  defaultValue={period}
-                  autoSubmit
-                >
-                  {FINANCE_PERIODS.map((p) => (
-                    <option key={p} value={p}>
-                      {tf(`period_${p}`)}
-                    </option>
-                  ))}
-                </FilterSelect>
-              </form>
-              <ButtonLink
-                href={`${base}/finances/export/orders?${qs}`}
-                variant="secondary"
-              >
-                <DownloadIcon />
-                {tf("exportOrders")}
-              </ButtonLink>
-            </>
-          }
-        />
-      );
-    }
+    case "finances":
+      // maquette « Finances » : le titre seul ; l'événement, la période et « Exporter les commandes » ouvrent la page
+      return <PageHeader title={nav("finances")} />;
     case "resale":
       return <PageHeader title={nav(section)} />;
     case "shop": {
