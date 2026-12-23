@@ -482,6 +482,10 @@ describe("commandes dans l'onglet Participants d'un événement", () => {
     expect(event.className).toContain("max-md:hidden");
     // le montant et ce qui est remboursé dessous
     expect(cells[4]!.textContent).toBe("36,00 €18,00 € remboursés");
+    // au téléphone (maquette « .m-orders »), le montant seul en haut à droite
+    expect(
+      within(cells[4]!).getByText("18,00 € remboursés").className,
+    ).toContain("max-md:hidden");
   });
 
   it("actions groupées : renvoyer les billets des commandes choisies ; « Rembourser » pour une seule commande", async () => {

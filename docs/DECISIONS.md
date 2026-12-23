@@ -618,9 +618,10 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   la recherche de 240 px et des listes qui disent leur valeur (« Tous les statuts ») ; les colonnes de la maquette (la
   commande et sa date, l'acheteur et l'événement, billets, montant, canal en texte, statut en badges A), « Offert » et
   « Gratuit » au montant ; « 1 à 8 sur 362 » et deux boutons de page à pictogramme ; une demande de remboursement en
-  avis gris. Au téléphone, le nom, « référence, date », puis le statut. Écarts : les cases à cocher du renvoi groupé
-  restent à la place du menu « ··· » de chaque ligne (ses actions sont dans la fiche) ; la colonne triée (la commande,
-  par date) est marquée comme dans tout tableau ; les listes restent au téléphone ; une seule page, pas de boutons.
+  avis gris. Au téléphone, le nom et le montant à droite, « référence, date », puis le statut. Écarts : les cases à
+  cocher du renvoi groupé restent à la place du menu « ··· » de chaque ligne (ses actions sont dans la fiche) ; la
+  colonne triée (la commande, par date) est marquée comme dans tout tableau ; les listes restent au téléphone ; une
+  seule page, pas de boutons.
 - **Liste vide et personnes bloquées** : sans aucune commande (ni recherche ni filtre), l'état vide de la maquette seul
   (« Aucune commande pour l'instant », « Copier le lien » de la billetterie, ou de l'événement dans son onglet
   Participants), sans nombre sous le titre ; une recherche sans résultat le dit (« Aucune commande ne correspond »).

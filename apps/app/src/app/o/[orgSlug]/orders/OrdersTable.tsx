@@ -35,8 +35,8 @@ export interface OrderRow {
  * Commandes (nouvelle charte, maquette UIUX/appli-charte, « Commandes ») : la commande et sa date, l'acheteur et
  * l'événement, les billets, le montant (et ce qui est remboursé), le canal, le statut en badges A ; les cases à cocher
  * ouvrent la barre des actions groupées. Commandes Evoly et billets des réseaux dans un seul tableau, filtré par le
- * canal ; une commande Evoly ouvre sa fiche. Au téléphone (maquette « Commandes », cadre du téléphone) : le nom, puis
- * « référence, date », puis le statut ; ni montant ni canal.
+ * canal ; une commande Evoly ouvre sa fiche. Au téléphone (maquette « Commandes », cadre du téléphone, « .m-orders ») :
+ * le nom et, en haut à droite, le montant seul ; « référence, date » dessous, puis le statut ; ni billets ni canal.
  */
 export function OrdersTable({
   rows,
@@ -111,13 +111,14 @@ export function OrdersTable({
       header: t("tableTotal"),
       sortable: true,
       align: "right",
-      mobile: "hidden",
+      mobile: "titleEnd",
       sortValue: (o) => o.totalMinor,
       cell: (o) => (
         <>
           <span className="block whitespace-nowrap">{o.total}</span>
+          {/* au téléphone, le montant seul (maquette) ; le remboursement se lit sur la fiche */}
           {o.refunded ? (
-            <span className="block whitespace-nowrap text-ink-soft">
+            <span className="block whitespace-nowrap text-ink-soft max-md:hidden">
               {o.refunded}
             </span>
           ) : null}
@@ -134,7 +135,7 @@ export function OrdersTable({
     {
       key: "status",
       header: t("tableStatus"),
-      mobile: "meta",
+      mobile: "badge",
       sortValue: (o) => o.statusLabel,
       cell: (o) => (
         <span className="inline-flex flex-wrap gap-1.5">
