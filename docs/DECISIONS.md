@@ -615,6 +615,9 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   prennent la forme de ceux d'un champ. Le bouton d'envoi commun des formulaires (`SubmitButton`) reste inactif tant
   que la page n'est pas active, dans tous les formulaires : un clic plus tôt enverrait le formulaire natif, bloqué par
   la CSP, et se perdrait.
+- **Diffusion d'un événement** (sans maquette) : textes à 14 px, codes à coller à 14 px dans un bloc aux coins de la
+  charte, « Retirer » un site autorisé inactif tant que la page n'est pas active. Le sous-domaine de l'événement
+  (`EventAppearance`) reste au lot de la personnalisation.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

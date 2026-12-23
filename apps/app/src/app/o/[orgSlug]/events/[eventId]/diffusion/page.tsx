@@ -57,7 +57,7 @@ export default async function DiffusionPage({
         </span>
         <CopyButton value={saleUrl} label={tn("copyLink")} size="md" />
       </div>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-sm text-ink-muted">
         {t("visitsLine", { views: visits.views })}
         {visits.conversionPct !== null
           ? `, ${ov("conversion", { pct: visits.conversionPct })}`
@@ -80,7 +80,7 @@ export default async function DiffusionPage({
   const site = (
     <div className="pt-6 pb-1">
       <SectionTitle title={t("siteTitle")} />
-      <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
     </div>
   );
   if (!hasFeature(ctx.features, "EMBED_WIDGET")) {
@@ -104,7 +104,7 @@ export default async function DiffusionPage({
   const button = `${script}\n<a href="${saleUrl}" data-evoly-button>${t("bookLabel")}</a>`;
   const module = `${script}\n<div data-evoly-module="${event.id}"></div>`;
   const pre =
-    "overflow-x-auto rounded-[8px] bg-surface-soft px-3 py-2.5 text-[12.5px] leading-[1.5] text-ink-body";
+    "overflow-x-auto rounded-[var(--r-md)] bg-surface-soft px-3 py-2.5 text-sm leading-[1.5] text-ink-body";
   return (
     <div>
       {share}
@@ -131,7 +131,7 @@ export default async function DiffusionPage({
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-ink-muted">{t("noSites")}</p>
+          <p className="text-sm text-ink-muted">{t("noSites")}</p>
         )}
         {manage ? <AddOriginForm orgSlug={orgSlug} eventId={eventId} /> : null}
       </SettingsRow>

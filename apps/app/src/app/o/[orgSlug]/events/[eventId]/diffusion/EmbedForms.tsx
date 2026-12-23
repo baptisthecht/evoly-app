@@ -10,6 +10,7 @@ import {
 } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
+import { useHydrated } from "@/components/useHydrated";
 import { addEmbedOriginAction, removeEmbedOriginAction } from "../../actions";
 
 /** Ajout d'un site autorisé (section 9.26). */
@@ -51,6 +52,7 @@ export function AddOriginForm({
         <SubmitButton
           pending={pending}
           variant="secondary"
+          size="md"
           className="shrink-0"
         >
           {t("add")}
@@ -81,13 +83,19 @@ export function RemoveOrigin({
   origin: string;
   label: string;
 }) {
+  const hydrated = useHydrated();
   const [, action, pending] = useActionState(
     removeEmbedOriginAction.bind(null, orgSlug, eventId, origin),
     null,
   );
   return (
     <form action={action} className="contents">
-      <Button type="submit" size="sm" variant="ghost" disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="ghost"
+        disabled={pending || !hydrated}
+      >
         {label}
       </Button>
     </form>
