@@ -623,6 +623,8 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   classement de l'organisation avec les cellules des tableaux de la maquette ; l'état vide a sa tuile (les personnes).
   À côté d'un champ de 42 px, le bouton d'envoi fait aussi 42 px (« Associer la réduction », et « Ajouter » un site
   dans la Diffusion).
+- **Tables d'un événement** (sans maquette) : une rangée de réglages par tarif, comme avant ; « Consommations
+  comprises » prend l'intitulé d'un champ, et l'état vide sa tuile (les personnes).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

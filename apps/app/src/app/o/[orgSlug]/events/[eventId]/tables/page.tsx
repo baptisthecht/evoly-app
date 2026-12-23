@@ -45,9 +45,11 @@ export default async function TablesPage({
   const manage = can(ctx.membership, "TICKETS_MANAGE") && !ctx.readOnly;
   return (
     <div className="grid gap-2">
-      <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
       {types.length === 0 ? (
-        <EmptyState title={t("emptyTitle")}>{t("emptyBody")}</EmptyState>
+        <EmptyState title={t("emptyTitle")} icon="i-users">
+          {t("emptyBody")}
+        </EmptyState>
       ) : null}
       {/* refonte A3 (maquette « Réglages de l'événement ») : une rangée par tarif, son nom et son prix à gauche */}
       <div>
@@ -72,7 +74,7 @@ export default async function TablesPage({
                 options={options}
               />
             ) : (
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-sm text-ink-muted">
                 {tc("labelColon", { label: t("groupSize") })} {tt.groupSize}
               </p>
             )}

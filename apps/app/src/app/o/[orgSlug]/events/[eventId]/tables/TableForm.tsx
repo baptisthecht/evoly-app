@@ -33,9 +33,9 @@ export function TableForm({
   // refonte A3 (maquette « Réglages de l'événement ») : champs de 40 px, le nombre sur une demi-largeur (« .two »),
   // le bouton à sa taille
   return (
-    <form {...formProps} className="grid gap-3.5" noValidate>
+    <form {...formProps} className="grid gap-4" noValidate>
       <FormError state={state} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
         <Field
           label={t("groupSize")}
           htmlFor={`${p}-size`}
@@ -63,7 +63,7 @@ export function TableForm({
       </Field>
       {options.length ? (
         <fieldset className="grid gap-2">
-          <legend className="mb-1.5 text-[length:var(--label-size)] [font-weight:var(--label-weight)]">
+          <legend className="mb-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
             {t("included")}
           </legend>
           {options.map((o) => (
@@ -93,7 +93,7 @@ export function TableForm({
           </p>
         </fieldset>
       ) : (
-        <p className="text-[13px] text-ink-muted">{t("noOptions")}</p>
+        <p className="text-sm text-ink-muted">{t("noOptions")}</p>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton pending={pending}>{t("save")}</SubmitButton>
