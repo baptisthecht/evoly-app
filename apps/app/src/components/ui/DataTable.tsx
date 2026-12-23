@@ -233,17 +233,20 @@ export function DataTable<T>({
     metaEnd: "order-4",
     hidden: "max-md:hidden",
   } as const;
-  // en lignes (maquette « Sur téléphone », « .ocard ») : le nom et le montant, puis le détail et la pastille, puis la
-  // référence et la date, en 13 px gris ; les autres colonnes restent sur ordinateur
+  // en lignes (nouvelle charte, maquette « Commandes » au téléphone, « .m-orders ») : à gauche le nom (15 px, 500), le
+  // détail (14 px, gris), la pastille puis la référence ; à droite, en haut, le montant. Les cellules de gauche passent à
+  // la ligne et celles de droite tiennent à leur contenu : une cellule ne recouvre jamais sa voisine (une deuxième
+  // pastille élargissait la colonne de droite et le montant recouvrait le lien du nom)
+  const LEFT =
+    "max-md:col-start-1 max-md:whitespace-normal max-md:[overflow-wrap:anywhere]";
+  const RIGHT = "max-md:col-start-2 max-md:justify-self-end max-md:text-right";
   const LINES = {
-    title: "max-md:col-start-1 max-md:row-start-1 max-md:font-semibold",
-    titleEnd: "max-md:col-start-2 max-md:row-start-1 max-md:text-right",
-    subtitle:
-      "max-md:col-start-1 max-md:row-start-2 max-md:text-[13px] max-md:text-ink-muted",
-    badge: "max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end",
-    meta: "max-md:col-start-1 max-md:row-start-3 max-md:text-[13px] max-md:text-ink-muted",
-    metaEnd:
-      "max-md:col-start-2 max-md:row-start-3 max-md:text-right max-md:text-[13px] max-md:text-ink-muted",
+    title: `${LEFT} max-md:row-start-1 max-md:text-[0.9375rem] max-md:font-medium`,
+    titleEnd: `${RIGHT} max-md:row-start-1 max-md:text-[0.9375rem] max-md:font-medium`,
+    subtitle: `${LEFT} max-md:row-start-2 max-md:text-[0.875rem] max-md:text-ink-soft`,
+    badge: `${LEFT} max-md:row-start-3`,
+    meta: `${LEFT} max-md:row-start-4 max-md:text-[0.875rem] max-md:text-ink-soft`,
+    metaEnd: `${RIGHT} max-md:row-start-2 max-md:text-[0.875rem] max-md:text-ink-soft`,
     hidden: "max-md:hidden",
   } as const;
   const cellClass = (c: TableColumn<T>) =>
@@ -415,7 +418,7 @@ export function DataTable<T>({
                   onClick={(e) => open(e, row, href)}
                   className={cn(
                     mobileLines
-                      ? "group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-line py-3 data-[selected]:bg-highlight-soft"
+                      ? "group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b border-line py-3 data-[selected]:bg-highlight-soft"
                       : "group relative flex flex-wrap items-start gap-x-3 gap-y-1.5 border-b border-line py-3 data-[selected]:bg-highlight-soft",
                     "md:table-row md:border-0 md:bg-transparent md:p-0 md:transition-colors md:duration-[var(--motion-base)] md:hover:bg-[var(--row-hover)] md:data-[selected]:bg-highlight-soft",
                     (href || onRowClick) && "cursor-pointer",
