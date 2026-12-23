@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { createPromoAction, promoCommandAction } from "../../actions";
 import { PlusIcon } from "@/components/ui/icons";
+import { useHydrated } from "@/components/useHydrated";
 
 export function PromoForm({
   orgSlug,
@@ -22,6 +23,7 @@ export function PromoForm({
   ticketTypes: Array<{ id: string; name: string; codeOnly: boolean }>;
   currencySymbol: string;
 }) {
+  const hydrated = useHydrated();
   const t = useTranslations("promo");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -106,16 +108,16 @@ export function PromoForm({
                 />
               </Field>
             ) : (
-              <p className="self-end pb-3 text-[13px] text-ink-muted">
+              <p className="self-end pb-3 text-sm text-ink-muted">
                 {t("freeHint")}
               </p>
             )}
           </div>
           <fieldset className="grid gap-2">
-            <legend className="mb-1 font-label text-[0.8rem] font-bold">
+            <legend className="mb-2 font-[family-name:var(--label-family)] text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink">
               {t("ticketTypes")}
             </legend>
-            <p className="-mt-1 text-[12.5px] text-ink-muted">
+            <p className="text-[length:var(--hint-size)] text-ink-muted">
               {t("ticketTypesHint")}
             </p>
             {ticketTypes.map((tt) => (
@@ -133,7 +135,7 @@ export function PromoForm({
               </label>
             ))}
           </fieldset>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
             <Field
               label={t("maxUses")}
               htmlFor="promo-max"
@@ -213,7 +215,7 @@ export function PromoForm({
               type="submit"
               form="promo-form"
               variant="primary"
-              disabled={pending}
+              disabled={pending || !hydrated}
               aria-busy={pending}
             >
               {t("create")}
@@ -238,6 +240,7 @@ export function PromoCommand({
   command: "activate" | "deactivate" | "delete";
   label: string;
 }) {
+  const hydrated = useHydrated();
   const [state, action, pending] = useActionState(
     promoCommandAction.bind(null, orgSlug, eventId, promoId, command),
     null,
@@ -249,7 +252,7 @@ export function PromoCommand({
         size="sm"
         variant={command === "delete" ? "ghost" : "secondary"}
         className={command === "delete" ? "text-danger" : undefined}
-        disabled={pending}
+        disabled={pending || !hydrated}
       >
         {label}
       </Button>

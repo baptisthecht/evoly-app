@@ -37,7 +37,7 @@ export function PromoTable({
       sortable: true,
       mobile: "title",
       cell: (p) => (
-        <span className="font-mono text-[0.95rem] font-semibold tracking-wide">
+        <span className="font-medium whitespace-nowrap tabular-nums">
           {p.code}
         </span>
       ),

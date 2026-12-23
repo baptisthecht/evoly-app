@@ -58,8 +58,8 @@ export default async function PromoPage({
           currencySymbol={symbol}
         />
       ) : null}
-      <div className="grid gap-3.5">
-        <p className="max-w-[720px] text-[13px] text-ink-muted">{t("intro")}</p>
+      <div className="grid gap-6">
+        <p className="max-w-[720px] text-sm text-ink-muted">{t("intro")}</p>
         <PromoTable
           orgSlug={orgSlug}
           eventId={eventId}

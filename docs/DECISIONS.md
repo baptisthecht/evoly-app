@@ -548,6 +548,10 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   La dernière rangée visible d'un onglet n'a pas de filet dessous : les autres rangées sont masquées, pas retirées,
   pour l'enregistrement automatique. Le tableau des codes de prévente prend les mesures des tableaux de la maquette,
   et le code la forme du numéro de commande.
+- **Codes promo d'un événement** (sans maquette) : 24 px entre l'introduction et le tableau. Le code prend la forme du
+  numéro de commande, au lieu de la police à chasse fixe. Dans la fenêtre, « Tarifs concernés » a l'intitulé et l'aide
+  d'un champ, et les champs suivent les écarts de la charte (16 px, 24 px entre deux colonnes). Les boutons d'envoi
+  restent inactifs tant que la page n'est pas active.
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
