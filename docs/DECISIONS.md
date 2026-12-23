@@ -316,6 +316,17 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
 - Quand la hauteur manque (zone sous l'en-tête de moins de 43 rem), le viseur cède sa place au résultat après un scan,
   comme dans la maquette, mais sa vidéo ne quitte jamais la page (viseur transparent et inerte) : Safari peut figer une
   vidéo masquée, et le scanner doit repartir aussitôt.
+- **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et
+  rôle), sans barre latérale ; les liens « Back-office » des pages disparaissent. Chaque page pose l'en-tête avec sa
+  propre session : posé par la disposition commune, il ne paraîtrait qu'au rechargement après la double
+  authentification. Prospection, Frais de service et Base de données ne s'affichent qu'aux administrateurs, qui seuls
+  y ont accès ; au téléphone, les rubriques tiennent sur une ligne qui défile.
+- La rubrique « Organisations » de la maquette n'avait pas de page : la liste des organisations est faite avec le
+  tableau de l'application (tri, recherche, carte au téléphone), les plus récentes d'abord, sans les supprimées.
+- Écarts venus des données : les initiales gardent leurs accents (« ÉM » pour Élise Morel, la maquette écrit « EM ») et
+  suivent la règle des initiales de l'application (« PN » pour Kot à projet Namur, la maquette montre « KP ») ; sur la
+  couleur d'une organisation, ses initiales sont à l'encre ou en blanc selon ce qui se lit le mieux (la maquette les
+  met toujours en blanc, sur des couleurs foncées).
 
 ## 22 décembre 2026 : les e-mails dans la nouvelle charte
 

@@ -14,6 +14,7 @@ import {
   suspendAction,
   supportViewAction,
 } from "../../actions";
+import { AdminShell } from "../../AdminShell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -66,14 +67,8 @@ export default async function OrganizationSheetPage({
   // nouveau modèle : une seule formule, gratuite, ou l'offre Partenaire attribuée par Evoly (RG-FEE-04)
   const partner = effectivePlan(sub, new Date()) === "partner";
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
-      <div className="mx-auto grid min-w-0 max-w-6xl gap-5">
-        <Link
-          href="/admin"
-          className="text-sm font-semibold underline underline-offset-4"
-        >
-          ← Back-office
-        </Link>
+    <AdminShell staff={st} current="organisations">
+      <div className="grid min-w-0 max-w-6xl gap-5">
         <header className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-3xl tracking-[-0.04em]">
             {org.name}
@@ -367,6 +362,6 @@ export default async function OrganizationSheetPage({
           </div>
         </section>
       </div>
-    </main>
+    </AdminShell>
   );
 }

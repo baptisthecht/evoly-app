@@ -1219,6 +1219,11 @@ Billet valide : retour automatique au scan après 1,5 seconde. Les autres résul
 ### 9.24 Back-office Evoly (P1)
 
 - Accès réservé aux comptes `platformRole` SUPPORT ou ADMIN, avec double authentification obligatoire.
+- En-tête commun, sans barre latérale : tableau de bord, organisations, acquisition ; prospection, frais de service et
+  base de données pour les administrateurs (23 décembre 2026).
+- Liste des organisations (`/admin/organisations`) : les plus récentes d'abord, sans les supprimées, avec leur statut,
+  leur offre, leur compte Mollie, leurs événements et leurs ventes des 30 derniers jours ; triable, filtrable par nom ou
+  adresse ; chaque ligne ouvre la fiche.
 - Recherche : organisations, utilisateurs, événements, commandes, billets, annonces de revente.
 - Fiche organisation : offre (formule gratuite ou Partenaire), compte Mollie, événements, volumes et frais de service, remboursements, litiges, journal d'audit.
 - Actions (ADMIN) : suspendre ou réactiver une organisation, attribuer l'offre Partenaire ou rendre la formule gratuite, renvoyer des e-mails, traiter une revente en échec, activer une fonctionnalité (`FeatureFlag`). Depuis le nouveau modèle, plus d'essai à prolonger ni de page des offres commerciales (23 décembre 2026).

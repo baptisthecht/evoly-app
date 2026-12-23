@@ -16,6 +16,7 @@ import {
 } from "./actions";
 import { RepliesImport } from "./RepliesImport";
 import { UploadForm } from "./UploadForm";
+import { AdminShell } from "../AdminShell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default async function ProspectionPage({
 }: {
   searchParams: Promise<{ lot?: string; info?: string }>;
 }) {
-  await requireStaff("ADMIN");
+  const st = await requireStaff("ADMIN");
   const { lot: choisi, info } = await searchParams;
   const [o, suivi] = await Promise.all([
     prospectionOverview(),
@@ -67,8 +68,8 @@ export default async function ProspectionPage({
   const lot = choisi ?? o.lots[0]?.lot;
   const emails = lot ? await lotEmails(lot) : [];
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
-      <div className="mx-auto grid min-w-0 max-w-4xl gap-6">
+    <AdminShell staff={st} current="prospection">
+      <div className="grid min-w-0 max-w-4xl gap-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl tracking-[-0.04em]">
             Prospection
@@ -76,7 +77,6 @@ export default async function ProspectionPage({
           <nav className="flex gap-4 text-sm underline underline-offset-4">
             <Link href="/admin/prospection/boites">Boîtes d&apos;envoi</Link>
             <Link href="/admin/prospection/prospects">Prospects</Link>
-            <Link href="/admin">Back-office</Link>
           </nav>
         </header>
         {suivi.aRelancer ? (
@@ -279,6 +279,6 @@ export default async function ProspectionPage({
           </p>
         )}
       </div>
-    </main>
+    </AdminShell>
   );
 }

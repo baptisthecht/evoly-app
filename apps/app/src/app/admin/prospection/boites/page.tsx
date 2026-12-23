@@ -11,6 +11,7 @@ import {
   testSendAction,
   toggleMailboxAction,
 } from "../actions";
+import { AdminShell } from "../../AdminShell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -148,20 +149,19 @@ export default async function BoitesPage({
 }: {
   searchParams: Promise<{ info?: string }>;
 }) {
-  await requireStaff("ADMIN");
+  const st = await requireStaff("ADMIN");
   const { info } = await searchParams;
   const boxes = await listMailboxes();
   const now = new Date();
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
-      <div className="mx-auto grid min-w-0 max-w-3xl gap-5">
+    <AdminShell staff={st} current="prospection">
+      <div className="grid min-w-0 max-w-3xl gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl tracking-[-0.04em]">
             Boîtes d&apos;envoi
           </h1>
           <nav className="flex gap-4 text-sm underline underline-offset-4">
             <Link href="/admin/prospection">Prospection</Link>
-            <Link href="/admin">Back-office</Link>
           </nav>
         </header>
         <p className="text-sm text-ink-muted">
@@ -294,6 +294,6 @@ export default async function BoitesPage({
           </form>
         </section>
       </div>
-    </main>
+    </AdminShell>
   );
 }

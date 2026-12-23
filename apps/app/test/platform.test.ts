@@ -12,6 +12,7 @@ import {
   featureEnabled,
   organizationSheet,
   platformDashboard,
+  platformOrganizations,
   reactivateOrganization,
   setFeatureFlag,
   suspendOrganization,
@@ -197,6 +198,17 @@ describe("back-office Evoly (section 9.24)", () => {
     expect((await organizationSheet(s.org.id))?.risks).toContain(
       "NEW_ORG_HIGH_PRICE",
     );
+    // tableau de bord : l'organisation signalée, avec sa couleur pour sa marque
+    await db.organizationBrand.create({
+      data: { organizationId: s.org.id, primaryColor: "#1E6BFF" },
+    });
+    expect(
+      (await platformDashboard()).risky.find((r) => r.id === s.org.id),
+    ).toMatchObject({
+      name: s.org.name,
+      color: "#1E6BFF",
+      risks: expect.arrayContaining(["NEW_ORG_HIGH_PRICE"]),
+    });
     const view = await findOrgContext(s.st.user.id, s.org.slug, {
       supportView: true,
     });
@@ -261,6 +273,78 @@ describe("back-office Evoly (section 9.24)", () => {
       orders: 2,
       grossMinor: 4000,
       serviceFeeMinor: 258,
+    });
+  });
+});
+
+describe("liste des organisations du back-office (section 9.24)", () => {
+  it("les plus récentes d'abord, sans les supprimées ; couleur, offre Partenaire, Mollie relié, événements et ventes des 30 derniers jours", async () => {
+    const a = await setup();
+    const b = await setup();
+    const gone = await setup();
+    // b est la plus récente ; gone est supprimée
+    await db.organization.update({
+      where: { id: b.org.id },
+      data: { createdAt: new Date(Date.now() + 60_000) },
+    });
+    await db.organization.update({
+      where: { id: gone.org.id },
+      data: { status: "DELETED", deletedAt: new Date() },
+    });
+    await db.organizationBrand.create({
+      data: { organizationId: a.org.id, primaryColor: "#7A1F35" },
+    });
+    await db.mollieAccount.create({
+      data: {
+        organizationId: a.org.id,
+        mollieOrganizationId: `org_${rid()}`,
+        refreshToken: "jeton-chiffre",
+        onboardingStatus: "COMPLETED",
+      },
+    });
+    await assignPlan(a.st, a.org.id, "partner", null);
+    const order = (paidAt: Date, totalMinor: number) =>
+      db.order.create({
+        data: {
+          reference: `EVO-${rid()}`,
+          organizationId: a.org.id,
+          eventId: a.event.id,
+          buyerEmail: `lea.${rid()}@exemple.be`,
+          buyerFirstName: "Léa",
+          buyerLastName: "Martin",
+          currency: "EUR",
+          subtotalMinor: totalMinor,
+          totalMinor,
+          serviceFeeMinor: 0,
+          applicationFeeMinor: 0,
+          status: "PAID",
+          paidAt,
+          feeSnapshot: {},
+          accessTokenHash: rid(),
+        },
+      });
+    await order(new Date(), 2000);
+    await order(new Date(Date.now() - 40 * 86_400_000), 5000); // hors des 30 jours
+    const list = await platformOrganizations();
+    const ids = list.map((r) => r.id);
+    expect(ids).not.toContain(gone.org.id);
+    expect(ids.indexOf(b.org.id)).toBeLessThan(ids.indexOf(a.org.id));
+    expect(list.find((r) => r.id === a.org.id)).toMatchObject({
+      name: a.org.name,
+      slug: a.org.slug,
+      status: "ACTIVE",
+      color: "#7A1F35",
+      partner: true,
+      mollieLinked: true,
+      events: 1,
+      sales30Minor: 2000,
+    });
+    expect(list.find((r) => r.id === b.org.id)).toMatchObject({
+      color: null,
+      partner: false,
+      mollieLinked: false,
+      events: 1,
+      sales30Minor: 0,
     });
   });
 });

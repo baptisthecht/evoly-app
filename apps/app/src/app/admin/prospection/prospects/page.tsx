@@ -7,6 +7,7 @@ import {
   pipelineStats,
 } from "@/server/prospection";
 import { prospectAction } from "../actions";
+import { AdminShell } from "../../AdminShell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export default async function ProspectsPage({
 }: {
   searchParams: Promise<{ q?: string; statut?: string; relancer?: string }>;
 }) {
-  await requireStaff("ADMIN");
+  const st = await requireStaff("ADMIN");
   const { q, statut, relancer } = await searchParams;
   const valide = PROSPECT_STATUTS.some(([k]) => k === statut)
     ? statut
@@ -44,8 +45,8 @@ export default async function ProspectsPage({
   ]);
   const aujourdhui = new Date();
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
-      <div className="mx-auto grid min-w-0 max-w-4xl gap-5">
+    <AdminShell staff={st} current="prospection">
+      <div className="grid min-w-0 max-w-4xl gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl tracking-[-0.04em]">
             Prospects
@@ -176,6 +177,6 @@ export default async function ProspectsPage({
           </form>
         ))}
       </div>
-    </main>
+    </AdminShell>
   );
 }

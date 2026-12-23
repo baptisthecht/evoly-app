@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/server/platform";
 import { PROSPECT_STATUTS, prospectDetail } from "@/server/prospection";
 import { prospectAction, prospectStatusAction } from "../../actions";
+import { AdminShell } from "../../../AdminShell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -39,13 +40,13 @@ export default async function ProspectPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireStaff("ADMIN");
+  const st = await requireStaff("ADMIN");
   const { id } = await params;
   const p = await prospectDetail(id);
   if (!p) notFound();
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-[var(--evoly-creme)] px-5 py-8 text-[var(--evoly-charbon)]">
-      <div className="mx-auto grid min-w-0 max-w-3xl gap-5">
+    <AdminShell staff={st} current="prospection">
+      <div className="grid min-w-0 max-w-3xl gap-5">
         <nav className="flex gap-4 text-sm underline underline-offset-4">
           <Link href="/admin/prospection/prospects">Prospects</Link>
           <Link href="/admin/prospection">Prospection</Link>
@@ -169,6 +170,6 @@ export default async function ProspectPage({
           )}
         </section>
       </div>
-    </main>
+    </AdminShell>
   );
 }

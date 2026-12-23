@@ -375,6 +375,7 @@ export async function platformDashboard(now = new Date()) {
       id: true,
       name: true,
       createdAt: true,
+      brand: { select: { primaryColor: true } },
       events: {
         select: {
           ticketTypes: {
@@ -390,6 +391,7 @@ export async function platformDashboard(now = new Date()) {
     .map((o) => ({
       id: o.id,
       name: o.name,
+      color: o.brand?.primaryColor ?? null,
       risks: riskSignals(
         {
           createdAt: o.createdAt,
@@ -415,6 +417,61 @@ export async function platformDashboard(now = new Date()) {
     refundRate: ratePercent(refunded90, paid90),
     risky,
   };
+}
+
+/**
+ * Liste des organisations du back-office (`/admin/organisations`) : les plus récentes d'abord, sans les supprimées
+ * (1 000 au plus, triées et filtrées ensuite dans la page) ; pour chacune, sa couleur, son statut, son offre, son compte
+ * Mollie, ses événements et ses ventes des 30 derniers jours.
+ */
+export async function platformOrganizations(now = new Date()) {
+  const orgs = await db.organization.findMany({
+    where: { status: { not: "DELETED" } },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: 1000,
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      status: true,
+      country: true,
+      currency: true,
+      timezone: true,
+      createdAt: true,
+      brand: { select: { primaryColor: true } },
+      mollieAccount: { select: { disconnectedAt: true } },
+      subscription: true,
+      _count: { select: { events: true } },
+    },
+  });
+  const sales = await db.order.groupBy({
+    by: ["organizationId"],
+    where: {
+      organizationId: { in: orgs.map((o) => o.id) },
+      status: { in: [...COUNTED] },
+      paidAt: { gte: new Date(now.getTime() - 30 * 86_400_000) },
+    },
+    _sum: { totalMinor: true },
+  });
+  const sold = new Map(
+    sales.map((r) => [r.organizationId, r._sum.totalMinor ?? 0]),
+  );
+  return orgs.map((o) => ({
+    id: o.id,
+    name: o.name,
+    slug: o.slug,
+    status: o.status,
+    country: o.country,
+    currency: o.currency,
+    timezone: o.timezone,
+    createdAt: o.createdAt,
+    color: o.brand?.primaryColor ?? null,
+    // relié : autorisation donnée, pas retirée (comme le tableau de bord)
+    mollieLinked: !!o.mollieAccount && !o.mollieAccount.disconnectedAt,
+    partner: effectivePlan(o.subscription, now) === "partner",
+    events: o._count.events,
+    sales30Minor: sold.get(o.id) ?? 0,
+  }));
 }
 
 // -- actions (ADMIN), toutes journalisées --
