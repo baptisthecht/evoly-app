@@ -2,17 +2,24 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@/components/ui/Button";
+import { FIELD_CONTROL_CLASS } from "@/components/ui/Field";
 import { disableAction, enableAction, regenerateAction } from "./actions";
 
-const input =
-  "h-12 rounded-xl bg-surface px-4 text-center font-mono text-lg tracking-[0.2em] shadow-[inset_0_0_0_1.5px_var(--line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]";
-const button = "h-12 rounded-full px-5 font-semibold";
+// maquette UIUX/appli-charte, « Sécurité du compte » : le champ du code (« .otp »), centré, chiffres espacés
+const input = `${FIELD_CONTROL_CLASS} text-center text-xl tracking-[0.5em] tabular-nums`;
+const label =
+  "grid gap-1.5 text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink";
+const title = "font-display text-lg leading-[1.3] font-medium";
 
 function Codes({ codes }: { codes: string[] }) {
   const t = useTranslations("twoFactor");
   return (
-    <div className="grid gap-2 rounded-md bg-warning-soft p-4" role="status">
-      <p className="font-semibold">{t("codesTitle")}</p>
+    <div
+      className="grid gap-2 rounded-[var(--r-md)] bg-warning-soft p-4"
+      role="status"
+    >
+      <p className="font-medium">{t("codesTitle")}</p>
       <p className="text-sm">{t("codesBody")}</p>
       <ul
         className="grid grid-cols-2 gap-1 font-mono text-sm"
@@ -31,26 +38,28 @@ export function EnableForm() {
   const [state, action, pending] = useActionState(enableAction, null);
   if (state?.codes) return <Codes codes={state.codes} />;
   return (
-    <form action={action} className="grid gap-3">
-      <label className="grid gap-1.5 text-sm font-semibold">
-        {t("code")}
-        <input
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={8}
-          className={input}
-        />
-      </label>
-      {state?.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {t(state.error)}
-        </p>
-      ) : null}
+    <form action={action} className="grid gap-8">
+      <div className="grid gap-1.5">
+        <label className={label}>
+          {t("code")}
+          <input
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={8}
+            className={input}
+          />
+        </label>
+        {state?.error ? (
+          <p role="alert" className="text-sm text-danger">
+            {t(state.error)}
+          </p>
+        ) : null}
+      </div>
       <button
         type="submit"
         disabled={pending}
-        className={`${button} bg-surface-inverse text-ink-inverse`}
+        className={buttonClass("primary", "lg", "w-full")}
       >
         {t("enable")}
       </button>
@@ -66,10 +75,10 @@ export function ManageForms({ staff }: { staff: boolean }) {
   );
   const [dis, disAction, disPending] = useActionState(disableAction, null);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       {regen?.codes ? <Codes codes={regen.codes} /> : null}
       <form action={regenAction} className="grid gap-3">
-        <p className="font-semibold">{t("regenerateTitle")}</p>
+        <p className={title}>{t("regenerateTitle")}</p>
         <input
           name="code"
           aria-label={t("code")}
@@ -85,14 +94,14 @@ export function ManageForms({ staff }: { staff: boolean }) {
         <button
           type="submit"
           disabled={regenPending}
-          className={`${button} shadow-[inset_0_0_0_1.5px_var(--line-strong)]`}
+          className={buttonClass("secondary", "lg", "w-full")}
         >
           {t("regenerate")}
         </button>
       </form>
       {!staff ? (
         <form action={disAction} className="grid gap-3">
-          <p className="font-semibold">{t("disableTitle")}</p>
+          <p className={title}>{t("disableTitle")}</p>
           <input
             name="code"
             aria-label={t("codeOrRecovery")}
@@ -107,7 +116,7 @@ export function ManageForms({ staff }: { staff: boolean }) {
           <button
             type="submit"
             disabled={disPending}
-            className={`${button} text-danger`}
+            className={buttonClass("secondary", "lg", "w-full text-danger")}
           >
             {t("disable")}
           </button>
@@ -137,39 +146,47 @@ export function TwoFactorPanel({
   const t = useTranslations("twoFactor");
   const [state, action, pending] = useActionState(enableAction, null);
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-8">
       {state?.codes ? <Codes codes={state.codes} /> : null}
       {enabled ? (
         <>
-          <p className="rounded-md bg-success-soft px-4 py-3 text-sm font-semibold text-success">
+          <p className="rounded-[var(--r-md)] bg-success-soft px-4 py-3 text-sm font-medium text-success">
             {status}
           </p>
           <ManageForms staff={staff} />
         </>
       ) : setup ? (
         <>
-          <p className="text-ink-muted">{t("intro")}</p>
-          <div
-            className="w-fit rounded-xl bg-blanc p-3"
-            dangerouslySetInnerHTML={{ __html: setup.qr }}
-          />
-          <p className="text-sm text-ink-muted">
-            {t("manualKey")}{" "}
-            <code
-              className="select-all break-all font-mono text-ink"
-              data-testid="totp-secret"
-            >
-              {setup.secret}
-            </code>
-          </p>
-          <form action={action} className="grid gap-3">
-            <label className="grid gap-1.5 text-sm font-semibold">
+          {/* l'encart gris de la maquette : le QR code et la clé à saisir à la main (l'introduction est sous le titre) */}
+          <div className="flex flex-wrap items-center gap-6 rounded-[var(--r-xl)] bg-surface-sunken p-6">
+            <div
+              className="size-36 shrink-0 rounded-[var(--r-md)] bg-white p-3 [&>svg]:size-full"
+              dangerouslySetInnerHTML={{ __html: setup.qr }}
+            />
+            <div className="grid min-w-48 flex-1 gap-2">
+              <p className="text-sm text-ink-muted">{t("manualKey")}</p>
+              {/* la clé par groupes de quatre, comme la maquette ; le texte reste d'un seul tenant (copie, tests) */}
+              <code
+                className="text-sm tracking-[0.04em] break-all text-ink tabular-nums select-all [font-family:var(--type-body)]"
+                data-testid="totp-secret"
+              >
+                {(setup.secret.match(/.{1,4}/g) ?? []).map((g, i) => (
+                  <span key={i} className="mr-[0.5ch] inline-block last:mr-0">
+                    {g}
+                  </span>
+                ))}
+              </code>
+            </div>
+          </div>
+          <form action={action} className="grid gap-8">
+            <label className={label}>
               {t("code")}
               <input
                 name="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={8}
+                placeholder="123 456"
                 className={input}
               />
             </label>
@@ -181,7 +198,7 @@ export function TwoFactorPanel({
             <button
               type="submit"
               disabled={pending}
-              className={`${button} bg-surface-inverse text-ink-inverse`}
+              className={buttonClass("primary", "lg", "w-full")}
             >
               {t("enable")}
             </button>

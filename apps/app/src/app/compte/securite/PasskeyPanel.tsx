@@ -34,9 +34,12 @@ export function PasskeyPanel({ keys }: { keys: PasskeyRow[] }) {
   return (
     <section
       aria-labelledby="passkeys-title"
-      className="grid gap-3 border-t border-line pt-5"
+      className="grid gap-3 border-t border-[var(--line)] pt-8"
     >
-      <h2 id="passkeys-title" className="font-semibold">
+      <h2
+        id="passkeys-title"
+        className="font-display text-lg leading-[1.3] font-medium"
+      >
         {t("title")}
       </h2>
       <p className="text-sm text-ink-muted">{t("intro")}</p>
@@ -45,7 +48,7 @@ export function PasskeyPanel({ keys }: { keys: PasskeyRow[] }) {
           ref={status}
           role="status"
           tabIndex={-1}
-          className="rounded-md bg-success-soft px-4 py-3 text-sm font-semibold text-success outline-none"
+          className="rounded-[var(--r-md)] bg-success-soft px-4 py-3 text-sm font-medium text-success outline-none"
         >
           {t("removed")}
         </p>
@@ -94,7 +97,7 @@ function PasskeyItem({
   return (
     <li className="flex items-center justify-between gap-3 py-3">
       <div className="grid min-w-0 gap-0.5">
-        <p className="font-semibold [overflow-wrap:anywhere]">{device}</p>
+        <p className="font-medium [overflow-wrap:anywhere]">{device}</p>
         {item.added ? (
           <p className="text-sm text-ink-muted">
             {t("added", { date: item.added })}

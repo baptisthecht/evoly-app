@@ -3,6 +3,7 @@
 import { makeConsent } from "@evoly/core";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { buttonClass } from "@/components/ui/Button";
 import { readConsent, saveConsent } from "./cookies";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://evoly.me";
@@ -35,58 +36,72 @@ export function ConsentBanner() {
     saveConsent(makeConsent(a, d));
     setOpen(false);
   };
-  const button =
-    "min-h-11 rounded-full px-5 text-sm font-semibold ring-1 ring-line-strong bg-surface-raised text-ink";
+  // trois boutons au même rang, la taille M de la charte ; au téléphone, empilés en pleine largeur, en taille L
+  const button = buttonClass(
+    "secondary",
+    "md",
+    "max-[30rem]:min-h-[var(--h-l)] max-[30rem]:text-base",
+  );
+  const choice = (
+    id: "analytics" | "ads" | null,
+    checked: boolean,
+    titleKey: "necessary" | "analytics" | "ads",
+    hintKey: "necessaryHint" | "analyticsHint" | "adsHint",
+  ) => (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={!id}
+        onChange={(e) =>
+          id === "analytics"
+            ? setAnalytics(e.target.checked)
+            : id === "ads"
+              ? setAds(e.target.checked)
+              : undefined
+        }
+        className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+      />
+      <span>
+        <b className="block font-medium">{t(titleKey)}</b>
+        <small className="mt-0.5 block text-sm text-ink-muted">
+          {t(hintKey)}
+        </small>
+      </span>
+    </label>
+  );
   return (
+    // la fenêtre du design system, posée en bas sans voile, aux marges de la page (comme le bandeau du site,
+    // apps/web/sources/styles/suivi.css) : la page reste lisible et se parcourt
     <section
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto grid max-w-xl gap-3 rounded-[var(--r-card)] bg-surface p-5 shadow-lg ring-1 ring-line sm:inset-x-6"
-      style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
+      className="fixed inset-x-0 bottom-[calc(var(--ck-marge)+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[calc(100dvh-2*var(--ck-marge))] w-[min(100%-2*var(--ck-marge),40rem)] overflow-y-auto overscroll-contain evoly-corner rounded-[var(--r-xl)] bg-surface-raised p-6 shadow-[var(--dialog-edge),var(--shadow-float)] [--ck-marge:1.25rem] min-[30rem]:p-8 min-[45em]:[--ck-marge:2.5rem]"
     >
-      <h2 id="consent-title" className="font-display text-lg">
+      <h2
+        id="consent-title"
+        className="font-display text-lg leading-[1.3] font-medium"
+      >
         {t("title")}
       </h2>
-      <p className="text-sm text-ink-muted">
+      <p className="mt-2 text-ink-muted">
         {t("body")}{" "}
-        <a href={`${SITE}/cookies`} className="underline">
+        <a
+          href={`${SITE}/cookies`}
+          className="underline underline-offset-[0.2em]"
+        >
           {t("policy")}
         </a>
       </p>
       {custom ? (
-        <div className="grid gap-2 text-sm">
-          <label className="flex items-start gap-2">
-            <input type="checkbox" checked disabled className="mt-1" />
-            <span>
-              <strong>{t("necessary")}</strong> · {t("necessaryHint")}
-            </span>
-          </label>
-          <label className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              checked={analytics}
-              onChange={(e) => setAnalytics(e.target.checked)}
-              className="mt-1"
-            />
-            <span>
-              <strong>{t("analytics")}</strong> · {t("analyticsHint")}
-            </span>
-          </label>
-          <label className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              checked={ads}
-              onChange={(e) => setAds(e.target.checked)}
-              className="mt-1"
-            />
-            <span>
-              <strong>{t("ads")}</strong> · {t("adsHint")}
-            </span>
-          </label>
+        <div className="mt-6 grid gap-4">
+          {choice(null, true, "necessary", "necessaryHint")}
+          {choice("analytics", analytics, "analytics", "analyticsHint")}
+          {choice("ads", ads, "ads", "adsHint")}
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap justify-end gap-3 max-[30rem]:flex-col max-[30rem]:items-stretch">
         <button
           type="button"
           className={button}

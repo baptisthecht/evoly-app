@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import QRCode from "qrcode";
 import { formatDate, toLocale } from "@evoly/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Logo } from "@/components/Brand";
 import { db } from "@/lib/db";
 import { listPasskeys } from "@/server/passkeys/passkeys";
 import { requireUser } from "@/server/session";
@@ -47,30 +45,26 @@ export default async function SecurityPage() {
       ? formatDate(key.createdAt, user.timezone ?? "Europe/Brussels", locale)
       : null,
   }));
+  // maquette UIUX/appli-charte, « Sécurité du compte » : le cadre du compte vient de la mise en page
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
-      <div className="grid w-full max-w-md gap-5 rounded-[var(--r-panel)] bg-surface-raised p-6 shadow-md ring-1 ring-line">
-        <Logo className="h-8 w-auto" />
-        <Link href="/" className="text-sm font-semibold text-ink-muted">
-          ← {t("back")}
-        </Link>
-        <h1 className="font-display text-2xl tracking-[-0.03em]">
-          {t("title")}
-        </h1>
-        <TwoFactorPanel
-          enabled={user.twoFactorEnabled}
-          staff={user.platformRole !== "NONE"}
-          setup={setup && qr ? { qr, secret: setup.secret } : null}
-          status={
-            user.twoFactorEnabled
-              ? t("enabled", {
-                  count: await remainingRecoveryCodes(session.user.id),
-                })
-              : ""
-          }
-        />
-        <PasskeyPanel keys={passkeys} />
-      </div>
-    </main>
+    <div className="grid gap-8">
+      <header className="grid gap-2">
+        <h1 className="page-title">{t("title")}</h1>
+        {setup && qr ? <p className="text-ink-muted">{t("intro")}</p> : null}
+      </header>
+      <TwoFactorPanel
+        enabled={user.twoFactorEnabled}
+        staff={user.platformRole !== "NONE"}
+        setup={setup && qr ? { qr, secret: setup.secret } : null}
+        status={
+          user.twoFactorEnabled
+            ? t("enabled", {
+                count: await remainingRecoveryCodes(session.user.id),
+              })
+            : ""
+        }
+      />
+      <PasskeyPanel keys={passkeys} />
+    </div>
   );
 }

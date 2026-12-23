@@ -310,6 +310,11 @@ Maquette de l'application validée le 22 décembre (« Connexion », panneau A, 
 - La création de l'organisation et l'invitation, sans maquette, prennent le cadre de « Sécurité du compte » (le logo au
   milieu en haut, une colonne de 32 rem), voisin de l'inscription ; la langue reste en haut à droite. Les étapes de la
   création deviennent trois traits fins, l'encart de l'encaissement un encart gris de la charte.
+- Sécurité du compte : la maquette, avec la clé par groupes de quatre (le texte copié reste d'un seul tenant). Ce qui
+  n'y est pas dessiné (codes de secours, nouveaux codes, désactivation, clés d'accès) reprend ses formes : un titre de
+  bloc, le champ du code, un bouton pleine largeur, le gris pour les actions secondaires ; les clés d'accès sous un filet.
+- Bandeau des cookies, sans maquette dans l'application : celui du nouveau site (la fenêtre du design system posée en
+  bas sans voile, aux marges de la page, trois boutons au même rang, empilés en pleine largeur au téléphone).
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
