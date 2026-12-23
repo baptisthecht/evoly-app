@@ -30,7 +30,7 @@ export function ResaleTable({ rows }: { rows: ResaleRow[] }) {
       mobile: "title",
       cell: (r) => (
         <span className="grid min-w-0">
-          <span className="font-mono font-semibold tracking-wide">
+          <span className="font-medium whitespace-nowrap tabular-nums">
             {r.code}
           </span>
           <span className="truncate text-sm text-ink-muted">{r.type}</span>
@@ -53,9 +53,9 @@ export function ResaleTable({ rows }: { rows: ResaleRow[] }) {
       sortValue: (r) => r.priceMinor,
       cell: (r) =>
         r.price ? (
-          <span className="font-semibold">{r.price}</span>
+          <span className="tabular-nums">{r.price}</span>
         ) : (
-          <Badge tone="lilas">{t("transfer")}</Badge>
+          <Badge tone="neutral">{t("transfer")}</Badge>
         ),
     },
     {

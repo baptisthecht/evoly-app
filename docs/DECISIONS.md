@@ -456,6 +456,10 @@ validé ». Le tableau commun, l'en-tête des pages et les composants restent ce
   tableau et 48 px entre elles. Les déclinaisons du stock prennent la forme des tableaux de la charte : en-têtes de
   40 px, un filet sous chaque rangée. Le texte de remplacement d'une image passe dans le champ du socle, en 34 px.
   Les boutons d'envoi restent inactifs tant que la page n'est pas active.
+- **Revente** (sans maquette) : les chiffres, puis 48 px plus bas les dernières annonces, comme l'écran Marketing.
+  Le code du billet prend la forme du numéro de commande de la maquette (Stack Sans Text, graisse 500, chiffres
+  alignés) au lieu de la police à chasse fixe ; le prix est en graisse normale, comme les colonnes de chiffres. La
+  pastille « Transfert gratuit » passe au ton neutre, sans l'ancien nom « lilas ».
 
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 

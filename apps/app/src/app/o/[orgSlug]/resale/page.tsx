@@ -48,7 +48,7 @@ export default async function OrganizationResalePage({
     formatMoney(v, ctx.organization.currency, locale, { trimZeroCents: true });
   return (
     // refonte A3 : les chiffres comme ceux de l'accueil (filets verticaux), les dernières annonces, puis les événements
-    <div className="grid gap-6">
+    <div className="grid gap-12">
       <StatRow label={t("recent")}>
         {[
           { label: t("statActive"), value: String(totals.open) },
@@ -98,7 +98,7 @@ export default async function OrganizationResalePage({
 
       {/* réglages de revente par événement : un raccourci discret, replié (le chevron dessiné de la barre latérale) */}
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -112,7 +112,7 @@ export default async function OrganizationResalePage({
           {t("byEventShortcut")}
         </summary>
         {events.length === 0 ? (
-          <p className="pt-3 text-[13px] text-ink-muted">{t("noEventsBody")}</p>
+          <p className="pt-3 text-sm text-ink-muted">{t("noEventsBody")}</p>
         ) : null}
         <ul role="list" className="pt-2">
           {events.map((e) => (
@@ -127,7 +127,7 @@ export default async function OrganizationResalePage({
                     {e.resaleEnabled ? t("on") : t("off")}
                   </Badge>
                 </div>
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-sm text-ink-muted">
                   {formatDateTime(e.startsAt, e.timezone, locale, "short")} ·{" "}
                   {t("eventCounts", { open: e.open, sold: e.sold })}
                 </p>
