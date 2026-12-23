@@ -49,7 +49,7 @@ test("revente : transfert gratuit de bout en bout, section publique, retrait d'a
   });
   const b = await buyer.newPage();
   await b.goto(publicUrl);
-  await expect(b.locator("#billets").getByText("Complet")).toBeVisible();
+  await expect(b.locator("#billets").getByText("Épuisé")).toBeVisible();
   await expect(
     b.getByRole("heading", { name: "Places en revente" }),
   ).toBeVisible();

@@ -817,7 +817,7 @@ Paramètres
 - RG-EVT-01 : sauvegarde automatique toutes les secondes d'inactivité, avec indicateur « Enregistré ». Reprise à l'étape en cours.
 - RG-EVT-02 : publication impossible sans au moins un tarif actif, ni tant qu'un détail laissé à plus tard à la création rapide reste à donner (RG-ONB-06). Mollie n'est pas demandé pour publier : les tarifs payants restent « bientôt en vente » jusque-là (RG-ONB-03).
 - RG-EVT-03 : un brouillon n'est jamais accessible publiquement (page 404).
-- RG-EVT-04 : événement complet (plus aucun billet disponible) : la page affiche « Complet » et met en avant la section Revente si elle contient des places.
+- RG-EVT-04 : événement complet (plus aucun billet disponible) : la page affiche « Épuisé » et met en avant la section Revente si elle contient des places.
 - RG-EVT-05 : changement de date, d'heure ou de lieu d'un événement publié : e-mail automatique aux acheteurs, avec l'ancienne et la nouvelle valeur, et possibilité de demander un remboursement pendant 14 jours ⚠ (motif `EVENT_CHANGED`, à partir de `Event.lastMajorChangeAt`).
 - RG-EVT-06 : fin de l'événement (`endsAt`, ou `startsAt` + 6 heures à défaut) : passage automatique en `ENDED`.
 - RG-EVT-07 : duplication : copie des textes, du lieu, des tarifs, des paliers, des questions et des réglages, sans commandes, en brouillon, avec des dates à redéfinir.
@@ -890,29 +890,26 @@ Paramètres
 **Structure**
 
 ```
-En-tête : logo de l'organisation (Pro) ou d'Evoly, liens vers l'organisation
-Image + titre + date + lieu
+En-tête (ordinateur) : la marque de l'organisation, logo ou initiales ; au téléphone, la page commence par son haut
+Haut de page réglé dans l'Apparence (RG-BRD-04) : en-tête de couleur, bannière, plein écran ou affiche, avec le titre
 [Ordinateur : deux colonnes]         [Téléphone : une colonne]
-Colonne principale :                  Bloc Billets en haut, bouton fixe « Voir les billets »
-- Date, horaires, fuseau
-- Lieu, carte, itinéraire
-- Description
-- Compte à rebours (à moins de 30 jours)
-- FAQ (10 questions maximum)
-- Autres événements de l'organisation (3 maximum)
-- Partage (copier, WhatsApp, Messenger, X, e-mail)
+Colonne principale :                  Titre, organisateur, date, lieu, puis le bloc Billets ;
+- Date et heures, lieu, itinéraire    barre d'achat fixe en bas de l'écran (total, bouton)
+- Sections de l'Apparence, dans leur ordre (RG-BRD-06) : description (trois lignes, puis « Lire la suite »),
+  photos, lieu, questions fréquentes (10 au plus), organisateur (caché par défaut)
+- Règle de remboursement (RG-REF-11)
 Colonne d'achat (fixe au défilement) :
 - Section Billets : tarifs, prix, disponibilité, quantités
 - Section Revente : places revendues, regroupées par tarif
-- Champ code promo
-- Total et bouton d'achat
-Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » (Free)
+- Lien « J'ai un code promo »
+- Total et bouton d'achat (texte réglable dans l'Apparence)
+Pied de page : © de l'organisation, ses réseaux, « Billetterie propulsée par Evoly » (masquable)
 ```
 
 **Règles**
 
 - RG-PUB-01 : rendu côté serveur, mis en cache quelques secondes, disponibilités et prix actualisés en direct.
-- RG-PUB-02 : disponibilité affichée : « Plus que N » sous un seuil (10 % ou 20 places), « Complet » à zéro.
+- RG-PUB-02 : disponibilité affichée : « Plus que N » sous un seuil (10 % ou 20 places), « Épuisé » à zéro.
 - RG-PUB-03 : les prix affichés sont les prix finaux (RG-LEG-01), sans ligne de frais.
 - RG-PUB-04 : la section Revente regroupe les annonces actives par tarif (« Fosse : 2 places à 24 € »), triées par prix puis par ancienneté. Elle est masquée si elle est vide ou désactivée.
 - RG-PUB-05 : événement annulé : page dédiée expliquant l'annulation et le remboursement. Événement terminé : page d'archive avec les événements à venir de l'organisation.

@@ -35,7 +35,7 @@ export function WaitlistJoin({
     return (
       <button
         type="button"
-        className="font-semibold underline underline-offset-4"
+        className="inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-[0.28em]"
         onClick={() => setOpen(true)}
       >
         {t("waitlistJoin")}

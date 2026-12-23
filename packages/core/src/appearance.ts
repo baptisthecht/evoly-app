@@ -148,9 +148,12 @@ export interface PageSection {
   key: PageSectionKey;
   visible: boolean;
 }
-/** Par défaut, tout ce que la page a, dans l'ordre de la maquette. */
+/**
+ * Par défaut, dans l'ordre de la maquette, tout ce que la page a sauf l'organisateur : son nom est déjà sous le titre
+ * (« 4 sur 5 » dans l'Apparence).
+ */
 export const DEFAULT_SECTIONS: readonly PageSection[] = PAGE_SECTIONS.map(
-  (key) => ({ key, visible: true }),
+  (key) => ({ key, visible: key !== "organizer" }),
 );
 
 /** Derrière la page : rien, ou la photo de l'événement, floutée. */
@@ -293,7 +296,7 @@ export function sniffFont(bytes: Uint8Array): FontFormat | null {
 
 /**
  * Sections d'une page, contrôlées : chaque section une fois, dans l'ordre donné, les autres ajoutées à la fin
- * (visibles) ; une valeur qui n'est pas une liste de sections : null.
+ * (comme par défaut) ; une valeur qui n'est pas une liste de sections : null.
  */
 export function normalizeSections(input: unknown): PageSection[] | null {
   if (!Array.isArray(input)) return null;

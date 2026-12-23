@@ -81,9 +81,11 @@ describe("personnalisation de la billetterie (RG-BRD-04 à RG-BRD-07)", () => {
       { key: "about", visible: true },
       { key: "photos", visible: true },
       { key: "venue", visible: true },
-      { key: "organizer", visible: true },
+      { key: "organizer", visible: false },
     ]);
     expect(normalizeSections([])).toEqual(DEFAULT_SECTIONS);
+    // l'organisateur est caché par défaut : son nom est déjà sous le titre
+    expect(DEFAULT_SECTIONS.filter((s) => s.visible)).toHaveLength(4);
   });
 
   it("réglage effectif : celui de l'événement, sinon de la marque, sinon Evoly (RG-BRD-04, RG-BRD-07)", () => {

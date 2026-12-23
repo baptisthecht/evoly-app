@@ -1,62 +1,110 @@
-import { daysUntil, effectiveEnd, refundRuleOf } from "@evoly/core";
+import "./public.css";
+import { refundRuleOf, type PageSection } from "@evoly/core";
 import {
   formatDate,
+  formatEventWhen,
+  formatMoney,
   formatTime,
-  timeZoneLabel,
   type Locale,
 } from "@evoly/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
-import { OMark } from "../Brand";
+import type { ReactNode } from "react";
 import type {
   PublicEventData,
   PublicOrganization,
 } from "@/server/publicEvents";
-import { StickyTicketsButton } from "./StickyTicketsButton";
 import type { PublicSeatMap } from "@/server/seating";
-import { TicketPicker } from "./TicketPicker";
-import { RefundRuleText } from "./RefundRuleText";
 import { publicListings } from "@/server/resale";
-import { formatMoney } from "@evoly/i18n";
-import { SalesCountdown } from "./Prepublished";
 import { eventPublicUrl } from "@/server/urls";
 import { saleOptions } from "@/server/options";
 import { serviceFeeFor } from "@/server/plans";
 import { waitlistOfferView } from "@/server/waitlist";
+import { Picto } from "../ui/Picto";
+import { cn } from "../ui/cn";
+import { TicketPicker } from "./TicketPicker";
+import { ReadMore } from "./ReadMore";
+import { RefundRuleText } from "./RefundRuleText";
+import { brandSocials, SOCIAL_NAMES } from "./socials";
+import { SalesCountdown } from "./Prepublished";
+import { publicTheme, type PublicTheme } from "./publicTheme";
+import { withEventTheme } from "@/server/brand";
 
-/** Page de vente (section 9.10) : informations à gauche, billets à droite ; billets en premier sur téléphone. */
+/** Questions fréquentes d'un événement (10 au plus), telles que l'organisateur les a écrites. */
+function faqOf(value: unknown): Array<{ question: string; answer: string }> {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (f): f is { question: string; answer: string } =>
+        !!f &&
+        typeof f === "object" &&
+        typeof (f as { question?: unknown }).question === "string" &&
+        typeof (f as { answer?: unknown }).answer === "string",
+    )
+    .slice(0, 10);
+}
+
+/**
+ * Page de vente allégée (section 9.10 ; maquette de l'application, « La page de vente, allégée ») : le premier écran
+ * garde l'en-tête, le titre, l'organisateur, la date, le lieu et les billets ; plus bas, les sections choisies dans
+ * l'Apparence (RG-BRD-06), dans leur ordre. Sur ordinateur, les billets dans la colonne de droite ; en étroit, une seule
+ * colonne, les billets juste après la date et le lieu. Le haut de page suit la disposition réglée (RG-BRD-04).
+ */
 export async function EventPublicView({
   org,
   data,
+  theme: given,
   preview = false,
   seatMap = null,
   waitlistToken,
 }: {
   org: PublicOrganization;
   data: PublicEventData;
+  /** Thème de la page (PublicShell) ; l'aperçu de l'espace organisateur n'en prend que la disposition et les sections. */
+  theme?: PublicTheme;
   preview?: boolean;
   seatMap?: PublicSeatMap | null;
   waitlistToken?: string;
 }) {
-  // texte du bouton d'achat choisi par l'organisateur (page Marque), sinon « Voir les billets »
+  // texte du bouton d'achat choisi par l'organisateur (Apparence), sinon « Continuer »
   const buyLabel = org.brand?.buttonLabel?.trim() || null;
   const { event, ticketTypes, salesOpen } = data;
+  // sans enveloppe (aperçu dans l'espace organisateur) : le thème posé sur la page de vente seule, pas sur l'espace
+  const theme =
+    given ??
+    publicTheme(withEventTheme(org, event).brand, event, ".pub-preview");
   const t = await getTranslations("public");
   const locale = (await getLocale()) as Locale;
   const now = new Date();
-  const end = effectiveEnd(event.startsAt, event.endsAt);
-  const sameDay =
-    formatDate(event.startsAt, event.timezone, locale) ===
-    formatDate(end, event.timezone, locale);
-  const countdown =
-    event.status === "PUBLISHED" ? daysUntil(event.startsAt, now) : null;
-  const place = [
-    event.locationName,
+  const orgName = org.brand?.displayName ?? org.name;
+  // la date et l'heure du début ; la fin, si l'organisateur l'a donnée : l'heure seule dans les 24 heures (une soirée
+  // qui finit à 1 h), sinon le jour et l'heure
+  const end = event.endsAt;
+  const when =
+    formatEventWhen(event.startsAt, event.timezone, locale) +
+    (!end || end <= event.startsAt
+      ? ""
+      : end.getTime() - event.startsAt.getTime() < 86_400_000
+        ? ` - ${formatTime(end, event.timezone, locale)}`
+        : ` → ${formatDate(end, event.timezone, locale)}, ${formatTime(end, event.timezone, locale)}`);
+  const online = event.locationType === "ONLINE";
+  const address = [
     event.addressLine1,
     [event.postalCode, event.city].filter(Boolean).join(" "),
-  ].filter(Boolean);
-  const mapsUrl = place.length
-    ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(place.join(", "))}`
-    : null;
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const placeName = online
+    ? t("online")
+    : (event.locationName ?? event.city ?? address);
+  const placeLine = online
+    ? t("online")
+    : [event.locationName, event.city].filter(Boolean).join(", ") ||
+      address ||
+      null;
+  const mapsUrl =
+    !online && (event.locationName || address)
+      ? `https://www.openstreetmap.org/search?query=${encodeURIComponent([event.locationName, address].filter(Boolean).join(", "))}`
+      : null;
   const state: "OPEN" | "NOT_STARTED" | "PAUSED" | "CLOSED" | "PREVIEW" =
     preview
       ? "PREVIEW"
@@ -72,35 +120,29 @@ export async function EventPublicView({
       ? await publicListings(event.id)
       : [];
   const resaleCard = resale.length ? (
-    <section
-      aria-labelledby="resale-title"
-      className={`grid gap-3 rounded-[var(--r-panel)] p-5 ring-1 ring-line ${data.soldOut ? "bg-surface-accent" : "bg-surface-raised"}`}
-    >
-      <h2 id="resale-title" className="font-display text-xl tracking-[-0.03em]">
+    <section aria-labelledby="resale-title" className="grid gap-3">
+      <h2 id="resale-title" className="pub-h">
         {t("resaleTitle")}
       </h2>
-      <p className="-mt-1 text-sm text-ink-muted">{t("resaleIntro")}</p>
-      <ul className="grid gap-2">
+      <p className="text-sm text-ink-muted">{t("resaleIntro")}</p>
+      <ul className="border-t border-line">
         {resale.map((g) => (
-          <li key={g.ticketTypeId}>
+          <li key={g.ticketTypeId} className="border-b border-line">
             <a
               href={`/revente/${g.listings[0]!.linkCode}`}
-              className="flex items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3 ring-1 ring-line hover:ring-ink"
+              className="flex min-h-16 items-center justify-between gap-3 py-3"
             >
-              <span>
-                <span className="font-semibold">{g.ticketTypeName}</span>
-                <span className="text-sm text-ink-muted">
-                  {" "}
-                  · {t("resaleCount", { count: g.count })}
+              <span className="min-w-0">
+                <span className="block font-medium">{g.ticketTypeName}</span>
+                <span className="block text-sm text-ink-muted">
+                  {t("resaleCount", { count: g.count })}
                 </span>
               </span>
-              <span className="font-display text-lg tabular-nums">
+              <span className="font-medium tabular-nums">
                 {g.fromMinor === 0
                   ? t("free")
                   : t("resaleFrom", {
-                      price: formatMoney(g.fromMinor, event.currency, locale, {
-                        trimZeroCents: true,
-                      }),
+                      price: formatMoney(g.fromMinor, event.currency, locale),
                     })}
               </span>
             </a>
@@ -120,222 +162,381 @@ export async function EventPublicView({
         }
       : null,
   }));
+  const layout = theme.layout;
+  const photo = event.coverImageUrl;
+  const poster = event.posterImageUrl;
+  const gallery = event.galleryImageUrls ?? [];
+  const faq = faqOf(event.faq);
+  const socials = brandSocials(org.brand?.socialLinks);
+  const imgStyle = (url: string | null) =>
+    url ? { backgroundImage: `url(${JSON.stringify(url)})` } : undefined;
 
-  return (
-    <article className="pb-28 lg:pb-12">
-      <header className="relative overflow-hidden bg-[var(--accent-panel,var(--evoly-charbon))] text-[var(--accent-panel-ink,var(--evoly-creme))]">
-        {event.coverImageUrl ? (
-          <img
-            src={event.coverImageUrl}
-            alt=""
-            className="absolute inset-0 size-full object-cover opacity-45"
-          />
-        ) : (
-          <OMark className="pointer-events-none absolute -right-20 -bottom-24 size-[26rem] opacity-15" />
-        )}
-        <div className="relative mx-auto grid max-w-6xl gap-4 px-5 pt-10 pb-12 sm:px-8 lg:pt-16 lg:pb-16">
-          <p className="w-fit rounded-full bg-[var(--accent)] px-3 py-1 font-label text-xs font-bold text-[var(--accent-ink)]">
-            {formatDate(event.startsAt, event.timezone, locale)}
-          </p>
-          <h1 className="max-w-4xl font-display text-[clamp(2.3rem,7vw,4.6rem)] leading-[0.95] tracking-[-0.05em] break-words">
-            {event.title}
-          </h1>
-          <p className="text-lg opacity-85">
-            {[
-              formatTime(event.startsAt, event.timezone, locale),
-              event.locationType === "ONLINE"
-                ? t("online")
-                : (event.city ?? event.locationName),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-      </header>
+  // le titre n'est écrit qu'une fois : dans l'en-tête (couleur, plein écran) ou sous l'image (bannière, affiche)
+  const titleBelow = layout === "banner" || layout === "poster";
+  const titleBlock = (
+    <div className="grid gap-1">
+      <h1 className="pub-hs min-w-0 break-words hyphens-auto">{event.title}</h1>
+      <p className="text-sm text-ink-muted">{orgName}</p>
+    </div>
+  );
 
+  // les sections sous les billets, dans l'ordre réglé (RG-BRD-06) ; le lieu est déjà en haut sur ordinateur
+  const section = (s: PageSection): ReactNode => {
+    if (!s.visible) return null;
+    switch (s.key) {
+      case "about":
+        return event.summary ? (
+          <section
+            key="about"
+            aria-labelledby="about-title"
+            className="grid gap-3"
+          >
+            <h2 id="about-title" className="pub-h">
+              {t("about")}
+            </h2>
+            <ReadMore text={event.summary} more={t("readMore")} />
+          </section>
+        ) : null;
+      case "photos":
+        return gallery.length ? (
+          <section
+            key="photos"
+            aria-labelledby="photos-title"
+            className="grid gap-3"
+          >
+            <h2 id="photos-title" className="pub-h">
+              {t("photos")}
+            </h2>
+            <ul className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(4,minmax(0,8rem))]">
+              {gallery.map((url, i) => (
+                <li
+                  key={url + i}
+                  className={cn(
+                    "aspect-square overflow-hidden rounded-[var(--r-image,var(--r-lg))] bg-surface-2 [corner-shape:var(--corner)]",
+                    i === 0 &&
+                      "max-lg:col-span-2 max-lg:aspect-[16/10] lg:aspect-square",
+                  )}
+                >
+                  <img
+                    src={url}
+                    alt=""
+                    loading="lazy"
+                    className="size-full object-cover"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      case "venue":
+        return placeLine ? (
+          <section
+            key="venue"
+            id="lieu"
+            aria-labelledby="venue-title"
+            className="grid scroll-mt-6 gap-3 lg:hidden"
+          >
+            <h2 id="venue-title" className="pub-h">
+              {t("venue")}
+            </h2>
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+              <p className="min-w-0">
+                <span className="block font-medium">{placeName}</span>
+                {online ? (
+                  <span className="block text-sm text-ink-muted">
+                    {t("onlineHint")}
+                  </span>
+                ) : address ? (
+                  <span className="block text-sm text-ink-muted">
+                    {address}
+                  </span>
+                ) : null}
+              </p>
+              {mapsUrl ? (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-[0.28em]"
+                >
+                  {t("directions")}
+                </a>
+              ) : null}
+            </div>
+          </section>
+        ) : null;
+      case "faq":
+        return faq.length ? (
+          <section key="faq" aria-labelledby="faq-title" className="grid gap-3">
+            <h2 id="faq-title" className="pub-h">
+              {t("faq")}
+            </h2>
+            <div className="border-t border-line">
+              {faq.map((f, i) => (
+                <details key={i} className="border-b border-line py-3">
+                  <summary className="cursor-pointer font-medium">
+                    {f.question}
+                  </summary>
+                  <p className="mt-2 whitespace-pre-line text-ink-muted">
+                    {f.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null;
+      case "organizer":
+        return (
+          <section
+            key="organizer"
+            aria-labelledby="organizer-title"
+            className="grid gap-3"
+          >
+            <h2 id="organizer-title" className="pub-h">
+              {t("organizerTitle")}
+            </h2>
+            <p className="font-medium">{orgName}</p>
+            {socials.length ? (
+              <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {socials.map(([k, href]) => (
+                  <li key={k}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-6 items-center font-medium underline underline-offset-[0.28em]"
+                    >
+                      {k === "website" ? t("website") : SOCIAL_NAMES[k]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        );
+    }
+  };
+  const sections = theme.sections.map(section).filter(Boolean);
+  // RG-REF-11 : la règle de remboursement, avant l'achat (billets payants seulement)
+  const refund = ticketTypes.some((tt) => tt.priceMinor > 0) ? (
+    <section aria-labelledby="refund-title" className="grid gap-3">
+      <h2 id="refund-title" className="pub-h">
+        {t("refundTitle")}
+      </h2>
+      <RefundRuleText bare rule={refundRuleOf(event, event.refundFeeMode)} />
+    </section>
+  ) : null;
+
+  const notices = (
+    <>
       {event.status === "CANCELLED" ? (
-        <p className="mx-auto mt-6 max-w-6xl rounded-lg bg-danger-soft px-5 py-4 font-semibold text-danger sm:mx-8 lg:mx-auto">
+        <p className="rounded-[var(--r-md)] bg-[var(--evoly-danger-soft)] px-4 py-3 font-medium text-[var(--evoly-danger)]">
           {t("cancelled")}
         </p>
       ) : null}
       {event.status === "ENDED" ? (
-        <p className="mx-auto mt-6 max-w-6xl rounded-lg bg-surface-sunken px-5 py-4 font-semibold sm:mx-8 lg:mx-auto">
+        <p className="rounded-[var(--r-md)] bg-surface-sunken px-4 py-3 font-medium">
           {t("ended")}
         </p>
       ) : null}
+    </>
+  );
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12">
+  const page = (
+    <article>
+      {/* le haut de page : en-tête de couleur, bannière, plein écran (l'affiche est dans la colonne) */}
+      {layout === "color" ? (
+        <header className="pub-cover">
+          <div className="flex min-h-[12.25rem] flex-col justify-end px-5 pt-10 pb-6 lg:block lg:min-h-0 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-24 lg:pb-16">
+            <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
+              {event.title}
+            </h1>
+            <p className="mt-3 text-sm leading-[1.5] text-white/82 lg:hidden">
+              {orgName}
+            </p>
+          </div>
+        </header>
+      ) : null}
+      {layout === "banner" && photo ? (
+        <div
+          aria-hidden="true"
+          className="h-[12.25rem] bg-cover bg-center lg:h-auto lg:min-h-[22rem]"
+          style={imgStyle(photo)}
+        />
+      ) : null}
+      {layout === "full" && photo ? (
+        <header
+          className="flex min-h-[min(24.25rem,calc(100svh-6rem))] flex-col justify-end bg-cover bg-center lg:min-h-[min(32rem,calc(100svh-4rem))]"
+          style={imgStyle(photo)}
+        >
+          <div className="pub-veil px-5 pt-12 pb-6 text-white lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-16">
+            <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
+              {event.title}
+            </h1>
+            <p className="mt-3 text-sm leading-[1.5] text-white/82 lg:hidden">
+              {orgName}
+            </p>
+          </div>
+        </header>
+      ) : null}
+      {layout === "poster" && poster ? (
+        <div className="mx-5 mt-2 aspect-[4/5] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:hidden">
+          <img src={poster} alt="" className="size-full object-cover" />
+        </div>
+      ) : null}
+
+      <div className="grid gap-6 px-5 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16 lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pt-12 lg:pb-16">
+        {/* la colonne principale : titre (bannière, affiche), date et lieu, puis les sections */}
+        <div className="contents lg:grid lg:content-start lg:gap-8">
+          <div className="grid gap-3 lg:flex lg:flex-wrap lg:items-start lg:gap-6">
+            {layout === "poster" && poster ? (
+              <div className="hidden aspect-[4/5] max-w-80 flex-[1_1_15rem] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:block">
+                <img src={poster} alt="" className="size-full object-cover" />
+              </div>
+            ) : null}
+            <div className="grid gap-3 lg:min-w-0 lg:flex-[1_1_12rem] lg:gap-6">
+              {titleBelow ? titleBlock : null}
+              {notices}
+              {/* au téléphone : la date, puis le lieu, qui mène à la section « Lieu » */}
+              <p className="flex items-start gap-2 lg:hidden">
+                <Picto name="i-cal" className="mt-0.5 size-5 flex-none" />
+                <span>{when}</span>
+              </p>
+              {placeLine ? (
+                <p className="flex items-start gap-2 lg:hidden">
+                  <Picto name="i-pin" className="mt-0.5 size-5 flex-none" />
+                  {online ? (
+                    <span>{placeLine}</span>
+                  ) : (
+                    <a href="#lieu" className="pub-link">
+                      {placeLine}
+                    </a>
+                  )}
+                </p>
+              ) : null}
+              {/* sur ordinateur : la date et le lieu côte à côte (dessous, à côté de l'affiche) */}
+              <dl
+                className={cn(
+                  "hidden gap-8 lg:grid",
+                  layout === "poster" && poster
+                    ? "lg:grid-cols-1 lg:gap-5"
+                    : "lg:grid-cols-2",
+                )}
+              >
+                <div>
+                  <dt className="mb-2 text-sm text-ink-muted">{t("date")}</dt>
+                  <dd>{when}</dd>
+                </div>
+                {placeLine ? (
+                  <div>
+                    <dt className="mb-2 text-sm text-ink-muted">
+                      {t("venue")}
+                    </dt>
+                    <dd>{placeName}</dd>
+                    {online ? (
+                      <dd className="text-sm text-ink-muted">
+                        {t("onlineHint")}
+                      </dd>
+                    ) : address ? (
+                      <dd className="text-sm text-ink-muted">{address}</dd>
+                    ) : null}
+                    {mapsUrl ? (
+                      <dd>
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-[0.28em]"
+                        >
+                          {t("directions")}
+                        </a>
+                      </dd>
+                    ) : null}
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+          </div>
+          <div className="order-last grid gap-8 lg:order-none">
+            {sections}
+            {refund}
+          </div>
+        </div>
+
+        {/* les billets : juste après la date et le lieu au téléphone, dans la colonne de droite sur ordinateur */}
         <section
           id="billets"
           aria-labelledby="tickets-title"
-          className="grid scroll-mt-24 gap-4 lg:sticky lg:top-6 lg:order-2 lg:self-start"
+          className="grid scroll-mt-6 content-start gap-3 lg:sticky lg:top-6 lg:gap-4 lg:self-start"
         >
           {data.soldOut ? resaleCard : null}
-          <div className="grid gap-4 rounded-[var(--r-panel)] bg-surface-raised p-5 shadow-md ring-1 ring-line">
-            <h2
-              id="tickets-title"
-              className="font-display text-2xl tracking-[-0.03em]"
-            >
-              {t("tickets")}
-            </h2>
-            {state === "NOT_STARTED" && data.salesOpensAt ? (
-              <SalesCountdown
-                opensAt={data.salesOpensAt}
-                timeZone={event.timezone}
-                now={now}
-                eventId={event.id}
-                eventTitle={event.title}
-                url={eventPublicUrl(org, event)}
-              />
-            ) : null}
-            {tickets.length || event.status === "PUBLISHED" ? (
-              <TicketPicker
-                tickets={tickets}
-                currency={event.currency}
-                timeZone={event.timezone}
-                maxPerOrder={event.maxTicketsPerOrder}
-                state={state}
-                options={await saleOptions(event.id)}
-                serviceFee={await serviceFeeFor(
-                  event.organizationId,
-                  event.currency,
-                )}
-                waitlistOffer={
-                  waitlistToken
-                    ? await waitlistOfferView(waitlistToken, event.id)
-                    : null
-                }
-                checkout={
-                  preview
-                    ? undefined
-                    : {
-                        eventId: event.id,
-                        organizationName: org.brand?.displayName ?? org.name,
-                        requirePhone: event.requireBuyerPhone,
-                      }
-                }
-                seatMap={seatMap}
-              />
-            ) : (
-              <p className="text-ink-muted">{t("noTickets")}</p>
-            )}
-            {!preview ? (
-              <a
-                href="/billets"
-                className="justify-self-center text-sm text-ink-muted underline underline-offset-4"
-              >
-                {t("findTickets")}
-              </a>
-            ) : null}
-          </div>
-          {data.soldOut ? null : resaleCard}
-        </section>
-
-        <div className="grid content-start gap-8 lg:order-1">
-          <section
-            className="grid gap-5 sm:grid-cols-2"
-            aria-label={t("practical")}
-          >
-            <div className="grid gap-1 rounded-lg bg-surface-sunken p-5">
-              <p className="font-label text-xs font-bold text-ink-muted">
-                {t("when")}
-              </p>
-              <p className="font-semibold">
-                {formatDate(event.startsAt, event.timezone, locale)}
-              </p>
-              <p>
-                {!event.endsAt
-                  ? formatTime(event.startsAt, event.timezone, locale)
-                  : sameDay
-                    ? `${formatTime(event.startsAt, event.timezone, locale)} - ${formatTime(end, event.timezone, locale)}`
-                    : `${formatTime(event.startsAt, event.timezone, locale)} → ${formatDate(end, event.timezone, locale)}, ${formatTime(end, event.timezone, locale)}`}{" "}
-                <span className="text-sm text-ink-muted">
-                  ({timeZoneLabel(event.startsAt, event.timezone, locale)})
-                </span>
-              </p>
-              {countdown != null ? (
-                <p className="mt-1 text-sm font-semibold">
-                  {countdown === 0
-                    ? t("today")
-                    : t("inDays", { count: countdown })}
-                </p>
-              ) : null}
-            </div>
-            <div className="grid gap-1 rounded-lg bg-surface-sunken p-5">
-              <p className="font-label text-xs font-bold text-ink-muted">
-                {t("where")}
-              </p>
-              {event.locationType !== "ONLINE" ? (
-                <>
-                  {place.map((line) => (
-                    <p key={line} className="first:font-semibold">
-                      {line}
-                    </p>
-                  ))}
-                  {mapsUrl ? (
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 text-sm font-semibold underline underline-offset-4"
-                    >
-                      {t("directions")}
-                    </a>
-                  ) : null}
-                </>
-              ) : null}
-              {event.locationType !== "PHYSICAL" ? (
-                <p
-                  className={
-                    event.locationType === "ONLINE"
-                      ? "font-semibold"
-                      : "text-sm"
-                  }
-                >
-                  {t("onlineHint")}
-                </p>
-              ) : null}
-            </div>
-          </section>
-          {/* RG-REF-11 : la règle de remboursement, avant l'achat (billets payants seulement) */}
-          {ticketTypes.some((tt) => tt.priceMinor > 0) ? (
-            <RefundRuleText
-              rule={refundRuleOf(event, event.refundFeeMode)}
-              className="-mt-3 text-sm text-ink-muted"
+          <h2 id="tickets-title" className="pub-h">
+            {t("tickets")}
+          </h2>
+          {state === "NOT_STARTED" && data.salesOpensAt ? (
+            <SalesCountdown
+              opensAt={data.salesOpensAt}
+              timeZone={event.timezone}
+              now={now}
+              eventId={event.id}
+              eventTitle={event.title}
+              url={eventPublicUrl(org, event)}
             />
           ) : null}
-
-          {event.summary ? (
-            <section aria-labelledby="about-title" className="grid gap-3">
-              <h2
-                id="about-title"
-                className="font-display text-2xl tracking-[-0.03em]"
-              >
-                {t("about")}
-              </h2>
-              <p className="max-w-prose text-[1.05rem] leading-relaxed whitespace-pre-line">
-                {event.summary}
-              </p>
-            </section>
+          {tickets.length || event.status === "PUBLISHED" ? (
+            <TicketPicker
+              tickets={tickets}
+              currency={event.currency}
+              timeZone={event.timezone}
+              maxPerOrder={event.maxTicketsPerOrder}
+              state={state}
+              options={await saleOptions(event.id)}
+              serviceFee={await serviceFeeFor(
+                event.organizationId,
+                event.currency,
+              )}
+              waitlistOffer={
+                waitlistToken
+                  ? await waitlistOfferView(waitlistToken, event.id)
+                  : null
+              }
+              checkout={
+                preview
+                  ? undefined
+                  : {
+                      eventId: event.id,
+                      organizationName: orgName,
+                      requirePhone: event.requireBuyerPhone,
+                    }
+              }
+              seatMap={seatMap}
+              buyLabel={buyLabel}
+              fixedBar={!preview}
+            />
+          ) : (
+            <p className="text-ink-muted">{t("noTickets")}</p>
+          )}
+          {!preview ? (
+            <a
+              href="/billets"
+              className="inline-flex min-h-6 items-center justify-self-start text-sm text-ink-muted underline underline-offset-[0.28em]"
+            >
+              {t("findTickets")}
+            </a>
           ) : null}
-
-          <section className="grid gap-1 border-t border-line pt-6">
-            <p className="font-label text-xs font-bold text-ink-muted">
-              {t("organizer")}
-            </p>
-            <p className="font-semibold">
-              {org.brand?.displayName ?? org.name}
-            </p>
-          </section>
-        </div>
+          {data.soldOut ? null : resaleCard}
+        </section>
       </div>
-
-      {tickets.length && state === "OPEN" ? (
-        <StickyTicketsButton
-          targetId="billets"
-          label={buyLabel || t("seeTickets")}
-        />
-      ) : null}
     </article>
+  );
+  if (given) return page;
+  return (
+    <div
+      className="pub-page pub-preview bg-surface text-ink [font-family:var(--type-body)]"
+      {...theme.attrs}
+    >
+      <style>{theme.css}</style>
+      {page}
+    </div>
   );
 }

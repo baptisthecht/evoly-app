@@ -1,0 +1,184 @@
+/* Billetterie publique dans la nouvelle charte (maquette de l'application, « La page de vente, allégée » et « Tout se
+   personnalise ») : en-tête à la teinte de l'événement, dispositions du haut de page, polices et photo floutée. Les
+   variables viennent de publicTheme.ts ; sans réglage, celles de la charte d'Evoly. */
+
+/* L'en-tête de couleur : la teinte de l'événement, comme le bandeau du billet et du pass */
+.pub-cover {
+  background:
+    radial-gradient(
+      120% 90% at 85% 10%,
+      var(--head-glow, #55555f) 0%,
+      transparent 60%
+    ),
+    linear-gradient(160deg, var(--head-from, #1c1c22), var(--head-to, #0b0b0e));
+  color: #ffffff;
+}
+
+/* Titres : Stack Sans Headline en 500, ou la police réglée, avec sa graisse et son interlettrage */
+.pub-display {
+  font-family: var(--type-headline);
+  font-weight: var(--head-weight, 500);
+  letter-spacing: var(--head-tracking, -0.02em);
+}
+.pub-h {
+  font-family: var(--type-headline);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: var(--head-weight, 500);
+  letter-spacing: var(--head-tracking, -0.005em);
+}
+.pub-hs {
+  font-family: var(--type-headline);
+  font-size: max(1.75rem, 28px);
+  line-height: 1.15;
+  font-weight: var(--head-weight, 500);
+  letter-spacing: var(--head-tracking, -0.02em);
+}
+
+/* Le titre de l'en-tête : 52 px au téléphone (42 px sous 360 px de large), 64 px sur ordinateur */
+.pub-cover-title {
+  font-size: 3.25rem;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+@media (max-width: 359.98px) {
+  .pub-cover-title {
+    font-size: 2.625rem;
+  }
+}
+@media (min-width: 64rem) {
+  .pub-cover-title {
+    font-size: 4rem;
+  }
+}
+
+/* Un accent de capitale en tête de ligne garde de l'air sous la ligne du dessus */
+.pub-page:is(
+    [data-head="young-serif"],
+    [data-head="gloock"],
+    [data-head="national-park"],
+    [data-head="crimson-pro"]
+  )
+  .pub-cover-title {
+  line-height: 1.04;
+}
+/* Big Shoulders, étroite : des titres plus grands */
+.pub-page[data-head="big-shoulders"] .pub-cover-title {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+@media (min-width: 64rem) {
+  .pub-page[data-head="big-shoulders"] .pub-cover-title {
+    font-size: 5.5rem;
+  }
+}
+.pub-page[data-head="big-shoulders"] .pub-hs {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.pub-page[data-head="big-shoulders"] .pub-h {
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+/* Crimson Pro pour le texte : 18 px, et le gras en 700 (la police n'a que le 400 et le 700) */
+.pub-page[data-body="crimson-pro"] {
+  font-size: 1.125rem;
+}
+.pub-page[data-body="crimson-pro"] .text-sm {
+  font-size: 1rem;
+}
+.pub-page[data-body="crimson-pro"] :is(b, strong, .font-medium, .font-semibold),
+.pub-page[data-body="crimson-pro"] .evoly-btn {
+  font-weight: 700;
+}
+
+/* La photo de l'événement derrière la page, floutée, sous un voile du fond */
+.pub-backdrop {
+  position: fixed;
+  inset: -2rem;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  filter: blur(24px) saturate(1.1);
+}
+.pub-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  opacity: 0.86;
+}
+.pub-page:has(.pub-backdrop) .pub-buybar {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+/* Plein écran : le voile suit le bloc du titre (48 px au-dessus de la première ligne, 50 % de noir 16 px plus bas, puis
+   70 % sous l'organisateur) */
+.pub-veil {
+  background: linear-gradient(
+    rgb(0 0 0 / 0),
+    rgb(0 0 0 / 0.5) 2rem,
+    rgb(0 0 0 / 0.7) calc(100% - 3.5rem),
+    rgb(0 0 0 / 0.72)
+  );
+}
+
+/* Le lieu, en haut de la page de vente, mène à la section « Lieu » */
+.pub-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: var(--line-strong);
+}
+.pub-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Une page aux couleurs fixées (style prêt, couleur de fond) garde les jetons d'état de son thème, quel que soit celui
+   de l'appareil : anneau du focus, pastilles, messages, bouton Google (miroir des jetons de jour et de nuit de
+   packages/ui/src/styles/tokens.css) */
+.pub-page[data-scheme="light"] {
+  --wash: rgba(18, 18, 22, 0.05);
+  --focus-ring: #121216;
+  --google-fill: #ffffff;
+  --google-ink: #1f1f1f;
+  --google-stroke: #747775;
+  --google-hover: #f8f8f8;
+  --positive: #12a150;
+  --warning: #dd6b20;
+  --danger: #d92d20;
+  --on-state: #ffffff;
+  --on-danger: #ffffff;
+  --evoly-success: #0b6e35;
+  --evoly-success-soft: #e8f5ec;
+  --evoly-warning: #995600;
+  --evoly-warning-soft: #fcf0e5;
+  --evoly-danger: #b02b27;
+  --evoly-danger-soft: #fceceb;
+  --evoly-info: #3b5bdb;
+  --evoly-info-soft: #e3e8fc;
+  --required: #b02b27;
+}
+.pub-page[data-scheme="dark"] {
+  --wash: rgba(255, 255, 255, 0.08);
+  --focus-ring: #ffffff;
+  --google-fill: #131314;
+  --google-ink: #e3e3e3;
+  --google-stroke: #8e918f;
+  --google-hover: #1f1f20;
+  --positive: #57c578;
+  --warning: #f2af48;
+  --danger: #fb8276;
+  --on-state: #121216;
+  --on-danger: #121216;
+  --evoly-success: #57c578;
+  --evoly-success-soft: #16291c;
+  --evoly-warning: #f2af48;
+  --evoly-warning-soft: #33260f;
+  --evoly-danger: #fb8276;
+  --evoly-danger-soft: #3a1c1a;
+  --evoly-info: #8ea2f0;
+  --evoly-info-soft: #1f2748;
+  --required: #fb8276;
+}

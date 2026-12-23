@@ -166,6 +166,19 @@ describe("règle de remboursement avant l'achat (page de l'événement, tunnel d
     expect(has(`${p.refundLabel} ${p.refundRule_NON_REFUNDABLE}`)).toBeTruthy();
   });
 
+  it("sous le titre « Remboursement » de la page de vente : la règle seule, la majuscule en tête", () => {
+    const { container } = render(
+      <Fr>
+        <RefundRuleText bare rule={rule({ feeMode: "MINUS_FEES" })} />
+      </Fr>,
+    );
+    const text = p.refundRule_ALWAYS!;
+    expect(container.textContent).toBe(
+      `${text.charAt(0).toUpperCase()}${text.slice(1)} ${p.refundFee_MINUS_FEES}`,
+    );
+    expect(container.textContent).not.toContain(p.refundLabel!);
+  });
+
   it("tunnel d'achat : rappelée avant de payer, jamais pour une commande gratuite", () => {
     const view = (over: Partial<ReservationView>): ReservationView => ({
       options: [],

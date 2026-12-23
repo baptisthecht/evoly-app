@@ -28,7 +28,7 @@ test("liste d'attente : tarif complet, inscription, puis désinscription en un c
 
   await page.goto(ev.url);
   const box = page.locator("#billets");
-  await expect(box.getByText("Complet")).toBeVisible();
+  await expect(box.getByText("Épuisé")).toBeVisible();
   await box
     .getByRole("button", { name: "Rejoindre la liste d'attente" })
     .click();

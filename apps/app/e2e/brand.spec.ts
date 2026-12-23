@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { ticketColors } from "../src/server/ticketDesign/colors";
 import { appUrl, organizer, publishedFreeEvent, siteUrl, sql } from "./helpers";
 
 const PNG = Buffer.from(
@@ -33,11 +34,30 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
   await expect(page.getByText("Billetterie propulsée par Evoly")).toHaveCount(
     0,
   );
+  // la couleur de la marque teinte l'en-tête de la page de vente : un dégradé tiré d'elle, comme le billet (maquette,
+  // « La personnalisation »), et elle colore les boutons
+  const tint = ticketColors("#1B4D8C", null);
+  expect(
+    await page.locator("article > header").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return [
+        cs.getPropertyValue("--head-from").trim(),
+        cs.getPropertyValue("--head-to").trim(),
+        cs.backgroundImage.includes("linear-gradient"),
+      ];
+    }),
+  ).toEqual([tint.from, tint.to, true]);
+  // (le bouton reste grisé tant que rien n'est choisi : on lit sa couleur réglée)
   expect(
     await page
-      .locator("article > header")
-      .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe("rgb(27, 77, 140)");
+      .getByRole("button", { name: "Continuer" })
+      .evaluate((el) =>
+        getComputedStyle(el)
+          .getPropertyValue("--btn-primary-bg")
+          .trim()
+          .toLowerCase(),
+      ),
+  ).toBe("#1b4d8c");
 
   // US-BRD-05 : sous-domaine dédié à l'événement
   await page.goto(`${eventUrl}/diffusion`); // le sous-domaine de l'événement : Vente, Diffusion

@@ -12,9 +12,12 @@ import { useLocale, useTranslations } from "next-intl";
 export function RefundRuleText({
   rule,
   className,
+  bare = false,
 }: {
   rule: RefundRule;
   className?: string;
+  /** Sous un titre « Remboursement » : la règle seule, sans le libellé, la majuscule en tête. */
+  bare?: boolean;
 }) {
   const t = useTranslations("public");
   const locale = useLocale() as Locale;
@@ -26,12 +29,19 @@ export function RefundRuleText({
       : rule.policy === "UNTIL_DEADLINE"
         ? t("refundRule_ALWAYS")
         : t(`refundRule_${rule.policy}`);
-  return (
+  const fee =
+    rule.policy !== "NON_REFUNDABLE"
+      ? ` ${t(`refundFee_${rule.feeMode}`)}`
+      : "";
+  return bare ? (
+    <p className={className}>
+      {policy.charAt(0).toLocaleUpperCase(locale) + policy.slice(1)}
+      {fee}
+    </p>
+  ) : (
     <p className={className}>
       <span className="font-semibold">{t("refundLabel")}</span> {policy}
-      {rule.policy !== "NON_REFUNDABLE"
-        ? ` ${t(`refundFee_${rule.feeMode}`)}`
-        : ""}
+      {fee}
     </p>
   );
 }

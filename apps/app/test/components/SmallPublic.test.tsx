@@ -14,7 +14,7 @@ import { AccessGate } from "@/components/public/AccessGate";
 import { LookupForm } from "@/components/public/LookupForm";
 import { PresaleAutoUnlock } from "@/components/public/PresaleAutoUnlock";
 import { ShareFriendLink } from "@/components/public/ShareFriendLink";
-import { StickyTicketsButton } from "@/components/public/StickyTicketsButton";
+import { ReadMore } from "@/components/public/ReadMore";
 import { Fr } from "./intl";
 
 const actions = vi.hoisted(() => ({
@@ -221,26 +221,24 @@ describe("lien « à côté de mes amis » (section 9.9)", () => {
   });
 });
 
-describe("bouton collant « Voir les billets »", () => {
-  it("navigateur sans observation : toujours visible", async () => {
-    vi.stubGlobal("IntersectionObserver", undefined);
-    render(<StickyTicketsButton targetId="billets" label="Voir les billets" />);
-    await waitFor(() =>
-      expect(
-        screen
-          .getByRole("link", { name: "Voir les billets" })
-          .getAttribute("tabindex"),
-      ).toBe("0"),
-    );
+describe("description : trois lignes, puis « Lire la suite »", () => {
+  it("texte court : aucun bouton", () => {
+    render(<ReadMore text="Court." more="Lire la suite" />);
+    expect(screen.getByText("Court.").className).toContain("line-clamp-3");
+    expect(screen.queryByRole("button", { name: "Lire la suite" })).toBeNull();
   });
-  it("caché quand le bloc des billets est à l'écran, visible sinon ; observation arrêtée en partant", () => {
-    let cb: (entries: Array<{ isIntersecting: boolean }>) => void = () =>
-      undefined;
+  it("texte qui dépasse : le bouton déplie tout ; la taille est suivie, puis plus après l'ouverture", () => {
+    // jsdom ne mesure rien : un paragraphe plus haut que sa boîte
+    const tall = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
+      .mockReturnValue(120);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(72);
+    let cb: () => void = () => undefined;
     const disconnect = vi.fn();
     vi.stubGlobal(
-      "IntersectionObserver",
+      "ResizeObserver",
       class {
-        constructor(fn: typeof cb) {
+        constructor(fn: () => void) {
           cb = fn;
         }
         observe() {}
@@ -249,23 +247,29 @@ describe("bouton collant « Voir les billets »", () => {
         }
       },
     );
-    document.body.insertAdjacentHTML("beforeend", '<div id="billets"></div>');
-    const r = render(
-      <StickyTicketsButton targetId="billets" label="Voir les billets" />,
+    render(<ReadMore text="Un long texte" more="Lire la suite" />);
+    const more = screen.getByRole("button", { name: "Lire la suite" });
+    // la fenêtre s'élargit : le texte tient, le bouton part ; elle se resserre : il revient
+    tall.mockReturnValue(72);
+    act(() => cb());
+    expect(screen.queryByRole("button", { name: "Lire la suite" })).toBeNull();
+    tall.mockReturnValue(120);
+    act(() => cb());
+    fireEvent.click(screen.getByRole("button", { name: "Lire la suite" }));
+    expect(more.isConnected).toBe(false);
+    expect(screen.getByText("Un long texte").className).not.toContain(
+      "line-clamp",
     );
-    act(() => cb([{ isIntersecting: false }]));
-    expect(
-      screen
-        .getByRole("link", { name: "Voir les billets" })
-        .getAttribute("tabindex"),
-    ).toBe("0");
-    act(() => cb([{ isIntersecting: true }]));
-    expect(screen.getByText("Voir les billets").getAttribute("tabindex")).toBe(
-      "-1",
-    );
-    r.unmount();
     expect(disconnect).toHaveBeenCalled();
-    document.getElementById("billets")?.remove();
+    vi.restoreAllMocks();
+  });
+  it("navigateur sans observation de taille : une seule mesure", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(120);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(72);
+    render(<ReadMore text="Un long texte" more="Lire la suite" />);
+    expect(screen.getByRole("button", { name: "Lire la suite" })).toBeTruthy();
+    vi.restoreAllMocks();
   });
 });
 

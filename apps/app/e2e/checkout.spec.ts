@@ -70,9 +70,9 @@ test("achat gratuit : réservation, coordonnées, billets avec QR codes, e-mail,
   expect(ics.type).toContain("text/calendar");
   expect(ics.body).toContain(`SUMMARY:${title}`);
 
-  // les 2 places sont vendues : la page affiche « Complet »
+  // les 2 places sont vendues : la page affiche « Épuisé » (maquette de la page de vente)
   await page.goto(siteUrl(slug, `/apero-${id}`));
-  await expect(page.locator("#billets").getByText("Complet")).toBeVisible();
+  await expect(page.locator("#billets").getByText("Épuisé")).toBeVisible();
   // vue d'ensemble (maquette A3, « Tarifs ») : 2 billets vendus sur 2, le tarif complet
   await page.goto(eventUrl);
   const tiers = page.getByRole("region", { name: "Tarifs" });

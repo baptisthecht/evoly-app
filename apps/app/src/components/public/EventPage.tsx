@@ -9,6 +9,7 @@ import type {
 } from "@/server/publicEvents";
 import { EventPublicView } from "./EventPublicView";
 import { PublicShell } from "./PublicShell";
+import { publicTheme } from "./publicTheme";
 import { AccessGate } from "./AccessGate";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
@@ -203,8 +204,10 @@ export async function PublicEventPage({
       url,
     })),
   };
+  // réglages de l'Apparence avec les images de l'événement (disposition, photo floutée) : la page et son enveloppe
+  const theme = publicTheme(org.brand, e);
   return (
-    <PublicShell org={org} homeHref={homeHref}>
+    <PublicShell org={org} homeHref={homeHref} theme={theme} topBar="desktop">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -214,6 +217,7 @@ export async function PublicEventPage({
       <EventPublicView
         org={org}
         data={data}
+        theme={theme}
         seatMap={await seatMapFor(e)}
         preview={preview}
         waitlistToken={waitlistToken}

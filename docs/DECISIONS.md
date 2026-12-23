@@ -32,6 +32,28 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : la page de vente allégée, écarts avec la maquette
+
+Comparée à la maquette (cadres « Page de vente, allégée », « Plus bas » et « Sur ordinateur ») à 386 et 1 280 px, de
+jour et de nuit, dans les quatre dispositions : mêmes mesures, sauf ces écarts voulus.
+
+- Ce que les règles demandent reste dans le bloc des billets : la ligne « Frais de service » et le prix des billets dès
+  qu'un billet payant est choisi (RG-FEE-22), le lien « J'ai un code promo » (un code de prévente débloque des tarifs,
+  et le prix est fixé à la réservation) et « Déjà acheté ? Retrouver mes billets ».
+- La règle de remboursement est aussi sur ordinateur, sous les photos (RG-REF-11 : avant l'achat, partout).
+- L'heure s'écrit comme partout dans Evoly (« 20:00 »), pas « 20 h », suivie de la fin si l'organisateur l'a donnée
+  (« 20:00 - 01:00 » dans les 24 heures) ; ni fuseau horaire ni compte à rebours, comme la maquette. Le titre de
+  l'en-tête se coupe en lignes équilibrées (la maquette force « Bal folk / des Rois »).
+- Au téléphone, l'en-tête fait 196 px : les 240 px de la maquette comptent la barre d'état de l'iPhone (44 px).
+- La section « Organisateur » est cachée par défaut (« 4 sur 5 » dans l'Apparence) : le nom de l'organisation est déjà
+  sous le titre. Visible, elle montre le nom et les réseaux de la marque. Les réseaux restent aussi dans le pied de
+  page, absents de la maquette : sans eux, les liens réglés par les organisateurs disparaîtraient de leurs pages.
+- Sans billet choisi, la barre d'achat dit « 0,00 € » et « Choisissez vos billets », bouton grisé ; le prix d'un tarif
+  garde ses centimes (« 18,00 € »), comme la maquette.
+- « Complet » devient « Épuisé » sur la pastille d'un tarif, comme la maquette ; le bouton collant « Voir les billets »
+  disparaît : au téléphone, la barre d'achat reste en bas de l'écran.
+- L'aperçu de l'espace organisateur montre la page avec son apparence, posée sur l'aperçu seul (jamais sur l'espace).
+
 ## 22 décembre 2026 : billets PDF et pass Wallet dans la nouvelle charte
 
 Maquette validée par le porteur le 22 décembre (« Je valide », avec les réglages par défaut) :

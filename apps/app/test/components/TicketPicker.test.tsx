@@ -45,8 +45,8 @@ vi.mock("@/components/public/CheckoutPanel", () => ({
 const p = fr.public as Record<string, string>;
 const c = fr.checkout as Record<string, string>;
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-const money = (v: number) =>
-  formatMoney(v, "EUR", "fr", { trimZeroCents: true });
+// les prix de la page de vente gardent leurs centimes (maquette : « 14,00 € »)
+const money = (v: number) => formatMoney(v, "EUR", "fr");
 const tk = (id: string, over: Partial<PickerTicket> = {}): PickerTicket => ({
   id,
   name: `Tarif ${id}`,
@@ -412,10 +412,12 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     const el = screen.queryByText(label, { selector: "li > span" });
     return el ? norm(el.parentElement!.textContent!) : null;
   };
+  // « Total » (caché à l'œil au téléphone), ce qui est choisi, puis le montant, dernier de la barre d'achat
   const total = () =>
     norm(
-      screen.getByText(p.total!, { selector: "div > span" }).parentElement!
-        .textContent!,
+      p.total! +
+        screen.getByText(p.total!, { selector: "span" }).closest("p")!
+          .lastElementChild!.textContent!,
     );
   const option = (name: string) =>
     screen.getByRole("button", {
@@ -426,9 +428,9 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     draw({ serviceFee: grid });
     // rien de choisi : aucun frais annoncé
     expect(line(c.serviceFee!)).toBeNull();
-    expect(total()).toBe(`${p.total}-`);
+    expect(total()).toBe(`${p.total}0,00 €`);
     click(more("Tarif A"));
-    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}10 €`);
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}10,00 €`);
     expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,79 €`);
     expect(total()).toBe(`${p.total}10,79 €`);
     // retiré : les frais disparaissent avec le billet
@@ -443,7 +445,7 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     expect(line(c.serviceFee!)).toBe(`${c.serviceFee}1,49 €`);
     expect(total()).toBe(`${p.total}51,49 €`);
     click(more("Tarif A"));
-    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}100 €`);
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}100,00 €`);
     expect(line(c.serviceFee!)).toBe(`${c.serviceFee}2,98 €`);
     expect(total()).toBe(`${p.total}102,98 €`);
   });
@@ -453,7 +455,7 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     click(more("Tarif A"));
     expect(line(c.serviceFee!)).toBeNull();
     expect(line(c.ticketsSubtotal!)).toBeNull();
-    expect(total()).toBe(`${p.total}10 €`);
+    expect(total()).toBe(`${p.total}10,00 €`);
   });
 
   it("sélection gratuite : aucun frais ; un billet payant ajouté, seul lui en porte", () => {
@@ -498,7 +500,7 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     await waitFor(() =>
       expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,76 €`),
     );
-    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}9 €`);
+    expect(line(c.ticketsSubtotal!)).toBe(`${c.ticketsSubtotal}9,00 €`);
     expect(total()).toBe(`${p.total}9,76 €`);
   });
 
@@ -530,16 +532,16 @@ describe("frais de service annoncés avant de continuer (RG-FEE-01 à 03, RG-FEE
     // produit de la boutique seul : rien à ajouter au prix
     click(option("Affiche"));
     expect(line(c.serviceFee!)).toBeNull();
-    expect(total()).toBe(`${p.total}10 €`);
+    expect(total()).toBe(`${p.total}10,00 €`);
     // une boisson à 3 € : 3 %, soit 0,09 €
     click(option("Boisson"));
-    expect(line(c.subtotal!)).toBe(`${c.subtotal}13 €`);
+    expect(line(c.subtotal!)).toBe(`${c.subtotal}13,00 €`);
     expect(line(c.ticketsSubtotal!)).toBeNull();
     expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,09 €`);
     expect(total()).toBe(`${p.total}13,09 €`);
     // avec un billet à 10 € : 0,79 € + 0,09 €
     click(more("Tarif A"));
-    expect(line(c.subtotal!)).toBe(`${c.subtotal}23 €`);
+    expect(line(c.subtotal!)).toBe(`${c.subtotal}23,00 €`);
     expect(line(c.serviceFee!)).toBe(`${c.serviceFee}0,88 €`);
     expect(total()).toBe(`${p.total}23,88 €`);
   });
