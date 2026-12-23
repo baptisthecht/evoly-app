@@ -58,14 +58,19 @@ const submit = async (button: HTMLElement) =>
 describe("équipe : actions irréversibles toujours confirmées", () => {
   it("retrait d'un membre : confirmation annulée, rien n'est retiré ; acceptée, le retrait part", async () => {
     wrap(<RemoveMember orgSlug="club" memberId="m1" name="Tom Dubois" />);
+    // nouvelle charte (maquette, écran Équipe) : « Retirer » à l'écran, le nom du membre pour les lecteurs d'écran
+    const button = screen.getByRole("button", {
+      name: fill(t.removeNamed!, { name: "Tom Dubois" }),
+    });
+    expect(button.textContent).toBe(t.remove);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    await submit(screen.getByRole("button", { name: t.remove }));
+    await submit(button);
     expect(confirm).toHaveBeenCalledWith(
       fill(t.confirmRemove!, { name: "Tom Dubois" }),
     );
     expect(actions.removeMemberAction).not.toHaveBeenCalled();
     confirm.mockReturnValue(true);
-    await submit(screen.getByRole("button", { name: t.remove }));
+    await submit(button);
     await waitFor(() =>
       expect(actions.removeMemberAction.mock.calls[0]!.slice(0, 2)).toEqual([
         "club",

@@ -9,6 +9,7 @@ import { ExampleNote } from "@/components/ui/Controls";
 import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { useHydrated } from "@/components/useHydrated";
 import {
   deleteRoleAction,
   invitationCommandAction,
@@ -21,10 +22,6 @@ import {
 } from "./actions";
 
 type RoleOption = { id: string; label: string };
-
-/** Lien d'action d'une ligne (« .lnk » de la maquette) : 13 px, souligné, 12 px avant. */
-const LINK =
-  "ml-3 text-[13px] font-medium whitespace-nowrap underline underline-offset-[3px] hover:text-ink-muted disabled:opacity-50";
 
 export function InviteForm({
   orgSlug,
@@ -141,6 +138,8 @@ export function RemoveMember({
     removeMemberAction.bind(null, orgSlug, memberId),
     null,
   );
+  // la confirmation ne s'ouvre qu'une fois React prêt : avant, l'envoi natif retirerait le membre sans demander
+  const hydrated = useHydrated();
   return (
     <form
       action={action}
@@ -150,9 +149,15 @@ export function RemoveMember({
           : e.preventDefault()
       }
     >
-      <button type="submit" className={LINK} disabled={pending}>
+      <Button
+        type="submit"
+        variant="ghost"
+        size="sm"
+        aria-label={t("removeNamed", { name })}
+        disabled={pending || !hydrated}
+      >
         {t("remove")}
-      </button>
+      </Button>
       <FormError state={state} />
     </form>
   );
@@ -174,17 +179,28 @@ export function InvitationActions({
     invitationCommandAction.bind(null, orgSlug, invitationId, "revoke"),
     null,
   );
+  const hydrated = useHydrated();
   return (
-    <span className="inline-flex flex-wrap items-center justify-end">
+    <span className="inline-flex flex-wrap items-center justify-end gap-1">
       <form action={resend} className="contents">
-        <button type="submit" className={LINK} disabled={resending}>
+        <Button
+          type="submit"
+          variant="ghost"
+          size="sm"
+          disabled={resending || !hydrated}
+        >
           {resendState?.ok ? t("resent") : t("resend")}
-        </button>
+        </Button>
       </form>
       <form action={revoke} className="contents">
-        <button type="submit" className={LINK} disabled={revoking}>
+        <Button
+          type="submit"
+          variant="ghost"
+          size="sm"
+          disabled={revoking || !hydrated}
+        >
           {t("revoke")}
-        </button>
+        </Button>
       </form>
       <FormError state={resendState ?? revokeState} />
     </span>
@@ -205,7 +221,7 @@ export function TransferOwnership({
     null,
   );
   if (members.length === 0)
-    return <p className="text-[13px] text-ink-muted">{t("transferNobody")}</p>;
+    return <p className="text-sm text-ink-muted">{t("transferNobody")}</p>;
   return (
     <span>
       <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
@@ -261,6 +277,7 @@ export function LeaveOrganization({ orgSlug }: { orgSlug: string }) {
     leaveAction.bind(null, orgSlug),
     null,
   );
+  const hydrated = useHydrated();
   return (
     <form
       action={action}
@@ -271,9 +288,9 @@ export function LeaveOrganization({ orgSlug }: { orgSlug: string }) {
     >
       <Button
         type="submit"
-        variant="secondary"
-        className="justify-self-start text-danger"
-        disabled={pending}
+        variant="danger"
+        className="justify-self-start"
+        disabled={pending || !hydrated}
       >
         {t("leave")}
       </Button>
@@ -372,7 +389,7 @@ export function RoleEditor({
           </div>
           {PERMISSION_GROUPS.map((g) => (
             <fieldset key={g.key} className="grid gap-2.5">
-              <legend className="mb-1.5 text-[13px] font-semibold text-ink-muted">
+              <legend className="mb-1.5 text-sm font-medium text-ink-muted">
                 {t(`group_${g.key}`)}
               </legend>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -403,7 +420,7 @@ export function RoleEditor({
                 type="submit"
                 form={`${formId}-delete`}
                 disabled={deleting}
-                className="mr-auto text-[13px] font-medium text-danger underline underline-offset-[3px] disabled:opacity-50"
+                className="mr-auto text-sm font-medium text-danger underline underline-offset-4 disabled:opacity-50"
               >
                 {t("deleteRole")}
               </button>

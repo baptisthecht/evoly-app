@@ -65,7 +65,13 @@ export default async function MembersPage({
     .map((r) => ({ id: r.id, label: label(r) }));
   const allowed = PERMISSIONS.filter((p) => can(ctx.membership, p));
   const active = tab === "roles" ? "roles" : "members";
-  const td = "border-b border-line p-2.5 align-middle tabular-nums";
+  // les cellules des tableaux de la maquette : 14 px, marge 8 px 16 px, un filet sous chaque rangée
+  const td = "border-b border-line px-4 py-2 align-middle text-sm tabular-nums";
+  // les en-têtes : 14 px, graisse 500, gris, 40 px de haut
+  const th =
+    "h-10 border-b border-line px-4 text-sm font-medium text-ink-muted";
+  // les invitations sur téléphone : une rangée par invitation, l'adresse sur toute la largeur, le reste à la suite
+  const tdInvite = cn(td, "max-md:border-0 max-md:p-0");
   // l'ordre des domaines de la maquette : événements, ventes, marketing, entrées, organisation
   // nouveau modèle (maquette, point 4) : plus de permission « Gérer l'abonnement », l'abonnement n'est plus proposé
   const groups = ["events", "sales", "marketing", "entries", "organization"]
@@ -78,7 +84,7 @@ export default async function MembersPage({
   const invitedFor = (roleId: string) =>
     invitations.filter((i) => i.role.id === roleId).length;
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-12">
       {!team ? (
         <HighlightBand className="md:grid-cols-[minmax(0,1fr)_auto]">
           <BandText>{t("upsell")}</BandText>
@@ -93,12 +99,12 @@ export default async function MembersPage({
 
       {active === "members" ? (
         <>
-          {/* refonte A3 (maquette Équipe, membres) : « 4 membres », le tableau ; « Inviter un membre » est dans la bande */}
-          <section aria-labelledby="members-title">
-            <SectionTitle
-              id="members-title"
-              title={t("membersTitle", { count: members.length })}
-            />
+          {/* nouvelle charte (maquette, écran Équipe) : « 3 membres » en gris, puis le tableau ; « Inviter un membre » est
+              dans la bande du titre */}
+          <section aria-labelledby="members-title" className="grid gap-3">
+            <h2 id="members-title" className="text-sm text-ink-muted">
+              {t("membersTitle", { count: members.length })}
+            </h2>
             <MembersTable
               orgSlug={orgSlug}
               roles={assignable}
@@ -132,31 +138,37 @@ export default async function MembersPage({
             />
           </section>
           {invitations.length > 0 ? (
-            <section aria-labelledby="pending-title">
+            <section aria-labelledby="pending-title" className="grid gap-3">
               <SectionTitle id="pending-title" title={t("pendingTitle")} />
-              <table className="w-full border-collapse">
-                <tbody>
+              <table className="w-full border-collapse border-t border-line max-md:block">
+                <tbody className="max-md:block">
                   {invitations.map((i) => (
-                    <tr key={i.id}>
-                      <td className={td}>
-                        <span className="flex min-w-0 items-center gap-[11px]">
+                    <tr
+                      key={i.id}
+                      className="max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:border-b max-md:border-line max-md:py-3"
+                    >
+                      <td className={cn(tdInvite, "max-md:basis-full")}>
+                        <span className="flex min-w-0 items-center gap-3">
+                          {/* la place des initiales, en pointillés : la forme des initiales (carré très arrondi) */}
                           <span
                             aria-hidden="true"
-                            className="size-[30px] shrink-0 rounded-full border-[1.5px] border-dashed border-dash"
+                            className="evoly-corner size-8 shrink-0 rounded-[calc(2rem*0.36)] border-[1.5px] border-dashed border-line-strong"
                           />
                           <span className="min-w-0">
                             <b className="block font-medium">{i.email}</b>
                             {i.invitedBy ? (
-                              <small className="text-[12.5px] text-ink-muted">
+                              <span className="block text-ink-muted">
                                 {t("invitedBy", { name: i.invitedBy.name })}
-                              </small>
+                              </span>
                             ) : null}
                           </span>
                         </span>
                       </td>
-                      <td className={td}>{label(i.role)}</td>
-                      <td className={td}>
-                        <small className="text-[12.5px] text-ink-muted">
+                      <td className={cn(tdInvite, "max-md:pl-11")}>
+                        {label(i.role)}
+                      </td>
+                      <td className={tdInvite}>
+                        <span className="text-ink-muted">
                           {t("expiresAt", {
                             date: formatShortDate(
                               i.expiresAt,
@@ -169,9 +181,11 @@ export default async function MembersPage({
                               locale,
                             ),
                           })}
-                        </small>
+                        </span>
                       </td>
-                      <td className={cn(td, "text-right")}>
+                      <td
+                        className={cn(tdInvite, "text-right max-md:basis-full")}
+                      >
                         {manageMembers ? (
                           <InvitationActions
                             orgSlug={orgSlug}
@@ -188,13 +202,11 @@ export default async function MembersPage({
           <SettingsRow
             title={owner ? t("transferTitle") : t("leaveTitle")}
             description={owner ? t("transferDesc") : undefined}
-            className="border-b-0 pt-1"
+            className="border-t border-b-0"
           >
             {owner ? (
               <>
-                <p className="text-[13.5px] text-ink-body">
-                  {t("transferText")}
-                </p>
+                <p className="text-ink-muted">{t("transferText")}</p>
                 <TransferOwnership
                   orgSlug={orgSlug}
                   members={members
@@ -221,19 +233,16 @@ export default async function MembersPage({
             >
               <thead>
                 <tr>
-                  <th
-                    scope="col"
-                    className="w-[300px] border-b border-line px-2.5 py-[7px] text-left text-[12.5px] leading-[normal] font-medium text-ink-muted"
-                  >
+                  <th scope="col" className={cn(th, "w-[300px] text-left")}>
                     <span className="sr-only">{t("matrixPermission")}</span>
                   </th>
                   {roles.map((r) => (
                     <th
                       key={r.id}
                       scope="col"
-                      className="border-b border-line px-2.5 py-[7px] text-center text-[12.5px] leading-[normal] font-medium text-ink-muted"
+                      className={cn(th, "py-2 text-center")}
                     >
-                      <span className="font-semibold text-ink-strong">
+                      <span className="font-medium text-ink">
                         {!r.systemKey && manageRoles && customRoles ? (
                           <RoleEditor
                             orgSlug={orgSlug}
@@ -249,7 +258,7 @@ export default async function MembersPage({
                         ) : (
                           label(r)
                         )}
-                        <small className="block text-[12px] font-normal text-ink-muted">
+                        <small className="block text-[0.8125rem] font-normal text-ink-muted">
                           {t("roleUsage", {
                             members: r._count.members,
                             invited: invitedFor(r.id),
@@ -266,7 +275,7 @@ export default async function MembersPage({
                     <tr>
                       <td
                         colSpan={roles.length + 1}
-                        className="border-b border-line bg-surface-soft px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-muted"
+                        className="border-b border-line bg-surface-sunken px-4 py-1.5 text-[0.8125rem] font-medium text-ink-muted"
                       >
                         {t(`group_${g.key}`)}
                       </td>
@@ -293,7 +302,7 @@ export default async function MembersPage({
                                   fill="none"
                                   stroke="currentColor"
                                   strokeWidth={2.4}
-                                  className="inline-block size-[18px] align-middle text-ink-strong"
+                                  className="inline-block size-[18px] align-middle text-ink"
                                 >
                                   <path d="m5 12 5 5 9-10" />
                                 </svg>
@@ -301,7 +310,7 @@ export default async function MembersPage({
                                 <span
                                   role="img"
                                   aria-label={t("matrixNo")}
-                                  className="inline-block h-[1.5px] w-2.5 bg-dash align-middle"
+                                  className="inline-block h-[1.5px] w-2.5 bg-line-strong align-middle"
                                 />
                               )}
                             </td>
@@ -315,9 +324,7 @@ export default async function MembersPage({
             </table>
           </div>
           {!customRoles ? (
-            <p className="text-[12.5px] text-ink-muted">
-              {t("customRolesUpsell")}
-            </p>
+            <p className="text-sm text-ink-muted">{t("customRolesUpsell")}</p>
           ) : null}
         </>
       )}

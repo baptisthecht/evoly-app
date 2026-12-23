@@ -362,6 +362,28 @@ Maquette de l'application validée le 22 décembre (« Connexion », panneau A, 
   le traduire dans les 7 langues). Les listes de l'espace en rangées à filets, sans carte ; les messages de fin dans un
   encart, vert pour une réussite, gris sinon.
 
+## 23 décembre 2026 : l'équipe, les réglages et le marketing dans la nouvelle charte
+
+Écrans de l'espace organisateur repris par la session du nouveau site, sur la maquette « L'espace organisateur,
+validé ». Le tableau commun, l'en-tête des pages et les composants restent ceux du socle de la session Application.
+
+- **Équipe** (maquette, écran Équipe) : « 3 membres » en gris au-dessus du tableau ; initiales en carré très arrondi ;
+  « (vous) » en gris après son nom ; l'adresse et l'arrivée en gris ; « Retirer » en bouton discret, qui nomme le
+  membre pour les lecteurs d'écran ; « Transférer la propriété » sous un filet, 48 px plus bas, son texte en gris.
+  - La maquette dessine les initiales dans un cercle : la décision du 16 décembre (jamais de cercle) l'emporte, on
+    garde le carré du composant commun.
+  - Écarts restants : la liste du rôle reste la liste compacte commune (32 px, coins de 8 px) au lieu du champ de 34 px
+    de la maquette ; les en-têtes et cellules du tableau (12,5 et 15 px) passeront à 14 px avec le tableau commun
+    (lot de la session Application).
+  - Sur téléphone : « Retirer » à côté du rôle ; l'adresse garde sa graisse normale dans la carte.
+  - Sans maquette : les invitations en attente reprennent les cellules des tableaux de la maquette (14 px, marge 8 px
+    16 px, filets) et la place des initiales, en pointillés, a leur forme ; sur téléphone, une rangée par invitation
+    (l'adresse, puis le rôle et l'échéance, puis les boutons). La matrice des rôles prend les en-têtes de la maquette
+    (14 px, graisse 500, 40 px de haut), les groupes sur le gris de la charte.
+  - « Quitter l'organisation » devient le bouton rouge de la charte : le texte rouge sur le bouton gris perdait contre
+    l'encre du bouton secondaire. Retirer, renvoyer, révoquer et quitter restent inactifs jusqu'au chargement de
+    React, pour que la confirmation s'ouvre toujours.
+
 ## 23 décembre 2026 : le scanner et le back-office dans la nouvelle charte
 
 Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-office » de `UIUX/appli-charte/index.html`

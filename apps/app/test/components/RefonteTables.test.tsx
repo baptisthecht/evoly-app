@@ -171,6 +171,13 @@ describe("codes promo et équipe", () => {
     const rows = within(table()).getAllByRole("row").slice(1);
     expect(rows[0]!.textContent).toContain("LM");
     expect(rows[0]!.textContent).toContain("Propriétaire");
+    // nouvelle charte : « (vous) » en gris après son nom, « Retirer » qui nomme le membre
+    expect(rows[0]!.textContent).toContain(`Léa Martin ${all.team!.youSuffix}`);
+    expect(
+      within(rows[1]!).getByRole("button", {
+        name: all.team!.removeNamed!.replace("{name}", "Tom Dubois"),
+      }),
+    ).toBeTruthy();
     expect(within(rows[1]!).getByRole("combobox")).toBeTruthy();
     expect(rows[1]!.textContent).toContain(all.team!.suspended);
     await act(

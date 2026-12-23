@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { DataTable, type TableColumn } from "@/components/ui/DataTable";
@@ -23,17 +24,10 @@ export interface MemberRow {
   editable: boolean;
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("") || "?";
-
 /**
- * Équipe, membres (refonte A3, maquette UIUX/pages-a3-suite.html) : les initiales en gris neutre, le nom et l'adresse, le
- * rôle modifiable sur place (liste compacte), les événements, l'arrivée, « Retirer ».
+ * Équipe, membres (nouvelle charte, maquette « L'espace organisateur », écran Équipe) : les initiales en carré très
+ * arrondi, le nom (« (vous) » en gris) et l'adresse en gris, le rôle modifiable sur place, les événements, l'arrivée en
+ * gris, « Retirer » en bouton discret qui nomme le membre.
  */
 export function MembersTable({
   rows,
@@ -52,19 +46,15 @@ export function MembersTable({
       sortable: true,
       mobile: "title",
       cell: (m) => (
-        <span className="flex min-w-0 items-center gap-[11px]">
-          <span
-            aria-hidden="true"
-            className="grid size-[30px] shrink-0 place-items-center rounded-full bg-avatar text-[11.5px] leading-[normal] font-semibold text-ink-soft"
-          >
-            {initials(m.name)}
-          </span>
+        <span className="flex min-w-0 items-center gap-3">
+          <Avatar name={m.name} />
           <span className="min-w-0">
-            <b className="block font-semibold">
+            <b className="block font-medium">
               {m.name}
               {m.self ? (
-                <span className="ml-1.5 rounded-[5px] bg-surface-sunken px-1.5 py-px text-[11.5px] font-semibold text-ink-soft">
-                  {t("you")}
+                <span className="font-normal text-ink-muted">
+                  {" "}
+                  {t("youSuffix")}
                 </span>
               ) : null}
               {m.suspended ? (
@@ -75,7 +65,8 @@ export function MembersTable({
                 </span>
               ) : null}
             </b>
-            <small className="text-[12.5px] text-ink-muted">{m.email}</small>
+            {/* sur téléphone, la cellule du titre passe en gras : l'adresse reste en graisse normale */}
+            <span className="block font-normal text-ink-muted">{m.email}</span>
           </span>
         </span>
       ),
@@ -94,7 +85,7 @@ export function MembersTable({
             roles={roles}
           />
         ) : (
-          <span className="text-[13.5px] text-ink-body">{m.roleLabel}</span>
+          <span>{m.roleLabel}</span>
         ),
     },
     {
@@ -108,13 +99,15 @@ export function MembersTable({
       sortable: true,
       sortValue: (m) => m.joinedAt,
       cell: (m) => (
-        <small className="text-[12.5px] text-ink-muted">{m.joined}</small>
+        <span className="whitespace-nowrap text-ink-muted">{m.joined}</span>
       ),
     },
     {
       key: "actions",
       header: <span className="sr-only">{t("tableActions")}</span>,
       align: "right",
+      // sur téléphone, « Retirer » à côté du rôle plutôt que seul sur sa ligne
+      mobile: "badge",
       cell: (m) =>
         m.editable ? (
           <RemoveMember orgSlug={orgSlug} memberId={m.id} name={m.name} />
