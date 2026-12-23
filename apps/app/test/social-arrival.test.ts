@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
+import { SHARE_VERSION } from "@/app/(auth)/shareVersion";
 import { socialArrival } from "@/lib/socialArrival";
 import { proxy } from "@/proxy";
 
@@ -107,7 +109,9 @@ describe("lien de l'application partagé sur un réseau social (RG-AUTH-14)", ()
 
   it("l'aperçu du lien : la promesse et l'image du site, dans les 7 langues", () => {
     const racine = path.resolve(__dirname, "../../..");
-    for (const l of ["fr", "nl", "de", "en", "es", "it", "pt"]) {
+    const empreinte = createHash("sha256");
+    // l'ordre de apps/web/tools/og.mjs, qui écrit l'empreinte
+    for (const l of ["fr", "en", "nl", "de", "es", "it", "pt"]) {
       const { auth } = JSON.parse(
         readFileSync(
           path.join(racine, `packages/i18n/messages/${l}.json`),
@@ -117,13 +121,17 @@ describe("lien de l'application partagé sur un réseau social (RG-AUTH-14)", ()
       expect(auth.shareTitle).toMatch(/100|free|gratis/);
       expect(auth.shareDescription).toContain(l === "en" ? "2 minutes" : "2");
       // la même image que le site : une nouvelle image du site se copie aussi dans l'application
+      const image = readFileSync(
+        path.join(racine, `apps/app/public/partage/${l}.jpg`),
+      );
       expect(
-        readFileSync(
-          path.join(racine, `apps/app/public/partage/${l}.jpg`),
-        ).equals(
+        image.equals(
           readFileSync(path.join(racine, `apps/web/static/og/${l}.jpg`)),
         ),
       ).toBe(true);
+      empreinte.update(image);
     }
+    // une image changée a une nouvelle adresse : les réseaux gardent la précédente par adresse
+    expect(empreinte.digest("hex").slice(0, 10)).toBe(SHARE_VERSION);
   });
 });
