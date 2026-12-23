@@ -190,88 +190,135 @@ site :
 
 ## Le jour J : mise en ligne du nouveau site et de la nouvelle charte
 
-Préparé le 22 décembre 2026 par la session du nouveau site : le pas à pas du porteur, que Claude guide une étape à la
-fois. Tout sort ensemble, depuis main, quand Claude y a placé la branche commune `nouvelle-charte` et le dit. Ce qui
-dure est dans `docs/DEPLOIEMENT.md` (sections 7, 9 et 13, « Connexion avec Google ») ; ici, ce qui ne sert qu'une
-fois. Rien de nouveau sur le serveur : ni variable, ni tâche planifiée, ni service.
+Préparé les 22 et 23 décembre 2026 : le pas à pas du porteur, que Claude guide une étape à la fois. Tout sort ensemble,
+depuis main, quand Claude y a placé la branche commune `nouvelle-charte` et le dit. Ce qui dure est dans
+`docs/DEPLOIEMENT.md` (sections 7, 9 et 13, « Connexion avec Google ») ; ici, ce qui ne sert qu'une fois.
 
-### Avant, quelques jours plus tôt
+### Ce qui sort
 
-1. **Google** (sans effet sur le site actuel ; Google compte de 5 minutes à quelques heures) :
+- Le nouveau site vitrine (`apps/web`, 7 langues, référencement et mesure) et la création rapide `evoly.me/start/`.
+- Toute l'application dans la nouvelle charte et avec le nouveau logo, dont la personnalisation de la billetterie par
+  l'organisateur.
+- Les billets PDF, les pass Apple Wallet et Google Wallet, le kit de salle.
+- Les e-mails, dans le modèle C.
+- Quatre migrations, seulement des ajouts : `20261222130000_creation_rapide_details`,
+  `20261222180000_rappel_creation_rapide`, `20261222200000_cles_d_acces` et
+  `20261223010000_personnalisation_billetterie` ; répétées le 23 décembre 2026 sur une copie remplie de la base, sans
+  perte.
+- Rien de nouveau sur le serveur : ni variable, ni tâche planifiée, ni service ; seul le Caddyfile du dépôt change (les
+  adresses du site), et `ops/deploy.sh` le vérifie avant de recréer Caddy.
+
+### Avant
+
+#### Ce qui empêche de déployer
+
+1. **Claude dit que main est prêt** : la branche commune y est placée et la garde complète est verte.
+2. **Serveur**, en tant qu'evoly dans `/opt/evoly`, deux vérifications sans rien changer :
+   1. la commande qui affiche les adresses sans secret (`docs/DEPLOIEMENT.md`, section 7 ; Claude la donne) ; la
+      première ligne dit `NEXT_PUBLIC_SITE_URL : https://evoly.me` (déjà le cas le 23 décembre 2026). Seulement si elle
+      dit `absent`, `vide` ou une autre adresse : `nano .env`, y mettre la ligne
+      `NEXT_PUBLIC_SITE_URL="https://evoly.me"` (à la place de l'ancienne s'il y en a une), puis Ctrl+O, Entrée,
+      Ctrl+X ;
+   2. `df -h /` : au moins 5 Go libres dans la colonne « Avail » (l'image précédente est gardée ce jour-là).
+3. **Le moment** : une heure creuse, sans événement d'un organisateur ni ouverture de ventes ce jour-là, et pas pendant
+   une mise à jour principale de Google (`https://status.search.google.com`, lu le jour même). Prévoir une heure en
+   tout.
+4. **Votre feu vert**, en connaissant ce qui n'a pas pu être vérifié (dernière partie de cette section), en particulier
+   les six autres langues, relues par Claude seulement.
+
+#### Ce qui peut se faire après, sans rien casser
+
+1. **Google**, l'origine `https://evoly.me` : elle ne sert qu'à l'invite One Tap de `/start/` ; sans elle, « Continuer
+   avec Google » marche, l'invite ne paraît pas. Google compte de 5 minutes à quelques heures :
    1. ouvrir `https://console.cloud.google.com/apis/credentials` avec le compte Google qui gère la connexion d'Evoly ;
    2. en haut, choisir le projet d'Evoly ;
    3. sous « ID clients OAuth 2.0 », cliquer sur le client d'Evoly (son URI de redirection est
       `https://app.evoly.me/api/auth/callback/google`) ;
    4. sous « Origines JavaScript autorisées », cliquer « Ajouter un URI » et taper `https://evoly.me` ;
    5. cliquer « Enregistrer ».
-2. **Serveur**, en tant qu'evoly dans `/opt/evoly` :
-   1. une simple vérification, sans rien changer : la commande qui affiche les adresses sans secret
-      (`docs/DEPLOIEMENT.md`, section 7 ; Claude la donne) ; la première ligne dit
-      `NEXT_PUBLIC_SITE_URL : https://evoly.me`. C'est déjà le cas : la page de connexion en ligne mène à
-      `https://evoly.me/privacy/`, une adresse figée à la construction de l'image à partir de cette ligne (vu le
-      23 décembre 2026) ;
-   2. seulement si elle dit `absent`, `vide` ou une autre adresse : `nano .env`, y mettre la ligne
-      `NEXT_PUBLIC_SITE_URL="https://evoly.me"` (à la place de l'ancienne s'il y en a une), puis Ctrl+O, Entrée,
-      Ctrl+X ; le déploiement du jour J la prendra ;
-   3. `df -h /` : au moins 5 Go libres dans la colonne « Avail » (l'image précédente est gardée ce jour-là).
-3. **Moteurs de recherche** (`docs/SEO.md`, « Démarches du porteur », 1 à 3) : Search Console, Bing Webmaster Tools
-   et Ahrefs Webmaster Tools vérifiés avant la bascule. Puis la mesure de référence : dans la Search Console,
-   « Performances », période « 3 derniers mois », « Exporter », « Télécharger au format CSV » ; garder le fichier.
-4. **Vos réponses** :
-   1. votre accord pour que Claude ajoute `https://evoly.me` aux adresses autorisées du projet PostHog après la
-      bascule (cartes de clics du site) ;
-   2. la relecture des six autres langues par des personnes qui les parlent (point 3 de la section précédente), ou
-      votre décision de publier sans (la seconde relecture par Claude, le 23 décembre 2026, les juge publiables) ;
-   3. les restes des points 5 à 8 de la section précédente (application, billets, kit de salle, e-mails), que leurs
-      sessions suivent.
-5. **Le moment** : une heure creuse, sans événement d'un organisateur ni ouverture de ventes ce jour-là, et pas
-   pendant une mise à jour principale de Google (`https://status.search.google.com`, lu le jour même). Prévoir une
-   heure en tout.
+2. **Moteurs de recherche** (`docs/SEO.md`, « Démarches du porteur », 1 à 3) : Search Console, Bing Webmaster Tools et
+   Ahrefs Webmaster Tools. Dans la Search Console, la mesure de référence : « Performances », période « 3 derniers
+   mois », « Exporter », « Télécharger au format CSV » ; garder le fichier.
+3. **PostHog** : votre accord pour que Claude ajoute `https://evoly.me` aux adresses autorisées du projet (cartes de
+   clics du site).
 
 ### Pendant, sur le serveur
 
-En tant qu'evoly dans `/opt/evoly`, quand Claude dit que main est prêt :
+En tant qu'evoly dans `/opt/evoly`, quand Claude dit que main est prêt, une seule commande à copier ; elle s'arrête
+d'elle-même à la première étape qui échoue :
 
-1. `ops/backup.sh` (quelques minutes ; il doit finir sans erreur).
-2. De quoi revenir en arrière (`docs/DEPLOIEMENT.md`, section 9) : `git log --oneline -1` (noter les 7 premiers
-   caractères), puis `docker tag evoly-app:latest evoly-app:precedente`, puis `cp -aT apps/web/dist ~/site-precedent`.
-3. `ops/deploy.sh`. Durée : celle d'un déploiement habituel, plus une minute pour le site. Le script récupère main,
-   construit le site (en ligne aussitôt), construit l'image de l'app (le plus long : pendant ce temps, la création
-   rapide ne peut pas encore créer d'événement, l'ancienne app ne la connaît pas ; le porteur l'accepte, 23 décembre
-   2026), applique trois migrations (seulement des ajouts : les détails laissés à plus tard, le rappel du lendemain,
-   les clés d'accès), bascule sans coupure, puis vérifie et recrée Caddy (une ou deux secondes de coupure). Fin
-   attendue : « Déployé sans coupure : Evoly répond. »
-4. Toute autre fin (« Caddyfile refusé », « La nouvelle version ne démarre pas », une erreur) : copier les dernières
-   lignes à Claude, sans rien relancer. Si le site a déjà changé, Claude dit s'il faut revenir en arrière.
-5. `python3 -I apps/web/tools/indexnow.py ~/site-precedent/sitemap.xml apps/web/dist/sitemap.xml` (attendu :
-   « IndexNow : … pages signalées »).
+```
+cd /opt/evoly && ops/backup.sh && git rev-parse --short HEAD | tee ~/version-precedente && docker tag evoly-app:latest evoly-app:precedente && cp -aT apps/web/dist ~/site-precedent && ops/deploy.sh && python3 -I apps/web/tools/indexnow.py ~/site-precedent/sitemap.xml apps/web/dist/sitemap.xml
+```
+
+Dans l'ordre :
+
+1. la sauvegarde de la base (`ops/backup.sh`, quelques minutes) ;
+2. de quoi revenir en arrière (`docs/DEPLOIEMENT.md`, section 9) : la version en ligne, notée dans
+   `~/version-precedente` et affichée, l'image en ligne gardée sous le nom `evoly-app:precedente`, le site en ligne
+   copié dans `~/site-precedent` ;
+3. le déploiement (`ops/deploy.sh`), la durée d'un déploiement habituel plus une minute : il récupère main, construit le
+   site (en ligne aussitôt), construit l'image de l'app (le plus long : pendant ce temps, la création rapide ne peut pas
+   créer d'événement, l'ancienne app ne la connaît pas ; le porteur l'accepte, 23 décembre 2026), applique les quatre
+   migrations, bascule sans coupure, puis vérifie et recrée Caddy (une ou deux secondes de coupure) ;
+4. le signalement des pages changées aux moteurs (IndexNow).
+
+Fin attendue : « Déployé sans coupure : Evoly répond. », puis « IndexNow : … pages signalées ». Toute autre fin
+(« Caddyfile refusé », « La nouvelle version ne démarre pas », une erreur) : copier les dernières lignes à Claude, sans
+rien relancer. Si le site a déjà changé, Claude dit s'il faut revenir en arrière.
 
 ### Après
 
-1. Dire à Claude « déployé ». Il vérifie de l'extérieur : santé, toutes les pages et les anciennes adresses
+1. **Dire à Claude « déployé »**. Il vérifie de l'extérieur : santé, toutes les pages du site et les anciennes adresses
    (`apps/web/tools/redirections.py`), en-têtes (cache, sécurité, CSP de l'app), relais de mesure, création rapide
-   reliée à l'app, `app.evoly.me/start`, une tâche planifiée à 401 sans secret, les webhooks Mollie ; puis, avec votre
-   accord, il règle PostHog.
-2. Search Console (`https://search.google.com/search-console`, propriété `evoly.me`) :
+   reliée à l'app, `app.evoly.me/start`, les pages de connexion et un billet de démonstration dans la nouvelle charte,
+   une tâche planifiée à 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400) ; puis, avec
+   votre accord, il règle PostHog.
+2. **Sur votre iPhone**, ce que les tests ne peuvent pas faire (un quart d'heure), avec une adresse qui n'a pas encore
+   de compte Evoly (par exemple un alias « +essai » de la vôtre) :
+   1. evoly.me, « Créer mon événement » : créer un événement d'essai gratuit avec le code reçu par e-mail, le publier,
+      accepter la clé d'accès ;
+   2. l'e-mail du code et celui de la publication dans votre messagerie, aussi en thème sombre : lisibles, logo
+      compris ;
+   3. prendre une place pour cet événement : l'e-mail de commande, le billet PDF, puis « Ajouter à Apple Wallet » ;
+   4. app.evoly.me : vous déconnecter, vous reconnecter par la clé (proposée en touchant le champ de l'adresse),
+      parcourir l'événement et la barre du bas, puis ouvrir le scanner et scanner le billet d'essai ;
+   5. supprimer le compte et l'organisation d'essai depuis leur fiche du back-office.
+3. **Sur un ordinateur**, une fois l'origine Google ajoutée : dans Chrome, connecté à Google mais pas à Evoly, evoly.me,
+   « Créer mon événement » ; à l'étape du compte, l'invite Google doit paraître (la fermer).
+4. **Search Console** (`https://search.google.com/search-console`, propriété `evoly.me`) :
    1. « Sitemaps », taper `sitemap.xml` sous « Ajouter un sitemap », « Envoyer » ;
    2. « Inspection de l'URL » (barre du haut), coller `https://evoly.me/`, Entrée, « Demander une indexation » ;
    3. pareil pour `https://evoly.me/tarifs/` et `https://evoly.me/creer-une-billetterie-gratuite/`.
-3. Essai sur de vrais appareils, ce que les tests ne peuvent pas faire :
-   1. sur un ordinateur, dans Chrome, connecté à Google mais pas à Evoly : evoly.me, « Créer mon événement » ; à
-      l'étape du compte, l'invite Google doit paraître (la fermer) ;
-   2. sur votre iPhone, avec une adresse qui n'a pas encore de compte Evoly (par exemple un alias « +essai » de la
-      vôtre) : créer un événement d'essai avec le code reçu par e-mail, le publier, accepter la clé d'accès ; puis,
-      sur app.evoly.me, vous déconnecter et vous reconnecter par la clé (proposée en touchant le champ de l'adresse) ;
-   3. supprimer le compte et l'organisation d'essai depuis leur fiche du back-office.
-4. Les jours suivants, Search Console, « Pages » : « Introuvable (404) » ne monte pas (les anciennes adresses passent
+5. Les jours suivants, Search Console, « Pages » : « Introuvable (404) » ne monte pas (les anciennes adresses passent
    dans « Page avec redirection » : c'est normal).
-5. Une semaine plus tard, si tout va bien : `docker image rm evoly-app:precedente` et `rm -r ~/site-precedent`.
+6. Une semaine plus tard, si tout va bien : `docker image rm evoly-app:precedente`, `rm -r ~/site-precedent` et
+   `rm ~/version-precedente`.
 
 ### Retour en arrière
 
 Si quelque chose ne va pas et que Claude ne le corrige pas vite : `docs/DEPLOIEMENT.md`, section 9, « Revenir à la
-version précédente », avec la version notée à l'étape 2. La base reste telle quelle (seulement des ajouts) ; les
-comptes, événements et clés créés entre-temps y restent, et l'ancienne version ignore les clés.
+version précédente », avec la version notée dans `~/version-precedente` (`cat ~/version-precedente`). La base reste
+telle quelle (seulement des ajouts) ; les comptes, événements, clés et réglages de personnalisation créés entre-temps y
+restent, et l'ancienne version les ignore.
+
+### Ce qui n'a pas pu être vérifié avant la sortie
+
+Vérifié avant la sortie : la garde complète, qui doit être verte (tests, couverture, parcours complets à l'ordinateur et
+au téléphone), les écrans en captures à 1440 et 390 px, de jour et de nuit, et une relecture neuve de l'ensemble par
+trois relecteurs. Pas vérifié :
+
+- **Les vrais téléphones** : l'application et le site n'ont été vus que dans un navigateur à la taille d'un téléphone ;
+  seul le pass Apple Wallet a été essayé sur un vrai iPhone (22 décembre 2026).
+- **La carte Google Wallet**, jamais vue sur un vrai Android.
+- **Les vraies messageries** : les e-mails sont vus dans leur aperçu et vérifiés par les tests, jamais reçus dans Gmail
+  sur iPhone en thème sombre, Outlook pour Windows ni Apple Mail ; le jaune et les couleurs pâles d'un organisateur
+  restent à voir sur un envoi réel.
+- **Les six autres langues**, relues deux fois par Claude, jamais par des personnes qui les parlent.
+- **La connexion** : le panneau A est provisoire, à retravailler sans toucher au reste (la nuit, le panneau a le fond de
+  la page et le nuage de « + » s'arrête net sur son bord ; au téléphone, la connexion a le bandeau du panneau,
+  l'inscription ne l'a pas).
+- **Le kit de salle** sur une vraie planche d'autocollants, en laser et en jet d'encre.
 
 ## Passage à Mollie
 
