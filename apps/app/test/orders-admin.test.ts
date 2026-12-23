@@ -5,6 +5,7 @@ import { orderAccessToken, reserveOrder, submitBuyer } from "@/server/checkout";
 import type { OrgContext } from "@/server/context";
 import {
   correctBuyerEmail,
+  countOrders,
   getOrderDetail,
   resendTickets,
   searchOrders,
@@ -139,6 +140,12 @@ describe("recherche des commandes (US-ORD-01)", () => {
     expect(await refs(s.ctx, { q: "   " })).toEqual(
       [s.lea.id, s.tom.id].sort(),
     );
+  });
+
+  it("le nombre de commandes de la liste, tous événements confondus (maquette « Commandes ») : jamais celles d'une autre organisation", async () => {
+    const s = await setup();
+    expect(await countOrders(s.ctx)).toBe(2);
+    expect(await countOrders(await other())).toBe(0);
   });
 
   it("filtres par événement, par tarif et par statut", async () => {

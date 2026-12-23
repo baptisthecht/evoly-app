@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireOrgContext } from "@/server/context";
 import { teamOverview } from "@/server/team";
+import { countOrders } from "@/server/ordersAdmin";
 import { InviteDialog } from "@/app/o/[orgSlug]/members/MembersTable";
 import { RoleEditor } from "@/app/o/[orgSlug]/members/TeamClient";
 import { BlockBuyerDialog } from "@/app/o/[orgSlug]/orders/BlockedBuyers";
@@ -95,13 +96,22 @@ export async function SectionHeader({
       );
     case "orders": {
       // refonte A3 (maquette Commandes) : « Exporter » dans la bande du titre ; onglet « Personnes bloquées » pour qui
-      // gère les commandes, avec « Bloquer une personne »
+      // gère les commandes, avec « Bloquer une personne ». Nouvelle charte : sous le titre, le nombre de commandes de la
+      // liste, tous événements confondus (« 362 commandes, tous événements confondus »)
       const to = await getTranslations("ordersAdmin");
       const manage = can(ctx.membership, "ORDERS_MANAGE");
       const onBlocked = manage && query.tab === "blocked";
+      const count = onBlocked ? null : await countOrders(ctx);
       return (
         <PageHeader
           title={nav("orders")}
+          meta={
+            count != null ? (
+              <p className="mt-1.5 text-[0.875rem] text-ink-soft">
+                {to("headerCount", { count })}
+              </p>
+            ) : undefined
+          }
           tabsLabel={manage ? s("tabs") : undefined}
           tabs={
             manage

@@ -5,6 +5,7 @@ import {
   EmptyBlock,
   OrderStatusBadge,
   TicketStatusBadge,
+  ToneBadge,
 } from "@/components/orders/StatusBadges";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 
@@ -40,6 +41,27 @@ describe("statuts d'une commande et d'un billet", () => {
     expect(dot(paid!)).toBeNull();
     expect(tone(refunded!)).toBeNull();
     expect(dot(refunded!)).toBe("var(--ink-mute)");
+  });
+
+  it("par son ton (liste des commandes) : réussi en vert, à surveiller en orange, en échec en rouge, sinon le point gris", () => {
+    const { container } = render(
+      <>
+        <ToneBadge tone="success">Payée</ToneBadge>
+        <ToneBadge tone="warning">Remboursement demandé</ToneBadge>
+        <ToneBadge tone="danger">Signalé</ToneBadge>
+        <ToneBadge tone="neutral">Annulée</ToneBadge>
+      </>,
+    );
+    const [ok, warn, ko, other] = [
+      ...container.querySelectorAll<HTMLElement>(".evoly-state"),
+    ];
+    expect(tone(ok!)).toBe("var(--positive)");
+    expect(tone(warn!)).toBe("var(--warning)");
+    expect(tone(ko!)).toBe("var(--danger)");
+    expect(dot(ok!)).toBeNull();
+    expect(tone(other!)).toBeNull();
+    expect(dot(other!)).toBe("var(--ink-mute)");
+    expect(other!.textContent).toBe("Annulée");
   });
 
   it("billet : valide en vert, entré à l'encre, remboursé avec le point gris", () => {

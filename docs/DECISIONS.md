@@ -540,6 +540,13 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   la maquette, sans le nom du compte (Evoly ne le connaît pas). Écarts : la liste des événements n'apparaît qu'à partir
   de deux événements ; sans compte Mollie prêt, l'avis de l'accueil en haut de la page ; au téléphone, le total prend
   toute la largeur et le tableau défile de côté. Sans maquette, dans le même dessin : les options vendues, les litiges.
+- **Liste des commandes** (maquette « Commandes ») : sous le titre, le nombre de commandes tous événements confondus ;
+  la recherche de 240 px et des listes qui disent leur valeur (« Tous les statuts ») ; les colonnes de la maquette (la
+  commande et sa date, l'acheteur et l'événement, billets, montant, canal en texte, statut en badges A), « Offert » et
+  « Gratuit » au montant ; « 1 à 8 sur 362 » et deux boutons de page à pictogramme ; une demande de remboursement en
+  avis gris. Au téléphone, le nom, « référence, date », puis le statut. Écarts : les cases à cocher du renvoi groupé
+  restent à la place du menu « ··· » de chaque ligne (ses actions sont dans la fiche) ; la colonne triée (la commande,
+  par date) est marquée comme dans tout tableau ; les listes restent au téléphone ; une seule page, pas de boutons.
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et

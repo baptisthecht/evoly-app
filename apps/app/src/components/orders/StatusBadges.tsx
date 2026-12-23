@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/Card";
+import { Badge, type BadgeTone } from "@/components/ui/Card";
 import { Picto, type PictoName } from "@/components/ui/Picto";
 
 /**
@@ -59,6 +59,36 @@ export function TicketStatusBadge({
       </Badge>
     );
   return <Badge dot>{children}</Badge>;
+}
+
+/**
+ * Un état par son ton (badges A, liste des commandes) : réussi, la pastille pleine verte ; à surveiller, l'orange ; en
+ * échec ou signalé, la rouge ; sinon le point gris.
+ */
+export function ToneBadge({
+  tone,
+  children,
+}: {
+  tone: BadgeTone;
+  children: ReactNode;
+}) {
+  const icon =
+    tone === "success"
+      ? "s-ok"
+      : tone === "warning"
+        ? "s-warn"
+        : tone === "danger"
+          ? "s-ko"
+          : undefined;
+  return icon ? (
+    <Badge tone={tone} icon={icon}>
+      {children}
+    </Badge>
+  ) : (
+    <Badge tone={tone} dot>
+      {children}
+    </Badge>
+  );
 }
 
 /** Titre d'une partie de la fiche (« .h-block ») : Stack Sans Headline, 18 px, graisse 500. */

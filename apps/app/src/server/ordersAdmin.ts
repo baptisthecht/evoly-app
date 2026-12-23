@@ -21,6 +21,18 @@ export type OrderFilter =
   | "REFUND_FAILED";
 
 /** US-ORD-01 : recherche par nom, e-mail, référence ou code de billet, filtres par statut et par événement. */
+/** Commandes de la liste (refonte A3, maquette Commandes) : les annulées restent, avec leur statut. */
+const LISTED_STATUSES: Prisma.OrderWhereInput["status"] = {
+  in: ["PAID", "PARTIALLY_REFUNDED", "REFUNDED", "FAILED", "CANCELLED"],
+};
+
+/** Nouvelle charte (maquette « Commandes ») : le nombre de commandes de la liste, tous événements confondus. */
+export function countOrders(ctx: OrgContext) {
+  return db.order.count({
+    where: { organizationId: ctx.organization.id, status: LISTED_STATUSES },
+  });
+}
+
 export async function searchOrders(
   ctx: OrgContext,
   opts: {
@@ -36,10 +48,7 @@ export async function searchOrders(
   const q = opts.q?.trim() ?? "";
   const where: Prisma.OrderWhereInput = {
     organizationId: ctx.organization.id,
-    // refonte A3 (maquette Commandes) : les commandes annulées restent dans la liste, avec leur statut
-    status: {
-      in: ["PAID", "PARTIALLY_REFUNDED", "REFUNDED", "FAILED", "CANCELLED"],
-    },
+    status: LISTED_STATUSES,
     ...(opts.eventId ? { eventId: opts.eventId } : {}),
     ...(opts.source ? { source: opts.source } : {}),
     ...(opts.ticketTypeId

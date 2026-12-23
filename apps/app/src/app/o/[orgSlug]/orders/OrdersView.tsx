@@ -8,10 +8,12 @@ import {
 } from "@evoly/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/Button";
 import { SearchField } from "@/components/ui/Controls";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { Picto } from "@/components/ui/Picto";
 import { db } from "@/lib/db";
 import { requireOrgContext } from "@/server/context";
 import { listDistributors } from "@/server/distributors";
@@ -28,6 +30,9 @@ const FILTERS: OrderFilter[] = [
   "REFUND_REQUESTED",
   "REFUND_FAILED",
 ];
+/** Bouton de page (« .btn-secondary.btn-sm.btn-icon ») : un carré gris de 34 px, le pictogramme de 18 px au centre. */
+const pagerButton = buttonClass("secondary", "sm", "w-[var(--btn-h-sm)]");
+
 const TONES = {
   PAID: "success",
   PARTIALLY_REFUNDED: "warning",
@@ -107,10 +112,7 @@ export async function OrdersView({
         orderBy: { sortOrder: "asc" },
       })
     : [];
-  const [t, tc] = await Promise.all([
-    getTranslations("ordersAdmin"),
-    getTranslations("common"),
-  ]);
+  const t = await getTranslations("ordersAdmin");
   const locale = (await getLocale()) as Locale;
   // billets vendus par les réseaux, comme de vrais achats (docs/COMPATIBILITE_RESEAUX.md)
   const networks =
@@ -158,13 +160,16 @@ export async function OrdersView({
       time: formatTime(d, tz, locale),
     };
   };
-  const label = (prefix: string) => tc("labelColon", { label: prefix });
-  const eventName = events.find((e) => e.id === sp.event)?.title ?? t("all");
-  const typeName = types.find((x) => x.id === sp.type)?.name ?? t("all");
+  // nouvelle charte (maquette « Commandes ») : chaque liste dit sa valeur seule, « Tous les événements » par défaut
+  const eventName =
+    events.find((e) => e.id === sp.event)?.title ?? t("allEvents");
+  const typeName =
+    types.find((x) => x.id === sp.type)?.name ?? t("allTicketTypes");
   const channelName = source
     ? t(`channel_${source}`)
-    : (networkChannel?.name ?? t("all"));
-  const statusName = filter === "ALL" ? t("all") : t(`filter_${filter}`);
+    : (networkChannel?.name ?? t("allChannels"));
+  const statusName =
+    filter === "ALL" ? t("allStatuses") : t(`filter_${filter}`);
   const total = showOrders ? result.total : (external?.total ?? 0);
   const perPage = 50;
   const shown =
@@ -175,21 +180,28 @@ export async function OrdersView({
     showNetworks && external ? external.pages : 0,
   );
   return (
-    <div className="grid gap-3.5">
+    <div className="grid gap-6">
+      {/* une demande de remboursement attend : l'avis gris de la charte (« .notice »), sa pastille orange, en lien */}
       {result.pendingRequests > 0 && filter !== "REFUND_REQUESTED" ? (
         <Link
           href={`${eventId ? `/o/${orgSlug}/events/${eventId}/orders` : `/o/${orgSlug}/orders`}?filter=REFUND_REQUESTED`}
-          className="flex items-center justify-between gap-3 rounded-[10px] bg-warning-soft px-3.5 py-2.5 text-[13.5px] font-medium text-warning"
+          className="evoly-corner flex items-center gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45] font-medium text-ink transition-colors duration-[var(--motion-base)] hover:bg-surface-2"
         >
-          <span>{t("pendingRequests", { count: result.pendingRequests })}</span>
-          <ArrowRightIcon className="size-4 shrink-0" />
+          <span
+            className="flex shrink-0"
+            style={{ "--state-c": "var(--warning)" } as CSSProperties}
+          >
+            <Picto name="s-warn" className="size-5" />
+          </span>
+          <span className="flex-1">
+            {t("pendingRequests", { count: result.pendingRequests })}
+          </span>
+          <ArrowRightIcon className="size-4 shrink-0 text-ink-soft" />
         </Link>
       ) : null}
-      {/* la barre d'outils de la maquette : recherche de 300 px, puis « Événement : Tous », « Canal : Tous », « Statut : Tous » */}
-      <form
-        className="flex flex-wrap items-center gap-2 max-sm:gap-3"
-        role="search"
-      >
+      {/* la barre d'outils de la maquette : recherche de 240 px, puis « Tous les événements », « Tous les canaux »,
+          « Tous les statuts », 12 px entre eux */}
+      <form className="flex flex-wrap items-center gap-3" role="search">
         {/* sur téléphone (maquette « Sur téléphone ») : la recherche en 40 px sur toute la largeur, puis les filtres sur
             une rangée qui défile */}
         <SearchField
@@ -197,18 +209,19 @@ export async function OrdersView({
           name="q"
           defaultValue={sp.q ?? ""}
           placeholder={t("searchPlaceholder")}
-          className="w-full max-sm:h-10 sm:w-[300px]"
+          className="w-full max-sm:h-10 sm:w-60"
         />
-        <div className="flex gap-2 max-sm:-mx-[18px] max-sm:w-[calc(100%+36px)] max-sm:overflow-x-auto max-sm:px-[18px] max-sm:[scrollbar-width:none] sm:contents">
+        <div className="flex gap-3 max-sm:-mx-[18px] max-sm:w-[calc(100%+36px)] max-sm:overflow-x-auto max-sm:px-[18px] max-sm:[scrollbar-width:none] sm:contents">
           {eventId ? null : (
             <FilterSelect
-              prefix={label(t("eventFilter"))}
+              variant="select"
+              aria-label={t("eventFilter")}
               valueLabel={eventName}
               name="event"
               defaultValue={sp.event ?? ""}
               autoSubmit
             >
-              <option value="">{t("all")}</option>
+              <option value="">{t("allEvents")}</option>
               {events.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.title}
@@ -218,13 +231,14 @@ export async function OrdersView({
           )}
           {types.length > 0 ? (
             <FilterSelect
-              prefix={label(t("ticketTypeFilter"))}
+              variant="select"
+              aria-label={t("ticketTypeFilter")}
               valueLabel={typeName}
               name="type"
               defaultValue={sp.type ?? ""}
               autoSubmit
             >
-              <option value="">{t("all")}</option>
+              <option value="">{t("allTicketTypes")}</option>
               {types.map((tt) => (
                 <option key={tt.id} value={tt.id}>
                   {tt.name}
@@ -233,13 +247,14 @@ export async function OrdersView({
             </FilterSelect>
           ) : null}
           <FilterSelect
-            prefix={label(t("channelFilter"))}
+            variant="select"
+            aria-label={t("channelFilter")}
             valueLabel={channelName}
             name="channel"
             defaultValue={channel}
             autoSubmit
           >
-            <option value="">{t("all")}</option>
+            <option value="">{t("allChannels")}</option>
             {SOURCES.map((s) => (
               <option key={s} value={s}>
                 {t(`channel_${s}`)}
@@ -252,7 +267,8 @@ export async function OrdersView({
             ))}
           </FilterSelect>
           <FilterSelect
-            prefix={label(t("statusFilter"))}
+            variant="select"
+            aria-label={t("statusFilter")}
             valueLabel={statusName}
             name="filter"
             defaultValue={filter}
@@ -260,7 +276,7 @@ export async function OrdersView({
           >
             {FILTERS.map((f) => (
               <option key={f} value={f}>
-                {f === "ALL" ? t("all") : t(`filter_${f}`)}
+                {f === "ALL" ? t("allStatuses") : t(`filter_${f}`)}
               </option>
             ))}
           </FilterSelect>
@@ -314,10 +330,11 @@ export async function OrdersView({
                       : []),
                   ],
                   tickets: o._count.tickets,
+                  // maquette « Commandes » : « Offert », « Gratuit »
                   total: complimentary
-                    ? t("offered")
+                    ? t("amountOffered")
                     : free
-                      ? t("freeLower")
+                      ? t("free")
                       : formatMoney(o.totalMinor, o.currency, locale),
                   totalMinor: o.totalMinor,
                   refunded:
@@ -385,12 +402,14 @@ export async function OrdersView({
         ]}
         footer={
           total > 0 ? (
-            // la pagination de la maquette : « 1 à 50 sur 486 commandes », puis « Précédentes » et « Suivantes »
+            // la pagination de la maquette (« .pager ») : « 1 à 50 sur 486 », puis la page précédente et la suivante en
+            // boutons gris de 34 px à pictogramme ; au bout de la liste, le bouton reste, inactif. Chaque morceau a sa clé :
+            // rendus par le tableau (un composant client), ils arrivent en liste
             <nav
-              className="flex flex-wrap items-center justify-between gap-3 pt-2.5 text-[13px] text-ink-muted"
+              className="flex flex-wrap items-center justify-between gap-4 text-[0.875rem] text-ink-soft tabular-nums"
               aria-label={t("pagination")}
             >
-              <span>
+              <span key="range">
                 {t("range", {
                   from: page * perPage + 1,
                   to: page * perPage + shown,
@@ -398,36 +417,46 @@ export async function OrdersView({
                 })}
               </span>
               {pages > 1 ? (
-                <span className="flex gap-2">
+                <span key="pages" className="flex gap-2">
                   {page > 0 ? (
                     <Link
+                      key="previous"
                       href={`?${qs({ page: page - 1, xpage: page - 1 })}`}
-                      className={buttonClass("secondary")}
+                      aria-label={t("previous")}
+                      className={pagerButton}
                     >
-                      {t("previous")}
+                      <Picto name="i-back" className="size-[1.125rem]" />
                     </Link>
                   ) : (
-                    <span
-                      aria-disabled="true"
-                      className={buttonClass("secondary", "md", "opacity-50")}
+                    <button
+                      key="previous"
+                      type="button"
+                      disabled
+                      aria-label={t("previous")}
+                      className={pagerButton}
                     >
-                      {t("previous")}
-                    </span>
+                      <Picto name="i-back" className="size-[1.125rem]" />
+                    </button>
                   )}
                   {page < pages - 1 ? (
                     <Link
+                      key="next"
                       href={`?${qs({ page: page + 1, xpage: page + 1 })}`}
-                      className={buttonClass("secondary")}
+                      aria-label={t("next")}
+                      className={pagerButton}
                     >
-                      {t("next")}
+                      <Picto name="i-fwd" className="size-[1.125rem]" />
                     </Link>
                   ) : (
-                    <span
-                      aria-disabled="true"
-                      className={buttonClass("secondary", "md", "opacity-50")}
+                    <button
+                      key="next"
+                      type="button"
+                      disabled
+                      aria-label={t("next")}
+                      className={pagerButton}
                     >
-                      {t("next")}
-                    </span>
+                      <Picto name="i-fwd" className="size-[1.125rem]" />
+                    </button>
                   )}
                 </span>
               ) : null}

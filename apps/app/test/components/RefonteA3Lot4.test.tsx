@@ -444,12 +444,44 @@ describe("commandes dans l'onglet Participants d'un événement", () => {
       </Fr>,
     );
     const heads = screen.getAllByRole("columnheader").map((h) => h.textContent);
-    expect(heads).not.toContain(all.ordersAdmin!.tableEvent);
+    expect(heads).not.toContain("Événement");
     const network = screen
       .getAllByRole("row")
       .find((r) => r.textContent!.includes("Fnac 1234"))!;
     expect(network.textContent).toContain("Fosse, rang A");
     expect(screen.getAllByText("aujourd’hui, 14:02").length).toBeGreaterThan(0);
+  });
+
+  it("nouvelle charte (maquette « Commandes ») : la commande et sa date, l'acheteur et l'événement, billets, montant, canal, statut ; ni colonne « Événement » ni « Date »", () => {
+    render(
+      <Fr>
+        <OrdersTable caption="Commandes" orgSlug="club" canManage rows={rows} />
+      </Fr>,
+    );
+    const heads = screen
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent!.trim())
+      .filter(Boolean);
+    expect(heads).toEqual([
+      all.ordersAdmin!.tableOrder,
+      all.ordersAdmin!.tableBuyer,
+      all.ordersAdmin!.tableTickets,
+      all.ordersAdmin!.tableTotal,
+      all.ordersAdmin!.tableChannel,
+      all.ordersAdmin!.tableStatus,
+    ]);
+    const lea = screen
+      .getAllByRole("row")
+      .find((r) => r.textContent!.includes("Léa Martin"))!;
+    const cells = within(lea).getAllByRole("cell");
+    // la case à cocher, puis la référence en gras et « aujourd'hui, 14:02 » dessous
+    expect(cells[1]!.querySelector("b")!.textContent).toBe("EV-4821");
+    expect(cells[1]!.textContent).toContain("aujourd’hui, 14:02");
+    // l'événement sous le nom, masqué au téléphone
+    const event = within(cells[2]!).getByText("Bal folk d’automne");
+    expect(event.className).toContain("max-md:hidden");
+    // le montant et ce qui est remboursé dessous
+    expect(cells[4]!.textContent).toBe("36,00 €18,00 € remboursés");
   });
 
   it("actions groupées : renvoyer les billets des commandes choisies ; « Rembourser » pour une seule commande", async () => {

@@ -26,7 +26,8 @@ test("commandes : recherche, détail, renvoi des billets, correction de l'e-mail
   // refonte A3 (maquette « Commandes ») : pas de bouton, la recherche part avec Entrée
   await page.getByLabel("Rechercher une commande").fill("Léa Martin");
   await page.getByLabel("Rechercher une commande").press("Enter");
-  await expect(page.getByText("1 commande")).toBeVisible();
+  // nouvelle charte (maquette « Commandes ») : « 1 à 1 sur 1 » sous la liste ; le nombre de toutes les commandes reste sous le titre
+  await expect(page.getByText("1 à 1 sur 1", { exact: true })).toBeVisible();
   // refonte A3 (maquette « Commandes ») : l'acheteur par son nom, sans l'adresse ; le nom ouvre la commande
   await page.getByRole("link", { name: "Léa Martin" }).click();
   await expect(page.getByRole("heading", { name: "Léa Martin" })).toBeVisible();
@@ -97,7 +98,8 @@ test("remboursement sur demande : l'acheteur demande, l'organisateur accepte (US
   await page
     .getByRole("link", { name: /1 demande de remboursement en attente/ })
     .click();
-  await expect(page.getByText("1 commande")).toBeVisible();
+  // nouvelle charte (maquette « Commandes ») : « 1 à 1 sur 1 » sous la liste ; le nombre de toutes les commandes reste sous le titre
+  await expect(page.getByText("1 à 1 sur 1", { exact: true })).toBeVisible();
   // refonte A3 (maquette « Commandes ») : l'acheteur par son nom, sans l'adresse ; le nom ouvre la commande
   await page.getByRole("link", { name: "Léa Martin" }).click();
   await page

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
-import { Badge, type BadgeTone } from "@/components/ui/Card";
+import { ToneBadge } from "@/components/orders/StatusBadges";
+import type { BadgeTone } from "@/components/ui/Card";
 import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { resendManyAction } from "./actions";
 
@@ -30,13 +31,12 @@ export interface OrderRow {
   href: string | null;
 }
 
-// les cellules sur une ligne, comme la maquette (« .cmd td{white-space:nowrap} »)
-const nowrap = "whitespace-nowrap";
-
 /**
- * Commandes (refonte A3, maquette UIUX/pages-a3.html) : cases à cocher, numéro, acheteur, événement, billets, montant,
- * canal, statut et date ; la sélection ouvre la barre charbon des actions groupées. Commandes Evoly et billets des
- * réseaux dans un seul tableau, filtré par le canal ; une commande Evoly ouvre sa fiche.
+ * Commandes (nouvelle charte, maquette UIUX/appli-charte, « Commandes ») : la commande et sa date, l'acheteur et
+ * l'événement, les billets, le montant (et ce qui est remboursé), le canal, le statut en badges A ; les cases à cocher
+ * ouvrent la barre des actions groupées. Commandes Evoly et billets des réseaux dans un seul tableau, filtré par le
+ * canal ; une commande Evoly ouvre sa fiche. Au téléphone (maquette « Commandes », cadre du téléphone) : le nom, puis
+ * « référence, date », puis le statut ; ni montant ni canal.
  */
 export function OrdersTable({
   rows,
@@ -50,7 +50,7 @@ export function OrdersTable({
   footer?: ReactNode;
   caption: string;
   orgSlug: string;
-  /** La colonne « Événement » (masquée dans l'onglet Participants d'un événement). */
+  /** L'événement sous le nom (masqué dans l'onglet Participants d'un événement). */
   showEvent?: boolean;
   /** Renvoyer les billets, rembourser (droit de gérer les commandes). */
   canManage: boolean;
@@ -61,44 +61,41 @@ export function OrdersTable({
   const columns: TableColumn<OrderRow>[] = [
     {
       key: "reference",
-      header: t("tableNumber"),
+      header: t("tableOrder"),
       sortable: true,
-      mobile: "meta",
-      className: `text-[13px] text-ink-muted ${nowrap}`,
-    },
-    {
-      key: "name",
-      header: t("tableBuyer"),
-      sortable: true,
-      mobile: "title",
-      className: nowrap,
+      mobile: "subtitle",
+      // trier par commande, c'est trier par date (les références ne suivent pas l'ordre)
+      sortValue: (o) => o.dateAt,
       cell: (o) => (
         <>
-          <b className="font-medium">{o.name}</b>
-          {/* billet d'un réseau dans un événement : son tarif et sa place, faute de colonne « Événement » */}
-          {!showEvent && o.kind === "network" && o.event ? (
+          <b className="font-medium whitespace-nowrap max-md:font-normal md:block">
+            {o.reference}
+          </b>
+          {o.day ? (
             <>
-              <br />
-              <small className="text-[12.5px] text-ink-muted">{o.event}</small>
+              <span className="md:hidden">, </span>
+              <span className="whitespace-nowrap text-ink-soft md:block">
+                {o.day}, {o.time}
+              </span>
             </>
           ) : null}
         </>
       ),
     },
     {
-      key: "event",
-      header: t("tableEvent"),
+      key: "name",
+      header: t("tableBuyer"),
       sortable: true,
-      mobile: "subtitle",
-      className: nowrap,
-      // sur téléphone (maquette « Sur téléphone ») : « 2 billets, Bal folk d'automne »
+      mobile: "title",
       cell: (o) => (
         <>
-          <span className="md:hidden">
-            {t("tickets", { count: o.tickets })}
-            {o.event ? ", " : ""}
-          </span>
-          {o.event}
+          <b className="block font-medium">{o.name}</b>
+          {/* l'événement sous le nom ; dans un événement, le tarif et la place d'un billet de réseau */}
+          {(showEvent || o.kind === "network") && o.event ? (
+            <span className="block whitespace-nowrap text-ink-soft max-md:hidden">
+              {o.event}
+            </span>
+          ) : null}
         </>
       ),
     },
@@ -108,25 +105,20 @@ export function OrdersTable({
       sortable: true,
       align: "right",
       mobile: "hidden",
-      className: nowrap,
     },
     {
       key: "total",
       header: t("tableTotal"),
       sortable: true,
       align: "right",
-      mobile: "titleEnd",
-      className: nowrap,
+      mobile: "hidden",
       sortValue: (o) => o.totalMinor,
       cell: (o) => (
         <>
-          {o.total}
+          <span className="block whitespace-nowrap">{o.total}</span>
           {o.refunded ? (
-            <span className="max-md:hidden">
-              <br />
-              <small className="text-[12.5px] text-ink-muted">
-                {o.refunded}
-              </small>
+            <span className="block whitespace-nowrap text-ink-soft">
+              {o.refunded}
             </span>
           ) : null}
         </>
@@ -137,54 +129,29 @@ export function OrdersTable({
       header: t("tableChannel"),
       sortable: true,
       mobile: "hidden",
-      className: nowrap,
-      cell: (o) => <Badge>{o.channel}</Badge>,
+      className: "whitespace-nowrap",
     },
     {
       key: "status",
       header: t("tableStatus"),
-      mobile: "badge",
-      className: nowrap,
+      mobile: "meta",
       sortValue: (o) => o.statusLabel,
       cell: (o) => (
         <span className="inline-flex flex-wrap gap-1.5">
-          <Badge tone={o.statusTone} dot>
-            {o.statusLabel}
-          </Badge>
+          <ToneBadge tone={o.statusTone}>{o.statusLabel}</ToneBadge>
           {o.extra.map((x) => (
-            <Badge key={x.label} tone={x.tone} dot>
+            <ToneBadge key={x.label} tone={x.tone}>
               {x.label}
-            </Badge>
+            </ToneBadge>
           ))}
         </span>
       ),
-    },
-    {
-      key: "date",
-      header: t("tableDate"),
-      sortable: true,
-      mobile: "metaEnd",
-      sortValue: (o) => o.dateAt,
-      // sur téléphone : « aujourd'hui, 14:02 » sur une ligne
-      cell: (o) =>
-        o.day ? (
-          <>
-            <span className="max-md:hidden">
-              {o.day}
-              <br />
-              <small className="text-[12.5px] text-ink-muted">{o.time}</small>
-            </span>
-            <span className="md:hidden">
-              {o.day}, {o.time}
-            </span>
-          </>
-        ) : null,
     },
   ];
   return (
     <DataTable
       rows={rows}
-      columns={showEvent ? columns : columns.filter((c) => c.key !== "event")}
+      columns={columns}
       getRowId={(o) => `${o.kind}-${o.id}`}
       rowHref={(o) => o.href}
       caption={caption}
@@ -227,7 +194,7 @@ export function OrdersTable({
           </>
         );
       }}
-      defaultSort={{ key: "date", dir: "desc" }}
+      defaultSort={{ key: "reference", dir: "desc" }}
       emptyState={{ title: t("emptyTitle"), description: t("emptyBody") }}
       footer={footer}
     />
