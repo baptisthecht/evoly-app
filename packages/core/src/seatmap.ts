@@ -6,6 +6,8 @@
  * et les rangs suivants s'éloignent vers les y positifs ; la rotation du bloc oriente l'ensemble.
  */
 
+import { PALETTE } from "./palette";
+
 export type SeatNumbering = "ltr" | "rtl" | "odd-left" | "odd-right";
 export interface RowLabeling {
   style: "letters" | "numbers";
@@ -333,10 +335,12 @@ export interface TemplatePlan {
   focus: { x: number; y: number };
 }
 
+// couleurs de la nouvelle charte : le rose vif d'abord (comme une catégorie créée sans couleur), puis les deux
+// couleurs de dessin du plan (jetons --evoly-cat-lilas et --evoly-cat-bleu)
 const CATEGORY_DEFAULTS = [
-  { key: "c1", name: "Catégorie 1", color: "#FFB8E8" },
-  { key: "c2", name: "Catégorie 2", color: "#D9B8F0" },
-  { key: "c3", name: "Catégorie 3", color: "#A9C4F2" },
+  { key: "c1", name: "Catégorie 1", color: PALETTE.rose },
+  { key: "c2", name: "Catégorie 2", color: PALETTE.catLilas },
+  { key: "c3", name: "Catégorie 3", color: PALETTE.catBleu },
 ];
 const LETTERS: RowLabeling = { style: "letters", start: "A", skip: ["I", "O"] };
 

@@ -633,6 +633,12 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   L'onglet « Personnes bloquées » (sans maquette) prend les formes de la liste : le nom et l'adresse dans une cellule,
   la carte en badge A orange, « Débloquer » en petit bouton discret qui nomme la personne, comme « Retirer » dans
   l'équipe. Écart : dans l'onglet Participants, « Copier le lien » est aussi dans l'en-tête de l'événement.
+- **Plan de salle, catégories** (sans maquette, après le lot 7 de l'application) : les catégories d'un nouveau plan
+  prennent le rose vif, comme une catégorie créée sans couleur, puis le lilas et le bleu de dessin du plan (le rose pâle
+  de l'ancienne charte disparaît ; un plan déjà dessiné garde ses couleurs) ; « Nouvelle catégorie » propose la première
+  de ces couleurs encore libre. Une rangée par catégorie, séparée par un filet, au lieu d'un cadre à légende ; la
+  pastille de couleur a la hauteur et l'arrondi d'un champ ; le choix d'une photo prend le dessin d'un petit bouton
+  secondaire. Pas changé : la scène et les places, dessinées avec la page de l'acheteur (session des billets).
 - La vente sur place (sans maquette) reprend les pièces du scanner : lignes à filet comme la recherche, moins et plus
   en petits boutons carrés, le champ et les deux boutons du scanner ; le QR code du paiement reste seul sur blanc.
 - **Back-office, structure de la maquette** : un seul en-tête sur toutes ses pages (logo, rubriques, initiales et

@@ -246,6 +246,45 @@ describe("éditeur de plan de salle : modèle, catégorie, zoom", () => {
     ).toEqual(["c1", { name: "Balcon", color: "#123456", ticketTypeIds: [] }]);
   });
 
+  it("catégories : une rangée à filet par catégorie, sans cadre ; la couleur proposée est la première encore libre", async () => {
+    draw(
+      state({
+        categories: [
+          {
+            id: "c1",
+            name: "Parterre",
+            color: "#FF3D8B",
+            ticketTypeIds: ["t1"],
+          },
+        ],
+      }),
+    );
+    const legend = screen.getByText("Parterre", { selector: "legend" });
+    expect(legend.className).toContain("sr-only");
+    expect(legend.closest("fieldset")!.className).toContain("border-t");
+    const color = () => screen.getByLabelText(t.color!) as HTMLInputElement;
+    // le rose vif est pris : le lilas du plan est proposé
+    expect(color().value).toBe("#d9b8f0");
+    fireEvent.change(color(), { target: { value: "#123456" } });
+    fireEvent.change(document.getElementById("cat-new")!, {
+      target: { value: " Balcon " },
+    });
+    await act(
+      async () =>
+        void fireEvent.click(
+          screen.getByRole("button", { name: t.addCategory }),
+        ),
+    );
+    await waitFor(() =>
+      expect(actions.seatingCategoryAddAction).toHaveBeenCalled(),
+    );
+    expect(
+      actions.seatingCategoryAddAction.mock.calls.at(-1)!.slice(2),
+    ).toEqual([{ name: "Balcon", color: "#123456" }]);
+    // la couleur choisie ne reste pas pour la suivante
+    expect(color().value).toBe("#d9b8f0");
+  });
+
   it("zoom : « + » resserre le cadrage du plan, « − » le rélargit", () => {
     const { container } = render(<></>);
     void container;

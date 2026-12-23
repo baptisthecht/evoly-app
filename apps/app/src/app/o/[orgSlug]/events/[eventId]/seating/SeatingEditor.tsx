@@ -1219,7 +1219,7 @@ function BlockPanel({
     onChange: (v: string) => void,
     label: string,
   ) => (
-    <div className="grid gap-2">
+    <div key={id} className="grid gap-2">
       <label htmlFor={id} className="font-label text-sm font-bold">
         {label}
       </label>
@@ -1654,7 +1654,7 @@ function BlockPanel({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 required
-                className="min-w-0 flex-1 text-sm"
+                className={fileInputClass("file:bg-surface-2")}
               />
               <Button
                 type="submit"
@@ -1980,7 +1980,15 @@ function Categories({
 }) {
   const t = useTranslations("seatingEditor");
   const [newName, setNewName] = useState("");
-  const [newColor, setNewColor] = useState<string>(PALETTE.catBleu);
+  // couleur proposée : la première des couleurs du plan qu'aucune catégorie ne porte encore, sinon le rose vif
+  const [picked, setPicked] = useState<string | null>(null);
+  const used = new Set(state.categories.map((c) => c.color.toLowerCase()));
+  const newColor =
+    picked ??
+    [PALETTE.rose, PALETTE.catLilas, PALETTE.catBleu].find(
+      (c) => !used.has(c),
+    ) ??
+    PALETTE.rose;
   return (
     <Panel title={t("categories")}>
       <p className="-mt-1 text-sm text-ink-muted">{t("categoriesHint")}</p>
@@ -1996,40 +2004,53 @@ function Categories({
       ))}
       {!readOnly ? (
         <form
-          className="flex flex-wrap items-end gap-2"
+          className="grid gap-2 border-t border-line pt-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (newName.trim()) {
               onAdd({ name: newName.trim(), color: newColor });
               setNewName("");
+              setPicked(null);
             }
           }}
         >
-          <input
-            type="color"
-            aria-label={t("color")}
-            value={newColor}
-            onChange={(e) => setNewColor(e.target.value)}
-            className="evoly-corner h-11 w-12 rounded-[var(--r-sm)] border border-line"
-          />
-          <div className="grid min-w-0 flex-1 gap-1">
-            <label htmlFor="cat-new" className="font-label text-sm font-bold">
-              {t("newCategory")}
-            </label>
-            <Input
-              id="cat-new"
-              value={newName}
-              maxLength={40}
-              onChange={(e) => setNewName(e.target.value)}
+          <label htmlFor="cat-new" className="font-label text-sm font-bold">
+            {t("newCategory")}
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              aria-label={t("color")}
+              value={newColor}
+              onChange={(e) => setPicked(e.target.value)}
+              className={SWATCH}
             />
+            <div className="min-w-0 flex-1">
+              <Input
+                id="cat-new"
+                value={newName}
+                maxLength={40}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="secondary" disabled={pending}>
+              {t("addCategory")}
+            </Button>
           </div>
-          <Button type="submit" variant="secondary" disabled={pending}>
-            {t("addCategory")}
-          </Button>
         </form>
       ) : null}
     </Panel>
   );
+}
+
+/** Pastille de couleur d'une catégorie : la hauteur et l'arrondi d'un champ, la couleur jusqu'au bord. */
+const SWATCH =
+  "evoly-corner h-[var(--field-h)] w-12 shrink-0 cursor-pointer rounded-[var(--field-radius)] border border-[var(--field-line)] bg-surface p-1 disabled:cursor-not-allowed [&::-webkit-color-swatch]:rounded-[calc(var(--field-radius)-4px)] [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-moz-color-swatch]:rounded-[calc(var(--field-radius)-4px)] [&::-moz-color-swatch]:border-0";
+
+/** Choix d'un fichier, sur toute la ligne (le bouton d'envoi passe dessous) : le bouton du navigateur prend le dessin d'un
+ * petit bouton secondaire, d'un fond qui se voit sur la surface. */
+function fileInputClass(fill: string) {
+  return `w-full min-w-0 text-[0.875rem] text-ink-soft file:mr-3 file:min-h-[var(--btn-h-sm)] file:cursor-pointer file:rounded-[var(--btn-r-sm)] file:border-0 file:px-[var(--btn-px-sm)] file:text-[length:var(--btn-text-sm)] file:font-medium file:text-ink ${fill}`;
 }
 
 function CategoryRow({
@@ -2054,18 +2075,17 @@ function CategoryRow({
   const [color, setColor] = useState(category.color);
   const [types, setTypes] = useState<string[]>(category.ticketTypeIds);
   return (
-    <fieldset className="evoly-corner grid gap-2 rounded-[var(--r-md)] border border-line p-3">
-      <legend className="px-1 font-label text-sm font-bold">
-        {category.name}
-      </legend>
-      <div className="flex items-end gap-2">
+    // une rangée par catégorie, séparée de la précédente par un filet (plus de cadre ni de légende sur le trait)
+    <fieldset className="grid min-w-0 gap-2 border-t border-line pt-4 first-of-type:border-t-0 first-of-type:pt-1">
+      <legend className="sr-only">{category.name}</legend>
+      <div className="flex items-center gap-2">
         <input
           type="color"
           aria-label={t("colorOf", { name: category.name })}
           value={color}
           disabled={readOnly}
           onChange={(e) => setColor(e.target.value)}
-          className="evoly-corner h-11 w-12 rounded-[var(--r-sm)] border border-line"
+          className={SWATCH}
         />
         <div className="grid min-w-0 flex-1 gap-1">
           <label htmlFor={`cat-${category.id}`} className="sr-only">
@@ -2109,6 +2129,7 @@ function CategoryRow({
           size="sm"
           variant="secondary"
           disabled={pending}
+          className="justify-self-start"
           onClick={() =>
             onSave({ name: name.trim(), color, ticketTypeIds: types })
           }
@@ -2601,7 +2622,7 @@ function PhotoPlan({
                 type="file"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
                 required
-                className="min-w-0 flex-1 text-sm"
+                className={fileInputClass("file:bg-surface-sunken")}
               />
               <Button type="submit" disabled={busy || pending}>
                 {busy ? t("photoBusy") : t("photoAnalyse")}

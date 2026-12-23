@@ -10,6 +10,7 @@ import {
   seatingTemplate,
   type BlockSpec,
   type PlanSeat,
+  PALETTE,
 } from "../src";
 
 const rowsBlock = (
@@ -200,5 +201,15 @@ describe("plan de salle : meilleures places et sièges isolés", () => {
     expect(bestSeats(seats, 2, plan.focus)).toHaveLength(2);
     expect(hasOrphanFreeChoice(seats, 2)).toBe(true); // une place sur trois prise : suites libres de 2
     expect(performance.now() - t0).toBeLessThan(200);
+  });
+});
+
+describe("modèles de plan : couleurs des catégories (nouvelle charte)", () => {
+  it("le rose vif d'abord, comme une catégorie créée sans couleur, puis les deux couleurs de dessin du plan", () => {
+    expect(
+      seatingTemplate("theatre", { categories: 3 }).categories.map(
+        (c) => c.color,
+      ),
+    ).toEqual([PALETTE.rose, PALETTE.catLilas, PALETTE.catBleu]);
   });
 });
