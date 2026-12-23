@@ -233,6 +233,8 @@
     "paymentsUnavailable": "Il pagamento online non è ancora disponibile per questo evento.",
     "heldFor": "I tuoi posti sono riservati per",
     "changeSelection": "Modifica la mia selezione",
+    "detailsTitle": "I tuoi dati",
+    "paying": "Pagamento in corso",
     "error_PROMO_NOT_FOUND": "Questo codice non esiste per questo evento.",
     "error_PROMO_WRONG_EVENT": "Questo codice non esiste per questo evento.",
     "error_PROMO_INACTIVE": "Questo codice non è più attivo.",

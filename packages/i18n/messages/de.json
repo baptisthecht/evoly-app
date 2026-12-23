@@ -233,6 +233,8 @@
     "paymentsUnavailable": "Die Online-Zahlung ist für diese Veranstaltung noch nicht verfügbar.",
     "heldFor": "Ihre Plätze sind reserviert für",
     "changeSelection": "Auswahl ändern",
+    "detailsTitle": "Ihre Angaben",
+    "paying": "Zahlung läuft",
     "error_PROMO_NOT_FOUND": "Diesen Code gibt es für diese Veranstaltung nicht.",
     "error_PROMO_WRONG_EVENT": "Diesen Code gibt es für diese Veranstaltung nicht.",
     "error_PROMO_INACTIVE": "Dieser Code ist nicht mehr aktiv.",

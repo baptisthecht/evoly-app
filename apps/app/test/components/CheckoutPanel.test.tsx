@@ -367,14 +367,11 @@ describe("panier : questions, titulaires, adresse, options", () => {
       }),
       { onCancel },
     );
-    // récapitulatif : la ligne de l'option et son montant, au même formatage que le panier (6 €)
+    // récapitulatif : la ligne de l'option et son montant, avec ses centimes comme la page de vente (6,00 €)
     const summary = document.body.textContent!.replace(/\s+/g, " ");
     expect(summary).toContain("2 × Boisson");
     expect(summary).toContain(
-      formatMoney(600, "EUR", "fr", { trimZeroCents: true }).replace(
-        /\s+/g,
-        " ",
-      ),
+      formatMoney(600, "EUR", "fr").replace(/\s+/g, " "),
     );
     await user.click(
       screen.getByRole("button", { name: fr.checkout.changeSelection }),
@@ -423,6 +420,19 @@ describe("panier : frais de service payés par l'acheteur (RG-FEE-22)", () => {
       name: (n) => n.startsWith(fr.checkout.pay.split("{")[0]!.trim()),
     });
 
+  it("une étape à part (maquette, « Vos coordonnées ») : son titre reçoit le focus, un cadenas sur le bouton de paiement", () => {
+    draw(paid());
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: fr.checkout.detailsTitle }),
+    );
+    expect(payButton().querySelector("svg")).toBeTruthy();
+    // le retour est le bouton « Modifier ma sélection », une flèche
+    expect(
+      screen.getByRole("button", { name: fr.checkout.changeSelection })
+        .textContent,
+    ).toBe("");
+  });
+
   it("récapitulatif : ligne « Frais de service », total frais compris, mention « non remboursables »", () => {
     draw(paid());
     expect(feeLine()).toBe(`${fr.checkout.serviceFee}0,79 €`);
@@ -453,9 +463,9 @@ describe("panier : frais de service payés par l'acheteur (RG-FEE-22)", () => {
     draw(paid({ serviceFeeMinor: 0, payableMinor: 1_000 }));
     expect(feeLine()).toBeNull();
     expect(screen.queryByText(fr.checkout.serviceFeeNotRefundable)).toBeNull();
-    expect(totalLine()).toBe(`${fr.public.total}10 €`);
+    expect(totalLine()).toBe(`${fr.public.total}10,00 €`);
     expect(norm(payButton().textContent!)).toBe(
-      norm(fr.checkout.pay.replace("{amount}", "10 €")),
+      norm(fr.checkout.pay.replace("{amount}", "10,00 €")),
     );
   });
 

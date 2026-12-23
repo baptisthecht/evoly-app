@@ -512,6 +512,8 @@
     "paymentsUnavailable": "Le paiement en ligne n’est pas encore disponible pour cet événement.",
     "heldFor": "Vos places sont réservées pendant",
     "changeSelection": "Modifier ma sélection",
+    "detailsTitle": "Vos coordonnées",
+    "paying": "Paiement en cours",
     "error_PROMO_NOT_FOUND": "Ce code n’existe pas pour cet événement.",
     "error_PROMO_WRONG_EVENT": "Ce code n’existe pas pour cet événement.",
     "error_PROMO_INACTIVE": "Ce code n’est plus actif.",

@@ -229,7 +229,8 @@ describe("paiement par Mollie (RG-BUY-04 à 06, docs/MOLLIE.md)", () => {
     draw();
     await fill();
     await pay();
-    const busy = screen.getByRole("button", { name: c.processing });
+    // maquette (« Paiement en cours ») : le bouton le dit, un cercle tourne à la place du cadenas
+    const busy = screen.getByRole("button", { name: c.paying });
     expect((busy as HTMLButtonElement).disabled).toBe(true);
     await act(async () => void fireEvent.click(busy));
     expect(actions.submitBuyerAction).toHaveBeenCalledTimes(1);

@@ -233,6 +233,8 @@
     "paymentsUnavailable": "Online betalen is nog niet beschikbaar voor dit evenement.",
     "heldFor": "Je plaatsen zijn gereserveerd voor",
     "changeSelection": "Mijn keuze wijzigen",
+    "detailsTitle": "Je gegevens",
+    "paying": "Betaling bezig",
     "error_PROMO_NOT_FOUND": "Deze code bestaat niet voor dit evenement.",
     "error_PROMO_WRONG_EVENT": "Deze code bestaat niet voor dit evenement.",
     "error_PROMO_INACTIVE": "Deze code is niet meer actief.",

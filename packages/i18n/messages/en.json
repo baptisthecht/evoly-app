@@ -512,6 +512,8 @@
     "paymentsUnavailable": "Online payment isn’t available for this event yet.",
     "heldFor": "Your spots are held for",
     "changeSelection": "Change my selection",
+    "detailsTitle": "Your details",
+    "paying": "Payment in progress",
     "error_PROMO_NOT_FOUND": "This code doesn’t exist for this event.",
     "error_PROMO_WRONG_EVENT": "This code doesn’t exist for this event.",
     "error_PROMO_INACTIVE": "This code is no longer active.",

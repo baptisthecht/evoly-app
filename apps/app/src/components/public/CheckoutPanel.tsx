@@ -5,7 +5,7 @@ import { QuestionField } from "./QuestionField";
 
 import { formatMoney, type Locale } from "@evoly/i18n";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   cancelReservationAction,
   changeSeatsAction,
@@ -15,6 +15,8 @@ import {
 import type { PublicSeatMap } from "@/server/seating";
 import { SeatMapPicker } from "./SeatMapPicker";
 import { Button } from "../ui/Button";
+import { cn } from "../ui/cn";
+import { Picto } from "../ui/Picto";
 import { Field, Input } from "../ui/Field";
 import { notifyOrderCompleted } from "./embedEvents";
 import { RefundRuleText } from "./RefundRuleText";
@@ -90,6 +92,8 @@ export function CheckoutPanel({
   );
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
   const nominative = reservation.lines.filter((l) => l.nominative);
   const [holders, setHolders] = useState<
     Record<
@@ -157,9 +161,7 @@ export function CheckoutPanel({
     return () => clearInterval(id);
   }, [reservation.expiresAt]);
   const money = (v: number) =>
-    v === 0
-      ? tp("free")
-      : formatMoney(v, reservation.currency, locale, { trimZeroCents: true });
+    v === 0 ? tp("free") : formatMoney(v, reservation.currency, locale);
   const ticketsHref = `/billets/${reservation.token}`;
   // RG-EMB-07 : la page qui a ouvert la fenêtre d'achat apprend la commande terminée, sans donnée personnelle
   const done = () => {
@@ -247,8 +249,43 @@ export function CheckoutPanel({
     setBusy(false);
   };
 
+  const back = async () => {
+    await cancelReservationAction(reservation.token);
+    onCancel();
+  };
+  // maquette (« Vos coordonnées ») : au téléphone, une étape à part, plein écran ; sur ordinateur, à la place des
+  // billets. Le titre reçoit le focus à l'ouverture.
+  const shell = (children: ReactNode) => (
+    <section
+      aria-labelledby="checkout-title"
+      className="pub-checkout fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-surface lg:static lg:z-auto lg:overflow-visible lg:bg-transparent"
+    >
+      <div className="mx-auto grid max-w-[36rem] gap-5 px-5 pt-2 pb-10 lg:max-w-none lg:p-0">
+        <div className="flex min-h-14 items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            className="-ml-3 size-[var(--btn-h-md)] px-0!"
+            aria-label={t("changeSelection")}
+            onClick={back}
+          >
+            <Picto name="i-back" className="size-5" />
+          </Button>
+          <h2
+            id="checkout-title"
+            ref={titleRef}
+            tabIndex={-1}
+            className="pub-h text-[1.25rem] outline-none"
+          >
+            {t("detailsTitle")}
+          </h2>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
   if (left <= 0) {
-    return (
+    return shell(
       <div className="grid gap-4">
         <p
           className="rounded-md bg-warning-soft px-4 py-3 text-sm text-warning"
@@ -259,7 +296,7 @@ export function CheckoutPanel({
         <Button type="button" variant="dark" size="lg" onClick={onCancel}>
           {t("restart")}
         </Button>
-      </div>
+      </div>,
     );
   }
   const minutes = Math.floor(left / 60_000);
@@ -464,25 +501,80 @@ export function CheckoutPanel({
         />
         {t("marketing", { organization: organizationName })}
       </label>
-      {message ? (
-        <p
-          role="alert"
-          className="rounded-md bg-danger-soft px-4 py-3 text-sm text-danger"
-        >
-          {message}
-        </p>
-      ) : null}
-      {/* RG-REF-11 : la règle de remboursement rappelée avant de payer */}
+    </div>
+  );
+  // le récapitulatif de la commande (maquette : un bloc gris, le total sous un filet)
+  const line = "flex items-baseline justify-between gap-3";
+  const summary = (
+    <div className="grid gap-2.5 rounded-[var(--r-lg)] bg-surface-sunken p-4 text-[0.9375rem] [corner-shape:var(--corner)]">
+      <ul className="grid gap-2.5">
+        {reservation.lines.map((l, i) => (
+          <li key={`${l.ticketTypeId}-${i}`} className={line}>
+            <span>
+              {l.quantity} × {l.name}
+              {l.tierName ? (
+                <span className="text-ink-muted"> · {l.tierName}</span>
+              ) : null}
+            </span>
+            <span className="tabular-nums">
+              {money(l.unitPriceMinor * l.quantity)}
+            </span>
+          </li>
+        ))}
+        {reservation.options.map((o, i) => (
+          <li key={`${o.optionId}:${i}`} className={line}>
+            <span>
+              {o.quantity} × {o.name}
+            </span>
+            <span className="tabular-nums">
+              {money(o.unitPriceMinor * o.quantity)}
+            </span>
+          </li>
+        ))}
+        {reservation.discountMinor > 0 && reservation.promoCode ? (
+          <li className={cn(line, "text-ink-muted")}>
+            <span>{t("promoLine", { code: reservation.promoCode })}</span>
+            <span className="tabular-nums">
+              −
+              {formatMoney(
+                reservation.discountMinor,
+                reservation.currency,
+                locale,
+              )}
+            </span>
+          </li>
+        ) : null}
+        {reservation.serviceFeeMinor > 0 ? (
+          <li className={line}>
+            <span>{t("serviceFee")}</span>
+            <span className="tabular-nums">
+              {money(reservation.serviceFeeMinor)}
+            </span>
+          </li>
+        ) : null}
+        <li className={cn(line, "border-t border-line pt-2.5 font-semibold")}>
+          <span>{tp("total")}</span>
+          <span className="tabular-nums">
+            {money(reservation.payableMinor)}
+          </span>
+        </li>
+      </ul>
+    </div>
+  );
+  // sous le bouton, en petit (maquette) : la règle de remboursement (RG-REF-11), les frais non remboursables, les
+  // conditions et, pour un paiement, la page de Mollie qui suit
+  const legal = (
+    <div className="grid gap-1 text-sm text-ink-muted">
       {!reservation.isFree && reservation.refund ? (
         <RefundRuleText
           rule={reservation.refund}
-          className="text-xs text-ink-muted"
+          className="[&>span]:font-normal"
         />
       ) : null}
       {reservation.serviceFeeMinor > 0 ? (
-        <p className="text-xs text-ink-muted">{t("serviceFeeNotRefundable")}</p>
+        <p>{t("serviceFeeNotRefundable")}</p>
       ) : null}
-      <p className="text-xs text-ink-muted">
+      <p>
         {t.rich("terms", {
           organization: organizationName,
           sale: (c) => (
@@ -507,50 +599,55 @@ export function CheckoutPanel({
           ),
         })}
       </p>
-      {reservation.isFree ? (
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          disabled={busy}
-          aria-busy={busy}
-          onClick={confirmFree}
-        >
-          {busy ? t("processing") : t("confirmFree")}
-        </Button>
-      ) : viaMollie ? (
-        <div className="grid gap-2">
-          <Button
-            type="button"
-            size="lg"
-            className="w-full"
-            disabled={busy}
-            aria-busy={busy}
-            onClick={payWithMollie}
-          >
-            {busy
-              ? t("processing")
-              : t("pay", { amount: money(reservation.payableMinor) })}
-          </Button>
-          <p className="text-center text-xs text-ink-muted">
-            {t("mollieNotice")}
-          </p>
-        </div>
-      ) : (
-        <p className="rounded-md bg-surface-sunken px-4 py-3 text-sm">
-          {t("paymentsUnavailable")}
-        </p>
-      )}
+      {viaMollie ? <p>{t("mollieNotice")}</p> : null}
     </div>
   );
-  return (
-    <div className="grid gap-5">
-      <div className="flex items-center justify-between gap-3 rounded-md bg-surface-accent px-4 py-3 text-sm">
-        <span>{t("heldFor")}</span>
-        <span className="font-display text-lg tabular-nums" aria-live="off">
+  const action = reservation.isFree ? (
+    <Button
+      type="button"
+      size="lg"
+      className="w-full"
+      disabled={busy}
+      aria-busy={busy}
+      onClick={confirmFree}
+    >
+      {busy ? t("processing") : t("confirmFree")}
+    </Button>
+  ) : viaMollie ? (
+    <Button
+      type="button"
+      size="lg"
+      className="w-full"
+      disabled={busy}
+      aria-busy={busy}
+      onClick={payWithMollie}
+    >
+      {busy ? (
+        <span
+          aria-hidden="true"
+          className="size-[1.125rem] flex-none animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+        />
+      ) : (
+        <Picto name="i-lock" className="size-[1.125rem] flex-none" />
+      )}
+      {busy
+        ? t("paying")
+        : t("pay", { amount: money(reservation.payableMinor) })}
+    </Button>
+  ) : (
+    <p className="rounded-[var(--r-lg)] bg-surface-sunken px-4 py-3 text-sm [corner-shape:var(--corner)]">
+      {t("paymentsUnavailable")}
+    </p>
+  );
+  return shell(
+    <>
+      {message ? <ErrorNote>{message}</ErrorNote> : null}
+      <p className="-mt-2 text-sm text-ink-muted">
+        {t("heldFor")}{" "}
+        <span className="font-medium text-ink tabular-nums" aria-live="off">
           {minutes}:{String(seconds).padStart(2, "0")}
         </span>
-      </div>
+      </p>
       {reservation.seats?.length ? (
         <ReservedSeats
           token={reservation.token}
@@ -560,76 +657,28 @@ export function CheckoutPanel({
           friendName={friendName}
         />
       ) : null}
-      <ul className="grid gap-2">
-        {reservation.lines.map((l, i) => (
-          <li
-            key={`${l.ticketTypeId}-${i}`}
-            className="flex items-baseline justify-between gap-3 text-sm"
-          >
-            <span>
-              {l.quantity} × {l.name}
-              {l.tierName ? (
-                <span className="text-ink-muted"> · {l.tierName}</span>
-              ) : null}
-            </span>
-            <span className="font-semibold tabular-nums">
-              {money(l.unitPriceMinor * l.quantity)}
-            </span>
-          </li>
-        ))}
-        {reservation.options.map((o, i) => (
-          <li
-            key={`${o.optionId}:${i}`}
-            className="flex items-baseline justify-between gap-3 text-sm"
-          >
-            <span>
-              {o.quantity} × {o.name}
-            </span>
-            <span className="font-semibold tabular-nums">
-              {money(o.unitPriceMinor * o.quantity)}
-            </span>
-          </li>
-        ))}
-        {reservation.discountMinor > 0 && reservation.promoCode ? (
-          <li className="flex items-baseline justify-between gap-3 text-sm text-ink-muted">
-            <span>{t("promoLine", { code: reservation.promoCode })}</span>
-            <span className="tabular-nums">
-              −
-              {formatMoney(
-                reservation.discountMinor,
-                reservation.currency,
-                locale,
-                { trimZeroCents: true },
-              )}
-            </span>
-          </li>
-        ) : null}
-        {reservation.serviceFeeMinor > 0 ? (
-          <li className="flex items-baseline justify-between gap-3 text-sm text-ink-muted">
-            <span>{t("serviceFee")}</span>
-            <span className="font-semibold tabular-nums">
-              {money(reservation.serviceFeeMinor)}
-            </span>
-          </li>
-        ) : null}
-        <li className="flex items-baseline justify-between border-t border-line pt-2">
-          <span className="font-semibold">{tp("total")}</span>
-          <span className="font-display text-xl tabular-nums">
-            {money(reservation.payableMinor)}
-          </span>
-        </li>
-      </ul>
       {form}
-      <button
-        type="button"
-        className="justify-self-center text-sm font-semibold underline underline-offset-4"
-        onClick={async () => {
-          await cancelReservationAction(reservation.token);
-          onCancel();
-        }}
+      {summary}
+      {action}
+      {legal}
+    </>,
+  );
+}
+
+/** Un refus ou une erreur, en tête de l'étape (maquette, « Paiement refusé ») : un rond rouge et son explication. */
+export function ErrorNote({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-start gap-3 rounded-[var(--r-lg)] bg-surface-sunken p-4 text-[0.9375rem] [corner-shape:var(--corner)]"
+    >
+      <span
+        aria-hidden="true"
+        className="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-danger text-ink-inverse"
       >
-        {t("changeSelection")}
-      </button>
+        <Picto name="i-close" className="size-3" strokeWidth={2.75} />
+      </span>
+      <p>{children}</p>
     </div>
   );
 }

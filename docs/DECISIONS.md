@@ -32,6 +32,24 @@ question au porteur, au plus près de la maquette (RG-BRD-04 à RG-BRD-07) :
 - Limite connue : Google garde l'image en bandeau d'une carte déjà ajoutée quand l'organisateur retire la photo (la
   mise à jour ne fait que remplacer ce qu'elle envoie) ; une nouvelle photo la remplace bien.
 
+## 23 décembre 2026 : l'étape de paiement, écarts avec la maquette
+
+Comparée à la maquette (cadres « Paiement en cours » et « Paiement refusé ») à 390 px : au téléphone, une étape à
+part, plein écran, avec son retour (« Modifier ma sélection ») et son titre « Vos coordonnées », qui reçoit le focus ;
+le récapitulatif dans un bloc gris, le total sous un filet, les montants avec leurs centimes comme la page de vente ;
+le cadenas sur « Payer », un cercle qui tourne et « Paiement en cours » pendant l'envoi ; une erreur en tête, au
+dessin du refus. Écarts :
+
+- Le temps de réservation reste écrit, en petit sous le titre (« Vos places sont réservées pendant 9:59 »).
+- Ni « (i) » près des frais de service ni « Ajouter un code promo » dans le récapitulatif : le code se saisit avec le
+  choix des billets (le prix est fixé à la réservation) et les frais restent une note en petit.
+- Sous le bouton, en petit, toutes les mentions d'avant : règle de remboursement, frais non remboursables,
+  conditions de vente, confidentialité, pas de droit de rétractation et la page de Mollie qui suit.
+- Les textes d'avant gardés : « Vos billets seront envoyés à cette adresse. » et « Recevoir les actualités de » suivi
+  du nom de l'organisation.
+- Sur ordinateur (sans maquette), l'étape prend la place des billets dans la colonne de droite et son titre remplace
+  « Billets ». Le refus de la banque s'affiche au retour de Mollie, sur la page de la commande.
+
 ## 23 décembre 2026 : l'Apparence, de la marque et d'un événement, écarts avec la maquette
 
 Comparée à la maquette (cadres « Apparence de l'événement » et « Apparence de la marque ») à 1 280, 1 440 et 390 px :

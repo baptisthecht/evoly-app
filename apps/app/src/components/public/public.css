@@ -219,3 +219,8 @@
   font-size: 2.75rem;
   line-height: 1;
 }
+
+/* Étape « Vos coordonnées » (maquette) : elle a son titre et son retour ; celui du bloc des billets s'efface */
+#billets:has(.pub-checkout) > #tickets-title {
+  display: none;
+}
