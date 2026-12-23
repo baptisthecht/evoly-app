@@ -339,6 +339,7 @@ async function loadPublicEventUncached(
   return {
     event,
     ticketTypes,
+    paymentsReady,
     salesOpen,
     salesOpensAt: opensAt,
     presale,

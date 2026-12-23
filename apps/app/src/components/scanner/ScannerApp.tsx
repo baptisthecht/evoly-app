@@ -55,6 +55,7 @@ interface Manifest {
   };
   sale?: {
     open?: boolean;
+    payOnline?: boolean;
     currency: string;
     ticketTypes: Array<{
       id: string;

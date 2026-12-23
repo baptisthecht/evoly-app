@@ -247,6 +247,7 @@ async function saleCatalog(eventId: string, now = new Date()) {
   );
   return {
     open: data.salesOpen, // ventes en pause ou pas encore ouvertes : la caisse le dit au lieu de proposer des tarifs
+    payOnline: data.paymentsReady, // sinon le client scannerait un QR code qu'il ne peut pas payer (RG-ONB-03)
     currency: data.event.currency,
     ticketTypes: data.ticketTypes
       .filter((t) => sold.has(t.id))

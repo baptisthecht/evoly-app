@@ -14,6 +14,8 @@ const stepMore = `${step} bg-[var(--scan-ink)] text-[var(--scan-bg)] hover:bg-[v
 type Sale = {
   /** false : ventes en pause ou pas encore ouvertes (absent d'une liste gardée par le téléphone avant cette version) */
   open?: boolean;
+  /** false : l'organisation n'a pas encore ses paiements en ligne, la caisse encaisse en espèces (RG-ONB-03) */
+  payOnline?: boolean;
   currency: string;
   ticketTypes: Array<{
     id: string;
@@ -119,6 +121,12 @@ export function SellPanel({
     .map((o) => ({ optionId: o.id, quantity: qty[o.id] ?? 0 }))
     .filter((o) => o.quantity > 0);
   const count = lines.length + options.length;
+  // rien de payant à la caisse : le QR code confirme une réservation gratuite, sans paiement
+  const payOnline =
+    sale.payOnline !== false ||
+    [...sale.ticketTypes, ...(sale.options ?? [])].every(
+      (x) => x.priceMinor === 0,
+    );
   /** Refus du serveur : sa raison, dans la langue du vendeur ; à défaut, le message général. */
   const refused = async (res: Response | null) => {
     const data = (await res?.json().catch(() => null)) as Refusal | null;
@@ -398,14 +406,16 @@ export function SellPanel({
       >
         {t("sellCash", { amount: money(total) })}
       </button>
-      <button
-        type="button"
-        onClick={startQr}
-        disabled={pending || count === 0}
-        className={`${scanBtn.secondary} w-full`}
-      >
-        {t("sellQr", { amount: money(total) })}
-      </button>
+      {payOnline ? (
+        <button
+          type="button"
+          onClick={startQr}
+          disabled={pending || count === 0}
+          className={`${scanBtn.secondary} w-full`}
+        >
+          {t("sellQr", { amount: money(total) })}
+        </button>
+      ) : null}
       {result?.ok ? (
         <p role="status" className="text-sm font-medium">
           {result.tickets === 0

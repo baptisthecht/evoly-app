@@ -168,6 +168,25 @@ describe("vente sur place (scanner)", () => {
     expect(cash()).toBeTruthy();
   });
 
+  it("paiements en ligne pas encore actifs : espèces seulement ; le QR code reste pour une caisse où tout est gratuit (RG-ONB-03)", () => {
+    const qr = () =>
+      screen.queryByRole("button", { name: /Paiement par QR code/ });
+    const { rerender } = draw({ ...sale, payOnline: false });
+    expect(cash()).toBeTruthy();
+    expect(qr()).toBeNull();
+    rerender(panel({ ...sale, payOnline: true }));
+    expect(qr()).toBeTruthy();
+    rerender(
+      panel({
+        ...sale,
+        payOnline: false,
+        ticketTypes: [{ ...sale.ticketTypes[0]!, priceMinor: 0 }],
+        options: [],
+      }),
+    );
+    expect(qr()).toBeTruthy();
+  });
+
   it("liste rafraîchie pendant la soirée : places à jour, un tarif qui ouvre se vend aussitôt, un tarif fermé quitte la vente", async () => {
     reply = () => json({ tickets: 1 });
     const { rerender } = draw();

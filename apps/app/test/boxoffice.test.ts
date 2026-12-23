@@ -558,6 +558,25 @@ describe("vente à l'entrée, pendant l'événement (RG-POS-09)", () => {
     });
   });
 
+  it("paiements en ligne de l'organisation : la caisse sait si un client peut payer un QR code (RG-ONB-03)", async () => {
+    const s = await setup();
+    const caisse = await caisseDe(s);
+    expect((await caisse.catalogue()).payOnline).toBe(false); // aucun compte de paiement : espèces seulement
+    await db.mollieAccount.create({
+      data: {
+        organizationId: s.event.organizationId,
+        mollieOrganizationId: `org_${rid()}`,
+        refreshToken: "jeton-chiffre",
+        profileId: `pfl_${rid()}`,
+        profileStatus: "verified",
+        methods: ["bancontact"],
+        onboardingStatus: "COMPLETED",
+        canReceivePayments: true,
+      },
+    });
+    expect((await caisse.catalogue()).payOnline).toBe(true);
+  });
+
   it("un tarif garde ses propres dates : la prévente fermée n'est plus proposée à la caisse, un tarif « sur place » y arrive à son heure", async () => {
     const s = await setup();
     const caisse = await caisseDe(s);
