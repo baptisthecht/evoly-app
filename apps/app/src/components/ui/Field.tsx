@@ -15,9 +15,9 @@ import { FIELD_ICON_CLASS, FieldIcon, type FieldIconName } from "./fieldIcons";
 
 // refonte A3 (maquettes UIUX/, « .inp ») : dans l'espace organisateur, 40 px, arrondi 8 px, 12 px de marge, 14 px
 const look =
-  "w-full rounded-[var(--field-radius)] bg-surface-raised px-[var(--field-px)] text-[length:var(--field-text)] text-ink placeholder:text-[var(--placeholder)] " +
-  "border-[length:var(--field-border)] border-line-strong shadow-[inset_0_0_0_var(--field-ring)_var(--line-strong)] outline-none transition-shadow focus:border-ink-strong focus:shadow-[var(--field-focus)] " +
-  "aria-[invalid=true]:border-danger aria-[invalid=true]:shadow-[inset_0_0_0_var(--field-ring-invalid)_var(--color-danger)]";
+  "evoly-field w-full rounded-[var(--field-radius)] bg-surface px-[var(--field-px)] text-[length:var(--field-text)] text-ink placeholder:text-[var(--placeholder)] " +
+  "border-[length:var(--field-border)] border-[var(--field-line)] transition-[border-color] duration-[var(--motion-base)] hover:border-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] " +
+  "aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-sunken disabled:text-ink-mute";
 const control = `block h-[var(--field-h)] ${look}`;
 /** Style commun des champs, repris par les listes sur mesure (choix des polices). */
 export const FIELD_CONTROL_CLASS = control;

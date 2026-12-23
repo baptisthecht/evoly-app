@@ -63,7 +63,7 @@ const view = () => (
 );
 
 describe("barre d'onglets du téléphone", () => {
-  it("chaque onglet avec son icône et son libellé ; l'onglet de la page marqué, en charbon et demi-gras", () => {
+  it("chaque onglet avec son pictogramme et son libellé ; l'onglet de la page marqué, à l'encre et demi-gras", () => {
     nav.path = "/o/club/events/e1/tickets";
     render(view());
     const bar = screen.getByRole("navigation", {
@@ -166,7 +166,7 @@ describe("feuille « Plus » : tuiles et poignée", () => {
     clock.mockRestore();
   });
 
-  it("des tuiles comme des applications : icône, nom, badge Pro ; la page affichée est marquée", async () => {
+  it("des lignes par groupe, comme la barre latérale : pictogramme, nom, badge Pro ; la page affichée est marquée", async () => {
     nav.path = "/o/club/brand";
     render(view());
     await userEvent.setup().click(screen.getByRole("button", { name: "Plus" }));
@@ -174,7 +174,7 @@ describe("feuille « Plus » : tuiles et poignée", () => {
     const tiles = within(sheet).getAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([
       "Paramètres",
-      "ProVotre marque",
+      "Votre marquePro",
     ]);
     const brand = within(sheet).getByRole("link", { name: /Votre marque/ });
     expect([

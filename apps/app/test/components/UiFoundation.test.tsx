@@ -264,7 +264,7 @@ describe("onglets en boutons et pastille", () => {
       </Badge>,
     );
     expect(container.textContent).toBe("En vente");
-    expect(container.querySelector(".rounded-full.bg-current")).toBeTruthy();
+    expect(container.querySelector(".evoly-state-pt")).toBeTruthy();
     expect(container.querySelector(".animate-ping")).toBeNull();
   });
 });

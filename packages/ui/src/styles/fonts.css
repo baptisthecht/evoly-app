@@ -1,8 +1,23 @@
-/* Polices de la charte, auto-hébergées (aucun appel à Google : conforme RGPD). */
-@import "@fontsource/archivo-black/400.css";
-@import "@fontsource/archivo/300.css";
-@import "@fontsource/archivo/700.css";
-@import "@fontsource/poppins/400.css";
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/yellowtail/400.css";
+/* Polices de la charte : Stack Sans Headline, Text et Notch (licence OFL, apps/app/public/fonts/stack-sans), servies
+   par Evoly (aucun appel à Google : conforme RGPD). Polices variables, graisses 200 à 700. */
+@font-face {
+  font-family: "Stack Sans Headline";
+  src: url("/fonts/stack-sans/stack-sans-headline.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Stack Sans Text";
+  src: url("/fonts/stack-sans/stack-sans-text.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("/fonts/stack-sans/stack-sans-notch.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}

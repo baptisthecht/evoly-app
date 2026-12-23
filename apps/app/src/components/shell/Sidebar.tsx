@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { TabBarExtras } from "./TabBar";
 
 /**
- * Coquille de l'espace organisateur : sur ordinateur, une barre latérale charbon (refonte A3, docs/DECISIONS.md) ;
+ * Coquille de l'espace organisateur : sur ordinateur, une barre latérale à l'encre, le jour comme la nuit (nouvelle
+ * charte, UIUX/appli-charte) ;
  * sur téléphone, une barre d'onglets flottante (organisation ou événement), avec
  * le sélecteur d'organisation et le compte dans sa feuille « Plus ».
  */
@@ -15,6 +16,7 @@ export function Shell({
   orgSwitcher,
   orgSwitcherPhone,
   account,
+  footer,
   bell,
   header,
   tabBar,
@@ -25,6 +27,8 @@ export function Shell({
   /** Le sélecteur sans le compte, pour la feuille « Plus » du téléphone (qui montre le compte à part). */
   orgSwitcherPhone?: ReactNode;
   account: ReactNode;
+  /** Pied de la barre latérale : la personne connectée et son rôle (ordinateur). */
+  footer?: ReactNode;
   /** Notifications : dans la feuille « Plus » du téléphone (sur ordinateur, dans le menu de l'organisation). */
   bell?: ReactNode;
   /** Bande d'en-tête pleine largeur au-dessus du contenu (en-tête d'un événement). */
@@ -35,22 +39,23 @@ export function Shell({
 }) {
   const accountLabel = useTranslations("nav")("tabBarAccount");
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      {/* refonte A3 (maquettes UIUX/) : 232 px, le logo, le sélecteur d'organisation, la liste des pages ; rien en bas */}
-      <aside className="theme-sidebar hidden px-3 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-0.5">
-        <div className="mx-2 mt-0.5 mb-[18px] h-[32.4px]">
-          <Logo className="h-8 w-auto text-ink" />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+      {/* nouvelle charte (« .side ») : 248 px, le logo, le sélecteur d'organisation, la liste des pages ; la nuit, un
+          filet la sépare du contenu, de la même encre */}
+      <aside className="theme-sidebar hidden px-3 pt-6 pb-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:shadow-[var(--sidebar-edge)]">
+        <div className="px-3 pt-1">
+          <Logo className="block h-auto w-[5.5rem] text-ink" />
         </div>
-        <div className="mb-2.5">{orgSwitcher}</div>
-        {/* -mx-3 px-3 : le trait rose de la page active touche le bord de la barre sans être coupé par le défilement */}
+        <div>{orgSwitcher}</div>
         <div className="-mx-3 min-h-0 flex-1 overflow-y-auto px-3">{nav}</div>
+        {footer}
       </aside>
 
       {/* sur téléphone (maquette « Sur téléphone ») : pas de barre en haut, la page commence par son titre ; la cloche
           est dans la feuille « Plus » */}
       <div className="min-w-0 max-lg:pt-[env(safe-area-inset-top,0px)]">
         {header}
-        <main className="px-[18px] pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] sm:px-8 lg:px-7 lg:pt-[22px] lg:pb-[max(env(safe-area-inset-bottom),22px)]">
+        <main className="px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] sm:px-8 lg:px-12 lg:pt-8 lg:pb-[max(env(safe-area-inset-bottom),3rem)]">
           <div className="mx-auto max-w-[var(--content-max)]">{children}</div>
         </main>
       </div>
@@ -60,7 +65,7 @@ export function Shell({
             {orgSwitcherPhone ?? orgSwitcher}
             {bell}
             {/* le compte, replié : il s'ouvre d'un toucher (nom, langue, déconnexion, sécurité) */}
-            <details className="group rounded-[10px] bg-surface-raised px-3 py-1 shadow-[inset_0_0_0_1px_var(--line)]">
+            <details className="group evoly-corner rounded-[var(--r-lg)] bg-surface-sunken px-3 py-1">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
                 {accountLabel}
                 <svg

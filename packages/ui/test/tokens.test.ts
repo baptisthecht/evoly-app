@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrastRatio, inkOn, palette } from "../src";
+import { charte, contrastRatio, encreOuBlanc, inkOn, palette } from "../src";
 
 describe("contrastes (RG-BRD-01, WCAG AA)", () => {
   it("texte charbon sur les fonds clairs de la charte", () => {
@@ -30,6 +30,12 @@ describe("contrastes (RG-BRD-01, WCAG AA)", () => {
       expect(contrastRatio(c, palette.blanc)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c, palette.creme)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  it("encre ou blanc sur une couleur, dans la nouvelle charte", () => {
+    expect(encreOuBlanc("#FFB8E8")).toBe(charte.encre);
+    expect(encreOuBlanc(charte.roseVif)).toBe(charte.encre);
+    expect(encreOuBlanc("#0056BC")).toBe(charte.blanc);
+    expect(encreOuBlanc(charte.encre)).toBe(charte.blanc);
   });
   it("choix automatique de l'encre sur une couleur de marque", () => {
     expect(inkOn("#FFB8E8")).toBe("#222222");

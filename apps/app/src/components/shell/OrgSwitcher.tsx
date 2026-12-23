@@ -5,12 +5,13 @@ import { db } from "@/lib/db";
 import { logoutAction } from "@/app/(auth)/actions";
 import { LocaleSwitch } from "../LocaleSwitch";
 import { InstallAppButton } from "../pwa/InstallAppButton";
+import { encreOuBlanc } from "@evoly/ui";
 import { orgInitials } from "./initials";
 import { OrgMenu } from "./OrgMenu";
 
 /** Une entrée du menu : la hauteur et l'arrondi des liens de la barre. */
 const item =
-  "flex h-8 w-full items-center gap-2.5 rounded-[7px] px-2 text-left text-[13.5px] font-normal text-ink-muted hover:bg-surface-sunken hover:text-ink";
+  "evoly-corner flex min-h-9 w-full items-center gap-2.5 rounded-[0.375rem] px-2.5 text-left text-[0.875rem] font-normal text-ink hover:bg-surface-2";
 const glyph = (d: ReactNode) => (
   <svg
     aria-hidden="true"
@@ -18,14 +19,17 @@ const glyph = (d: ReactNode) => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.75}
-    className="size-4 shrink-0"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="size-[1.125rem] shrink-0 text-ink-soft"
   >
     {d}
   </svg>
 );
 
 /**
- * Sélecteur d'organisation (US-ORG-04, refonte A3) : la pastille rose aux initiales, le nom et l'offre, sans cadre.
+ * Sélecteur d'organisation (US-ORG-04, nouvelle charte « .side-org ») : le carré aux initiales, le nom et sa légende,
+ * sur le gris de la barre.
  * Il ouvre les autres organisations dont l'utilisateur est membre actif, puis son compte (avec `account`) : nom,
  * notifications, sécurité, langue, application, déconnexion.
  */
@@ -35,6 +39,7 @@ export async function OrgSwitcher({
   currentName,
   plan,
   logoUrl,
+  color,
   account,
 }: {
   userId: string;
@@ -43,6 +48,8 @@ export async function OrgSwitcher({
   plan?: { text: string; offered: boolean };
   /** Logo de la marque : à la place des initiales. */
   logoUrl?: string | null;
+  /** Couleur principale de la marque : le fond du carré aux initiales (comme la maquette). */
+  color?: string | null;
   /** Le compte, dans le même menu (ordinateur) ; sur téléphone, la feuille « Plus » le montre à part. */
   account?: { name: string; email: string; unread: number };
 }) {
@@ -69,38 +76,42 @@ export async function OrgSwitcher({
     <OrgMenu
       trigger={
         <>
-          <span className="sr-only">{t("organization")}</span>
+          {plan ? <span className="sr-only">{t("organization")}</span> : null}
           {logoUrl ? (
             <img
               src={logoUrl}
               alt=""
-              className="size-[26px] shrink-0 rounded-[7px] bg-surface-raised object-contain"
+              className="evoly-corner size-9 shrink-0 rounded-[var(--r-sm)] bg-surface-2 object-contain"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="grid size-[26px] shrink-0 place-items-center rounded-[7px] bg-rose font-figures text-[11px] leading-[normal] font-normal tracking-[-0.02em] text-charbon"
+              className="evoly-corner grid size-9 shrink-0 place-items-center rounded-[var(--r-sm)] bg-surface-2 text-[0.8125rem] leading-none font-semibold text-ink"
+              style={
+                color && /^#[0-9a-f]{6}$/i.test(color)
+                  ? { background: color, color: encreOuBlanc(color) }
+                  : undefined
+              }
             >
               {orgInitials(currentName)}
             </span>
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate">{currentName}</span>
-            {plan ? (
-              <small
-                className={
-                  plan.offered
-                    ? "block truncate text-[12px] font-normal text-success"
-                    : "block truncate text-[12px] font-normal text-ink-caption"
-                }
-              >
-                {plan.text}
-              </small>
-            ) : null}
+            {/* sous le nom : l'offre Partenaire, sinon « Organisation » (la maquette) */}
+            <small
+              className={
+                plan?.offered
+                  ? "block truncate text-[0.8125rem] font-normal text-success"
+                  : "block truncate text-[0.8125rem] font-normal text-ink-soft"
+              }
+            >
+              {plan ? plan.text : t("organization")}
+            </small>
           </span>
           {unread > 0 ? (
             <span
-              className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-rose px-1 text-[11px] font-semibold text-charbon tabular-nums"
+              className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-vif px-1.5 text-[0.75rem] font-semibold text-encre tabular-nums"
               data-testid="unread-count"
               aria-label={tn("bell", { count: unread })}
             >
@@ -110,12 +121,14 @@ export async function OrgSwitcher({
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="size-4 shrink-0"
+            className="size-4 shrink-0 text-ink-soft"
             fill="none"
             stroke="currentColor"
             strokeWidth={1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
+            <path d="M6 9.5c0 0 4.42 5.5 6 5.5s6-5.5 6-5.5" />
           </svg>
         </>
       }
@@ -124,7 +137,7 @@ export async function OrgSwitcher({
         <Link key={o.slug} href={`/o/${o.slug}`} className={item}>
           <span
             aria-hidden="true"
-            className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-surface-sunken font-figures text-[9px] leading-none text-ink"
+            className="evoly-corner grid size-6 shrink-0 place-items-center rounded-[0.3125rem] bg-surface-2 text-[0.625rem] leading-none font-semibold text-ink"
           >
             {orgInitials(o.name)}
           </span>
@@ -139,10 +152,10 @@ export async function OrgSwitcher({
         <>
           <hr className="my-1 border-line" />
           <div className="min-w-0 px-2 py-1">
-            <p className="truncate text-[13.5px] font-semibold text-ink">
+            <p className="truncate text-[0.875rem] font-medium text-ink">
               {account.name}
             </p>
-            <p className="truncate text-[12px] text-ink-faint">
+            <p className="truncate text-[0.8125rem] text-ink-soft">
               {account.email}
             </p>
           </div>
@@ -155,7 +168,7 @@ export async function OrgSwitcher({
             )}
             <span className="flex-1 truncate">{tn("title")}</span>
             {unread > 0 ? (
-              <span className="text-[12px] text-ink tabular-nums">
+              <span className="text-[0.8125rem] text-ink tabular-nums">
                 {unread > 99 ? "99+" : unread}
               </span>
             ) : null}

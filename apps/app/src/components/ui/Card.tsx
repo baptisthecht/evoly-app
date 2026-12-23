@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "./cn";
+import { Picto } from "./Picto";
 
 export function Card({
   className,
@@ -33,9 +34,11 @@ export type BadgeTone =
   | "lilas";
 
 /**
- * Pastille (refonte A3, maquettes UIUX/) : 12 px, arrondi 6 px, fond pâle du ton. Un statut porte un point de la couleur
- * du texte (dot) ; une simple étiquette (canal, « Terminé ») n'en a pas. « live » marque un état en cours par le même
- * point, sans pulsation (pas de mouvement qui ne répond à aucune action).
+ * Badge d'état (nouvelle charte, badges A, UIUX/appli-charte « .state ») : 28 px, coins de 10 px, le fond gris de la
+ * charte, le texte à l'encre en 14 px ; un statut porte une pastille de 8 px de la couleur de son état (dot) ; une
+ * simple étiquette (canal, « Terminé ») n'en a pas. « live » marque un état en cours par la même pastille, sans
+ * pulsation (pas de mouvement qui ne répond à aucune action). Sur un encart gris, le fond passe au gris suivant
+ * (globals.css, « .evoly-state »).
  */
 export function Badge({
   tone = "neutral",
@@ -48,27 +51,30 @@ export function Badge({
   live?: boolean;
   children: ReactNode;
 }) {
+  // la couleur de la pastille ; le texte reste à l'encre (lisible quel que soit l'état)
   const tones = {
-    neutral: "bg-surface-sunken text-ink-soft",
-    accent: "bg-accent text-accent-ink",
-    success: "bg-success-soft text-success",
-    warning: "bg-warning-soft text-warning",
-    danger: "bg-danger-soft text-danger",
-    dark: "bg-surface-inverse text-ink-inverse",
-    info: "bg-info-soft text-info",
-    lilas: "bg-surface-sunken text-ink-soft", // refonte A3 : plus de lilas dans l'app, ton neutre
+    neutral: "var(--ink-mute)",
+    accent: "var(--brand)",
+    success: "var(--positive)",
+    warning: "var(--warning)",
+    danger: "var(--danger)",
+    dark: "var(--ink)",
+    info: "var(--evoly-info)",
+    lilas: "var(--ink-mute)", // plus de lilas dans l'app : ton neutre
   } as const;
+  const point = dot || live;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
-        tones[tone],
+        "evoly-state evoly-corner inline-flex min-h-7 items-center gap-1.5 rounded-[0.625rem] bg-[var(--state-bg)] text-[0.875rem] leading-[1.2] font-medium whitespace-nowrap text-ink",
+        point ? "pr-2.5 pl-[0.3125rem]" : "px-2.5",
       )}
     >
-      {dot || live ? (
+      {point ? (
         <span
           aria-hidden="true"
-          className="size-1.5 shrink-0 rounded-full bg-current"
+          className="evoly-state-pt ml-[0.3125rem] size-2 shrink-0 rounded-full"
+          style={{ background: tones[tone] }}
         />
       ) : null}
       {children}
@@ -87,28 +93,35 @@ export function Banner({
   children?: ReactNode;
   action?: ReactNode;
 }) {
-  // refonte A3 : un bandeau de couleur douce, sans filet, arrondi 10 px (comme l'avis des remboursements à traiter)
-  const tones = {
-    warning: "bg-warning-soft",
-    info: "bg-info-soft",
-    danger: "bg-danger-soft",
-    success: "bg-success-soft",
+  // nouvelle charte (« .notice ») : un avis gris, plat, coins de 9 px, la pastille pleine de son état (badges A)
+  const icons = {
+    warning: ["s-warn", "var(--warning)"],
+    info: ["s-info", "var(--evoly-info)"],
+    danger: ["s-ko", "var(--danger)"],
+    success: ["s-ok", "var(--positive)"],
   } as const;
+  const [icon, color] = icons[tone];
   return (
     <div
       role="status"
-      className={cn(
-        "flex flex-col gap-3 rounded-[10px] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between",
-        tones[tone],
-      )}
+      data-tone={tone}
+      className="evoly-corner flex flex-col gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45] sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="grid gap-0.5">
-        <p className="font-medium">{title}</p>
-        {children ? (
-          <div className="text-[13px] text-ink-body">{children}</div>
-        ) : null}
+      <div className="flex items-start gap-3">
+        <span
+          className="mt-px shrink-0"
+          style={{ "--state-c": color } as CSSProperties}
+        >
+          <Picto name={icon} className="size-5" />
+        </span>
+        <div className="grid gap-0.5">
+          <p className="font-medium">{title}</p>
+          {children ? (
+            <div className="text-[0.875rem] text-ink-soft">{children}</div>
+          ) : null}
+        </div>
       </div>
-      {action}
+      {action ? <div className="shrink-0 sm:ml-auto">{action}</div> : null}
     </div>
   );
 }

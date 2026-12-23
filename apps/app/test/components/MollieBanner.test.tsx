@@ -58,7 +58,7 @@ describe("bandeau Mollie de l'accueil", () => {
         .getByRole("link", { name: d.mollieMissingCta })
         .getAttribute("href"),
     ).toBe("/o/club/settings/payments");
-    expect(banner().className).toContain("bg-warning-soft");
+    expect(banner().dataset.tone).toBe("warning"); // la pastille orange de l'avis
   });
 
   it("configuration en cours : informations à donner (à terminer) ou vérification chez Mollie (rien à faire), l'étape expliquée", async () => {
@@ -86,7 +86,7 @@ describe("bandeau Mollie de l'accueil", () => {
       norm(m.explain_disconnected!),
     );
     expect(screen.getByRole("link", { name: d.mollieActionCta })).toBeTruthy();
-    expect(banner().className).toContain("bg-danger-soft");
+    expect(banner().dataset.tone).toBe("danger"); // la pastille rouge de l'avis
   });
 
   it("compte prêt, ou membre sans droit sur les paiements : aucun bandeau", async () => {

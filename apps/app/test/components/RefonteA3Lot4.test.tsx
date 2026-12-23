@@ -177,7 +177,7 @@ describe("menu de l'organisation", () => {
     const trigger = screen.getByRole("button", { name: "Les Nuits du Quai" });
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(trigger.className).toContain("bg-sidebar-raised");
+    expect(trigger.className.split(" ")).toContain("bg-surface-2");
     fireEvent.click(screen.getByRole("button", { name: "Rester" }));
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(screen.getByRole("link", { name: "Autre organisation" }));
@@ -219,7 +219,7 @@ describe("copier le lien de l'événement", () => {
 });
 
 describe("bandeau mis en avant", () => {
-  it("le titre rose, le titre, la phrase et le compte à rebours ; le titre réduit au besoin", () => {
+  it("le petit titre, le titre, la phrase et le compte à rebours ; le titre réduit au besoin", () => {
     const { container } = render(
       <HighlightBand aria-label="Prochain événement">
         <div>
@@ -234,17 +234,21 @@ describe("bandeau mis en avant", () => {
     expect(
       screen.getByRole("region", { name: "Prochain événement" }),
     ).toBeTruthy();
+    // nouvelle charte (« .inset.next ») : le petit titre gris, le titre en 18 px, le compte à rebours en Notch rose,
+    // un encart gris sans trait
     expect(screen.getByText("Prochain événement").className).toContain(
-      "text-highlight-ink",
+      "text-ink-soft",
     );
-    expect(screen.getByText("Petit titre").className).toContain("text-[16px]");
+    expect(screen.getByText("Petit titre").className).toContain("text-[1rem]");
     expect(screen.getByText("Bal folk d’automne").className).toContain(
-      "text-[17px]",
+      "text-[1.125rem]",
     );
     expect(screen.getByText("14 jours").className).toContain("font-figures");
-    expect(container.querySelector("section")!.className).toContain(
-      "before:bg-highlight",
-    );
+    const band = container.querySelector("section")!.className;
+    expect([
+      band.includes("bg-surface-sunken"),
+      band.includes("before:"),
+    ]).toEqual([true, false]);
   });
 });
 

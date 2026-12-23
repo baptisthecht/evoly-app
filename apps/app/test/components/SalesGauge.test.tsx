@@ -53,30 +53,35 @@ describe("jauge du rythme (refonte A3)", () => {
         name: "312 places vendues sur 400, en avance",
       }),
     ).toBeTruthy();
-    expect(container.querySelector(".bg-highlight")).not.toBeNull();
+    expect(container.querySelector(".evoly-gauge-m")).not.toBeNull();
     expect(
       screen.getByText(/^À ce train, complet vers le \d+ \S+$/),
     ).toBeTruthy();
   });
 
-  it("un peu lent : barre et mot en orange, pas de projection sans la demander", async () => {
+  it("un peu lent : le mot en orange, la barre à l'encre, pas de projection sans la demander", async () => {
     const { container } = await gauge(128, 250, at(62));
     expect(screen.getByText("un peu lent").className).toContain("text-warning");
-    expect(container.querySelector(".bg-warning")).not.toBeNull();
+    // nouvelle charte : le retard se lit au mot ; la barre reste à l'encre (UIUX/appli-charte, « .gauge »)
+    expect(
+      container.querySelector('.evoly-gauge-fill[data-tone="ink"]'),
+    ).not.toBeNull();
     expect(screen.queryByText(/À ce train/)).toBeNull();
   });
 
   it("complet : barre verte, plus de trait du rythme", async () => {
     const { container } = await gauge(400, 400, at(50));
     expect(screen.getByText("complet")).toBeTruthy();
-    expect(container.querySelector(".bg-success")).not.toBeNull();
-    expect(container.querySelector(".bg-highlight")).toBeNull();
+    expect(
+      container.querySelector('.evoly-gauge-fill[data-tone="success"]'),
+    ).not.toBeNull();
+    expect(container.querySelector(".evoly-gauge-m")).toBeNull();
   });
 
   it("ventes pas encore ouvertes : pas de trait", async () => {
     const { container } = await gauge(0, 180, at(-5));
     expect(screen.getByText("ventes pas encore ouvertes")).toBeTruthy();
-    expect(container.querySelector(".bg-highlight")).toBeNull();
+    expect(container.querySelector(".evoly-gauge-m")).toBeNull();
   });
 
   it("jauge illimitée : le nombre de billets vendus, sans barre", async () => {
@@ -103,7 +108,7 @@ describe("jauge du rythme (refonte A3)", () => {
       }),
     );
     expect(screen.getByText("3 sur 10")).toBeTruthy();
-    expect(container.querySelector(".bg-highlight")).toBeNull();
+    expect(container.querySelector(".evoly-gauge-m")).toBeNull();
   });
 });
 

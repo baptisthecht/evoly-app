@@ -2,9 +2,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * Bandeau de mise en avant (refonte A3, maquettes UIUX/, « .band ») : fond rose pâle, arrondi 12 px, 18 px de marge (30 px
- * à gauche, après le trait). Le trait de 7 px est un rectangle découpé par l'arrondi du bandeau (arrondi à gauche, droit à
- * droite), jamais une bordure. La grille (colonnes, 28 px entre elles) est donnée par la page.
+ * Bandeau de mise en avant (nouvelle charte, UIUX/appli-charte « .inset.next ») : un encart gris, plat, très arrondi
+ * (18 px), 24 px de marge, sans trait ni filet ; la grille (colonnes, 24 px entre elles) est donnée par la page.
  */
 export function HighlightBand({
   className,
@@ -14,23 +13,19 @@ export function HighlightBand({
     <section
       {...rest}
       className={cn(
-        // sur téléphone (maquette « Sur téléphone ») : 14 px de haut et de bas, 16 px à droite, 22 px à gauche, 10 px entre
-        "relative grid items-center gap-x-7 gap-y-2.5 overflow-hidden rounded-[12px] bg-highlight-soft py-3.5 pr-4 pl-[22px] md:gap-y-3 md:py-[18px] md:pr-[22px] md:pl-[30px]",
-        "before:absolute before:inset-y-0 before:left-0 before:w-[var(--highlight-bar)] before:bg-highlight",
+        "evoly-corner relative grid items-center gap-x-6 gap-y-4 rounded-[var(--r-xl)] bg-surface-sunken p-6",
         className,
       )}
     />
   );
 }
 
-/** Le petit titre rose du bandeau (« Prochain événement »). */
+/** Le petit titre gris du bandeau (« Prochain événement »). */
 export function BandKicker({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-[12.5px] font-semibold text-highlight-ink">{children}</p>
-  );
+  return <p className="text-[0.875rem] text-ink-soft">{children}</p>;
 }
 
-/** Le titre du bandeau, en 19 px demi-gras (16 px en version courte). */
+/** Le titre du bandeau, en Stack Sans Headline 18 px, graisse 500 (16 px en version courte). */
 export function BandTitle({
   children,
   small = false,
@@ -41,8 +36,8 @@ export function BandTitle({
   return (
     <h3
       className={cn(
-        "my-0.5 leading-[1.25] font-semibold tracking-[-0.01em]",
-        small ? "text-[16px]" : "text-[17px] md:text-[19px]",
+        "my-1 font-display leading-[1.3] font-medium tracking-[-0.005em]",
+        small ? "text-[1rem]" : "text-[1.125rem]",
       )}
     >
       {children}
@@ -50,12 +45,12 @@ export function BandTitle({
   );
 }
 
-/** La phrase grise du bandeau, en 13 px. */
+/** La phrase grise du bandeau, en 14 px. */
 export function BandText({ children }: { children: ReactNode }) {
-  return <p className="text-[13px] text-ink-muted">{children}</p>;
+  return <p className="text-[0.875rem] text-ink-soft">{children}</p>;
 }
 
-/** Le compte à rebours, entre deux filets roses : le nombre en Archivo Black 40 px, la légende en 12,5 px. */
+/** Le compte à rebours : le nombre en Stack Sans Notch rose (72 px, 48 px sur téléphone), la légende en 14 px grise. */
 export function BandCountdown({
   value,
   caption,
@@ -64,13 +59,12 @@ export function BandCountdown({
   caption: ReactNode;
 }) {
   return (
-    // sur téléphone (maquette « Sur téléphone ») : le nombre en 30 px à gauche, la légende en 13 px à droite, sur la ligne
-    // de base
-    <div className="flex items-baseline justify-between gap-3 border-highlight-line md:block md:text-center lg:border-x lg:px-[26px]">
-      <b className="block font-figures text-[30px] leading-none font-normal tracking-[-0.05em] whitespace-nowrap md:text-[40px]">
+    // sur téléphone : le nombre à gauche, la légende à droite, sur la ligne de base
+    <div className="flex items-baseline justify-between gap-3 md:block">
+      <b className="block font-figures text-[3rem] leading-[0.8] font-semibold tracking-[-0.05em] whitespace-nowrap text-[var(--brand)] md:text-[4.5rem]">
         {value}
       </b>
-      <span className="text-[13px] text-ink-muted md:text-[12.5px]">
+      <span className="text-[0.875rem] text-ink-soft md:mt-2 md:block">
         {caption}
       </span>
     </div>

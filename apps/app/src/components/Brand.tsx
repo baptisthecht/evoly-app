@@ -1,5 +1,15 @@
-import { LOGO_PATHS, LOGO_VIEWBOX, O_PATH, O_VIEWBOX } from "@evoly/ui";
+import {
+  LOGO_RING_PATH,
+  LOGO_VIEWBOX,
+  LOGO_WORD_PATH,
+  O_PATH,
+  O_VIEWBOX,
+} from "@evoly/ui";
 
+/**
+ * Le logo de la charte : l'anneau rose vif (--logo-anneau, rose vif par défaut), puis le mot à la couleur du texte
+ * (l'encre le jour, le blanc la nuit et dans la barre latérale).
+ */
 export function Logo({
   className,
   title = "Evoly",
@@ -14,16 +24,16 @@ export function Logo({
       role="img"
       aria-label={title}
     >
-      <g fill="currentColor">
-        {LOGO_PATHS.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
+      <path
+        d={LOGO_RING_PATH}
+        style={{ fill: "var(--logo-anneau, var(--evoly-rose-vif))" }}
+      />
+      <path d={LOGO_WORD_PATH} fill="currentColor" />
     </svg>
   );
 }
 
-/** Le O perforé du logo, en motif décoratif. */
+/** Le symbole : l'anneau seul, en motif ou quand la place manque (à la couleur du texte). */
 export function OMark({ className }: { className?: string }) {
   return (
     <svg

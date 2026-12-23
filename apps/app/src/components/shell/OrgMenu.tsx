@@ -41,8 +41,8 @@ export function OrgMenu({
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left font-semibold text-ink",
-          open ? "bg-sidebar-raised" : "hover:bg-sidebar-raised",
+          "evoly-corner flex w-full items-center gap-3 rounded-[var(--r-md)] px-2.5 py-2 text-left text-[0.875rem] leading-[1.3] font-medium text-ink transition-colors duration-[var(--motion-base)]",
+          open ? "bg-surface-2" : "bg-surface-sunken hover:bg-surface-2",
         )}
       >
         {trigger}
@@ -53,7 +53,7 @@ export function OrgMenu({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className="absolute inset-x-0 top-full z-40 mt-1 grid gap-px rounded-[10px] bg-surface-raised p-1.5 text-[13.5px] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] ring-1 ring-line"
+        className="evoly-corner absolute inset-x-0 top-full z-40 mt-1 grid gap-px rounded-[var(--r-lg)] bg-surface-raised p-1.5 text-[0.875rem] shadow-[var(--shadow-float)] ring-1 ring-line"
       >
         {children}
       </div>

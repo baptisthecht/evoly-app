@@ -112,7 +112,7 @@ describe("codes promo et équipe", () => {
     expect(
       gala.querySelector<HTMLElement>('[style*="width"]')!.style.width,
     ).toBe("50%");
-    expect(gala.querySelector(".rounded-full.bg-current")).toBeTruthy();
+    expect(gala.querySelector(".evoly-state-pt")).toBeTruthy();
     expect(gala.querySelector(".animate-ping")).toBeNull(); // refonte A3 : aucun mouvement continu
     expect(gala.textContent).toContain(all.promo!.unlocks);
     expect(
@@ -237,7 +237,7 @@ describe("marketing, commandes, revente", () => {
         .getAttribute("href"),
     ).toBe("/o/club/marketing/campaigns/k1");
     expect(row.textContent).toContain("42\u00a0%");
-    expect(row.querySelector(".rounded-full.bg-current")).toBeTruthy();
+    expect(row.querySelector(".evoly-state-pt")).toBeTruthy();
     expect(row.querySelector(".animate-ping")).toBeNull();
   });
 
@@ -341,7 +341,7 @@ describe("marketing, commandes, revente", () => {
     );
     const r = within(table()).getAllByRole("row")[1]!;
     expect(r.textContent).toContain(all.resaleAdmin!.transfer);
-    expect(r.querySelector(".rounded-full.bg-current")).toBeTruthy();
+    expect(r.querySelector(".evoly-state-pt")).toBeTruthy();
     expect(r.querySelector(".animate-ping")).toBeNull();
     unmount();
     const row = {

@@ -6,8 +6,8 @@ import { NAV } from "./nav";
 import { SideNav, type NavSection } from "./SideNav";
 
 /**
- * Barre de l'organisation (refonte A3, maquettes UIUX/) : une seule liste, sans titres de catégorie, dans l'ordre de
- * NAV ; « Événements » porte le nombre d'événements à venir (comme l'onglet « À venir »).
+ * Barre de l'organisation (nouvelle charte, UIUX/appli-charte) : trois groupes titrés, Piloter, Développer et
+ * Organisation, dans l'ordre de NAV ; « Événements » porte le nombre d'événements à venir (comme l'onglet « À venir »).
  */
 export async function OrgNav({ orgSlug }: { orgSlug: string }) {
   const ctx = await requireOrgContext(orgSlug);
@@ -28,22 +28,26 @@ export async function OrgNav({ orgSlug }: { orgSlug: string }) {
       startsAt: { gte: new Date() },
     },
   });
-  const sections: NavSection[] = [
-    {
-      label: "",
-      icon: "pilot",
-      items: visible.map((i) => ({
-        label: t(i.key),
-        href: `${base}${i.href}`,
-        exact: i.href === "",
-        icon: i.icon,
-        count: i.key === "events" ? upcoming : undefined,
-        pro:
-          i.feature && !hasFeature(ctx.features, i.feature)
-            ? tp("pro")
-            : undefined,
-      })),
-    },
-  ];
+  const item = (i: (typeof visible)[number]) => ({
+    label: t(i.key),
+    href: `${base}${i.href}`,
+    exact: i.href === "",
+    icon: i.icon,
+    count: i.key === "events" ? upcoming : undefined,
+    pro:
+      i.feature && !hasFeature(ctx.features, i.feature) ? tp("pro") : undefined,
+  });
+  const groups = [
+    ["pilot", "groupPilot", "pilot"],
+    ["grow", "groupGrow", "grow"],
+    ["org", "groupOrg", "org"],
+  ] as const;
+  const sections: NavSection[] = groups
+    .map(([group, key, icon]) => ({
+      label: t(key),
+      icon,
+      items: visible.filter((i) => i.group === group).map(item),
+    }))
+    .filter((s) => s.items.length > 0);
   return <SideNav label={t("main")} sections={sections} />;
 }

@@ -3,8 +3,9 @@ import { cn } from "../ui/cn";
 import { SectionTabs, type SectionTab } from "./SectionTabs";
 
 /**
- * Bande en haut de chaque page (refonte A3, maquettes UIUX/) : sans onglets, 56 px de haut, le titre en 16 px demi-gras à
- * gauche et un ou deux boutons à droite ; avec onglets, le titre et les boutons sur une rangée, puis les onglets soulignés.
+ * En-tête de chaque page (nouvelle charte, UIUX/appli-charte « .page-head ») : le titre en Stack Sans Headline, 28 px,
+ * graisse 400, à gauche, un ou deux boutons à droite, sans filet ; avec onglets, le titre et les boutons sur une rangée,
+ * puis les onglets soulignés, posés sur un filet.
  */
 export function PageHeader({
   title,
@@ -27,21 +28,17 @@ export function PageHeader({
   // une fiche (fil d'Ariane au-dessus) : l'en-tête d'un événement (« .ehead ») : le fil en 12,5 px, le titre en 21 px
   const detail = !!eyebrow;
   return (
-    // sur téléphone (maquette « Sur téléphone ») : pas de bande, le titre en 28 px et ses boutons, 18 px du bord
+    // sur téléphone : le même titre et ses boutons, 20 px du bord
     <div
       className={cn(
-        "bg-surface-raised px-[18px] sm:px-8 lg:border-b lg:border-line lg:px-7",
-        (withTabs || detail) && "border-b border-line",
+        "bg-surface px-5 sm:px-8 lg:px-12",
+        withTabs && "shadow-[inset_0_-1px_0_var(--line)]",
       )}
     >
       <div
         className={cn(
-          "mx-auto max-w-[var(--content-max)]",
-          detail
-            ? "pt-1 lg:pt-3.5"
-            : withTabs
-              ? "pt-1.5 lg:pt-4"
-              : "flex items-center pt-1.5 lg:min-h-[55px] lg:py-0",
+          "mx-auto max-w-[var(--content-max)] pt-3 lg:pt-8",
+          !detail && !withTabs && "flex items-center",
         )}
       >
         <div
@@ -50,17 +47,10 @@ export function PageHeader({
             detail ? "items-start" : "items-center",
           )}
         >
-          <div className={cn("grid min-w-0", !detail && "gap-0.5")}>
+          <div className={cn("grid min-w-0", detail ? "gap-2" : "gap-0.5")}>
             {eyebrow}
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1
-                className={cn(
-                  "min-w-0 font-semibold break-words",
-                  detail
-                    ? "mt-2 mb-0.5 text-[22px] leading-[1.2] lg:mt-0.5 lg:mb-[3px] lg:text-[21px] lg:leading-[1.25] lg:tracking-[-0.01em]"
-                    : "text-[28px] leading-[normal] tracking-[-0.02em] lg:text-[16px] lg:tracking-normal",
-                )}
-              >
+              <h1 className="min-w-0 font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em] text-balance break-words">
                 {title}
               </h1>
               {badge}
@@ -69,7 +59,7 @@ export function PageHeader({
           </div>
           {actions ? (
             // sur téléphone, les boutons sans icône (maquette : « Exporter »)
-            <div className="flex flex-wrap items-center gap-2 max-lg:[&_svg]:hidden">
+            <div className="flex flex-wrap items-center gap-3 max-lg:[&_svg]:hidden">
               {actions}
             </div>
           ) : null}

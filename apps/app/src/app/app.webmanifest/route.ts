@@ -1,5 +1,5 @@
 import { MESSAGES, negotiateLocale } from "@evoly/i18n";
-import { palette } from "@evoly/ui";
+import { charte } from "@evoly/ui";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +22,8 @@ export function GET(request: Request) {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: palette.creme,
-    theme_color: palette.charbon,
+    background_color: charte.blanc,
+    theme_color: charte.encre,
     categories: ["business", "productivity"],
     icons: [
       {

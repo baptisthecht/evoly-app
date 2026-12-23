@@ -14,20 +14,20 @@ import {
 } from "react";
 import { buttonClass } from "../ui/Button";
 import { cn } from "../ui/cn";
+import { Picto, type PictoName } from "../ui/Picto";
 import { NavGlyph } from "./SideNav";
 import { activeTab, type TabBarSection, type TabBarTab } from "./tabBarItems";
 
 /** Durée de la glissade de la feuille « Plus » (ouverture et fermeture). */
 const SLIDE_MS = 260;
-/** Fond des tuiles de la feuille « Plus » : neutre (refonte A3 : la couleur porte un sens, pas une décoration). */
-const TILE = ["var(--surface-raised)"];
 
 /** Sélecteur d'organisation et compte : en haut de la feuille « Plus » (fournis par la coquille). */
 export const TabBarExtras = createContext<ReactNode>(null);
 
 /**
- * Barre d'onglets du téléphone (refonte A3, maquette « Sur téléphone ») : Accueil, Événements, Commandes, Finances et
- * « Plus », qui ouvre le reste de la navigation ; la même dans un événement (ses parties sont dans ses onglets).
+ * Barre d'onglets du téléphone (nouvelle charte, UIUX/appli-charte « .m-tabbar ») : Accueil, Événements, Commandes,
+ * Finances et « Plus », qui ouvre le reste de la navigation ; la même dans un événement (ses parties sont dans ses
+ * onglets).
  */
 export function TabBar({
   label,
@@ -121,22 +121,23 @@ export function TabBar({
   };
   const current = activeTab(tabs, pathname);
   const moreOn = open || current === null;
-  // refonte A3 (maquette « Sur téléphone ») : une barre blanche collée en bas, un filet au-dessus, les onglets et « Plus »
-  // en colonnes égales ; l'icône (22 px) au-dessus du libellé (11 px) ; l'onglet actif en charbon, demi-gras, l'icône rose
-  // une seule couleur de texte par onglet : deux classes de couleur se disputeraient (cn ne les fusionne pas)
+  // nouvelle charte (« .m-tabbar ») : une barre blanche collée en bas, un filet au-dessus, les onglets et « Plus » en
+  // colonnes égales ; le pictogramme (24 px) au-dessus du libellé (11 px, 10 px sous 375 px) ; l'onglet actif à l'encre,
+  // demi-gras, marqué d'un trait de 3 px en haut. Une seule couleur de texte par onglet : deux classes de
+  // couleur se disputeraient (cn ne les fusionne pas)
   const item =
-    "grid justify-items-center gap-[3px] text-[11px] leading-[normal]";
-  const on = "font-semibold text-ink-strong [&>svg]:text-highlight-ink";
-  const off = "text-tab-ink";
+    "relative grid min-h-11 content-start justify-items-center gap-1 pt-1.5 text-[0.6875rem] leading-[normal] font-medium max-[374px]:text-[0.625rem] focus-visible:outline-offset-1";
+  const on =
+    "font-semibold text-ink before:absolute before:top-0 before:left-1/2 before:-ml-3 before:h-[0.1875rem] before:w-6 before:rounded-b-[0.1875rem] before:bg-ink";
+  const off = "text-ink-soft";
   return (
     <div className="lg:hidden">
       <nav
         aria-label={label}
-        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-surface-raised px-2 pt-2"
+        className="fixed inset-x-0 bottom-0 z-40 grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
         style={{
           gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))`,
-          paddingBottom:
-            "max(26px, calc(env(safe-area-inset-bottom, 0px) + 8px))",
+          paddingBottom: "max(1.75rem, env(safe-area-inset-bottom, 0px))",
         }}
       >
         {tabs.map((tab) => (
@@ -158,18 +159,7 @@ export function TabBar({
           aria-controls={sheetId}
           className={cn(item, moreOn ? on : off)}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.75}
-            className="size-[22px]"
-          >
-            <circle cx="5" cy="12" r="1" />
-            <circle cx="12" cy="12" r="1" />
-            <circle cx="19" cy="12" r="1" />
-          </svg>
+          <Picto name="i-more" className="size-6" />
           {t("tabBarMore")}
         </button>
       </nav>
@@ -180,7 +170,7 @@ export function TabBar({
             type="button"
             aria-label={t("tabBarClose")}
             onClick={close}
-            className="absolute inset-0 bg-[rgba(34,34,34,0.45)]"
+            className="absolute inset-0 bg-[var(--scrim)]"
             style={{
               opacity: shown ? Math.max(0, 1 - dy / 400) : 0,
               transition:
@@ -193,7 +183,7 @@ export function TabBar({
             role="dialog"
             aria-modal="true"
             aria-label={t("tabBarMoreTitle")}
-            className="relative max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] bg-surface px-4 text-ink"
+            className="evoly-corner relative max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] bg-surface px-5 text-ink"
             style={{
               paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.5rem)",
               transform: shown ? `translateY(${dy}px)` : "translateY(100%)",
@@ -206,58 +196,56 @@ export function TabBar({
             <div
               data-grab=""
               {...grab}
-              className="sticky top-0 z-10 -mx-4 cursor-grab touch-none bg-surface px-4 pt-3 pb-2 select-none active:cursor-grabbing"
+              className="sticky top-0 z-10 -mx-5 cursor-grab touch-none bg-surface px-5 pt-3 pb-4 select-none active:cursor-grabbing"
             >
               <span
                 aria-hidden="true"
-                className="mx-auto block h-1.5 w-10 rounded-full bg-[rgba(34,34,34,0.25)]"
+                className="mx-auto block h-1.5 w-10 rounded-full bg-line-strong"
               />
-              <p className="pt-3 text-center text-[15px] font-semibold">
+              <p className="px-1 pt-4 font-display text-[1.75rem] leading-[1.15] font-normal tracking-[-0.01em]">
                 {t("tabBarMoreTitle")}
               </p>
             </div>
             {extras ? <div className="grid gap-2 pb-2">{extras}</div> : null}
-            {/* une seule grille, comme un écran d'accueil : chaque partie garde sa couleur */}
-            <ul role="list" className="grid grid-cols-4 gap-x-2 gap-y-4 pt-4">
-              {more.flatMap((section, n) =>
-                section.items.map((item) => {
-                  const here = pathname.replace(/\/$/, "") === item.href;
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={here ? "page" : undefined}
-                        className="group flex flex-col items-center gap-1.5 text-center"
-                      >
-                        <span
-                          className={cn(
-                            "relative inline-flex size-[3.75rem] items-center justify-center rounded-[12px] text-ink shadow-[inset_0_0_0_1px_var(--line)] transition-transform group-active:scale-95",
-                            here &&
-                              "ring-2 ring-ink ring-offset-2 ring-offset-surface",
-                          )}
-                          style={{ background: TILE[n % TILE.length] }}
-                        >
-                          <NavGlyph name={item.icon} className="size-7" />
-                          {item.pro ? (
-                            <span className="absolute -top-1.5 -right-1.5 rounded-full bg-surface-inverse px-1.5 py-0.5 text-[0.625rem] font-semibold text-ink-inverse">
-                              {item.pro}
-                            </span>
-                          ) : null}
-                        </span>
-                        <span
-                          className={cn(
-                            "line-clamp-2 text-xs leading-tight",
-                            here && "font-semibold",
-                          )}
-                        >
-                          {item.label}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                }),
-              )}
-            </ul>
+            {/* nouvelle charte (« .m-plus ») : les autres pages par groupes, en lignes de 48 px comme la barre latérale */}
+            <div className="grid gap-6 pt-4">
+              {more.map((section) => (
+                <div key={section.label} className="grid gap-0.5">
+                  {section.label ? (
+                    <p className="mb-1 px-1 text-[0.8125rem] text-ink-soft">
+                      {section.label}
+                    </p>
+                  ) : null}
+                  <ul role="list" className="grid gap-0.5">
+                    {section.items.map((item) => {
+                      const here = pathname.replace(/\/$/, "") === item.href;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={here ? "page" : undefined}
+                            className={cn(
+                              "evoly-corner flex min-h-12 items-center gap-3 rounded-[0.625rem] px-1 text-base text-ink",
+                              here
+                                ? "bg-surface-2 font-semibold"
+                                : "font-medium",
+                            )}
+                          >
+                            <NavGlyph name={item.icon} />
+                            <span className="min-w-0 flex-1">{item.label}</span>
+                            {item.pro ? (
+                              <span className="rounded-[0.375rem] bg-surface-2 px-1.5 text-[0.75rem] font-medium text-ink-soft">
+                                {item.pro}
+                              </span>
+                            ) : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
             <button
               type="button"
               onClick={close}
@@ -272,34 +260,16 @@ export function TabBar({
   );
 }
 
-/**
- * Icônes de la barre, comme la maquette : la maison, le calendrier sans anneaux, les lignes, les barres sans socle ;
- * les autres pages gardent l'icône de la barre latérale.
- */
+/** Pictogrammes de la barre, ceux de la maquette (Hugeicons) ; les autres pages gardent celui de la barre latérale. */
+const TAB_PICTOS: Record<string, PictoName> = {
+  home: "i-home",
+  events: "i-cal",
+  orders: "i-order",
+  finances: "i-card",
+};
+
 function TabGlyph({ tab }: { tab: TabBarTab }) {
-  const paths: Record<string, ReactNode> = {
-    home: <path d="M3 10.5 12 3l9 7.5V21H3z" />,
-    events: (
-      <>
-        <rect x="3" y="5" width="18" height="16" rx="2" />
-        <path d="M3 10h18" />
-      </>
-    ),
-    orders: <path d="M4 7h16M4 12h16M4 17h10" />,
-    finances: <path d="M4 19V9M10 19V5M16 19v-7" />,
-  };
-  const own = paths[tab.key];
-  if (!own) return <NavGlyph name={tab.icon} className="size-[22px]" />;
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      className="size-[22px] shrink-0"
-    >
-      {own}
-    </svg>
-  );
+  const own = TAB_PICTOS[tab.key];
+  if (!own) return <NavGlyph name={tab.icon} className="size-6" />;
+  return <Picto name={own} className="size-6 shrink-0" />;
 }

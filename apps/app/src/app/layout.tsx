@@ -1,6 +1,6 @@
 import "@evoly/ui/fonts.css";
 import "./globals.css";
-import { palette } from "@evoly/ui";
+import { charte } from "@evoly/ui";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -30,8 +30,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: palette.creme },
-    { media: "(prefers-color-scheme: dark)", color: palette.charbon },
+    { media: "(prefers-color-scheme: light)", color: charte.blanc },
+    { media: "(prefers-color-scheme: dark)", color: charte.encre },
   ],
 };
 

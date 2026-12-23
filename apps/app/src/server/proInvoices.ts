@@ -501,7 +501,7 @@ export async function proInvoicePdf(
     text(s, x + 12, top + 3, 12, { bold: true });
   };
 
-  // en-tête : titre, logo centré (56 px de haut), numéro
+  // en-tête : titre, logo centré (le mot de la charte, 22 px de haut, d'une seule couleur), numéro
   text(L.title, LEFT, 82.3, 13, { muted: true });
   text(inv.number, RIGHT, 82.3, 13, { muted: true, right: true });
   const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(" ").map(Number) as [
@@ -510,12 +510,12 @@ export async function proInvoicePdf(
     number,
     number,
   ];
-  const logoScale = 56 / vh;
+  const logoScale = 22 / vh;
   const logoLeft = (LEFT + RIGHT) / 2 - (vw * logoScale) / 2;
   for (const d of LOGO_PATHS)
     page.drawSvgPath(d, {
       x: (logoLeft - vx * logoScale) * PX,
-      y: SHEET.height - (64 - vy * logoScale) * PX,
+      y: SHEET.height - (67 - vy * logoScale) * PX,
       scale: logoScale * PX,
       color: ink,
     });

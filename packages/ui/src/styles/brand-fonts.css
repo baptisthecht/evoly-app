@@ -1,5 +1,10 @@
-/* Polices proposées aux organisateurs pour leur billetterie (offre Pro), hébergées par Evoly : un navigateur ne
-   télécharge une police que si la page l'utilise. Archivo, Archivo Black et Poppins : fonts.css. */
+/* Polices proposées aux organisateurs pour leur billetterie, hébergées par Evoly : un navigateur ne télécharge une
+   police que si la page l'utilise. Archivo Black et Poppins étaient celles de l'ancienne charte : elles restent ici, pour
+   les organisateurs qui les ont choisies. */
+@import "@fontsource/archivo-black/400.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-700.css";
 @import "@fontsource/dm-sans/latin-400.css";

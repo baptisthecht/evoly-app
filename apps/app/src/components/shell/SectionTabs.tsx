@@ -67,7 +67,7 @@ export function UnderlineTabs({
     <nav
       aria-label={label}
       // sur téléphone (maquette « Sur téléphone », « .ptabs ») : 14 px, 18 px entre les onglets, coupés au bord de l'écran
-      className="mt-2.5 -mb-px flex gap-[18px] overflow-x-auto pb-px [scrollbar-width:none] lg:mt-3 lg:gap-6 [&::-webkit-scrollbar]:hidden"
+      className="mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {children}
     </nav>
@@ -76,5 +76,5 @@ export function UnderlineTabs({
 
 export const underlineTab = (on: boolean) =>
   on
-    ? "relative shrink-0 py-2.5 text-[14px] font-semibold whitespace-nowrap text-ink-strong after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-ink-strong lg:pt-[9px] lg:pb-[11px] lg:text-[13.5px] lg:after:rounded-t-[2px]"
-    : "relative shrink-0 py-2.5 text-[14px] whitespace-nowrap text-ink-muted hover:text-ink lg:pt-[9px] lg:pb-[11px] lg:text-[13.5px]";
+    ? "relative inline-flex min-h-[var(--h-m)] shrink-0 items-center gap-2 text-[0.9375rem] leading-[1.2] font-medium whitespace-nowrap text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-t-[2px] after:bg-ink"
+    : "relative inline-flex min-h-[var(--h-m)] shrink-0 items-center gap-2 text-[0.9375rem] leading-[1.2] font-medium whitespace-nowrap text-ink-soft transition-colors duration-[var(--motion-base)] hover:text-ink";

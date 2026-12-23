@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "../ui/cn";
+import { PICTOS } from "../ui/Picto";
 
 export type NavIcon =
   | "pilot"
@@ -218,6 +219,33 @@ const ICONS: Record<NavIcon, ReactNode> = {
   ),
 };
 
+// la nouvelle charte : les pictogrammes de la maquette validée (Hugeicons), là où elle en dessine un
+Object.assign(ICONS, {
+  home: PICTOS["i-home"],
+  calendar: PICTOS["i-cal"],
+  receipt: PICTOS["i-order"],
+  repeat: PICTOS["i-resale"],
+  bag: PICTOS["i-shop"],
+  coins: PICTOS["i-card"],
+  card: PICTOS["i-card"],
+  megaphone: PICTOS["i-share"],
+  share: PICTOS["i-share"],
+  palette: PICTOS["i-palette"],
+  users: PICTOS["i-team"],
+  gear: PICTOS["i-settings"],
+  settings: PICTOS["i-settings"],
+  more: PICTOS["i-more"],
+  ticket: PICTOS["i-ticket"],
+  scan: PICTOS["i-scan"],
+  mail: PICTOS["i-mail"],
+  send: PICTOS["i-mail"],
+  plus: PICTOS["i-plus"],
+  back: PICTOS["i-back"],
+  close: PICTOS["i-close"],
+  code: PICTOS["i-code"],
+  door: PICTOS["i-logout"],
+});
+
 export function NavGlyph({
   name,
   className,
@@ -226,14 +254,16 @@ export function NavGlyph({
   className?: string;
 }) {
   return (
-    // refonte A3 (maquettes UIUX/) : le trait des icônes de la maquette, 1,75 px, bouts droits (pas d'arrondi)
+    // nouvelle charte : le trait des pictogrammes de la maquette, 1,75 px, bouts arrondis ; 20 px dans la barre
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className={cn("size-4 shrink-0", className)}
+      className={cn("size-5 shrink-0", className)}
     >
       {ICONS[name]}
     </svg>
@@ -242,14 +272,12 @@ export function NavGlyph({
 
 const pathOf = (href: string) => href.split("?")[0]!;
 
-// refonte A3 (maquettes UIUX/) : liens de 32 px, arrondi 7 px, 13,5 px ; le lien actif sur un fond plus clair que la
-// barre charbon, en demi-gras, marqué d'un trait rose (3 px) collé au bord de la barre ; icône de chaque page, aucun filet
+// nouvelle charte (UIUX/appli-charte, « .side-g a ») : liens de 34 px, coins de 10 px, 14 px, graisse 500, gris ; le
+// lien actif sur le gris plus clair de la nuit, en demi-gras, sans trait ; le pictogramme de chaque page, 20 px
 const itemClass = (on: boolean) =>
   cn(
-    "relative flex h-8 items-center gap-2.5 rounded-[7px] px-2 text-[13.5px]",
-    on
-      ? "bg-sidebar-raised font-semibold text-ink before:absolute before:top-[7px] before:bottom-[7px] before:-left-3 before:w-[3px] before:rounded-r-[3px] before:bg-rose"
-      : "text-ink-muted hover:bg-sidebar-raised/60 hover:text-ink",
+    "evoly-corner relative flex min-h-[var(--h-s)] items-center gap-3 rounded-[0.625rem] px-3 text-[0.875rem] font-medium transition-colors duration-[var(--motion-base)]",
+    on ? "bg-surface-2 font-semibold text-ink" : "text-ink-soft hover:text-ink",
   );
 const soloClass = itemClass;
 
@@ -292,24 +320,25 @@ export function SideNav({
       {before}
       {top ? solo(top) : null}
       {sections.map((s, n) => {
-        const open = s.items.some(active); // la catégorie de la page ouverte est active elle aussi
         return (
           <div
             key={s.label}
-            className={cn("grid", s.label && (n > 0 || top) ? "mt-4" : "")}
+            className={cn(
+              "grid gap-0.5",
+              s.label && (n > 0 || top) ? "mt-6" : "",
+            )}
           >
             {/* refonte A3 : une liste plate, sans titre de catégorie, quand la section n'a pas de libellé */}
             {s.label ? (
               <p
-                className={cn(
-                  "px-2.5 pb-1.5 text-[0.75rem] font-semibold", // sans capitales espacées (tic relevé par l'audit)
-                  open ? "text-ink" : "text-ink-muted",
-                )}
+                // la maquette les dessine en --ink-mute (3,7:1) ; le texte se lit à 4,5:1 au moins : le gris des
+                // textes secondaires de la nuit (docs/DECISIONS.md)
+                className="mb-1 px-3 text-[0.8125rem] text-ink-soft"
               >
                 {s.label}
               </p>
             ) : null}
-            <ul className="grid">
+            <ul className="grid gap-0.5">
               {s.items.map((i) => (
                 <li key={i.href}>
                   <Link
@@ -320,12 +349,12 @@ export function SideNav({
                     {i.icon ? <NavGlyph name={i.icon} /> : null}
                     <span className="whitespace-nowrap">{i.label}</span>
                     {i.count ? (
-                      <span className="ml-auto text-[12px] text-ink-subtle tabular-nums">
+                      <span className="ml-auto text-[0.8125rem] font-medium text-ink-soft tabular-nums">
                         {i.count}
                       </span>
                     ) : null}
                     {i.pro ? (
-                      <span className="ml-auto rounded-[5px] bg-sidebar-raised px-1.5 text-[11px] font-semibold text-ink-muted">
+                      <span className="ml-auto rounded-[0.375rem] bg-surface-2 px-1.5 text-[0.75rem] font-medium text-ink-soft">
                         {i.pro}
                       </span>
                     ) : null}
@@ -338,7 +367,7 @@ export function SideNav({
       })}
       {after}
       {bottom.length > 0 ? (
-        <div className="mt-3 grid gap-0.5 border-t border-line pt-2">
+        <div className="mt-6 grid gap-0.5 border-t border-line pt-3">
           {bottom.map(solo)}
         </div>
       ) : null}

@@ -14,6 +14,16 @@ export const palette = {
   info: "#3B5BDB",
 } as const;
 
+/** La nouvelle charte (16 décembre 2026) : rose vif, encre, blanc et gris neutres (tokens.css). */
+export const charte = {
+  roseVif: "#FF3D8B",
+  encre: "#121216",
+  blanc: "#FFFFFF",
+  gris: "#F5F5F7",
+  gris2: "#ECECF0",
+  nuitSurface: "#1B1B20",
+} as const;
+
 export const fonts = {
   display: "Archivo Black",
   label: "Archivo",
@@ -44,6 +54,14 @@ export function contrastRatio(a: string, b: string): number {
     number,
   ];
   return (l1 + 0.05) / (l2 + 0.05);
+}
+
+/** Texte à l'encre ou blanc sur une couleur, selon le meilleur contraste (nouvelle charte). */
+export function encreOuBlanc(background: string): string {
+  return contrastRatio(background, charte.encre) >=
+    contrastRatio(background, charte.blanc)
+    ? charte.encre
+    : charte.blanc;
 }
 
 /** Texte charbon ou blanc sur une couleur de marque, selon le meilleur contraste (RG-BRD-01). */

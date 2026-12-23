@@ -5,30 +5,31 @@ import { cn } from "./cn";
 type Variant = "primary" | "dark" | "secondary" | "ghost" | "danger";
 type Size = "md" | "lg" | "sm";
 
-// evoly-btn : repère des icônes des boutons (globals.css), à la taille du thème (15 px dans l'espace organisateur)
+// evoly-btn : repère des icônes des boutons (globals.css), 18 px. Nouvelle charte (UIUX/appli-charte) : trois hauteurs
+// (34, 42 et 50 px), chacune son arrondi en super-ellipse, graisse 500, aucun contour ; désactivé, le gris de la charte
 const base =
-  "evoly-btn inline-flex items-center justify-center gap-[var(--btn-gap)] rounded-[var(--control-radius)] [font-weight:var(--control-weight)] transition-[background-color,box-shadow,transform] duration-150 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] select-none";
+  "evoly-btn inline-flex items-center justify-center gap-[var(--btn-gap)] [font-weight:var(--control-weight)] leading-[1.25] tracking-[-0.0125em] [corner-shape:var(--corner)] transition-[background-color,color,box-shadow] duration-[var(--motion-base)] ease-[var(--motion-ease-out)] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] select-none " +
+  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-mute disabled:shadow-none";
 
-// le contour : un vrai filet dans l'espace organisateur (--btn-border, comme la maquette), une ombre intérieure sur les
-// billetteries (--btn-ring, la charte)
+// le bouton principal : l'encre (la couleur de l'organisateur sur sa billetterie, --btn-primary-bg) ; le secondaire :
+// le gris, sans contour ; le discret : rien, un voile au survol ; le dangereux : le rouge foncé de la charte
 const variants: Record<Variant, string> = {
   primary:
-    "border-[length:var(--btn-border)] border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] hover:brightness-95", // rose sur les billetteries, charbon dans l'application
-  dark: "border-[length:var(--btn-border)] border-surface-inverse bg-surface-inverse text-ink-inverse hover:opacity-90",
+    "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-[var(--btn-glint)] hover:bg-[var(--btn-primary-hover,var(--ink-hover))]",
+  dark: "bg-surface-inverse text-ink-inverse shadow-[var(--btn-glint)] hover:bg-[var(--ink-hover)]",
   secondary:
-    "border-[length:var(--btn-border)] border-line-strong bg-surface-raised text-ink shadow-[inset_0_0_0_var(--btn-ring)_var(--line-strong)] hover:border-ink hover:shadow-[inset_0_0_0_var(--btn-ring)_var(--ink)]",
-  ghost:
-    "border-[length:var(--btn-border)] border-transparent text-ink hover:bg-surface-sunken",
+    "evoly-btn-secondary bg-surface-sunken text-ink hover:bg-surface-2",
+  ghost: "bg-transparent text-ink hover:bg-wash disabled:bg-transparent",
   danger:
-    "border-[length:var(--btn-border)] border-danger bg-danger text-blanc hover:brightness-95",
+    "bg-danger text-[var(--on-danger)] hover:bg-[color-mix(in_oklab,var(--color-danger),var(--evoly-encre)_14%)]",
 };
 
-// refonte A3 (maquettes UIUX/) : dans l'espace organisateur, 30, 34 et 40 px de haut (jetons --btn-* du thème pro)
+// 34, 42 et 50 px de haut (jetons --btn-h-* et --h-l de la charte)
 const sizes: Record<Size, string> = {
-  sm: "h-[var(--btn-h-sm)] px-[var(--btn-px-sm)] text-[length:var(--btn-text-sm)]",
-  md: "h-[var(--btn-h-md)] px-[var(--btn-px-md)] text-[length:var(--control-text-md)]",
-  lg: "h-[var(--control-h-lg)] px-[var(--btn-px-lg)] text-[length:var(--control-text-lg)]",
+  sm: "min-h-[var(--btn-h-sm)] px-[var(--btn-px-sm)] text-[length:var(--btn-text-sm)] rounded-[var(--btn-r-sm)]",
+  md: "min-h-[var(--btn-h-md)] px-[var(--btn-px-md)] text-[length:var(--control-text-md)] rounded-[var(--btn-r-md)]",
+  lg: "min-h-[var(--control-h-lg)] px-[var(--btn-px-lg)] text-[length:var(--control-text-lg)] rounded-[var(--btn-r-lg)]",
 };
 
 export function buttonClass(

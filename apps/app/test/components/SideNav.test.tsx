@@ -52,47 +52,34 @@ beforeEach(() => {
 });
 
 describe("barre latérale (indications du 18 octobre 2026)", () => {
-  it("page active (refonte A3) : fond plus clair que la barre, texte foncé, trait rose collé au bord ; pas de filet", () => {
+  it("page active (nouvelle charte) : fond gris plus clair que la barre, texte clair, demi-gras ; ni trait ni filet", () => {
     draw();
     expect(link("Finances").getAttribute("aria-current")).toBe("page");
     expect(cls("Finances")).toEqual(
-      // refonte A3 (maquettes UIUX/) : fond relevé sur le charbon, demi-gras, trait rose de 3 px
-      expect.arrayContaining([
-        "bg-sidebar-raised",
-        "font-semibold",
-        "text-ink",
-        "before:bg-rose",
-      ]),
+      // UIUX/appli-charte (« .side-g a[aria-current] ») : le gris de la nuit, demi-gras
+      expect.arrayContaining(["bg-surface-2", "font-semibold", "text-ink"]),
     );
-    expect(cls("Accueil")).not.toContain("before:bg-rose");
+    for (const name of ["Accueil", "Finances"])
+      expect(cls(name).some((c) => c.startsWith("before:"))).toBe(false);
     for (const name of ["Accueil", "Finances"])
       expect(cls(name).some((c) => /^border-(l|rose|line)/.test(c))).toBe(
         false,
       );
   });
 
-  it("autres pages : texte discret, fond gris au survol", () => {
+  it("autres pages : texte discret, plus clair au survol", () => {
     draw();
     expect(link("Accueil").getAttribute("aria-current")).toBeNull();
     expect(cls("Accueil")).toEqual(
-      expect.arrayContaining([
-        "text-ink-muted",
-        "hover:bg-sidebar-raised/60",
-        "hover:text-ink",
-      ]),
+      expect.arrayContaining(["text-ink-soft", "hover:text-ink"]),
     );
-    expect(cls("Accueil")).not.toContain("bg-sidebar-raised");
+    expect(cls("Accueil")).not.toContain("bg-surface-2");
   });
 
-  it("la catégorie de la page ouverte est active elle aussi ; les autres restent discrètes", () => {
+  it("les titres de groupe restent discrets (maquette validée) : la page ouverte se voit à sa ligne", () => {
     draw();
-    expect(screen.getByText("Piloter").className).toContain("text-ink");
-    expect(screen.getByText("Piloter").className).not.toContain(
-      "text-ink-muted",
-    );
-    expect(screen.getByText("Organisation").className).toContain(
-      "text-ink-muted",
-    );
+    for (const group of ["Piloter", "Organisation"])
+      expect(screen.getByText(group).className).toContain("text-ink-soft");
   });
 
   it("correspondance des adresses : exacte pour l'accueil, par préfixe pour les autres, paramètres ignorés", () => {
@@ -115,10 +102,10 @@ describe("barre latérale (indications du 18 octobre 2026)", () => {
     draw();
     expect(link("Vue d’ensemble").getAttribute("aria-current")).toBe("page");
     expect(cls("Vue d’ensemble")).toEqual(
-      expect.arrayContaining(["bg-sidebar-raised", "font-semibold"]),
+      expect.arrayContaining(["bg-surface-2", "font-semibold"]),
     );
     expect(cls("Réglages")).toEqual(
-      expect.arrayContaining(["text-ink-muted", "hover:bg-sidebar-raised/60"]),
+      expect.arrayContaining(["text-ink-soft", "hover:text-ink"]),
     );
   });
 

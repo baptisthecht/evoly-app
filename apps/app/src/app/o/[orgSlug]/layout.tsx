@@ -13,6 +13,7 @@ import { ThemePro } from "@/components/theme/ThemePro";
 import { effectivePlan } from "@evoly/core";
 import { PLAN_SUBSCRIPTION_SELECT } from "@/server/planSelect";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { Avatar } from "@/components/ui/Avatar";
 
 export default async function OrgLayout({
   children,
@@ -51,13 +52,15 @@ export default async function OrgLayout({
     current === "partner"
       ? { text: nav("planPartner"), offered: false }
       : undefined;
-  const logo =
-    (
-      await db.organizationBrand.findUnique({
-        where: { organizationId: ctx.organization.id },
-        select: { logoUrl: true },
-      })
-    )?.logoUrl ?? null;
+  const brand =
+    (await db.organizationBrand.findUnique({
+      where: { organizationId: ctx.organization.id },
+      select: { logoUrl: true, primaryColor: true },
+    })) ?? null;
+  const logo = brand?.logoUrl ?? null;
+  const role = ctx.membership.systemRole
+    ? (await getTranslations("roles"))(`${ctx.membership.systemRole}.name`)
+    : ctx.membership.roleName;
   const days = sub ? daysBeforeDowngrade(sub, new Date()) : null;
   const pastDue =
     days != null
@@ -73,12 +76,12 @@ export default async function OrgLayout({
           aria-label={(await getTranslations("notifications"))("bell", {
             count: unread,
           })}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-surface-raised px-3 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)]"
+          className="evoly-corner flex min-h-12 items-center justify-between gap-3 rounded-[var(--r-lg)] bg-surface-sunken px-3 text-base font-medium"
         >
           {(await getTranslations("notifications"))("title")}
           {unread > 0 ? (
             <span
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose px-1.5 text-[11px] font-semibold text-charbon"
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-vif px-1.5 text-[0.75rem] font-semibold text-encre"
               data-testid="unread-count"
             >
               {unread > 99 ? "99+" : unread}
@@ -94,8 +97,23 @@ export default async function OrgLayout({
           currentName={ctx.organization.name}
           plan={plan}
           logoUrl={logo}
+          color={brand?.primaryColor}
           account={{ name: ctx.user.name, email: ctx.user.email, unread }}
         />
+      }
+      footer={
+        // nouvelle charte (« .side-foot ») : la personne connectée et son rôle, au pied de la barre
+        <div className="flex items-center gap-3 border-t border-line px-3 pt-3 text-[0.875rem]">
+          <Avatar name={ctx.user.name} />
+          <span className="min-w-0">
+            <b className="block truncate leading-[1.3] font-medium">
+              {ctx.user.name}
+            </b>
+            <small className="block truncate text-[0.8125rem] leading-[1.3] text-ink-soft">
+              {role}
+            </small>
+          </span>
+        </div>
       }
       orgSwitcherPhone={
         <OrgSwitcher
@@ -104,6 +122,7 @@ export default async function OrgLayout({
           currentName={ctx.organization.name}
           plan={plan}
           logoUrl={logo}
+          color={brand?.primaryColor}
         />
       }
       header={header}
@@ -113,7 +132,7 @@ export default async function OrgLayout({
           <AccountMenu name={ctx.user.name} email={ctx.user.email} />
           <Link
             href="/compte/securite"
-            className="block rounded-lg px-2.5 py-1.5 text-[0.8rem] text-ink-muted hover:bg-surface-sunken hover:text-ink"
+            className="evoly-corner block rounded-[0.375rem] px-2.5 py-1.5 text-[0.875rem] text-ink hover:bg-surface-2"
           >
             {(await getTranslations("twoFactor"))("accountLink")}
           </Link>

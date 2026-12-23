@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { Picto } from "./Picto";
 import { cn } from "./cn";
 
 const SLIDE_MS = 260;
@@ -185,8 +186,8 @@ export function Dialog({
         tabIndex={-1}
         className={cn(
           "relative flex max-h-[90dvh] w-full flex-col overflow-hidden bg-surface-raised text-ink outline-none",
-          // refonte A3 (maquette « Nouveau tarif », UIUX/pages-a3.html) : 540 px, arrondi 14 px, ombre longue et douce
-          "rounded-t-[1.75rem] md:rounded-[14px] md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]",
+          // nouvelle charte (« .dialog ») : 540 px (680 en grand), coins de 18 px, l'ombre flottante ; la nuit, un filet
+          "evoly-corner rounded-t-[1.75rem] md:rounded-[var(--r-xl)] md:shadow-[var(--dialog-edge),var(--shadow-float)]",
           size === "lg" ? "md:max-w-[680px]" : "md:max-w-[540px]",
         )}
         style={{
@@ -211,45 +212,38 @@ export function Dialog({
         >
           <span
             aria-hidden="true"
-            className="mx-auto block h-1.5 w-10 rounded-full bg-[rgba(34,34,34,0.25)]"
+            className="mx-auto block h-1.5 w-10 rounded-full bg-line-strong"
           />
         </div>
-        <div className="flex items-center justify-between gap-4 px-[18px] pt-2 pb-1 md:px-[22px] md:pt-[18px]">
-          <div className="grid min-w-0 gap-0.5">
+        <div className="flex items-start justify-between gap-4 px-5 pt-2 md:px-6 md:pt-6">
+          <div className="grid min-w-0 gap-2">
             <h2
               id={titleId}
-              className="text-[17px] leading-[normal] font-semibold"
+              className="font-display text-[1.125rem] leading-[1.3] font-medium tracking-[-0.005em]"
             >
               {title}
             </h2>
             {description ? (
-              <div className="text-[13px] text-ink-muted">{description}</div>
+              <div className="text-[0.9375rem] text-ink-soft">
+                {description}
+              </div>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[8px] text-ink-muted hover:bg-surface-sunken hover:text-ink"
+            className="evoly-corner -mt-1.5 -mr-2 inline-flex size-[var(--h-s)] shrink-0 items-center justify-center rounded-[var(--btn-r-sm)] text-ink-soft transition-colors duration-[var(--motion-base)] hover:bg-wash hover:text-ink"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Picto name="i-close" className="size-5" />
           </button>
         </div>
-        <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-[18px] pt-3 pb-5 md:px-[22px]">
+        <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-5 pt-5 pb-6 md:px-6">
           <FooterSlot.Provider value={slot}>{children}</FooterSlot.Provider>
         </div>
         <div
           ref={setSlot}
-          className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-soft px-[18px] py-3.5 empty:hidden md:px-[22px]"
+          className="flex flex-wrap items-center justify-end gap-3 px-5 pb-5 empty:hidden max-md:flex-col max-md:items-stretch md:px-6 md:pb-6"
         >
           {footer}
         </div>

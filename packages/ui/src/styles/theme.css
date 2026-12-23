@@ -13,6 +13,15 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
+  --color-surface-2: var(--surface-2);
+  --color-encre: var(--evoly-encre);
+  --color-rose-vif: var(--evoly-rose-vif);
+  --color-ink-mute: var(--ink-mute);
+  --color-wash: var(--wash);
+  --color-positive: var(--positive);
+  --color-state-warning: var(--warning);
+  --color-state-danger: var(--danger);
+  --color-state-bg: var(--state-bg);
   --color-surface-inverse: var(--surface-inverse);
   --color-surface-accent: var(--surface-accent);
   --color-surface-accent-2: var(--surface-accent-2);
@@ -62,12 +71,18 @@
   --font-sans: var(--type-body);
   --font-mono: var(--type-mono);
   --font-figures: var(--type-figures);
+  --font-headline: var(--type-headline);
+  --font-text: var(--type-text);
+  --font-notch: var(--type-notch);
 
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
   --radius-xl: var(--r-xl);
   --radius-panel: var(--r-panel);
+  --radius-btn-sm: var(--btn-r-sm);
+  --radius-btn-md: var(--btn-r-md);
+  --radius-btn-lg: var(--btn-r-lg);
 
   --shadow-sm: var(--elev-sm);
   --shadow-md: var(--elev-md);
