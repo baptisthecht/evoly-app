@@ -1318,7 +1318,7 @@
     "NOT_FOUND": "Niet gevonden.",
     "FORBIDDEN": "Je hebt niet de nodige rechten.",
     "PRO_REQUIRED": "Deze functie hoort bij het Pro-abonnement.",
-    "READ_ONLY": "Deze organisatie is alleen-lezen zolang ze niet in Pro zit.",
+    "READ_ONLY": "Deze organisatie is geschorst: niets kan gewijzigd worden.",
     "COUNTRY_NOT_AVAILABLE": "Evoly is nog niet beschikbaar in dit land.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "Met Free heeft een account maar één organisatie. Stap over naar Pro om er nog een aan te maken.",
     "INVALID_PRICE": "Ongeldige prijs: gebruik een getal, bijvoorbeeld 24 of 24,50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "verkoop vanaf {date}"
   },
   "shop": {
-    "intro": "Verkoop je producten (T-shirts, affiches, merchandise) op de pagina van je organisatie en samen met je tickets. Kopers betalen geen servicekosten op producten.",
+    "intro": "Verkoop je producten (T-shirts, affiches, merchandise) op de pagina van je organisatie en samen met je tickets.",
     "status_DRAFT": "Concept",
     "status_ON_SALE": "Te koop",
     "status_ARCHIVED": "Gearchiveerd",

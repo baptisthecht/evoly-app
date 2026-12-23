@@ -67,9 +67,14 @@ export default async function MembersPage({
   const active = tab === "roles" ? "roles" : "members";
   const td = "border-b border-line p-2.5 align-middle tabular-nums";
   // l'ordre des domaines de la maquette : événements, ventes, marketing, entrées, organisation
+  // nouveau modèle (maquette, point 4) : plus de permission « Gérer l'abonnement », l'abonnement n'est plus proposé
   const groups = ["events", "sales", "marketing", "entries", "organization"]
     .map((k) => PERMISSION_GROUPS.find((g) => g.key === k)!)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((g) => ({
+      ...g,
+      permissions: g.permissions.filter((p) => p !== "BILLING_MANAGE"),
+    }));
   const invitedFor = (roleId: string) =>
     invitations.filter((i) => i.role.id === roleId).length;
   return (

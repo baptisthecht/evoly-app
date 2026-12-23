@@ -1,6 +1,5 @@
 import {
   can,
-  estimateBankFee,
   formatVatRate,
   hasFeature,
   shippingAddressLines,
@@ -38,13 +37,6 @@ export default async function ShopOrderPage({
   const locale = (await getLocale()) as Locale;
   const tz = ctx.organization.timezone;
   const money = (v: number) => formatMoney(v, order.currency, locale);
-  // Mollie ne donne pas les frais paiement par paiement : estimation d'après sa grille (RG-SHOP-08)
-  const fee = estimateBankFee(
-    order.totalMinor,
-    order.paymentMethodType === "bancontact"
-      ? "bancontact"
-      : "card_eea_standard",
-  );
   const totals = shopOrderTotals(
     order.lines,
     order.shippingMinor > 0
@@ -204,15 +196,12 @@ export default async function ShopOrderPage({
           {order.buyerPhone ? <li>{order.buyerPhone}</li> : null}
         </ul>
       </SettingsRow>
-      <SettingsRow title={t("paymentTitle")} description={t("paymentHint")}>
+      {/* nouveau modèle (maquette, point 3) : plus de frais de paiement estimés ; ils se lisent chez Mollie (RG-SHOP-08) */}
+      <SettingsRow title={t("paymentTitle")}>
         <ul className="grid gap-1 text-[14px]">
           <li className="flex justify-between">
             <span>{t("paid")}</span>
             <span className="tabular-nums">{money(order.totalMinor)}</span>
-          </li>
-          <li className="flex justify-between text-ink-muted">
-            <span>{t("paymentFee")}</span>
-            <span className="tabular-nums">{`-${money(fee)}`}</span>
           </li>
           {order.refundedMinor > 0 ? (
             <li className="flex justify-between">

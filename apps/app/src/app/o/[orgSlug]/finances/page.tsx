@@ -11,7 +11,6 @@ import { requireOrgContext } from "@/server/context";
 import { FinanceEventsTable } from "./FinanceTables";
 import {
   financeOverview,
-  statementMonths,
   paymentsOverview,
   type Period,
 } from "@/server/finances";
@@ -31,10 +30,10 @@ const PERIODS: Period[] = [
 ];
 
 /**
- * Section 9.16, refonte A3 (maquette UIUX/pages-a3-suite.html, « Finances ») : les totaux se lisent comme un calcul
- * (ventes brutes, moins les remboursements, les commissions et les frais bancaires, égale le net), l'état du compte
- * Mollie, le tableau par événement avec sa ligne de total. La période et l'export sont dans la bande du titre. Ensuite,
- * hors maquette : options, compte Mollie et relevés, litiges.
+ * Section 9.16, nouvelle charte (maquette UIUX/appli-charte, « Finances ») : les totaux se lisent comme un calcul (ventes,
+ * moins les remboursements, égale le total), le tableau par événement avec sa ligne de total, puis une phrase sur Mollie.
+ * Nouveau modèle (docs/FRAIS_DE_SERVICE.md) : ni solde ni versements Mollie, ni anciens relevés de commissions (le relevé
+ * reste téléchargeable à son adresse, celle des e-mails). Ensuite, hors maquette : options, litiges.
  */
 export default async function FinancesPage({
   params,
@@ -51,10 +50,9 @@ export default async function FinancesPage({
     ? (sp.period as Period)
     : "LAST_30_DAYS";
   const eventId = sp.event || undefined;
-  const [overview, pay, months] = await Promise.all([
+  const [overview, pay] = await Promise.all([
     financeOverview(ctx, { period, eventId }),
     paymentsOverview(ctx),
-    statementMonths(ctx),
   ]);
   const t = await getTranslations("finances");
   const locale = (await getLocale()) as Locale;
@@ -63,17 +61,10 @@ export default async function FinancesPage({
   // Evoly est gratuit pour l'organisateur (RG-FEE-21) : la page compte les ventes au prix des billets, sans commission,
   // frais bancaires ni montant net ; les frais de Mollie se lisent chez Mollie
   const salesMinor = tot.grossMinor - tot.refundedMinor;
-  const legacyStatements = months.filter((m) => !m.open && m.feesMinor > 0);
   const query = new URLSearchParams({
     period,
     ...(eventId ? { event: eventId } : {}),
   }).toString();
-  const monthLabel = (p: string) =>
-    new Intl.DateTimeFormat(locale, {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(`${p}-15T12:00:00Z`));
   const growth =
     overview.previousSalesMinor != null
       ? growthPct(salesMinor, overview.previousSalesMinor)
@@ -153,32 +144,6 @@ export default async function FinancesPage({
         </StatCell>
       </StatRow>
 
-      {pay.connected && pay.ready ? (
-        // l'état du compte Mollie (« .status ») : la coche verte, la phrase, « Ouvrir Mollie » à droite
-        <p className="flex items-center gap-2 text-[13.5px]">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            className="size-4 shrink-0 text-success"
-          >
-            <path d="m5 12 5 5 9-10" />
-          </svg>
-          <b className="font-semibold">{t("mollieActiveLead")}</b>
-          <span className="text-ink-muted">{t("mollieActiveHint")}</span>
-          <a
-            href={pay.dashboardUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto text-[13px] font-medium whitespace-nowrap underline underline-offset-[3px]"
-          >
-            {t("openMollieShort")}
-          </a>
-        </p>
-      ) : null}
-
       <section aria-labelledby="by-event">
         <SectionTitle
           id="by-event"
@@ -232,6 +197,25 @@ export default async function FinancesPage({
           />
         )}
       </section>
+
+      {/* nouveau modèle (maquette « Finances », point 1) : plus de bloc Mollie ni d'anciens relevés, une phrase en petit
+          sous le tableau ; le nom du compte Mollie n'est pas connu d'Evoly */}
+      <p className="max-w-[44rem] text-[0.875rem] text-ink-soft">
+        {t("noInternalBalanceMollie")}
+        {pay.connected ? (
+          <>
+            {" "}
+            <a
+              href={pay.dashboardUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium whitespace-nowrap text-ink underline underline-offset-[3px]"
+            >
+              {t("openMollieShort")}
+            </a>
+          </>
+        ) : null}
+      </p>
 
       {/* hors maquette, dans le même style : les options vendues, le compte Mollie, les relevés, les litiges */}
       {overview.options.rows.length ? (
@@ -296,104 +280,6 @@ export default async function FinancesPage({
           </p>
         </section>
       ) : null}
-
-      <div
-        className={
-          legacyStatements.length
-            ? "grid gap-8 lg:grid-cols-2 lg:gap-9"
-            : "grid gap-8"
-        }
-      >
-        <section aria-labelledby="mollie-title" className="min-w-0">
-          <SectionTitle id="mollie-title" title={t("mollieTitle")} />
-          {pay.connected && pay.balance ? (
-            <dl className="grid grid-cols-2 border-b border-line pb-3">
-              {[
-                ["available", pay.balance.available],
-                ["pending", pay.balance.pending],
-              ].map(([k, list]) => (
-                <div key={k as string}>
-                  <dt className="text-[13px] text-ink-muted">
-                    {t(k as string)}
-                  </dt>
-                  <dd className="mt-0.5 font-figures text-[20px] leading-[1.15] tracking-[var(--tracking-figures)] tabular-nums">
-                    {(list as { amount: number; currency: string }[])
-                      .map((b) => money(b.amount, b.currency))
-                      .join(", ") || money(0)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="border-b border-line py-[9px] text-ink-muted">
-              {pay.connected
-                ? t("mollieUnavailable")
-                : t("mollieNotConnectedShort")}
-            </p>
-          )}
-          {pay.connected && pay.payouts && pay.payouts.length > 0 ? (
-            <ul role="list">
-              {pay.payouts.map((p) => (
-                <li
-                  key={p.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-line py-[9px]"
-                >
-                  <span>
-                    {formatDate(
-                      p.arrivalDate,
-                      ctx.organization.timezone,
-                      locale,
-                    )}
-                  </span>
-                  <span className="text-right tabular-nums">
-                    {money(p.amount, p.currency)}
-                    <small className="block text-[12.5px] text-ink-muted">
-                      {t(`payout_${p.status}`)}
-                    </small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="mt-2.5 text-[12.5px] text-ink-muted">
-            {t("noInternalBalanceMollie")}
-          </p>
-        </section>
-
-        {legacyStatements.length ? (
-          <section aria-labelledby="statements-title" className="min-w-0">
-            <SectionTitle id="statements-title" title={t("statementsTitle")} />
-            <ul role="list">
-              {legacyStatements.slice(0, 24).map((m) => (
-                <li
-                  key={`${m.period}-${m.currency}`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-[9px]"
-                >
-                  <span>
-                    <b className="font-medium first-letter:uppercase">
-                      {monthLabel(m.period)}
-                    </b>
-                    <small className="block text-[12.5px] text-ink-muted">
-                      {money(m.feesMinor, m.currency)}
-                    </small>
-                  </span>
-                  <a
-                    href={`/o/${orgSlug}/finances/statements/${m.period}`}
-                    className="text-[13px] font-medium underline underline-offset-[3px]"
-                  >
-                    {m.statement
-                      ? t("statementDownload", { number: m.statement.number })
-                      : t("statementIssue")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2.5 text-[12.5px] text-ink-muted">
-              {t("statementsIntro")}
-            </p>
-          </section>
-        ) : null}
-      </div>
 
       {pay.connected && pay.disputes.length > 0 ? (
         <section aria-labelledby="disputes-title">

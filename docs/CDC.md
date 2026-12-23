@@ -195,7 +195,7 @@ Formule unique depuis le 13 décembre 2026 : plus d'abonnement Pro, d'essai ni d
 ### 3.6 Facturation de la commission (anciens relevés)
 
 - **RG-FEE-30** (historique depuis le 13 décembre 2026) : plus de relevé de commissions pour les nouvelles commandes, qui n'ont plus de commission. Pour les commandes d'avant, un relevé par mois, par organisation et par devise (`CommissionStatement`) vaut facture et porte un numéro séquentiel ; la tâche mensuelle émet encore ceux des mois qui portent une commission, puis n'a plus rien à émettre.
-- **RG-FEE-31** (historique depuis le 13 décembre 2026) : la page Finances ne liste plus que les anciens relevés (mois clos portant une commission), téléchargeables en PDF.
+- **RG-FEE-31** (historique depuis le 13 décembre 2026) : la page Finances ne liste plus les anciens relevés (nouvelle charte, 23 décembre 2026) ; chacun reste téléchargeable en PDF à l'adresse donnée par son e-mail.
 - La mention de TVA appliquée à la commission reste enregistrée sur chaque ancien relevé.
 
 ### 3.6 bis TVA des frais de service
@@ -286,7 +286,7 @@ Le contrôle d'accès aux fonctionnalités passe toujours par la fonction unique
 - Remboursements (demande, validation, traitement), annulation d'événement avec remboursements automatiques.
 - Scanner (repris de la v1 et corrigé) : liens bénévoles, connexion membre, mode hors ligne, statistiques.
 - Statistiques en direct (organisation et événement), exports CSV.
-- Finances : ventes, remboursements, total, versements de Mollie, anciens relevés.
+- Finances : ventes, remboursements, total, puis une phrase qui renvoie à Mollie (solde et versements s'y lisent).
 - Marque, domaine personnalisé, rappels, e-mail après l'événement, campagnes.
 - Notifications dans l'app et par e-mail.
 - Français et anglais, euros.
@@ -1050,8 +1050,8 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 **User stories**
 
 - US-FIN-01 : en tant qu'organisateur, je vois mes ventes, mes remboursements et leur total, par période et par événement.
-- US-FIN-02 : en tant qu'organisateur, je vois mes versements Mollie et j'accède à mon tableau de bord Mollie.
-- US-FIN-03 : en tant qu'organisateur, je télécharge mes anciens relevés de commissions (ventes d'avant le 13 décembre 2026).
+- US-FIN-02 : en tant qu'organisateur, j'accède à mon tableau de bord Mollie, où se lisent mon solde et mes versements.
+- US-FIN-03 : en tant qu'organisateur, je télécharge mes anciens relevés de commissions (ventes d'avant le 13 décembre 2026) depuis leur e-mail.
 
 **Page Finances**
 
@@ -1059,7 +1059,7 @@ Pied de page : organisateur, conditions, « Billetterie propulsée par Evoly » 
 - Totaux : ventes, remboursements, total (ventes moins remboursements), au prix des billets ; ni commission, ni frais bancaires, ni net (RG-FEE-21).
 - Tableau par événement : événement, billets, ventes, remboursements, total.
 - Solde Mollie disponible et en attente, dix derniers versements (lus via l'API Mollie), lien vers le tableau de bord de Mollie. Mollie indisponible ou compte à relier : la page le dit, sans rien inventer.
-- Anciens relevés de commissions : seuls les mois clos qui portent une commission restent listés, avec leur PDF (RG-FEE-31).
+- Anciens relevés de commissions : plus listés dans la page (nouvelle charte, 23 décembre 2026) ; chaque PDF reste à l'adresse de son e-mail (RG-FEE-31).
 - Exports CSV (détail par commande et par billet), sans colonne de commission, de frais bancaires ni de net.
 
 **Règles**
@@ -1498,7 +1498,7 @@ Modèle : produits de l'organisation (`Product`), photos (`ProductImage`), optio
 - RG-SHOP-05 : un produit se met en vente avec au moins une variante active et un mode de remise réellement proposé : le retrait avec au moins un lieu actif, ou la livraison avec au moins un mode actif. Un produit en vente garde au moins une variante active et un mode de remise.
 - RG-SHOP-06 : seul un produit jamais vendu se supprime, photos comprises ; sinon il s'archive : il n'est plus en vente et ses commandes restent. Photos : 10 au plus par produit, PNG, JPEG ou WebP, réduites à 1 600 px ; la première est la photo principale.
 - RG-SHOP-07 : le panier vit dans le navigateur et ne fixe rien ; « Commander » relit les prix et la disponibilité, puis retient chaque variante de façon atomique (jamais au-delà du stock), pour 15 minutes. Prix, noms, options et taux de TVA sont figés sur la commande. Au passage sur la page de paiement de Mollie, la réservation tient au moins la durée d'un paiement par carte (15 minutes). Expirée, elle est libérée ; un paiement arrivé ensuite est servi si le stock le permet, sinon remboursé en entier. Le paiement est validé une seule fois (webhook ou retour de l'acheteur) : le stock diminue, les ventes augmentent. Un paiement reçu sans commande à servir (réservation annulée pendant le paiement, ou paiement remplacé par un autre après un changement du mode de remise) est remboursé en entier, une seule fois.
-- RG-SHOP-08 : paiement créé sur le compte Mollie de l'organisation, sans frais d'application : aucune commission Evoly, seuls les frais de paiement de Mollie, pris sur son solde Mollie (estimés d'après la grille de Mollie sur la fiche de la commande ; les frais réels figurent sur ses relevés Mollie). L'acheteur paie sur la page de Mollie et revient sur la page de sa commande. Le blocage des personnes (section 9.34) s'applique : adresse refusée à la saisie ; carte bloquée, connue au paiement seulement, remboursée en entier.
+- RG-SHOP-08 : paiement créé sur le compte Mollie de l'organisation, sans frais d'application : aucune commission Evoly, seuls les frais de paiement de Mollie, pris sur son solde Mollie (ils se lisent chez Mollie ; la fiche de la commande ne les estime plus depuis la nouvelle charte, 23 décembre 2026). L'acheteur paie sur la page de Mollie et revient sur la page de sa commande. Le blocage des personnes (section 9.34) s'applique : adresse refusée à la saisie ; carte bloquée, connue au paiement seulement, remboursée en entier.
 - RG-SHOP-09 : remise en main propre : l'acheteur choisit un lieu de retrait actif ; sa commande porte un code de retrait (QR et 10 caractères) ; l'organisation la marque prête (e-mail à l'acheteur), puis remise, une seule fois, depuis la fiche de la commande ou en scannant le code.
 - RG-SHOP-10 : reçu (page de la commande et e-mail) : chaque ligne avec son taux de TVA, le total toutes taxes comprises et la TVA comprise de chaque taux, calculée sur la somme du taux et arrondie au centime ; le vendeur est l'organisation.
 - RG-SHOP-11 : droit de rétractation de 14 jours (vente à distance), pour le retrait en main propre comme pour la livraison : ouvert tant que les produits ne sont pas reçus et jusqu'à 14 jours après leur réception ; « Je me rétracte » sur la page de la commande, une seule demande, l'organisation est prévenue (notification et e-mail) et rembourse au retour des produits. Rappelé avant le paiement et dans l'e-mail de confirmation, détaillé dans les conditions de vente.

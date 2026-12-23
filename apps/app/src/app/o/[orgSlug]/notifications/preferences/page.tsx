@@ -23,12 +23,19 @@ export default async function NotificationPreferencesPage({
       <p className="text-[13px] text-ink-muted">{t("prefsIntro")}</p>
       <PreferencesForm
         orgSlug={orgSlug}
-        rows={prefs.map((p) => ({
-          ...p,
-          label: t.has(`pref_${p.type}`)
-            ? t(`pref_${p.type}`)
-            : t(`type_${p.type}`),
-        }))}
+        // nouveau modèle (maquette, point 4) : plus d'alertes « Paiement de l'abonnement refusé » ni « Fin de l'essai Pro »
+        rows={prefs
+          .filter(
+            (p) =>
+              p.type !== "SUBSCRIPTION_PAYMENT_FAILED" &&
+              p.type !== "TRIAL_ENDING",
+          )
+          .map((p) => ({
+            ...p,
+            label: t.has(`pref_${p.type}`)
+              ? t(`pref_${p.type}`)
+              : t(`type_${p.type}`),
+          }))}
         labels={{
           type: t("prefsType"),
           inApp: t("prefsInApp"),

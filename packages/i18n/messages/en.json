@@ -1092,7 +1092,7 @@
     "NOT_FOUND": "Not found.",
     "FORBIDDEN": "You don’t have permission to do this.",
     "PRO_REQUIRED": "This feature is part of the Pro plan.",
-    "READ_ONLY": "This organisation is read-only until it’s on Pro.",
+    "READ_ONLY": "This organisation is suspended: nothing can be edited.",
     "COUNTRY_NOT_AVAILABLE": "Evoly isn’t available in this country yet.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "On the Free plan, an account owns a single organisation. Upgrade to Pro to create another one.",
     "INVALID_PRICE": "Invalid price: use a number, for example 24 or 24.50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "on sale {date}"
   },
   "shop": {
-    "intro": "Sell your products (T-shirts, posters, merchandise) on your organization’s page and with your tickets. Buyers pay no service fee on products.",
+    "intro": "Sell your products (T-shirts, posters, merchandise) on your organization’s page and with your tickets.",
     "status_DRAFT": "Draft",
     "status_ON_SALE": "On sale",
     "status_ARCHIVED": "Archived",

@@ -100,25 +100,23 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
   expect(lignes[0]).not.toMatch(/Commission/);
   expect(lignes[1]).toMatch(/;Jeton boisson;2;3,00;6,00;1;EUR;PAID$/);
 
-  // commande d'avant le 13 décembre 2026, avec 1,02 € de commission : la section « Anciens relevés de commissions »
-  // apparaît, le relevé du mois reste téléchargeable
+  // commande d'avant le 13 décembre 2026, avec 1,02 € de commission : nouvelle charte (maquette, point 1), plus de
+  // section « Anciens relevés de commissions » ; le relevé du mois reste téléchargeable à son adresse (celle de l'e-mail)
   sql(
     `update "Order" set "applicationFeeMinor" = 102, "netMinor" = 4601 where id = '${orderId}'`,
   );
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Anciens relevés de commissions" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
-    page.getByText("Evoly ne prélève plus de commission.", { exact: false }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Télécharger le relevé" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Evoly ne garde aucun argent", { exact: false }),
+  ).toBeVisible(); // la phrase sur Mollie, en petit sous le tableau
   await expect(cards).toContainText(/Total\s*48\s€\s*48,00\s€/); // toujours sans commission dans les totaux
 
-  await page
-    .getByRole("link", { name: "Télécharger le relevé" })
-    .first()
-    .click({ modifiers: [] })
-    .catch(() => undefined);
   const period = sql(
     `select to_char((date_trunc('month', now()) - interval '3 days') at time zone 'Europe/Brussels', 'YYYY-MM')`,
   );
@@ -127,10 +125,15 @@ test("finances : ventes, remboursements et total, exports CSV sans commission ni
   );
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  // le relevé émis se télécharge encore à la même adresse (le même PDF), sans liste dans la page
+  const again = await page.request.get(
+    appUrl(`/o/${slug}/finances/statements/${period}`),
+  );
+  expect(again.headers()["content-type"]).toBe("application/pdf");
   await page.goto(appUrl(`/o/${slug}/finances?period=ALL`));
   await expect(
     page.getByRole("link", { name: /Télécharger le n° EVO-\d{4}-\d{6}/ }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   // remboursement d'une option non retirée depuis la fiche de la commande (RG-OPT-07) : 2 jetons, dont 1 servi au bar
   await page.goto(appUrl(`/o/${slug}/orders/${orderId}?tab=options`)); // options : onglet « Options »

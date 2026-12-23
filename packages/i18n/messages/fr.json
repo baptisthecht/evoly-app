@@ -1092,7 +1092,7 @@
     "NOT_FOUND": "Introuvable.",
     "FORBIDDEN": "Vous n’avez pas les droits nécessaires.",
     "PRO_REQUIRED": "Cette fonctionnalité fait partie de l’offre Pro.",
-    "READ_ONLY": "Cette organisation est en lecture seule tant qu’elle n’est pas en Pro.",
+    "READ_ONLY": "Cette organisation est suspendue : aucune modification possible.",
     "COUNTRY_NOT_AVAILABLE": "Evoly n’est pas encore disponible dans ce pays.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "Avec l’offre Free, un compte ne possède qu’une organisation. Passez en Pro pour en créer une autre.",
     "INVALID_PRICE": "Prix invalide : utilisez un nombre, par exemple 24 ou 24,50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "ventes le {date}"
   },
   "shop": {
-    "intro": "Vendez vos produits (t-shirts, affiches, objets) sur la page de votre organisation et avec vos billets. Les acheteurs ne paient aucun frais de service sur les produits.",
+    "intro": "Vendez vos produits (t-shirts, affiches, objets) sur la page de votre organisation et avec vos billets.",
     "status_DRAFT": "Brouillon",
     "status_ON_SALE": "En vente",
     "status_ARCHIVED": "Archivé",

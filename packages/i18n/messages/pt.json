@@ -1318,7 +1318,7 @@
     "NOT_FOUND": "Não encontrado.",
     "FORBIDDEN": "Não tem as permissões necessárias.",
     "PRO_REQUIRED": "Esta funcionalidade faz parte do plano Pro.",
-    "READ_ONLY": "Esta organização está só de leitura enquanto não estiver no Pro.",
+    "READ_ONLY": "Esta organização está suspensa: nada pode ser alterado.",
     "COUNTRY_NOT_AVAILABLE": "A Evoly ainda não está disponível neste país.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "No plano Free, uma conta só tem uma organização. Passe a Pro para criar outra.",
     "INVALID_PRICE": "Preço inválido: use um número, por exemplo 24 ou 24,50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "à venda a {date}"
   },
   "shop": {
-    "intro": "Venda os seus produtos (t-shirts, cartazes, objetos) na página da sua organização e com os seus bilhetes. Os compradores não pagam taxa de serviço sobre os produtos.",
+    "intro": "Venda os seus produtos (t-shirts, cartazes, objetos) na página da sua organização e com os seus bilhetes.",
     "status_DRAFT": "Rascunho",
     "status_ON_SALE": "À venda",
     "status_ARCHIVED": "Arquivado",

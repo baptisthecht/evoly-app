@@ -1318,7 +1318,7 @@
     "NOT_FOUND": "Non trovato.",
     "FORBIDDEN": "Non hai i permessi necessari.",
     "PRO_REQUIRED": "Questa funzionalità fa parte del piano Pro.",
-    "READ_ONLY": "Questa organizzazione è in sola lettura finché non passa a Pro.",
+    "READ_ONLY": "Questa organizzazione è sospesa: non si può modificare nulla.",
     "COUNTRY_NOT_AVAILABLE": "Evoly non è ancora disponibile in questo paese.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "Con il piano Free, un account ha una sola organizzazione. Passa a Pro per crearne un’altra.",
     "INVALID_PRICE": "Prezzo non valido: usa un numero, per esempio 24 o 24,50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "in vendita dal {date}"
   },
   "shop": {
-    "intro": "Vendi i tuoi prodotti (magliette, poster, oggetti) sulla pagina della tua organizzazione e insieme ai biglietti. Gli acquirenti non pagano commissioni di servizio sui prodotti.",
+    "intro": "Vendi i tuoi prodotti (magliette, poster, oggetti) sulla pagina della tua organizzazione e insieme ai biglietti.",
     "status_DRAFT": "Bozza",
     "status_ON_SALE": "In vendita",
     "status_ARCHIVED": "Archiviato",

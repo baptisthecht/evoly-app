@@ -376,21 +376,24 @@ export function RoleEditor({
                 {t(`group_${g.key}`)}
               </legend>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {g.permissions.map((p) => (
-                  <label
-                    key={p}
-                    className={`flex items-center gap-2.5 ${allowed.includes(p) ? "cursor-pointer" : "opacity-50"}`}
-                  >
-                    <input
-                      type="checkbox"
-                      name="permissions"
-                      value={p}
-                      defaultChecked={role?.permissions.includes(p)}
-                      disabled={!allowed.includes(p)}
-                    />
-                    {tp(p)}
-                  </label>
-                ))}
+                {/* nouveau modèle (maquette, point 4) : plus de permission « Gérer l'abonnement » */}
+                {g.permissions
+                  .filter((p) => p !== "BILLING_MANAGE")
+                  .map((p) => (
+                    <label
+                      key={p}
+                      className={`flex items-center gap-2.5 ${allowed.includes(p) ? "cursor-pointer" : "opacity-50"}`}
+                    >
+                      <input
+                        type="checkbox"
+                        name="permissions"
+                        value={p}
+                        defaultChecked={role?.permissions.includes(p)}
+                        disabled={!allowed.includes(p)}
+                      />
+                      {tp(p)}
+                    </label>
+                  ))}
               </div>
             </fieldset>
           ))}

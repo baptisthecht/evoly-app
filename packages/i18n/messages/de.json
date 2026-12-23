@@ -1318,7 +1318,7 @@
     "NOT_FOUND": "Nicht gefunden.",
     "FORBIDDEN": "Ihnen fehlen die nötigen Rechte.",
     "PRO_REQUIRED": "Diese Funktion gehört zum Pro-Tarif.",
-    "READ_ONLY": "Diese Organisation ist schreibgeschützt, solange sie nicht im Pro-Tarif ist.",
+    "READ_ONLY": "Diese Organisation ist gesperrt: Es kann nichts geändert werden.",
     "COUNTRY_NOT_AVAILABLE": "Evoly ist in diesem Land noch nicht verfügbar.",
     "PRO_REQUIRED_FOR_ANOTHER_ORGANIZATION": "Im Free-Tarif hat ein Konto nur eine Organisation. Wechseln Sie zu Pro, um eine weitere zu erstellen.",
     "INVALID_PRICE": "Ungültiger Preis: Verwenden Sie eine Zahl, zum Beispiel 24 oder 24,50.",
@@ -3888,7 +3888,7 @@
     "notStartedOn": "Verkauf ab {date}"
   },
   "shop": {
-    "intro": "Verkaufen Sie Ihre Produkte (T-Shirts, Plakate, Merchandise) auf der Seite Ihrer Organisation und zusammen mit Ihren Tickets. Käufer zahlen auf Produkte keine Servicegebühr.",
+    "intro": "Verkaufen Sie Ihre Produkte (T-Shirts, Plakate, Merchandise) auf der Seite Ihrer Organisation und zusammen mit Ihren Tickets.",
     "status_DRAFT": "Entwurf",
     "status_ON_SALE": "Im Verkauf",
     "status_ARCHIVED": "Archiviert",
