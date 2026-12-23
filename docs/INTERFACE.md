@@ -1,77 +1,86 @@
-# Consignes d'interface du tableau de bord
+# Consignes d'interface de l'application
 
-Comment écrire un écran de l'espace organisateur après la refonte A3. Le pourquoi et l'historique des choix sont dans
-[DECISIONS.md](DECISIONS.md), les maquettes de référence dans [`UIUX/`](../UIUX/README.md). La billetterie publique,
-l'espace des acheteurs, le scanner et evoly.me gardent la charte d'origine.
+Comment écrire un écran de l'application (espace organisateur, compte, back-office) dans la charte validée le
+16 décembre 2026. Le pourquoi et l'historique des choix sont dans [DECISIONS.md](DECISIONS.md), les maquettes dans
+[`UIUX/`](../UIUX/README.md) (l'application : `UIUX/appli-charte`). La billetterie publique, les e-mails et les billets
+suivent la même charte, avec la personnalisation de chaque organisateur : ses couleurs et ses polices restent les
+siennes.
 
 Avant de livrer un écran, se poser la question : quelqu'un pourrait-il dire sans hésiter qu'une IA l'a fait ? Si oui,
 ce n'est pas fini.
 
 ## Structure
 
-- **Des lignes, pas des cartes.** Listes et tableaux : des lignes séparées par des filets (`border-line`), groupées
-  sous un titre de section (`SectionTitle` : 14,5 px demi-gras) et un lien discret à droite (« Toutes les commandes »).
-- **Aucune carte encadrée.** Les maquettes n'en ont pas : dans l'espace organisateur, `Card` n'est plus qu'une partie
-  de page séparée de la suivante par un filet (globals.css, `.evoly-card`). Pour un écran neuf, écrire directement des
-  rangées ou des sections, pas de `Card`.
-- **Réglages et formulaires de page** : `SettingsRow` (« .setrow » de la maquette Réglages) : le titre et l'explication
-  dans une colonne de 250 px, les champs à droite sur 560 px au plus (`wide` pour un éditeur avec aperçu). Champs
-  côte à côte : `grid gap-3 sm:grid-cols-2`. Le bouton d'envoi à sa taille, jamais étiré.
-- **Le bouton d'une page** (« Nouveau tarif », « Offrir des billets », un export) va à droite des onglets en boutons,
-  dans `BarActions` ; une explication de la page, en 13 px gris, au-dessus de son contenu (720 px au plus).
+- **Des lignes et des sections, pas des cartes.** Listes et tableaux : des lignes séparées par des filets
+  (`border-line`), sous un titre de bloc (`SectionTitle` : Stack Sans Headline 18 px, graisse 500) avec un lien discret
+  à droite. Un panneau, quand il en faut un : plat, filet de 1 px, coins de la charte (`evoly-corner`,
+  `rounded-[var(--r-md)]`), 24 px de marge intérieure.
+- **Espacement** : l'échelle de la charte (4, 8, 12, 16, 24, 32, 48, 96, 128 px) ; 8 px entre un libellé et son champ,
+  16 px entre deux champs, 24 px sous une rangée d'onglets, 32 et 48 px entre les blocs.
+- **Réglages et formulaires de page** : `SettingsRow` : le titre (18 px) et son explication (14 px gris) dans une
+  colonne de 15 rem, les champs à droite sur 32 rem au plus (`wide` pour un éditeur avec aperçu). Le bouton d'envoi à
+  sa taille, jamais étiré.
+- **Navigation** : les onglets soulignés de l'en-tête (parties d'un événement, d'une section), puis les onglets en
+  boutons (`ButtonTabs`, la pilule grise de la maquette) pour les pages d'une partie ; le bouton de la page à droite
+  de cette rangée, dans `BarActions`, en secondaire quand la page a déjà son bouton principal (« Copier le lien »).
+  Une explication de la page en 14 px gris au-dessus de son contenu (720 px au plus).
 - **Pas d'ombre**, sauf pour ce qui flotte : fenêtre, menu, feuille du téléphone.
-- **Une chose qui ressort par écran** (le grand chiffre, le bandeau). Au plissement d'yeux, le reste est calme.
-- **Indicateurs** : en ligne, sans carte, séparés par des filets verticaux, avec le composant `Stat` (libellé gris,
-  chiffre en Archivo Black). Trois ou quatre au plus. Ne jamais afficher un indicateur qui n'est pas calculé.
+- **Une chose qui ressort par écran** (le grand chiffre rose, l'encart du rythme). Au plissement d'yeux, le reste est
+  calme.
+- **Indicateurs** : `Stat` et `StatRow` : libellé gris en 14 px, chiffre en Stack Sans Headline 28 px, graisse 500,
+  chiffres alignés. Trois ou quatre au plus ; jamais un indicateur qui n'est pas calculé.
 
 ## Couleur
 
-- Les rôles passent par les jetons de `packages/ui` : aucune couleur en dur (un test le vérifie).
-- **Charbon** : la barre latérale (`.theme-sidebar`) et le bouton principal.
-- **Rose**, trois rôles seulement :
-  - la page active (trait dans la barre latérale) ;
-  - le trait du rythme sur les jauges (`--highlight`) ;
-  - ce qui est mis en avant ou sélectionné : bandeau (`bg-highlight-soft`), ligne sélectionnée, texte rose
-    `text-highlight-ink`.
-- **Vert, orange, rouge** : des statuts uniquement (payé, en avance, un peu lent, dépassé, échec). Montants retirés
-  (remboursements, frais) en `text-minus`, net en `text-success`.
-- **Le trait rose** d'un bandeau ou d'une ligne sélectionnée est un rectangle (`before:` en position absolue, largeur
-  `var(--highlight-bar)`), découpé par l'arrondi de son conteneur (`overflow-hidden`) : arrondi à gauche, droit à
-  droite. Jamais une bordure ni une ombre intérieure.
+- Les rôles passent par les jetons de `packages/ui` : aucune couleur en dur (un test le vérifie). Thème de nuit par le
+  système ou forcé, avec les mêmes variables ; `.theme-nuit` pose les rôles de la nuit sur une partie d'une page de
+  jour.
+- **Encre** (#121216) : le texte, le bouton principal, la barre latérale (le jour comme la nuit). **Blanc** et **gris
+  neutres** : les fonds, le bouton secondaire, les pastilles d'état, les filets.
+- **Rose vif** (#FF3D8B), rare : le logo, le grand chiffre de l'encart (un seul par écran), le repère du rythme sur les
+  jauges, la barre d'aujourd'hui de l'histogramme. Jamais pour un bouton ni pour un texte courant.
+- **Vert, orange, rouge** : des états uniquement (payé, en avance, un peu lent, dépassé, échec), en pastille pleine ou
+  en texte.
 
 ## Typographie
 
-- Police du système (Poppins dans le thème) pour tout le texte, titres de page compris.
-- **Archivo Black** (`font-figures`, `tracking-[var(--tracking-figures)]`) : grands chiffres, compte à rebours, jour
-  des feuilles de calendrier. Nulle part ailleurs : ni titres, ni boutons, ni libellés.
-- Chiffres alignés : `tabular-nums` dans les tableaux et les montants.
-- **Pas de capitales espacées**, pas d'écriture script (Yellowtail) dans l'app, pas de salutation ni de slogan.
+- **Stack Sans Text** pour le texte (15 px dans l'espace organisateur), **Stack Sans Headline** pour les titres (page
+  en 28 px, bloc en 18 px, graisse 400 à 500, jamais de gras), **Stack Sans Notch** (`font-figures`) pour le grand
+  chiffre de l'encart et nulle part ailleurs.
+- Textes secondaires en 14 px gris (`text-ink-soft`) ; chiffres alignés (`tabular-nums`) dans les tableaux et les
+  montants.
+- **Pas de capitales espacées**, pas d'écriture script, pas de salutation ni de slogan.
 
 ## Composants
 
-- **Jauge de ventes** : toujours `SalesGauge` (`components/ui/SalesGauge.tsx`), qui porte le trait du rythme et dit le
-  rythme en mots. La règle est dans `packages/core/src/pace.ts`.
-- **Date d'un événement dans une liste** : `DateLeaf` (feuille de calendrier) en début de ligne.
-- **Tableaux** : le composant unique `DataTable`. Ligne sélectionnée : fond `bg-highlight-soft` et trait rose. Un
-  tableau écrit à la main reprend ses classes : en-têtes gris de 12,5 px (`px-2.5 py-[7px]`), cellules à 10 px, un
-  filet sous chaque ligne. Sur téléphone, des lignes séparées par des filets ; `mobileLines` pour la disposition en
-  trois lignes de la maquette (titre et montant, détail et pastille, référence et date).
-- **Fenêtres** : `Dialog` (centrée sur ordinateur, feuille du bas sur téléphone). Ses boutons vont dans son pied gris
-  (`DialogFooter`, le bouton d'envoi porte `form={id}`), « Annuler » à gauche du bouton principal. Le bouton dit ce qu'il
+- **Boutons** (`Button`, `ButtonLink`) : 50, 42 ou 34 px de haut, coins en super-ellipse ; principal à l'encre,
+  secondaire gris, discret sans fond. Un bouton qui envoie un formulaire ou ouvre une confirmation reste inactif
+  jusqu'au chargement de React (`useHydrated()`).
+- **Champs** (`Field`, `Input`, `Select`, `TEXTAREA_CLASS`) : 42 px dans l'espace organisateur, libellé en 15 px,
+  graisse 500, 8 px au-dessus, aide en 14 px gris dessous ; dates avec `DateTimeField` (« 21 nov. 2026, 20:00 ») ;
+  recherche et filtres d'une barre d'outils en 42 px. Choix exclusifs : choix segmenté (`segClass`) ou choix en cartes
+  (`choiceCardClass`) ; oui ou non : interrupteur (`SwitchRow`).
+- **Tableaux** : le composant unique `DataTable` : en-têtes de 40 px en 14 px gris, graisse 500 ; lignes de 56 px ;
+  cellules 8 px 16 px. Au téléphone, des fiches (titre 15 px, graisse 500, pastilles sur leur ligne, détails en deux
+  colonnes avec leur intitulé gris) ; `mobileLines` pour les commandes (le nom et son détail à gauche, le montant en
+  haut à droite). Un tableau vide montre l'état vide commun.
+- **État vide** (`EmptyState`, ou `emptyState` d'un tableau) : le pictogramme de la page dans une tuile grise de 44 px,
+  le titre en 18 px et l'explication en 16 px, en gris, l'action 24 px plus bas.
+- **Pastilles d'état** (`Badge`) : texte à l'encre sur gris, avec la pastille pleine de l'état (`icon` : `s-ok`,
+  `s-warn`, `s-ko`) ou un point ; jamais de point qui pulse en continu.
+- **Initiales** (`Avatar`) : en carré très arrondi, jamais en cercle.
+- **Fenêtres** : `Dialog` (540 px, 680 pour les grandes ; feuille du bas au téléphone). Ses boutons dans son pied
+  (`DialogFooter`, le bouton d'envoi porte `form={id}`), « Annuler » à gauche du bouton principal, qui dit ce qu'il
   fait (« Créer le tarif », pas « Valider »).
-- **Champs** : 40 px, filet de 1 px, arrondi 8 px (`Input`, `Select`, `TEXTAREA_CLASS`) ; dates et heures avec
-  `DateTimeField` (« 21 nov. 2026, 20:00 », jamais le « jj/mm/aaaa » du navigateur) ; recherche et filtres d'une barre
-  d'outils en 34 px (`SearchField`, `FilterSelect`). Choix exclusifs : choix segmenté (`segClass`) ou choix en cartes
-  (`choiceCardClass`) ; réglages oui/non : interrupteur (`SwitchRow`).
-- **Téléphone** : pas de barre en haut ; la barre d'onglets blanche en bas (Accueil, Événements, Commandes, Finances,
-  Plus), la même dans un événement ; le titre de page en 28 px.
-- **Pastilles** : statut avec un point, sans animation. Pas de point qui pulse en continu.
+- **Jauge de ventes** : toujours `SalesGauge`, qui porte le repère du rythme et le dit en mots (règle dans
+  `packages/core/src/pace.ts`).
+- **Téléphone** : la barre d'onglets en bas (Accueil, Événements, Commandes, Finances, Plus), la même dans un
+  événement ; « Plus » ouvre une feuille en lignes par groupe ; le titre de page en 28 px.
 
 ## Icônes et mouvement
 
-- Toujours une icône dessinée (SVG, trait 1,75 à 2) : jamais `→`, `›`, `⌄`, `×`, `•••` ou ✨ comme icône.
-- Les initiales seulement pour des personnes de l'équipe, en gris neutre. Pas de pastille d'initiales sur les
-  commandes : le nombre de billets dit plus.
+- Les pictogrammes de la maquette (`Picto`, tirés de Hugeicons) : jamais `→`, `›`, `⌄`, `×`, `•••` ou ✨ comme icône.
+  Les fonctions se disent par un pictogramme seul, sans pastille de couleur.
 - Le mouvement répond à une action (ouvrir, confirmer). Pas d'animation d'entrée sur les blocs ou les lignes.
   `prefers-reduced-motion` est toujours respecté.
 
@@ -82,4 +91,5 @@ ce n'est pas fini.
   reste toléré dans le sous-titre d'une ligne (détails secondaires), jamais dans un titre, un libellé ou entre deux
   chiffres.
 - Typographie française : apostrophes courbes, espaces insécables avant « : ; ? ! € % ».
+- Les frais de service et Mollie restent discrets : une note en petit, jamais une section, un tableau ni un calculateur.
 - Chaque nouveau texte dans les 7 langues (`packages/i18n`).

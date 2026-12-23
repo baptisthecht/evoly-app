@@ -19,6 +19,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { choiceCardClass } from "@/components/ui/Controls";
 import { Input, Select } from "@/components/ui/Field";
 import type { SeatSalesHeat, SeatingEditorState } from "@/server/seatingEditor";
 import {
@@ -2259,9 +2260,9 @@ function TemplatePicker({
           {SEATING_TEMPLATES.map((tpl) => (
             <label
               key={tpl}
-              // nouvelle charte (maquette, « .dv-card ») : un choix en carte plate, filet de 1 px, 2 px d'encre une fois
-              // choisi, arrondi de 12 px
-              className={`evoly-corner grid cursor-pointer content-start gap-1 rounded-[var(--r-lg)] px-3.5 py-3 transition-colors duration-[var(--motion-base)] ${template === tpl ? "shadow-[inset_0_0_0_2px_var(--ink)]" : "shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-[var(--wash)]"}`}
+              // nouvelle charte : la carte de choix du socle (« .option », « .dv-card » : filet de 1 px, 2 px d'encre une
+              // fois choisie, coins de 12 px)
+              className={choiceCardClass(template === tpl)}
             >
               <span className="flex items-center gap-2">
                 <input

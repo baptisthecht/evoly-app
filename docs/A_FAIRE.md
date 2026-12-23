@@ -160,8 +160,10 @@ site :
    liens clients (Client Links), qui préremplissent l'inscription chez Mollie ; leur documentation les réserve aux
    partenaires enregistrés et demande un jeton d'accès avancé.
 
-5. **L'application (back-office)** : l'adapter au nouveau design system et à la nouvelle charte (validés le
-   16 décembre 2026), nouveau logo compris (l'ancien, celui de `packages/ui`, y est encore).
+5. **L'application** : passée à la nouvelle charte les 22 et 23 décembre 2026 (maquette `UIUX/appli-charte`,
+   validée ; décisions et écarts dans `docs/DECISIONS.md`), nouveau logo compris, à sortir avec le reste de la charte.
+   Restent : la connexion à retravailler (panneau A provisoire, sans toucher au reste), un essai sur un vrai
+   téléphone, les fenêtres à 480 px de la maquette (540 et 680 aujourd'hui).
 6. **Billets PDF et pass Wallet** : refaits dans la nouvelle charte le 22 décembre 2026 (maquette
    `UIUX/billets-wallet.html`, décisions et écarts dans `docs/DECISIONS.md`), à sortir avec le reste de la charte.
    Pass essayé sur un vrai iPhone le 22 décembre 2026. Reste : la carte Google Wallet vue sur un vrai Android (et

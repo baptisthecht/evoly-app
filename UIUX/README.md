@@ -37,6 +37,7 @@ tableau de bord ; les décisions sont dans [`docs/DECISIONS.md`](../docs/DECISIO
 | `gabarit-*.html`             | Une page par autre gabarit : fonction (scanner), public (associations), comparatif (Eventbrite), texte                                 |
 | `page-*.html`                | Les autres pages de chaque famille : cinq fonctions, quatre types d'événement, trois comparatifs et leur page d'ensemble, l'aide       |
 | `page-cgu.html` et voisines  | Les six pages légales dans la nouvelle mise en page, texte inchangé (données personnelles remplacées par des repères)                  |
+| `appli-charte/`              | L'application dans la nouvelle charte, validée le 22 décembre 2026 (connexion A provisoire) ; sources et relecture                     |
 | `charte-graphique.html`      | Charte graphique : rose vif, encre, Stack Sans, logo, composants, nuit (16 décembre 2026, refaite, validée)                            |
 | `charte-variantes.html`      | Les deux choix ouverts de la charte : graisse des titres, pictogrammes des fonctions (16 décembre 2026)                                |
 | `charte-badges.html`         | Badges d'état : quatre propositions, texte en encre et icônes pleines (16 décembre 2026)                                               |

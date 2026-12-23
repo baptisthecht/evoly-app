@@ -170,7 +170,7 @@ describe("plan de salle : le choix du modèle", () => {
     expect(radios.length).toBeGreaterThan(1);
     const cards = [...radios].map((r) => r.closest("label")!);
     const chosen = cards.filter((c) =>
-      c.className.includes("shadow-[inset_0_0_0_2px_var(--ink)]"),
+      c.className.includes("shadow-[inset_0_0_0_1px_var(--ink)]"),
     );
     expect(chosen).toHaveLength(1);
     expect(chosen[0]!.querySelector("input")!.checked).toBe(true);

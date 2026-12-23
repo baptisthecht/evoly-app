@@ -399,6 +399,55 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   (`formatEventWhen`). Dans Compte > Sécurité, « sans mot de passe ni code par e-mail » : la double authentification
   reste demandée avec une clé (RG-AUTH-11).
 
+## 23 décembre 2026 : l'espace organisateur dans la nouvelle charte
+
+Codé par la session Application d'après la maquette validée « L'application Evoly dans la nouvelle charte »
+(`UIUX/appli-charte`), en lots : socle, accueil, ménage de l'ancien modèle, événements, billetterie, jour J et plan de
+salle. Un écran sans maquette reprend les formes de ses voisins (titres de bloc en Stack Sans Headline 18 px, chiffres
+28 px, textes secondaires 14 px gris, panneaux plats à filet et coins de la charte, tableaux communs). Les autres parts
+(connexion, équipe, réglages, marketing, commandes, finances, apparence, scanner, back-office) ont leur propre section.
+
+- **Décisions du porteur** : le panneau de connexion A, provisoire (« on retravaillera ça uniquement sans toucher au
+  reste ») ; la barre d'onglets du téléphone gardée ; Evoly par défaut.
+- **Socle** : jetons, polices, logo et icônes, composants, coquille, thème de nuit (commit « socle de l'application »).
+  - Fenêtres à 540 px (680 pour les grandes) au lieu de 480 : les passer à 480 demande de revoir chacune dans les
+    7 langues.
+  - État vide commun d'après « .empty » : pictogramme dans une tuile grise de 44 px (choisi par la page), titre 18 px et
+    explication 16 px en gris, action 24 px plus bas, sans filets.
+  - Tableau commun au téléphone : le nom et son détail à gauche, le montant en haut à droite ; un nom long passe à la
+    ligne au lieu d'être recouvert.
+  - Tableau commun au téléphone, en fiches (les autres tableaux) : titre 15 px en graisse 500, pastilles sur leur
+    ligne, détails en deux colonnes alignées à gauche (l'alignement à droite ne vaut que pour le tableau).
+  - Barre latérale : au survol, seule la couleur change ; la page ouverte sur le gris de la barre, en graisse 600.
+- **Accueil** : « 20:00 » au lieu de « 20 h » (format commun aux e-mails et aux billets) ; brouillons dans l'ordre des
+  dates ; un « À faire » de plus pour un événement sans lieu ; montants à l'euro près (forme courte au téléphone
+  au-delà de cinq chiffres) ; cinq dernières commandes ; un jour sans vente garde une barre rose de 2 px ; libellés des
+  indicateurs coupés avec un trait d'union au téléphone.
+- **Ancien modèle** : Finances garde la phrase existante sur Mollie, sans le nom du compte (Evoly ne le garde pas), les
+  litiges et le bandeau « Reliez votre compte Mollie » ; plus de liste des relevés (chacun reste téléchargeable depuis
+  son e-mail) ; la page Abonnement ne s'ouvre plus qu'à son adresse (ancien abonné, offre Partenaire) ; la permission
+  « Gérer l'abonnement » est masquée, gardée dans le code.
+- **Événements et vue d'ensemble** : « 3 jours » en chiffres (pluriel des 7 langues) ; états du rythme que la maquette
+  ne dessine pas (lent, pas commencé : la date et le lieu à la place de « Complet vers le … ») ; le graphique s'agrandit
+  avec la largeur ; « À venir » compte les brouillons ; « Tous les événements passés » et « Toutes les commandes »
+  cachés au téléphone (les onglets y mènent) ; « Prévisualiser » gardé dans le menu d'une rangée ; champs des barres
+  d'outils à 42 px.
+- **Billetterie** : « ··· » ouvre la fenêtre du tarif, où vivent déjà ses actions ; plus de phrase d'exemple sous les
+  champs ; les boutons de création passent en secondaire (« Copier le lien » est le principal) ; au téléphone, les
+  tarifs en fiches ; les paliers de prix prennent la forme de « Limiter par personne » ; sans question, l'explication
+  n'est plus répétée au-dessus de l'état vide.
+- **Plan de salle** (sans maquette) : le choix du modèle en cartes de choix du socle (`choiceCardClass`, comme
+  « .option » et « .dv-card » : filet de 1 px, 2 px d'encre une fois choisi) ; panneaux plats ; les paires de champs
+  alignées par le bas, pour qu'un libellé sur deux lignes ne décale pas sa case. Les couleurs des catégories restent
+  celles de l'organisateur.
+- **Jour J** (contrôle des entrées, caisse, retraits hors ligne, réseaux de vente) : formes de la charte ; la
+  Publication était déjà conforme.
+- **Composants communs, détails de la maquette** : plus de seconde rangée sous Apparence (l'éditeur commun la remplace ;
+  Images et E-mails restent dans la partie, et au téléphone « Plus » propose Apparence d'un seul lien) ; onglets de la
+  marque « Apparence, Page de l'organisation, E-mails, Adresse et domaines » ; la page Marketing s'intitule
+  « Marketing ».
+- **Pas vérifié** : parcours complets (lancés par la session principale), lecteur d'écran réel, vrai téléphone.
+
 ## 23 décembre 2026 : la connexion dans la nouvelle charte
 
 Maquette de l'application validée le 22 décembre (« Connexion », panneau A, provisoire). Écarts et choix de la nuit du
