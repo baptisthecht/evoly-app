@@ -383,8 +383,7 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   première, que le logo cache en partie au téléphone), puis les six publications de l'éventail, dans l'ordre de leurs légendes
   (`social-networks/publications/2026-12-lancement`) : toutes le même jour sur Instagram, une par semaine sur LinkedIn.
   Ensuite, sur LinkedIn : le compte à rebours, une image par semaine. Les formats de Facebook restent à relever si une page est
-  ouverte. À essayer sur un vrai téléphone : le lien du profil dans l'application Instagram, puis « Continuer avec Google » ;
-  Google dit refuser les navigateurs intégrés aux applications, et seule une simulation, qui passe, a été faite.
+  ouverte.
 - **Ancien logo sur la page de connexion de Google** : la marque est validée (la page de Google nomme « Evoly » et montre un
   logo, vu en ligne le 24 décembre 2026), mais c'est encore le logo d'avant la nouvelle charte. À changer par le porteur
   dans la console Google Cloud, page [Branding](https://console.developers.google.com/auth/branding), « App logo », avec

@@ -50,8 +50,10 @@ créations là sont des bons exemples ». Les publications seront fréquentes : 
   bannières commence maintenant à 500 px, assez aussi pour un téléphone de 360 points (470 px), et l'outil prévient quand un
   texte commence avant.
 - **Vu en ligne** le 24 décembre 2026, sans compte : la photo et les textes des deux profils, et le lien d'Instagram, sont les
-  bons. **Pas vérifié** : le rendu dans l'application Instagram ; la nouvelle bannière dans LinkedIn, qui montre encore la
-  première ; le bouton d'action de LinkedIn, absent de la page vue sans compte.
+  bons. Le porteur a ouvert ce lien dans l'application Instagram, sur son iPhone : « Continuer avec Google » y marche, alors
+  que Google dit refuser les navigateurs intégrés aux applications. **Pas vérifié** : la même chose sur Android et dans
+  l'application Facebook ; la nouvelle bannière dans LinkedIn, qui montre encore la première ; le bouton d'action de
+  LinkedIn, absent de la page vue sans compte.
 
 ## 23 décembre 2026 : les finitions de la nouvelle charte
 
