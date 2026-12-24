@@ -1,6 +1,7 @@
 # Légendes du compte à rebours
 
-Prêtes pour une série, une image par semaine. `evoly.me` finit chaque légende.
+Prêtes pour une série, une image par semaine. Chacune finit par une phrase qui fait agir (`../../README.md`,
+« Liens »).
 
 **J-30.** Un mois avant, votre page de vente est en ligne : un lien à partager, et des billets à vos couleurs.
 Evoly est gratuit pour l’organisateur. Sur les billets payants, des frais de service sont payés par l’acheteur.

@@ -42,11 +42,16 @@ créations là sont des bons exemples ». Les publications seront fréquentes : 
   « Vendez vos billets dès ce soir. ») à la place de « Conçue en Belgique », « pas utile ». L'« À propos » de LinkedIn dit
   « gratuit pour l'organisateur », suivi une fois de la note sur les frais de service. Le bouton d'action de LinkedIn et le lien
   d'Instagram (titre « Créer ma billetterie ») mènent à la création (`/start/`), jamais à l'accueil.
+- **Les légendes** suivent la même règle : elles finissent par une phrase qui fait agir (« Créez votre billetterie en
+  2 minutes : lien dans notre profil »), jamais par « evoly.me » seul. Sur LinkedIn, où un lien s'ouvre, il prend la place
+  de ces mots.
 - **La bannière LinkedIn au téléphone** : sur la capture du porteur (iPhone de 402 points de large, 24 décembre 2026), le logo
   et son bord blanc la couvrent jusqu'à 420 px, et non 341 : le « e » de « en 2 minutes » était caché. Le texte des quatre
   bannières commence maintenant à 500 px, assez aussi pour un téléphone de 360 points (470 px), et l'outil prévient quand un
   texte commence avant.
-- **Pas vérifié** : le rendu dans l'application Instagram, et la nouvelle bannière dans LinkedIn.
+- **Vu en ligne** le 24 décembre 2026, sans compte : la photo et les textes des deux profils, et le lien d'Instagram, sont les
+  bons. **Pas vérifié** : le rendu dans l'application Instagram ; la nouvelle bannière dans LinkedIn, qui montre encore la
+  première ; le bouton d'action de LinkedIn, absent de la page vue sans compte.
 
 ## 23 décembre 2026 : les finitions de la nouvelle charte
 

@@ -9,13 +9,18 @@ billetterie, en 2 minutes. » finit en haut à gauche.
 messages de prospection. Sur LinkedIn, une par semaine, en commençant par « Votre billetterie, en 2 minutes. » : chacune y
 passe seule dans le fil des abonnés.
 
+**Fin de chaque légende.** Une phrase qui fait agir, comme dans les profils. Sur Instagram, un lien ne s’ouvre pas dans une
+légende : « lien dans notre profil ». Sur LinkedIn, le lien prend la place de ces mots, et LinkedIn le raccourcit à la
+publication ; ajouter l’image avant de coller le texte.
+`https://evoly.me/start/?utm_source=linkedin&utm_medium=social&utm_campaign=2026-12-lancement`
+
 Publiées le : à noter ici.
 
 ## 1. Vos couleurs, sur chaque billet. (`eventail-6.jpg`)
 
 Votre couleur et votre logo se règlent une seule fois : ils s’appliquent à la page de vente, aux e-mails, aux billets PDF et
 au Wallet.
-evoly.me
+Créez votre billetterie en 2 minutes : lien dans notre profil.
 
 Texte de remplacement : Un même billet en quatre couleurs, violet, bleu, vert et orange.
 
@@ -23,7 +28,7 @@ Texte de remplacement : Un même billet en quatre couleurs, violet, bleu, vert 
 
 Vous envoyez un lien à votre équipe, et chacun scanne avec son propre téléphone : sans compte, sans application, même sans
 réseau. Billet valide, déjà utilisé ou inconnu : la réponse s’affiche en grand.
-evoly.me
+Créez votre billetterie en 2 minutes : lien dans notre profil.
 
 Texte de remplacement : Un billet violet dont le code QR est scanné, avec la mention « Billet valide ».
 
@@ -31,7 +36,7 @@ Texte de remplacement : Un billet violet dont le code QR est scanné, avec la m
 
 Un participant ne peut plus venir ? Il revend sa place sur votre page, au prix payé ou moins. L’ancien billet est désactivé,
 l’acheteur en reçoit un nouveau à son nom, et le vendeur est remboursé automatiquement, moins les frais bancaires.
-evoly.me
+Créez votre billetterie en 2 minutes : lien dans notre profil.
 
 Texte de remplacement : Deux billets côte à côte, l’ancien en gris marqué « Désactivé », le nouveau en bleu marqué « Billet
 valide ».
@@ -40,7 +45,7 @@ valide ».
 
 Chaque billet arrive par e-mail, en PDF, et s’ajoute à Apple Wallet ou à Google Wallet. L’heure ou la salle change ? Dans le
 Wallet, il se met à jour tout seul.
-evoly.me
+Créez votre billetterie en 2 minutes : lien dans notre profil.
 
 Texte de remplacement : Cinq billets de couleurs différentes, rangés l’un derrière l’autre.
 
@@ -48,16 +53,16 @@ Texte de remplacement : Cinq billets de couleurs différentes, rangés l’un d
 
 Pas d’abonnement, pas de commission, et aucune carte bancaire à donner pour commencer. Toutes les fonctions sont incluses,
 quel que soit le nombre de billets vendus.
+Créez votre billetterie en 2 minutes : lien dans notre profil.
 Sur les billets payants, des frais de service sont payés par l’acheteur.
-evoly.me
 
 Texte de remplacement : Un billet noir au nom d’Evoly : le prix pour vous, 0 €.
 
 ## 6. Votre billetterie, en 2 minutes. (`eventail-1.jpg`)
 
-Un nom, une date, un prix : votre page de vente se construit sous vos yeux. Vous partagez le lien, et vos billets se vendent
-à vos couleurs.
-Gratuit pour l’organisateur. Sur les billets payants, des frais de service sont payés par l’acheteur.
-evoly.me
+100 % gratuite, sans abonnement ni commission. Un nom, une date, un prix : votre page de vente se construit sous vos yeux.
+Vous partagez le lien, et vos billets se vendent à vos couleurs.
+Lancez la vôtre dès maintenant : lien dans notre profil.
+Sur les billets payants, des frais de service sont payés par l’acheteur.
 
 Texte de remplacement : Cinq billets de soirée ouverts en éventail, chacun d’une couleur.

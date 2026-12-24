@@ -85,6 +85,9 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
   ensuite la source dans PostHog (les visites) et dans le back-office, « Acquisition » (les organisations créées).
 - Un bouton d'action et le lien d'un profil mènent à la création (`https://evoly.me/start/`), jamais à l'accueil. Quand le
   réseau demande un titre pour le lien : « Créer ma billetterie ».
+- Une légende finit par une phrase qui fait agir, jamais par une adresse seule. Sur Instagram, un lien ne s'ouvre pas dans une
+  légende : « Créez votre billetterie en 2 minutes : lien dans notre profil ». Sur LinkedIn, le lien de création avec sa source
+  prend la place de ces mots. La note sur les frais, quand il en faut une, reste la dernière ligne.
 
 **Exemples**
 
