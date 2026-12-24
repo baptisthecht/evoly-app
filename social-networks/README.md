@@ -68,7 +68,9 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 
 - Une phrase courte, vraie, sur deux lignes, de préférence déjà validée sur le site. Ton professionnel, vouvoiement, pas
   d'émoji ni de tiret long, espaces insécables avant « : » et « ? ».
-- « Votre équipe », jamais « vos bénévoles ». Gratuit « pour l'organisateur », jamais « sans frais ».
+- « Votre équipe », jamais « vos bénévoles ».
+- Le prix, en une ligne : « 100 % gratuite : sans abonnement ni commission », la formule du porteur (24 décembre 2026).
+  Dans un texte plus long, « gratuit pour l'organisateur ». Jamais « sans frais ».
 - Une image qui dit « gratuit » ou « ne vous coûte rien » a la note en dernière ligne de sa légende : « Sur les billets
   payants, des frais de service sont payés par l'acheteur. » Jamais une publication sur les frais ni sur Mollie.
 - Pas de promesse que le produit ne tient pas : Evoly n'envoie pas de notification sur le téléphone ; « toujours à jour »

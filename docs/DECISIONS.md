@@ -37,8 +37,9 @@ créations là sont des bons exemples ». Les publications seront fréquentes : 
   polytechnique », sur un billet d'exemple, est un vrai cercle de l'ULB : « Comité du gala ». Le logo ne penche pas, même
   posé sur un billet ; un montant d'exemple porte « Exemple » ; un seul chiffre rose par image ; la date d'exemple passe au
   samedi 9 octobre 2027, car une image publiée sur Instagram ne se remplace pas.
-- **Les textes des profils** : gratuit pour l'organisateur, sans commission, conçu en Belgique ; la note sur les frais de
-  service suit la promesse, une fois, dans l'« À propos » de LinkedIn.
+- **Les textes des profils** : « 100 % gratuite : sans abonnement ni commission. Conçue en Belgique. », sa formule, dans
+  l'accroche de LinkedIn et la bio d'Instagram, comme en haut de l'accueil. L'« À propos » de LinkedIn dit « gratuit pour
+  l'organisateur », suivi une fois de la note sur les frais de service.
 - **Pas vérifié** : le rendu dans les applications Instagram et LinkedIn, et la place exacte du logo sur la bannière au
   téléphone.
 

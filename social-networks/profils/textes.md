@@ -9,7 +9,7 @@
 **Bio** (150 signes au plus) :
 
 > Votre billetterie, en 2 minutes.
-> Gratuite pour l’organisateur, sans commission.
+> 100 % gratuite, sans abonnement ni commission.
 > Conçue en Belgique.
 
 **Lien** : https://evoly.me
@@ -18,7 +18,7 @@
 
 **Accroche** (120 signes au plus) :
 
-> Billetterie en ligne, gratuite pour l’organisateur : ni abonnement, ni commission. Conçue en Belgique.
+> Billetterie en ligne, 100 % gratuite : sans abonnement ni commission. Conçue en Belgique.
 
 **À propos** (2 000 signes au plus) :
 
