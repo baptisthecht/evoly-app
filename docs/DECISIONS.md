@@ -3,6 +3,18 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 24 décembre 2026 : deux petits défauts d'alignement du site
+
+Relevés en mesurant les alignements, corrigés dans les maquettes puis sur le site, dans les sept langues.
+
+- **Accueil et « Votre marque »** : la pastille « evoly.me » commence au même endroit que son libellé « Adresse ». La piste grise
+  du choix ne se voit pas sur ce fond gris : sa marge de gauche (3 px) passe à droite, donc rien d'autre ne bouge. Partout
+  ailleurs, le choix garde ses 3 px autour.
+- **Fonctionnalités, au téléphone** : « Bientôt dans votre espace organisateur » passe sur deux lignes au lieu de finir par « … »,
+  et le champ grandit de 15 px. Sur une ligne, il garde sa hauteur.
+- **Les deux réglages sont écrits dans la page** (attribut `style`), pas dans les feuilles de style communes : celles-ci sont
+  recopiées dans toutes les maquettes, et `apps/web/tools/importer.py` s'arrête si elles diffèrent.
+
 ## 24 décembre 2026 : les exemples du site, un vrai nom et une date bientôt passée
 
 Trouvés par la relecture des images des réseaux, corrigés le jour même à la demande du porteur, dans les sept langues.

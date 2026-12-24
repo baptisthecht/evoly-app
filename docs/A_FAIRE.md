@@ -221,14 +221,6 @@ vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau de
 
 Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, « Les finitions de la nouvelle charte »).
 
-**Deux petits défauts du site**, relevés le 24 décembre 2026 en mesurant les alignements de dix pages en français (1440 et
-390 px) ; les maquettes ont les mêmes, à corriger d'abord :
-
-- Accueil et « Votre marque » : la pastille blanche « evoly.me » commence 3 px à droite de son libellé « Adresse ». La piste
-  grise qui la contient ne se voit pas sur le fond gris.
-- Fonctionnalités, au téléphone : « Bientôt dans votre espace organisateur », dans le champ de l'assistant, finit par « … » (il
-  manque 45 px à 390 px de large, 75 px à 360).
-
 ## Passage à Mollie
 
 Depuis le 18 novembre 2026, Evoly encaisse avec Mollie Connect pour plateformes. Règles, historique et points à
