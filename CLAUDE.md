@@ -7,20 +7,21 @@ moment. Le dépôt GitHub est public : rien de confidentiel ici (ni secret, ni a
 Evoly est une billetterie en ligne en libre-service (monorepo : `apps/app` l'application Next.js, `apps/web` le site
 vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n` les 7 langues). Les références :
 
-| Document                   | Contenu                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `docs/CDC.md`              | Cahier des charges : récits (US) et règles de gestion (RG)                          |
-| `docs/TRACABILITE.md`      | État de chaque US et RG ; `pnpm traceability` vérifie qu'elles sont citées          |
-| `docs/A_FAIRE.md`          | Points en attente, par ordre d'urgence, et décisions prises                         |
-| `docs/MOLLIE.md`           | Paiements (Mollie Connect pour plateformes), réponses du support de Mollie          |
-| `docs/OFFRES.md`           | Offres commerciales (historique : plus proposées depuis le 13 décembre 2026)        |
-| `docs/FRAIS_DE_SERVICE.md` | Nouveau modèle (13 décembre 2026) : gratuit pour l'organisateur, frais à l'acheteur |
-| `docs/DEPLOIEMENT.md`      | Serveur de production et déploiement                                                |
-| `docs/MAINTENANCE.md`      | Dépendances, règle des 14 jours, exceptions                                         |
-| `docs/INTERFACE.md`        | Consignes d'interface                                                               |
-| `docs/DECISIONS.md`        | Décisions de design du porteur                                                      |
-| `docs/SEO.md`              | Référencement : plan du site, mots clés par langue, liste de contrôle et outils     |
-| `UIUX/README.md`           | Maquettes de référence (nouvelle charte), skills de `.claude/skills`, archives      |
+| Document                    | Contenu                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| `docs/CDC.md`               | Cahier des charges : récits (US) et règles de gestion (RG)                          |
+| `docs/TRACABILITE.md`       | État de chaque US et RG ; `pnpm traceability` vérifie qu'elles sont citées          |
+| `docs/A_FAIRE.md`           | Points en attente, par ordre d'urgence, et décisions prises                         |
+| `docs/MOLLIE.md`            | Paiements (Mollie Connect pour plateformes), réponses du support de Mollie          |
+| `docs/OFFRES.md`            | Offres commerciales (historique : plus proposées depuis le 13 décembre 2026)        |
+| `docs/FRAIS_DE_SERVICE.md`  | Nouveau modèle (13 décembre 2026) : gratuit pour l'organisateur, frais à l'acheteur |
+| `docs/DEPLOIEMENT.md`       | Serveur de production et déploiement                                                |
+| `docs/MAINTENANCE.md`       | Dépendances, règle des 14 jours, exceptions                                         |
+| `docs/INTERFACE.md`         | Consignes d'interface                                                               |
+| `docs/DECISIONS.md`         | Décisions de design du porteur                                                      |
+| `docs/SEO.md`               | Référencement : plan du site, mots clés par langue, liste de contrôle et outils     |
+| `UIUX/README.md`            | Maquettes de référence (nouvelle charte), skills de `.claude/skills`, archives      |
+| `social-networks/README.md` | Images d'Instagram et de LinkedIn : pistes, règles, formats, outil, légendes        |
 
 ## Travailler avec le porteur
 
@@ -153,6 +154,9 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
   et Google Ads restent tels quels. Tout changement du projet PostHog attend l'accord du porteur.
+- **Réseaux sociaux** : l'éventail retenu pour les profils le 24 décembre 2026 ; trois autres pistes gardées comme exemples.
+  Les publications seront fréquentes : partir de `social-networks/README.md` et de ses modèles, jamais d'une feuille
+  blanche. Le porteur publie lui-même.
 - **Prospection** : plan des 100 premiers clients dans `marketing/` (hors dépôt) ; le démarchage attend le premier
   vrai paiement d'un organisateur ; cible : cercles et associations étudiantes de Belgique francophone, puis
   organisateurs de soirées, clubs et associations locales ; jamais hors des 13 pays d'Evoly.

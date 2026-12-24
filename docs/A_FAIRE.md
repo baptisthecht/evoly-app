@@ -4,6 +4,12 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 
 ## Production
 
+- **Exemples du site, avant le 9 janvier 2027** (trouvés par la relecture des images des réseaux, le 24 décembre 2026) :
+  - l'événement d'exemple, le Bal des Lumières du samedi 9 janvier 2027, sera passé le 10 : le déplacer au samedi 9 octobre
+    2027 (le mois seul change) sur les pages des sept langues, la barre de création, `/start`, la connexion et l'image de
+    partage, avec les dates qui en dépendent (prévente, rappels, jours restants) ;
+  - « Cercle polytechnique », sur le billet du Gala des Ingénieurs (accueil, connexion, image de partage), est un vrai cercle
+    de l'ULB, dans le public visé : le remplacer par « Comité du gala », et vérifier les noms des six autres langues.
 - Google Ads : sous 48 heures, les conversions « Organisation créée » (principale) et « Inscription » (secondaire)
   doivent passer de « Inactive » à l'enregistrement ; dans deux ou trois semaines, rapport « Performances des éléments »
   de l'annonce (remplacer les titres classés « Faible »). Le titre « 3 mois de Pro offerts », s'il est encore dans
@@ -367,11 +373,11 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 
 ## Comptes et marque
 
-- **Images des réseaux sociaux à la nouvelle charte** (demandé par le porteur le 23 décembre 2026) : à générer pour les
-  comptes d'Evoly : photo de profil, bannières et modèles de publication (carré, portrait, story), à partir de la
-  charte, du logo final (`UIUX/logos/final`) et de l'éventail de billets de l'image de partage
-  (`apps/web/tools/og.mjs`). À voir avec lui : les réseaux, puis les premiers sujets. Utile avant la prospection, dont
-  une partie des messages part d'Instagram.
+- **Réseaux sociaux** : images faites et choisies le 24 décembre 2026 (`social-networks/README.md`). À faire par le porteur,
+  avant les premiers messages de prospection : la photo, la bannière et les textes des deux profils
+  (`social-networks/profils`), puis les six publications de l'éventail, dans l'ordre de leurs légendes
+  (`social-networks/publications/2026-12-lancement`). Ensuite, sur LinkedIn : le compte à rebours, une image par semaine.
+  Les formats de Facebook restent à relever si une page est ouverte.
 - **Ancien logo sur la page de connexion de Google** : la marque est validée (la page de Google nomme « Evoly » et montre un
   logo, vu en ligne le 24 décembre 2026), mais c'est encore le logo d'avant la nouvelle charte. À changer par le porteur
   dans la console Google Cloud, page [Branding](https://console.developers.google.com/auth/branding), « App logo », avec

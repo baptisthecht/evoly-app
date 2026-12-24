@@ -3,6 +3,29 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 24 décembre 2026 : les images des réseaux sociaux
+
+Les comptes Instagram et LinkedIn d'Evoly montraient encore l'ancien logo et l'ancien modèle (« commission plafonnée »,
+Stripe). Quatre pistes montrées, six publications et une bannière chacune, faites avec les vrais objets du site
+(`social-networks/`) : l'éventail, le compte à rebours, le gros plan, l'anneau. **Il a retenu l'éventail** pour le profil et
+garde les trois autres pour de prochaines publications, sur LinkedIn surtout, sans doute aussi Instagram et Facebook : « tes
+créations là sont des bons exemples ». Les publications seront fréquentes : le guide, les règles et l'outil sont dans
+`social-networks/README.md`.
+
+- **L'éventail** : les billets de la section Wallet et de l'image de partage, titre au milieu sur le gris clair. On voit une
+  billetterie avant d'avoir lu. Les titres sont ceux du site, sauf « Un coup d'œil suffit à l'entrée. » et « Vos couleurs,
+  sur chaque billet. », tournés pour tenir sur deux lignes.
+- **Exception gardée** : les fonds du compte à rebours prennent les couleurs d'événement, qui vont d'ordinaire aux objets
+  (18 décembre). C'est le parti de cette piste, seulement là.
+- **Relecture** par un relecteur neuf avant de montrer : un bloquant et dix constats importants, corrigés. « Cercle
+  polytechnique », sur un billet d'exemple, est un vrai cercle de l'ULB : « Comité du gala ». Le logo ne penche pas, même
+  posé sur un billet ; un montant d'exemple porte « Exemple » ; un seul chiffre rose par image ; la date d'exemple passe au
+  samedi 9 octobre 2027, car une image publiée sur Instagram ne se remplace pas.
+- **Les textes des profils** : gratuit pour l'organisateur, sans commission, conçu en Belgique ; la note sur les frais de
+  service suit la promesse, une fois, dans l'« À propos » de LinkedIn.
+- **Pas vérifié** : le rendu dans les applications Instagram et LinkedIn, et la place exacte du logo sur la bannière au
+  téléphone.
+
 ## 23 décembre 2026 : les finitions de la nouvelle charte
 
 La liste relevée par les trois relecteurs neufs et par le dernier contrôle à l'écran, corrigée le soir même. Rien ne

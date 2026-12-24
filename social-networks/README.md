@@ -1,0 +1,103 @@
+# Réseaux sociaux
+
+Les images et les textes d'Evoly pour Instagram, LinkedIn et, plus tard, Facebook. Le porteur publie lui-même ; Claude
+prépare les images, les légendes et leur ordre. Quatre pistes dessinées le 24 décembre 2026 servent d'exemples pour la
+suite : **l'éventail** est retenu pour le profil, les trois autres sont gardées pour les prochaines publications.
+
+| Dossier         | Contenu                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `pistes/`       | Les quatre pistes : six publications et une bannière LinkedIn chacune (`scenes.js`, `images/`)     |
+| `profils/`      | Photo de profil, bannière LinkedIn et textes des deux comptes, prêts à mettre en ligne             |
+| `publications/` | Ce qui est publié ou prêt à l'être : un dossier par publication, ses légendes et son ordre         |
+| `outils/`       | De quoi refaire ou créer une image avec les vrais objets du produit (billets, téléphones, cartes…) |
+
+Comptes : [@evoly.me](https://www.instagram.com/evoly.me/) sur Instagram et
+[evoly-tickets](https://www.linkedin.com/company/evoly-tickets/) sur LinkedIn.
+
+## Les quatre pistes
+
+| Piste                  | Une image                                                       | À prendre pour                                                           |
+| ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1. L'éventail          | Titre au milieu, billets aux couleurs d'événement coupés en bas | Le profil, une fonction, une nouveauté : on voit tout de suite un billet |
+| 2. Le compte à rebours | « J-30 » en géant sur un aplat de couleur, un objet du produit  | Un conseil daté, une série d'une image par semaine                       |
+| 3. Le gros plan        | Un morceau du produit agrandi, une phrase dessous               | Montrer un écran précis, une amélioration                                |
+| 4. L'anneau            | Le logo en géant, les billets passent dans sa fente             | Une annonce, un moment où Evoly doit être reconnu d'un coup d'œil        |
+
+Une même série garde une seule piste. Sur LinkedIn, où chaque publication est vue seule, elles peuvent alterner.
+
+## Faire une publication
+
+1. Choisir le sujet et le fait à montrer. Il doit être vrai aujourd'hui : le site en ligne ou `docs/CDC.md` le prouve.
+2. Créer `publications/AAAA-MM-sujet/scenes.js` avec un des modèles (`outils/modeles.js`) et des objets
+   (`outils/objets.js`). Par exemple :
+
+   ```js
+   window.SCENES = {
+     "liste-d-attente": eventail(
+       "La liste d’attente<br>se gère seule.",
+       pose(billet(EV.bal, 2.6), 540, 560, -4),
+     ),
+   };
+   ```
+
+3. Dessiner : `node social-networks/outils/rendre.cjs social-networks/publications/AAAA-MM-sujet`. L'outil construit le
+   site, prend ses vrais composants et signale un titre trop long, un texte coupé ou trop près du bord. Une ligne de titre
+   tient environ 18 signes dans l'éventail et l'anneau, 25 dans le compte à rebours, 28 dans le gros plan.
+4. Regarder l'image en grand, puis à la taille de la grille d'un profil (130 px de large) : le titre doit s'y lire.
+5. Faire relire par un relecteur neuf (skill desaign) avant de montrer : c'est lui qui a trouvé, le 24 décembre, qu'un
+   billet d'exemple portait le nom d'un vrai cercle (`pistes/relecture.md`).
+6. Écrire `legendes.md` : la légende, le texte de remplacement de l'image, les comptes et l'ordre.
+7. Envoyer les images au porteur, qui choisit et publie. Noter ensuite la date de publication dans `legendes.md`.
+
+## Formats
+
+| Usage                        | Taille      | À savoir                                                                                                |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| Publication                  | 1080 × 1350 | Le profil Instagram la recadre en 3:4 : 34 px coupés de chaque côté, donc 88 px de marge à gauche       |
+| Story                        | 1080 × 1920 | 250 px libres en haut et en bas (interface d'Instagram)                                                 |
+| Photo de profil              | 1024 × 1024 | Ronde sur Instagram, carrée sur LinkedIn                                                                |
+| Bannière de la page LinkedIn | 1512 × 256  | Le logo couvre le bas à gauche, jusqu'à 341 px au téléphone : le texte commence à 396 px. Moins de 3 Mo |
+
+Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309),
+[Buffer](https://buffer.com/resources/instagram-image-size/),
+[Oktopost](https://www.oktopost.com/blog/instagram-grid-size-guide/). Facebook n'a pas été regardé.
+
+## Règles
+
+**Mots**
+
+- Une phrase courte, vraie, sur deux lignes, de préférence déjà validée sur le site. Ton professionnel, vouvoiement, pas
+  d'émoji ni de tiret long, espaces insécables avant « : » et « ? ».
+- « Votre équipe », jamais « vos bénévoles ». Gratuit « pour l'organisateur », jamais « sans frais ».
+- Une image qui dit « gratuit » ou « ne vous coûte rien » a la note en dernière ligne de sa légende : « Sur les billets
+  payants, des frais de service sont payés par l'acheteur. » Jamais une publication sur les frais ni sur Mollie.
+- Pas de promesse que le produit ne tient pas : Evoly n'envoie pas de notification sur le téléphone ; « toujours à jour »
+  ne vaut que pour les billets Wallet ; le remerciement après l'événement s'active et ne va qu'aux contacts d'accord.
+
+**Exemples**
+
+- Aucun nom d'organisation réelle : le chercher sur le web avant de l'écrire. Aucun client, avis ou chiffre inventé
+  présenté comme vrai ; un montant d'exemple porte la mention « Exemple ».
+- Une date lointaine et juste (le bon jour de la semaine) : une image publiée sur Instagram ne se remplace pas.
+- Les mêmes personnes et les mêmes numéros d'une image à l'autre : le billet revendu de Léa est EV-1048-2, celui de Hugo
+  EV-2291-1.
+
+**Dessin**
+
+- La charte et rien d'autre : rose vif, encre, blanc, gris, Stack Sans, couleurs d'événement sur les objets. Un seul
+  chiffre rose par image.
+- Le logo ne penche jamais, même sur un billet, et fait au moins 222 px de large (80 px au téléphone). Sur le rose ou une
+  couleur, il est d'une seule couleur.
+- Pas de photo de foule, pas de fond crème, pas d'illustration générée : le produit se montre lui-même.
+
+## Idées pour la suite
+
+Des sujets que le produit prouve déjà, avec la piste qui leur va :
+
+- la série J-30, J-14, J-7, J-1, jour J, J+1, une par semaine sur LinkedIn (piste 2, images prêtes) ;
+- « Bancontact, carte ou Apple Pay. » et « Vos ventes, en direct. » (pistes 4 et 3, images prêtes) ;
+- la liste d'attente : une place se libère, le premier inscrit est prévenu ;
+- les options retirées au scanner : jetons boisson, vestiaire, t-shirt ;
+- les ambassadeurs : un lien de vente par membre, et le classement ;
+- le plan de salle et le choix des places ;
+- préparer un bal de rhéto, un souper d'association, un gala : les guides du site, une étape par image.

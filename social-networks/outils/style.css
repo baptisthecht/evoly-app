@@ -1,0 +1,377 @@
+/* Les images des réseaux sociaux. Couleurs, polices et objets : ceux de la charte (packages/ui) et du site. */
+.atelier {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+}
+.atelier > div {
+  position: relative;
+  margin-bottom: 40px;
+}
+.post {
+  --logo-anneau: #ff3d8b;
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background: #f4f4f6;
+  color: #121216;
+  font-family: "Stack Sans Text";
+}
+.post h1 {
+  margin: 0;
+  font: 400 124px/1 "Stack Sans Headline";
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.obj {
+  position: absolute;
+  transform-origin: 50% 50%;
+}
+.post .pzw > i:not(.pz-sh) {
+  display: none;
+}
+.logo-evoly {
+  position: absolute;
+  color: #121216;
+  width: 232px;
+  height: auto;
+  aspect-ratio: 555.93 / 104.58;
+}
+/* 1 : l'éventail */
+.eventail .logo-evoly {
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+}
+.eventail h1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 206px;
+  text-align: center;
+}
+.zero .pz-day b {
+  color: #ff3d8b;
+}
+.vieux .pz {
+  filter: grayscale(1) contrast(0.82) brightness(1.5);
+}
+.posee {
+  position: absolute;
+}
+.posee .state {
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(18 18 22 / 0.22);
+}
+.posee.a-droite {
+  right: -4.2rem;
+  top: 17.1rem;
+  zoom: 1.3;
+}
+.zero:not(.plein-qr) .pz-qr {
+  visibility: hidden;
+}
+.viseur {
+  position: relative;
+  display: grid;
+}
+.viseur i {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: solid #5fd38d;
+  border-width: 3px 0 0 3px;
+}
+.viseur i:nth-of-type(1) {
+  left: -0.75rem;
+  top: -0.75rem;
+}
+.viseur i:nth-of-type(2) {
+  right: -0.75rem;
+  top: -0.75rem;
+  transform: rotate(90deg);
+}
+.viseur i:nth-of-type(3) {
+  right: -0.75rem;
+  bottom: -0.75rem;
+  transform: rotate(180deg);
+}
+.viseur i:nth-of-type(4) {
+  left: -0.75rem;
+  bottom: -0.75rem;
+  transform: rotate(270deg);
+}
+.bandes {
+  position: absolute;
+  left: 540px;
+  top: 560px;
+  width: 762px;
+  transform: translateX(-50%);
+}
+.bandes > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip-path: inset(-10% calc(75% - var(--k) * 25%) -10% calc(var(--k) * 25%));
+}
+/* 2 : le compte à rebours */
+.rebours {
+  background: var(--c);
+  color: var(--c-ink);
+  --logo-anneau: currentColor;
+}
+.rebours .logo-evoly {
+  color: var(--c-ink);
+  left: 88px;
+  top: 88px;
+  width: 232px;
+}
+.rebours .quand {
+  position: absolute;
+  left: 77px;
+  top: 196px;
+  margin: 0;
+  font: 600 300px/0.8 "Stack Sans Notch";
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.rebours h1 {
+  position: absolute;
+  left: 88px;
+  top: 494px;
+  width: 960px;
+  font-size: 84px;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.rebours sup {
+  font-size: 0.55em;
+  vertical-align: 0.6em;
+  line-height: 0;
+}
+.relief {
+  transform-style: preserve-3d;
+}
+.obj:has(> .relief) {
+  perspective: 2600px;
+}
+.courrier {
+  width: 320px;
+  color: #121216;
+}
+.courrier .g1-mail {
+  width: 320px;
+  background: #fff;
+  opacity: 1;
+  filter: none;
+}
+.paliers.d1-card {
+  width: 390px;
+  background: #fff;
+}
+/* 3 : le geste en gros plan */
+.gros-plan {
+  background: #ffffff;
+}
+.gros-plan .vue {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 920px;
+  overflow: hidden;
+  background: #f4f4f6;
+}
+.gros-plan h1 {
+  position: absolute;
+  left: 88px;
+  right: 60px;
+  top: 976px;
+  font-size: 88px;
+  line-height: 1.03;
+}
+.gros-plan .logo-evoly {
+  left: 88px;
+  top: auto;
+  bottom: 76px;
+  width: 232px;
+}
+.pastilles {
+  position: absolute;
+  left: 540px;
+  top: 460px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(3, 450px);
+  gap: 56px;
+}
+.pastilles i {
+  position: relative;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+}
+.pastilles .on::after {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  border: 14px solid #121216;
+  border-radius: 50%;
+}
+.formulaire {
+  width: 360px;
+}
+.formulaire .hx-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 360px;
+  overflow: hidden;
+}
+.formulaire .hx-cell {
+  border: 0;
+  border-bottom: 1px solid #dcdce1;
+  border-radius: 0;
+}
+.formulaire .hx-go {
+  padding: 14px 16px 16px;
+}
+.formulaire .btn {
+  width: 100%;
+}
+.recu {
+  width: 400px;
+  padding: 6px 26px 14px;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(18 18 22 / 0.14);
+}
+.recu p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 17px 0;
+  border-top: 1px solid #e6e6ea;
+  font-size: 17px;
+}
+.recu p:first-child {
+  border: 0;
+}
+.recu b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.recu .total {
+  align-items: flex-end;
+  padding: 22px 0 14px;
+  font-weight: 500;
+}
+.recu .total b {
+  font: 600 104px/0.74 "Stack Sans Notch";
+  letter-spacing: -0.055em;
+  color: #ff3d8b;
+}
+.posee.au-milieu {
+  left: 50%;
+  top: 17.6rem;
+  transform: translateX(-50%);
+  zoom: 1.2;
+}
+/* 4 : l'anneau */
+.anneau {
+  background: #f4f4f6;
+  --logo-anneau: #ff3d8b;
+}
+.anneau .symbole-geant {
+  position: absolute;
+  fill: #ff3d8b;
+}
+.anneau h1 {
+  position: absolute;
+  left: 88px;
+  top: 206px;
+  font-size: 112px;
+}
+.anneau .logo-evoly {
+  left: 88px;
+  top: 88px;
+  width: 232px;
+}
+.anneau.plein {
+  background: #ff3d8b;
+  --logo-anneau: #121216;
+}
+.anneau.plein .symbole-geant {
+  fill: #fff;
+}
+/* La bannière LinkedIn : 1512 x 256 ; le logo de la page couvre le bas à gauche, jusqu'à 341 px au téléphone */
+.banniere {
+  position: relative;
+  width: 1512px;
+  height: 256px;
+  overflow: hidden;
+  background: #f4f4f6;
+  color: #121216;
+  --logo-anneau: #ff3d8b;
+}
+.banniere .pzw > i:not(.pz-sh) {
+  display: none;
+}
+.banniere h1 {
+  position: absolute;
+  left: 396px;
+  top: 62px;
+  margin: 0;
+  font: 400 62px/1.06 "Stack Sans Headline";
+  letter-spacing: -0.02em;
+}
+.banniere .symbole-geant {
+  position: absolute;
+  fill: #ff3d8b;
+}
+.pastille-droite .state {
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(18 18 22 / 0.2);
+}
+.state.ex {
+  padding: 0 0.75rem;
+}
+.tuile .pi {
+  display: block;
+  margin: 0;
+  font-size: 178px;
+  box-shadow: 0 16px 36px rgb(18 18 22 / 0.2);
+  border-radius: 24%;
+}
+.banniere.en-bandes {
+  display: grid;
+  grid-template-columns: 1fr 138px 118px 118px 196px;
+}
+.banniere.en-bandes h1 {
+  color: #fff;
+}
+.banniere.en-bandes p {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 0;
+  padding: 98px 0 0;
+  background: var(--c);
+  color: var(--c-ink);
+}
+.banniere.en-bandes p:first-child {
+  padding: 0;
+}
+.banniere.en-bandes b {
+  font: 600 62px/0.8 "Stack Sans Notch";
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.gros-plan .vieux .pz-f,
+.gros-plan .vieux .pz-code,
+.gros-plan .vieux .pz-cut {
+  visibility: hidden;
+}
