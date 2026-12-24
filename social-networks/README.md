@@ -71,6 +71,8 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 - « Votre équipe », jamais « vos bénévoles ».
 - Le prix, en une ligne : « 100 % gratuite : sans abonnement ni commission », la formule du porteur (24 décembre 2026).
   Dans un texte plus long, « gratuit pour l'organisateur ». Jamais « sans frais ».
+- Une présentation courte finit par une phrase qui fait agir et dit que c'est rapide : « Lancez la vôtre en 2 minutes. »,
+  « Vendez vos billets dès ce soir. ». Pas « Conçue en Belgique » : « pas utile » (le porteur, 24 décembre 2026).
 - Une image qui dit « gratuit » ou « ne vous coûte rien » a la note en dernière ligne de sa légende : « Sur les billets
   payants, des frais de service sont payés par l'acheteur. » Jamais une publication sur les frais ni sur Mollie.
 - Pas de promesse que le produit ne tient pas : Evoly n'envoie pas de notification sur le téléphone ; « toujours à jour »
@@ -81,6 +83,7 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 - Un lien vers le site dit d'où l'on vient : `utm_source` est le nom du réseau (`linkedin`, `instagram`, `facebook`),
   `utm_medium=social`, et `utm_campaign` vaut `profil` pour un profil, ou le nom du dossier de la publication. On retrouve
   ensuite la source dans PostHog (les visites) et dans le back-office, « Acquisition » (les organisations créées).
+- Un bouton d'action mène à la création (`https://evoly.me/start/`), le lien d'un profil à l'accueil.
 
 **Exemples**
 

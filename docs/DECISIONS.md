@@ -37,9 +37,11 @@ créations là sont des bons exemples ». Les publications seront fréquentes : 
   polytechnique », sur un billet d'exemple, est un vrai cercle de l'ULB : « Comité du gala ». Le logo ne penche pas, même
   posé sur un billet ; un montant d'exemple porte « Exemple » ; un seul chiffre rose par image ; la date d'exemple passe au
   samedi 9 octobre 2027, car une image publiée sur Instagram ne se remplace pas.
-- **Les textes des profils** : « 100 % gratuite : sans abonnement ni commission. Conçue en Belgique. », sa formule, dans
-  l'accroche de LinkedIn et la bio d'Instagram, comme en haut de l'accueil. L'« À propos » de LinkedIn dit « gratuit pour
-  l'organisateur », suivi une fois de la note sur les frais de service.
+- **Les textes des profils** : « 100 % gratuite : sans abonnement ni commission », sa formule, dans l'accroche de LinkedIn et la
+  bio d'Instagram, comme en haut de l'accueil. Ils finissent par une phrase qui fait agir (« Lancez la vôtre en 2 minutes. »,
+  « Vendez vos billets dès ce soir. ») à la place de « Conçue en Belgique », « pas utile ». L'« À propos » de LinkedIn dit
+  « gratuit pour l'organisateur », suivi une fois de la note sur les frais de service. Le bouton d'action de LinkedIn mène à la
+  création (`/start/`), jamais à l'accueil.
 - **Pas vérifié** : le rendu dans les applications Instagram et LinkedIn, et la place exacte du logo sur la bannière au
   téléphone.
 

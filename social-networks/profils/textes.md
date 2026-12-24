@@ -10,22 +10,22 @@
 
 > Votre billetterie, en 2 minutes.
 > 100 % gratuite, sans abonnement ni commission.
-> Conçue en Belgique.
+> Vendez vos billets dès ce soir.
 
 **Lien** : `https://evoly.me/?utm_source=instagram&utm_medium=social&utm_campaign=profil`
 
 ## LinkedIn
 
-**Lien du bouton d’action** (« Visiter le site web ») : `https://evoly.me/?utm_source=linkedin&utm_medium=social&utm_campaign=profil`
+**Lien du bouton d’action**, qui mène droit à la création d’un événement : `https://evoly.me/start/?utm_source=linkedin&utm_medium=social&utm_campaign=profil`
 
 **Accroche** (120 signes au plus) :
 
-> Billetterie en ligne, 100 % gratuite : sans abonnement ni commission. Conçue en Belgique.
+> Billetterie en ligne, 100 % gratuite : sans abonnement ni commission. Lancez la vôtre en 2 minutes.
 
 **À propos** (2 000 signes au plus) :
 
-> Evoly est une billetterie en ligne conçue en Belgique pour les organisateurs d’événements : cercles étudiants,
-> associations, clubs, salles, organisateurs de soirées et de concerts.
+> Evoly est une billetterie en ligne pour les organisateurs d’événements : cercles étudiants, associations, clubs, salles,
+> organisateurs de soirées et de concerts.
 >
 > Vous créez votre événement, vous partagez le lien, et vos billets se vendent à vos couleurs. Evoly est gratuit pour
 > l’organisateur : ni abonnement, ni commission, et toutes les fonctions sont incluses, quel que soit le nombre de billets
@@ -37,5 +37,7 @@
 >
 > L’argent de vos ventes arrive directement sur votre compte Mollie, le prestataire de paiement. Les données sont hébergées
 > dans l’Union européenne et traitées conformément au RGPD.
+>
+> Créez votre premier événement en 2 minutes, sans carte bancaire : evoly.me
 >
 > Evoly est développé par Evoly Solutions, à Mouscron. Une question ? hello@evoly.me

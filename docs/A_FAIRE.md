@@ -209,6 +209,13 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 5. **Une semaine plus tard**, si tout va bien, sur le serveur : `docker image rm evoly-app:precedente`,
    `rm -r ~/site-precedent` et `rm ~/version-precedente`.
 
+**Demandé par le porteur**
+
+- **Refaire la bannière de consentement aux cookies** (24 décembre 2026), la même sur le site et dans l'application. Au
+  téléphone, elle prend la moitié de l'écran (404 px sur 844) et cache la date et le prix sur la première étape de `/start/`,
+  où mène maintenant le bouton d'action de LinkedIn. À garder : refuser aussi simplement qu'accepter, rien de déposé sans
+  accord, le choix modifiable dans « Gérer les cookies » (`docs/TRACKING.md`, RG-RGPD-04 et 05). Maquettes d'abord.
+
 **Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été), la carte Google Wallet sur un vrai
 Android, les vraies messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
 langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
