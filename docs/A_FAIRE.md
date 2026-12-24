@@ -344,9 +344,17 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   décider.
 - Renouvellements Apple : le secret de la connexion avec Apple (`AUTH_APPLE_SECRET`) expire **le 21 juin 2027** (180 jours
   après sa génération ; date à noter ici à chaque fois) : le refaire début juin (`docs/DEPLOIEMENT.md`, « Connexion avec
-  Apple ») ; le certificat Apple
-  Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler
-  un mois avant, puis `ops/deploy.sh`.
+  Apple ») ; le certificat Apple Wallet (`APPLE_PASS_CERT_PEM`) expire au bout d'un an
+  (`openssl x509 -enddate -noout -in pass.pem`). Les renouveler un mois avant, puis `ops/deploy.sh`.
+- **Certificats des adresses d'organisateur** : chaque nouvelle adresse (`club.evoly.me`, `gala.evoly.me`) demande le
+  sien à la première visite, et [Let's Encrypt](https://letsencrypt.org/docs/rate-limits/) en délivre 50 au plus par
+  semaine pour tout `evoly.me` (les renouvellements ne comptent pas). Au-delà, Caddy passe à ZeroSSL : les deux sont dans
+  ses réglages (relus le 24 décembre 2026), mais ce passage n'a jamais servi. À regarder avant une grosse semaine de
+  prospection.
+  - Petit pas : que l'application ouvre elle-même la page dès que l'adresse est créée ; le certificat est alors prêt
+    avant le premier visiteur, qui l'attend aujourd'hui quelques secondes (durée jamais mesurée).
+  - Vraie solution, si besoin : un seul certificat pour `*.evoly.me`, prouvé par le DNS (chez OVH). Plus de limite, plus
+    d'attente, et la page d'Evoly sur une adresse inconnue.
 - picomatch : dès qu'une version corrige l'avis GHSA-fc5q-39xc-vjpf et a 14 jours, l'installer (dépendance indirecte,
   `pnpm-lock.yaml`) et retirer son exclusion de `pnpm audit` (`package.json`, `docs/SECURITE.md`).
 - Arrêter les tâches planifiées de l'ancienne installation (adresse 51.75.16.245), qui appellent toutes les 5 minutes des adresses qui n'existent plus et exposent un secret dans les journaux de Caddy.
