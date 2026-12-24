@@ -7,11 +7,11 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 - **Exemples datés du site** : le Bal des Lumières est au samedi 9 octobre 2027 depuis le 24 décembre 2026. Prochaines
   échéances, à déplacer un peu avant : la page « Bal de rhéto » (24 avril 2027), la page « Gala étudiant » (5 juin 2027), puis
   toutes les autres (9 octobre 2027). Méthode et règle des noms : `apps/web/i18n/exemples.md`.
-- Google Ads : sous 48 heures, les conversions « Organisation créée » (principale) et « Inscription » (secondaire)
-  doivent passer de « Inactive » à l'enregistrement ; dans deux ou trois semaines, rapport « Performances des éléments »
-  de l'annonce (remplacer les titres classés « Faible »). Le titre « 3 mois de Pro offerts », s'il est encore dans
-  l'annonce, est à retirer dès maintenant : le nouveau modèle est en ligne et le Pro n'est plus proposé (par
-  exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni commission », dans la limite de 30 caractères).
+- **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
+  « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
+  commission », dans la limite de 30 caractères) ; sous 48 heures, les conversions « Organisation créée » (principale) et
+  « Inscription » (secondaire) passent de « Inactive » à l'enregistrement ; après deux ou trois semaines, rapport
+  « Performances des éléments », pour remplacer les titres classés « Faible ».
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 
