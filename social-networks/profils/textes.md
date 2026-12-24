@@ -12,9 +12,11 @@
 > 100 % gratuite, sans abonnement ni commission.
 > Conçue en Belgique.
 
-**Lien** : https://evoly.me
+**Lien** : `https://evoly.me/?utm_source=instagram&utm_medium=social&utm_campaign=profil`
 
 ## LinkedIn
+
+**Lien du bouton d’action** (« Visiter le site web ») : `https://evoly.me/?utm_source=linkedin&utm_medium=social&utm_campaign=profil`
 
 **Accroche** (120 signes au plus) :
 

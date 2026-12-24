@@ -76,6 +76,12 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 - Pas de promesse que le produit ne tient pas : Evoly n'envoie pas de notification sur le téléphone ; « toujours à jour »
   ne vaut que pour les billets Wallet ; le remerciement après l'événement s'active et ne va qu'aux contacts d'accord.
 
+**Liens**
+
+- Un lien vers le site dit d'où l'on vient : `utm_source` est le nom du réseau (`linkedin`, `instagram`, `facebook`),
+  `utm_medium=social`, et `utm_campaign` vaut `profil` pour un profil, ou le nom du dossier de la publication. On retrouve
+  ensuite la source dans PostHog (les visites) et dans le back-office, « Acquisition » (les organisations créées).
+
 **Exemples**
 
 - Aucun nom d'organisation réelle : le chercher sur le web avant de l'écrire. Aucun client, avis ou chiffre inventé

@@ -141,5 +141,6 @@ Un lien vers la connexion partagé sur un réseau social mène au site avec `utm
 relevé le 23 décembre 2026, quand 27 des 41 premiers visiteurs, venus de Facebook, arrivaient sur la connexion.
 
 Toujours des paramètres `utm_*` sur les liens partagés (e-mails, réseaux, partenaires), par exemple
-`https://evoly.me/?utm_source=newsletter&utm_medium=email&utm_campaign=rentree-2026` ; Google Ads ajoute lui-même
-`gclid` (balisage automatique, activé par défaut).
+`https://evoly.me/?utm_source=newsletter&utm_medium=email&utm_campaign=rentree-2026`. Ceux des profils Instagram et
+LinkedIn sont dans `social-networks/profils/textes.md` (`utm_campaign=profil`). Google Ads ajoute lui-même `gclid`
+(balisage automatique, activé par défaut).
