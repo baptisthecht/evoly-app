@@ -1,0 +1,16 @@
+# Obtenir le certificat commun sans toucher au Caddy en service : un second Caddy, sans port ouvert, lancé puis arrêté par
+# ops/certificat.sh. Il range le certificat là où l'autre le cherchera. AUTORITE : le bac à sable de Let's Encrypt, à l'essai.
+{
+	email {$ACME_EMAIL}
+	acme_ca {$AUTORITE:https://acme-v02.api.letsencrypt.org/directory}
+	admin off
+	auto_https disable_redirects
+	http_port 8080
+	https_port 8443
+}
+import /etc/caddy/ovh.caddyfile
+
+*.{$SITE_DOMAIN} {
+	import dns-ovh
+	respond 204
+}

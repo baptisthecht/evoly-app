@@ -9,11 +9,16 @@ cd "$(dirname "$0")/.."
 
 # empreinte du Caddyfile avant la mise à jour : il est monté comme un fichier, et le conteneur de Caddy garde l'ancien après un
 # « git pull » qui le remplace (nouvel inode) ; un simple rechargement relirait alors l'ancienne configuration
-caddy_avant=$(sha256sum ops/Caddyfile | cut -d' ' -f1)
+empreinte_caddy() { cat ops/Caddyfile ops/caddy/ovh.caddyfile 2>/dev/null | sha256sum | cut -d' ' -f1; }
+caddy_avant=$(empreinte_caddy)
 git pull --ff-only
 python3 apps/web/build.py >/dev/null
 python3 apps/web/legal.py >/dev/null
 docker compose build app
+# Caddy et son module d'OVH : construits une fois par version, l'étiquette de compose.yaml (deux ou trois minutes) ; reconstruits à
+# chaque fois, ils changeraient d'empreinte et Caddy redémarrerait. Construction ratée : celui qui tourne reste en service
+caddy_pret=oui
+docker image inspect "$(sed -n 's/^ *image: \(evoly-caddy:\)/\1/p' compose.yaml)" >/dev/null 2>&1 || docker compose build caddy >/dev/null 2>&1 || caddy_pret=non
 docker compose run --rm --no-deps -v "$PWD/packages/db/prisma:/app/packages/db/prisma:ro" app sh -c "cd /app/packages/db && npx prisma migrate deploy"
 
 healthy() { [ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}aucun{{end}}' "$1" 2>/dev/null)" = "healthy" ]; }
@@ -45,7 +50,9 @@ else
   docker compose up -d --no-deps --no-recreate pgadmin || echo "pgAdmin ne démarre pas : vérifier PGADMIN_EMAIL et PGADMIN_PASSWORD dans .env"
   # 4. Caddy : recréé si le Caddyfile a changé (le conteneur ne verrait que l'ancien fichier, une ou deux secondes de coupure) ;
   #    sinon recréé seulement si sa configuration Docker a changé, puis rechargé à chaud
-  if [ "$(sha256sum ops/Caddyfile | cut -d' ' -f1)" != "$caddy_avant" ]; then
+  if [ "$caddy_pret" = non ]; then
+    echo "Caddy ne se construit pas : l'ancien reste en service. Détail : docker compose build caddy"
+  elif [ "$(empreinte_caddy)" != "$caddy_avant" ]; then
     # le nouveau Caddyfile est d'abord vérifié : refusé, il mettrait tout le site hors ligne ; l'ancien reste alors en service
     if docker compose run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
       docker compose up -d --no-deps --force-recreate caddy

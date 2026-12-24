@@ -7,6 +7,7 @@ Installation sur un seul serveur, sans outil de déploiement tiers : **Caddy** (
 | `Dockerfile`                                   | image de l'app (monorepo pnpm, construite sans base ni secret réel)                                  |
 | `compose.yaml`                                 | PostgreSQL (jamais exposé), l'app (joignable depuis le serveur seulement), Caddy (ports 80 et 443)   |
 | `ops/Caddyfile`                                | site vitrine sur le domaine principal, tout le reste en certificats à la volée après accord de l'app |
+| `ops/caddy/`, `ops/certificat.sh`              | Caddy avec le module DNS d'OVH ; un seul certificat pour toutes les adresses d'organisateur          |
 | `ops/setup-server.sh`                          | installation du serveur : Docker, mémoire d'échange, pare-feu, mises à jour de sécurité automatiques |
 | `ops/new-env.sh`, `ops/env.production.example` | fichier d'environnement, secrets générés                                                             |
 | `ops/first-start.sh`                           | premier démarrage : migration initiale, contraintes, données de départ                               |
@@ -43,7 +44,38 @@ Tous les enregistrements pointent vers l'adresse IPv4 du serveur (enregistrement
 | `*.evoly.me`       | billetteries des organisations et sous-domaines d'événement   |
 | `domains.evoly.me` | cible des CNAME des domaines personnalisés                    |
 
-Aucun certificat wildcard n'est nécessaire : Caddy obtient chaque certificat à la première visite, uniquement pour un domaine que l'app reconnaît (`/api/domains/allowed`). Un sous-domaine que personne n'utilise donne donc l'erreur du navigateur, pas une page d'Evoly : c'est voulu (RG-UI-03).
+Par défaut, Caddy obtient un certificat par adresse, à sa première visite, uniquement pour un domaine que l'app reconnaît (`/api/domains/allowed`). Un sous-domaine que personne n'utilise donne donc l'erreur du navigateur, pas une page d'Evoly (RG-UI-03). Let's Encrypt en délivre [50 nouveaux par semaine au plus](https://letsencrypt.org/docs/rate-limits/) pour tout `evoly.me` ; le certificat commun lève cette limite.
+
+### Un seul certificat pour toutes les adresses
+
+`ops/certificat.sh` remplace ces certificats par un seul, `*.evoly.me` (RG-DOM-03) : plus de limite, plus d'attente à la
+première visite d'une adresse. Les domaines personnalisés gardent chacun le leur. Il faut un jeton OVH, qui prouve à Let's
+Encrypt que la zone DNS est à nous.
+
+1. Ouvrir [la page des jetons d'OVH, droits déjà remplis](https://auth.eu.ovhcloud.com/api/createToken?GET=/domain/zone/evoly.me/record&POST=/domain/zone/evoly.me/record&GET=/domain/zone/evoly.me/record/*&PUT=/domain/zone/evoly.me/record/*&DELETE=/domain/zone/evoly.me/record/*&GET=/domain/zone/evoly.me/soa&POST=/domain/zone/evoly.me/refresh),
+   avec le compte OVH qui a le domaine : un nom (« Evoly, certificat »), une validité sans limite, et ces droits seulement
+   ([ceux que le module demande](https://github.com/libdns/ovh)) :
+   ```
+   GET    /domain/zone/evoly.me/record
+   POST   /domain/zone/evoly.me/record
+   GET    /domain/zone/evoly.me/record/*
+   PUT    /domain/zone/evoly.me/record/*
+   DELETE /domain/zone/evoly.me/record/*
+   GET    /domain/zone/evoly.me/soa
+   POST   /domain/zone/evoly.me/refresh
+   ```
+   La page affiche ensuite trois clés : la laisser ouverte.
+2. `ops/deploy.sh`, puis `ops/certificat.sh`, qui demande les trois clés et les garde dans `.env` (ce qui est collé ne
+   s'affiche pas). Il essaie d'abord au bac à sable de Let's Encrypt, obtient ensuite le vrai certificat à côté du Caddy en
+   service, et ne bascule qu'à la fin (moins d'une seconde de coupure à l'essai). À la moindre erreur avant la bascule, rien
+   ne change en ligne ; après, il revient de lui-même à un certificat par adresse. Un jeton refusé par OVH est retiré de
+   `.env` : relancer, les clés sont redemandées.
+
+- `ops/certificat.sh etat` dit ce que Caddy présente et jusqu'à quand. La tâche quotidienne `certificates` fait ce contrôle
+  et alerte (section 11) à moins de 10 jours de la fin : Caddy renouvelle bien avant.
+- `ops/certificat.sh retirer` revient à un certificat par adresse.
+- **Sécurité** : ce jeton peut modifier la zone DNS d'`evoly.me`, et elle seule. S'il fuite ou si le serveur est compromis, le
+  supprimer chez OVH (espace client, « Clés API »), puis en créer un autre.
 
 ## 3. Mollie (Connect pour plateformes)
 

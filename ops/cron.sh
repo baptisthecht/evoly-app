@@ -17,6 +17,11 @@ secret="$(grep -E '^CRON_SECRET=' .env | head -1 | cut -d= -f2- | tr -d '"')"
 status=0
 out="$(curl -fsS --max-time 280 --retry 3 --retry-delay 10 --retry-max-time 60 --retry-connrefused -H "Authorization: Bearer ${secret}" "http://127.0.0.1:3000/api/cron/$1" -o /dev/null 2>&1)" || status=$?
 
+# le certificat commun des adresses d'organisateur (ops/certificat.sh) : son renouvellement en panne les toucherait toutes
+if [ "$1" = certificates ] && grep -qE '^CADDY_ADRESSES="?commun' .env; then
+  commun="$(ops/certificat.sh etat 2>&1)" || { status=1; out="$out $commun"; }
+fi
+
 # Surveillance (Healthchecks.io) : les tâches fréquentes ne signalent que leurs succès, un échec isolé est seulement
 # consigné ; l'alerte part si aucun succès n'arrive dans le délai de grâce. Les tâches quotidiennes et mensuelles
 # signalent leur code de sortie : un échec alerte tout de suite.

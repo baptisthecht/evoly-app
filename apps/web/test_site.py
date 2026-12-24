@@ -851,5 +851,19 @@ class Synchronisation(unittest.TestCase):
             self.assertEqual((cible / "b" / "index.html").read_text(), "garde")
 
 
+class Caddy(unittest.TestCase):
+    """Le Caddy de la production (ops/caddy/Dockerfile, compose.yaml), avec le module DNS d'OVH (RG-DOM-03)."""
+
+    def test_les_versions_se_suivent(self):
+        # l'image n'est construite qu'une fois par étiquette : une version changée sans elle laisserait l'ancien Caddy en service
+        depot = ICI.parent.parent
+        recette = (depot / "ops" / "caddy" / "Dockerfile").read_text(encoding="utf-8")
+        version = re.search(r"^FROM caddy:([\d.]+)$", recette, re.M).group(1)
+        module = re.search(r"caddy-dns/ovh@v([\d.]+)", recette).group(1)
+        self.assertIn(f"FROM caddy:{version}-builder AS construction\n", recette)
+        self.assertIn(f"xcaddy build v{version} ", recette)
+        self.assertIn(f"image: evoly-caddy:{version}-ovh{module}\n", (depot / "compose.yaml").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

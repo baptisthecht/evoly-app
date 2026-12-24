@@ -76,11 +76,20 @@ services:
         condition: service_healthy
 
   caddy:
-    image: caddy:2
+    # Caddy et le module DNS d'OVH (ops/caddy/Dockerfile), construits une fois par version, celle de cette étiquette : la changer
+    # avec le Dockerfile, sinon l'ancien Caddy resterait en service (apps/web/test_site.py le vérifie)
+    build: ./ops/caddy
+    image: evoly-caddy:2.11.9-ovh1.1.1
     restart: unless-stopped
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manque dans .env}
       SITE_DOMAIN: ${NEXT_PUBLIC_BASE_DOMAIN}
+      # « commun » : un seul certificat pour toutes les adresses d'organisateur, posé par ops/certificat.sh ; vide : un par adresse
+      CADDY_ADRESSES: ${CADDY_ADRESSES:-}
+      OVH_ENDPOINT: ${OVH_ENDPOINT:-ovh-eu}
+      OVH_APPLICATION_KEY: ${OVH_APPLICATION_KEY:-}
+      OVH_APPLICATION_SECRET: ${OVH_APPLICATION_SECRET:-}
+      OVH_CONSUMER_KEY: ${OVH_CONSUMER_KEY:-}
     ports:
       - "80:80"
       - "443:443"
@@ -89,6 +98,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./ops/caddy/ovh.caddyfile:/etc/caddy/ovh.caddyfile:ro
       - ./apps/web/dist:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config

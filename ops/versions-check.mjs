@@ -2,6 +2,7 @@
 // depuis 14 jours au moins (une version piégée est en général repérée et retirée dans ce délai), classée en mineure (à appliquer)
 // ou majeure (à migrer à part). Les versions candidates (alpha, beta, rc) sont ignorées.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const MIN_AGE_DAYS = 14;
 const now = Date.now();
@@ -45,6 +46,25 @@ for (const [name, info] of Object.entries(outdated)) {
   if (!sameMajor || sameMajor === info.current)
     if (!nextMajor && info.latest !== info.current)
       tooRecent.push(`${name} ${info.latest}`);
+}
+// Caddy et son module d'OVH, versions fixées dans ops/caddy/Dockerfile : le dépôt public de Go dit la dernière et sa date
+const recipe = readFileSync(
+  new URL("caddy/Dockerfile", import.meta.url),
+  "utf8",
+);
+for (const [path, current] of [
+  ["github.com/caddyserver/caddy/v2", /xcaddy build (v[\d.]+)/],
+  ["github.com/caddy-dns/ovh", /caddy-dns\/ovh@(v[\d.]+)/],
+].map(([path, pattern]) => [path, recipe.match(pattern)[1]])) {
+  const res = await fetch(`https://proxy.golang.org/${path}/@latest`);
+  if (!res.ok) continue;
+  const { Version: latest, Time: time } = await res.json();
+  if (latest === current) continue;
+  const oldEnough =
+    (now - new Date(time).getTime()) / 86_400_000 >= MIN_AGE_DAYS;
+  if (oldEnough)
+    safe.push(`${path} ${current} → ${latest} (docs/MAINTENANCE.md)`);
+  else tooRecent.push(`${path} ${latest}`);
 }
 const show = (title, list) =>
   console.log(

@@ -1,0 +1,15 @@
+# La preuve par le DNS d'OVH : jeton limité à la zone du domaine (docs/DEPLOIEMENT.md, « Un seul certificat pour toutes les
+# adresses »). Lu par ops/Caddyfile et par ops/caddy/obtenir.caddyfile, pour que l'essai et la production fassent pareil.
+# {env.…} et non {$…} : Caddy lit les clés au dernier moment, elles ne sont donc pas écrites dans la configuration qu'il garde.
+(dns-ovh) {
+	tls {
+		dns ovh {
+			endpoint {env.OVH_ENDPOINT}
+			application_key {env.OVH_APPLICATION_KEY}
+			application_secret {env.OVH_APPLICATION_SECRET}
+			consumer_key {env.OVH_CONSUMER_KEY}
+		}
+		# le DNS d'OVH peut tarder : cinq minutes au lieu des deux de Caddy (certbot l'attend déjà deux minutes d'office)
+		propagation_timeout 5m
+	}
+}

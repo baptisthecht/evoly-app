@@ -81,10 +81,7 @@ www.{$SITE_DOMAIN} {
 }
 
 # L'app : app., scanner., billetteries des organisations et des événements, domaines personnalisés
-https:// {
-	tls {
-		on_demand
-	}
+(billetteries) {
 	# l'app et le scanner ne sont pas faits pour Google (inscription, connexion, tableau de bord) ; les billetteries publiques restent indexables
 	@private host app.{$SITE_DOMAIN} scanner.{$SITE_DOMAIN}
 	header @private X-Robots-Tag "noindex, nofollow"
@@ -133,6 +130,29 @@ https:// {
 		import app
 	}
 }
+
+# Un certificat par adresse, demandé à sa première visite : les domaines personnalisés, et toutes les autres adresses tant
+# que le certificat commun n'est pas en place
+https:// {
+	tls {
+		on_demand
+	}
+	import billetteries
+}
+
+# RG-DOM-03 : un seul certificat pour toutes les adresses en *.evoly.me, prouvé par le DNS d'OVH. Sans lui, Let's Encrypt en
+# délivre 50 nouveaux par semaine au plus. Mis en place par ops/certificat.sh, qui l'obtient d'abord et n'écrit
+# CADDY_ADRESSES="commun" dans .env qu'ensuite : Caddy ne passe jamais à un certificat qu'il n'a pas.
+(certificat-) {
+}
+(certificat-commun) {
+	*.{$SITE_DOMAIN} {
+		import dns-ovh
+		import billetteries
+	}
+}
+import /etc/caddy/ovh.caddyfile
+import certificat-{$CADDY_ADRESSES}
 
 # Accès local au serveur (tâches planifiées, vérification du déploiement) : publié sur 127.0.0.1:3000 seulement, jamais sur Internet
 http://:3000 {

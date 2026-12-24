@@ -4,7 +4,7 @@ durée de cache), pour vérifier les adresses (tools/redirections.py) avant un d
     python3 -I apps/web/tools/caddy.py [--image caddy:2] [--port 8081] [dossier]   (par défaut apps/web/dist)
     python3 -I apps/web/tools/caddy.py --arreter
 
-Il faut Docker et l'image de Caddy de la production (compose.yaml : caddy:2), déjà sur la machine : l'outil n'en
+Il faut Docker et une image officielle de Caddy (caddy:2), déjà sur la machine : l'outil n'en
 télécharge aucune (une version précise, par exemple caddy:2.11.8, avec --image). Le conteneur s'appelle
 evoly-site-caddy et ne sert que sur 127.0.0.1, en http, sans certificat ; le relais vers l'app (/e/…, /r/…) n'a pas
 d'app derrière lui. Le dossier est monté tel quel : une nouvelle construction se voit tout de suite.
