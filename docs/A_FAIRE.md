@@ -372,7 +372,13 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   charte, du logo final (`UIUX/logos/final`) et de l'éventail de billets de l'image de partage
   (`apps/web/tools/og.mjs`). À voir avec lui : les réseaux, puis les premiers sujets. Utile avant la prospection, dont
   une partie des messages part d'Instagram.
-- Vérification de la marque Google : « J'ai corrigé les problèmes », puis « Demander une nouvelle validation ».
+- **Ancien logo sur la page de connexion de Google** : la marque est validée (la page de Google nomme « Evoly » et montre un
+  logo, vu en ligne le 24 décembre 2026), mais c'est encore le logo d'avant la nouvelle charte. À changer par le porteur
+  dans la console Google Cloud, page [Branding](https://console.developers.google.com/auth/branding), « App logo », avec
+  `UIUX/logos/final/icones/evoly-icone-1024.png` ; puis « Verify Branding » (souvent quelques minutes, deux ou trois jours
+  ouvrés si Google regarde à la main) et « Publish branding » dans les 7 jours
+  ([aide de Google](https://support.google.com/cloud/answer/15549049)). Regarder au passage là où l'ancien logo a pu
+  rester hors du site : application Connect chez Mollie, Google Ads, réseaux sociaux.
 - Supprimer l'import d'essai du Loto dans « Réseaux de vente », « Historique des imports ».
 
 ## Parcours complets encore absents (voir `test.md`)
