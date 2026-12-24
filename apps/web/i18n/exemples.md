@@ -8,6 +8,10 @@ hello@evoly.me, les adresses evoly.me et les noms des sources. Les dates, prix e
 leur format suit la langue (`traduction.nombres()` pour les pages, `EVF` dans `sources/scripts/commun.js` pour les
 scripts).
 
+Aucun organisateur ne porte le nom d'un vrai : le chercher sur le web avant d'en ajouter un, et ne jamais l'associer à la
+ville d'une école ou d'un club qui existe. L'exemple principal, le Bal des Lumières, a lieu le **samedi 9 octobre 2027** : à
+déplacer avant cette date, de 39 ou 52 semaines pour garder les jours, avec les dates qui en dépendent.
+
 ## Événements
 
 | Français                                                | Anglais                | Néerlandais                | Allemand                 | Espagnol                    | Italien                      | Portugais                   |
@@ -37,7 +41,7 @@ scripts).
 | cercle-droit.evoly.me                                      | law-students.evoly.me              | rechtenkring.evoly.me             | fachschaft-jura.evoly.me     | asoc-derecho.evoly.me                                   | circolo-legge.evoly.me                 | nucleo-direito.evoly.me               |
 | Collectif Minuit (initiale M)                              | Midnight Collective (M)            | Middernachtcollectief (M)         | Kollektiv Mitternacht (M)    | Colectivo Medianoche (M)                                | Collettivo Mezzanotte (M)              | Coletivo Meia-Noite (M)               |
 | Les Amis du Jazz (initiale J)                              | Friends of Jazz (F)                | Jazzvrienden (J)                  | Jazzfreunde (J)              | Amigos del Jazz (J)                                     | Amici del Jazz (J)                     | Amigos do Jazz (J)                    |
-| Cercle polytechnique (initiale P)                          | Engineering Society (E)            | Ingenieurskring (I)               | Fachschaft Technik (T)       | Club Politécnico (P)                                    | Circolo Politecnico (P)                | Núcleo de Engenharia (E)              |
+| Comité du gala (initiale G)                                | Ball Committee (B)                 | Galacomité (G)                    | Ballkomitee (B)              | Comité de la gala (G)                                   | Comitato del gala (G)                  | Comissão da gala (G)                  |
 | Tennis Club du Lac (initiale T)                            | Riverside Tennis Club (R)          | Tennisclub De Vijver (T)          | Tennisclub am See (T)        | Club de Tenis del Lago (T)                              | Tennis Club del Lago (T)               | Clube de Ténis do Lago (T)            |
 | Comité des fêtes (initiale C)                              | Social Committee (S)               | Feestcomité (F)                   | Heimatverein (H)             | Comisión de Fiestas (C)                                 | Comitato Feste (C)                     | Comissão de Festas (C)                |
 | Les Nuits du Parc, asbl (initiale N)                       | Park Nights CLG (P)                | Parknachten vzw (P)               | Parknächte e.V. (P)          | Noches del Parque (N)                                   | Notti al Parco APS (N)                 | Noites do Parque (N)                  |
@@ -53,7 +57,7 @@ scripts).
 | Dinant (la ville de l'exemple principal)          | Westport      | Lier        | Ulm          | Ronda            | Orvieto          | Tomar           |
 | Salle des fêtes (la salle de l'exemple principal) | Assembly Hall | Feestzaal   | Festsaal     | Salón de Fiestas | Sala delle Feste | Salão de Festas |
 | Bruxelles                                         | Dublin        | Brussel     | Berlin       | Madrid           | Milano           | Lisboa          |
-| Mons                                              | Limerick      | Hasselt     | Aachen       | Valencia         | Torino           | Porto           |
+| Spa (la ville du Gala des Ingénieurs)             | Kinsale       | Knokke      | Goslar       | Sitges           | Stresa           | Sintra          |
 | Genval                                            | Athlone       | Mechelen    | Konstanz     | Banyoles         | Como             | Óbidos          |
 | Lille                                             | Cork          | Maastricht  | Wien         | Sevilla          | Lugano           | Braga           |
 | Liège                                             | Kilkenny      | Brugge      | Leipzig      | Granada          | Firenze          | Aveiro          |

@@ -180,8 +180,7 @@ window.copie = (sel) => document.querySelector(sel).cloneNode(true).outerHTML;
 // un objet du site, agrandi (z) et penché en relief comme sur l'accueil
 window.relief = (html, z = 2, rx = 5, ry = -12, rz = 1.5) =>
   `<div class="relief" style="transform:rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)"><div style="zoom:${z};transform-style:preserve-3d">${html}</div></div>`;
-window.telPage = () =>
-  copie(".it-phone .ip").replaceAll("9 janvier 2027", "9 octobre 2027");
+window.telPage = () => copie(".it-phone .ip");
 window.telScan = () =>
   `<div class="c2" style="display:contents">${copie(".c2-phone .ip")}</div>`;
 window.carte = (n) => {

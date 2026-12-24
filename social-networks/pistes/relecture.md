@@ -3,7 +3,7 @@
 Faite avant de montrer les pistes au porteur ; le dessin a changé depuis. Les noms d'alors : `t1` pour l'éventail, `t2` pour
 le compte à rebours, `t3` pour le gros plan, `t4` pour l'anneau, `bl` pour les bannières. Tous les constats sont corrigés, sauf
 les fonds aux couleurs d'événement du compte à rebours (constat 5), le parti de cette piste. Le nom du vrai cercle et la date
-du 9 janvier restent à changer sur le site lui-même (`docs/A_FAIRE.md`).
+du 9 janvier, relevés ici, sont changés aussi sur le site le même jour (`docs/DECISIONS.md`).
 
 Relecteur neuf : 24 publications, 4 bannières, 4 aperçus et `textes.md`, comparés à la charte, aux décisions, au CDC et au site. Tailles, écarts et couleurs sont mesurés dans les PNG. « Au téléphone » : écran de 390 px de large (image × 0,361 ; bannière × 0,258). « Grille » : recadrage 3:4, vignette de 130 px. « Charte » : `UIUX/charte-graphique.html`. « Le site » : evoly.me et `apps/web/sources`.
 

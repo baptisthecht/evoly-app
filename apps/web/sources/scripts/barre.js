@@ -54,7 +54,7 @@
   /* L'exemple de la case Date, en gris tant qu'aucune date n'est choisie (comme sur l'accueil) */
   /* La date d'exemple : celle de l'événement du téléphone de la page (data-ex, AAAA-MM-JJ), sinon le Bal des Lumières */
   const EX = (() => {
-    const [a, m, j] = (barres[0].dataset.ex || "2027-01-09").split("-").map(Number);
+    const [a, m, j] = (barres[0].dataset.ex || "2027-10-09").split("-").map(Number);
     return new Date(a, m - 1, j, 12);
   })();
 
@@ -283,7 +283,8 @@
   const ouvrirDp = (btn) => {
     dpBtn = btn;
     const v = F[0].date.value;
-    foc = v ? lire(v) : new Date(2027, 0, 9, 12);
+    /* sans date choisie, le mois en cours : la date d'exemple est trop loin pour servir de départ */
+    foc = v ? lire(v) : new Date(auj);
     if (foc < auj) foc = new Date(auj);
     if (foc > dernier) foc = new Date(dernier);
     vue = new Date(foc.getFullYear(), foc.getMonth(), 1, 12);

@@ -851,8 +851,8 @@
       "letter": "D",
       "org": "Club de Derecho",
       "event": "Gala de las Luces",
-      "month": "ene",
-      "date": "Sáb, 9 ene, 20:00",
+      "month": "oct",
+      "date": "Sáb, 9 oct, 20:00",
       "venue": "Ronda",
       "price": "General · 22,00 €",
       "holder": "Lucía Vega"
@@ -878,12 +878,12 @@
       "holder": "Mateo Gil"
     },
     "gala": {
-      "letter": "P",
-      "org": "Club Politécnico",
+      "letter": "G",
+      "org": "Comité de la gala",
       "event": "Gala de Ingenieros",
-      "month": "feb",
-      "date": "Sáb, 13 feb",
-      "venue": "Valencia",
+      "month": "nov",
+      "date": "Sáb, 13 nov",
+      "venue": "Sitges",
       "price": "Gala · 45,00 €",
       "holder": "Inés Ruiz"
     },
@@ -891,8 +891,8 @@
       "letter": "T",
       "org": "Club de Tenis",
       "event": "Cena del club",
-      "month": "feb",
-      "date": "Sáb, 6 feb, 19:00",
+      "month": "nov",
+      "date": "Sáb, 6 nov, 19:00",
       "venue": "Banyoles",
       "price": "Adulto · 25,00 €",
       "holder": "Emma Díaz"

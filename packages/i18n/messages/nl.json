@@ -851,8 +851,8 @@
       "letter": "R",
       "org": "Rechtenkring",
       "event": "Bal van het Licht",
-      "month": "jan.",
-      "date": "Za 9 jan., 20 uur",
+      "month": "okt.",
+      "date": "Za 9 okt., 20 uur",
       "venue": "Lier",
       "price": "Normaal · € 22",
       "holder": "Lotte Claes"
@@ -878,12 +878,12 @@
       "holder": "Noah Maes"
     },
     "gala": {
-      "letter": "I",
-      "org": "Ingenieurskring",
+      "letter": "G",
+      "org": "Galacomité",
       "event": "Galabal",
-      "month": "feb.",
-      "date": "Za 13 feb., 19 uur",
-      "venue": "Hasselt",
+      "month": "nov.",
+      "date": "Za 13 nov., 19 uur",
+      "venue": "Knokke",
       "price": "Gala · € 45",
       "holder": "Ines Aerts"
     },
@@ -891,8 +891,8 @@
       "letter": "T",
       "org": "Tennisclub De Vijver",
       "event": "Clubsouper",
-      "month": "feb.",
-      "date": "Za 6 feb., 19 uur",
+      "month": "nov.",
+      "date": "Za 6 nov., 19 uur",
       "venue": "Mechelen",
       "price": "Normaal · € 25",
       "holder": "Emma Baert"

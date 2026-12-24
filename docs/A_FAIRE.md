@@ -4,12 +4,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 
 ## Production
 
-- **Exemples du site, avant le 9 janvier 2027** (trouvés par la relecture des images des réseaux, le 24 décembre 2026) :
-  - l'événement d'exemple, le Bal des Lumières du samedi 9 janvier 2027, sera passé le 10 : le déplacer au samedi 9 octobre
-    2027 (le mois seul change) sur les pages des sept langues, la barre de création, `/start`, la connexion et l'image de
-    partage, avec les dates qui en dépendent (prévente, rappels, jours restants) ;
-  - « Cercle polytechnique », sur le billet du Gala des Ingénieurs (accueil, connexion, image de partage), est un vrai cercle
-    de l'ULB, dans le public visé : le remplacer par « Comité du gala », et vérifier les noms des six autres langues.
+- **Exemples datés du site** : le Bal des Lumières est au samedi 9 octobre 2027 depuis le 24 décembre 2026. Prochaines
+  échéances, à déplacer un peu avant : la page « Bal de rhéto » (24 avril 2027), la page « Gala étudiant » (5 juin 2027), puis
+  toutes les autres (9 octobre 2027). Méthode et règle des noms : `apps/web/i18n/exemples.md`.
 - Google Ads : sous 48 heures, les conversions « Organisation créée » (principale) et « Inscription » (secondaire)
   doivent passer de « Inactive » à l'enregistrement ; dans deux ou trois semaines, rapport « Performances des éléments »
   de l'annonce (remplacer les titres classés « Faible »). Le titre « 3 mois de Pro offerts », s'il est encore dans

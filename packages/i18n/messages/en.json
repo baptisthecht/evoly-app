@@ -188,8 +188,8 @@
       "letter": "L",
       "org": "Law Students’ Society",
       "event": "Lantern Ball",
-      "month": "Jan",
-      "date": "Sat 9 Jan, 8 pm",
+      "month": "Oct",
+      "date": "Sat 9 Oct, 8 pm",
       "venue": "Westport",
       "price": "Regular · €22.00",
       "holder": "Ciara Hayes"
@@ -215,12 +215,12 @@
       "holder": "Noah Quinn"
     },
     "gala": {
-      "letter": "E",
-      "org": "Engineering Society",
+      "letter": "B",
+      "org": "Ball Committee",
       "event": "Engineers’ Ball",
-      "month": "Feb",
-      "date": "Sat 13 Feb, 7 pm",
-      "venue": "Limerick",
+      "month": "Nov",
+      "date": "Sat 13 Nov, 7 pm",
+      "venue": "Kinsale",
       "price": "Gala · €45.00",
       "holder": "Grace Lynch"
     },
@@ -228,8 +228,8 @@
       "letter": "R",
       "org": "Riverside Tennis Club",
       "event": "Club Dinner",
-      "month": "Feb",
-      "date": "Sat 6 Feb, 7 pm",
+      "month": "Nov",
+      "date": "Sat 6 Nov, 7 pm",
       "venue": "Athlone",
       "price": "Adult · €25.00",
       "holder": "Emma Kelly"

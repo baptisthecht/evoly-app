@@ -405,7 +405,8 @@
   const ouvrirDp = (btn) => {
     fermerCp(false);
     dpBtn = btn;
-    foc = A.date.value ? lire(A.date.value) : dt("");
+    /* sans date choisie, le mois en cours : la date d'exemple est trop loin pour servir de départ */
+    foc = A.date.value ? lire(A.date.value) : new Date(auj);
     if (foc < auj) foc = new Date(auj);
     if (foc > dernier) foc = new Date(dernier);
     vue = new Date(foc.getFullYear(), foc.getMonth(), 1, 12);

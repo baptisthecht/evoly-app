@@ -74,7 +74,7 @@ La création rapide, hors du plan du site, se compare avec ce que la barre lui e
 
 ```
 node apps/web/tools/pixels.mjs <dossier UIUX> http://localhost:8081 <sortie> start --largeurs 1440,375 \
-  --requete "evenement=Bal%20des%20Lumi%C3%A8res&date=2027-01-09&prix=12&couleur=%231e6bff"
+  --requete "evenement=Bal%20des%20Lumi%C3%A8res&date=2027-10-09&prix=12&couleur=%231e6bff"
 ```
 
 ## Les langues

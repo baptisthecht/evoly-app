@@ -851,8 +851,8 @@
       "letter": "F",
       "org": "Fachschaft Jura",
       "event": "Lichterball",
-      "month": "Jan.",
-      "date": "Sa., 9. Jan., 20 Uhr",
+      "month": "Okt.",
+      "date": "Sa., 9. Okt., 20 Uhr",
       "venue": "Ulm",
       "price": "Normal · 22,00 €",
       "holder": "Lea Becker"
@@ -878,12 +878,12 @@
       "holder": "Noah Braun"
     },
     "gala": {
-      "letter": "T",
-      "org": "Fachschaft Technik",
+      "letter": "B",
+      "org": "Ballkomitee",
       "event": "Galaball",
-      "month": "Feb.",
-      "date": "Sa., 13. Feb.",
-      "venue": "Aachen",
+      "month": "Nov.",
+      "date": "Sa., 13. Nov.",
+      "venue": "Goslar",
       "price": "Gala · 45,00 €",
       "holder": "Mia Koch"
     },
@@ -891,8 +891,8 @@
       "letter": "T",
       "org": "Tennisclub am See",
       "event": "Vereinsessen",
-      "month": "Feb.",
-      "date": "Sa., 6. Feb.",
+      "month": "Nov.",
+      "date": "Sa., 6. Nov.",
       "venue": "Konstanz",
       "price": "Normal · 25,00 €",
       "holder": "Emma Klein"

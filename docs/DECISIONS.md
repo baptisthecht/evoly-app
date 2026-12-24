@@ -3,6 +3,22 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 24 décembre 2026 : les exemples du site, un vrai nom et une date bientôt passée
+
+Trouvés par la relecture des images des réseaux, corrigés le jour même à la demande du porteur, dans les sept langues.
+
+- **Le Bal des Lumières passe du samedi 9 janvier au samedi 9 octobre 2027** : 39 semaines, donc les mêmes jours de la semaine.
+  Tout ce qui en dépend suit : prévente jusqu'au 31 août, ouverture des ventes le lundi 2 août, « Complet vers le 2 octobre »,
+  toujours 24 jours avant les portes, les autres billets de l'éventail, le souper du cercle et celui de l'école en novembre.
+- **Le calendrier s'ouvre sur le mois en cours** quand aucune date n'est choisie, comme sur `/start/`. Il s'ouvrait sur la date
+  d'exemple, ce qui obligerait maintenant à remonter de dix mois.
+- **« Cercle polytechnique » devient « Comité du gala »** : c'est le nom d'un vrai cercle de l'ULB, sur le billet du Gala des
+  Ingénieurs, situé en plus dans la ville d'une vraie faculté. Même défaut dans les six autres langues : un comité sans nom
+  propre partout, et des villes sans école d'ingénieurs (Spa, Kinsale, Knokke, Goslar, Sitges, Stresa, Sintra).
+- **Écart avec les maquettes** : les valeurs des billets sont resserrées d'un centième de cadratin, sur le site et à la
+  connexion, pour que la date tienne en entier en allemand (« Sa., 9. Okt., 20 Uhr » dépassait de 2 px).
+- Les images de partage (site et application) sont refaites avec ces billets.
+
 ## 24 décembre 2026 : les images des réseaux sociaux
 
 Les comptes Instagram et LinkedIn d'Evoly montraient encore l'ancien logo et l'ancien modèle (« commission plafonnée »,

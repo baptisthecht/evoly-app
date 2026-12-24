@@ -244,6 +244,7 @@
   overflow: hidden;
   font-size: 0.9375rem;
   font-weight: 500;
+  letter-spacing: -0.01em; /* comme sur le site : « Sa., 9. Okt., 20 Uhr » tient en entier */
   white-space: nowrap;
   text-overflow: ellipsis;
 }

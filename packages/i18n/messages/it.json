@@ -851,8 +851,8 @@
       "letter": "D",
       "org": "Circolo di Diritto",
       "event": "Ballo delle Luci",
-      "month": "gen",
-      "date": "Sab 9 gen, 20:00",
+      "month": "ott",
+      "date": "Sab 9 ott, 20:00",
       "venue": "Orvieto",
       "price": "Intero · 22,00 €",
       "holder": "Giulia Rossi"
@@ -878,12 +878,12 @@
       "holder": "Luca Gallo"
     },
     "gala": {
-      "letter": "P",
-      "org": "Circolo Politecnico",
+      "letter": "G",
+      "org": "Comitato del gala",
       "event": "Gala degli Ingegneri",
-      "month": "feb",
-      "date": "Sab 13 feb, 19:00",
-      "venue": "Torino",
+      "month": "nov",
+      "date": "Sab 13 nov, 19:00",
+      "venue": "Stresa",
       "price": "Gala · 45,00 €",
       "holder": "Sofia Ricci"
     },
@@ -891,8 +891,8 @@
       "letter": "T",
       "org": "Tennis Club del Lago",
       "event": "Cena del club",
-      "month": "feb",
-      "date": "Sab 6 feb, 19:00",
+      "month": "nov",
+      "date": "Sab 6 nov, 19:00",
       "venue": "Como",
       "price": "Adulto · 25,00 €",
       "holder": "Emma Greco"

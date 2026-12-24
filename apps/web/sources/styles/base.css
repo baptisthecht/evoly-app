@@ -5095,6 +5095,7 @@ legend {
   overflow: hidden;
   font-size: 0.9375rem;
   font-weight: 500;
+  letter-spacing: -0.01em; /* « Sa., 9. Okt., 20 Uhr » tient en entier, sans points de suspension */
   white-space: nowrap;
   text-overflow: ellipsis;
 }

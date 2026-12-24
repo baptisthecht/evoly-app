@@ -283,8 +283,8 @@
       "start"
     ]
   },
-  "bebf64d436": {
-    "fr": "Cercle des étudiants en droit · <span data-o=\"dateCourte\">9 janvier 2027</span>",
+  "7578f39275": {
+    "fr": "Cercle des étudiants en droit · <span data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -316,8 +316,8 @@
       "start"
     ]
   },
-  "ca8203577b": {
-    "fr": "<span data-o=\"dateLong\">Samedi 9 janvier 2027</span>, 20&nbsp;h",
+  "569e236e14": {
+    "fr": "<span data-o=\"dateLong\">Samedi 9 octobre 2027</span>, 20&nbsp;h",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -601,8 +601,8 @@
       "start"
     ]
   },
-  "d8cb16f77c": {
-    "fr": "janv.",
+  "d70389c74e": {
+    "fr": "oct.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -651,8 +651,8 @@
       "start"
     ]
   },
-  "5b3fa46140": {
-    "fr": "Sam. 9 janv., 20&nbsp;h",
+  "e5a32533a3": {
+    "fr": "Sam. 9 oct., 20&nbsp;h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -869,8 +869,8 @@
       "start"
     ]
   },
-  "ef8080e328": {
-    "fr": "9 janvier 2027",
+  "7cd41aa758": {
+    "fr": "9 octobre 2027",
     "genre": "phrase",
     "ou": "span.hx-date-v.is-ph",
     "pages": [
@@ -941,8 +941,8 @@
       "accueil"
     ]
   },
-  "152ad79874": {
-    "fr": "<span data-o=\"pDate\">Samedi 9 janvier 2027</span>, <span data-o=\"pPrix\">billet à 22&nbsp;€</span>",
+  "1d60c5801d": {
+    "fr": "<span data-o=\"pDate\">Samedi 9 octobre 2027</span>, <span data-o=\"pPrix\">billet à 22&nbsp;€</span>",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -1352,8 +1352,8 @@
       "marque"
     ]
   },
-  "93ccd87b45": {
-    "fr": "Cercle des étudiants en droit · 9 janvier 2027",
+  "5292b57250": {
+    "fr": "Cercle des étudiants en droit · 9 octobre 2027",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -1376,8 +1376,8 @@
       "aide"
     ]
   },
-  "a624e12f08": {
-    "fr": "Samedi 9 janvier 2027, 20 h",
+  "bce760763f": {
+    "fr": "Samedi 9 octobre 2027, 20 h",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -1577,8 +1577,8 @@
       "marque"
     ]
   },
-  "1da2d0f2fb": {
-    "fr": "Sam. 9 janv., 20 h",
+  "802235a77b": {
+    "fr": "Sam. 9 oct., 20 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -1798,8 +1798,8 @@
       "accueil"
     ]
   },
-  "499ab5f61f": {
-    "fr": "Aperçu de l’espace organisateur pour le Bal des Lumières : en vente, en avance sur le rythme, complet prévu vers le 2 janvier ; 312 billets vendus sur 450 ; 6 244 euros encaissés ; 148 commandes ; 27 billets vendus aujourd’hui, le meilleur jour des deux dernières semaines.",
+  "e59b9cc80e": {
+    "fr": "Aperçu de l’espace organisateur pour le Bal des Lumières : en vente, en avance sur le rythme, complet prévu vers le 2 octobre ; 312 billets vendus sur 450 ; 6 244 euros encaissés ; 148 commandes ; 27 billets vendus aujourd’hui, le meilleur jour des deux dernières semaines.",
     "genre": "attribut",
     "ou": "aria-label de div.i1-move",
     "pages": [
@@ -1975,8 +1975,8 @@
       "accueil"
     ]
   },
-  "66c9ab74dd": {
-    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
+  "b58e145cea": {
+    "fr": "Samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -2062,8 +2062,8 @@
       "accueil"
     ]
   },
-  "ac05c351fc": {
-    "fr": "Complet vers le 2 janvier",
+  "2948ae3fdd": {
+    "fr": "Complet vers le 2 octobre",
     "genre": "phrase",
     "ou": "p.h-block",
     "pages": [
@@ -2136,24 +2136,24 @@
       "accueil"
     ]
   },
-  "fbe09d0279": {
-    "fr": "3 déc.",
+  "e8916950ab": {
+    "fr": "2 sept.",
     "genre": "phrase",
     "ou": "text",
     "pages": [
       "accueil"
     ]
   },
-  "26200297dd": {
-    "fr": "7 déc.",
+  "44103f78a3": {
+    "fr": "6 sept.",
     "genre": "phrase",
     "ou": "text",
     "pages": [
       "accueil"
     ]
   },
-  "7af1782af2": {
-    "fr": "11 déc.",
+  "aee54b9774": {
+    "fr": "10 sept.",
     "genre": "phrase",
     "ou": "text",
     "pages": [
@@ -2168,8 +2168,8 @@
       "accueil"
     ]
   },
-  "da6b1f9fb0": {
-    "fr": "10 déc.",
+  "8aea1915c7": {
+    "fr": "9 sept.",
     "genre": "phrase",
     "ou": "text",
     "pages": [
@@ -2499,8 +2499,8 @@
       "accueil"
     ]
   },
-  "5f9e7dee05": {
-    "fr": "9 janv., 20 h",
+  "a370b80be1": {
+    "fr": "9 oct., 20 h",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -3062,8 +3062,8 @@
       "accueil"
     ]
   },
-  "6a24ce4084": {
-    "fr": "Ven. 15 janv., 23 h",
+  "628caa12f4": {
+    "fr": "Ven. 15 oct., 23 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3127,8 +3127,8 @@
       "accueil"
     ]
   },
-  "7287991cef": {
-    "fr": "févr.",
+  "a28a131c6c": {
+    "fr": "nov.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -3136,8 +3136,8 @@
       "associations"
     ]
   },
-  "ef2f0eab83": {
-    "fr": "Sam. 27 févr., 20 h",
+  "3b1470fd48": {
+    "fr": "Sam. 27 nov., 20 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3168,8 +3168,8 @@
       "accueil"
     ]
   },
-  "4dd75a282f": {
-    "fr": "P",
+  "f7266d26d3": {
+    "fr": "G",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3177,8 +3177,8 @@
     ],
     "sens": "span.pz-org"
   },
-  "1787fbbf75": {
-    "fr": "Cercle polytechnique",
+  "fca93f4804": {
+    "fr": "Comité du gala",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -3193,21 +3193,22 @@
       "accueil"
     ]
   },
-  "074d26dc9e": {
-    "fr": "Sam. 13 févr., 19 h",
+  "94ae93fc02": {
+    "fr": "Sam. 13 nov., 19 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "336a4695ac": {
-    "fr": "Mons",
+  "97869aa309": {
+    "fr": "Spa",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
-    ]
+    ],
+    "sens": "b"
   },
   "20f30d2568": {
     "fr": "Gala · 45,00 €",
@@ -3259,8 +3260,8 @@
       "accueil"
     ]
   },
-  "02ac0f467a": {
-    "fr": "Sam. 6 févr., 19 h",
+  "70344ce6a4": {
+    "fr": "Sam. 6 nov., 19 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -7742,8 +7743,8 @@
       "aide"
     ]
   },
-  "cbb1502e45": {
-    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 janvier 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "3c179d2b21": {
+    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -7759,8 +7760,8 @@
       "guide"
     ]
   },
-  "e5722000c9": {
-    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">9 janvier 2027</span>",
+  "290b8009d2": {
+    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -7810,8 +7811,8 @@
       "guide"
     ]
   },
-  "d857b5aa77": {
-    "fr": "Samedi 9 janvier 2027",
+  "fe2c6d6863": {
+    "fr": "Samedi 9 octobre 2027",
     "genre": "phrase",
     "ou": "span.gd-fv",
     "pages": [
@@ -8394,8 +8395,8 @@
       "fonctionnalites"
     ]
   },
-  "d85889c425": {
-    "fr": "jusqu’au 30 nov. · 120 sur 120",
+  "b2f5d8aedd": {
+    "fr": "jusqu’au 31 août · 120 sur 120",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -8411,8 +8412,8 @@
       "ouverture"
     ]
   },
-  "dc3c9765a3": {
-    "fr": "jusqu’au 8 janv. · 172 sur 280",
+  "2bfe824f31": {
+    "fr": "jusqu’au 8 oct. · 172 sur 280",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -8427,8 +8428,8 @@
       "fonctionnalites"
     ]
   },
-  "bff41454d7": {
-    "fr": "le 9 janv.",
+  "ffe343cf8d": {
+    "fr": "le 9 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -8444,8 +8445,8 @@
       "ouverture"
     ]
   },
-  "f30bc17602": {
-    "fr": "25,00 € à partir du 9 janvier",
+  "c58e6300fb": {
+    "fr": "25,00 € à partir du 9 octobre",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -8485,8 +8486,8 @@
       "fonctionnalites"
     ]
   },
-  "25476bb2fd": {
-    "fr": "jusqu’au 8 janv.",
+  "97da117128": {
+    "fr": "jusqu’au 8 oct.",
     "genre": "phrase",
     "ou": "dd",
     "pages": [
@@ -8762,8 +8763,8 @@
       "site"
     ]
   },
-  "31d6165d73": {
-    "fr": "Le Bal des Lumières revient le 9 janvier.",
+  "ffa187e9f9": {
+    "fr": "Le Bal des Lumières revient le 9 octobre.",
     "genre": "phrase",
     "ou": "p.d1-site-h",
     "pages": [
@@ -9183,8 +9184,8 @@
       "fonctionnalites"
     ]
   },
-  "3e100620dc": {
-    "fr": "Combien ai-je encaissé en décembre ?",
+  "1ac32ca276": {
+    "fr": "Combien ai-je encaissé en septembre ?",
     "genre": "phrase",
     "ou": "button.j1-chip",
     "pages": [
@@ -9223,16 +9224,16 @@
       "fonctionnalites"
     ]
   },
-  "debd379ed1": {
-    "fr": "<b>128 billets</b> du 10 au 16 décembre, le double de la semaine précédente.",
+  "7368384f22": {
+    "fr": "<b>128 billets</b> du 9 au 15 septembre, le double de la semaine précédente.",
     "genre": "phrase",
     "ou": "p.j1-t",
     "pages": [
       "fonctionnalites"
     ]
   },
-  "d0795a1708": {
-    "fr": "10 au 16 déc.",
+  "dd144b60a7": {
+    "fr": "9 au 15 sept.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -9327,16 +9328,16 @@
       "fonctionnalites"
     ]
   },
-  "a609baa504": {
-    "fr": "La prévente est épuisée depuis le 30 novembre.",
+  "4bd4ec24e6": {
+    "fr": "La prévente est épuisée depuis le 31 août.",
     "genre": "phrase",
     "ou": "p.j1-t",
     "pages": [
       "fonctionnalites"
     ]
   },
-  "5c118c432f": {
-    "fr": "<b>4 084 €</b> depuis le 1<sup>er</sup> décembre, sur 6 244 € encaissés en tout.",
+  "521d6dcb54": {
+    "fr": "<b>4 084 €</b> depuis le 1<sup>er</sup> septembre, sur 6 244 € encaissés en tout.",
     "genre": "phrase",
     "ou": "p.j1-t",
     "pages": [
@@ -9400,8 +9401,8 @@
       "fonctionnalites"
     ]
   },
-  "93df235a0a": {
-    "fr": "Dès l’ajout, jusqu’au 9 janv.",
+  "ae6f978cf4": {
+    "fr": "Dès l’ajout, jusqu’au 9 oct.",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -9456,8 +9457,8 @@
       "fonctionnalites"
     ]
   },
-  "2f825e7beb": {
-    "fr": "Sam. 27 mars, 21 h",
+  "fe49034978": {
+    "fr": "Sam. 25 mars, 21 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -9811,16 +9812,16 @@
       "associations"
     ]
   },
-  "eb753c8a15": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 janv., 20 h, Dinant ; Souper du cercle, Ven. 26 févr., 19 h, Dinant ; TD de printemps, Jeu. 18 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "8c0e7e121c": {
+    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 oct., 20 h, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
       "associations"
     ]
   },
-  "6ac2594ef2": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Dinant ; Souper du cercle, Ven. 26 févr., 19 h, Dinant ; TD de printemps, Jeu. 18 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "248c561ac0": {
+    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
@@ -9843,8 +9844,8 @@
       "associations"
     ]
   },
-  "1dba3a94fd": {
-    "fr": "<span data-ev=\"c\">Sam. 9 janv., 20 h</span> · Dinant",
+  "8e4321e82f": {
+    "fr": "<span data-ev=\"c\">Sam. 9 oct., 20 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9860,8 +9861,8 @@
       "prix-dynamiques"
     ]
   },
-  "f9bc479257": {
-    "fr": "<span>Ven. 26 févr., 19 h</span> · Dinant",
+  "7cd3a3a66b": {
+    "fr": "<span>Ven. 26 nov., 19 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9876,8 +9877,8 @@
       "associations"
     ]
   },
-  "caa4b80be0": {
-    "fr": "<span>Jeu. 18 mars, 22 h</span> · Dinant",
+  "2515895579": {
+    "fr": "<span>Jeu. 16 mars, 22 h</span> · Dinant",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9888,14 +9889,6 @@
     "fr": "Événements passés",
     "genre": "phrase",
     "ou": "p.h-block.pg-ag-h",
-    "pages": [
-      "associations"
-    ]
-  },
-  "d70389c74e": {
-    "fr": "oct.",
-    "genre": "phrase",
-    "ou": "span",
     "pages": [
       "associations"
     ]
@@ -10409,24 +10402,24 @@
       "ouverture"
     ]
   },
-  "d3b95d6b5e": {
-    "fr": "Exemple de page de vente avant l’ouverture : Bal des Lumières, Samedi 9 janvier 2027, 20 h. Ouverture des ventes le lundi 2 novembre 2026, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, 22,00 €.",
+  "c77c0869c6": {
+    "fr": "Exemple de page de vente avant l’ouverture : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, 22,00 €.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
       "ouverture"
     ]
   },
-  "cab29dc1eb": {
-    "fr": "Exemple de page de vente avant l’ouverture : {n}, {d}. Ouverture des ventes le lundi 2 novembre 2026, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, {p}.",
+  "8e85a41729": {
+    "fr": "Exemple de page de vente avant l’ouverture : {n}, {d}. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, {p}.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.sx-fade",
     "pages": [
       "ouverture"
     ]
   },
-  "25920814c3": {
-    "fr": "Ouverture des ventes le lundi 2 novembre 2026, 12 h",
+  "280c5a8267": {
+    "fr": "Ouverture des ventes le lundi 2 août 2027, 12 h",
     "genre": "phrase",
     "ou": "p.f1-cd-t",
     "pages": [
@@ -10658,8 +10651,8 @@
       "ouverture"
     ]
   },
-  "a08d8042f8": {
-    "fr": "Ouverture le 2 novembre à 12 h",
+  "fe44872c4f": {
+    "fr": "Ouverture le 2 août à 12 h",
     "genre": "phrase",
     "ou": "p.f1-gl.t-k",
     "pages": [
@@ -10762,8 +10755,8 @@
       "ouverture"
     ]
   },
-  "39f9b23b31": {
-    "fr": "Exemple de réglages des ventes du Bal des Lumières : ouverture le 2 novembre 2026 à 12 h, fermeture le 9 janvier 2027 à 20 h, jauge totale de 450 places, visibilité publique, et une prévente de 120 billets en vente du 2 au 30 novembre, à 18 €.",
+  "745d63e9f4": {
+    "fr": "Exemple de réglages des ventes du Bal des Lumières : ouverture le 2 août 2027 à 12 h, fermeture le 9 octobre 2027 à 20 h, jauge totale de 450 places, visibilité publique, et une prévente de 120 billets en vente du 2 au 31 août, à 18 €.",
     "genre": "attribut",
     "ou": "aria-label de div.f1-panel.sx-fade.sx-panel",
     "pages": [
@@ -10794,8 +10787,8 @@
       "ouverture"
     ]
   },
-  "ba3a9c4d67": {
-    "fr": "2 nov. 2026, 12:00",
+  "401bf4da0b": {
+    "fr": "2 août 2027, 12:00",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -10810,8 +10803,8 @@
       "ouverture"
     ]
   },
-  "f5ada0de3d": {
-    "fr": "9 janv. 2027, 20:00",
+  "d6d25aa6b7": {
+    "fr": "9 oct. 2027, 20:00",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -10866,8 +10859,8 @@
       "ouverture"
     ]
   },
-  "bcf55db84b": {
-    "fr": "Du 2 au 30 nov. · 120 billets",
+  "6311362cf0": {
+    "fr": "Du 2 au 31 août · 120 billets",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -11226,8 +11219,8 @@
       "prix-dynamiques"
     ]
   },
-  "fe4b72b0f6": {
-    "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 février 2027, 19 h, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 février ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
+  "0eeea48308": {
+    "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 novembre 2027, 19 h, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 novembre ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -11242,16 +11235,16 @@
       "prix-dynamiques"
     ]
   },
-  "f53c6d26e9": {
-    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">26 février 2027</span>",
+  "5916b51498": {
+    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">26 novembre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "33bb3c5a76": {
-    "fr": "Vendredi 26 février 2027, 19 h",
+  "b8ca8518f9": {
+    "fr": "Vendredi 26 novembre 2027, 19 h",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -11266,8 +11259,8 @@
       "prix-dynamiques"
     ]
   },
-  "7e3cc6c360": {
-    "fr": "Passe à 30,00 € le <span data-ev=\"l\">26 février</span>",
+  "93a210a3b5": {
+    "fr": "Passe à 30,00 € le <span data-ev=\"l\">26 novembre</span>",
     "genre": "phrase",
     "ou": "span.f1-next",
     "pages": [
@@ -11282,8 +11275,8 @@
       "prix-dynamiques"
     ]
   },
-  "e2b8c4e95f": {
-    "fr": "26 février 2027",
+  "12b2a79be3": {
+    "fr": "26 novembre 2027",
     "genre": "phrase",
     "ou": "span.hx-date-v.is-ph",
     "pages": [
@@ -11354,64 +11347,64 @@
       "prix-dynamiques"
     ]
   },
-  "263c9773ee": {
-    "fr": "Le 20 novembre : l’entrée est à 18,00 €, au palier Prévente, et la page annonce le passage à 22,00 € le 1er décembre.",
+  "a9210df9e7": {
+    "fr": "Le 20 août : l’entrée est à 18,00 €, au palier Prévente, et la page annonce le passage à 22,00 € le 1er septembre.",
     "genre": "attribut",
     "ou": "data-f1-dit de button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "25d2426843": {
-    "fr": "Le 20 novembre",
+  "264475046d": {
+    "fr": "Le 20 août",
     "genre": "phrase",
     "ou": "button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "3b317a48cb": {
-    "fr": "Le 15 décembre : l’entrée est à 22,00 €, au palier Normal, et la page annonce le passage à 25,00 € le 9 janvier.",
+  "59c3572cdb": {
+    "fr": "Le 15 septembre : l’entrée est à 22,00 €, au palier Normal, et la page annonce le passage à 25,00 € le 9 octobre.",
     "genre": "attribut",
     "ou": "data-f1-dit de button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "d8ac2670a2": {
-    "fr": "Le 15 décembre",
+  "e4ee7d8809": {
+    "fr": "Le 15 septembre",
     "genre": "phrase",
     "ou": "button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "f6d88bde7d": {
-    "fr": "Le 9 janvier : l’entrée est à 25,00 €, au palier Jour J.",
+  "f59058f92f": {
+    "fr": "Le 9 octobre : l’entrée est à 25,00 €, au palier Jour J.",
     "genre": "attribut",
     "ou": "data-f1-dit de button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "cec2ab11b8": {
-    "fr": "Le 9 janvier",
+  "a71f8ce644": {
+    "fr": "Le 9 octobre",
     "genre": "phrase",
     "ou": "button.btn.btn-md.btn-secondary.c2-b.f1-b",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "38fd10b02b": {
-    "fr": "Passe à 22,00 € le 1er décembre",
+  "f4472b2bd3": {
+    "fr": "Passe à 22,00 € le 1er septembre",
     "genre": "phrase",
     "ou": "span.f1-next",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "b43e2fddda": {
-    "fr": "Passe à 25,00 € le 9 janvier",
+  "19b228a544": {
+    "fr": "Passe à 25,00 € le 9 octobre",
     "genre": "phrase",
     "ou": "span.f1-next",
     "pages": [
@@ -11426,24 +11419,24 @@
       "prix-dynamiques"
     ]
   },
-  "4997312f65": {
-    "fr": "64 sur 120 · jusqu’au 30 nov.",
+  "cd548deb11": {
+    "fr": "64 sur 120 · jusqu’au 31 août",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "bc4ad38778": {
-    "fr": "du 1er déc. au 8 janv.",
+  "21456f2e31": {
+    "fr": "du 1er sept. au 8 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "ec0e15028e": {
-    "fr": "le 9 janv.",
+  "75e9655696": {
+    "fr": "le 9 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -11458,8 +11451,8 @@
       "prix-dynamiques"
     ]
   },
-  "c1228188fd": {
-    "fr": "172 vendus · jusqu’au 8 janv.",
+  "caa42bcd37": {
+    "fr": "172 vendus · jusqu’au 8 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -11546,8 +11539,8 @@
       "prix-dynamiques"
     ]
   },
-  "dc1ba1099c": {
-    "fr": "Exemple de paliers du tarif Entrée, au prix de base de 22 € : Prévente à 18 € jusqu’au 30 novembre, limitée aux 120 premiers billets ; Normal à 22 € du 1er décembre au 8 janvier ; Jour J à 25 € le 9 janvier.",
+  "f71b3cd16e": {
+    "fr": "Exemple de paliers du tarif Entrée, au prix de base de 22 € : Prévente à 18 € jusqu’au 31 août, limitée aux 120 premiers billets ; Normal à 22 € du 1er septembre au 8 octobre ; Jour J à 25 € le 9 octobre.",
     "genre": "attribut",
     "ou": "aria-label de div.f1-panel.sx-fade.sx-panel",
     "pages": [
@@ -11602,8 +11595,8 @@
       "prix-dynamiques"
     ]
   },
-  "befaa6f536": {
-    "fr": "30 nov. 2026",
+  "c805bbe6e4": {
+    "fr": "31 août 2027",
     "genre": "phrase",
     "ou": "span.f1-in",
     "pages": [
@@ -11618,16 +11611,16 @@
       "prix-dynamiques"
     ]
   },
-  "d41f440fd3": {
-    "fr": "Du 1er déc. au 8 janv.",
+  "7966d5f9df": {
+    "fr": "Du 1er sept. au 8 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "9747a61024": {
-    "fr": "Le 9 janv.",
+  "96fe03b52d": {
+    "fr": "Le 9 oct.",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -11922,8 +11915,8 @@
       "prix-dynamiques"
     ]
   },
-  "abc54eb610": {
-    "fr": "Exemple de code promo ETUDIANT15, moins 15 %, valable sur le tarif Entrée jusqu’au 8 janvier, utilisé 38 fois sur 50 ; en prévente, l’entrée passe de 18 € à 15,30 €.",
+  "4c6137be10": {
+    "fr": "Exemple de code promo ETUDIANT15, moins 15 %, valable sur le tarif Entrée jusqu’au 8 octobre, utilisé 38 fois sur 50 ; en prévente, l’entrée passe de 18 € à 15,30 €.",
     "genre": "attribut",
     "ou": "aria-label de div.f1-panel.sx-fade.sx-panel",
     "pages": [
@@ -11946,8 +11939,8 @@
       "prix-dynamiques"
     ]
   },
-  "275614d907": {
-    "fr": "8 janv.",
+  "e983be8cf2": {
+    "fr": "8 oct.",
     "genre": "phrase",
     "ou": "dd",
     "pages": [
@@ -12002,8 +11995,8 @@
       "prix-dynamiques"
     ]
   },
-  "fe892432f5": {
-    "fr": "Oui. Sous le prix, la page de vente annonce le prochain palier et sa date, par exemple « Passe à 25,00 € le 9 janvier ».",
+  "db6ba1f0c4": {
+    "fr": "Oui. Sous le prix, la page de vente annonce le prochain palier et sa date, par exemple « Passe à 25,00 € le 9 octobre ».",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -12130,8 +12123,8 @@
       "marque"
     ]
   },
-  "f102260dac": {
-    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : Bal des Lumières, Cercle des étudiants en droit, 9 janvier 2027. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
+  "3d8085f776": {
+    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : Bal des Lumières, Cercle des étudiants en droit, 9 octobre 2027. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -12990,8 +12983,8 @@
       "plan-de-salle"
     ]
   },
-  "3813257567": {
-    "fr": "Exemple de choix des places : Bal des Lumières, Samedi 9 janvier 2027, 20 h. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
+  "72214d62d5": {
+    "fr": "Exemple de choix des places : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -13014,8 +13007,8 @@
       "plan-de-salle"
     ]
   },
-  "39db5a0a65": {
-    "fr": "<span data-ev=\"n\">Bal des Lumières</span> · <span data-ev=\"d\">Samedi 9 janvier 2027, 20 h</span>",
+  "de7b5af40b": {
+    "fr": "<span data-ev=\"n\">Bal des Lumières</span> · <span data-ev=\"d\">Samedi 9 octobre 2027, 20 h</span>",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -13244,8 +13237,8 @@
       "plan-de-salle"
     ]
   },
-  "573b7aecc7": {
-    "fr": "Bal des Lumières · samedi 9 janvier, 20 h",
+  "2fee54a1b6": {
+    "fr": "Bal des Lumières · samedi 9 octobre, 20 h",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -13260,8 +13253,8 @@
       "plan-de-salle"
     ]
   },
-  "41b0e57a96": {
-    "fr": "Bal des Lumières · samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
+  "8a4cf6ff84": {
+    "fr": "Bal des Lumières · samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -14926,8 +14919,8 @@
       "site"
     ]
   },
-  "5a52b36671": {
-    "fr": "Le Bal des Lumières revient le 9 janvier.",
+  "bfa35e01dd": {
+    "fr": "Le Bal des Lumières revient le 9 octobre.",
     "genre": "phrase",
     "ou": "p.d1-site-h",
     "pages": [
@@ -14942,8 +14935,8 @@
       "site"
     ]
   },
-  "0762e8dd29": {
-    "fr": "Samedi 9 janvier 2027, 20 h · Salle des fêtes, Dinant",
+  "be75909809": {
+    "fr": "Samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -15619,8 +15612,8 @@
       "billetweb"
     ]
   },
-  "87c802db78": {
-    "fr": "Exemple de page de vente sur Evoly : Bal des Lumières, Cercle des étudiants en droit, samedi 9 janvier 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "5da726dde4": {
+    "fr": "Exemple de page de vente sur Evoly : Bal des Lumières, Cercle des étudiants en droit, samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -18585,8 +18578,8 @@
       "start"
     ]
   },
-  "c8e39e7c80": {
-    "fr": "Sam. 9 janv., 20&nbsp;h",
+  "471035316a": {
+    "fr": "Sam. 9 oct., 20&nbsp;h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -19058,16 +19051,16 @@
       "start"
     ]
   },
-  "6e6c6d0aec": {
-    "fr": "<span data-o=\"org\">Votre organisation</span> · <span data-o=\"dateCourte\">9 janvier 2027</span>",
+  "57e886140b": {
+    "fr": "<span data-o=\"org\">Votre organisation</span> · <span data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
       "start"
     ]
   },
-  "fa73cd4eaf": {
-    "fr": "Samedi 9 janvier 2027",
+  "49e3d90e49": {
+    "fr": "Samedi 9 octobre 2027",
     "genre": "phrase",
     "ou": "span",
     "pages": [

@@ -851,8 +851,8 @@
       "letter": "D",
       "org": "Núcleo de Direito",
       "event": "Baile das Luzes",
-      "month": "jan.",
-      "date": "Sáb., 9 jan., 20h",
+      "month": "out.",
+      "date": "Sáb., 9 out., 20h",
       "venue": "Tomar",
       "price": "Normal · 22,00 €",
       "holder": "Ana Silva"
@@ -878,12 +878,12 @@
       "holder": "Duarte Reis"
     },
     "gala": {
-      "letter": "E",
-      "org": "Engenharia",
+      "letter": "G",
+      "org": "Comissão da gala",
       "event": "Gala de Engenharia",
-      "month": "fev.",
-      "date": "Sáb., 13 fev., 19h",
-      "venue": "Porto",
+      "month": "nov.",
+      "date": "Sáb., 13 nov., 19h",
+      "venue": "Sintra",
       "price": "Gala · 45,00 €",
       "holder": "Inês Alves"
     },
@@ -891,8 +891,8 @@
       "letter": "T",
       "org": "Clube de Ténis",
       "event": "Jantar do clube",
-      "month": "fev.",
-      "date": "Sáb., 6 fev., 19h",
+      "month": "nov.",
+      "date": "Sáb., 6 nov., 19h",
       "venue": "Óbidos",
       "price": "Adulto · 25,00 €",
       "holder": "Rita Sousa"

@@ -188,8 +188,8 @@
       "letter": "D",
       "org": "Cercle de droit",
       "event": "Bal des Lumières",
-      "month": "janv.",
-      "date": "Sam. 9 janv., 20 h",
+      "month": "oct.",
+      "date": "Sam. 9 oct., 20 h",
       "venue": "Dinant",
       "price": "Normal · 22,00 €",
       "holder": "Léa Martin"
@@ -215,12 +215,12 @@
       "holder": "Noah Maes"
     },
     "gala": {
-      "letter": "P",
-      "org": "Cercle polytechnique",
+      "letter": "G",
+      "org": "Comité du gala",
       "event": "Gala des Ingénieurs",
-      "month": "févr.",
-      "date": "Sam. 13 févr.",
-      "venue": "Mons",
+      "month": "nov.",
+      "date": "Sam. 13 nov.",
+      "venue": "Spa",
       "price": "Gala · 45,00 €",
       "holder": "Inès Blin"
     },
@@ -228,8 +228,8 @@
       "letter": "T",
       "org": "Tennis Club du Lac",
       "event": "Souper du club",
-      "month": "févr.",
-      "date": "Sam. 6 févr., 19 h",
+      "month": "nov.",
+      "date": "Sam. 6 nov., 19 h",
       "venue": "Genval",
       "price": "Adulte · 25,00 €",
       "holder": "Emma Colin"
