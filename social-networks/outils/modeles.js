@@ -79,6 +79,6 @@ window.banniere =
 
 /** L'anneau de la bannière, plus petit, avec ses billets. */
 window.anneauDeBanniere = (billets) => {
-  const a = { d: 900, x: 1230, y: 430 };
+  const a = { d: 720, x: 1300, y: 350 };
   return symbole(a) + dansLaFente(billets, 0, a);
 };

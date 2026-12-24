@@ -229,6 +229,10 @@ function relire(nom) {
           `${nom} : le titre passe sur ${lignes} lignes, il est trop long (longueurs dans le README)`,
         );
     }
+    if (image.classList.contains("banniere") && r.left - R.left < 490)
+      avis.push(
+        `${nom} : le texte commence à ${Math.round(r.left - R.left)} px ; au téléphone, le logo de LinkedIn couvre jusqu'à 470 px`,
+      );
     const cotes = Math.min(r.left - R.left, R.right - r.right);
     const hautBas = Math.min(r.top - R.top, R.bottom - r.bottom);
     if (cotes < 60 || hautBas < 40)

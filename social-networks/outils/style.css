@@ -307,7 +307,8 @@
 .anneau.plein .symbole-geant {
   fill: #fff;
 }
-/* La bannière LinkedIn : 1512 x 256 ; le logo de la page couvre le bas à gauche, jusqu'à 341 px au téléphone */
+/* La bannière LinkedIn : 1512 x 256. Au téléphone, le logo de la page et son bord blanc couvrent le bas à gauche : jusqu'à
+   420 px sur un iPhone de 402 points de large (mesuré), 470 px sur un téléphone de 360 points. Le texte commence à 500 px. */
 .banniere {
   position: relative;
   width: 1512px;
@@ -322,7 +323,7 @@
 }
 .banniere h1 {
   position: absolute;
-  left: 396px;
+  left: 500px;
   top: 62px;
   margin: 0;
   font: 400 62px/1.06 "Stack Sans Headline";
@@ -348,7 +349,7 @@
 }
 .banniere.en-bandes {
   display: grid;
-  grid-template-columns: 1fr 138px 118px 118px 196px;
+  grid-template-columns: 1fr 126px 106px 106px 178px;
 }
 .banniere.en-bandes h1 {
   color: #fff;
@@ -358,7 +359,7 @@
   align-items: flex-start;
   justify-content: center;
   margin: 0;
-  padding: 98px 0 0;
+  padding: 105px 0 0;
   background: var(--c);
   color: var(--c-ink);
 }
@@ -366,7 +367,7 @@
   padding: 0;
 }
 .banniere.en-bandes b {
-  font: 600 62px/0.8 "Stack Sans Notch";
+  font: 600 56px/0.8 "Stack Sans Notch";
   letter-spacing: -0.055em;
   white-space: nowrap;
 }

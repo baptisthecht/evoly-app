@@ -51,12 +51,12 @@ Une même série garde une seule piste. Sur LinkedIn, où chaque publication est
 
 ## Formats
 
-| Usage                        | Taille      | À savoir                                                                                                |
-| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| Publication                  | 1080 × 1350 | Le profil Instagram la recadre en 3:4 : 34 px coupés de chaque côté, donc 88 px de marge à gauche       |
-| Story                        | 1080 × 1920 | 250 px libres en haut et en bas (interface d'Instagram)                                                 |
-| Photo de profil              | 1024 × 1024 | Ronde sur Instagram, carrée sur LinkedIn                                                                |
-| Bannière de la page LinkedIn | 1512 × 256  | Le logo couvre le bas à gauche, jusqu'à 341 px au téléphone : le texte commence à 396 px. Moins de 3 Mo |
+| Usage                        | Taille      | À savoir                                                                                              |
+| ---------------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| Publication                  | 1080 × 1350 | Le profil Instagram la recadre en 3:4 : 34 px coupés de chaque côté, donc 88 px de marge à gauche     |
+| Story                        | 1080 × 1920 | 250 px libres en haut et en bas (interface d'Instagram)                                               |
+| Photo de profil              | 1024 × 1024 | Ronde sur Instagram, carrée sur LinkedIn                                                              |
+| Bannière de la page LinkedIn | 1512 × 256  | Le logo cache le bas à gauche jusqu'à 470 px au téléphone : le texte commence à 500 px. Moins de 3 Mo |
 
 Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309),
 [Buffer](https://buffer.com/resources/instagram-image-size/),
@@ -83,7 +83,8 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 - Un lien vers le site dit d'où l'on vient : `utm_source` est le nom du réseau (`linkedin`, `instagram`, `facebook`),
   `utm_medium=social`, et `utm_campaign` vaut `profil` pour un profil, ou le nom du dossier de la publication. On retrouve
   ensuite la source dans PostHog (les visites) et dans le back-office, « Acquisition » (les organisations créées).
-- Un bouton d'action mène à la création (`https://evoly.me/start/`), le lien d'un profil à l'accueil.
+- Un bouton d'action et le lien d'un profil mènent à la création (`https://evoly.me/start/`), jamais à l'accueil. Quand le
+  réseau demande un titre pour le lien : « Créer ma billetterie ».
 
 **Exemples**
 

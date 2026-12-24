@@ -73,9 +73,9 @@ window.SCENES = {
     ouvert
       .map(([k, i]) =>
         pose(
-          billet(EV[k], 0.8),
-          1246 + i * 116,
-          40 + i * i * 7,
+          billet(EV[k], 0.7),
+          1296 + i * 100,
+          47 + i * i * 6,
           i * 8,
           9 - Math.abs(i),
         ),

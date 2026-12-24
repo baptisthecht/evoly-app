@@ -12,7 +12,9 @@
 > 100 % gratuite, sans abonnement ni commission.
 > Vendez vos billets dès ce soir.
 
-**Lien** : `https://evoly.me/?utm_source=instagram&utm_medium=social&utm_campaign=profil`
+**Lien**, qui mène droit à la création d’un événement : `https://evoly.me/start/?utm_source=instagram&utm_medium=social&utm_campaign=profil`
+
+**Titre du lien** : Créer ma billetterie
 
 ## LinkedIn
 
@@ -22,7 +24,7 @@
 
 > Billetterie en ligne, 100 % gratuite : sans abonnement ni commission. Lancez la vôtre en 2 minutes.
 
-**À propos** (2 000 signes au plus) :
+**À propos** (champ « Description », 2 000 signes au plus) :
 
 > Evoly est une billetterie en ligne pour les organisateurs d’événements : cercles étudiants, associations, clubs, salles,
 > organisateurs de soirées et de concerts.

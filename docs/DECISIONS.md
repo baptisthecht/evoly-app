@@ -40,10 +40,13 @@ créations là sont des bons exemples ». Les publications seront fréquentes : 
 - **Les textes des profils** : « 100 % gratuite : sans abonnement ni commission », sa formule, dans l'accroche de LinkedIn et la
   bio d'Instagram, comme en haut de l'accueil. Ils finissent par une phrase qui fait agir (« Lancez la vôtre en 2 minutes. »,
   « Vendez vos billets dès ce soir. ») à la place de « Conçue en Belgique », « pas utile ». L'« À propos » de LinkedIn dit
-  « gratuit pour l'organisateur », suivi une fois de la note sur les frais de service. Le bouton d'action de LinkedIn mène à la
-  création (`/start/`), jamais à l'accueil.
-- **Pas vérifié** : le rendu dans les applications Instagram et LinkedIn, et la place exacte du logo sur la bannière au
-  téléphone.
+  « gratuit pour l'organisateur », suivi une fois de la note sur les frais de service. Le bouton d'action de LinkedIn et le lien
+  d'Instagram (titre « Créer ma billetterie ») mènent à la création (`/start/`), jamais à l'accueil.
+- **La bannière LinkedIn au téléphone** : sur la capture du porteur (iPhone de 402 points de large, 24 décembre 2026), le logo
+  et son bord blanc la couvrent jusqu'à 420 px, et non 341 : le « e » de « en 2 minutes » était caché. Le texte des quatre
+  bannières commence maintenant à 500 px, assez aussi pour un téléphone de 360 points (470 px), et l'outil prévient quand un
+  texte commence avant.
+- **Pas vérifié** : le rendu dans l'application Instagram, et la nouvelle bannière dans LinkedIn.
 
 ## 23 décembre 2026 : les finitions de la nouvelle charte
 
