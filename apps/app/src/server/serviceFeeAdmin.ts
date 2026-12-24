@@ -155,6 +155,59 @@ export async function serviceFeeVatQuarter(quarter: string) {
   return { quarter, ...range, rows: serviceFeeVatReport(orders) };
 }
 
+/**
+ * RG-FEE-42 : ce qu'Evoly doit encore à chaque organisation, par devise, avec la date du plus ancien remboursement. Une
+ * vente en cours de paiement n'a encore rien rendu.
+ */
+export async function feesOwedToOrganizations() {
+  const by = ["organizationId", "currency"] as const;
+  const [owed, returned] = await Promise.all([
+    db.order.groupBy({
+      by: [...by],
+      where: { feeOwedMinor: { gt: 0 } },
+      _sum: { feeOwedMinor: true },
+      _min: { createdAt: true },
+    }),
+    db.order.groupBy({
+      by: [...by],
+      where: {
+        feeReturnedMinor: { gt: 0 },
+        OR: [
+          { status: { in: [...COUNTED] } },
+          { feeOwedMinor: { gt: 0 } }, // rendue en entier : sa dette compte ce qu'elle rendait
+        ],
+      },
+      _sum: { feeReturnedMinor: true },
+    }),
+  ]);
+  const back = new Map(
+    returned.map((r) => [
+      `${r.organizationId} ${r.currency}`,
+      r._sum.feeReturnedMinor ?? 0,
+    ]),
+  );
+  const names = new Map(
+    (
+      await db.organization.findMany({
+        where: { id: { in: owed.map((o) => o.organizationId) } },
+        select: { id: true, name: true },
+      })
+    ).map((o) => [o.id, o.name]),
+  );
+  return owed
+    .map((o) => ({
+      organizationId: o.organizationId,
+      name: names.get(o.organizationId) ?? "",
+      currency: o.currency,
+      owedMinor:
+        (o._sum.feeOwedMinor ?? 0) -
+        (back.get(`${o.organizationId} ${o.currency}`) ?? 0),
+      since: o._min.createdAt!,
+    }))
+    .filter((o) => o.owedMinor > 0)
+    .sort((a, b) => a.since.getTime() - b.since.getTime());
+}
+
 const amount = (minor: number) => (minor / 100).toFixed(2).replace(".", ",");
 const cell = (v: string | number | null) => {
   const s = csvSafe(v);

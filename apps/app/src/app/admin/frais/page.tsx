@@ -6,12 +6,14 @@ import { buttonClass } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { requireStaff } from "@/server/platform";
 import {
+  feesOwedToOrganizations,
   quarterOf,
   serviceFeeGrid,
   serviceFeeVatQuarter,
 } from "@/server/serviceFeeAdmin";
 import { saveServiceFeeGridAction } from "./actions";
 import { AdminShell } from "../AdminShell";
+import { day } from "../mots";
 import {
   Notice,
   adminLink,
@@ -37,8 +39,9 @@ function previousQuarter(q: string): string {
 }
 
 /**
- * Section 9.24 : grille des frais de service payés par les acheteurs (RG-FEE-04) et déclaration de TVA de ces frais par
- * trimestre et par pays d'événement (RG-FEE-34). Réservé aux administrateurs.
+ * Section 9.24 : grille des frais de service payés par les acheteurs (RG-FEE-04), déclaration de TVA de ces frais par
+ * trimestre et par pays d'événement (RG-FEE-34), et frais à rendre aux organisateurs (RG-FEE-42). Réservé aux
+ * administrateurs.
  */
 export default async function ServiceFeesPage({
   searchParams,
@@ -54,9 +57,10 @@ export default async function ServiceFeesPage({
   const quarter = quarters.includes(sp.trimestre ?? "")
     ? sp.trimestre!
     : current;
-  const [grid, report] = await Promise.all([
+  const [grid, report, owed] = await Promise.all([
     serviceFeeGrid(),
     serviceFeeVatQuarter(quarter),
+    feesOwedToOrganizations(),
   ]);
   return (
     <AdminShell staff={st} current="frais">
@@ -254,6 +258,67 @@ export default async function ServiceFeesPage({
             frais de service ne sont pas remboursés : la dernière colonne donne
             la part qui porte sur des billets remboursés, déjà comprise dans le
             total.
+          </p>
+        </section>
+
+        <section className="grid gap-3" aria-labelledby="a-rendre">
+          <h2 id="a-rendre" className={blockTitle}>
+            À rendre aux organisateurs
+          </h2>
+          {owed.length === 0 ? (
+            <p className="text-sm text-ink-soft">Rien à rendre.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className={tableClass}>
+                <caption className="sr-only">
+                  Frais de service à rendre, par organisation
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className={`${thClass} ps-0 text-left`}>
+                      Organisation
+                    </th>
+                    <th scope="col" className={`${thClass} text-left`}>
+                      Depuis
+                    </th>
+                    <th scope="col" className={`${thClass} pe-0 text-right`}>
+                      Reste à rendre
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {owed.map((o) => (
+                    <tr key={`${o.organizationId}|${o.currency}`}>
+                      <th
+                        scope="row"
+                        className={`${tdClass} ps-0 text-left font-medium`}
+                      >
+                        <Link
+                          href={`/admin/organisations/${o.organizationId}`}
+                          className={adminLink}
+                        >
+                          {o.name}
+                        </Link>
+                      </th>
+                      <td className={`${tdClass} whitespace-nowrap`}>
+                        {day(o.since)}
+                      </td>
+                      <td
+                        className={`${tdClass} pe-0 text-right tabular-nums whitespace-nowrap`}
+                      >
+                        {formatMoney(o.owedMinor, o.currency, "fr")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="max-w-prose text-sm text-ink-soft">
+            Quand un paiement est remboursé automatiquement en entier (arrivé
+            trop tard, carte bloquée, réservation annulée), Mollie reprend aussi
+            les frais de service à l’organisateur. Evoly les lui rend sur ses
+            ventes suivantes, sans rien changer pour l’acheteur.
           </p>
         </section>
       </div>

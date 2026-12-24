@@ -206,8 +206,9 @@ Formule unique depuis le 13 décembre 2026 : plus d'abonnement Pro, d'essai ni d
 
 ### 3.7 Remboursements et frais de service
 
-- **RG-FEE-40** : un remboursement rend le prix du billet, jamais les frais de service, y compris quand l'événement est annulé. Les frais bancaires de la vente d'origine ne sont pas rendus à l'organisateur. Seule exception : le remboursement automatique d'un paiement arrivé trop tard (RG-BUY-02), où aucun billet n'a été remis, rend tout ce qui a été payé, frais de service compris.
+- **RG-FEE-40** : un remboursement rend le prix du billet, jamais les frais de service, y compris quand l'événement est annulé. Les frais bancaires de la vente d'origine ne sont pas rendus à l'organisateur. Seule exception : le remboursement automatique d'un paiement qui n'a donné aucun billet (arrivé trop tard, RG-BUY-02 ; carte bloquée, RG-BLK-02 ; réservation annulée pendant le paiement) rend tout ce qui a été payé, frais de service compris (RG-FEE-42).
 - **RG-FEE-41** : c'est écrit dans les conditions de vente, rappelé à l'acheteur avant le paiement (RG-FEE-22) et à l'organisateur au moment de rembourser.
+- **RG-FEE-42** : un paiement remboursé automatiquement en entier (RG-FEE-40) ne coûte pas les frais de service à l'organisateur. Mollie lui reprend tout et ne rend jamais les frais d'application : Evoly note ce qu'elle a reçu et le lui rend sur ses ventes suivantes, en frais d'application plus bas, sans rien changer pour l'acheteur ni pour la TVA des frais. Le reste à rendre, par organisation, est affiché dans l'administration (section 9.24).
 
 ### 3.8 Revente
 
@@ -1234,6 +1235,7 @@ Billet valide : retour automatique au scan après 1,5 seconde. Les autres résul
 - Tableau de bord : volume de ventes, frais de service payés par les acheteurs (TVA comprise), organisations actives et celles dont le compte Mollie est relié, taux de litiges et de remboursements.
 - Frais de service (`/admin/frais`, ADMIN) : grille réglable sans redéploiement (taux commun, part fixe et plafond par devise, dans les bornes de `SERVICE_FEE_LIMITS`), appliquée aux offres Free et Pro et journalisée ; l'offre Partenaire reste sans frais et s'attribue depuis la fiche d'une organisation (RG-FEE-04).
 - TVA des frais de service par trimestre et par pays d'événement, avec export CSV (`/admin/frais/export?trimestre=2026-T4`, RG-FEE-34).
+- Frais à rendre aux organisateurs après un remboursement automatique en entier : par organisation, la date du plus ancien et le reste à rendre (RG-FEE-42).
 - Signaux de risque : nouvelle organisation avec un événement à prix élevé, taux de litiges anormal, nombreux remboursements.
 - RG-ADM-01 : accès complet à la base (pgAdmin, `app.<domaine>/pgadmin`) réservé aux administrateurs de la plateforme : Caddy vérifie d'abord auprès de l'app la session administrateur et la double authentification, puis vient la connexion pgAdmin ; pgAdmin n'est jamais exposé directement.
 - RG-ADM-02 : le back-office n'écrase jamais un abonnement payé par Mollie en cours : attribuer une offre exige d'en demander explicitement la résiliation (Evoly cesse alors de prélever) ; prolonger l'essai d'un abonné Mollie recule d'autant son prochain prélèvement, sans arrêter l'abonnement ; une erreur s'affiche en clair sur la fiche, jamais la page d'erreur.

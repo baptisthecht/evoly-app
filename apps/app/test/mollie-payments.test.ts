@@ -16,7 +16,7 @@ const { db } = await import("@/lib/db");
 const { cancelReservation, reserveOrder, reservationByToken, submitBuyer } =
   await import("@/server/checkout");
 const { saveMollieAuthorization } = await import("@/server/mollieAccounts");
-const { paymentAccountFor, syncPaymentFromMollie } =
+const { paymentAccountFor, refundMollieInFull, syncPaymentFromMollie } =
   await import("@/server/molliePayments");
 const { eventPublicationBlockers } = await import("@/server/events");
 const { POST: webhook } = await import("@/app/api/webhooks/mollie/route");
@@ -465,6 +465,7 @@ describe("paiement des billets par Mollie : validation", () => {
       refundedMinor: 3000, // le prix des billets : jamais plus que totalMinor
       serviceFeeMinor: 188,
       cardFingerprint: "fp_bloquee",
+      feeOwedMinor: 188, // à rendre à l'organisateur (RG-FEE-42)
     });
     expect(await db.ticket.count({ where: { orderId: r.orderId } })).toBe(0);
     expect(
@@ -506,7 +507,11 @@ describe("paiement des billets par Mollie : validation", () => {
     });
     expect(
       await db.order.findUniqueOrThrow({ where: { id: r.orderId } }),
-    ).toMatchObject({ status: "REFUNDED", refundedMinor: 3000 });
+    ).toMatchObject({
+      status: "REFUNDED",
+      refundedMinor: 3000,
+      feeOwedMinor: 188, // à rendre à l'organisateur (RG-FEE-42)
+    });
   });
 
   it("réservation annulée pendant le paiement chez Mollie, puis payée : remboursée en entier une seule fois, aucun billet, aucune place prise", async () => {
@@ -563,6 +568,7 @@ describe("paiement des billets par Mollie : validation", () => {
       serviceFeeMinor: 188,
       refundedMinor: 3000,
       paymentMethodType: "creditcard",
+      feeOwedMinor: 188, // à rendre à l'organisateur (RG-FEE-42)
     });
     expect(await db.ticket.count({ where: { orderId: r.orderId } })).toBe(0);
     expect(
@@ -576,5 +582,215 @@ describe("paiement des billets par Mollie : validation", () => {
     expect(
       await db.order.findUniqueOrThrow({ where: { id: r.orderId } }),
     ).toMatchObject({ status: "REFUNDED", refundedMinor: 3000 });
+  });
+});
+
+describe("paiement remboursé en entier : l'organisateur retrouve les frais de service sur ses ventes suivantes (RG-FEE-42)", () => {
+  type Setup = Awaited<ReturnType<typeof setup>>;
+  const order = (id: string) => db.order.findUniqueOrThrow({ where: { id } });
+  /** Frais d'application transmis à Mollie à la création d'un paiement, « 0 » s'il n'y en a pas. */
+  const sentFee = (create: { body: string }) =>
+    (
+      JSON.parse(create.body) as {
+        applicationFee?: { amount: { value: string } };
+      }
+    ).applicationFee?.amount.value ?? "0";
+
+  /** Une vente payée trop tard, toutes les places parties : Evoly rend tout à l'acheteur. */
+  async function lateSale(s: Setup) {
+    const { r, paymentId, create } = await reserveAndStart(s);
+    await db.order.update({
+      where: { id: r.orderId },
+      data: { status: "EXPIRED" },
+    });
+    // ses deux places libérées, les autres réservations gardées : un autre fichier de test libère celles de toute la base
+    const { quantityHeld } = await db.ticketType.update({
+      where: { id: s.ticketTypeId },
+      data: { quantityHeld: { decrement: 2 } },
+    });
+    await db.ticketType.update({
+      where: { id: s.ticketTypeId },
+      data: { quantitySold: 100 - quantityHeld },
+    });
+    mollie(
+      {
+        method: "GET",
+        path: `/v2/payments/${paymentId}`,
+        body: paid(paymentId),
+      },
+      {
+        method: "POST",
+        path: `/v2/payments/${paymentId}/refunds`,
+        status: 201,
+        body: { id: `re_${rid()}`, status: "pending" },
+      },
+    );
+    await syncPaymentFromMollie(r.orderId);
+    vi.unstubAllGlobals();
+    calls.length = 0;
+    // des places reviennent en vente pour la suite du test
+    await db.ticketType.update({
+      where: { id: s.ticketTypeId },
+      data: { quantitySold: 0 },
+    });
+    return { id: r.orderId, create };
+  }
+
+  it("la vente suivante rend les frais, l'acheteur paie la même chose ; puis tout redevient normal", async () => {
+    const s = await setup();
+    const late = await lateSale(s);
+    expect(await order(late.id)).toMatchObject({
+      status: "REFUNDED",
+      feeOwedMinor: 188,
+      feeReturnedMinor: 0,
+    });
+    const next = await reserveAndStart(s);
+    expect(JSON.parse(next.create.body)).toMatchObject({
+      amount: { currency: "EUR", value: "31.88" },
+    });
+    expect(sentFee(next.create)).toBe("0"); // l'organisateur touche 1,88 € de plus
+    expect(await order(next.r.orderId)).toMatchObject({
+      serviceFeeMinor: 188, // vendus à l'acheteur, TVA comprise : rien ne change
+      feeReturnedMinor: 188,
+      feeOwedMinor: 0,
+    });
+    expect(sentFee((await reserveAndStart(s)).create)).toBe("1.88");
+    // la dette d'une organisation ne regarde pas une autre
+    await lateSale(s);
+    expect(sentFee((await reserveAndStart(await setup())).create)).toBe("1.88");
+  });
+
+  it("une dette plus grande que les frais d'une vente s'étale sur plusieurs", async () => {
+    const s = await setup();
+    const late = await lateSale(s);
+    await db.order.update({
+      where: { id: late.id },
+      data: { feeOwedMinor: 300 },
+    });
+    const fees = [];
+    for (let i = 0; i < 3; i++)
+      fees.push(sentFee((await reserveAndStart(s)).create));
+    expect(fees).toEqual(["0", "0.76", "1.88"]);
+  });
+
+  it("vente abandonnée : ce qu'elle allait rendre l'est par une autre ; remboursée normalement ensuite, elle l'a bien rendu", async () => {
+    const s = await setup();
+    await lateSale(s);
+    const abandoned = await reserveAndStart(s);
+    expect(sentFee(abandoned.create)).toBe("0");
+    // tant que cette vente peut encore être payée, une autre ne rend pas la même somme
+    expect(sentFee((await reserveAndStart(s)).create)).toBe("1.88");
+    await db.order.update({
+      where: { id: abandoned.r.orderId },
+      data: { status: "EXPIRED" },
+    });
+    const second = await reserveAndStart(s);
+    expect(sentFee(second.create)).toBe("0");
+    // un remboursement demandé plus tard ne rend que le billet (RG-FEE-40) : les frais restent rendus à l'organisateur
+    await db.order.update({
+      where: { id: second.r.orderId },
+      data: { status: "REFUNDED" },
+    });
+    expect(sentFee((await reserveAndStart(s)).create)).toBe("1.88");
+  });
+
+  it("deux acheteurs paient au même moment : la dette n'est rendue qu'une fois", async () => {
+    const s = await setup();
+    await lateSale(s);
+    const reservations = await Promise.all(
+      [0, 1].map(() =>
+        reserveOrder({
+          eventId: s.event.id,
+          lines: [{ ticketTypeId: s.ticketTypeId, quantity: 2 }],
+          locale: "fr",
+        }),
+      ),
+    );
+    mollie(
+      ...reservations.map(() => {
+        const id = `tr_${rid()}`;
+        return {
+          method: "POST",
+          path: "/v2/payments",
+          status: 201,
+          body: {
+            id,
+            status: "open",
+            amount: { currency: "EUR", value: "31.88" },
+            _links: { checkout: checkout(id) },
+          },
+        };
+      }),
+    );
+    await Promise.all(
+      reservations.map((r) =>
+        submitBuyer(r.token, buyer(`lea.${rid()}@exemple.be`), undefined, {
+          returnUrl: `https://club.evoly.me/billets/${r.token}`,
+        }),
+      ),
+    );
+    expect(calls.map(sentFee).sort()).toEqual(["0", "1.88"]);
+  });
+
+  it("la vente qui rendait la dette est elle-même remboursée en entier : la dette totale est juste, même si l'appel est rejoué", async () => {
+    const s = await setup();
+    const first = await lateSale(s);
+    await db.order.update({
+      where: { id: first.id },
+      data: { feeOwedMinor: 100 },
+    });
+    const second = await lateSale(s);
+    expect(sentFee(second.create)).toBe("0.88"); // elle rendait 1 €
+    const settled = { feeOwedMinor: 188, feeReturnedMinor: 100 };
+    expect(await order(second.id)).toMatchObject(settled);
+    // coupure avant la fin, Mollie rappelle : même remboursement, même dette
+    mollie({
+      method: "POST",
+      path: `/v2/payments/${(await order(second.id)).molliePaymentId}/refunds`,
+      status: 201,
+      body: { id: `re_${rid()}`, status: "pending" },
+    });
+    await refundMollieInFull(second.id, "unfulfilled");
+    vi.unstubAllGlobals();
+    expect(await order(second.id)).toMatchObject(settled);
+    // l'organisateur a perdu 1 € puis 0,88 € : la vente suivante rend 1,88 €
+    expect(sentFee((await reserveAndStart(s)).create)).toBe("0");
+    expect(sentFee((await reserveAndStart(s)).create)).toBe("1.88");
+  });
+
+  it("premier paiement échoué, puis un autre : la part rendue est recalculée", async () => {
+    const s = await setup();
+    const late = await lateSale(s);
+    const { r, paymentId } = await reserveAndStart(s);
+    expect((await order(r.orderId)).feeReturnedMinor).toBe(188);
+    // la dette est réglée autrement pendant que l'acheteur recommence
+    await db.order.update({
+      where: { id: late.id },
+      data: { feeOwedMinor: 0 },
+    });
+    const again = `tr_${rid()}`;
+    mollie(
+      {
+        method: "GET",
+        path: `/v2/payments/${paymentId}`,
+        body: { ...paid(paymentId), status: "failed" },
+      },
+      {
+        method: "POST",
+        path: "/v2/payments",
+        status: 201,
+        body: {
+          id: again,
+          status: "open",
+          amount: { currency: "EUR", value: "31.88" },
+          _links: { checkout: checkout(again) },
+        },
+      },
+    );
+    await submitBuyer(r.token, buyer(`lea.${rid()}@exemple.be`), undefined, {
+      returnUrl: `https://club.evoly.me/billets/${r.token}`,
+    });
+    expect(sentFee(calls.find((c) => c.method === "POST")!)).toBe("1.88");
+    expect((await order(r.orderId)).feeReturnedMinor).toBe(0);
   });
 });

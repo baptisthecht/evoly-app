@@ -128,6 +128,11 @@ règle de l'ancien modèle a été réécrite ; « supprimée » : elle ne s'app
   l'événement est annulé. Les frais bancaires de la vente d'origine ne sont pas rendus à l'organisateur.
 - **RG-FEE-41** (remplace) : c'est écrit dans les conditions de vente, rappelé à l'acheteur avant le paiement
   (RG-FEE-22) et à l'organisateur au moment de rembourser.
+- **RG-FEE-42** (24 décembre 2026) : un paiement qui n'a donné aucun billet (arrivé trop tard sans place, carte bloquée,
+  réservation annulée pendant le paiement) est rendu en entier à l'acheteur, et ne coûte pas les frais de service à
+  l'organisateur : Evoly les lui rend sur ses ventes suivantes, en frais d'application plus bas (`Order.feeOwedMinor` sur la
+  commande remboursée, `Order.feeReturnedMinor` sur celles qui rendent). L'acheteur suivant paie le même prix, et la TVA se
+  calcule toujours sur les frais qu'il a payés.
 - **RG-REF-10** (remplace) : en mode « moins les frais », l'acheteur récupère le prix du billet moins les frais de
   paiement de Mollie ; il n'y a plus de commission à déduire.
 
@@ -198,10 +203,10 @@ confirmer.
 
 Ce que le code fait aujourd'hui et qui s'écarte d'une règle, ou qui demande une décision ou un geste du porteur.
 
-- **(a) Remboursement intégral automatique** : quand un paiement arrive après l'expiration de la réservation et que
-  l'acheteur ne peut pas être servi (RG-BUY-02), tout ce qu'il a payé lui est rendu, frais de service compris. Mollie
-  prend ce remboursement sur le solde de l'organisateur, alors que les frais sont allés à Evoly : ces frais restent à la
-  charge de l'organisateur. Seule exception à RG-FEE-40 ; à corriger ou à compenser.
+- **(a) Remboursement intégral automatique** : réglé le 24 décembre 2026 (RG-FEE-42), Evoly rend ses frais à l'organisateur
+  sur ses ventes suivantes. Deux restes connus : une organisation qui ne vend plus rien n'est pas remboursée d'elle-même (la
+  liste de `/admin/frais` la montre, à régler par virement) ; les frais de Mollie sur la vente et sur son remboursement
+  restent à l'organisateur, Evoly ne les connaît pas exactement.
 - **(b) Hors Union européenne** (Suisse, Royaume-Uni) : aucune TVA n'est calculée sur les frais de service, et la vente
   n'est pas bloquée. À étudier avant le premier événement payant dans ces pays.
 - **(c) Événement en ligne** (sans pays) : la TVA des frais est celle du pays de l'organisation (RG-FEE-32).

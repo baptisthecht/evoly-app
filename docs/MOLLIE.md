@@ -48,9 +48,9 @@ la branche `mollie`, partie de `main`, un commit par lot ; la boutique (branche 
   rien à configurer chez Mollie ; absente en local, où seul le retour de l'acheteur valide la commande), toujours après
   relecture du paiement chez Mollie, montant et devise vérifiés.
 - **Commission** : transmise en frais d'application, ramenée au plafond de Mollie (montant moins 0,35 et 6 %) sur une
-  très petite commande. Mollie ne la rend jamais : pour un paiement tardif sans place ou une carte bloquée, elle doit
-  revenir à l'organisateur, en avoir sur son relevé mensuel (point à valider n° 3) ; ce n'est pas encore fait (la
-  commande n'entre simplement pas dans le relevé).
+  très petite commande. Mollie ne la rend jamais ([frais d'application](https://docs.mollie.com/docs/application-fees)) :
+  pour un paiement remboursé en entier (tardif sans place, carte bloquée, réservation annulée pendant le paiement), Evoly
+  la rend à l'organisateur sur ses ventes suivantes, en frais d'application plus bas (RG-FEE-42, 24 décembre 2026).
 - **Carte de l'acheteur** : son empreinte n'est connue qu'après le paiement. Une carte bloquée par l'organisation est
   donc remboursée aussitôt après, sans billet ; les limites par acheteur se vérifient par l'adresse e-mail avant le
   paiement, et l'empreinte est gardée pour les commandes suivantes.
@@ -174,8 +174,8 @@ Tous faits (19 novembre 2026, boutique le 21 novembre) :
    services de paiement sont fournis par Mollie B.V. (Keizersgracht 126, 1015 CW Amsterdam, KvK 30204462, établissement
    de monnaie électronique et de paiement agréé et contrôlé par De Nederlandsche Bank, numéro F0038), avec le modèle de
    texte de Mollie s'il en fournit un.
-3. **Commission jamais rendue par Mollie** : les deux cas où Evoly rend sa commission (commande impossible à servir,
-   carte bloquée) passent en avoir sur le relevé mensuel de l'organisateur.
+3. **Commission jamais rendue par Mollie** : réglé le 24 décembre 2026, les frais d'un paiement remboursé en entier
+   reviennent à l'organisateur sur ses ventes suivantes (RG-FEE-42).
 4. **Réserve** : Mollie peut retenir une réserve sur les comptes des organisateurs (billetterie, livraison différée).
 5. **Particuliers et associations de fait** : réponse du support de Mollie (23 novembre 2026) : en Belgique, une
    association de fait sans numéro d'entreprise est examinée au cas par cas. Elle fournit les informations de

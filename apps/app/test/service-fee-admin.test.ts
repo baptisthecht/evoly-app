@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getPlans } from "@/server/plans";
 import type { Staff } from "@/server/platform";
 import {
+  feesOwedToOrganizations,
   quarterOf,
   quarterRange,
   saveServiceFeeGrid,
@@ -205,5 +206,97 @@ describe("administration des frais de service (section 9.24)", () => {
         where: { id: { in: created.map((o) => o.id) } },
       });
     }
+  });
+
+  it("frais à rendre aux organisateurs : le reste dû par organisation et par devise, le plus ancien d'abord (RG-FEE-42)", async () => {
+    const club = async (name: string) => {
+      const id = rid();
+      const org = await db.organization.create({
+        data: {
+          name: `${name} ${id}`,
+          slug: `club-${id}`,
+          subdomain: `club-${id}`,
+          country: "BE",
+          currency: "EUR",
+          timezone: "Europe/Brussels",
+          locale: "fr",
+        },
+      });
+      const event = await db.event.create({
+        data: {
+          organizationId: org.id,
+          slug: `gala-${id}`,
+          publicCode: id.toUpperCase().slice(0, 8),
+          title: `Gala ${id}`,
+          currency: "EUR",
+          timezone: "Europe/Brussels",
+          startsAt: new Date(Date.now() + 5 * 86_400_000),
+          status: "PUBLISHED",
+        },
+      });
+      const order = (data: {
+        status: "PAID" | "REFUNDED" | "PENDING" | "EXPIRED";
+        owed?: number;
+        returned?: number;
+        createdAt?: Date;
+      }) =>
+        db.order.create({
+          data: {
+            reference: `EVO-${rid()}`,
+            organizationId: org.id,
+            eventId: event.id,
+            buyerEmail: "lea@exemple.be",
+            buyerFirstName: "Léa",
+            buyerLastName: "Martin",
+            currency: "EUR",
+            subtotalMinor: 1000,
+            totalMinor: 1000,
+            status: data.status,
+            feeSnapshot: {},
+            accessTokenHash: rid() + rid(),
+            serviceFeeMinor: 79,
+            feeOwedMinor: data.owed ?? 0,
+            feeReturnedMinor: data.returned ?? 0,
+            ...(data.createdAt ? { createdAt: data.createdAt } : {}),
+          },
+        });
+      return { org, order };
+    };
+    const recent = await club("Club récent");
+    const old = await club("Club ancien");
+    const settled = await club("Club remboursé");
+    const since = new Date("2001-03-04T10:00:00Z"); // avant toute autre commande de la base partagée
+    await recent.order({ status: "REFUNDED", owed: 109 });
+    await old.order({ status: "REFUNDED", owed: 79, createdAt: since });
+    await old.order({ status: "REFUNDED", owed: 79 });
+    await old.order({ status: "PAID", returned: 50 });
+    // pas encore payées : elles n'ont rien rendu
+    await old.order({ status: "PENDING", returned: 20 });
+    await old.order({ status: "EXPIRED", returned: 20 });
+    await settled.order({ status: "REFUNDED", owed: 79 });
+    // elle rendait 30, puis a été rendue en entier à son tour : 79 + 79 - 30, réglés par la vente suivante
+    await settled.order({ status: "REFUNDED", owed: 79, returned: 30 });
+    await settled.order({ status: "PAID", returned: 128 });
+
+    const owed = await feesOwedToOrganizations();
+    const mine = owed.filter((o) =>
+      [recent, old, settled].some((c) => c.org.id === o.organizationId),
+    );
+    expect(mine).toEqual([
+      {
+        organizationId: old.org.id,
+        name: old.org.name,
+        currency: "EUR",
+        owedMinor: 108,
+        since,
+      },
+      {
+        organizationId: recent.org.id,
+        name: recent.org.name,
+        currency: "EUR",
+        owedMinor: 109,
+        since: expect.any(Date) as Date,
+      },
+    ]);
   });
 });

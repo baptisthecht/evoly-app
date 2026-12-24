@@ -44,8 +44,6 @@ valeurs par défaut et limites connues : `docs/FRAIS_DE_SERVICE.md`.
    - la mention Evoly, qu'une organisation peut retirer une fois sa marque réglée ;
    - valider à l'écran les pages refaites d'après `UIUX/frais-de-service.html`.
 5. **À corriger ou à étudier ensuite** :
-   - le remboursement intégral automatique (paiement arrivé après l'expiration de la réservation) rend aussi les frais
-     de service, pris par Mollie sur le solde de l'organisateur ;
    - pays hors Union européenne (Suisse, Royaume-Uni) : aucune TVA calculée et vente non bloquée ;
    - événement en ligne : TVA du pays de l'organisation, à confirmer avec la position sur la TVA ;
    - réglage « prix frais compris dès la liste des tarifs » (RG-FEE-22), pas encore codé.
@@ -375,8 +373,6 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
     d'attente, et la page d'Evoly sur une adresse inconnue.
 - picomatch : dès qu'une version corrige l'avis GHSA-fc5q-39xc-vjpf et a 14 jours, l'installer (dépendance indirecte,
   `pnpm-lock.yaml`) et retirer son exclusion de `pnpm audit` (`package.json`, `docs/SECURITE.md`).
-- Arrêter les tâches planifiées de l'ancienne installation (adresse 51.75.16.245), qui appellent toutes les 5 minutes des adresses qui n'existent plus et exposent un secret dans les journaux de Caddy.
-- Vérifier que ce secret n'est plus celui d'Evoly (`grep -c 'o5pwJ' .env` doit afficher 0), sinon le changer.
 - Libérer de la place sur le disque du serveur (79 % le 26 octobre 2026) : `docker image prune -f` et `docker builder prune -f --filter until=72h`.
 
 ## Prospection

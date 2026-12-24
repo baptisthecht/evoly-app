@@ -1423,8 +1423,8 @@ export async function finalizeOrder(
 }
 
 /**
- * Paiement tardif sans place disponible : remboursement intégral, commission comprise (Evoly n'a rien vendu). Par
- * Mollie, la commission n'est pas rendue au remboursement : elle revient à l'organisateur sur son relevé mensuel.
+ * Paiement tardif sans place disponible : remboursement intégral, frais de service compris (Evoly n'a rien vendu). Mollie
+ * reprend le tout à l'organisateur ; Evoly lui rend ces frais sur ses ventes suivantes (RG-FEE-42).
  */
 export async function refundUnfulfilledPayment(orderId: string): Promise<void> {
   const order = await db.order.findUnique({

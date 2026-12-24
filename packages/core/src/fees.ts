@@ -144,3 +144,15 @@ export function mollieApplicationFee(
   const cap = totalMinor - 35 - Math.ceil((totalMinor * 6) / 100);
   return Math.max(0, Math.min(feeMinor, cap));
 }
+
+/**
+ * RG-FEE-42 : frais d'application d'une vente quand Evoly doit encore des frais à l'organisateur (`owedMinor`). La vente
+ * lui en rend le plus possible : il touche autant de plus, l'acheteur paie la même chose, Evoly reçoit autant de moins.
+ */
+export function feeAfterReturn(
+  feeMinor: Minor,
+  owedMinor: Minor,
+): { feeMinor: Minor; returnedMinor: Minor } {
+  const returnedMinor = Math.max(0, Math.min(feeMinor, owedMinor));
+  return { feeMinor: feeMinor - returnedMinor, returnedMinor };
+}

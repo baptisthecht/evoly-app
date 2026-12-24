@@ -4,6 +4,7 @@ import {
   assertNonNegative,
   capThresholdMinor,
   EUR_TERMS,
+  feeAfterReturn,
   feeSnapshot,
   grossForNet,
   netForGross,
@@ -139,4 +140,24 @@ describe("aide au prix : ce que l'organisateur veut toucher → prix de vente", 
     expect(roundedPriceOptions(1230)).toEqual([1200, 1250]);
     expect(roundedPriceOptions(2000)).toEqual([]);
   });
+});
+
+describe("frais rendus à l'organisateur (RG-FEE-42)", () => {
+  it.each([
+    // frais de la vente, dette d'Evoly, frais transmis à Mollie, part rendue
+    [188, 0, 188, 0],
+    [188, 109, 79, 109],
+    [188, 188, 0, 188],
+    [109, 188, 0, 109], // le reste attend la vente suivante
+    [0, 188, 0, 0],
+    [188, -20, 188, 0], // rendu un peu trop : rien de plus à rendre
+  ])(
+    "frais de %i, dette de %i : %i transmis, %i rendus",
+    (fee, owed, sent, returned) => {
+      expect(feeAfterReturn(fee, owed)).toEqual({
+        feeMinor: sent,
+        returnedMinor: returned,
+      });
+    },
+  );
 });

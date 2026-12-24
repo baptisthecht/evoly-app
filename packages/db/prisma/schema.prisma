@@ -1202,6 +1202,8 @@ model Order {
   serviceFeeVatBps      Int              @default(0) // taux de TVA des frais de service, figé à la réservation (RG-FEE-33)
   serviceFeeVatCountry  String?          @db.Char(2) // pays dont la TVA s'applique aux frais de service : celui de l'événement
   serviceFeeSnapshot    Json? // grille et TVA des frais de service appliquées (RG-FEE-04)
+  feeOwedMinor          Int              @default(0) // frais de service d'un paiement remboursé en entier, repris à l'organisateur : Evoly les lui doit (RG-FEE-42)
+  feeReturnedMinor      Int              @default(0) // part de cette dette que cette vente rend : autant de moins en frais d'application
   paymentFeeMinor       Int? // frais de paiement réels, connus après paiement
   netMinor              Int? // totalMinor − commission − frais de paiement
   refundedMinor         Int              @default(0)
