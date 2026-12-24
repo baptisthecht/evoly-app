@@ -14,7 +14,8 @@ légende : « lien dans notre profil ». Sur LinkedIn, le lien prend la place
 publication ; ajouter l’image avant de coller le texte.
 `https://evoly.me/start/?utm_source=linkedin&utm_medium=social&utm_campaign=2026-12-lancement`
 
-Publiées le : à noter ici.
+Publiées : sur Instagram, les six le 24 décembre 2026 (ordre et légendes relus en ligne le soir même) ; sur LinkedIn, une
+ligne à ajouter ici chaque semaine.
 
 ## 1. Vos couleurs, sur chaque billet. (`eventail-6.jpg`)
 
