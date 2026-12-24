@@ -15,7 +15,9 @@ change dans les écrans validés ; ce qui suit n'a pas de maquette, ou s'en éca
 - **Adresse inconnue** (RG-UI-03) : l'application répondait par la page anglaise de Next.js. Trois pages la remplacent,
   avec les formes de leurs voisines : sur le site d'un organisateur, sa page, « Voir les événements » et « Retrouver mes
   billets » ; dans l'espace, la navigation reste ; ailleurs, le cadre des petites pages d'Evoly, que reprend aussi
-  « Cette adresse n'est pas active », restée à l'ancienne charte.
+  « Cette adresse n'est pas active », restée à l'ancienne charte. Une exception, voulue : un sous-domaine que personne
+  n'utilise (`nom-inconnu.evoly.me`) n'a pas de certificat (RG-DOM-03), donc le navigateur affiche sa propre erreur.
+  Sans cette règle, n'importe qui pourrait faire demander des certificats sans fin.
 - **Photo qui ne se charge pas** (RG-UI-03) : la teinte de la page prend sa place en haut de page et sur les vignettes,
   les initiales celle du logo ; l'affiche disparaît avec son cadre ; un fond gris pour une photo de la galerie.
 - **Commande gratuite** (RG-REF-12) : on annule une place, on ne rembourse rien. « Annuler ma place » et « Garder ma

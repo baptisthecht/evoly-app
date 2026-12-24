@@ -43,7 +43,7 @@ Tous les enregistrements pointent vers l'adresse IPv4 du serveur (enregistrement
 | `*.evoly.me`       | billetteries des organisations et sous-domaines d'événement   |
 | `domains.evoly.me` | cible des CNAME des domaines personnalisés                    |
 
-Aucun certificat wildcard n'est nécessaire : Caddy obtient chaque certificat à la première visite, uniquement pour un domaine que l'app reconnaît (`/api/domains/allowed`).
+Aucun certificat wildcard n'est nécessaire : Caddy obtient chaque certificat à la première visite, uniquement pour un domaine que l'app reconnaît (`/api/domains/allowed`). Un sous-domaine que personne n'utilise donne donc l'erreur du navigateur, pas une page d'Evoly : c'est voulu (RG-UI-03).
 
 ## 3. Mollie (Connect pour plateformes)
 

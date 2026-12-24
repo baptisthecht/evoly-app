@@ -462,7 +462,7 @@ Repris de la charte Evoly et du site. Il est implémenté une seule fois dans `p
 - **Jetons** : couleurs, espacements, rayons, ombres, typographies, durées d'animation, exposés en variables CSS et dans Tailwind.
 - **RG-UI-01** : les pages publiques d'un organisateur Pro utilisent ses couleurs et son logo, avec contrôle du contraste (texte blanc ou charbon choisi automatiquement).
 - **RG-UI-02** : aucune couleur ni typographie codée en dur hors du design system.
-- **RG-UI-03** : une adresse qui n'existe pas répond en 404 avec une page dans la langue du visiteur : sur le site d'un organisateur (événement retiré, lien de billets mal recopié), sa page, avec « Voir les événements » et « Retrouver mes billets » ; dans l'espace d'un organisateur, la navigation reste ; ailleurs, une petite page d'Evoly. Une photo qui ne se charge pas laisse la place à la teinte de la page, à un fond neutre ou aux initiales du logo, jamais à l'icône d'image cassée.
+- **RG-UI-03** : une adresse qui n'existe pas répond en 404 avec une page dans la langue du visiteur : sur le site d'un organisateur (événement retiré, lien de billets mal recopié), sa page, avec « Voir les événements » et « Retrouver mes billets » ; dans l'espace d'un organisateur, la navigation reste ; ailleurs, une petite page d'Evoly. Seule exception : un sous-domaine que personne n'utilise n'a pas de certificat (RG-DOM-03), donc le navigateur affiche sa propre erreur. Une photo qui ne se charge pas laisse la place à la teinte de la page, à un fond neutre ou aux initiales du logo, jamais à l'icône d'image cassée.
 
 ### 7.3 International
 

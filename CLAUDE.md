@@ -107,6 +107,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   ouvrir `apps/app/test-results/<test>/trace.zip` et lire ses fichiers `*-trace.network` et `*-trace.trace` (un POST sans
   en-tête `next-action` est un envoi natif avant l'hydratation). Corriger l'application (boutons désactivés jusqu'à
   l'hydratation avec `useHydrated()`), et prouver la correction par un test qui échouait avant.
+- Les adresses et les noms des parcours viennent de `uid()` (`apps/app/e2e/helpers.ts`), jamais de l'heure seule : deux
+  parcours commencent à la même milliseconde et recevaient parfois la même adresse e-mail.
 - Le dépôt est public : les exécutions de la CI se lisent sans `gh`
   (`https://api.github.com/repos/baptisthecht/evoly-app/actions/runs`).
 
@@ -118,7 +120,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Vérifications de l'extérieur après un déploiement : `https://app.evoly.me/api/health`, les pages, l'en-tête CSP, une
   tâche planifiée qui répond 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400).
 
-## État au 23 décembre 2026
+## État au 24 décembre 2026
 
 - **Modèle économique** (13 décembre 2026, en ligne depuis le 20) : Evoly gratuit pour l'organisateur, formule unique
   avec toutes les fonctions, plus d'abonnement ni de commission ; frais de service de 0,49 € + 3 % (plafond 1,49 €)
@@ -137,8 +139,9 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   logo final dans `UIUX/logos/final/`. Décisions et écarts dans `docs/DECISIONS.md`.
 - **Sortie de la nouvelle charte** : en ligne depuis le 23 décembre 2026 : le nouveau site (`apps/web`, 7 langues,
   référencement, mesure) et `/start/`, toute l'application avec la personnalisation de la billetterie, la connexion par
-  code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les suites et ce
-  qui n'a jamais été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte ».
+  code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les finitions et
+  « Continuer avec Apple » (secret à refaire avant le 21 juin 2027) y sont depuis le 24. Les suites et ce qui n'a jamais
+  été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte ».
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
   l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).
