@@ -3,6 +3,47 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 25 décembre 2026 : la bannière des cookies, une carte claire qui flotte en bas
+
+Refaite à la demande du porteur, la même sur le site et dans l'application, dans les sept langues. L'ancienne prenait la
+moitié de l'écran du téléphone et cachait la date et le prix sur `/start/`. Plusieurs versions montrées : une barre à l'encre,
+une feuille avec un voile qui attend la réponse, puis celle-ci.
+
+- **Une carte claire, sans voile, à toutes les largeurs** : la fenêtre qui bloque « gâche les animations », donc « flottant non
+  bloquant sur mobile aussi », « mais toujours apparente avant validation ou refus ». Elle ne prend pas le focus, la page reste
+  vivante, et la carte reste là jusqu'à la réponse.
+- **« Accepter » est le bouton principal, « Refuser » le bouton secondaire, même taille et même rang, choix du porteur** : l'un
+  à l'encre (clair la nuit), l'autre sur un gris bien visible. Au téléphone, deux boutons de 48 px côte à côte et
+  « Personnaliser » en texte dessous : « les boutons étaient plus visibles ». Dès que la phrase et les boutons tiennent sur une
+  rangée, une barre aux bords du contenu, boutons de 42 px.
+- **« Personnaliser »** s'ouvre dans la même carte, qui grandit vers le haut : une rangée par finalité, rien de coché d'avance,
+  « Enregistrer mes choix » en bouton principal, « Tout refuser » et « Tout accepter » identiques, en gris.
+- **La page lui fait sa place** : la fin de la page et le champ actif ne sont jamais dessous ; les barres « Enregistrer » et la
+  barre de création se posent au-dessus d'elle ; l'accueil et l'aperçu de `/start/` lui rendent sa hauteur dès le premier
+  affichage (sur une tablette debout, l'illustration rétrécit : la barre de création reste entière) ; elle s'écarte quand le
+  clavier du téléphone est ouvert et passe sous la barre du site, les menus et les fenêtres. S'il ne restait presque rien de la
+  page (texte très agrandi, petit téléphone couché), elle se pose en haut au lieu de la couvrir.
+- **Rien ne dépasse d'elle** : sous « Personnaliser », où elle est plus haute, elle passe devant la barre de création de
+  l'accueil tout entière ; à la connexion, l'éventail redescend, et « Votre public vous attend. » s'efface sur un écran bas au
+  lieu d'être coupé. Sous elle, le bas de l'écran garde la couleur de la section qui y passe.
+- **Un appui par accident ne compte pas** : dans la demi-seconde où elle arrive ou change, un appui ne fait rien, et le second
+  clic d'un double clic n'atteint pas la page.
+- **Elle monte du bord une fois** : d'une page d'Evoly à la suivante, elle est déjà là.
+- **En italien, une croix en plus**, qui dit « Fermer et refuser » et se voit autant que les boutons.
+- **« Gérer les cookies »** la rouvre sur le choix par finalité, avec une croix qui ne change rien : le pied du site, le bas de
+  `/start/`, la connexion, et dans l'application la feuille « Plus », le menu de l'organisation et celui du compte. Le
+  pictogramme est dessiné pour l'occasion.
+- **Elle ne vient pas d'elle-même sur les pages légales du site** : la politique cookies se lit avant de répondre.
+- **Écarts avec la maquette retenue**, chacun avec sa raison :
+  - Au téléphone, l'ombre est plus courte : elle finit avant la barre de Safari, qui la coupait net. La nuit, cette barre garde
+    la couleur de la page au lieu de prendre celle de la carte.
+  - Dans l'application, les boutons ont les coins de l'application, pas ceux du site.
+  - À la connexion sur un ordinateur, la carte se pose sur l'éventail, jamais sur le formulaire, et son texte s'aligne sur
+    « Votre public vous attend. ». L'éventail monte de 10 px au lieu de 20, qui coupaient une étiquette.
+  - Sous « Personnaliser », les trois boutons vont sur une rangée quand ils y tiennent dans les sept langues ; sinon deux, puis
+    « Enregistrer mes choix » en pleine largeur.
+  - Sur la tablette, le texte de « Personnaliser » finit au bord du contenu, comme la question y commence.
+
 ## 24 décembre 2026 : deux petits défauts d'alignement du site
 
 Relevés en mesurant les alignements, corrigés dans les maquettes puis sur le site, dans les sept langues.
@@ -541,7 +582,8 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   contre 30 pour une fenêtre, pour que ses trois boutons tiennent sur une ligne dans les 7 langues ; plus étroit, ils
   s'empilent en pleine largeur, jamais un seul à la ligne. Le pied de chaque page gagne « Gérer les cookies » sous
   « Cookies » : une ligne de plus dans « Aide et informations », le pied 38 px plus haut, parce que le choix doit
-  pouvoir se changer à tout moment (RG-RGPD-04). Au-dessus du pied, rien ne change.
+  pouvoir se changer à tout moment (RG-RGPD-04). Au-dessus du pied, rien ne change. Refait le 25 décembre 2026 (plus
+  haut).
 - Invisibles, pour html-validate et Lighthouse (`docs/SEO.md`) : les pastilles de couleur de l'accueil et de « Votre
   marque » ne sont plus dans un formulaire, ni la barre de côté de l'illustration dans une navigation ; la phrase de
   Saro est transparente tant qu'elle est hors de l'écran (ses mots pâles s'allument quand elle y entre, comme avant).
@@ -738,7 +780,8 @@ Maquette de l'application validée le 22 décembre (« Connexion », panneau A, 
   bloc, le champ du code, un bouton pleine largeur, le gris pour les actions secondaires, le rouge de la charte pour la
   désactivation ; les clés d'accès sous un filet.
 - Bandeau des cookies, sans maquette dans l'application : celui du nouveau site (la fenêtre du design system posée en
-  bas sans voile, aux marges de la page, trois boutons au même rang, empilés en pleine largeur au téléphone).
+  bas sans voile, aux marges de la page, trois boutons au même rang, empilés en pleine largeur au téléphone). Refait le
+  25 décembre 2026 (plus haut).
 - Petites pages ouvertes depuis un e-mail (espace des acheteurs, liste d'attente, alerte, rappel, désinscription, page
   d'un ambassadeur) : la barre du téléphone de « Mes billets » (le logo à gauche, une action à droite) et une colonne
   de 25 rem, 40 pour les listes. « Mes billets » suit la maquette, sans l'exemple d'adresse dans le champ (il faudrait

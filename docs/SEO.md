@@ -303,7 +303,7 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
   navigateur est libre ; vérifié par `tools/suivi.mjs`), pour tous et sans cookie avant l'accord, Google en mode de
   consentement avancé comme dans l'app. La décision du 21 décembre 2026 (Google tel quel, `docs/A_FAIRE.md`, point 2)
   remplace le « après le consentement » de la liste ci-dessous. Le bandeau ne décale rien : CLS et LCP mesurés comme
-  ci-dessus, bandeau ouvert ou fermé.
+  ci-dessus, bandeau ouvert ou fermé (de nouveau le 25 décembre 2026, avec la carte qui flotte en bas).
 - HTML et données structurées (22 décembre 2026, `apps/web/tools/html.mjs`) : html-validate (règles recommandées,
   accessibilité et document) sans aucune remarque sur les 130 pages, et les 201 objets des données structurées sans
   aucun problème au validateur d'Adobe. Corrigé pour y arriver : attributs entre guillemets doubles, « & » écrit

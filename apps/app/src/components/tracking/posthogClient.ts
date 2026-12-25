@@ -20,6 +20,7 @@ export interface PostHog {
   identify(id: string): void;
   register(props: Record<string, string>): void;
   get_distinct_id(): string;
+  capture(event: string, props: Record<string, unknown>): void;
 }
 declare global {
   interface Window {
@@ -33,10 +34,19 @@ export interface Visitor {
   organization?: { id: string; slug: string };
 }
 
+/** Une réponse au bandeau des cookies : les mêmes noms et valeurs que sur evoly.me et dans les 7 langues. */
+export interface ConsentAnswer {
+  consent_choice: "refuse" | "accept" | "refuse_all" | "accept_all" | "save";
+  consent_screen: "question" | "detail";
+  analytics: boolean;
+  ads: boolean;
+}
+
 const SCRIPT_ID = "evoly-posthog";
 let ph: PostHog | null = null;
 let consented = false;
 let visitor: Visitor | null = null;
+let answers: ConsentAnswer[] = [];
 
 /**
  * Réglages de PostHog. Sans accord : mesure sans cookie ni stockage sur l'appareil (PostHog compte les visiteurs du
@@ -121,6 +131,7 @@ export function loadProductAnalytics(consent: Consent | null) {
       posthogConfig((p) => {
         ph = p;
         sync();
+        sendAnswers();
       }),
     );
   document.head.appendChild(s);
@@ -130,6 +141,19 @@ export function loadProductAnalytics(consent: Consent | null) {
 export function productAnalyticsConsent(c: Consent) {
   consented = c.analytics;
   sync();
+}
+
+/**
+ * Chaque réponse au bandeau, comptée une fois, même donnée avant que PostHog soit chargé : ses clics automatiques, eux,
+ * manqueraient les réponses les plus rapides.
+ */
+export function countConsentAnswer(a: ConsentAnswer) {
+  answers.push(a);
+  sendAnswers();
+}
+function sendAnswers() {
+  if (!ph) return;
+  for (const a of answers.splice(0)) ph.capture("consent_choice", { ...a });
 }
 
 /** Nouvelle page : sessions enregistrées seulement là où c'est permis. */
@@ -146,4 +170,5 @@ export function resetProductAnalytics() {
   ph = null;
   consented = false;
   visitor = null;
+  answers = [];
 }

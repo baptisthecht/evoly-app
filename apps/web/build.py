@@ -95,11 +95,13 @@ def suivi_textes(langue):
     return json.loads((MESSAGES / f"{langue}.json").read_text(encoding="utf-8"))["consent"]
 
 
-def suivi_poser(corps, langue):
+def suivi_poser(corps, langue, legale=False):
     """Ce que tracking.js lit dans #suivi-conf (les identifiants et les textes du bandeau) et le texte de « Gérer les
-    cookies », posés après la traduction : ils sont déjà dans la langue."""
+    cookies », posés après la traduction : ils sont déjà dans la langue. Sur une page légale, le bandeau ne vient pas de
+    lui-même : la politique cookies se lit avant de répondre."""
     textes = suivi_textes(langue)
-    conf = json.dumps(dict(SUIVI, textes=textes), ensure_ascii=False).replace("</", "<\\/")
+    conf = dict(SUIVI, textes=textes, **({"legale": True} if legale else {}))
+    conf = json.dumps(conf, ensure_ascii=False).replace("</", "<\\/")
     corps = corps.replace("<!--suivi:gerer-->", html.escape(textes["manage"], quote=False))
     return corps.replace("<!--suivi:conf-->", f'<script type="application/json" id="suivi-conf">{conf}</script>')
 
@@ -836,7 +838,7 @@ class Site:
 """
         if lg:
             corps = lg.liens(lg.html(corps))
-        corps = suivi_poser(corps, langue)
+        corps = suivi_poser(corps, langue, legale=cle in plan.LEGALES)
         if cle == "apropos" and not self.apercu:
             corps = editeur(corps)
         # Les styles de la page : ceux que son HTML et ses scripts peuvent utiliser

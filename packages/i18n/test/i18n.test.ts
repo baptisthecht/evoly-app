@@ -10,6 +10,7 @@ import {
   formatTime,
   fromMinor,
   isLocale,
+  LOCALES,
   MESSAGES,
   negotiateLocale,
   timeZoneLabel,
@@ -104,6 +105,18 @@ describe("messages", () => {
         [...fr].filter((k) => !keys.has(k)),
         `${locale} : clés à traduire`,
       ).toEqual([]);
+    }
+  });
+  it("bandeau des cookies : chaque langue nomme Google et PostHog, avec la politique au bout, et le bouton où changer d'avis (RG-RGPD-04)", () => {
+    for (const locale of LOCALES) {
+      const { consent } = MESSAGES[locale] as unknown as Record<
+        string,
+        Record<string, string>
+      >;
+      const part = (tag: string) =>
+        new RegExp(`<${tag}>(.+?)</${tag}>`).exec(consent!.body!)?.[1] ?? "";
+      expect(part("policy"), locale).toMatch(/Google.+PostHog/);
+      expect(part("keep"), locale).toContain(consent!.manage);
     }
   });
   it("aucun message vide", () => {

@@ -24,6 +24,7 @@
   line-height: 1;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  transition: opacity 0.26s var(--motion-ease-out);
 }
 
 /* L'éventail : posé en bas du panneau, coupé par son bord ; jamais sur la phrase, à toute hauteur de fenêtre */
@@ -61,7 +62,9 @@
       calc(var(--d) * var(--fond))
     )
     rotate(calc(var(--i) * var(--angle) * var(--p, 1))) scale(var(--taille));
-  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d) * 40ms);
+  transition:
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d) * 40ms),
+    transform-origin 0.26s var(--motion-ease-out);
   animation: cx-ouvre 1.1s cubic-bezier(0.16, 1, 0.3, 1)
     calc(var(--d) * 40ms + 150ms) backwards;
 }
@@ -271,6 +274,39 @@
   corner-shape: var(--corner);
   background: #ffffff url("/connexion/qr.svg") calc((var(--i) + 2) * 25%) 0 /
     500% 100% no-repeat;
+}
+
+/* Sur un ordinateur, le bandeau des cookies se pose sur le panneau (consent.css) : l'éventail monte un peu, pour que la
+   carte passe entre deux lignes du billet, sans venir à moins de 4 rem de la phrase ; les billets s'allongent d'autant
+   par le bas, toujours coupés par le bord du panneau, sans changer d'ouverture, et le code QR, dont il ne resterait que
+   des bouts, s'efface. Tout revient avec la réponse. */
+.cx-eventail,
+.cx-billet-face,
+.cx-billet-qr {
+  transition: 0.26s var(--motion-ease-out);
+  transition-property: translate, padding-bottom, opacity;
+}
+.ck-ici .cx-panneau:not(.is-bande) .cx-eventail {
+  translate: 0 calc(-0.625rem - clamp(0rem, 49rem - 100dvh, 1.5rem));
+}
+.ck-ici .cx-panneau:not(.is-bande) .cx-billet-qr {
+  opacity: 0;
+}
+.ck-ici .cx-panneau:not(.is-bande) .cx-billet {
+  transform-origin: 50% calc(130% - 5.2rem);
+}
+.ck-ici .cx-panneau:not(.is-bande) .cx-billet-face {
+  padding-bottom: 4rem;
+}
+/* « Personnaliser », plus haute, cache l'éventail : il redescend, sans rien laisser dépasser ; sur un écran bas, elle
+   couperait la phrase : elle s'efface le temps du choix */
+:root:has(.ck-d) .cx-panneau:not(.is-bande) .cx-eventail {
+  translate: 0 0.5rem;
+}
+@media (max-height: 47rem) {
+  :root:has(.ck-d) .cx-panneau:not(.is-bande) .cx-accroche {
+    opacity: 0;
+  }
 }
 
 /* Au téléphone : un bandeau en haut de la connexion, sous la zone de la barre d'état ; trois billets, coupés à droite */

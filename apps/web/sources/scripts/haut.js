@@ -744,7 +744,7 @@
       fit = Math.min(r.height / refH, r.width / refW);
       fit = Math.max(num("--fit-min", 0.5), Math.min(num("--fit-max", 1.1), fit));
     } else {
-      fit = Math.max(0.4, Math.min(num("--fit-m", 0.6), r.width / refW));
+      fit = Math.max(num("--fit-min", 0.4), Math.min(num("--fit-m", 0.6), r.width / refW));
       vis.style.height = Math.round(refH * fit) + "px";
     }
     sc.style.setProperty("--fit", fit.toFixed(3));

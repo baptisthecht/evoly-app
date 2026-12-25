@@ -285,6 +285,19 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
       $elements_chain:
         'a.ligne:attr__href="/o/asso/orders/c1"attr__class="ligne"nth-child="1"',
     });
+    // la réponse au bandeau des cookies n'a aucun texte de la page : elle reste entière, ici aussi
+    const answer = {
+      consent_choice: "refuse",
+      consent_screen: "question",
+      analytics: false,
+      ads: false,
+    };
+    expect(
+      scrubEvent(
+        { event: "consent_choice", properties: { ...answer } },
+        "/o/asso/orders",
+      )!.properties,
+    ).toEqual(answer);
     // hors de l'espace organisateur : les textes des boutons restent, les adresses sont nettoyées
     const f = scrubEvent(
       {

@@ -352,7 +352,7 @@ export function OrganizationSettingsForm({
         // la barre d'enregistrement de la maquette : collée au bas de l'écran sur ordinateur, d'un bord à l'autre de la
         // colonne, son filet sépare la dernière rangée ; au téléphone, à la fin du formulaire (la barre des onglets
         // occupe le bas de l'écran)
-        <div className="-mx-5 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3 sm:-mx-8 sm:px-8 lg:sticky lg:bottom-0 lg:z-10 lg:-mx-12 lg:px-12">
+        <div className="-mx-5 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3 sm:-mx-8 sm:px-8 lg:sticky lg:bottom-[var(--bas-libre,0px)] lg:z-10 lg:-mx-12 lg:px-12 lg:shadow-[0_1.5rem_0_var(--surface)]">
           <div className="min-h-6">
             {dirty ? (
               <p className="flex items-center gap-2">

@@ -1,62 +1,576 @@
 /* ---------- Le bandeau des cookies (tracking.js, docs/TRACKING.md) ----------
-   La fenêtre du design system (.dialog, .h-block, .dialog-body, .choice, .dialog-foot), posée en bas de l'écran sans
-   voile, aux marges de la page : la page reste lisible et se parcourt. Au-dessus de la barre de création flottante
-   et de la barre du site. Ses trois boutons sont au même rang : refuser est aussi simple qu'accepter. Plus large que
-   la fenêtre (40 rem au plus, 30 dans le système) pour qu'ils tiennent sur une ligne dans les 7 langues ; sinon ils
-   s'empilent en pleine largeur (.ck-pile, posée par tracking.js), jamais un seul à la ligne. */
+   Une carte claire qui flotte au bas de l'écran, sans voile : la page reste vivante, et la carte reste là jusqu'à la
+   réponse. « Accepter » est le bouton principal du design system, « Refuser » le bouton secondaire sur un gris bien
+   visible : même taille, même rang, même graisse. Au téléphone, deux grands boutons côte à côte et « Personnaliser »
+   dessous, en texte ; dès que la phrase et les boutons tiennent sur une rangée, une barre aux bords du contenu. La même
+   dans l'application : ConsentBanner.tsx. */
+html {
+  --ck-tete: 3.5rem; /* la barre du site passe devant la carte : elle s'arrête dessous */
+  --ck-bord: var(--s-2);
+  --ck-bas: calc(var(--ck-sous, 0px) + var(--ck-bord));
+  --ck-chute: 0 3px 8px -3px; /* au téléphone, l'ombre finit avant la barre du navigateur, qui la couperait net */
+}
 .ck {
   position: fixed;
-  z-index: 60;
-  right: 0;
-  bottom: calc(var(--marge) + env(safe-area-inset-bottom, 0px));
-  left: 0;
-  width: min(100% - 2 * var(--marge), 40rem);
-  max-height: calc(100dvh - 2 * var(--marge));
+  z-index: 48; /* sur la page et ses barres flottantes (45), sous le menu du site (50) et les fenêtres */
+  inset: auto 0 var(--ck-bas) var(--ck-cote, 0px);
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 2 * var(--s-2));
+  max-height: calc(100dvh - var(--ck-tete) - var(--ck-bas) - var(--ck-bord));
   margin-inline: auto;
+  border-radius: var(--r-xl);
+  corner-shape: var(--corner);
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px rgb(18 18 22 / 0.08),
+    0 -2px 16px rgb(18 18 22 / 0.06),
+    var(--ck-chute) rgb(18 18 22 / 0.28);
+  container: ck / inline-size;
+}
+.ck-in {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: 0;
+  padding: var(--s-4) var(--s-3) var(--s-1);
+}
+/* Sous la carte, la page ne se devine pas par une bande de texte coupé : le bas de l'écran garde la couleur de la section
+   qui y passe, blanche ou grise (.ck-gris, tracking.js). Un vrai élément : Safari donne sa couleur à sa barre, sans quoi la
+   page se lit au travers, sous la carte */
+.ck-sol {
+  display: none;
+  background: var(--bg);
+}
+.ck-gris .ck-sol {
+  background: var(--surface);
+}
+.ck:not(.ck-flux, .ck-ecart, .ck-part) + .ck-sol {
+  display: block;
+  position: fixed;
+  z-index: 47;
+  inset: auto 0 var(--ck-sous, 0px) var(--ck-cote, 0px);
+  height: var(--s-6);
+  pointer-events: none;
+}
+/* Quand tout ne tient pas à l'écran, le texte défile et les boutons restent là ; les marges gardent entiers la croix et
+   l'anneau du focus */
+.ck-corps {
+  min-height: 0;
+  margin: -0.75rem -0.375rem -0.25rem;
+  padding: 0.75rem 0.375rem 0.25rem;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
-.ck:focus {
-  outline: none;
+.ck-q {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3125rem;
+  text-wrap: balance;
 }
-.ck:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.ck-p {
+  margin: var(--s-1) 0 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
 }
-.ck .dialog-body a {
-  color: inherit;
+.ck a {
+  color: var(--ink-soft);
   text-underline-offset: 0.2em;
 }
-.ck-choix {
+.ck a:hover {
+  color: var(--ink);
+}
+.ck-nc {
+  white-space: nowrap;
+}
+.ck-b {
   display: grid;
-  gap: var(--s-4);
-  margin-top: var(--s-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-2);
 }
-.ck-choix .choice {
-  margin-top: 0;
+.ck .btn {
+  min-height: 3rem;
+  padding: var(--s-1);
+  white-space: normal;
 }
-.ck-pile .dialog-foot {
-  flex-direction: column;
-  align-items: stretch;
+.ck .btn-secondary,
+.ck-x {
+  background: var(--surface-2);
 }
-/* Au téléphone, la règle des fenêtres : marge de 24, boutons empilés en pleine largeur, en taille L */
-@media (width < 30rem) {
-  .ck {
-    padding: var(--s-5);
+.ck .btn-secondary:hover,
+.ck-x:hover {
+  background: var(--line-strong);
+}
+.ck-l {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 2.75rem;
+  padding: var(--s-1) 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.0125em;
+  cursor: pointer;
+}
+.ck-l:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ck-l:focus-visible {
+  outline-offset: -2px; /* l'anneau reste dans le bouton, sans mordre sur ses voisins */
+}
+/* La croix se voit autant que les boutons (en Italie, elle vaut refus) : 36 px dessinés, 44 à toucher */
+.ck-x {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ck-x::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem;
+}
+.ck-x .ic {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.ck-croix .ck-q {
+  padding-right: 2.5rem;
+}
+/* Texte très agrandi : les boutons l'un sous l'autre, toujours à égalité, et plus rien d'insécable */
+@container ck (inline-size < 17rem) {
+  .ck-b {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2);
   }
-  .ck .dialog-foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .ck .dialog-foot .btn {
-    min-height: var(--h-l);
-    font-size: 1rem;
+  .ck-nc {
+    white-space: normal;
   }
 }
 
-/* « Gérer les cookies », dans le pied : un bouton (il ouvre le bandeau), à l'allure des liens qui l'entourent ; sans
-   script, rien à gérer : il n'est pas affiché */
-.foot-grid ul button {
+/* ---------- « Personnaliser » : une rangée par finalité, à filets, comme les réglages de l'application ; rien de coché
+   d'avance ---------- */
+.ck-d {
+  padding: var(--s-3);
+}
+.ck-d .ck-corps {
+  overscroll-behavior: contain;
+}
+.ck-tete {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
+  padding-bottom: var(--s-3);
+}
+.ck-t {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+.ck-t:focus {
+  outline: none; /* un texte où commence la lecture, pas une commande */
+}
+.ck-tete a {
+  padding-block: 0.1875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.ck-croix .ck-tete {
+  padding-right: 3.25rem;
+}
+.ck-tete .ck-x {
+  top: -0.4rem;
+  right: 0;
+}
+.ck-r {
+  display: block;
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.ck-r:last-child {
+  border-bottom: 1px solid var(--line);
+}
+label.ck-r {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--s-4);
+  align-items: start;
+  cursor: pointer;
+}
+.ck-r p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--s-4);
+  margin: 0;
+}
+.ck-r b {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.625rem;
+}
+.ck-r small,
+.ck-r p span {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.ck-r p span {
+  line-height: 1.625rem;
+}
+.ck-r small {
+  display: block;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+.ck-d .ck-b {
+  gap: var(--s-2);
+}
+.ck-d .btn {
+  min-height: 2.625rem;
+  font-size: 0.9375rem;
+}
+.ck-d .btn-primary {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Tablette et ordinateur : dès que les marges de la page s'élargissent (base.css), le texte de la carte
+   s'aligne sur celui de la page ---------- */
+@media (width > 45em) {
+  html {
+    --ck-bord: var(--s-3);
+    --ck-texte: var(--s-4);
+    --ck-chute: 0 18px 40px -16px;
+  }
+  .ck {
+    width: calc(100% - var(--ck-cote, 0px) - 2 * var(--ck-marge, var(--marge)) + 2 * var(--s-4));
+  }
+  .ck-d {
+    padding: var(--s-3) var(--s-4);
+  }
+}
+/* Les bords du contenu, ceux de la barre de création de l'accueil */
+@media (width >= 64em) {
+  .ck {
+    width: min(100% - var(--ck-cote, 0px) - 2 * var(--ck-marge, var(--marge)), var(--ck-max, var(--contenu)));
+  }
+  .ck-d {
+    padding-block: 1.25rem;
+  }
+}
+/* La phrase à gauche, les boutons à droite, sur une rangée : « Personnaliser » finit au bord du contenu, comme la phrase
+   y commence (son texte a 12 px de marge dans le bouton) */
+@container ck (inline-size >= 42rem) {
+  .ck-in:not(.ck-d) {
+    grid-template: auto / minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-5);
+    padding: var(--s-3) var(--s-1) var(--s-3) var(--ck-texte, var(--s-3));
+  }
+  .ck-croix:not(.ck-d) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-right: var(--s-3);
+  }
+  .ck-croix .ck-q {
+    padding-right: 0;
+  }
+  .ck-p {
+    margin-top: 0.125rem;
+  }
+  .ck-in:not(.ck-d) .ck-b {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .ck-in:not(.ck-d) :is(.btn, .ck-l) {
+    min-height: 2.625rem;
+    padding-inline: var(--s-3);
+    font-size: 0.9375rem;
+  }
+  .ck-in:not(.ck-d) .ck-l {
+    grid-column: auto;
+  }
+  .ck-in:not(.ck-d) > .ck-x {
+    position: relative;
+    inset: auto;
+    width: 2.625rem;
+    height: 2.625rem;
+    margin-left: -1rem;
+  }
+}
+@media (width >= 64em) {
+  @container ck (inline-size >= 59rem) {
+    .ck-in:not(.ck-d) {
+      padding-inline: var(--s-5) var(--s-3);
+    }
+    .ck-d {
+      padding-inline: var(--s-5);
+    }
+  }
+}
+@container ck (inline-size >= 73rem) {
+  .ck-in:not(.ck-d) .ck-corps {
+    max-width: 46.75rem;
+  }
+  .ck-in:not(.ck-d) .ck-b {
+    grid-template-columns: repeat(3, 8rem);
+  }
+}
+/* « Personnaliser » : les boutons à droite ; assez de place, les trois finalités côte à côte */
+@container ck (inline-size >= 36rem) {
+  .ck-d .ck-b {
+    grid-template-columns: 1fr 1fr auto;
+    justify-self: end;
+  }
+  .ck-d .btn {
+    padding-inline: 1.125rem;
+  }
+  .ck-d .btn-primary {
+    grid-column: auto;
+  }
+}
+@container ck (inline-size >= 52rem) {
+  .ck-c {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--s-6);
+  }
+  .ck-r {
+    padding-bottom: var(--s-1);
+  }
+  .ck-r:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* ---------- Écran très bas (téléphone couché) ou texte très agrandi : là où les boutons prendraient toute la place, c'est
+   la carte entière qui défile ---------- */
+@media (height < 30em) and (width < 37em), (height < 16em) {
+  .ck {
+    display: block;
+    overflow-y: auto;
+  }
+  .ck-corps {
+    overflow: visible;
+  }
+}
+/* La question ne laisserait presque rien voir de la page : elle se pose en haut au lieu de la couvrir */
+.ck-flux {
+  position: relative;
+  inset: auto;
+  max-height: none;
+  margin-top: calc(var(--ck-tete) + var(--s-2));
+}
+/* Celle de la création passe derrière la carte */
+.pf .ck {
+  --ck-tete: 0px;
+}
+.pf .ck-flux {
+  margin-bottom: var(--s-2);
+}
+/* Le clavier du téléphone est ouvert : la place est à ce qu'on écrit */
+.ck-ecart {
+  visibility: hidden;
+}
+.ck-part {
+  opacity: 0;
+}
+
+/* ---------- La page autour ---------- */
+/* Tant que la carte flotte (.ck-ici, tracking.js, qui pose sa hauteur dans --ck-h), ce qui flotte déjà en bas se pose
+   au-dessus d'elle et le bouton flottant du téléphone attend la réponse. La fin de la page et ce qui reçoit le focus
+   restent atteignables ; répondu tout en bas de la page, sa place reste jusqu'à la page suivante (.ck-reste) : rien ne
+   bouge sous les yeux */
+.ck-ici {
+  --ck-place: calc(var(--ck-h) + var(--ck-bas));
+  scroll-padding-bottom: calc(var(--ck-place) + var(--s-5));
+}
+.ck-ici.has-float {
+  scroll-padding-bottom: calc(var(--ck-place) + 6.5rem);
+}
+:is(.ck-ici, .ck-reste) .foot {
+  padding-bottom: calc(var(--ck-h) + var(--ck-bas));
+}
+:is(.ck-ici, .ck-reste) .pf-main {
+  padding-bottom: max(var(--s-9), var(--ck-h) + var(--ck-bas) + var(--s-4));
+}
+:is(.ck-ici, .ck-reste) .pf-app .app-content {
+  padding-bottom: calc(var(--ck-h) + var(--ck-bas) + var(--s-6));
+}
+@media (width < 48em) {
+  .ck-ici .hx-float {
+    visibility: hidden;
+  }
+  /* celui de la barre du site, là où elle en a un, ne s'efface donc pas devant lui */
+  .ck-ici.has-float .nav-cta {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+@media (width >= 48em) {
+  .ck-ici .hx-float.is-on {
+    bottom: calc(var(--ck-place) + var(--s-4));
+  }
+  .ck-ici .hx-bar.is-pin {
+    bottom: calc(var(--b0, 1.5rem) * (1 - var(--q)) + (var(--ck-place) + var(--s-4)) * var(--q));
+  }
+}
+/* L'événement créé (/start/), dans l'espace organisateur : à droite de son menu, au-dessus de ses onglets au téléphone */
+html:has(.pf-app:not([hidden])) {
+  --ck-marge: var(--s-7);
+  --ck-max: 100%; /* cet espace prend toute la largeur */
+  --ck-sous: 3.75rem;
+}
+@media (width >= 62.5em) {
+  html:has(.pf-app:not([hidden])) {
+    --ck-sous: 0px;
+    --ck-cote: 15.5rem;
+  }
+}
+/* Dès le premier affichage (tete.js, start-tete.js) et jusqu'à la page suivante, l'accueil et l'aperçu de la création
+   rendent sa hauteur à la carte : la barre de création et « Voir ma page » restent entières, rien ne bouge */
+@media (width >= 62.5em) {
+  .ck-place {
+    --ck-r: 6.1875rem; /* la phrase sur deux lignes */
+  }
+  .ck-place .hx {
+    min-height: calc(100svh - var(--ck-r));
+  }
+  .ck-place .hx-in {
+    min-height: calc(100svh - 3.5rem - var(--ck-r));
+  }
+  .ck-place .hx-vis {
+    --fit-min: 0.4;
+  }
+  @media (height < 52em) {
+    .ck-place .hx {
+      --fit: 0.47; /* l'illustration avant haut.js, proche de la taille qu'il lui donnera */
+    }
+  }
+  .ck-place .pf-vis-wrap {
+    height: clamp(
+      32rem - var(--ck-r),
+      100dvh - var(--top) - var(--s-7) - var(--s-5) - var(--ck-r),
+      52rem
+    );
+  }
+  /* « Personnaliser », plus haut que la question, y passe devant la barre de création : devant elle tout entière, sans en
+     laisser dépasser le bord */
+  @media (height >= 30em) {
+    .ck-place:has(.hx) .ck-d {
+      min-height: calc(var(--ck-r) + 11.0625rem);
+    }
+  }
+}
+@media (width >= 78em) {
+  .ck-place {
+    --ck-r: 4.9375rem; /* la phrase sur une ligne */
+  }
+}
+@media (width >= 44em) and (width < 62.5em) {
+  .ck-place .hx-vis {
+    --fit-m: 0.476;
+    --fit: var(--fit-m);
+  }
+  @media (height < 67.5em) {
+    .ck-place .hx-in {
+      row-gap: var(--s-5);
+    }
+    .ck-place .hx-vis {
+      --fit-m: 0.41;
+    }
+  }
+  @media (height < 62em) {
+    .ck-place .hx-in {
+      row-gap: var(--s-4);
+    }
+    .ck-place .hx-vis {
+      --fit-m: 0.365;
+      --fit-min: 0.365;
+    }
+  }
+}
+
+/* ---------- Le mouvement : elle monte du bord, elle s'efface vers lui ; ce qui flotte au-dessus la suit. D'une page
+   d'Evoly à l'autre, elle est déjà là (.ck-la) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ck {
+    animation: ck-monte 0.26s var(--ease-out);
+  }
+  .ck-la {
+    animation: none;
+  }
+  .ck-part {
+    animation: ck-part 0.16s var(--ease-out);
+  }
+  .ck-bouge :is(.hx-float.is-on, .hx-bar.is-pin) {
+    transition: bottom 0.26s var(--ease-out);
+  }
+}
+/* Tant qu'elle arrive, un doigt déjà parti vers la page touche la page */
+@keyframes ck-monte {
+  from {
+    translate: 0 calc(100% + 1.5rem);
+    pointer-events: none;
+  }
+  to {
+    pointer-events: none;
+  }
+}
+@keyframes ck-part {
+  from {
+    opacity: 1;
+  }
+  to {
+    translate: 0 0.75rem;
+  }
+}
+
+@media print {
+  .ck,
+  .ck-sol {
+    display: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .ck,
+  .ck-x {
+    border: 1px solid CanvasText;
+  }
+  .ck .switch {
+    appearance: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .ck .switch::before {
+    content: none;
+  }
+}
+
+/* « Gérer les cookies », dans le pied et au bas de la création : un bouton (il rouvre la carte), à l'allure des liens qui
+   l'entourent ; dans le pied, sans script, rien à gérer : il n'est pas affiché */
+.foot-grid ul button,
+.pf-ck button {
   display: inline-flex;
   align-items: center;
   min-height: 2.25rem;
@@ -69,10 +583,23 @@
   text-align: start;
   cursor: pointer;
 }
-.foot-grid ul button:hover {
+.foot-grid ul button:hover,
+.pf-ck button:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+.pf-ck {
+  margin: 0;
+  padding-top: var(--s-6);
+}
+/* Il paraît avec la première étape (start.js) : elle ne le pousse pas vers le bas sous les yeux */
+.pf-grid:not(:has(.pf-step:not([hidden]))) + .pf-ck {
+  display: none;
+}
+.pf-ck button {
+  min-height: 2.75rem;
+  font-size: 0.875rem;
 }
 html:not(.js) .foot-js {
   display: none;

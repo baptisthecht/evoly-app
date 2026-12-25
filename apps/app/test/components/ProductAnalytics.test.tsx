@@ -20,8 +20,8 @@ const go = (path: string) => {
   nav.path = path;
   window.history.pushState({}, "", path);
 };
-const consent = (analytics: boolean) =>
-  (document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics, ads: false, at: "x" }))}; Path=/`);
+const consent = (analytics: boolean, at = "x") =>
+  (document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics, ads: false, at }))}; Path=/`);
 
 /** PostHog tel que son script le laisse dans la page : seules les fonctions utilisées par Evoly. */
 function fakePostHog(optedIn = false) {
@@ -36,6 +36,7 @@ function fakePostHog(optedIn = false) {
     identify: vi.fn((u: string) => void (id = u)),
     register: vi.fn(),
     get_distinct_id: () => id,
+    capture: vi.fn(),
   };
 }
 type Fake = ReturnType<typeof fakePostHog>;
@@ -195,6 +196,68 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
     expect(document.cookie).not.toContain("ph_");
   });
 
+  it("accord retiré dans un autre onglet : au retour sur celui-ci, la mesure s'arrête et rien ne reste sur l'appareil", async () => {
+    consent(true);
+    const { Tracking } = await load();
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    const ph = fakePostHog();
+    scriptLoaded(ph);
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
+    localStorage.setItem(`ph_${KEY}_posthog`, "{}");
+    consent(false, "plus tard");
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(ph.opt_out_capturing).toHaveBeenCalledTimes(1);
+    expect(localStorage.length).toBe(0);
+    // la page suivante ne la relance pas
+    const { productAnalyticsPage } =
+      await import("@/components/tracking/posthogClient");
+    productAnalyticsPage();
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
+  });
+
+  it("chaque réponse au bandeau est comptée une fois, même donnée avant que PostHog soit prêt", async () => {
+    const { Tracking } = await load();
+    const { openConsent } = await import("@/components/tracking/cookies");
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: t.accept }));
+    const ph = fakePostHog();
+    scriptLoaded(ph);
+    expect(ph.capture.mock.calls).toEqual([
+      [
+        "consent_choice",
+        {
+          consent_choice: "accept",
+          consent_screen: "question",
+          analytics: true,
+          ads: true,
+        },
+      ],
+    ]);
+    ph.capture.mockClear();
+    act(() => openConsent(document.body));
+    fireEvent.click(screen.getByRole("switch", { name: t.ads }));
+    fireEvent.click(screen.getByRole("button", { name: t.save }));
+    expect(ph.capture.mock.calls).toEqual([
+      [
+        "consent_choice",
+        {
+          consent_choice: "save",
+          consent_screen: "detail",
+          analytics: true,
+          ads: false,
+        },
+      ],
+    ]);
+  });
+
   it("déjà accepté à une visite précédente : mode complet dès l'arrivée, sans redemander", async () => {
     consent(true);
     const { Tracking } = await load();
@@ -203,7 +266,7 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
         <Tracking />
       </Fr>,
     );
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
     const ph = fakePostHog();
     scriptLoaded(ph);
     expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);

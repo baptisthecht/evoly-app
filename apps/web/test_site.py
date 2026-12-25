@@ -736,10 +736,27 @@ class Suivi(unittest.TestCase):
                 bouton = f'<button type="button" data-evoly-cookies>{html.escape(textes["manage"], quote=False)}</button>'
                 self.assertEqual(h.count(bouton), 1, f"{cle} ({lg})")
                 self.assertNotIn("<!--suivi:", h)
+                # une page légale se lit avant de répondre : la question ne s'y pose pas d'elle-même
+                self.assertEqual(conf.get("legale", False), cle in plan.LEGALES, cle)
                 # le bandeau prend les styles du design system, gardés par la purge
                 css = re.search(r"<style>(.*?)</style>", h, re.S).group(1)
-                for sel in (".ck{", ".dialog{", ".dialog-foot{", ".choice{", ".h-block{", ".btn-secondary{"):
+                for sel in (".ck{", ".ck-d{", ".btn-primary{", ".ck .btn-secondary,", ".switch{", ".switch:checked{"):
                     self.assertIn(sel, css, f"{cle} ({lg}) : {sel}")
+        for lg in plan.LANGUES:
+            h = self.pages[f"{build.start_de(lg).strip('/')}/index.html"]
+            textes = json.loads(self.lire(f"packages/i18n/messages/{lg}.json"))["consent"]
+            bouton = f'<button type="button" data-evoly-cookies>{html.escape(textes["manage"], quote=False)}</button>'
+            self.assertEqual(h.count(bouton), 1, f"/start ({lg})")
+
+    def test_sa_place_des_le_premier_affichage(self):
+        # sans choix gardé, l'accueil et la création lui rendent sa hauteur avant leur premier affichage (dans <head>), sur
+        # la version en cours : un choix d'une version passée repose la question
+        version = re.search(r"const VERSION = (\d+);", self.js).group(1)
+        teste = f"/(?:^|; )evoly_consent=[^;]*%22v%22%3A{version}\\b/.test(document.cookie)"
+        for page in ("evoly-billetterie.html", "start/index.html"):
+            tete = self.pages[page].split("</head>")[0]
+            self.assertIn(teste, tete, page)
+            self.assertIn('classList.add("ck-place")', tete, page)
 
     def test_les_identifiants_de_l_app(self):
         # Analytics, Google Ads et PostHog : les identifiants publics de l'app, utilisés seulement sur evoly.me
@@ -761,7 +778,7 @@ class Suivi(unittest.TestCase):
         self.assertIn('export const CONSENT_COOKIE = "evoly_consent";', core)
         self.assertIn('export const SOURCE_COOKIE = "evoly_src";', core)
         self.assertEqual(re.findall(r'lire\("(evoly_[a-z]+)"\)', self.js).count("evoly_consent"), 1)
-        self.assertIn('ecrire("evoly_consent", ', self.js)
+        self.assertIn('ecrire("evoly_consent", v, UN_AN);', self.js)
         self.assertIn("export const CONSENT_MAX_AGE = 365 * 24 * 3600;", core)
         self.assertIn("export const SOURCE_MAX_AGE = 90 * 24 * 3600;", core)
         self.assertIn(f"const UN_AN = {365 * 24 * 3600};", self.js)

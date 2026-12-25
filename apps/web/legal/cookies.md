@@ -1,4 +1,4 @@
-Evoly dépose des cookies nécessaires au fonctionnement du service, et, **seulement avec votre accord**, des cookies de mesure d'audience et de publicité. Au premier passage, un bandeau vous laisse tout accepter, tout refuser ou choisir ; refuser est aussi simple qu'accepter, et rien n'est coché d'avance. Vous pouvez changer d'avis à tout moment avec le lien « Gérer les cookies », en bas de chaque page.
+Evoly dépose des cookies nécessaires au fonctionnement du service, et, **seulement avec votre accord**, des cookies de mesure d'audience et de publicité. Au premier passage, un bandeau vous laisse tout accepter, tout refuser ou choisir ; refuser est aussi simple qu'accepter, et rien n'est coché d'avance. Vous pouvez changer d'avis à tout moment avec « Gérer les cookies », en bas des pages du site et dans le menu de votre compte.
 
 Sans votre accord, Evoly mesure aussi l'audience du site et de l'app, sans cookie ni rien d'autre déposé sur votre appareil (voir « PostHog » ci-dessous).
 

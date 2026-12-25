@@ -1,11 +1,11 @@
 # Traçage : mesure d'audience, parcours des organisateurs, Google Ads et source des inscriptions
 
 Sans accord, rien n'est déposé sur l'appareil : seulement les cookies nécessaires et une mesure d'audience sans cookie
-(PostHog). Avec l'accord « Mesure d'audience », la mesure complète ; avec l'accord « Publicité », Google Ads. Refuser
-est aussi simple qu'accepter, le choix se change à tout moment (« Gérer les cookies »). **Jamais** de traçage sur les
-billetteries des organisateurs, la billetterie intégrée (`/integre`), le scanner, le back-office, les pages des acheteurs
-(espace participant, liste d'attente, alerte, désinscription, ambassadeur) ni les liens à jeton (invitation, nouveau mot
-de passe) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
+(PostHog). Avec l'accord « Mesure d'audience », la mesure complète ; avec l'accord « Publicité », Google Ads. Un geste
+suffit pour refuser comme pour accepter, et le choix se change à tout moment (« Gérer les cookies »). **Jamais** de
+traçage sur les billetteries des organisateurs, la billetterie intégrée (`/integre`), le scanner, le back-office, les
+pages des acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) ni les liens à jeton
+(invitation, nouveau mot de passe) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
 
 ## Ce qui est mesuré
 
@@ -43,6 +43,17 @@ Liste publique : `apps/web/legal/cookies.md`. Le code : `packages/core/src/track
 le même bandeau, les mêmes textes, les mêmes réglages de PostHog, vérifiés par `apps/web/test_site.py` et essayés par
 `apps/web/tools/suivi.mjs` ; Google et PostHog s'y chargent après l'affichage de la page, quand le navigateur est libre,
 pour ne rien prendre au rendu).
+
+**Le bandeau** est le même sur le site et dans l'application (`ConsentBanner.tsx`, `useConsentCard.ts` et
+`consent.css`) : une carte qui flotte en bas sans bloquer la page et reste là jusqu'à la réponse (`docs/DECISIONS.md`,
+25 décembre 2026). Il ne vient pas de lui-même sur les pages légales du site. Une réponse donnée dans un autre onglet, un
+accord retiré compris, vaut dès qu'on revient sur la page. Chaque réponse enregistrée envoie une fois l'événement
+`consent_choice` à PostHog, avec ou sans accord : le bouton (`refuse`, `accept`, `refuse_all`, `accept_all` ou `save`),
+l'écran (`consent_screen` : `question`, ou `detail` sous « Personnaliser ») et le choix fait (`analytics`, `ads`). Seule
+manque la réponse de qui quitte la page avant l'arrivée de PostHog : la garder pour l'envoyer plus tard serait déposer
+sans accord. Les clics automatiques portent les mêmes mots, quelle que soit la langue (attributs
+`data-ph-capture-attribute-…` de chaque bouton), avec en plus `customize` (« Personnaliser ») et `close` (la croix qui ne
+change rien).
 
 PostHog passe par l'adresse de la page : `app.evoly.me/relais/…` dans l'app, `evoly.me/relais/…` sur le site, relayés
 par Caddy vers la région UE de PostHog (`ops/Caddyfile`, sans les cookies d'Evoly, avec l'adresse réelle du visiteur
@@ -103,14 +114,14 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 ## Vérifier
 
 - Google Tag Assistant (tagassistant.google.com) sur evoly.me puis app.evoly.me : avant le choix, les signaux de
-  consentement sont tous « denied » ; après « Tout accepter », « granted ».
+  consentement sont tous « denied » ; après « Accepter », « granted ».
 - Analytics › Rapports › Temps réel : la visite apparaît après acceptation, pas avant.
 - Google Ads › Conversions : « Inscription » passe à « Enregistrement des conversions » après une inscription de test.
 - PostHog, avant tout choix : outils du navigateur › Application, aucun cookie ni stockage `ph_` ; Réseau, les envois
   partent vers `app.evoly.me/relais/…` (`evoly.me/relais/…` sur le site), jamais vers un domaine de PostHog ;
   PostHog › Activité, les pages vues arrivent.
-- PostHog, après « Tout accepter » : cookie `ph_…_posthog` sur `.evoly.me`, la session apparaît dans Session replay
-  (saisies masquées, textes de `/o/…` en étoiles).
+- PostHog, après « Accepter » : cookie `ph_…_posthog` sur `.evoly.me`, la session apparaît dans Session replay
+  (saisies masquées, textes de `/o/…` en étoiles), et `consent_choice` dans Activité.
 - PostHog, étapes : une inscription de test fait apparaître `sign_up` puis `email_verified` sous l'identifiant du
   compte (PostHog › Activité).
 
@@ -123,6 +134,9 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).
 - **Audience** (Web analytics) : pages d'arrivée, sources, appareils, pays (mode complet seulement).
+- **Réponses au bandeau** (Product analytics › Trends) : `consent_choice` en visiteurs uniques, décomposé par `analytics`,
+  puis par type d'appareil ; la part de `true` est le taux de oui. Ceux qui ne répondent pas : les visiteurs de la même
+  période sans `consent_choice`.
 - **Sessions** (Session replay) : filtrer sur une étape manquée (par exemple « a vu `/o/…/events` sans
   `event_published` »).
 - **Tests A/B** : avec le nouveau parcours de création (`/start`), drapeaux évalués par le serveur sur l'identifiant

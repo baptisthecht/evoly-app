@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/app/(auth)/actions";
 import { LocaleSwitch } from "../LocaleSwitch";
 import { InstallAppButton } from "../pwa/InstallAppButton";
+import { CookieSettingsButton } from "../tracking/CookieSettingsButton";
 import { Avatar } from "../ui/Avatar";
 import { Picto } from "../ui/Picto";
 
@@ -12,8 +13,8 @@ const row =
 
 /**
  * « Compte », le dernier groupe de la feuille « Plus » du téléphone (maquette « Plus ») : la personne, qui mène à la
- * sécurité de son compte, et la déconnexion. La maquette n'a ni les notifications, ni la langue, ni l'installation de
- * l'application, qui n'ont pas d'autre place au téléphone : une rangée chacune.
+ * sécurité de son compte, et la déconnexion. La maquette n'a ni les notifications, ni la langue, ni les cookies, ni
+ * l'installation de l'application, qui n'ont pas d'autre place au téléphone : une rangée chacune.
  */
 export async function AccountMenu({
   name,
@@ -69,6 +70,12 @@ export async function AccountMenu({
           <Picto name="i-globe" className="size-5 shrink-0" />
           <span className="min-w-0 flex-1">{t("tabBarLanguage")}</span>
           <LocaleSwitch look="select" direction="up" />
+        </li>
+        <li>
+          <CookieSettingsButton
+            className={row}
+            icon={<Picto name="i-cookie" className="size-5 shrink-0" />}
+          />
         </li>
         <li className="empty:hidden">
           <InstallAppButton

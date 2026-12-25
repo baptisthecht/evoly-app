@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Brand";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
+import { CookieSettingsButton } from "@/components/tracking/CookieSettingsButton";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { LIEN, siteUrl } from "./liens";
@@ -37,6 +38,7 @@ export async function CadreConnexion({ children }: { children: ReactNode }) {
             <a href={`${site}/cgu/`} className={legal}>
               {l("terms")}
             </a>
+            <CookieSettingsButton className={legal} />
           </nav>
         </footer>
       </main>

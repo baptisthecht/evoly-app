@@ -6,4 +6,9 @@
         if (nav === "navigate" && new URLSearchParams(location.search).get("depuis") === "accueil" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
           document.documentElement.classList.add("pf-arrive");
       } catch (e) {}
+      /* Sans réponse aux cookies, la question va flotter en bas (tracking.js) : l'aperçu lui rend sa hauteur dès le premier
+         affichage */
+      try {
+        if (!/(?:^|; )evoly_consent=[^;]*%22v%22%3A2\b/.test(document.cookie)) document.documentElement.classList.add("ck-place");
+      } catch (e) {}
     

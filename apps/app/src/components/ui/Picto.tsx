@@ -685,6 +685,16 @@ export const PICTOS = {
       <path d="M21 15H3M21 9H3" />
     </>
   ),
+  // « Gérer les cookies », dans le menu du compte (absent de la maquette, dessiné au même trait)
+  "i-cookie": (
+    <>
+      <path d="M12 2a10 10 0 1 0 10 10 4.6 4.6 0 0 1-5.1-4.9A4.6 4.6 0 0 1 12 2Z" />
+      <path
+        strokeWidth="2.25"
+        d="M8 9.5h.01M7.5 14.5h.01M12 12.5h.01M12.5 17.5h.01M16.5 14.5h.01"
+      />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type PictoName = keyof typeof PICTOS;

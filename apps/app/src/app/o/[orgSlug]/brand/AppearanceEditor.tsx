@@ -1064,7 +1064,7 @@ export function AppearanceEditor({
       </aside>
 
       {!readOnly && (dirty || state?.ok) ? (
-        <div className="sticky bottom-0 z-10 col-span-full -mx-5 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 lg:-mx-10 lg:px-10">
+        <div className="sticky bottom-[var(--bas-libre,0px)] z-10 col-span-full -mx-5 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-[0_1.5rem_0_var(--surface)] lg:-mx-10 lg:px-10">
           {dirty ? (
             <>
               <p className="flex items-center gap-2 text-sm">

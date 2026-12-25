@@ -167,11 +167,14 @@ describe("menu « ⋯ » d'une ligne d'événement", () => {
 });
 
 describe("menu de l'organisation", () => {
-  it("s'ouvre et se referme (Échap, clic ailleurs, lien suivi)", () => {
+  it("s'ouvre et se referme (Échap, clic ailleurs, lien suivi, « Gérer les cookies »)", () => {
     render(
       <OrgMenu trigger={<span>Les Nuits du Quai</span>}>
         <a href="#autre">Autre organisation</a>
         <button type="button">Rester</button>
+        <button type="button" data-evoly-cookies="">
+          Gérer les cookies
+        </button>
       </OrgMenu>,
     );
     const trigger = screen.getByRole("button", { name: "Les Nuits du Quai" });
@@ -181,6 +184,9 @@ describe("menu de l'organisation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rester" }));
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(screen.getByRole("link", { name: "Autre organisation" }));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Gérer les cookies" }));
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(trigger);
     fireEvent.keyDown(document, { key: "Escape" });

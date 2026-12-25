@@ -13,7 +13,8 @@ type Entry = Awaited<ReturnType<Page["coverage"]["stopJSCoverage"]>>[number];
 
 /**
  * Choix des cookies déjà fait (tout refusé) dans chaque navigateur des parcours, y compris ceux qu'ils ouvrent eux-mêmes :
- * sinon le bandeau, fixé en bas de l'écran, recouvre des boutons (« Créer mon organisation »…).
+ * sinon le bandeau flotte au bas de chaque page. Les parcours du bandeau lui-même s'en passent (consent.spec.ts,
+ * `test.use({ consentChosen: false })`).
  */
 const CONSENT = [
   {
@@ -31,9 +32,11 @@ const CONSENT = [
     path: "/",
   },
 ];
-const withConsent = base.extend<{ consent: void }>({
+const withConsent = base.extend<{ consentChosen: boolean; consent: void }>({
+  consentChosen: [true, { option: true }],
   consent: [
-    async ({ browser, context }, use) => {
+    async ({ browser, context, consentChosen }, use) => {
+      if (!consentChosen) return use();
       // un parcours qui efface les cookies (déconnexion) garde le choix des cookies : sinon le bandeau revient
       const keep = async (c: typeof context) => {
         await c.addCookies(CONSENT);

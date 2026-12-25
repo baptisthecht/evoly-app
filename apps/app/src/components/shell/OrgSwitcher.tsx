@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { logoutAction } from "@/app/(auth)/actions";
 import { LocaleSwitch } from "../LocaleSwitch";
 import { InstallAppButton } from "../pwa/InstallAppButton";
+import { CookieSettingsButton } from "../tracking/CookieSettingsButton";
+import { PICTOS } from "../ui/Picto";
 import { encreOuBlanc } from "@evoly/ui";
 import { orgInitials } from "./initials";
 import { OrgMenu } from "./OrgMenu";
@@ -31,7 +33,7 @@ const glyph = (d: ReactNode) => (
  * Sélecteur d'organisation (US-ORG-04, nouvelle charte « .side-org ») : le carré aux initiales, le nom et sa légende,
  * sur le gris de la barre.
  * Il ouvre les autres organisations dont l'utilisateur est membre actif, puis son compte (avec `account`) : nom,
- * notifications, sécurité, langue, application, déconnexion.
+ * notifications, sécurité, cookies, langue, application, déconnexion.
  */
 export async function OrgSwitcher({
   userId,
@@ -186,6 +188,10 @@ export async function OrgSwitcher({
             )}
             <span className="truncate">{tf("accountLink")}</span>
           </Link>
+          <CookieSettingsButton
+            className={item}
+            icon={glyph(PICTOS["i-cookie"])}
+          />
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <LocaleSwitch align="start" />
             <InstallAppButton label={tp("install")} iosHint={tp("iosHint")} />

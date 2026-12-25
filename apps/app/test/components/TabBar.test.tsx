@@ -2,13 +2,14 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { EventTab } from "@/components/shell/eventTabItems";
-import { TabBar } from "@/components/shell/TabBar";
+import { TabBar, TabBarExtras } from "@/components/shell/TabBar";
 import {
   activeTab,
   eventTabBar,
   type TabBarSection,
   type TabBarTab,
 } from "@/components/shell/tabBarItems";
+import { CookieSettingsButton } from "@/components/tracking/CookieSettingsButton";
 import { Fr } from "./intl";
 
 // barre d'onglets du téléphone (refonte A3, maquette « Sur téléphone » : barre blanche, icône et libellé)
@@ -108,6 +109,40 @@ describe("barre d'onglets du téléphone", () => {
     nav.path = "/o/club/settings";
     r.rerender(view());
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("« Gérer les cookies », dans « Plus » : la feuille se ferme et laisse la place au bandeau, qui rendra le focus à « Plus »", async () => {
+    nav.path = "/o/club";
+    render(
+      <Fr>
+        <TabBarExtras.Provider
+          value={{ top: null, bottom: <CookieSettingsButton /> }}
+        >
+          <TabBar label="Navigation" tabs={tabs} more={more} />
+        </TabBarExtras.Provider>
+      </Fr>,
+    );
+    const opened = vi.fn();
+    window.addEventListener("evoly:consent-open", opened, { once: true });
+    const user = userEvent.setup();
+    const plus = screen.getByRole("button", { name: "Plus" });
+    await user.click(plus);
+    await user.click(screen.getByRole("button", { name: "Gérer les cookies" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect((opened.mock.calls[0]![0] as CustomEvent).detail).toBe(plus);
+  });
+
+  it("sa hauteur est connue du reste de la page (le bandeau des cookies, les barres d'enregistrement), tant qu'elle est là", () => {
+    const height = () =>
+      document.documentElement.style.getPropertyValue("--onglets");
+    const tall = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockReturnValue(58);
+    const r = render(view());
+    expect(height()).toBe("58px");
+    r.unmount();
+    expect(height()).toBe("");
+    tall.mockRestore();
   });
 
   it("page de « Plus » : « Plus » déployé, et la page marquée dans la feuille", async () => {

@@ -52,6 +52,7 @@ export function TabBar({
   const sheetId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLElement>(null);
   const still = () =>
     typeof window === "undefined" ||
     !window.matchMedia ||
@@ -61,6 +62,25 @@ export function TabBar({
     setShown(false);
     setDy(0);
   }, [pathname]);
+  // la hauteur de la barre (aucune sur un ordinateur), pour ce qui se pose juste au-dessus : le bandeau des cookies et les
+  // barres d'enregistrement (consent.css)
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const { style } = document.documentElement;
+    const measure = () =>
+      style.setProperty("--onglets", `${bar.offsetHeight}px`);
+    measure();
+    const size =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
+    size?.observe(bar);
+    return () => {
+      size?.disconnect();
+      style.removeProperty("--onglets");
+    };
+  }, []);
   const show = () => {
     setDy(0);
     setOpen(true);
@@ -141,6 +161,7 @@ export function TabBar({
   return (
     <div className="lg:hidden">
       <nav
+        ref={barRef}
         aria-label={label}
         className="@container fixed inset-x-0 bottom-0 z-40 grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
         style={{
@@ -191,6 +212,11 @@ export function TabBar({
             role="dialog"
             aria-modal="true"
             aria-label={t("tabBarMore")}
+            onClick={(e) => {
+              // « Gérer les cookies » : le bandeau s'ouvre dans la page, la feuille lui laisse la place
+              if ((e.target as HTMLElement).closest("[data-evoly-cookies]"))
+                close();
+            }}
             className="evoly-corner relative max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] bg-surface px-5 text-ink"
             style={{
               paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.5rem)",

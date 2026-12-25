@@ -49,9 +49,10 @@ export default async function RootLayout({
     <html lang={locale} className={appHost ? "app-host" : undefined}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
-          {/* sur app.evoly.me seulement : jamais sur les billetteries des organisateurs */}
+          {/* sur app.evoly.me seulement : jamais sur les billetteries des organisateurs ; avant la page : au clavier et
+              au lecteur d'écran, le bandeau des cookies vient en premier */}
           {appHost && <Tracking />}
+          {children}
         </NextIntlClientProvider>
         {appHost && <PwaRegister />}
       </body>

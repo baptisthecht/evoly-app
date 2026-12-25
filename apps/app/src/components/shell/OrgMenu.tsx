@@ -6,7 +6,7 @@ import { cn } from "../ui/cn";
 /**
  * Sélecteur d'organisation (refonte A3, maquettes UIUX/) : la pastille, le nom et l'offre, sans cadre. Il ouvre, par-dessus
  * la barre, les autres organisations et le compte (notifications, langue, déconnexion) : le bas de la barre reste vide,
- * comme sur les maquettes. Échap, un clic ailleurs ou un lien suivi le referment.
+ * comme sur les maquettes. Échap, un clic ailleurs, un lien suivi ou « Gérer les cookies » le referment.
  */
 export function OrgMenu({
   trigger,
@@ -51,7 +51,8 @@ export function OrgMenu({
         id={panelId}
         hidden={!open}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a")) setOpen(false);
+          const el = e.target as HTMLElement;
+          if (el.closest("a, [data-evoly-cookies]")) setOpen(false);
         }}
         className="evoly-corner absolute inset-x-0 top-full z-40 mt-1 grid gap-px rounded-[var(--r-lg)] bg-surface-raised p-1.5 text-[0.875rem] shadow-[var(--shadow-float)] ring-1 ring-line"
       >

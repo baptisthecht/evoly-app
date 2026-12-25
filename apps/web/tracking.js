@@ -4,7 +4,7 @@
    par une empreinte qu'il calcule lui-même), Google n'est pas chargé autrement qu'en mode refusé. Avec l'accord
    « Mesure d'audience » : PostHog complet (cookie sur tout evoly.me, sessions rejouées sans les saisies) et Google
    Analytics ; avec « Publicité » : Google Ads. Les outils ne sont chargés que sur evoly.me : jamais dans un aperçu ni
-   un test. Le bandeau, lui, s'affiche partout. */
+   un test. Le bandeau, lui, est partout, sauf de lui-même sur les pages légales. */
 (() => {
   const d = document;
   let conf = {};
@@ -49,10 +49,8 @@
     }
   };
   const garder = (v) => {
-    const tient = biscuits()
-      .split("; ")
-      .includes("evoly_consent=" + v);
-    if (tient) return;
+    ecrire("evoly_consent", v, UN_AN);
+    if (biscuits().split("; ").includes(`evoly_consent=${v}`)) return;
     try {
       sessionStorage.setItem("evoly_consent", v);
     } catch {}
@@ -268,6 +266,12 @@
     if (!ph.has_opted_in_capturing()) ph.opt_in_capturing();
     ph.startSessionRecording();
   };
+  // Chaque réponse au bandeau, comptée une fois, même donnée avant que PostHog soit là (il attend la fin de la page) :
+  // ses clics automatiques, eux, manqueraient les réponses les plus rapides
+  const reponses = [];
+  const compter = () => {
+    if (ph) for (const r of reponses.splice(0)) ph.capture("consent_choice", r);
+  };
   const reglages = () => ({
     api_host: "/relais",
     ui_host: "https://eu.posthog.com",
@@ -285,6 +289,7 @@
     loaded: (p) => {
       ph = p;
       accorder();
+      compter();
     },
   });
   if (surEvoly && conf.posthog) {
@@ -296,127 +301,269 @@
     apres(() => d.head.appendChild(s));
   }
 
-  /* ---------- Le bandeau : la fenêtre du design system, posée en bas sans voile, trois boutons au même rang (refuser
-     est aussi simple qu'accepter), rien de coché d'avance ; « Gérer les cookies », dans le pied, le rouvre ---------- */
+  /* ---------- Le bandeau des cookies, le même que dans l'app (ConsentBanner.tsx) : une carte qui flotte en bas, sans
+     voile. La page reste vivante et la carte reste là jusqu'à la réponse. « Accepter » est le bouton principal,
+     « Refuser » le bouton secondaire, même taille et même rang ; sous « Personnaliser », rien de coché d'avance.
+     « Gérer les cookies » la rouvre à tout moment, avec une croix qui ne change rien ---------- */
+  const racine = d.documentElement;
+  const langue = (racine.lang || "fr").slice(0, 2);
   let boite = null;
-  let retour = null; // ce qui avait le focus avant une réouverture, rendu à la fermeture
+  let ecran = "question"; // ou « detail », après « Personnaliser »
+  let pose = 0; // quand cet écran est apparu
+  let retour = null; // « Gérer les cookies », à qui le focus est rendu ; aucun quand la question se pose d'elle-même
+  let applique = c0?.at; // le choix dont Google et PostHog tiennent compte sur cette page
+  let oublie = null; // arrête ce qui suit la carte : sa taille, celle de l'écran, le clavier du téléphone
+  const anime = () =>
+    matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
   const esc = (s) =>
     String(s || "").replace(
       /[&<>"]/g,
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
     );
-  const fermer = () => {
-    if (!boite) return;
-    boite.remove();
-    boite = null;
-    d.documentElement.style.removeProperty("scroll-padding-bottom");
-    if (retour && retour.isConnected) retour.focus();
-    retour = null;
+  // La politique cookies : l'adresse du lien « Cookies » du pied (relative dans un aperçu) et sa langue
+  const politique = (texte) => {
+    const pied = d.querySelector('footer a[href*="cookies/"]');
+    const adresse = pied ? pied.getAttribute("href") : "/cookies/";
+    const lg = pied
+      ? pied.getAttribute("hreflang")
+      : langue === "fr"
+        ? ""
+        : "fr";
+    return `<a href="${esc(adresse)}"${lg ? ` hreflang="${esc(lg)}"` : ""}>${texte}</a>`;
   };
-  const enregistrer = (analytics, ads) => {
-    const c = { v: VERSION, analytics, ads, at: new Date().toISOString() };
-    const valeur = encodeURIComponent(JSON.stringify(c));
-    ecrire("evoly_consent", valeur, UN_AN);
-    garder(valeur);
+  // Dans une phrase de packages/i18n : <policy> mène à la politique, <keep> ne se coupe pas
+  const riche = (s) =>
+    esc(s)
+      .replace(/&lt;policy&gt;(.*?)&lt;\/policy&gt;/g, (_, x) => politique(x))
+      .replace(
+        /&lt;keep&gt;(.*?)&lt;\/keep&gt;/g,
+        '<span class="ck-nc">$1</span>',
+      );
+  // Chaque bouton porte son action, la même dans les 7 langues : les clics automatiques de PostHog la gardent
+  const action = (a) =>
+    `type="button" data-ck-a="${a}" data-ph-capture-attribute-consent_choice="${a}"`;
+  const bouton = (a, texte, genre) =>
+    `<button class="btn btn-${genre}" ${action(a)}>${esc(texte)}</button>`;
+  // La croix : sur la carte rouverte, elle ferme sans rien changer. En italien, tant qu'aucun choix n'est gardé, elle est
+  // là dès la question et vaut refus (la règle de l'autorité italienne)
+  const croix = () => {
+    const refuse = langue === "it" && !accord();
+    if (!refuse && !retour) return "";
+    return `<button class="ck-x" ${action(refuse ? "refuse" : "close")} aria-label="${esc(refuse ? t.closeRefuse : t.close)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg></button>`;
+  };
+  const rangee = (id, titre, aide, oui) =>
+    `<label class="ck-r"><span><b id="ck-n-${id}">${esc(titre)}</b><small id="ck-s-${id}">${esc(aide)}</small></span><input class="switch" type="checkbox" role="switch" data-ck="${id}" aria-labelledby="ck-n-${id}" aria-describedby="ck-s-${id}"${oui ? " checked" : ""} /></label>`;
+  const question = (x) =>
+    `<div class="ck-corps"><p class="ck-q" id="ck-t">${esc(t.question)}</p><p class="ck-p">${riche(t.body)}</p></div>` +
+    `<div class="ck-b">${bouton("refuse", t.refuse, "secondary")}${bouton("accept", t.accept, "primary")}<button class="ck-l" ${action("customize")}>${esc(t.customize)}</button></div>${x}`;
+  const detail = (x) => {
+    const c = accord() || { analytics: false, ads: false };
+    return (
+      `<div class="ck-corps"><div class="ck-tete"><p class="ck-t" id="ck-t" tabindex="-1">${esc(t.title)}</p>${politique(esc(t.policy))}${x}</div>` +
+      `<div class="ck-c"><div class="ck-r"><p><b>${esc(t.necessary)}</b><span>${esc(t.always)}</span></p><small>${esc(t.necessaryHint)}</small></div>` +
+      rangee("analytics", t.analytics, t.analyticsHint, c.analytics) +
+      rangee("ads", t.ads, t.adsHint, c.ads) +
+      `</div></div><div class="ck-b">${bouton("refuse_all", t.refuseAll, "secondary")}${bouton("accept_all", t.acceptAll, "secondary")}${bouton("save", t.save, "primary")}</div>`
+    );
+  };
+
+  // Sa hauteur, pour ce qui flotte déjà en bas, la fin de la page et ce qui reçoit le focus (suivi.css). Texte très
+  // agrandi ou petit téléphone couché : si la question laissait moins de 13 rem à la page, elle se poserait en haut au
+  // lieu de la couvrir
+  const mesurer = () => {
+    const h = boite.offsetHeight;
+    const rem = parseFloat(getComputedStyle(racine).fontSize);
+    if (ecran === "question")
+      boite.classList.toggle("ck-flux", racine.clientHeight - h < 13 * rem);
+    racine.style.setProperty("--ck-h", h + "px");
+    racine.classList.toggle("ck-ici", !boite.classList.contains("ck-flux"));
+  };
+  // La page d'avant était à nous : la question y était déjà, elle ne remonte pas du bord à chaque page
+  const dejaLa = () => {
+    try {
+      const avant = new URL(d.referrer).hostname;
+      return avant === hote || avant === base || avant.endsWith("." + base);
+    } catch {
+      return false;
+    }
+  };
+  // Ce qui flotte au-dessus suit la carte au lieu de sauter
+  const bouger = () => {
+    if (!anime()) return;
+    racine.classList.add("ck-bouge");
+    setTimeout(() => racine.classList.remove("ck-bouge"), 300);
+  };
+  const remplir = (e) => {
+    const x = croix();
+    const dedans = boite.firstElementChild;
+    ecran = e;
+    pose = performance.now();
+    if (retour) boite.classList.remove("ck-flux"); // « Gérer les cookies » l'ouvre en bas, là où on est dans la page
+    dedans.className = `ck-in${e === "detail" ? " ck-d" : ""}${x ? " ck-croix" : ""}`;
+    dedans.innerHTML = e === "detail" ? detail(x) : question(x);
+    boite.setAttribute("data-ph-capture-attribute-consent_screen", e);
+    bouger();
+    mesurer();
+  };
+  const fermer = () => {
+    const b = boite;
+    // Tout en bas de la page, sa place reste jusqu'à la page suivante : rien ne bouge sous les yeux
+    const reste = racine.scrollHeight - innerHeight - scrollY;
+    if (!b.classList.contains("ck-flux") && reste < innerHeight - b.offsetTop)
+      racine.classList.add("ck-reste");
+    boite = null;
+    oublie.abort();
+    bouger();
+    racine.classList.remove("ck-ici");
+    if (retour && retour.isConnected) retour.focus({ preventScroll: true });
+    retour = null;
+    // Invisible, mais là encore un instant : le second clic d'un double clic n'atteint pas la page dessous
+    b.classList.add("ck-part");
+    setTimeout(() => {
+      b.nextSibling.remove();
+      b.remove();
+    }, 300);
+  };
+  // La croix de la carte rouverte, ou Échap sous « Personnaliser » : rien ne change, et la question revient tant qu'elle
+  // n'a pas sa réponse (sauf sur une page légale, où elle ne se pose pas d'elle-même)
+  const laisser = () => {
+    if (accord() || conf.legale) return fermer();
+    const cible = retour;
+    retour = null;
+    remplir("question");
+    (cible && cible.isConnected
+      ? cible
+      : boite.querySelector('[data-ck-a="customize"]')
+    ).focus({ preventScroll: true });
+  };
+  const appliquer = (c) => {
+    applique = c.at;
     if (window.gtag) gtag("consent", "update", signaux(c));
     source(c);
     accorder();
-    fermer();
   };
-  // Les trois boutons tiennent sur une ligne, ou s'empilent en pleine largeur : jamais un seul à la ligne
-  const ranger = () => {
-    if (!boite) return;
-    boite.classList.remove("ck-pile");
-    const bs = [...boite.querySelectorAll(".dialog-foot .btn")];
-    if (bs.some((b) => b.offsetTop !== bs[0].offsetTop))
-      boite.classList.add("ck-pile");
+  const enregistrer = (analytics, ads, choix) => {
+    const c = { v: VERSION, analytics, ads, at: new Date().toISOString() };
+    garder(encodeURIComponent(JSON.stringify(c)));
+    reponses.push({
+      consent_choice: choix,
+      consent_screen: ecran,
+      analytics,
+      ads,
+    });
+    fermer(); // avant les outils : quoi qu'il leur arrive, la réponse est prise
+    appliquer(c);
+    compter();
   };
-  // Ce que le bandeau couvre reste atteignable au clavier : la page défile au-dessus de lui (WCAG 2.4.11)
-  const marge = () => {
-    if (boite)
-      d.documentElement.style.setProperty(
-        "scroll-padding-bottom",
-        boite.offsetHeight + 24 + "px",
+  const ouvrir = (e) => {
+    const neuve = !boite;
+    if (neuve) {
+      boite = d.createElement("section");
+      boite.className = !retour && dejaLa() ? "ck ck-la" : "ck";
+      boite.setAttribute("aria-labelledby", "ck-t");
+      boite.innerHTML = "<div></div>";
+      // Au clavier et au lecteur d'écran, elle vient juste après « Aller au contenu »
+      const sauter = d.querySelector("body > .skip");
+      if (sauter) sauter.after(boite);
+      else d.body.prepend(boite);
+      const sol = d.createElement("div");
+      sol.className = "ck-sol";
+      boite.after(sol);
+      suivre();
+    }
+    const avant = boite.offsetHeight;
+    if (neuve || ecran !== e || retour) remplir(e);
+    if (e !== "detail") return;
+    // Le focus va au titre du choix par finalité : il est lu depuis son début
+    const flux = boite.classList.contains("ck-flux");
+    boite.querySelector("#ck-t").focus({ preventScroll: !flux });
+    // Déjà là, la carte grandit vers le haut au lieu de sauter
+    if (!neuve && !flux && anime())
+      boite.animate(
+        { translate: [`0 ${boite.offsetHeight - avant}px`, "0 0"] },
+        { duration: 260, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
       );
   };
-  const choix = (id, titre, aide, coche, fige) =>
-    `<label class="choice"><input class="check" type="checkbox" data-ck="${id}"${coche ? " checked" : ""}${fige ? " disabled" : ""} /><span><b>${esc(titre)}</b><small>${esc(aide)}</small></span></label>`;
-  const remplir = (detail) => {
-    const c = accord() || { analytics: false, ads: false };
-    const fr = (d.documentElement.lang || "fr").slice(0, 2) === "fr";
-    // la politique cookies : le lien « Cookies » du pied (son adresse, relative dans un aperçu, et sa langue)
-    const pied = d.querySelector('footer a[href*="cookies/"]');
-    const politique = pied ? pied.getAttribute("href") : "/cookies/";
-    const langue = pied ? pied.getAttribute("hreflang") : fr ? "" : "fr";
-    boite.innerHTML =
-      `<p class="h-block" id="ck-t">${esc(t.title)}</p>` +
-      `<p class="dialog-body" id="ck-b">${esc(t.body)} <a href="${esc(politique)}"${langue ? ` hreflang="${esc(langue)}"` : ""}>${esc(t.policy)}</a></p>` +
-      (detail
-        ? '<div class="ck-choix">' +
-          choix("necessary", t.necessary, t.necessaryHint, true, true) +
-          choix("analytics", t.analytics, t.analyticsHint, c.analytics) +
-          choix("ads", t.ads, t.adsHint, c.ads) +
-          "</div>"
-        : "") +
-      '<div class="dialog-foot">' +
-      `<button class="btn btn-secondary btn-md" type="button" data-ck-a="refuse">${esc(t.refuse)}</button>` +
-      `<button class="btn btn-secondary btn-md" type="button" data-ck-a="${detail ? "save" : "custom"}">${esc(detail ? t.save : t.customize)}</button>` +
-      `<button class="btn btn-secondary btn-md" type="button" data-ck-a="accept">${esc(t.accept)}</button>` +
-      "</div>";
-    ranger();
-    marge();
-  };
-  const ouvrir = (detail, focus) => {
-    if (!boite) {
-      boite = d.createElement("section");
-      boite.className = "dialog ck";
-      boite.setAttribute("role", "dialog");
-      boite.setAttribute("aria-modal", "false");
-      boite.setAttribute("aria-labelledby", "ck-t");
-      boite.setAttribute("aria-describedby", "ck-b");
-      boite.tabIndex = -1;
-      boite.addEventListener("click", (e) => {
-        const a = e.target.closest?.("[data-ck-a]")?.dataset.ckA;
-        if (a === "refuse") enregistrer(false, false);
-        else if (a === "accept") enregistrer(true, true);
-        else if (a === "save")
-          enregistrer(
-            boite.querySelector('[data-ck="analytics"]').checked,
-            boite.querySelector('[data-ck="ads"]').checked,
-          );
-        else if (a === "custom") {
-          remplir(true);
-          boite.querySelector('[data-ck="analytics"]').focus();
-        }
-      });
-      // Échap referme le bandeau rouvert (le choix d'avant reste) ; au premier passage, il faut choisir
-      boite.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && accord()) fermer();
-      });
-      // Premier dans l'ordre du clavier, juste après « Aller au contenu »
-      const lien = d.querySelector(".skip");
-      if (lien) lien.after(boite);
-      else d.body.prepend(boite);
-      // À chaque changement de taille (au tour d'image suivant, pour ne pas boucler) et une fois les polices là
-      const suivre = () => {
-        ranger();
-        marge();
-      };
-      if (window.ResizeObserver)
-        new ResizeObserver(() => requestAnimationFrame(suivre)).observe(boite);
-      d.fonts?.ready.then(suivre);
-    }
-    remplir(detail);
-    if (focus) boite.focus();
+  const suivre = () => {
+    const b = boite;
+    oublie = new AbortController();
+    const { signal } = oublie;
+    b.addEventListener("click", (ev) => {
+      // Un appui dans la demi-seconde visait ce qu'il y avait avant (la page, « Personnaliser » touché deux fois) : il ne
+      // fait rien ; le clavier, lui, sait où il est
+      if (boite !== b || (ev.detail && performance.now() - pose < 500))
+        return ev.preventDefault();
+      const a = ev.target.closest("[data-ck-a]")?.dataset.ckA;
+      const coche = (id) => b.querySelector(`[data-ck="${id}"]`).checked;
+      if (a === "refuse" || a === "refuse_all") enregistrer(false, false, a);
+      else if (a === "accept" || a === "accept_all") enregistrer(true, true, a);
+      else if (a === "save") enregistrer(coche("analytics"), coche("ads"), a);
+      else if (a === "customize") ouvrir("detail");
+      else if (a === "close") laisser();
+    });
+    b.addEventListener("keydown", (ev) => {
+      if (boite === b && ev.key === "Escape" && ecran === "detail") laisser();
+    });
+    const taille = new ResizeObserver(mesurer);
+    taille.observe(b);
+    signal.addEventListener("abort", () => taille.disconnect());
+    // La bande sous la carte (suivi.css) prend la couleur de la section qui y passe
+    const grises = new Set();
+    const bas = new IntersectionObserver(
+      (vues) => {
+        for (const v of vues)
+          grises[v.isIntersecting ? "add" : "delete"](v.target);
+        racine.classList.toggle("ck-gris", grises.size > 0);
+      },
+      { rootMargin: "-98% 0px 0px" },
+    );
+    for (const s of d.querySelectorAll(".pg-gris")) bas.observe(s);
+    signal.addEventListener("abort", () => bas.disconnect());
+    const saisie = () =>
+      d.activeElement?.matches(
+        'input:not([type="checkbox"], [type="radio"]), textarea',
+      );
+    // L'écran peut aussi changer de hauteur seul (une fenêtre, deux applications l'une sur l'autre)
+    addEventListener("resize", () => saisie() || mesurer(), { signal });
+    // Le clavier du téléphone fait remonter ce qui est fixé en bas : tant qu'il est ouvert, la carte s'écarte
+    const vue = window.visualViewport;
+    if (!vue) return;
+    let plein = racine.clientHeight;
+    let largeur = innerWidth;
+    vue.addEventListener(
+      "resize",
+      () => {
+        plein =
+          innerWidth === largeur
+            ? Math.max(plein, racine.clientHeight)
+            : racine.clientHeight;
+        largeur = innerWidth;
+        b.classList.toggle(
+          "ck-ecart",
+          !!saisie() && vue.height * vue.scale < plein - 120,
+        );
+      },
+      { signal },
+    );
   };
   d.addEventListener("click", (e) => {
     const gerer = e.target.closest?.("[data-evoly-cookies]");
-    if (gerer) {
-      e.preventDefault();
-      retour = gerer;
-      ouvrir(true, true);
-    }
+    if (!gerer) return;
+    e.preventDefault();
+    retour = gerer;
+    ouvrir("detail");
   });
+  // Une réponse donnée entre-temps (un autre onglet, ou la page retrouvée par « Précédent ») vaut ici aussi, que la carte
+  // soit là ou non : un accord retiré ailleurs arrête la mesure ici
+  const rejoindre = () => {
+    const c = accord();
+    if (!c || c.at === applique) return;
+    if (boite) fermer();
+    appliquer(c);
+  };
+  addEventListener("pageshow", (e) => e.persisted && rejoindre());
+  d.addEventListener("visibilitychange", () => d.hidden || rejoindre());
 
   /* ---------- Vers la création (un lien, ou la barre de création) : « sign_up_start » pour Google, une fois par page,
      l'adresse nettoyée. Écouté avant les scripts de la page (à la capture, sur window), qui arrêtent le clic,
@@ -452,5 +599,8 @@
     },
     true,
   );
-  if (!c0) ouvrir(false, false);
+
+  // La question se pose d'elle-même tant qu'aucun choix n'est gardé, jamais sur une page légale (la politique se lit
+  // avant de répondre)
+  if (!c0 && !conf.legale) ouvrir("question");
 })();
