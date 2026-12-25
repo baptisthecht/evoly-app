@@ -63,6 +63,8 @@ d'Evoly, en commençant par la Belgique, en français et en néerlandais.
   pour l'instant ; une version sans aucune impression dans la Search Console après trois mois est retirée, avec une
   redirection vers la page d'ensemble des comparatifs de sa langue.
 - **Pages d'application** (`/start`, compte, paiement) : `noindex`, hors du sitemap, jamais bloquées par `robots.txt`.
+  Nos publications mènent à `/start/` : partagé, son lien montre le titre, la description et l'image de l'accueil, dans
+  la langue de la page.
 - **Chaque page mène à la création** : la barre « Créer mon événement » ou un bouton vers `/start`.
 
 ### Les pages

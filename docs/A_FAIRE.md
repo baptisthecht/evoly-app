@@ -11,6 +11,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   en ligne : ouvrir `https://evoly.me/?interne=oui` dans chaque navigateur de chaque appareil (téléphone, ordinateur),
   puis mettre l'étiquette « Test » aux comptes d'essai déjà créés (Administration › Comptes). Détail :
   `docs/TRACKING.md`, « Ne pas compter Evoly ».
+- **Aperçu des liens de création** (25 décembre 2026) : une fois cette version en ligne, un lien vers `evoly.me/start/`
+  déjà partagé peut garder son ancien aperçu, sans image. Le faire relire une fois, avec son adresse exacte, par Facebook
+  (developers.facebook.com/tools/debug) et par LinkedIn (linkedin.com/post-inspector).
 - **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
   « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
   commission », dans la limite de 30 caractères) ; sous 48 heures, les conversions « Organisation créée » (principale) et

@@ -354,6 +354,20 @@ class Start(unittest.TestCase):
         self.assertIn("<title>Créer mon événement | Evoly</title>", self.page("fr"))
         self.assertIn("<title>Create my event | Evoly</title>", self.page("en"))
 
+    def test_l_apercu_du_lien_partage(self):
+        # collé sur Facebook, WhatsApp ou LinkedIn, le lien de création montre ce que montre l'accueil de sa langue : son
+        # titre, sa description et son image ; seule l'adresse est la sienne
+        def partage(h):
+            return dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]+)" />',
+                                   h.split("</head>")[0]))
+        for lg in plan.LANGUES:
+            accueil = partage(self.pages[plan.fichier("accueil", lg)])
+            ici = partage(self.page(lg))
+            self.assertEqual(ici, {**accueil, "og:url": plan.SITE + build.start_de(lg)}, lg)
+            image = re.fullmatch(rf"{plan.SITE}/(img/og-{lg}\.[0-9a-f]{{10}}\.jpg)", ici.get("og:image", ""))
+            self.assertTrue(image, lg)
+            self.assertTrue((self.dossier / image.group(1)).is_file(), lg)
+
     def test_hors_du_plan_du_site(self):
         self.assertNotIn("/start", (self.dossier / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertNotIn("start", plan.CODEES)

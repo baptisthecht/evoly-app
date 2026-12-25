@@ -866,11 +866,36 @@ class Site:
 {tete}
 {corps}"""
 
-    def tete(self, cle, langue, css, lg=None):
+    def titre_et_description(self, cle, lg=None):
         m = self.maquettes[cle]
         titre, desc = TITRES.get(cle, m["title"]), DESCRIPTIONS.get(cle, m["description"])
-        if lg:
-            titre, desc = lg.texte(titre, "title"), lg.texte(desc, "description")
+        return (lg.texte(titre, "title"), lg.texte(desc, "description")) if lg else (titre, desc)
+
+    def partage(self, langue, titre, desc, url):
+        """L'aperçu du lien collé sur Facebook, WhatsApp ou LinkedIn (Open Graph) : le titre, la description et l'image de
+        partage de la langue (tools/og.mjs)."""
+        lignes = [
+            '<meta property="og:type" content="website" />',
+            f'<meta property="og:title" content="{titre}" />',
+            f'<meta property="og:description" content="{desc}" />',
+            f'<meta property="og:url" content="{url}" />',
+            f'<meta property="og:locale" content="{plan.OG[langue]}" />',
+            '<meta property="og:site_name" content="Evoly" />',
+        ]
+        image = STATIC / "og" / f"{langue}.jpg"
+        if image.exists():
+            chemin = self.fichiers.ajouter("img", f"og-{langue}", image.read_bytes(), "jpg")
+            lignes += [
+                f'<meta property="og:image" content="{plan.SITE}{chemin}" />',
+                '<meta property="og:image:type" content="image/jpeg" />',
+                '<meta property="og:image:width" content="1200" />',
+                '<meta property="og:image:height" content="630" />',
+                '<meta name="twitter:card" content="summary_large_image" />',
+            ]
+        return lignes
+
+    def tete(self, cle, langue, css, lg=None):
+        titre, desc = self.titre_et_description(cle, lg)
         lignes = [
             '<meta charset="utf-8" />',
             '<meta name="viewport" content="width=device-width, initial-scale=1" />',
@@ -894,25 +919,7 @@ class Site:
         # les mêmes liens que dans sitemap.xml, tirés de la même fonction
         for autre, url in sitemap.alternates(cle):
             lignes.append(f'<link rel="alternate" hreflang="{autre}" href="{url}" />')
-        lignes += [
-            '<meta property="og:type" content="website" />',
-            f'<meta property="og:title" content="{titre}" />',
-            f'<meta property="og:description" content="{desc}" />',
-            f'<meta property="og:url" content="{canon}" />',
-            f'<meta property="og:locale" content="{plan.OG[langue]}" />',
-            '<meta property="og:site_name" content="Evoly" />',
-        ]
-        # l'image d'aperçu des liens : le haut de l'accueil de la langue (tools/og.mjs)
-        image = STATIC / "og" / f"{langue}.jpg"
-        if image.exists():
-            chemin = self.fichiers.ajouter("img", f"og-{langue}", image.read_bytes(), "jpg")
-            lignes += [
-                f'<meta property="og:image" content="{plan.SITE}{chemin}" />',
-                '<meta property="og:image:type" content="image/jpeg" />',
-                '<meta property="og:image:width" content="1200" />',
-                '<meta property="og:image:height" content="630" />',
-                '<meta name="twitter:card" content="summary_large_image" />',
-            ]
+        lignes += self.partage(langue, titre, desc, canon)
         donnees = self.donnees[cle]
         if cle == "accueil" and langue == "fr":
             donnees = [SITE_WEB] + donnees
@@ -1016,6 +1023,8 @@ class Site:
             '<meta name="theme-color" content="#ffffff" />',
             f"<script>\n{lire('scripts/start-tete.js').rstrip()}\n    </script>",
             f"<style>{css}</style>",
+            # nos liens sur les réseaux mènent ici : collés, ils montrent la promesse et l'image de l'accueil
+            *self.partage(langue, *self.titre_et_description("accueil", lg), plan.SITE + start_de(langue)),
         ]
         if lg:
             self.manques.setdefault(langue, []).extend(x + ("start",) for x in lg.manques)
