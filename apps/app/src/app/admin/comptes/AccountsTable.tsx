@@ -53,7 +53,15 @@ const textLink =
  * L'étiquette « Test » et, pour un administrateur, le bouton qui l'ajoute ou l'enlève ; les marges du bouton débordent,
  * pour qu'il tienne sur la ligne du texte.
  */
-function TestLabel({ row, canEdit }: { row: AccountRow; canEdit: boolean }) {
+function TestLabel({
+  row,
+  canEdit,
+  onChange,
+}: {
+  row: AccountRow;
+  canEdit: boolean;
+  onChange: () => void;
+}) {
   const [pending, start] = useTransition();
   const hydrated = useHydrated();
   const who = row.name || row.email;
@@ -69,9 +77,13 @@ function TestLabel({ row, canEdit }: { row: AccountRow; canEdit: boolean }) {
           type="button"
           variant="ghost"
           size="sm"
+          // l'interligne de la ligne, pour que le mot s'aligne sur ses voisins ; l'anneau dans le bouton, loin du badge et,
+          // au téléphone, sous l'intitulé
           className={cn(
-            "-my-2 aria-disabled:text-ink-mute",
-            row.test ? "w-[var(--btn-h-sm)] px-0!" : "-ml-[var(--btn-px-sm)]",
+            "-my-2 leading-[inherit]! focus-visible:-outline-offset-2! aria-disabled:text-ink-mute",
+            row.test
+              ? "w-[var(--btn-h-sm)] px-0!"
+              : "-ml-[var(--btn-px-sm)] max-md:focus-visible:-outline-offset-8!",
           )}
           aria-label={
             row.test
@@ -83,7 +95,9 @@ function TestLabel({ row, canEdit }: { row: AccountRow; canEdit: boolean }) {
           // sans « disabled » : au clavier, le focus reste sur le bouton
           aria-disabled={pending || undefined}
           onClick={() => {
-            if (!pending) start(() => testAccountAction(row.id, !row.test));
+            if (pending) return;
+            onChange();
+            start(() => testAccountAction(row.id, !row.test));
           }}
         >
           {row.test ? <Picto name="i-close" /> : "Ajouter"}
@@ -103,10 +117,13 @@ export function AccountsTable({
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("tous");
+  // une étiquette changée ici garde sa ligne jusqu'au filtre suivant, même si celui-ci ne la montre plus : un appui de
+  // trop se défait au même endroit
+  const [changed, setChanged] = useState<string[]>([]);
   const q = query.trim().toLocaleLowerCase("fr");
   const shown = rows.filter(
     (r) =>
-      FILTERS[filter].keep(r) &&
+      (FILTERS[filter].keep(r) || changed.includes(r.id)) &&
       (!q ||
         [r.name, r.email, ...r.organizations.map((o) => o.name)].some((v) =>
           v.toLocaleLowerCase("fr").includes(q),
@@ -179,6 +196,17 @@ export function AccountsTable({
         ),
     },
     {
+      key: "test",
+      header: "Étiquette",
+      cell: (r) => (
+        <TestLabel
+          row={r}
+          canEdit={canEdit}
+          onChange={() => setChanged((ids) => [...ids, r.id])}
+        />
+      ),
+    },
+    {
       key: "seen",
       header: "Dernière visite",
       sortable: true,
@@ -197,11 +225,6 @@ export function AccountsTable({
       align: "right",
       sortValue: (r) => r.createdAt,
       cell: (r) => <span className="whitespace-nowrap">{r.created}</span>,
-    },
-    {
-      key: "test",
-      header: "Étiquette",
-      cell: (r) => <TestLabel row={r} canEdit={canEdit} />,
     },
   ];
   return (
@@ -222,7 +245,10 @@ export function AccountsTable({
           aria-label="Filtrer les comptes"
           valueLabel={FILTERS[filter].label}
           value={filter}
-          onChange={(e) => setFilter(e.target.value as Filter)}
+          onChange={(e) => {
+            setFilter(e.target.value as Filter);
+            setChanged([]);
+          }}
         >
           {Object.entries(FILTERS).map(([k, f]) => (
             <option key={k} value={k}>

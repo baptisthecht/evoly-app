@@ -148,10 +148,37 @@ describe("comptes du back-office (RG-ADM-04)", () => {
     expect(within(staff).queryByRole("button")).toBeNull();
   });
 
+  it("sous un filtre qui ne la montrerait plus, la ligne reste jusqu'au filtre suivant : le geste se défait là (RG-RGPD-07)", async () => {
+    const r = show(true);
+    const filter = screen.getByLabelText("Filtrer les comptes");
+    fireEvent.change(filter, { target: { value: "reels" } });
+    const button = (name: string) => screen.getByRole("button", { name });
+    const add = button("Ajouter l’étiquette « Test » à Léa Martin");
+    await act(async () => void fireEvent.click(add));
+    r.rerender(
+      table(
+        true,
+        rows.map((x) => (x.id === "u1" ? { ...x, test: true } : x)),
+      ),
+    );
+    expect(button("Enlever l’étiquette « Test » de Léa Martin")).toBeTruthy();
+    // elle n'emporte pas les autres comptes de test, et le filtre suivant l'écarte
+    expect(lines()).toHaveLength(2);
+    fireEvent.change(filter, { target: { value: "tous" } });
+    fireEvent.change(filter, { target: { value: "reels" } });
+    expect(lines()).toHaveLength(1);
+    expect(lines()[0]!.textContent).toContain("camille@exemple.be");
+  });
+
   it("le support la voit sans pouvoir la changer ; les comptes se filtrent avec ou sans elle (RG-RGPD-07)", () => {
     show();
     const cells = () =>
-      lines().map((l) => within(l).getAllByRole("cell").at(-1)!.textContent);
+      lines().map(
+        (l) =>
+          within(l)
+            .getAllByRole("cell")
+            .find((c) => c.dataset.label === "Étiquette")!.textContent,
+      );
     expect(cells()).toEqual(["Aucune", "Aucune", "Test"]);
     expect(within(screen.getByRole("table")).queryAllByRole("button")).toEqual(
       screen.getAllByRole("button", { name: /Personne|Orga|Insc|Dern/ }),

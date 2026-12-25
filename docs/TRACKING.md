@@ -35,8 +35,10 @@ paramètres d'adresse autres que `utm_*` (adresse e-mail, recherche, jeton), le 
 rapide (`/start/`), le nom et l'adresse e-mail du visiteur, le nom de son organisation (une touche sur « D'après votre
 compte » lui donne le sien) et celui de son premier acheteur. La classe `ph-no-capture` s'y pose sur la balise même qui
 les affiche : un clic dessus n'est pas envoyé, et une session rejouée montre un bloc vide à la place. Un nouveau champ de
-ce genre la porte aussi (`apps/web/test_site.py` et `quick-start.spec.ts` le vérifient). Le dernier contrôle de chaque
-événement est `scrubEvent` (`packages/core/src/tracking.ts`).
+ce genre la porte aussi (`apps/web/test_site.py` et `quick-start.spec.ts` le vérifient). Seul l'identifiant de
+l'organisation, tiré de son nom quand elle est née dans l'application, reste dans l'adresse des liens vers l'espace
+(`/o/…`), comme dans l'application. Le dernier contrôle de chaque événement est `scrubEvent`
+(`packages/core/src/tracking.ts`).
 
 Cookies : `evoly_consent` (choix, 1 an, nécessaire), `evoly_interne` (appareil d'Evoly, 1 an, nécessaire), `evoly_src`
 (source, 90 jours, avec accord), `evoly_evt` (événement confirmé, 10 minutes, avec accord), `ph_<clé>_posthog`
@@ -69,10 +71,13 @@ domaine de PostHog, sauf la barre d'outils des cartes de clics, ouverte par Evol
 
 - **Les appareils** : le cookie `evoly_interne` marque un appareil d'Evoly, sur tout evoly.me et pour un an. Il est posé
   quand un compte de l'équipe se connecte, à chaque visite du back-office, ou en ouvrant
-  **`https://evoly.me/?interne=oui`** (`?interne=non` l'enlève) ; une phrase le confirme. Ni PostHog ni Google ne s'y
-  chargent, sur le site comme dans l'application, et un onglet déjà ouvert n'envoie plus rien à PostHog ; le bandeau s'y
-  affiche comme ailleurs. C'est toujours le serveur qui le pose (la connexion, `/api/admin/appareil`,
-  `ops/Caddyfile`) : Safari ne garde que sept jours un cookie écrit par un script.
+  **`https://evoly.me/?interne=oui`** (`?interne=non` l'enlève) ; une phrase le confirme. Ni PostHog, ni Google
+  Analytics, ni Google Ads ne s'y chargent, sur le site comme dans l'application, et un onglet déjà ouvert n'envoie plus
+  rien à PostHog ; le bandeau s'y affiche comme ailleurs. C'est toujours le serveur qui le pose (la connexion,
+  `/api/admin/appareil`, `ops/Caddyfile`) : Safari ne garde que sept jours un cookie écrit par un script.
+- **Sur l'appareil de quelqu'un d'autre** : l'équipe qui s'y connecte le marque aussi, et un compte créé ensuite dessus
+  naît « Test ». Y ouvrir `https://evoly.me/?interne=non` après s'être déconnecté, et enlever l'étiquette d'un vrai
+  compte.
 - **Les comptes** : un compte créé sur un tel appareil est un compte de test (`User.isTest`), comme tout compte de
   l'équipe. Aucune étape n'est envoyée en son nom, même plus tard par un webhook (l'étiquette est lue au moment de
   l'envoi), et l'organisation qu'il a créée ne compte ni dans Administration › Acquisition ni dans l'export pour Google
@@ -140,8 +145,8 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 - Analytics › Rapports › Temps réel : la visite apparaît après acceptation, pas avant.
 - Google Ads › Conversions : « Inscription » passe à « Enregistrement des conversions » après une inscription de test.
 - Les essais ci-dessus et ci-dessous se font sur un appareil qui n'est pas marqué (`https://evoly.me/?interne=non`), à
-  marquer de nouveau ensuite. Sur un appareil d'Evoly, Réseau ne montre aucun envoi vers `/relais/` ni vers Google, même
-  après « Accepter » (RG-RGPD-07).
+  marquer de nouveau ensuite. Sur un appareil d'Evoly, Réseau ne montre aucun envoi vers `/relais/`, Google Analytics ou
+  Google Ads, même après « Accepter » (RG-RGPD-07).
 - PostHog, avant tout choix : outils du navigateur › Application, aucun cookie ni stockage `ph_` ; Réseau, les envois
   partent vers `app.evoly.me/relais/…` (`evoly.me/relais/…` sur le site), jamais vers un domaine de PostHog ;
   PostHog › Activité, les pages vues arrivent.

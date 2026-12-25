@@ -20,11 +20,14 @@ export default async function AdminAccounts() {
     <AdminShell staff={st} current="comptes">
       <div className="grid gap-2">
         <h1 className={screenTitle}>Comptes</h1>
-        <p className="text-sm text-ink-soft">
+        <p className="max-w-[720px] text-sm text-ink-soft">
           {accounts.length === 1 ? "1 compte" : `${accounts.length} comptes`},
           les plus récents d’abord
-          {without ? `, dont ${without} sans organisation` : ""}. Un compte
-          marqué « Test » ne compte ni dans l’acquisition ni dans PostHog.
+          {without ? `, dont ${without} sans organisation` : ""}. L’étiquette{" "}
+          {"«\u00a0Test\u00a0»"} retire un compte de l’acquisition et des étapes
+          suivies dans PostHog. Pour ne plus compter ses visites, ouvrez{" "}
+          <span className="whitespace-nowrap">evoly.me/?interne=oui</span> dans
+          chacun de ses navigateurs.
         </p>
       </div>
       <AccountsTable

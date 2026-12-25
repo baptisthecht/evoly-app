@@ -627,8 +627,8 @@
     avis.dataset.theme = "nuit";
     avis.setAttribute("role", "status");
     avis.textContent = interne()
-      ? "Cet appareil n’est plus compté dans les statistiques d’Evoly, pour un an."
-      : "Cet appareil est compté dans les statistiques d’Evoly.";
+      ? "Ce navigateur est exclu des statistiques d’Evoly pour un an."
+      : "Ce navigateur est compté dans les statistiques d’Evoly.";
     avis.addEventListener("animationend", () => avis.remove());
     d.body.append(avis);
   }

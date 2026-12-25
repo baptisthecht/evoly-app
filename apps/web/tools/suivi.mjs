@@ -1547,7 +1547,7 @@ for (const [chemin, sel, quoi] of [
   );
   voir(
     (await avis(p).textContent()) ===
-      "Cet appareil n’est plus compté dans les statistiques d’Evoly, pour un an." &&
+      "Ce navigateur est exclu des statistiques d’Evoly pour un an." &&
       p.url() === `${SITE}/associations/?utm_source=essai`,
     "15. une phrase le confirme, et la demande quitte l'adresse",
     [await avis(p).textContent(), p.url()],
@@ -1555,7 +1555,7 @@ for (const [chemin, sel, quoi] of [
   const [gauche, haut, droite, bas] = await cadre(p, ".ck-avis");
   const barre = (await cadre(p, ".nav-in"))[3];
   voir(
-    gauche >= 8 && droite <= 382 && haut >= barre && bas - haut <= 64,
+    gauche >= 8 && droite <= 382 && haut >= barre && bas - haut <= 68,
     "15. la phrase tient à l'écran, sous la barre du site",
     [gauche, haut, droite, bas, barre],
   );
@@ -1574,7 +1574,7 @@ for (const [chemin, sel, quoi] of [
   voir(
     !(await appareil()) &&
       (await avis(p).textContent()) ===
-        "Cet appareil est compté dans les statistiques d’Evoly." &&
+        "Ce navigateur est compté dans les statistiques d’Evoly." &&
       p.url() === `${SITE}/` &&
       demandes.gtag === avant.gtag + 1 &&
       demandes.posthog === avant.posthog + 1,

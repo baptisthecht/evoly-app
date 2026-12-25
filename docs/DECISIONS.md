@@ -45,6 +45,16 @@ une feuille avec un voile qui attend la réponse, puis celle-ci.
     « Enregistrer mes choix » en pleine largeur.
   - Sur la tablette, le texte de « Personnaliser » finit au bord du contenu, comme la question y commence.
 
+## 25 décembre 2026 : ne pas compter Evoly, la phrase qui le confirme
+
+Sans maquette, réservée à l'équipe (RG-RGPD-07), quand une page du site s'ouvre avec `?interne=oui` ou `?interne=non`.
+
+- **Le message sombre du design system**, centré sous la barre du site, huit secondes, sans bouton ; en français dans toutes
+  les langues, comme le back-office.
+- **« Ce navigateur »**, pas « cet appareil » : le cookie ne vaut que pour lui, et Chrome reste compté quand Safari ne l'est
+  plus.
+- Dans le back-office, l'étiquette « Test » des comptes : voir « Comptes, l'étiquette « Test » » plus bas.
+
 ## 24 décembre 2026 : deux petits défauts d'alignement du site
 
 Relevés en mesurant les alignements, corrigés dans les maquettes puis sur le site, dans les sept langues.
@@ -986,10 +996,12 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   chaque champ a son libellé visible, en pleine largeur, et son bouton dessous à gauche ; les indicateurs d'une même
   rangée gardent leurs valeurs sur une ligne quand un libellé passe sur deux ; les taux s'écrivent « 0,3 % » ; le logo
   de l'en-tête est tout à l'encre, comme le cadre « Back-office » de la maquette.
-- **Comptes, l'étiquette « Test »** (RG-RGPD-07, 25 décembre 2026, sans maquette) : une dernière colonne « Étiquette »,
-  alignée à gauche comme les statuts des autres listes ; un badge et une croix discrète pour l'enlever, sinon « Ajouter »,
-  en petit bouton discret. Pas de confirmation : l'autre bouton prend sa place et défait le geste. Un compte de l'équipe
-  la porte toujours, sans croix. Au téléphone, c'est un détail du compte, sous son libellé.
+- **Comptes, l'étiquette « Test »** (RG-RGPD-07, 25 décembre 2026, sans maquette) : une colonne « Étiquette » après
+  « Adresse », avant les dates, pour rester à l'écran sur une tablette ; alignée à gauche comme les statuts des autres
+  listes ; un badge et une croix discrète pour l'enlever, sinon « Ajouter », en petit bouton discret. Pas de
+  confirmation : l'autre bouton prend sa place et défait le geste ; la ligne reste donc là, même sous un filtre qui ne la
+  montre plus, jusqu'au filtre suivant. Un compte de l'équipe la porte toujours, sans croix. Au téléphone, c'est un détail
+  du compte, sous son libellé.
 - **Scanner, réglages de la soirée** : « Entrée | Vérification » et « Caméra | Lecteur » sont masqués pendant un
   résultat (au téléphone, la barre collante du bas les recouvrait) et reviennent avec « Scanner le suivant ».
 - **E-mails aux acheteurs, personnalisation** (RG-BRD-05, dans la limite de la maquette validée des e-mails) : le

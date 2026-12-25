@@ -567,15 +567,17 @@ html:has(.pf-app:not([hidden])) {
   }
 }
 
-/* « Cet appareil n'est plus compté… » (?interne=oui, RG-RGPD-07) : sous la barre du site, le temps de le lire */
+/* « Ce navigateur est exclu… » (?interne=oui, RG-RGPD-07) : sous la barre du site, le temps de le lire. Au téléphone,
+   deux lignes : elle couvre alors en entier le fil des étapes de la création */
 .ck-avis {
   position: fixed;
   z-index: 49; /* sur la carte des cookies, sous le menu du site */
   inset: calc(3.5rem + var(--s-2)) var(--s-2) auto;
   width: fit-content;
   margin: 0 auto;
-  padding: 0.75rem var(--s-4);
+  padding: 0.875rem var(--s-4);
   line-height: 1.25rem;
+  text-align: center;
   text-wrap: balance;
   animation: ck-avis 8s both;
 }
