@@ -12,6 +12,7 @@ Aucun cookie de mesure ou de publicité n'est déposé sur les billetteries des 
 | Langue                | Mémoriser la langue choisie                                      | 1 an     |
 | evoly_access_…        | Mémoriser le code d'accès d'un événement privé sur ce navigateur | 30 jours |
 | evoly_consent         | Mémoriser vos choix sur les cookies (et la date de ce choix)     | 1 an     |
+| evoly_interne         | Ne pas compter l'équipe d'Evoly dans la mesure d'audience        | 1 an     |
 | evoly_offer           | Mémoriser l'offre de la campagne suivie, pour vous l'accorder    | 60 jours |
 | evoly_start           | Rappeler l'événement créé, le temps de vérifier votre adresse    | 7 jours  |
 

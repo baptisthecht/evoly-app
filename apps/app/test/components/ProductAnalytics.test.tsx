@@ -1,4 +1,4 @@
-import { CONSENT_COOKIE, CONSENT_VERSION } from "@evoly/core";
+import { CONSENT_COOKIE, CONSENT_VERSION, INTERNAL_COOKIE } from "@evoly/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
@@ -58,6 +58,7 @@ beforeEach(() => {
   go("/start");
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.resetModules();
 });
@@ -279,5 +280,52 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
       </Fr>,
     );
     expect(document.querySelectorAll("#evoly-posthog")).toHaveLength(1);
+  });
+});
+
+describe("appareil d'Evoly : jamais mesuré (RG-RGPD-07)", () => {
+  const internal = () => (document.cookie = `${INTERNAL_COOKIE}=1; Path=/`);
+
+  it("PostHog n'y est pas chargé, même après un accord ; la question s'y pose comme ailleurs", async () => {
+    internal();
+    const { Tracking } = await load();
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: t.accept }));
+    expect(document.getElementById("evoly-posthog")).toBeNull();
+    expect(window.posthog).toBeUndefined();
+  });
+
+  it("un compte de l'équipe s'y connecte pour la première fois : plus rien ne part, et la page suivante repart sans les outils, une seule fois", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    const { Tracking } = await load();
+    const page = () => (
+      <Fr>
+        <Tracking />
+      </Fr>
+    );
+    const r = render(page());
+    const config = scriptLoaded(fakePostHog());
+    const event = { event: "$pageview", properties: {} };
+    expect(config.before_send(event)).toEqual(event);
+    // une page de plus, appareil encore inconnu : rien à refaire
+    go("/register");
+    r.rerender(page());
+    internal();
+    expect(config.before_send(event)).toBeNull();
+    expect(reload).not.toHaveBeenCalled();
+    go("/admin");
+    r.rerender(page());
+    expect(reload).toHaveBeenCalledTimes(1);
+    // rechargée, la page n'a plus les outils : elle ne se recharge plus
+    r.unmount();
+    document.getElementById("evoly-posthog")!.remove();
+    render(page());
+    expect(document.getElementById("evoly-posthog")).toBeNull();
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });

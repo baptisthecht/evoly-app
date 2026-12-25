@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
+import { cn } from "@/components/ui/cn";
 import { DataTable, type TableColumn } from "@/components/ui/DataTable";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { Picto } from "@/components/ui/Picto";
+import { useHydrated } from "@/components/useHydrated";
+import { testAccountAction } from "../actions";
 
 export interface AccountRow {
   id: string;
@@ -13,6 +18,8 @@ export interface AccountRow {
   verified: boolean;
   /** Membre de l'équipe Evoly. */
   staff: boolean;
+  /** Compte de test, hors des statistiques (RG-RGPD-07) ; ceux de l'équipe le sont toujours. */
+  test: boolean;
   method: string;
   created: string;
   createdAt: number;
@@ -23,6 +30,11 @@ export interface AccountRow {
 
 const FILTERS = {
   tous: { label: "Tous les comptes", keep: () => true },
+  reels: {
+    label: "Sans les comptes de test",
+    keep: (r: AccountRow) => !r.test,
+  },
+  test: { label: "Comptes de test", keep: (r: AccountRow) => r.test },
   sans: {
     label: "Sans organisation",
     keep: (r: AccountRow) => !r.organizations.length,
@@ -37,8 +49,58 @@ type Filter = keyof typeof FILTERS;
 const textLink =
   "underline decoration-[var(--line-strong)] decoration-1 underline-offset-[0.25em] hover:decoration-current";
 
+/**
+ * L'étiquette « Test » et, pour un administrateur, le bouton qui l'ajoute ou l'enlève ; les marges du bouton débordent,
+ * pour qu'il tienne sur la ligne du texte.
+ */
+function TestLabel({ row, canEdit }: { row: AccountRow; canEdit: boolean }) {
+  const [pending, start] = useTransition();
+  const hydrated = useHydrated();
+  const who = row.name || row.email;
+  return (
+    <span className="flex min-h-[1.5em] items-center gap-0.5">
+      {row.test ? (
+        <Badge>Test</Badge>
+      ) : canEdit ? null : (
+        <span className="text-ink-soft">Aucune</span>
+      )}
+      {canEdit && !row.staff ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={cn(
+            "-my-2 aria-disabled:text-ink-mute",
+            row.test ? "w-[var(--btn-h-sm)] px-0!" : "-ml-[var(--btn-px-sm)]",
+          )}
+          aria-label={
+            row.test
+              ? `Enlever l’étiquette « Test » de ${who}`
+              : `Ajouter l’étiquette « Test » à ${who}`
+          }
+          disabled={!hydrated}
+          data-attente={!hydrated || undefined}
+          // sans « disabled » : au clavier, le focus reste sur le bouton
+          aria-disabled={pending || undefined}
+          onClick={() => {
+            if (!pending) start(() => testAccountAction(row.id, !row.test));
+          }}
+        >
+          {row.test ? <Picto name="i-close" /> : "Ajouter"}
+        </Button>
+      ) : null}
+    </span>
+  );
+}
+
 /** Back-office : les personnes inscrites ; l'adresse ouvre un message, l'organisation sa fiche (RG-ADM-04). */
-export function AccountsTable({ rows }: { rows: AccountRow[] }) {
+export function AccountsTable({
+  rows,
+  canEdit = false,
+}: {
+  rows: AccountRow[];
+  canEdit?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("tous");
   const q = query.trim().toLocaleLowerCase("fr");
@@ -56,6 +118,7 @@ export function AccountsTable({ rows }: { rows: AccountRow[] }) {
       header: "Personne",
       sortable: true,
       mobile: "title",
+      className: "md:min-w-44", // le nom reste lisible sur une petite fenêtre : le tableau défile
       sortValue: (r) => (r.name || r.email).toLocaleLowerCase("fr"),
       cell: (r) => (
         <span className="grid min-w-0">
@@ -134,6 +197,11 @@ export function AccountsTable({ rows }: { rows: AccountRow[] }) {
       align: "right",
       sortValue: (r) => r.createdAt,
       cell: (r) => <span className="whitespace-nowrap">{r.created}</span>,
+    },
+    {
+      key: "test",
+      header: "Étiquette",
+      cell: (r) => <TestLabel row={r} canEdit={canEdit} />,
     },
   ];
   return (

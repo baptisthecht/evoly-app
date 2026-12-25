@@ -567,6 +567,29 @@ html:has(.pf-app:not([hidden])) {
   }
 }
 
+/* « Cet appareil n'est plus compté… » (?interne=oui, RG-RGPD-07) : sous la barre du site, le temps de le lire */
+.ck-avis {
+  position: fixed;
+  z-index: 49; /* sur la carte des cookies, sous le menu du site */
+  inset: calc(3.5rem + var(--s-2)) var(--s-2) auto;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.75rem var(--s-4);
+  line-height: 1.25rem;
+  text-wrap: balance;
+  animation: ck-avis 8s both;
+}
+@keyframes ck-avis {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+}
+
 /* « Gérer les cookies », dans le pied et au bas de la création : un bouton (il rouvre la carte), à l'allure des liens qui
    l'entourent ; dans le pied, sans script, rien à gérer : il n'est pas affiché */
 .foot-grid ul button,

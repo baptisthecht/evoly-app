@@ -18,6 +18,17 @@ export const CONSENT_VERSION = 2;
 export const CONSENT_MAX_AGE = 365 * 24 * 3600;
 export const SOURCE_MAX_AGE = 90 * 24 * 3600;
 
+/**
+ * Appareil d'Evoly (RG-RGPD-07), reconnu un an sur tout le domaine : ni PostHog ni Google ne s'y chargent, et un compte
+ * créé dessus est un compte de test. Posé par le serveur quand un compte de l'équipe se connecte ou ouvre le back-office,
+ * et par evoly.me/?interne=oui.
+ */
+export const INTERNAL_COOKIE = "evoly_interne";
+export const INTERNAL_MAX_AGE = 365 * 24 * 3600;
+/** `cookies` : `document.cookie` dans une page, l'en-tête `Cookie` sur le serveur. */
+export const internalDevice = (cookies: string | null | undefined): boolean =>
+  (cookies ?? "").split("; ").includes(`${INTERNAL_COOKIE}=1`);
+
 export interface Consent {
   v: number;
   /** Mesure d'audience complète : Google Analytics, PostHog avec son cookie, le compte reconnu et les sessions rejouées. */

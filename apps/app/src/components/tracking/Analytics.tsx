@@ -4,6 +4,7 @@ import {
   acquisitionFromVisit,
   EVENT_COOKIE,
   googleConsent,
+  internalDevice,
   parseAcquisition,
   parseEvents,
   serializeAcquisition,
@@ -98,15 +99,15 @@ function sendServerEvents() {
 
 /**
  * Google Analytics 4 et Google Ads en mode Consentement v2 : tout est refusé par défaut, mis à jour au choix de
- * l'internaute. Sans identifiant configuré, rien n'est chargé ; la source des visites est gardée dans tous les cas
- * (cookie propre, sans donnée personnelle).
+ * l'internaute. Sans identifiant configuré, ou sur un appareil d'Evoly (RG-RGPD-07), rien n'est chargé ; la source des
+ * visites est gardée dans tous les cas (cookie propre, sans donnée personnelle).
  */
 export function Analytics() {
   useEffect(() => {
     const consent = readConsent();
     rememberSource(consent);
     const { ga: GA_ID, ads: ADS_ID } = ids();
-    if (GA_ID || ADS_ID) {
+    if ((GA_ID || ADS_ID) && !internalDevice(document.cookie)) {
       window.dataLayer = window.dataLayer ?? [];
       // eslint-disable-next-line prefer-rest-params
       window.gtag =

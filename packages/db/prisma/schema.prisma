@@ -58,6 +58,7 @@ model User {
   locale               String       @default("fr")
   timezone             String?
   platformRole         PlatformRole @default(NONE)
+  isTest               Boolean      @default(false) // compte de test, hors des statistiques (RG-RGPD-07)
   twoFactorSecret      String? // secret TOTP chiffré (AES-256-GCM), obligatoire pour le back-office
   twoFactorEnabled     Boolean      @default(false)
   twoFactorBackupCodes String[]     @default([]) // codes de secours hachés, à usage unique

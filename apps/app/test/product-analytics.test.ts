@@ -36,6 +36,8 @@ const sent = () =>
         },
     );
 const steps = () => sent().map((e) => e.event);
+/** Les étapes attendues sont parties : chacune relit d'abord son compte (RG-RGPD-07). */
+const allSent = (n: number) => vi.waitFor(() => expect(sent()).toHaveLength(n));
 
 beforeEach(() => {
   fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
@@ -75,10 +77,11 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
     expect(await organizationCreator("inconnue")).toBeNull();
   });
 
-  it("avec clé : envoyé à la région UE, au nom du compte (jamais son adresse) ; sans compte, rien", () => {
+  it("avec clé : envoyé à la région UE, au nom du compte (jamais son adresse) ; sans compte, rien", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", KEY);
-    captureFunnelEvent("sign_up", "u1", { method: "email" });
     captureFunnelEvent("sign_up", null);
+    captureFunnelEvent("sign_up", "u1", { method: "email" });
+    await allSent(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(INGEST);
@@ -119,14 +122,58 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
     await auth.options.emailVerification!.afterEmailVerification!({
       id: "e1",
     } as never);
+    await allSent(4);
     expect(
-      sent().map((e) => [e.event, e.distinct_id, e.properties.method]),
+      sent()
+        .map((e) => [e.distinct_id, e.event, e.properties.method].join())
+        .sort(),
     ).toEqual([
-      ["sign_up", "g1", "google"],
-      ["email_verified", "g1", "google"], // adresse déjà vérifiée par Google
-      ["sign_up", "e1", "email"],
-      ["email_verified", "e1", "email"],
+      "e1,email_verified,email",
+      "e1,sign_up,email",
+      "g1,email_verified,google", // adresse déjà vérifiée par Google
+      "g1,sign_up,google",
     ]);
+  });
+
+  it("compte de test ou de l'équipe Evoly : aucune étape, même plus tard par un webhook ; l'étiquette enlevée, la suite part (RG-RGPD-07)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", KEY);
+    const account = (
+      data: { isTest?: boolean; platformRole?: "ADMIN" | "SUPPORT" } = {},
+    ) =>
+      db.user.create({
+        data: {
+          name: "Camille",
+          email: `essai.${rid()}@exemple.be`,
+          emailVerified: true,
+          ...data,
+        },
+      });
+    const real = await account();
+    const test = await account({ isTest: true });
+    const team = [
+      await account({ platformRole: "SUPPORT" }),
+      await account({ platformRole: "ADMIN" }),
+    ];
+    const org = await createOrganization(test.id, {
+      name: "Cercle d'essai",
+      subdomain: `essai-${rid()}`,
+      country: "BE",
+      type: "ASSOCIATION",
+    } as never);
+    for (const u of [test, ...team]) captureFunnelEvent("sign_up", u.id);
+    captureFunnelEvent("payments_ready", await organizationCreator(org.id));
+    captureFunnelEvent("sign_up", real.id);
+    await allSent(1);
+    // le temps qu'une étape de trop parte aussi
+    await new Promise((r) => setTimeout(r, 200));
+    expect(sent().map((e) => e.distinct_id)).toEqual([real.id]);
+    await db.user.update({ where: { id: test.id }, data: { isTest: false } });
+    captureFunnelEvent("payments_ready", await organizationCreator(org.id));
+    await allSent(2);
+    expect(sent()[1]).toMatchObject({
+      event: "payments_ready",
+      distinct_id: test.id,
+    });
   });
 
   it("organisation créée (avec sa source), événement créé, première publication, premier billet vendu une seule fois", async () => {
@@ -192,7 +239,10 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
         marketingOptIn: false,
       });
     }
-    const mine = sent().filter((e) => e.distinct_id === owner.id);
+    await allSent(6);
+    const mine = sent()
+      .filter((e) => e.distinct_id === owner.id)
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     expect(mine.map((e) => e.event)).toEqual([
       "organization_created",
       "event_created",

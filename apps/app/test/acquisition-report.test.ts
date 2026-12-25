@@ -7,12 +7,16 @@ import {
 import { createOrganization } from "@/server/onboarding";
 
 const rid = () => Math.random().toString(36).slice(2, 8);
-async function org(acquisition: Record<string, string> | null) {
+async function org(
+  acquisition: Record<string, string> | null,
+  creator: { isTest?: boolean; platformRole?: "SUPPORT" } = {},
+) {
   const u = await db.user.create({
     data: {
       name: "Nora",
       email: `acq.${rid()}@exemple.be`,
       emailVerified: true,
+      ...creator,
     },
   });
   const o = await createOrganization(u.id, {
@@ -115,5 +119,40 @@ describe("rapport d'acquisition de l'administration", () => {
       "Organisation créée",
       "Premier billet vendu",
     ]);
+  });
+
+  it("l'organisation créée par un compte de test ou de l'équipe Evoly n'y est pas, ni dans l'export ; celle d'un organisateur qui invite l'équipe, si (RG-RGPD-07)", async () => {
+    const since = new Date(Date.now() - 1000);
+    const campaign = `essais-${rid()}`;
+    const visit = {
+      source: "google",
+      medium: "cpc",
+      campaign,
+      landing: "/start",
+      firstAt: new Date().toISOString(),
+      gclid: `Cj0K-${rid()}`,
+    };
+    const test = await org(visit, { isTest: true });
+    const team = await org(visit, { platformRole: "SUPPORT" });
+    const real = await org(visit);
+    const invited = await db.organizationMember.findFirstOrThrow({
+      where: { organizationId: team.id },
+      select: { userId: true, roleId: true },
+    });
+    await db.organizationMember.create({
+      data: { ...invited, organizationId: real.id },
+    });
+
+    const { rows, detail } = await acquisitionFunnel(since);
+    expect(rows.find((r) => r.campaign === campaign)?.organizations).toBe(1);
+    const mine = [test.id, team.id, real.id];
+    expect(detail.map((d) => d.id).filter((id) => mine.includes(id))).toEqual([
+      real.id,
+    ]);
+    expect(
+      (await offlineConversions(since))
+        .filter((x) => x.gclid === visit.gclid)
+        .map((x) => x.name),
+    ).toEqual(["Organisation créée"]);
   });
 });

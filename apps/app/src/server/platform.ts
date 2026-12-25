@@ -20,6 +20,7 @@ import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
 import { eraseOrganization } from "./organization";
 import { sendOrderConfirmation } from "./orders";
+import { isTestAccount } from "./productAnalytics";
 import { settleResale } from "./resale";
 import { getSession } from "./session";
 import { twoFactorSatisfied } from "./twoFactor";
@@ -497,6 +498,7 @@ export async function platformAccounts() {
       email: true,
       emailVerified: true,
       platformRole: true,
+      isTest: true,
       createdAt: true,
       lastLoginAt: true,
       accounts: {
@@ -531,6 +533,7 @@ export async function platformAccounts() {
       email: u.email,
       verified: u.emailVerified,
       staff: u.platformRole !== "NONE",
+      test: isTestAccount(u),
       method: provider
         ? (SIGN_UP_METHODS[provider] ?? provider)
         : "Code par e-mail",
@@ -657,6 +660,24 @@ export async function deleteOrganizationAsStaff(
     });
   }
   return { accounts: orphans.length };
+}
+
+/** RG-RGPD-07 : l'étiquette « Test » d'un compte, mise ou enlevée à la main ; elle vaut pour la suite. */
+export async function setTestAccount(st: Staff, id: string, isTest: boolean) {
+  const { count } = await db.user.updateMany({
+    where: { id, isTest: !isTest, deletedAt: null },
+    data: { isTest },
+  });
+  if (!count) return; // déjà fait (deux envois au même instant)
+  await audit({
+    action: isTest
+      ? "platform.account_test_marked"
+      : "platform.account_test_unmarked",
+    actorType: "ADMIN",
+    actorUserId: st.user.id,
+    targetType: "User",
+    targetId: id,
+  });
 }
 
 export async function reactivateOrganization(st: Staff, id: string) {

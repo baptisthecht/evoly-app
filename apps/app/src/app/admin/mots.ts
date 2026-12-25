@@ -126,6 +126,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "organization.settings_updated": "Réglages modifiés",
   "organization.subdomain_changed": "Adresse de la billetterie modifiée",
   "platform.account_deleted": "Compte supprimé",
+  "platform.account_test_marked": "Étiquette « Test » mise sur un compte",
+  "platform.account_test_unmarked": "Étiquette « Test » enlevée d’un compte",
   "platform.feature_flag": "Fonction particulière réglée",
   "platform.order_email_resent": "Billets renvoyés",
   "platform.organization_deleted": "Organisation supprimée",

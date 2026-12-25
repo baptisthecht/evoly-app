@@ -1,6 +1,7 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
+import { internalDevice } from "@evoly/core";
 import { toLocale } from "@evoly/i18n";
 import type { Locale } from "@evoly/i18n";
 import { passkey } from "@better-auth/passkey";
@@ -15,6 +16,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP, oneTap } from "better-auth/plugins";
 import { db } from "./db";
 import { env } from "./env";
+import { internalCookie } from "./internalDevice";
 import { localeOfStart, signUpMethod, withSocialLocale } from "./socialLocale";
 import { captureFunnelEvent } from "@/server/productAnalytics";
 import { passkeyRelyingParty, trustedOriginsFor } from "./authOrigins";
@@ -100,6 +102,14 @@ export const auth = betterAuth({
         defaultValue: "fr",
         input: true,
       },
+      // RG-RGPD-07 : décidé par le serveur seul, jamais lu ni écrit par une page
+      isTest: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+        returned: false,
+      },
     },
   },
   session: {
@@ -154,7 +164,15 @@ export const auth = betterAuth({
       create: {
         // inscription par Google ou Apple : la langue de l'interface, pas le
         // français par défaut (e-mails dans la langue de l'organisateur)
-        before: async (user, ctx) => ({ data: withSocialLocale(user, ctx) }),
+        before: async (user, ctx) => ({
+          data: {
+            ...withSocialLocale(user, ctx),
+            // RG-RGPD-07 : créé sur un appareil d'Evoly, c'est un compte de test
+            isTest: internalDevice(
+              (ctx?.headers ?? ctx?.request?.headers)?.get("cookie"),
+            ),
+          },
+        }),
         // parcours (docs/TRACKING.md) : inscription par e-mail, Google, Apple, One Tap ou code ; l'adresse d'un compte
         // Google ou Apple, ou vérifiée par le code, l'est déjà
         after: async (user, ctx) => {
@@ -196,8 +214,17 @@ export const auth = betterAuth({
           },
         };
     }),
-    // RG-AUTH-13 : un e-mail prévient de chaque clé ajoutée au compte, avec l'appareil d'où elle l'a été
     after: createAuthMiddleware(async (ctx) => {
+      // RG-RGPD-07 : l'appareil où un compte de l'équipe Evoly se connecte n'est plus compté
+      const signedIn = ctx.context.newSession?.user.id;
+      if (
+        signedIn &&
+        (await db.user.count({
+          where: { id: signedIn, platformRole: { not: "NONE" } },
+        }))
+      )
+        ctx.setCookie(...internalCookie());
+      // RG-AUTH-13 : un e-mail prévient de chaque clé ajoutée au compte, avec l'appareil d'où elle l'a été
       if (ctx.path !== "/passkey/verify-registration") return;
       const added: unknown = ctx.context.returned;
       if (

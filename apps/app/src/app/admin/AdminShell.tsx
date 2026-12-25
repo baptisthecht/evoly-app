@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/Brand";
 import { Avatar } from "@/components/ui/Avatar";
 import type { Staff } from "@/server/platform";
+import { InternalDevice } from "./InternalDevice";
 
 /** Rubrique courante du back-office, marquée dans l'en-tête (aria-current). */
 export type AdminSection =
@@ -65,6 +66,7 @@ export function AdminShell({
   const admin = staff.user.platformRole === "ADMIN";
   return (
     <div className="min-h-dvh overflow-x-hidden bg-surface text-ink">
+      <InternalDevice />
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-6 shadow-[inset_0_-1px_0_var(--line)] lg:px-12">
         {/* le logo tout à l'encre, comme le cadre « Back-office » de la maquette (l'anneau suit la couleur du texte) */}
         <Logo className="w-20 shrink-0 [--logo-anneau:currentColor]" />

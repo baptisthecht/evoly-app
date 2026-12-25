@@ -34,12 +34,17 @@ export function browserHeaders(
   };
 }
 
-/** Un appel de la connexion (`/api/auth/…`), depuis le site par défaut. */
-export const call = (path: string, body: unknown, origin = SITE) =>
+/** Un appel de la connexion (`/api/auth/…`), depuis le site par défaut ; `cookie` : ceux que l'appareil porte déjà. */
+export const call = (
+  path: string,
+  body: unknown,
+  origin = SITE,
+  cookie?: string,
+) =>
   authRoute.POST(
     new Request(`${APP}/api/auth${path}`, {
       method: "POST",
-      headers: browserHeaders(origin),
+      headers: { ...browserHeaders(origin), ...(cookie && { cookie }) },
       body: JSON.stringify(body),
     }),
   );

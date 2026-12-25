@@ -30,6 +30,13 @@
 	@index path_regexp index ^(.*/)index\.html$
 	redir @index {re.index.1} permanent
 	redir /evoly-billetterie.html / permanent
+	# les appareils d'Evoly ne sont pas comptés (RG-RGPD-07, docs/TRACKING.md) : evoly.me/?interne=oui pose leur cookie pour
+	# un an, sur le site comme dans l'app, ?interne=non l'enlève. Ici plutôt que dans le script de la page : Safari ne garde
+	# que sept jours un cookie écrit par un script
+	@interneOui query interne=oui
+	header @interneOui +Set-Cookie "evoly_interne=1; Domain=.{$SITE_DOMAIN}; Path=/; Max-Age=31536000; SameSite=Lax; Secure"
+	@interneNon query interne=non
+	header @interneNon +Set-Cookie "evoly_interne=; Domain=.{$SITE_DOMAIN}; Path=/; Max-Age=0; SameSite=Lax; Secure"
 	# mesure d'audience du site (PostHog, région UE, docs/TRACKING.md), relayée comme celle de l'app : le navigateur
 	# ne parle qu'à evoly.me ; aucun cookie n'est transmis ; l'adresse réelle du visiteur l'est, pour le compter sans
 	# cookie

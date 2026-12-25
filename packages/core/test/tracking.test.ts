@@ -6,6 +6,8 @@ import {
   cookieDomain,
   CONSENT_VERSION,
   googleConsent,
+  INTERNAL_COOKIE,
+  internalDevice,
   makeConsent,
   parseAcquisition,
   parseConsent,
@@ -162,6 +164,25 @@ describe("cookies sur tout le domaine, et événements confirmés", () => {
       "organization_created",
     ]);
     expect(parseEvents(undefined)).toEqual([]);
+  });
+});
+
+describe("appareils d'Evoly, jamais comptés (RG-RGPD-07)", () => {
+  it("reconnus à leur cookie, mis à 1 ; tout autre appareil est compté", () => {
+    const oui = `${INTERNAL_COOKIE}=1`;
+    for (const cookies of [oui, `evoly_consent=x; ${oui}`, `${oui}; _ga=2`])
+      expect(internalDevice(cookies), cookies).toBe(true);
+    for (const cookies of [
+      null,
+      undefined,
+      "",
+      "evoly_consent=x",
+      `${INTERNAL_COOKIE}=`,
+      `${INTERNAL_COOKIE}=0`,
+      `${oui}0`,
+      `x_${oui}`,
+    ])
+      expect(internalDevice(cookies), String(cookies)).toBe(false);
   });
 });
 

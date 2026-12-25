@@ -54,7 +54,7 @@ export default async function AcquisitionPage({
           <h1 className={screenTitle}>Acquisition</h1>
           <p className="text-[0.9375rem] text-ink-soft">
             Organisations créées ces {days} derniers jours, par source de la
-            première visite de leur créateur.
+            première visite de leur créateur ; sans les comptes de test.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">

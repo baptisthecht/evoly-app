@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type AccountRow,
   AccountsTable,
@@ -9,6 +9,13 @@ import { Fr } from "./intl";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
+const actions = vi.hoisted(() => ({
+  testAccountAction: vi.fn((_id: string, _isTest: boolean) =>
+    Promise.resolve(),
+  ),
+}));
+vi.mock("@/app/admin/actions", () => actions);
+afterEach(() => actions.testAccountAction.mockClear());
 
 const row = (o: Partial<AccountRow>): AccountRow => ({
   id: "u1",
@@ -16,6 +23,7 @@ const row = (o: Partial<AccountRow>): AccountRow => ({
   email: "lea@exemple.be",
   verified: true,
   staff: false,
+  test: false,
   method: "Google",
   created: "22 déc. 2026, 23:17",
   createdAt: Date.parse("2026-12-22T22:17:00Z"),
@@ -46,17 +54,18 @@ const rows = [
     name: "Élise Morel",
     email: "elise@exemple.be",
     staff: true,
+    test: true,
     method: "Mot de passe",
     createdAt: Date.parse("2026-11-02T10:00:00Z"),
     organizations: [{ id: "o3", name: "Démonstration" }],
   }),
 ];
-const show = () =>
-  render(
-    <Fr>
-      <AccountsTable rows={rows} />
-    </Fr>,
-  );
+const table = (canEdit: boolean, list = rows) => (
+  <Fr>
+    <AccountsTable rows={list} canEdit={canEdit} />
+  </Fr>
+);
+const show = (canEdit = false) => render(table(canEdit));
 const lines = () =>
   within(screen.getByRole("table")).getAllByRole("row").slice(1);
 
@@ -100,5 +109,57 @@ describe("comptes du back-office (RG-ADM-04)", () => {
     expect(lines()[0]!.textContent).toContain("Élise Morel");
     fireEvent.change(search, { target: { value: "personne" } });
     expect(screen.getByText(/Aucun compte ne correspond/)).toBeTruthy();
+  });
+
+  it("étiquette « Test » : un administrateur l'ajoute et l'enlève depuis la ligne, sans perdre le focus ; l'équipe l'a toujours (RG-RGPD-07)", async () => {
+    let done = () => {};
+    actions.testAccountAction.mockImplementationOnce(
+      () => new Promise<void>((r) => (done = r)),
+    );
+    const r = show(true);
+    const button = (name: string) => screen.getByRole("button", { name });
+    const add = button("Ajouter l’étiquette « Test » à Léa Martin");
+    add.focus();
+    fireEvent.click(add);
+    fireEvent.click(add); // un second appui avant la réponse ne compte pas
+    expect(actions.testAccountAction.mock.calls).toEqual([["u1", true]]);
+    expect(add.getAttribute("aria-disabled")).toBe("true");
+    // sans nom, l'adresse le dit
+    expect(
+      button("Ajouter l’étiquette « Test » à camille@exemple.be"),
+    ).toBeTruthy();
+    // la page revient à jour
+    r.rerender(
+      table(
+        true,
+        rows.map((x) => (x.id === "u1" ? { ...x, test: true } : x)),
+      ),
+    );
+    await act(async () => done());
+    const remove = button("Enlever l’étiquette « Test » de Léa Martin");
+    expect(document.activeElement).toBe(remove);
+    expect(remove.getAttribute("aria-disabled")).toBeNull();
+    expect(within(lines()[0]!).getByText("Test")).toBeTruthy();
+    await act(async () => void fireEvent.click(remove));
+    expect(actions.testAccountAction).toHaveBeenLastCalledWith("u1", false);
+    const staff = lines()[2]!;
+    expect(staff.textContent).toContain("Élise Morel");
+    expect(within(staff).getByText("Test")).toBeTruthy();
+    expect(within(staff).queryByRole("button")).toBeNull();
+  });
+
+  it("le support la voit sans pouvoir la changer ; les comptes se filtrent avec ou sans elle (RG-RGPD-07)", () => {
+    show();
+    const cells = () =>
+      lines().map((l) => within(l).getAllByRole("cell").at(-1)!.textContent);
+    expect(cells()).toEqual(["Aucune", "Aucune", "Test"]);
+    expect(within(screen.getByRole("table")).queryAllByRole("button")).toEqual(
+      screen.getAllByRole("button", { name: /Personne|Orga|Insc|Dern/ }),
+    );
+    const filter = screen.getByLabelText("Filtrer les comptes");
+    fireEvent.change(filter, { target: { value: "test" } });
+    expect(cells()).toEqual(["Test"]);
+    fireEvent.change(filter, { target: { value: "reels" } });
+    expect(cells()).toEqual(["Aucune", "Aucune"]);
   });
 });

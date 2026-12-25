@@ -16,6 +16,7 @@ import {
   platformOrganizations,
   reactivateOrganization,
   setFeatureFlag,
+  setTestAccount,
   suspendOrganization,
   totpFor,
   type Staff,
@@ -529,6 +530,7 @@ describe("comptes du back-office (RG-ADM-04)", () => {
     const code = await creer("code", 4, {
       emailVerified: false,
       lastLoginAt: jour(6),
+      isTest: true,
     });
     const motDePasse = await creer("mdp", 3, {
       platformRole: "SUPPORT",
@@ -558,19 +560,57 @@ describe("comptes du back-office (RG-ADM-04)", () => {
       method: "Google",
       verified: true,
       staff: false,
+      test: false,
       organizations: [],
       lastSeenAt: jour(8),
     });
     expect(mine[1]).toMatchObject({
       method: "Code par e-mail",
       verified: false,
+      test: true,
       organizations: [{ id: org.id, name: org.name }],
       lastSeenAt: jour(6),
     });
     expect(mine[2]).toMatchObject({
       method: "Mot de passe",
       staff: true,
+      test: true, // un compte de l'équipe en est toujours un
       lastSeenAt: null,
     });
+  });
+
+  it("l'étiquette « Test » se met et s'enlève, chaque fois au journal ; rien quand elle y est déjà, ni sur un compte supprimé (RG-RGPD-07)", async () => {
+    const s = await setup();
+    const gone = await db.user.create({
+      data: {
+        name: "Parti",
+        email: `parti.${rid()}@exemple.be`,
+        deletedAt: new Date(),
+      },
+    });
+    const journal = async (targetId: string) =>
+      (
+        await db.auditLog.findMany({
+          where: { targetId, targetType: "User" },
+          orderBy: { createdAt: "asc" },
+        })
+      ).map((l) => [l.action, l.actorType, l.actorUserId]);
+    const isTest = async (id: string) =>
+      (await db.user.findUniqueOrThrow({ where: { id } })).isTest;
+
+    await setTestAccount(s.st, s.owner.id, true);
+    await setTestAccount(s.st, s.owner.id, true);
+    expect(await isTest(s.owner.id)).toBe(true);
+    await setTestAccount(s.st, s.owner.id, false);
+    expect(await isTest(s.owner.id)).toBe(false);
+    expect(await journal(s.owner.id)).toEqual([
+      ["platform.account_test_marked", "ADMIN", s.st.user.id],
+      ["platform.account_test_unmarked", "ADMIN", s.st.user.id],
+    ]);
+    await setTestAccount(s.st, gone.id, true);
+    expect([await isTest(gone.id), await journal(gone.id)]).toEqual([
+      false,
+      [],
+    ]);
   });
 });

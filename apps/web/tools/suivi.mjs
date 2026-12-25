@@ -1514,6 +1514,78 @@ for (const [chemin, sel, quoi] of [
     await ctx.close();
   }
 
+// ---------- 15. Un appareil d'Evoly n'est pas compté (RG-RGPD-07), de evoly.me/?interne=oui jusqu'à ?interne=non ----------
+{
+  const { ctx, demandes } = await contexte(390);
+  const appareil = async () =>
+    (await ctx.cookies(SITE)).find((c) => c.name === "evoly_interne");
+  const avis = (p) => p.locator(".ck-avis");
+  // un onglet déjà ouvert, avec ses outils
+  const ouvert = await page(ctx, `${SITE}/tarifs/`);
+  const avant = { ...demandes };
+  const passe = () =>
+    ouvert.evaluate(() =>
+      __ph.conf.before_send({ event: "$pageview", properties: {} }),
+    );
+  voir(
+    avant.gtag === 1 && avant.posthog === 1 && (await passe()) !== null,
+    "15. un appareil ordinaire est compté",
+    avant,
+  );
+  const p = await page(
+    ctx,
+    `${SITE}/associations/?utm_source=essai&interne=oui`,
+  );
+  const pose = await appareil();
+  voir(
+    pose?.value === "1" &&
+      pose.domain === ".evoly.me" &&
+      pose.secure &&
+      Math.abs(pose.expires - Date.now() / 1000 - 365 * 24 * 3600) < 60,
+    "15. ?interne=oui pose le cookie pour un an, sur tout evoly.me",
+    pose,
+  );
+  voir(
+    (await avis(p).textContent()) ===
+      "Cet appareil n’est plus compté dans les statistiques d’Evoly, pour un an." &&
+      p.url() === `${SITE}/associations/?utm_source=essai`,
+    "15. une phrase le confirme, et la demande quitte l'adresse",
+    [await avis(p).textContent(), p.url()],
+  );
+  const [gauche, haut, droite, bas] = await cadre(p, ".ck-avis");
+  const barre = (await cadre(p, ".nav-in"))[3];
+  voir(
+    gauche >= 8 && droite <= 382 && haut >= barre && bas - haut <= 64,
+    "15. la phrase tient à l'écran, sous la barre du site",
+    [gauche, haut, droite, bas, barre],
+  );
+  voir((await passe()) === null, "15. l'onglet déjà ouvert n'envoie plus rien");
+  await appuyer(p, "accept");
+  await parti(p);
+  await p.goto(`${SITE}/`, { waitUntil: "networkidle" });
+  voir(
+    egal(demandes, avant) &&
+      (await p.evaluate(() => !window.gtag && !window.posthog)),
+    "15. ni Google ni PostHog ne s'y chargent, même après un accord ; la question s'y pose comme ailleurs",
+    demandes,
+  );
+  voir((await avis(p).count()) === 0, "15. sans la demande, aucune phrase");
+  await p.goto(`${SITE}/?interne=non`, { waitUntil: "networkidle" });
+  voir(
+    !(await appareil()) &&
+      (await avis(p).textContent()) ===
+        "Cet appareil est compté dans les statistiques d’Evoly." &&
+      p.url() === `${SITE}/` &&
+      demandes.gtag === avant.gtag + 1 &&
+      demandes.posthog === avant.posthog + 1,
+    "15. ?interne=non l'enlève : l'appareil est compté de nouveau, tout de suite",
+    [await appareil(), demandes],
+  );
+  await avis(p).waitFor({ state: "detached", timeout: 12000 });
+  voir(true, "15. la phrase s'en va d'elle-même");
+  await ctx.close();
+}
+
 await nav.close();
 voir(sorties.length === 0, "aucune demande hors de la machine", sorties);
 voir(erreurs.length === 0, "aucune erreur dans les pages", erreurs);

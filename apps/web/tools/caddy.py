@@ -69,7 +69,9 @@ def main(argv):
     if docker("image", "inspect", image, verifier=False).returncode:
         raise SystemExit(f"image {image} absente de la machine : l'outil n'en télécharge aucune")
     docker("rm", "-f", NOM, verifier=False)
-    docker("create", "--name", NOM, "-p", f"127.0.0.1:{port}:80", "-v", f"{dossier}:/srv/web:ro", image)
+    # SITE_DOMAIN comme en production : le domaine du cookie des appareils d'Evoly en vient (RG-RGPD-07)
+    docker("create", "--name", NOM, "-e", "SITE_DOMAIN=evoly.me", "-p", f"127.0.0.1:{port}:80",
+           "-v", f"{dossier}:/srv/web:ro", image)
     # le fichier passe par docker cp : Docker Desktop ne monte pas tous les dossiers temporaires
     with tempfile.TemporaryDirectory() as d:
         conf = pathlib.Path(d) / "Caddyfile"

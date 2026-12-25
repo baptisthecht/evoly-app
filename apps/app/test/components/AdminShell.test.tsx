@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import {
   type OrganizationRow,
@@ -27,8 +27,30 @@ const staff = (platformRole: "ADMIN" | "SUPPORT") =>
   }) as unknown as Staff;
 const attr = (el: Element, name: string) => el.getAttribute(name);
 
+const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+beforeEach(() => void vi.stubGlobal("fetch", fetchMock));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockClear();
+});
+
 // Back-office (section 9.24, maquette UIUX/appli-charte « Le back-office ») : en-tête sans barre latérale
 describe("en-tête du back-office", () => {
+  it("chaque visite dit que l'appareil est à Evoly, une fois ; une panne ne se voit pas (RG-RGPD-07)", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("hors ligne"));
+    const page = (
+      <AdminShell staff={staff("SUPPORT")} current="comptes">
+        <h1>Comptes</h1>
+      </AdminShell>
+    );
+    render(page).rerender(page);
+    expect(fetchMock.mock.calls).toEqual([
+      ["/api/admin/appareil", { method: "POST" }],
+    ]);
+    await Promise.resolve();
+    expect(screen.getByRole("heading", { name: "Comptes" })).toBeTruthy();
+  });
+
   it("administrateur : sept rubriques, la courante marquée, la base dans un nouvel onglet ; initiales et rôle", () => {
     render(
       <AdminShell staff={staff("ADMIN")} current="organisations">

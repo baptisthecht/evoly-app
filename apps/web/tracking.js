@@ -4,7 +4,8 @@
    par une empreinte qu'il calcule lui-même), Google n'est pas chargé autrement qu'en mode refusé. Avec l'accord
    « Mesure d'audience » : PostHog complet (cookie sur tout evoly.me, sessions rejouées sans les saisies) et Google
    Analytics ; avec « Publicité » : Google Ads. Les outils ne sont chargés que sur evoly.me : jamais dans un aperçu ni
-   un test. Le bandeau, lui, est partout, sauf de lui-même sur les pages légales. */
+   un test, ni sur un appareil d'Evoly (RG-RGPD-07). Le bandeau, lui, est partout, sauf de lui-même sur les pages
+   légales. */
 (() => {
   const d = document;
   let conf = {};
@@ -72,6 +73,15 @@
     }
   };
 
+  /* ---------- Un appareil d'Evoly n'est pas compté (RG-RGPD-07), ici comme dans l'app : ?interne=oui pose son cookie pour
+     un an, ?interne=non l'enlève. C'est le serveur qui l'écrit (ops/Caddyfile), Safari ne gardant que sept jours celui
+     d'un script ; le script ne s'en charge que là où le serveur ne l'a pas fait (un aperçu) ---------- */
+  const interne = () => biscuits().split("; ").includes("evoly_interne=1");
+  const demande = new URLSearchParams(location.search).get("interne");
+  if (demande === "oui" && !interne()) ecrire("evoly_interne", "1", UN_AN);
+  if (demande === "non" && interne()) ecrire("evoly_interne", "", 0);
+  const compte = surEvoly && !interne();
+
   /* ---------- Google Analytics 4 et Google Ads, mode Consentement v2 : tout refusé tant que rien n'est choisi ---------- */
   const signaux = (c) => {
     const a = c && c.analytics ? "granted" : "denied";
@@ -94,7 +104,7 @@
     if (d.readyState === "complete") libre();
     else window.addEventListener("load", libre, { once: true });
   };
-  if (surEvoly && (conf.ga || conf.ads)) {
+  if (compte && (conf.ga || conf.ads)) {
     window.dataLayer = window.dataLayer || [];
     window.gtag =
       window.gtag ||
@@ -211,9 +221,10 @@
       if (typeof v === "string" && CLE_URL.test(k)) sac[k] = propre(v);
   };
   // Dernier contrôle de chaque événement (scrubEvent du cœur) : adresses des propriétés, des éléments cliqués et des
-  // enregistrements de session réduites aux paramètres de campagne
+  // enregistrements de session réduites aux paramètres de campagne ; rien depuis un appareil d'Evoly, même s'il ne l'est
+  // devenu qu'une fois PostHog chargé (dans un autre onglet)
   const nettoyer = (e) => {
-    if (!e) return e;
+    if (!e || interne()) return null;
     for (const sac of [e.properties, e.$set, e.$set_once])
       if (objet(sac)) adresses(sac);
     const p = e.properties;
@@ -292,7 +303,7 @@
       compter();
     },
   });
-  if (surEvoly && conf.posthog) {
+  if (compte && conf.posthog) {
     const s = d.createElement("script");
     s.id = "evoly-posthog";
     s.async = true;
@@ -603,4 +614,22 @@
   // La question se pose d'elle-même tant qu'aucun choix n'est gardé, jamais sur une page légale (la politique se lit
   // avant de répondre)
   if (!c0 && !conf.legale) ouvrir("question");
+
+  /* ---------- La réponse à ?interne=…, pour l'équipe Evoly seule : en français partout, comme le back-office. La demande
+     quitte l'adresse : partagée, elle marquerait l'appareil d'un autre ---------- */
+  if (demande === "oui" || demande === "non") {
+    const adresse = new URL(location.href);
+    adresse.searchParams.delete("interne");
+    history.replaceState(history.state, "", adresse);
+    const avis = d.createElement("p");
+    avis.className = "toast ck-avis";
+    avis.lang = "fr";
+    avis.dataset.theme = "nuit";
+    avis.setAttribute("role", "status");
+    avis.textContent = interne()
+      ? "Cet appareil n’est plus compté dans les statistiques d’Evoly, pour un an."
+      : "Cet appareil est compté dans les statistiques d’Evoly.";
+    avis.addEventListener("animationend", () => avis.remove());
+    d.body.append(avis);
+  }
 })();

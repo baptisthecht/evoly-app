@@ -13,12 +13,12 @@ pages des acheteurs (espace participant, liste d'attente, alerte, désinscriptio
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Application, sans accord             | Pages vues, clics, cartes de clics, vitesse des pages ; visiteurs du jour comptés par une empreinte que PostHog calcule (adresse IP, navigateur, sel changé chaque jour) ; ni compte reconnu, ni session | PostHog, mode sans cookie        |
 | Application, avec accord             | En plus : identifiant gardé (cookie sur tout evoly.me), compte et organisation reconnus, sessions rejouées                                                                                               | PostHog, Google Analytics 4      |
-| Serveur, pour tout le monde          | Étapes du parcours d'un organisateur, sous l'identifiant interne du compte (RG-RGPD-05), voir plus bas                                                                                                   | PostHog, API de capture          |
+| Serveur, pour tout le monde          | Étapes du parcours d'un organisateur, sous l'identifiant interne du compte (RG-RGPD-05), voir plus bas ; rien pour un compte de test (RG-RGPD-07)                                                        | PostHog, API de capture          |
 | Site vitrine (evoly.me)              | Comme l'application, sans puis avec accord (sans compte à reconnaître) ; clics vers la création (`sign_up_start` : un lien ou la barre de création), avec accord                                         | PostHog, Google Analytics 4      |
 | Application (app.evoly.me)           | Inscription confirmée (`sign_up`), organisation créée (`organization_created`), avec accord                                                                                                              | Google Analytics 4 et Google Ads |
 | Base de données (aucun cookie tiers) | Source de la première visite de chaque organisation : campagne, site d'origine, identifiant de clic                                                                                                      | `Organization.acquisition`       |
-| Administration › Acquisition         | Par source et campagne : organisations, publication, première vente, Pro                                                                                                                                 | `/admin/acquisition`             |
-| Export pour Google Ads               | Conversions hors ligne « Organisation créée » et « Premier billet vendu »                                                                                                                                | `/admin/acquisition/export`      |
+| Administration › Acquisition         | Par source et campagne : organisations, publication, première vente ; sans les comptes de test (RG-RGPD-07)                                                                                              | `/admin/acquisition`             |
+| Export pour Google Ads               | Conversions hors ligne « Organisation créée » et « Premier billet vendu » ; sans les comptes de test (RG-RGPD-07)                                                                                        | `/admin/acquisition/export`      |
 
 Étapes envoyées par le serveur (`apps/app/src/server/productAnalytics.ts`), après la réponse (une panne de PostHog ne
 bloque rien) : `sign_up` (méthode : `email`, `google`, `apple`, et depuis `evoly.me/start` `google_one_tap` ou
@@ -34,9 +34,10 @@ paramètres d'adresse autres que `utm_*` (adresse e-mail, recherche, jeton), le 
 `ph-no-capture`), les réglages du compte et la double authentification (aucune session enregistrée). Le dernier
 contrôle de chaque événement est `scrubEvent` (`packages/core/src/tracking.ts`).
 
-Cookies : `evoly_consent` (choix, 1 an, nécessaire), `evoly_src` (source, 90 jours, avec accord), `evoly_evt`
-(événement confirmé, 10 minutes, avec accord), `ph_<clé>_posthog` (PostHog, 1 an, avec accord), cookies Google (avec
-accord). Sans accord, PostHog ne garde rien sur l'appareil ; au retrait de l'accord, tout ce qu'il gardait est effacé.
+Cookies : `evoly_consent` (choix, 1 an, nécessaire), `evoly_interne` (appareil d'Evoly, 1 an, nécessaire), `evoly_src`
+(source, 90 jours, avec accord), `evoly_evt` (événement confirmé, 10 minutes, avec accord), `ph_<clé>_posthog`
+(PostHog, 1 an, avec accord), cookies Google (avec accord). Sans accord, PostHog ne garde rien sur l'appareil ; au
+retrait de l'accord, tout ce qu'il gardait est effacé.
 Liste publique : `apps/web/legal/cookies.md`. Le code : `packages/core/src/tracking.ts` (règles),
 `apps/app/src/components/tracking/` (bandeau, Google, PostHog), `apps/app/src/lib/posthog.ts` (clé et adresses),
 `apps/app/src/server/trackingServer.ts` et `productAnalytics.ts` (côté serveur), `apps/web/tracking.js` (site vitrine :
@@ -59,6 +60,23 @@ PostHog passe par l'adresse de la page : `app.evoly.me/relais/…` dans l'app, `
 par Caddy vers la région UE de PostHog (`ops/Caddyfile`, sans les cookies d'Evoly, avec l'adresse réelle du visiteur
 pour le compter sans cookie) ; en développement, par Next.js (`next.config.ts`). Le navigateur ne parle jamais à un
 domaine de PostHog, sauf la barre d'outils des cartes de clics, ouverte par Evoly depuis PostHog.
+
+## Ne pas compter Evoly (RG-RGPD-07)
+
+- **Les appareils** : le cookie `evoly_interne` marque un appareil d'Evoly, sur tout evoly.me et pour un an. Il est posé
+  quand un compte de l'équipe se connecte, à chaque visite du back-office, ou en ouvrant
+  **`https://evoly.me/?interne=oui`** (`?interne=non` l'enlève) ; une phrase le confirme. Ni PostHog ni Google ne s'y
+  chargent, sur le site comme dans l'application, et un onglet déjà ouvert n'envoie plus rien à PostHog ; le bandeau s'y
+  affiche comme ailleurs. C'est toujours le serveur qui le pose (la connexion, `/api/admin/appareil`,
+  `ops/Caddyfile`) : Safari ne garde que sept jours un cookie écrit par un script.
+- **Les comptes** : un compte créé sur un tel appareil est un compte de test (`User.isTest`), comme tout compte de
+  l'équipe. Aucune étape n'est envoyée en son nom, même plus tard par un webhook (l'étiquette est lue au moment de
+  l'envoi), et l'organisation qu'il a créée ne compte ni dans Administration › Acquisition ni dans l'export pour Google
+  Ads. L'étiquette « Test » se met et s'enlève dans Administration › Comptes.
+- **Mise à la main**, l'étiquette vaut pour la suite (ce que PostHog a déjà reçu y reste) et pour le compte seul : les
+  appareils de la personne se marquent avec l'adresse ci-dessus, un par un et navigateur par navigateur.
+- **Le filtre de PostHog n'y suffit pas** : « Internal / Test users », dans les réglages du projet, cherche une adresse
+  e-mail, qu'Evoly n'envoie jamais ; il n'écarte donc personne. L'équipe est écartée ici, avant tout envoi.
 
 ## Comptes à créer (une seule fois)
 
@@ -117,13 +135,16 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
   consentement sont tous « denied » ; après « Accepter », « granted ».
 - Analytics › Rapports › Temps réel : la visite apparaît après acceptation, pas avant.
 - Google Ads › Conversions : « Inscription » passe à « Enregistrement des conversions » après une inscription de test.
+- Les essais ci-dessus et ci-dessous se font sur un appareil qui n'est pas marqué (`https://evoly.me/?interne=non`), à
+  marquer de nouveau ensuite. Sur un appareil d'Evoly, Réseau ne montre aucun envoi vers `/relais/` ni vers Google, même
+  après « Accepter » (RG-RGPD-07).
 - PostHog, avant tout choix : outils du navigateur › Application, aucun cookie ni stockage `ph_` ; Réseau, les envois
   partent vers `app.evoly.me/relais/…` (`evoly.me/relais/…` sur le site), jamais vers un domaine de PostHog ;
   PostHog › Activité, les pages vues arrivent.
 - PostHog, après « Accepter » : cookie `ph_…_posthog` sur `.evoly.me`, la session apparaît dans Session replay
   (saisies masquées, textes de `/o/…` en étoiles), et `consent_choice` dans Activité.
 - PostHog, étapes : une inscription de test fait apparaître `sign_up` puis `email_verified` sous l'identifiant du
-  compte (PostHog › Activité).
+  compte (PostHog › Activité) ; mettre ensuite l'étiquette « Test » à ce compte.
 
 ## Dans PostHog
 

@@ -986,6 +986,10 @@ Maquette validée : sections « Le scanner, toujours de nuit » et « Le back-of
   chaque champ a son libellé visible, en pleine largeur, et son bouton dessous à gauche ; les indicateurs d'une même
   rangée gardent leurs valeurs sur une ligne quand un libellé passe sur deux ; les taux s'écrivent « 0,3 % » ; le logo
   de l'en-tête est tout à l'encre, comme le cadre « Back-office » de la maquette.
+- **Comptes, l'étiquette « Test »** (RG-RGPD-07, 25 décembre 2026, sans maquette) : une dernière colonne « Étiquette »,
+  alignée à gauche comme les statuts des autres listes ; un badge et une croix discrète pour l'enlever, sinon « Ajouter »,
+  en petit bouton discret. Pas de confirmation : l'autre bouton prend sa place et défait le geste. Un compte de l'équipe
+  la porte toujours, sans croix. Au téléphone, c'est un détail du compte, sous son libellé.
 - **Scanner, réglages de la soirée** : « Entrée | Vérification » et « Caméra | Lecteur » sont masqués pendant un
   résultat (au téléphone, la barre collante du bas les recouvrait) et reviennent avec « Scanner le suivant ».
 - **E-mails aux acheteurs, personnalisation** (RG-BRD-05, dans la limite de la maquette validée des e-mails) : le

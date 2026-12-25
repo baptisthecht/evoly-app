@@ -767,8 +767,10 @@ class Suivi(unittest.TestCase):
         self.assertIn(f'"{build.POSTHOG}"', posthog)
         self.assertEqual(build.SUIVI["base"], "evoly.me")
         self.assertIn("const surEvoly = hote === base || hote.endsWith(\".\" + base);", self.js)
-        self.assertIn("if (surEvoly && conf.posthog)", self.js)
-        self.assertIn("if (surEvoly && (conf.ga || conf.ads))", self.js)
+        # ni ailleurs, ni sur un appareil d'Evoly (RG-RGPD-07)
+        self.assertIn("const compte = surEvoly && !interne();", self.js)
+        self.assertIn("if (compte && conf.posthog)", self.js)
+        self.assertIn("if (compte && (conf.ga || conf.ads))", self.js)
 
     def test_le_cookie_de_l_app(self):
         # un choix vaut pour le site et l'app : mêmes cookies, même version, mêmes durées
@@ -783,6 +785,26 @@ class Suivi(unittest.TestCase):
         self.assertIn("export const SOURCE_MAX_AGE = 90 * 24 * 3600;", core)
         self.assertIn(f"const UN_AN = {365 * 24 * 3600};", self.js)
         self.assertIn(f"const QUATRE_VINGT_DIX_JOURS = {90 * 24 * 3600};", self.js)
+
+    def test_l_appareil_d_evoly(self):
+        # RG-RGPD-07 : le même cookie que l'app, posé par Caddy pour un an (Safari ne garde que sept jours celui d'un
+        # script), enlevé de même ; la page dit lequel des deux a été fait, et son style est gardé par la purge
+        core = self.lire("packages/core/src/tracking.ts")
+        self.assertIn('export const INTERNAL_COOKIE = "evoly_interne";', core)
+        self.assertIn("export const INTERNAL_MAX_AGE = 365 * 24 * 3600;", core)
+        self.assertIn('biscuits().split("; ").includes("evoly_interne=1")', self.js)
+        caddy = self.lire("ops/Caddyfile")
+        site_ = caddy[caddy.index("{$SITE_DOMAIN} {"):]
+        site_ = site_[:site_.index("\n}\n")]
+        for demande, valeur, duree in (("oui", "1", 365 * 24 * 3600), ("non", "", 0)):
+            nom = f"@interne{demande.capitalize()}"
+            self.assertIn(f"\t{nom} query interne={demande}\n", site_)
+            self.assertIn(f'\theader {nom} +Set-Cookie "evoly_interne={valeur}; Domain=.{{$SITE_DOMAIN}}; Path=/; '
+                          f'Max-Age={duree}; SameSite=Lax; Secure"\n', site_)
+        for page in ("evoly-billetterie.html", "start/index.html"):
+            css = re.search(r"<style>(.*?)</style>", self.pages[page], re.S).group(1)
+            self.assertIn(".ck-avis{", css, page)
+            self.assertIn(".toast{", css, page)
 
     def test_les_reglages_de_posthog_de_l_app(self):
         # chaque réglage de posthogConfig, avec la même valeur (le relais, l'interface, la mesure sans cookie avant

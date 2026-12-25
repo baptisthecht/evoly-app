@@ -2,6 +2,7 @@ import {
   CONSENT_COOKIE,
   CONSENT_VERSION,
   EVENT_COOKIE,
+  INTERNAL_COOKIE,
   parseAcquisition,
   parseConsent,
   SOURCE_COOKIE,
@@ -462,6 +463,26 @@ describe("Google en mode Consentement v2, source des visites, événements confi
         ad_personalization: "granted",
       },
     ]);
+  });
+
+  it("appareil d'Evoly : Google n'y est jamais chargé, même après un accord ; la question s'y pose comme ailleurs (RG-RGPD-07)", async () => {
+    document.cookie = `${INTERNAL_COOKIE}=1; Path=/`;
+    document.cookie = `${EVENT_COOKIE}=sign_up; Path=/`;
+    const Tracking = await load({
+      NEXT_PUBLIC_GA_ID: "G-TEST123",
+      NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-TEST",
+    });
+    render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    press(t.accept);
+    expect(saved()).toMatchObject({ analytics: true, ads: true });
+    expect(document.getElementById("evoly-gtag")).toBeNull();
+    expect([window.gtag, window.dataLayer]).toEqual([undefined, undefined]);
+    // l'étape confirmée par le serveur ne part pas non plus, et n'attend pas une prochaine visite
+    expect(cookie(EVENT_COOKIE)).toBeNull();
   });
 
   it("source de la première visite : seulement avec consentement ; identifiant de clic seulement avec la publicité", async () => {

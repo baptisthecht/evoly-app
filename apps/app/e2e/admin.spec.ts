@@ -55,6 +55,20 @@ test("back-office : double authentification, recherche, consultation, suspension
   await page.getByPlaceholder("Nom ou e-mail").fill(b.id);
   const inscrit = page.getByRole("link", { name: `orga${b.id}@exemple.be` });
   await expect(inscrit.first()).toBeVisible();
+  // marqué « Test », il sort des statistiques ; l'appareil de l'équipe n'est plus compté non plus (RG-RGPD-07)
+  const fiche = page.getByRole("row").filter({ has: inscrit });
+  await fiche.getByRole("button", { name: /^Ajouter l’étiquette/ }).click();
+  await expect(fiche.getByText("Test", { exact: true })).toBeVisible();
+  expect(
+    sql(`select "isTest" from "User" where email = 'orga${b.id}@exemple.be'`),
+  ).toBe("t");
+  await expect
+    .poll(async () =>
+      (await page.context().cookies())
+        .filter((c) => c.name === "evoly_interne")
+        .map((c) => c.value),
+    )
+    .toEqual(["1"]);
   await page.getByLabel("Filtrer les comptes").selectOption("sans");
   await expect(inscrit).toHaveCount(0);
   await page.goto(appUrl("/admin"));

@@ -1,5 +1,6 @@
 import { parseAcquisition } from "@evoly/core";
 import { db } from "@/lib/db";
+import { isTestAccount, TEST_ACCOUNT } from "./productAnalytics";
 
 export interface AcquisitionRow {
   source: string;
@@ -10,9 +11,12 @@ export interface AcquisitionRow {
   firstSale: number;
 }
 
-/** Organisations par source de leur première visite, et jusqu'où elles sont allées : publication, première vente. */
+/**
+ * Organisations par source de leur première visite, et jusqu'où elles sont allées : publication, première vente. Sans
+ * celles créées par un compte de test (RG-RGPD-07).
+ */
 export async function acquisitionFunnel(since: Date) {
-  const orgs = await db.organization.findMany({
+  const all = await db.organization.findMany({
     where: { deletedAt: null, createdAt: { gte: since } },
     select: {
       id: true,
@@ -25,9 +29,16 @@ export async function acquisitionFunnel(since: Date) {
         select: { id: true },
         take: 1,
       },
+      // le créateur : son premier membre (organizationCreator)
+      members: {
+        orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
+        select: { user: { select: TEST_ACCOUNT } },
+        take: 1,
+      },
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
+  const orgs = all.filter((o) => !o.members.some((m) => isTestAccount(m.user)));
   const sales = await db.order.groupBy({
     by: ["organizationId"],
     where: {

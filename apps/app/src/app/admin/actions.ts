@@ -10,6 +10,7 @@ import {
   resendOrderEmail,
   retryFailedResale,
   setFeatureFlag,
+  setTestAccount,
   startSupportView,
   suspendOrganization,
 } from "@/server/platform";
@@ -72,6 +73,12 @@ export async function deleteOrganizationAction(id: string, form: FormData) {
 export async function reactivateAction(id: string) {
   await reactivateOrganization(await requireStaff("ADMIN"), id);
   revalidatePath(orgPath(id));
+}
+
+/** RG-RGPD-07 : l'étiquette « Test » d'un compte, mise ou enlevée depuis la liste des comptes. */
+export async function testAccountAction(id: string, isTest: boolean) {
+  await setTestAccount(await requireStaff("ADMIN"), id, isTest);
+  revalidatePath("/admin/comptes");
 }
 
 export async function assignPlanAction(id: string, form: FormData) {

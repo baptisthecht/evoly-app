@@ -1,5 +1,6 @@
 import {
   cleanUrl,
+  internalDevice,
   privateArea,
   replayAllowed,
   scrubEvent,
@@ -52,7 +53,8 @@ let answers: ConsentAnswer[] = [];
  * Réglages de PostHog. Sans accord : mesure sans cookie ni stockage sur l'appareil (PostHog compte les visiteurs du
  * jour avec une empreinte qu'il calcule lui-même), ni compte reconnu, ni session enregistrée. Après accord : mesure
  * complète (cookie sur tout evoly.me, compte reconnu, sessions rejouées). Toujours : saisies masquées, textes de
- * l'espace organisateur masqués, adresses nettoyées, rien depuis une page non mesurée (RG-RGPD-04).
+ * l'espace organisateur masqués, adresses nettoyées, rien depuis une page non mesurée (RG-RGPD-04) ni un appareil
+ * d'Evoly, même s'il ne le devient qu'une fois PostHog chargé (RG-RGPD-07).
  */
 export function posthogConfig(onLoaded: (p: PostHog) => void) {
   return {
@@ -74,7 +76,8 @@ export function posthogConfig(onLoaded: (p: PostHog) => void) {
         name: cleanUrl(r.name),
       }),
     },
-    before_send: (e: CapturedEvent | null) => scrubEvent(e, location.pathname),
+    before_send: (e: CapturedEvent | null) =>
+      internalDevice(document.cookie) ? null : scrubEvent(e, location.pathname),
     loaded: onLoaded,
   };
 }
@@ -116,11 +119,19 @@ function sync() {
   else ph.stopSessionRecording();
 }
 
-/** Charge PostHog une fois par visite, par le relais (aucun domaine tiers) ; sans clé, rien n'est chargé. */
+/**
+ * Charge PostHog une fois par visite, par le relais (aucun domaine tiers) ; sans clé, ou sur un appareil d'Evoly
+ * (RG-RGPD-07), rien n'est chargé.
+ */
 export function loadProductAnalytics(consent: Consent | null) {
   consented = !!consent?.analytics;
   const key = posthogKey(location.hostname);
-  if (!key || document.getElementById(SCRIPT_ID)) return sync();
+  if (
+    !key ||
+    internalDevice(document.cookie) ||
+    document.getElementById(SCRIPT_ID)
+  )
+    return sync();
   const s = document.createElement("script");
   s.id = SCRIPT_ID;
   s.async = true;

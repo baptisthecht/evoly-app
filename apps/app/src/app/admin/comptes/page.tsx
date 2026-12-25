@@ -23,16 +23,19 @@ export default async function AdminAccounts() {
         <p className="text-sm text-ink-soft">
           {accounts.length === 1 ? "1 compte" : `${accounts.length} comptes`},
           les plus récents d’abord
-          {without ? `, dont ${without} sans organisation` : ""}.
+          {without ? `, dont ${without} sans organisation` : ""}. Un compte
+          marqué « Test » ne compte ni dans l’acquisition ni dans PostHog.
         </p>
       </div>
       <AccountsTable
+        canEdit={st.user.platformRole === "ADMIN"}
         rows={accounts.map((a) => ({
           id: a.id,
           name: a.name,
           email: a.email,
           verified: a.verified,
           staff: a.staff,
+          test: a.test,
           method: a.method,
           created: moment(a.createdAt),
           createdAt: a.createdAt.getTime(),
