@@ -28,11 +28,8 @@ const MADELEINE = {
   lon: 4.3554,
 };
 
-/** De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. */
-async function jusquEnLigne(page: Page, prix: string) {
-  const id = uid();
-  const email = `start${id}@exemple.be`;
-  const titre = `Soirée de rentrée ${id}`;
+/** De la barre de l'accueil à la question du compte : ce que la barre a passé est repris, restent l'heure et le lieu. */
+async function jusquAuCompte(page: Page, titre: string, prix: string) {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": ip() });
   // ni l'invite de Google (l'identifiant des parcours est factice), ni le service des lieux ; dès qu'un appel est
   // intercepté, Playwright répond lui-même aux questions préalables (CORS) : la réponse de l'app à celles-ci est
@@ -52,7 +49,7 @@ async function jusquEnLigne(page: Page, prix: string) {
     `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix, depuis: "accueil" })}`,
   );
 
-  // une question à la fois : ce que la barre a passé est repris, restent l'heure et le lieu
+  // une question à la fois
   await expect(
     page.getByRole("heading", {
       name: new RegExp(`À quelle heure commence ${titre}`),
@@ -61,16 +58,27 @@ async function jusquEnLigne(page: Page, prix: string) {
   await page.locator('[data-step="heure"] [data-v="20:00"]').click();
   await page.locator("#l-lieu").fill("Madeleine");
   await page.getByRole("option", { name: /La Madeleine/ }).click();
+}
+
+/** Le code à six chiffres reçu à cette adresse. */
+async function codeRecu(email: string) {
+  const { subject } = await lastEmail(email, "account.sign_in_code");
+  const code = subject.replace(/\D/g, "");
+  expect(code).toMatch(/^\d{6}$/);
+  return code;
+}
+
+/** De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. */
+async function jusquEnLigne(page: Page, prix: string) {
+  const id = uid();
+  const email = `start${id}@exemple.be`;
+  const titre = `Soirée de rentrée ${id}`;
+  await jusquAuCompte(page, titre, prix);
 
   // le compte : un code par e-mail, sans mot de passe ; il vérifie aussi l'adresse
   await page.locator("#c-mail").fill(email);
   await page.getByRole("button", { name: "Recevoir un code" }).click();
-  const code = (await lastEmail(email, "account.sign_in_code")).subject.replace(
-    /\D/g,
-    "",
-  );
-  expect(code).toMatch(/^\d{6}$/);
-  await page.locator("#c-code").fill(code);
+  await page.locator("#c-code").fill(await codeRecu(email));
 
   // l'événement créé en brouillon ; il reste l'organisation, puis la publication, sans Mollie (RG-EVT-02)
   await expect(page.getByText("Votre événement est créé.")).toBeVisible();
@@ -187,6 +195,76 @@ test("après la publication, une clé d'accès (RG-AUTH-11) : créée sur l'appa
       `select counter > 0 from "Passkey" p join "User" u on u.id = p."userId" where u.email = '${email}'`,
     ),
   ).toBe("t");
+});
+
+test("ni le nom ni l'adresse du visiteur ne partent à PostHog, dans un clic ou une session rejouée (RG-RGPD-04)", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+  const id = uid();
+  const local = `zelie${id}`;
+  const email = `${local}@exemple.be`;
+  // un compte déjà connu, au nom que Google ou Apple lui a donné
+  sql(
+    `insert into "User" (id, name, email, "emailVerified", "updatedAt") values ('zelie-${id}', 'Zélie Testard', '${email}', true, now())`,
+  );
+  /** Ce que PostHog lirait : les textes et les attributs qui le portent, hors de « ph-no-capture ». */
+  const lisible = () =>
+    page.evaluate(
+      (mots) => {
+        const porte = (t: string | null) => mots.some((m) => t?.includes(m));
+        return [...document.body.querySelectorAll("*")]
+          .filter(
+            (el) =>
+              !el.closest(".ph-no-capture") &&
+              ([...el.childNodes].some(
+                (n) => n.nodeType === Node.TEXT_NODE && porte(n.textContent),
+              ) ||
+                [...el.attributes].some((a) => porte(a.value))),
+          )
+          .map((el) => (el.cloneNode(true) as Element).outerHTML);
+      },
+      ["Zélie", "Testard", local],
+    );
+  await jusquAuCompte(page, `Gala ${id}`, "15");
+
+  // l'adresse corrigée, sur un bouton ; puis celle où le code est parti
+  await page.locator("#c-mail").fill(`${local}@gmial.com`);
+  await page.locator("#c-mail").blur();
+  await expect(
+    page.getByRole("button", { name: `${local}@gmail.com` }),
+  ).toBeVisible();
+  expect(await lisible()).toEqual([]);
+  await page.locator("#c-mail").fill(email);
+  await page.getByRole("button", { name: "Recevoir un code" }).click();
+  await expect(page.getByText(`Envoyé à ${email}`)).toBeVisible();
+  expect(await lisible()).toEqual([]);
+
+  // le nom du compte, proposé pour l'organisation : une touche, et elle le porte partout dans la page
+  await page.locator("#c-code").fill(await codeRecu(email));
+  const puce = page.getByRole("button", { name: "Zélie Testard" });
+  await expect(puce).toBeVisible();
+  await expect(page.locator(".side-foot")).toContainText("Zélie Testard");
+  expect(await lisible()).toEqual([]);
+  await puce.click();
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByText("Votre événement est en ligne.")).toBeVisible();
+  await expect(page.locator(".side-org")).toContainText("Zélie Testard");
+  expect(await lisible()).toEqual([]);
+
+  // l'adresse du rappel de demain
+  await page.getByRole("button", { name: "Plus tard" }).click();
+  await page.locator("[data-rappel]").click();
+  await expect(page.locator("[data-rappel-mail]")).toHaveText(email);
+  expect(await lisible()).toEqual([]);
+
+  // de retour, déjà connecté : son prénom, et ses organisations
+  await jusquAuCompte(page, `Gala bis ${id}`, "0");
+  await expect(page.getByText("Bon retour, Zélie")).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: /Zélie Testard/ }),
+  ).toBeVisible();
+  expect(await lisible()).toEqual([]);
 });
 
 test("l'ancienne adresse de l'app mène à la création rapide du site, dans la langue du visiteur, avec ce que le lien passe", async ({

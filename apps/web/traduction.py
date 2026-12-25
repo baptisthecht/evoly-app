@@ -108,8 +108,8 @@ def lire(s):
 FORME = {"a", "b", "strong", "i", "em", "small", "sup", "sub", "code", "kbd", "abbr", "time", "mark", "q", "u", "s",
          "br", "wbr", "bdi"}
 # Les spans qui restent dans la phrase : insécables, surbrillances, textes pour les lecteurs d'écran, et les spans
-# sans classe (un champ que le script remplit, data-o, par exemple)
-SPANS_FORME = {"sx-nw", "hl", "tl-nw", "h-nw", "d-nw", "sr-only"}
+# sans classe (un champ que le script remplit, data-o, par exemple) ou cachés à PostHog (le nom du visiteur)
+SPANS_FORME = {"sx-nw", "hl", "tl-nw", "h-nw", "d-nw", "sr-only", "ph-no-capture"}
 ATTRIBUTS = ("aria-label", "alt", "title", "abbr", "placeholder", "data-ev-aria", "data-vers", "data-label-module",
              "data-label-bouton", "data-ev-pre", "data-b1-type", "data-f1-dit", "aria-valuetext", "aria-description",
              "aria-roledescription", "content")

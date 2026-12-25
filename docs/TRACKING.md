@@ -31,8 +31,12 @@ l'organisation ou non), `payments_connected` (Mollie relié), `payments_ready` (
 Ce que PostHog ne reçoit jamais : les saisies (masquées dans les sessions, jamais lues par les clics), les textes de
 l'espace organisateur (`/o/…` : noms et adresses des acheteurs, masqués dans les sessions et retirés des clics), les
 paramètres d'adresse autres que `utm_*` (adresse e-mail, recherche, jeton), le code d'accès au scanner (classe
-`ph-no-capture`), les réglages du compte et la double authentification (aucune session enregistrée). Le dernier
-contrôle de chaque événement est `scrubEvent` (`packages/core/src/tracking.ts`).
+`ph-no-capture`), les réglages du compte et la double authentification (aucune session enregistrée) ; à la création
+rapide (`/start/`), le nom et l'adresse e-mail du visiteur, le nom de son organisation (une touche sur « D'après votre
+compte » lui donne le sien) et celui de son premier acheteur. La classe `ph-no-capture` s'y pose sur la balise même qui
+les affiche : un clic dessus n'est pas envoyé, et une session rejouée montre un bloc vide à la place. Un nouveau champ de
+ce genre la porte aussi (`apps/web/test_site.py` et `quick-start.spec.ts` le vérifient). Le dernier contrôle de chaque
+événement est `scrubEvent` (`packages/core/src/tracking.ts`).
 
 Cookies : `evoly_consent` (choix, 1 an, nécessaire), `evoly_interne` (appareil d'Evoly, 1 an, nécessaire), `evoly_src`
 (source, 90 jours, avec accord), `evoly_evt` (événement confirmé, 10 minutes, avec accord), `ph_<clé>_posthog`

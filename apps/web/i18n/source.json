@@ -18573,7 +18573,7 @@
   "e7613083c6": {
     "fr": "Votre organisation",
     "genre": "phrase",
-    "ou": "span",
+    "ou": "span.ph-no-capture",
     "pages": [
       "start"
     ]
@@ -18899,8 +18899,8 @@
       "start"
     ]
   },
-  "fd047b7078": {
-    "fr": "Envoyé à <b data-o=\"email\"></b>.",
+  "4703298e6b": {
+    "fr": "Envoyé à <b class=\"ph-no-capture\" data-o=\"email\"></b>.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -18987,8 +18987,8 @@
       "start"
     ]
   },
-  "06ec6f3d84": {
-    "fr": "Bon retour, <span data-o=\"prenom\"></span>",
+  "1e3a379af7": {
+    "fr": "Bon retour, <span class=\"ph-no-capture\" data-o=\"prenom\"></span>",
     "genre": "phrase",
     "ou": "p.h-block",
     "pages": [
@@ -19003,8 +19003,8 @@
       "start"
     ]
   },
-  "abaedbdf9b": {
-    "fr": "Cette adresse a déjà un compte, avec l’organisation <span data-o=\"orgSeule\"></span> : l’événement y est ajouté.",
+  "11ac3a62c2": {
+    "fr": "Cette adresse a déjà un compte, avec l’organisation <span class=\"ph-no-capture\" data-o=\"orgSeule\"></span> : l’événement y est ajouté.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -19051,8 +19051,8 @@
       "start"
     ]
   },
-  "57e886140b": {
-    "fr": "<span data-o=\"org\">Votre organisation</span> · <span data-o=\"dateCourte\">9 octobre 2027</span>",
+  "27892548ea": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"org\">Votre organisation</span> · <span data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -19283,8 +19283,8 @@
       "start"
     ]
   },
-  "adbe6c66cb": {
-    "fr": ", à <b data-rappel-mail></b>.",
+  "0a4f270ae2": {
+    "fr": ", à <b class=\"ph-no-capture\" data-rappel-mail></b>.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [

@@ -56,7 +56,7 @@
   <div class="pf-grid">
     <div class="pf-col">
       <div class="pf-mini" aria-hidden="true"><div class="pzw"><i class="pz-sh"></i><i style="--i: 3"></i><i style="--i: 2"></i><i style="--i: 1"></i><div class="pz">
-                    <div class="pz-top"><span class="pz-org" data-o="orgIni">?</span><span data-o="org">Votre organisation</span><span class="pz-k">Billet</span></div>
+                    <div class="pz-top"><span class="pz-org ph-no-capture" data-o="orgIni">?</span><span class="ph-no-capture" data-o="org">Votre organisation</span><span class="pz-k">Billet</span></div>
                     <div class="pz-head"><p class="pz-ev" data-o="nom">Bal des Lumières</p><p class="pz-day"><b data-o="jour">9</b><span data-o="mois">oct.</span></p></div>
                     <div class="pz-cut"></div>
                     <div class="pz-f">
@@ -105,13 +105,13 @@
     <form class="pf-mail" data-mail-form novalidate>
       <div class="field"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" inputmode="email" autocomplete="email webauthn" data-champ="email" aria-describedby="c-mail-h c-mail-e" /></div>
       <button class="btn btn-secondary" type="submit">Recevoir un code</button>
-      <p class="field-help pf-suggest" data-suggest role="status" hidden>Vouliez-vous dire <button class="link pf-link" type="button" data-suggest-ok></button> ?</p>
+      <p class="field-help pf-suggest" data-suggest role="status" hidden>Vouliez-vous dire <button class="link pf-link ph-no-capture" type="button" data-suggest-ok></button> ?</p>
       <p class="field-help" id="c-mail-h" style="grid-column: 1 / -1">Pas de mot de passe : un code à 6 chiffres arrive par e-mail.</p>
       <div style="grid-column: 1 / -1"><p class="field-err" id="c-mail-e" data-err="email" role="alert" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p></div>
     </form>
   </div>
   <div class="pf-code" data-vue="code" hidden>
-    <div class="stack" style="--gap: var(--s-2)"><p class="h-block">Entrez le code reçu</p><p class="t-k">Envoyé à <b data-o="email"></b>. <button class="link pf-link" type="button" data-modifier-mail>Modifier l’adresse</button></p></div>
+    <div class="stack" style="--gap: var(--s-2)"><p class="h-block">Entrez le code reçu</p><p class="t-k">Envoyé à <b class="ph-no-capture" data-o="email"></b>. <button class="link pf-link" type="button" data-modifier-mail>Modifier l’adresse</button></p></div>
     <div class="field"><label for="c-code">Code à 6 chiffres</label><input id="c-code" class="pf-code-in" type="text" inputmode="numeric" autocomplete="one-time-code" data-code data-champ="code" aria-describedby="c-code-h c-code-e" /><p class="field-err" id="c-code-e" data-err="code" role="alert" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p></div>
     <p class="field-help" id="c-code-h">Il arrive en quelques secondes ; pensez aux courriers indésirables. Le code vérifie aussi votre adresse.</p>
     <div class="pf-code-row"><button class="btn btn-secondary btn-sm" type="button" data-renvoyer disabled>Renvoyer le code</button><p class="t-k" data-renvoye role="status" hidden>Un nouveau code est parti.</p></div>
@@ -126,9 +126,9 @@
     </ul>
   </div>
   <div class="stack" style="--gap: var(--s-5)" data-vue="orgs" hidden>
-    <div class="stack" style="--gap: var(--s-2)"><p class="h-block">Bon retour, <span data-o="prenom"></span></p><p class="t-k" data-orgs-q>Cette adresse a déjà un compte. Où ajouter l’événement ?</p><p class="t-k" data-orgs-seul hidden>Cette adresse a déjà un compte, avec l’organisation <span data-o="orgSeule"></span> : l’événement y est ajouté.</p></div>
+    <div class="stack" style="--gap: var(--s-2)"><p class="h-block">Bon retour, <span class="ph-no-capture" data-o="prenom"></span></p><p class="t-k" data-orgs-q>Cette adresse a déjà un compte. Où ajouter l’événement ?</p><p class="t-k" data-orgs-seul hidden>Cette adresse a déjà un compte, avec l’organisation <span class="ph-no-capture" data-o="orgSeule"></span> : l’événement y est ajouté.</p></div>
     <div class="field" data-orgs-choix><div class="pf-orgs" role="radiogroup" aria-label="Organisation de l’événement">
-      <template data-org-modele><label class="option"><input class="radio" type="radio" name="c-o" /><span><b></b><small></small></span></label></template>
+      <template data-org-modele><label class="option"><input class="radio" type="radio" name="c-o" /><span><b class="ph-no-capture"></b><small></small></span></label></template>
       <label class="option" data-org-autre><input class="radio" type="radio" name="c-o" value="" /><span><b>Une autre organisation</b><small data-orgs-autre-k>Créée avec cet événement</small></span></label>
     </div></div>
     <button class="btn btn-primary btn-full" type="button" data-orgs-ok>Créer l’événement</button>
@@ -144,7 +144,7 @@
                         <div class="cv">
                           <p class="status"><span class="st-t">9:41</span><span class="st-i"><svg class="st-sig"><use href="#i-ios-sig" /></svg><svg class="st-wifi"><use href="#i-ios-wifi" /></svg><svg class="st-bat"><use href="#i-ios-bat" /></svg></span></p>
                           <p class="cover-t" data-o="cover">Bal des<br />Lumières</p>
-                          <p class="cover-s"><span data-o="org">Votre organisation</span> · <span data-o="dateCourte">9 octobre 2027</span></p>
+                          <p class="cover-s"><span class="ph-no-capture" data-o="org">Votre organisation</span> · <span data-o="dateCourte">9 octobre 2027</span></p>
                         </div>
                         <div class="m-body stack" style="--gap: 1.25rem">
                           <div class="stack" style="--gap: 0.75rem">
@@ -157,7 +157,7 @@
                             <ul class="rows buy">
                               <li><div><b>Entrée</b><span class="t-k" data-o="prix">22,00&nbsp;€</span></div><span class="qty"><span class="btn btn-secondary btn-md btn-icon"><svg class="ic"><use href="#i-minus" /></svg></span><output>2</output><span class="btn btn-secondary btn-md btn-icon"><svg class="ic"><use href="#i-plus" /></svg></span></span></li>
                               </ul>
-                          </div><div class="stack" style="--gap: 0.5rem"><p class="h-block">Organisé par</p><p class="cluster" style="--gap: 0.625rem"><span class="org-mark" style="--size: 2rem" data-o="orgIni">?</span><b data-o="org">Votre organisation</b></p></div>
+                          </div><div class="stack" style="--gap: 0.5rem"><p class="h-block">Organisé par</p><p class="cluster" style="--gap: 0.625rem"><span class="org-mark ph-no-capture" style="--size: 2rem" data-o="orgIni">?</span><b class="ph-no-capture" data-o="org">Votre organisation</b></p></div>
                         </div>
                         <div class="buybar">
                           <p><b class="num" data-o="total">46,30&nbsp;€</b><span class="t-k" data-o="totalK">2 billets, frais de service compris</span></p>
@@ -169,7 +169,7 @@
                     <i class="ip-island"></i>
                     <i class="ip-glare"></i>
                   </div></div><div class="sc-it it-pass is-late"><div class="pzw"><i class="pz-sh"></i><i style="--i: 3"></i><i style="--i: 2"></i><i style="--i: 1"></i><div class="pz">
-                    <div class="pz-top"><span class="pz-org" data-o="orgIni">?</span><span data-o="org">Votre organisation</span><span class="pz-k">Billet</span></div>
+                    <div class="pz-top"><span class="pz-org ph-no-capture" data-o="orgIni">?</span><span class="ph-no-capture" data-o="org">Votre organisation</span><span class="pz-k">Billet</span></div>
                     <div class="pz-head"><p class="pz-ev" data-o="nom">Bal des Lumières</p><p class="pz-day"><b data-o="jour">9</b><span data-o="mois">oct.</span></p></div>
                     <div class="pz-cut"></div>
                     <div class="pz-f">
@@ -187,7 +187,7 @@
 </main>
     <div class="pf-app" hidden>
   <div class="window app">
-    <aside class="side" data-theme="nuit"><a class="side-brand" href="#" data-lien="accueil"><svg class="logo" aria-hidden="true"><use href="#logo" /></svg><span class="sr-only">Evoly</span></a><span class="side-org"><span class="org-mark" style="--c: var(--c); --size: 2rem" data-o="orgIni">?</span><span><b data-o="org">Votre organisation</b><small>Organisation</small></span><svg class="ic" aria-hidden="true"><use href="#i-down" /></svg></span><nav class="side-nav" aria-label="Espace organisateur"><div class="side-g"><p class="side-k">Piloter</p><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg>Accueil</a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg>Événements</a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg>Commandes</a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg>Finances</a></div><div class="side-g"><p class="side-k">Organisation</p><a href="#" data-lien="marque"><svg class="ic" aria-hidden="true"><use href="#i-palette" /></svg>Marque</a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-settings" /></svg>Paramètres</a></div></nav><div class="side-foot"><span class="avatar" data-o="moiIni"></span><span><b data-o="moi"></b><small data-o="role">Propriétaire</small></span></div></aside>
+    <aside class="side" data-theme="nuit"><a class="side-brand" href="#" data-lien="accueil"><svg class="logo" aria-hidden="true"><use href="#logo" /></svg><span class="sr-only">Evoly</span></a><span class="side-org"><span class="org-mark ph-no-capture" style="--c: var(--c); --size: 2rem" data-o="orgIni">?</span><span><b class="ph-no-capture" data-o="org">Votre organisation</b><small>Organisation</small></span><svg class="ic" aria-hidden="true"><use href="#i-down" /></svg></span><nav class="side-nav" aria-label="Espace organisateur"><div class="side-g"><p class="side-k">Piloter</p><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg>Accueil</a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg>Événements</a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg>Commandes</a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg>Finances</a></div><div class="side-g"><p class="side-k">Organisation</p><a href="#" data-lien="marque"><svg class="ic" aria-hidden="true"><use href="#i-palette" /></svg>Marque</a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-settings" /></svg>Paramètres</a></div></nav><div class="side-foot"><span class="avatar ph-no-capture" data-o="moiIni"></span><span><b class="ph-no-capture" data-o="moi"></b><small data-o="role">Propriétaire</small></span></div></aside>
     <main class="app-main">
       <header class="page-head"><p class="crumbs"><a href="#" data-lien="evenements">Événements</a></p><div class="split"><div class="stack" style="--gap: 0.5rem"><div class="cluster" style="--gap: 0.75rem"><h1 class="h-screen" data-o="nom">Bal des Lumières</h1><span class="state" data-statut><i class="state-pt"></i>Brouillon</span></div><p class="t-k"><span data-o="quand"></span> · <span data-o="lieu"></span></p></div><div class="cluster"><a class="btn btn-secondary btn-md" href="#" data-lien="page"><svg class="ic" aria-hidden="true"><use href="#i-open" /></svg>Voir la page</a></div></div></header>
       <div class="app-content pf-done">
@@ -195,11 +195,11 @@
         <section class="inset stack" style="--gap: var(--s-4)" data-avant-reste aria-labelledby="pf-reste-t">
   <div class="stack" style="--gap: var(--s-2)"><h2 class="h-block" id="pf-reste-t" tabindex="-1">Avant de publier, <span data-reste-n>trois détails</span></h2><p class="t-k">Ces informations s’affichent sur la page et sur les billets. Tout s’enregistre au fur et à mesure.</p></div>
   <ul class="pf-check pf-reste">
-    <li data-reste-k="org"><span class="pf-dot"></span><b>Qui organise ?</b><small class="pf-reste-v" hidden></small><div class="pf-fill" data-remplir="org"><form class="stack" style="--gap: var(--s-3)" data-confirmer-form novalidate><div class="field">
+    <li data-reste-k="org"><span class="pf-dot"></span><b>Qui organise ?</b><small class="pf-reste-v ph-no-capture" hidden></small><div class="pf-fill" data-remplir="org"><form class="stack" style="--gap: var(--s-3)" data-confirmer-form novalidate><div class="field">
   <label for="r-org" class="sr-only">Qui organise ?</label><input id="r-org" type="text" maxlength="80" autocomplete="organization" data-champ="org" aria-describedby="r-org-h r-org-e" />
   <p class="field-help" id="r-org-h">Il s’affiche sur la page et sur les billets. Par exemple : Cercle des étudiants en droit.</p>
   <p class="field-err" id="r-org-e" data-err="org" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p>
-</div><p class="pf-sugg" data-org-sugg hidden><span class="t-k">D’après votre compte :</span><button class="chip" type="button" data-org-nom></button></p><div><button class="btn btn-secondary btn-md" type="submit">Confirmer</button></div></form></div></li>
+</div><p class="pf-sugg" data-org-sugg hidden><span class="t-k">D’après votre compte :</span><button class="chip ph-no-capture" type="button" data-org-nom></button></p><div><button class="btn btn-secondary btn-md" type="submit">Confirmer</button></div></form></div></li>
     <li data-reste-k="prix" hidden><span class="pf-dot"></span><b>Prix du billet</b><small class="pf-reste-v" hidden></small><div class="pf-fill" data-remplir="prix"><div class="stack" style="--gap: var(--s-3)">
   <div class="pf-chips" role="group" aria-label="Prix du billet" data-chips="prix" tabindex="-1"><button class="chip" type="button" aria-pressed="false" data-v="5">5 €</button><button class="chip" type="button" aria-pressed="false" data-v="10">10 €</button><button class="chip" type="button" aria-pressed="false" data-v="15">15 €</button><button class="chip" type="button" aria-pressed="false" data-v="20">20 €</button><button class="chip" type="button" aria-pressed="false" data-v="autre">Autre prix</button><button class="chip" type="button" aria-pressed="false" data-v="0">Gratuit</button></div>
   <form class="pf-autre pf-autre-prix" data-prix-form novalidate hidden><label class="t-k" for="r-autre-prix">Prix</label><input id="r-autre-prix" type="text" inputmode="decimal" autocomplete="off" maxlength="9" aria-describedby="r-ap-u r-ap-e" /><span class="t-k" id="r-ap-u">€</span><button class="btn btn-primary btn-md" type="submit">Continuer</button><p class="field-err" id="r-ap-e" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p></form>
@@ -233,7 +233,7 @@
                 <div class="pf-later" data-mollie-reduit hidden>
                   <p class="muted" tabindex="-1">C’est noté : vous pourrez relier Mollie depuis Finances. D’ici là, la page reste en ligne, billets « bientôt en vente ».</p>
                   <div class="cluster" style="--gap: var(--s-3)"><button class="btn btn-secondary btn-sm" type="button" data-mollie>Relier Mollie</button><button class="btn btn-ghost btn-sm" type="button" data-rappel>Me le rappeler demain à 18 h</button></div>
-                  <p class="t-k" data-rappel-ok tabindex="-1" hidden>Rappel prévu demain à 18 h : un seul <span class="pf-nw">e-mail</span>, à <b data-rappel-mail></b>. <button class="link pf-link" type="button" data-rappel-x>Annuler le rappel</button></p>
+                  <p class="t-k" data-rappel-ok tabindex="-1" hidden>Rappel prévu demain à 18 h : un seul <span class="pf-nw">e-mail</span>, à <b class="ph-no-capture" data-rappel-mail></b>. <button class="link pf-link" type="button" data-rappel-x>Annuler le rappel</button></p>
                   <p class="t-k" data-rappel-annule role="status"></p>
                 </div>
               </div>
@@ -267,7 +267,7 @@
     </main>
     <nav class="pf-tabs" aria-label="Espace organisateur"><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg><span>Accueil</span></a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg><span>Événements</span></a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg><span>Commandes</span></a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg><span>Finances</span></a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-more" /></svg><span>Plus</span></a></nav>
   </div>
-  <div class="pf-toast" data-premier-toast role="status" hidden><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><p><b data-premier-t>Premier billet vendu</b><span class="t-k" data-premier-k></span></p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-premier-x aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
+  <div class="pf-toast" data-premier-toast role="status" hidden><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><p><b data-premier-t>Premier billet vendu</b><span class="t-k ph-no-capture" data-premier-k></span></p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-premier-x aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
 </div>
     <input type="hidden" id="pf-date-v" />
     <dialog class="dp" id="dp" aria-label="Choisir une date">
@@ -288,7 +288,7 @@
   <div class="pf-voir-in">
     <div class="pf-voir-h"><p class="h-block" id="pf-voir-t">Votre page, comme vos acheteurs la verront</p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-voir-x aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
     <p class="pf-voir-k"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock" /></svg>Brouillon : rien n’est visible tant que vous ne publiez pas.</p>
-    <p class="sr-only" data-voir-resume></p>
+    <p class="sr-only ph-no-capture" data-voir-resume></p>
     <div class="pf-voir-ecran" data-voir-ecran inert></div>
     <button class="btn btn-primary btn-full" type="button" data-voir-x>Continuer</button>
   </div>
@@ -296,7 +296,7 @@
     <dialog class="pf-prov pf-story" id="pf-story" aria-labelledby="pf-story-t">
   <div class="pf-prov-in">
     <div class="pf-voir-h"><p class="h-block" id="pf-story-t">Story Instagram</p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-story-x aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
-    <div class="pf-story-img" role="img" aria-label="Aperçu de l’image de la story"><p class="pf-story-o" data-o="org">Votre organisation</p><p class="pf-story-n" data-o="nom">Votre événement</p><p class="pf-story-d" data-o="dateLong"></p><p class="pf-story-l" data-o="lieu"></p><p class="pf-story-u" data-story-u><span data-story-etat>Billets</span> sur <b data-o="url"></b></p><svg class="logo pf-story-logo" aria-hidden="true"><use href="#logo" /></svg></div>
+    <div class="pf-story-img" role="img" aria-label="Aperçu de l’image de la story"><p class="pf-story-o ph-no-capture" data-o="org">Votre organisation</p><p class="pf-story-n" data-o="nom">Votre événement</p><p class="pf-story-d" data-o="dateLong"></p><p class="pf-story-l" data-o="lieu"></p><p class="pf-story-u" data-story-u><span data-story-etat>Billets</span> sur <b data-o="url"></b></p><svg class="logo pf-story-logo" aria-hidden="true"><use href="#logo" /></svg></div>
     <p class="t-k">Dans Instagram, ajoutez l’autocollant « Lien » avec l’adresse de la page.</p>
     <button class="btn btn-primary btn-full" type="button" data-story-ok>Enregistrer l’image</button>
     <p class="t-k" data-story-k role="status"></p>

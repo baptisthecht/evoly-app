@@ -401,6 +401,23 @@ class Start(unittest.TestCase):
             self.assertEqual('<span class="affix-t">€</span><input id="e-prix"' in h, devant, lg)
             self.assertEqual('<span class="t-k" id="p-ap-u">€</span><input id="p-autre-prix"' in h, devant, lg)
 
+    def test_ni_nom_ni_adresse_dans_posthog(self):
+        # RG-RGPD-04 : « ph-no-capture » écarte un clic de la mesure (son texte partirait) et un bloc des sessions
+        # rejouées. Sur tout ce qui porte le nom ou l'adresse du visiteur, son organisation comprise (« D'après votre
+        # compte » lui donne son nom), et sur le nom de son premier acheteur. Le parcours complet le vérifie sur la page
+        # vivante (apps/app/e2e/quick-start.spec.ts)
+        portent = [f'data-o="{k}"' for k in ("email", "prenom", "moi", "moiIni", "org", "orgIni", "orgSeule")]
+        portent += ["data-suggest-ok", "data-org-nom", "data-rappel-mail", "data-premier-k", "data-voir-resume"]
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            balises = [b for x in portent for b in re.findall(rf"<[a-z]+ [^>]*?{re.escape(x)}[ >][^<]*", h)]
+            self.assertGreaterEqual(len(balises), len(portent), lg)
+            # le nom confirmé, et ceux des organisations d'un compte qui existait déjà
+            balises.append(re.search(r'data-reste-k="org">.*?(<small class="pf-reste-v[^>]*>)', h).group(1))
+            balises.append(re.search(r"<template data-org-modele>.*?(<b[^>]*>)", h).group(1))
+            for b in balises:
+                self.assertRegex(b, r'^<[^>]* class="[^"]*\bph-no-capture\b', lg)
+
     def test_apres_la_publication(self):
         # comme dans la maquette : quatre partages (WhatsApp, e-mail, story Instagram, code QR), le code QR sous les
         # boutons, la story dans sa fenêtre et la notification de la première vente ; le code QR (ses modules) et la
@@ -431,7 +448,7 @@ class Start(unittest.TestCase):
             h = self.page(lg)
             reduit = re.search(r'<div class="pf-later" data-mollie-reduit hidden>(.*?)\n\s*</div>', h, re.S).group(1)
             self.assertIn(f'type="button" data-rappel>{boutons[lg]}</button>', reduit, lg)
-            for x in ('data-rappel-ok tabindex="-1" hidden>', '<span class="pf-nw">', "<b data-rappel-mail></b>",
+            for x in ('data-rappel-ok tabindex="-1" hidden>', '<span class="pf-nw">', " data-rappel-mail></b>",
                       'type="button" data-rappel-x>', 'data-rappel-annule role="status"></p>'):
                 self.assertEqual(reduit.count(x), 1, f"{lg} : {x}")
             js = (self.dossier / re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)).read_text(
