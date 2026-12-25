@@ -49,6 +49,44 @@ Une même série garde une seule piste. Sur LinkedIn, où chaque publication est
 6. Écrire `legendes.md` : la légende, le texte de remplacement de l'image, les comptes et l'ordre.
 7. Envoyer les images au porteur, qui choisit et publie. Noter ensuite la date de publication dans `legendes.md`.
 
+## L'astuce de la semaine
+
+Demandée par le porteur le 25 décembre 2026 : chaque semaine, un conseil utile et vrai pour mieux organiser un événement, sans mettre
+la billetterie en avant, avec un clin d'œil à Evoly à la fin. Un carrousel sur Instagram, le même en PDF sur la page LinkedIn et sur
+son profil. Une semaine à la fois, pour suivre l'actualité. Modèle : `publications/2026-12-musique-de-la-salle`.
+
+1. **Chercher l'actualité.** Ce qui change ou approche pour un organisateur en Belgique francophone : sites officiels d'abord
+   (Unisono, SPF Finances et Économie, Région wallonne, Bruxelles, Union des Villes et Communes, communes, INAMI), puis la presse
+   (RTBF, L'Avenir, Le Soir). Relever la date de chaque page.
+2. **Choisir un seul sujet**, celui qui sert le plus aux organisateurs dans les six à huit semaines qui viennent : une erreur courante, une
+   règle mal connue, un délai. S'il faut une liste générale pour le raconter, c'est un autre sujet.
+3. **Lire la source en entier**, questions fréquentes et exceptions comprises. Écrire d'abord le tableau « Ce que dit la source » de
+   `legendes.md` : une ligne par affirmation. Une phrase sans ligne ne s'écrit pas.
+4. **Écrire les images** : le problème sur la première, une idée par image, la date limite ou le geste à faire avant la fin, Evoly sur
+   la dernière seulement, avec une phrase liée au sujet. Cinq ou six images, source en petit, invitation à vérifier son cas.
+5. **Dessiner** avec `outils/carrousel.js` : `conseil`, `fiche`, `rangees`, `cases`, `jours`, `clinDOeil`. Un objet tiré du sujet, et un code
+   couleur qui tient d'une image à l'autre, toujours doublé par des mots. Puis :
+
+   ```bash
+   node social-networks/outils/rendre.cjs social-networks/publications/AAAA-MM-sujet sujet --pdf sujet --titre "Titre du document"
+   ```
+
+   L'outil signale un texte de moins de 44 px (16 px au téléphone). Regarder la première image à 130 px de large.
+
+6. **Écrire les trois textes** dans `legendes.md`, courts : 90 mots au plus pour Instagram et la page LinkedIn, 120 pour le profil. Le
+   porteur ne lit pas un long texte, et les détails restent dans les images. Y mettre l'accroche, trois gestes, la source, une vraie
+   question, puis le clin d'œil. Instagram : « lien dans notre profil », aucun mot-dièse. Page LinkedIn : le lien de création avec sa
+   source. Profil du porteur : à la première personne, sans lien, sans anecdote inventée ni autre entreprise ; il lit la source avant
+   de publier.
+7. **Faire relire deux fois**, par des relecteurs neufs : le dessin (skill desaign et charte, taille réelle et téléphone), puis chaque
+   phrase contre la source. Corriger les bloquants, puis rendre à nouveau.
+8. **Mettre à jour sa page privée** « Social network : l'astuce de la semaine », la même chaque semaine :
+   `node social-networks/outils/page.cjs social-networks/publications/AAAA-MM-sujet <dossier de sortie>`, puis publier ce dossier à la place du
+   précédent. La vérifier à 390 px de large, en clair et en sombre.
+9. **Il publie lui-même.** Noter dans `legendes.md` la date de chacune des trois versions.
+10. **Sept jours après**, relever la portée, les enregistrements, les partages et les commentaires (il les lit dans chaque réseau) et
+    les visites venues de `utm_campaign` (PostHog). Les noter dans `legendes.md` : ils aident à choisir le sujet suivant.
+
 ## Formats
 
 | Usage                        | Taille      | À savoir                                                                                              |

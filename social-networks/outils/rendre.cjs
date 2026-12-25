@@ -1,10 +1,11 @@
 // Dessine les images des réseaux sociaux avec les vrais composants du site : billets, téléphones, cartes, barre de création.
 //
-//   node social-networks/outils/rendre.cjs <dossier> [début du nom] [--png] [--vers DOSSIER] [--site ADRESSE]
+//   node social-networks/outils/rendre.cjs <dossier> [début du nom] [--png] [--pdf NOM] [--vers DOSSIER] [--site ADRESSE]
 //
 // <dossier> contient un scenes.js (window.SCENES : un nom, une image). Les images arrivent dans <dossier>/images, en JPEG.
 // Le site est construit et servi le temps du rendu ; --site en prend un qui tourne déjà. Un titre trop long, un texte coupé
-// ou trop près du bord sont signalés, et le code de sortie vaut alors 2.
+// ou trop près du bord sont signalés, et le code de sortie vaut alors 2. --pdf NOM ajoute <dossier>/NOM.pdf, une image
+// par page, pour un « document » LinkedIn ; --titre TEXTE lui donne son titre.
 const { execFileSync } = require("node:child_process");
 const {
   existsSync,
@@ -31,11 +32,13 @@ const option = (nom) => {
 };
 const vers = option("--vers");
 const site = option("--site");
+const pdf = option("--pdf");
+const titrePdf = option("--titre");
 const png = args.includes("--png");
 const [dossier, filtre = ""] = args.filter((a) => a !== "--png");
 if (!dossier || !existsSync(join(dossier, "scenes.js"))) {
   console.error(
-    "Usage : node social-networks/outils/rendre.cjs <dossier avec un scenes.js> [début du nom] [--png] [--vers DOSSIER]",
+    "Usage : node social-networks/outils/rendre.cjs <dossier avec un scenes.js> [début du nom] [--png] [--pdf NOM] [--vers DOSSIER]",
   );
   process.exit(1);
 }
@@ -140,7 +143,7 @@ async function dessiner(adresse) {
     await page.evaluate((q) => {
       window.QRS = q;
     }, QRS);
-    for (const script of ["objets.js", "modeles.js"])
+    for (const script of ["objets.js", "modeles.js", "carrousel.js"])
       await page.addScriptTag({ content: lire(__dirname, script) });
     await page.addScriptTag({ content: lire(dossier, "scenes.js") });
     const noms = await page.evaluate(async (debut) => {
@@ -201,6 +204,27 @@ async function dessiner(adresse) {
       });
       avis.push(...(await page.evaluate(relire, nom)));
     }
+    if (pdf) {
+      // une page à part, sans les styles du site : chaque image remplit sa page
+      const document = await contexte.newPage();
+      const type = png ? "png" : "jpeg";
+      const pages = noms.map((nom) => {
+        const octets = readFileSync(
+          join(sortie, `${nom}.${png ? "png" : "jpg"}`),
+        );
+        return `<img src="data:image/${type};base64,${octets.toString("base64")}">`;
+      });
+      await document.setContent(
+        `<!doctype html><html lang="fr"><title>${titrePdf || pdf}</title><style>body{margin:0}img{display:block;width:12in;height:15in;break-after:page}img:last-child{break-after:auto}</style>${pages.join("")}</html>`,
+        { waitUntil: "load" },
+      );
+      await document.pdf({
+        path: join(dossier, `${pdf}.pdf`),
+        width: "12in",
+        height: "15in",
+        printBackground: true,
+      });
+    }
     console.log(
       `${noms.length} image(s) dans ${sortie}`,
       avis.length ? `\n${avis.join("\n")}` : "| marges et textes bons",
@@ -248,6 +272,21 @@ function relire(nom) {
       e.scrollHeight > e.clientHeight + 6
     )
       avis.push(`${nom} : texte coupé sur un billet, « ${e.textContent} »`);
+  if (image.classList.contains("conseil")) {
+    // le carrousel se lit au téléphone : 44 px au moins, sauf la note, et rien qui touche la note
+    for (const e of image.querySelectorAll("p, li, span, b")) {
+      if (e.closest(".note, .pzw") || !e.innerText.trim()) continue;
+      const taille = parseFloat(getComputedStyle(e).fontSize);
+      if (taille < 44)
+        avis.push(
+          `${nom} : « ${e.innerText.trim().slice(0, 30)} » à ${taille} px, 44 au moins`,
+        );
+    }
+    const note = image.querySelector(".note");
+    const avant = note?.previousElementSibling?.getBoundingClientRect();
+    if (avant && note.getBoundingClientRect().top - avant.bottom < 24)
+      avis.push(`${nom} : la note touche ce qui la précède`);
+  }
   return avis;
 }
 

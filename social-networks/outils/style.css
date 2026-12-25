@@ -376,3 +376,249 @@
 .gros-plan .vieux .pz-cut {
   visibility: hidden;
 }
+/* Le carrousel « L'astuce de la semaine » (carrousel.js) */
+.conseil {
+  display: flex;
+  flex-direction: column;
+  padding: 88px 88px 72px;
+  font-size: 46px;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.conseil p,
+.conseil ul,
+.conseil ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conseil h1 {
+  font-size: 100px;
+  line-height: 1.02;
+}
+.conseil > p:not(.note) {
+  margin-top: 36px;
+}
+.conseil .note {
+  margin-top: auto;
+  color: #5a5a64;
+  font-size: 34px;
+  line-height: 1.3;
+}
+.conseil.rose {
+  background: #ff3d8b;
+}
+.conseil.rose .note {
+  color: #121216;
+}
+.conseil.blanc {
+  background: #fff;
+}
+.conseil .quoi {
+  font: 400 72px/1.06 "Stack Sans Headline";
+  letter-spacing: -0.02em;
+}
+.fiche {
+  display: grid;
+  gap: 14px;
+  margin-top: 60px;
+  filter: drop-shadow(0 22px 34px rgb(18 18 22 / 0.13));
+}
+.part > div {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 38px 52px 44px;
+}
+/* le bord perforé : des demi-cercles retirés sur toute la largeur */
+.part {
+  --trou: 40px;
+  background: #fff;
+  border-radius: 40px;
+}
+.part.vous {
+  background: #ff3d8b;
+}
+.part:not(:last-child) {
+  border-radius: 40px 40px 0 0;
+  mask: radial-gradient(circle at 50% 100%, transparent 10px, #000 11px) 50%
+    100% / var(--trou) 100% round;
+}
+.part:last-child {
+  border-radius: 0 0 40px 40px;
+  mask: radial-gradient(circle at 50% 0, transparent 10px, #000 11px) 50% 0 /
+    var(--trou) 100% round;
+}
+.part .qui,
+.conseil > .qui {
+  font-weight: 500;
+}
+.a {
+  flex: none;
+  padding: 16px 30px;
+  border-radius: 24px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.a-salle {
+  background: #e6e6ea;
+}
+.a-vous {
+  background: #ff3d8b;
+}
+.rangees {
+  margin-top: 28px !important;
+}
+.rangees li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 34px 0;
+  border-top: 2px solid #dcdce1;
+}
+.rangees b {
+  display: block;
+  font: 400 56px/1.1 "Stack Sans Headline";
+  letter-spacing: -0.015em;
+}
+.rangees span:not(.a) {
+  color: #5a5a64;
+}
+.cases {
+  display: grid;
+  gap: 56px;
+  margin-top: 56px;
+  padding: 56px 52px 64px;
+  border-radius: 40px;
+  background: #fff;
+}
+.cases .quoi {
+  font-size: 60px;
+}
+.cases ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 64px;
+  margin-top: 30px;
+}
+.cases .cochee {
+  font-weight: 500;
+}
+.cases .cochee i {
+  background: #121216;
+}
+.cases .cochee i::after {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 22px;
+  margin: 2px auto;
+  border: solid #fff;
+  border-width: 0 5px 5px 0;
+  transform: rotate(45deg);
+}
+.cases ul.hautes {
+  display: grid;
+}
+.cases li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.cases i {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #121216;
+  border-radius: 14px;
+}
+.jours {
+  display: grid;
+  grid-template-columns: 330px repeat(5, 1fr) 160px;
+  gap: 10px;
+  margin-top: 56px !important;
+}
+.jours li {
+  display: grid;
+  place-items: center;
+  height: 250px;
+  border: 5px solid #121216;
+  border-radius: 28px;
+  font: 500 50px/1 "Stack Sans Text";
+  letter-spacing: -0.02em;
+}
+.jours .plein {
+  background: #121216;
+  color: #fff;
+}
+.conseil.clin {
+  padding-top: 84px;
+}
+.clin h1 {
+  font-size: 86px;
+  line-height: 1.06;
+}
+.clin .logo-evoly {
+  position: static;
+  margin-bottom: 78px;
+}
+.clin .adresse {
+  font-weight: 500;
+}
+/* les premières images */
+.conseil.une h1 {
+  font-size: 112px;
+  line-height: 1;
+}
+.une .fiche {
+  gap: 0;
+  margin-top: 76px;
+}
+.une .part.vous {
+  margin: 34px -190px 0 60px;
+  transform: rotate(6deg);
+  transform-origin: 0 0;
+}
+.une .part > div {
+  padding-bottom: 60px;
+}
+.une .part.vous > div {
+  padding-bottom: 300px;
+}
+.une .part.vous .quoi {
+  font-size: 200px;
+  line-height: 0.95;
+}
+.reponse h1 {
+  font-size: 84px;
+  line-height: 1.04;
+}
+.reponse .geant {
+  margin: 150px 0 0 -10px !important;
+  font: 400 226px/1 "Stack Sans Headline";
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.reponse .suite {
+  margin-top: auto !important;
+  font: 400 72px/1.1 "Stack Sans Headline";
+  letter-spacing: -0.02em;
+}
+.disque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1350px;
+}
+.pochette {
+  position: absolute;
+  left: 88px;
+  right: 88px;
+  top: 1010px;
+  height: 400px;
+  padding: 48px 52px;
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 40px rgb(18 18 22 / 0.22);
+}
