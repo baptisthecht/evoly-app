@@ -31,7 +31,20 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
   await page
     .getByRole("textbox", { name: "Boutons", exact: true })
     .fill("#1B4D8C");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  // la barre « Enregistrer » suit l'écran : au téléphone, au-dessus des onglets, jamais dessous
+  const save = page.getByRole("button", { name: "Enregistrer" });
+  await expect
+    .poll(() =>
+      save.evaluate((button) => {
+        window.scrollTo(0, 0);
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return button.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        );
+      }),
+    )
+    .toBe(true);
+  await save.click();
   await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
   await page.goto(siteUrl(slug, `/soiree-${id}`));
   // le logo : dans la barre du haut sur ordinateur, sous le titre au téléphone
