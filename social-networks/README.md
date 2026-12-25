@@ -9,6 +9,7 @@ suite : **l'éventail** est retenu pour le profil, les trois autres sont gardée
 | `pistes/`       | Les quatre pistes : six publications et une bannière LinkedIn chacune (`scenes.js`, `images/`)     |
 | `profils/`      | Photo de profil, bannière LinkedIn et textes des deux comptes, prêts à mettre en ligne             |
 | `publications/` | Ce qui est publié ou prêt à l'être : un dossier par publication, ses légendes et son ordre         |
+| `reserve/`      | Des publications finies, mises de côté pour une semaine sans idée                                  |
 | `outils/`       | De quoi refaire ou créer une image avec les vrais objets du produit (billets, téléphones, cartes…) |
 
 Comptes : [@evoly.me](https://www.instagram.com/evoly.me/) sur Instagram et
@@ -53,13 +54,15 @@ Une même série garde une seule piste. Sur LinkedIn, où chaque publication est
 
 Demandée par le porteur le 25 décembre 2026 : chaque semaine, un conseil utile et vrai pour mieux organiser un événement, sans mettre
 la billetterie en avant, avec un clin d'œil à Evoly à la fin. Un carrousel sur Instagram, le même en PDF sur la page LinkedIn et sur
-son profil. Une semaine à la fois, pour suivre l'actualité. Modèle : `publications/2026-12-musique-de-la-salle`.
+son profil. Une semaine à la fois, pour suivre l'actualité. Une publication finie mais mise de côté attend dans `reserve/` : elle sort
+quand il n'y a pas de meilleure idée, source relue avant.
 
 1. **Chercher l'actualité.** Ce qui change ou approche pour un organisateur en Belgique francophone : sites officiels d'abord
    (Unisono, SPF Finances et Économie, Région wallonne, Bruxelles, Union des Villes et Communes, communes, INAMI), puis la presse
    (RTBF, L'Avenir, Le Soir). Relever la date de chaque page.
-2. **Choisir un seul sujet**, celui qui sert le plus aux organisateurs dans les six à huit semaines qui viennent : une erreur courante, une
-   règle mal connue, un délai. S'il faut une liste générale pour le raconter, c'est un autre sujet.
+2. **Choisir un seul sujet**, celui qui sert le plus aux organisateurs dans les six à huit semaines qui viennent. Préférer un sujet
+   concret et vivant (une date, une file, une ambiance, des ventes) à une règle administrative : la musique d'une salle louée, juste
+   et utile, a été mise de côté par le porteur le 25 décembre 2026. S'il faut une liste générale pour le raconter, c'est un autre sujet.
 3. **Lire la source en entier**, questions fréquentes et exceptions comprises. Écrire d'abord le tableau « Ce que dit la source » de
    `legendes.md` : une ligne par affirmation. Une phrase sans ligne ne s'écrit pas.
 4. **Écrire les images** : le problème sur la première, une idée par image, la date limite ou le geste à faire avant la fin, Evoly sur

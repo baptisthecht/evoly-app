@@ -1,13 +1,12 @@
 # L'astuce de la semaine : la musique de la salle
 
-« La salle a déjà payé la musique ? Pas tout. » Première publication de la série hebdomadaire, préparée le 25 décembre 2026.
+**En réserve depuis le 25 décembre 2026** : le porteur n'aime pas trop le sujet. À sortir quand il n'y a pas de meilleure idée.
+Avant de la publier : relire la source (les tarifs et les dates changent), refaire les images avec la nouvelle date de lecture, puis
+déplacer le dossier dans `publications/` et reprendre son nom dans `utm_campaign`.
+
+« La salle a déjà payé la musique ? Pas tout. » Préparée le 25 décembre 2026.
 Images : `images/musique-1.jpg` à `musique-6.jpg` ; pour LinkedIn, les mêmes en un document :
 `musique-de-la-salle.pdf`. Deux autres allures pour la première image : `autre-disque.jpg` et `autre-reponse.jpg`.
-
-**Publiée** : pas encore (Instagram, page LinkedIn et profil personnel : noter ici la date de chacune).
-
-**Chiffres à sept jours** : à relever (portée, enregistrements, partages, commentaires, visites de `/start/` avec
-`utm_campaign=2026-12-musique-de-la-salle`).
 
 ## Première image
 
