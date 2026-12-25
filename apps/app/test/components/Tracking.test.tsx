@@ -316,6 +316,11 @@ describe("bandeau de consentement (RGPD, ePrivacy)", () => {
       expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
       press(t.close);
       expect(place()).toEqual([true, false]);
+      // un iPhone couché, plusieurs onglets ouverts dans Safari : une seule rangée, elle reste à l'écran
+      screenHeight.mockReturnValue(292);
+      cardHeight.mockReturnValue(87);
+      act(() => void window.dispatchEvent(new Event("resize")));
+      expect(place()).toEqual([false, true]);
     } finally {
       for (const spy of [screenHeight, cardHeight, focus]) spy.mockRestore();
       root.removeAttribute("style");

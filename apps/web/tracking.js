@@ -369,13 +369,13 @@
   };
 
   // Sa hauteur, pour ce qui flotte déjà en bas, la fin de la page et ce qui reçoit le focus (suivi.css). Texte très
-  // agrandi ou petit téléphone couché : si la question laissait moins de 13 rem à la page, elle se poserait en haut au
+  // agrandi ou petit téléphone couché : si la question laissait moins de 12 rem à la page, elle se poserait en haut au
   // lieu de la couvrir
   const mesurer = () => {
     const h = boite.offsetHeight;
     const rem = parseFloat(getComputedStyle(racine).fontSize);
     if (ecran === "question")
-      boite.classList.toggle("ck-flux", racine.clientHeight - h < 13 * rem);
+      boite.classList.toggle("ck-flux", racine.clientHeight - h < 12 * rem);
     racine.style.setProperty("--ck-h", h + "px");
     racine.classList.toggle("ck-ici", !boite.classList.contains("ck-flux"));
   };

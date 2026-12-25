@@ -19,7 +19,7 @@ const typing = () =>
 /**
  * La place du bandeau des cookies (consent.css), avec les règles d'evoly.me (apps/web/tracking.js). Sa hauteur est posée
  * sur la page, pour ce qui est collé en bas, la fin de la page et ce qui reçoit le focus.
- * `inFlow` : texte très agrandi ou petit téléphone couché, la question laisserait moins de 13 rem à la page ; elle se
+ * `inFlow` : texte très agrandi ou petit téléphone couché, la question laisserait moins de 12 rem à la page ; elle se
  * pose en haut au lieu de la couvrir (« Gérer les cookies », lui, l'ouvre en bas, là où on est dans la page).
  * `away` : le clavier du téléphone fait remonter ce qui est fixé en bas ; tant qu'il est ouvert, la carte s'écarte.
  */
@@ -48,7 +48,7 @@ export function useConsentCard(
       const tabBar = parseFloat(style.getPropertyValue("--onglets")) || 0;
       setTight(
         root.clientHeight - tabBar - height.current <
-          13 * parseFloat(style.fontSize),
+          12 * parseFloat(style.fontSize),
       );
     };
     measure();

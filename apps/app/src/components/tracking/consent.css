@@ -24,6 +24,11 @@
   display: flex;
   flex-direction: column;
   width: calc(100% - 2 * var(--s-2));
+  /* téléphone couché : jamais sous la découpe de l'écran, de quelque côté qu'elle soit */
+  max-width: calc(
+    100% - 2 *
+      max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+  );
   max-height: calc(
     100dvh - env(safe-area-inset-top, 0px) - var(--ck-bas) - var(--ck-bord)
   );

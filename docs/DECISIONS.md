@@ -21,8 +21,9 @@ une feuille avec un voile qui attend la réponse, puis celle-ci.
 - **La page lui fait sa place** : la fin de la page et le champ actif ne sont jamais dessous ; les barres « Enregistrer » et la
   barre de création se posent au-dessus d'elle ; l'accueil et l'aperçu de `/start/` lui rendent sa hauteur dès le premier
   affichage (sur une tablette debout, l'illustration rétrécit : la barre de création reste entière) ; elle s'écarte quand le
-  clavier du téléphone est ouvert et passe sous la barre du site, les menus et les fenêtres. S'il ne restait presque rien de la
-  page (texte très agrandi, petit téléphone couché), elle se pose en haut au lieu de la couvrir.
+  clavier du téléphone est ouvert et passe sous la barre du site, les menus et les fenêtres. Téléphone couché, elle ne passe
+  jamais sous la découpe de l'écran. S'il ne restait presque rien de la page (texte très agrandi, petit téléphone couché, ou
+  tout téléphone couché dans l'application), elle se pose en haut au lieu de la couvrir.
 - **Rien ne dépasse d'elle** : sous « Personnaliser », où elle est plus haute, elle passe devant la barre de création de
   l'accueil tout entière ; à la connexion, l'éventail redescend, et « Votre public vous attend. » s'efface sur un écran bas au
   lieu d'être coupé. Sous elle, le bas de l'écran garde la couleur de la section qui y passe.

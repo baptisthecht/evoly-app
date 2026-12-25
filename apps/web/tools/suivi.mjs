@@ -1104,13 +1104,14 @@ voir(
   await ctx.close();
 }
 {
-  // téléphone couché : la question se pose en haut de la page ; « Gérer les cookies », dans le pied, l'ouvre où on est
-  const { ctx } = await contexte(667, { hauteur: 375 });
+  // petit iPhone couché, 331 px pour la page dans Safari : la question se pose en haut de la page ; « Gérer les
+  // cookies », dans le pied, l'ouvre où on est
+  const { ctx } = await contexte(667, { hauteur: 331 });
   const p = await page(ctx, `${SITE}/tarifs/`);
   const flotte = () =>
     p.locator(".ck").evaluate((x) => getComputedStyle(x).position === "fixed");
   const places = [await flotte()];
-  for (const height of [900, 375]) {
+  for (const height of [900, 331]) {
     await p.setViewportSize({ width: 667, height });
     await p.waitForTimeout(100);
     places.push(await flotte());
@@ -1120,13 +1121,22 @@ voir(
     "9. écran très bas : en haut de la page ; l'écran s'agrandit, il flotte en bas",
     places,
   );
+  // un iPhone couché, plusieurs onglets ouverts dans Safari : 292 px pour la page, elle reste à l'écran
+  await p.setViewportSize({ width: 874, height: 292 });
+  await p.waitForTimeout(100);
+  voir(
+    await flotte(),
+    "9. iPhone couché, tous les onglets de Safari à l'écran : elle flotte encore",
+  );
+  await p.setViewportSize({ width: 667, height: 331 });
+  await p.waitForTimeout(100);
   const gerer = p.locator("footer [data-evoly-cookies]");
   await gerer.scrollIntoViewIfNeeded();
   const avant = await cadre(p, "footer [data-evoly-cookies]");
   const enHaut = (await cadre(p, ".ck"))[3] < 0;
   await gerer.click();
   const [, h, , b] = await cadre(p, ".ck");
-  const ouvert = (await auTitre(p)) && h >= 0 && b <= 375;
+  const ouvert = (await auTitre(p)) && h >= 0 && b <= 331;
   await appuyer(p, "close");
   voir(
     enHaut &&
