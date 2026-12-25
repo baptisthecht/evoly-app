@@ -399,6 +399,21 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   nouvelles à tous les clients d'Evoly, les organisations, après un changement du produit ou simplement pour
   communiquer. Depuis le back-office : choix des destinataires (membres des organisations, par rôle), modèle tiré du
   nouveau gabarit des e-mails, aperçu et envoi d'essai, envoi par lots, désinscription en un clic, ouvertures et clics.
+- **Notifications par Wallet** (demandées par le porteur le 25 décembre 2026) : prévenir les participants sur l'écran de leur
+  téléphone, sans application, par le billet qu'ils ont mis dans Apple Wallet ou Google Wallet. Aujourd'hui, le pass se met à
+  jour seul quand l'heure ou la salle change (RG-POST-04), mais sans rien annoncer.
+  - Deux usages : l'annonce automatique d'un changement (date, heure, lieu, ouverture des portes, annulation), et un message
+    court écrit par l'organisateur (« Les portes ouvrent à 20 h 30 »), avec un aperçu avant l'envoi.
+  - Côté Apple, un `changeMessage` sur les champs concernés, et un champ « Message de l'organisateur » ; côté Google, un message
+    `TEXT_AND_NOTIFY`, [trois au plus par billet et par jour](https://developers.google.com/wallet/tickets/events/use-cases/trigger-push-notifications).
+  - Des informations sur l'événement seulement, jamais de publicité. À relire avant de coder : les règles d'Apple pour les pass.
+  - Seuls ceux qui ont ajouté leur billet au Wallet le reçoivent : l'e-mail reste envoyé à tous, et l'écran dit combien de
+    personnes seront touchées.
+  - Maquette d'abord ; règles à écrire dans le CDC ; à la sortie, changer « Evoly n'envoie pas de notification sur le téléphone »
+    dans `social-networks/README.md` et le dire sur le site.
+- **Le petit billet dans la charte graphique** (demandé par le porteur le 25 décembre 2026, « j'adore de fou ») : le personnage rose
+  des premières vidéos. À dessiner avec lui : ses proportions, ses expressions, où il parle et où il n'apparaît jamais (il n'est pas
+  le logo).
 - **Bracelets tissés, à commander depuis l'espace de l'organisateur** (demandés par le porteur le 23 décembre 2026) :
   l'organisateur personnalise ses bracelets d'entrée et les commande sans quitter Evoly. Le design est celui de la
   piste 1 de la connexion, qu'il « adore » : à reprendre tel quel (`UIUX/connexion/bracelet.html`, tissage dans
