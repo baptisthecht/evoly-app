@@ -510,14 +510,15 @@ def pied(cle, langue="fr"):
 # Les langues
 
 # Ce que le référencement change aux titles et descriptions des maquettes (docs/SEO.md, « Titres, extraits » et
-# « Contenu et promesse ») : la requête en tête des comparatifs (« alternative à Eventbrite »), le prix dans la
+# « Contenu et promesse ») : sur les comparatifs, les mots cherchés (frais, commission du concurrent, alternative) dans
+# le title et le tarif du concurrent, tel que sourcé dans la page, en tête de la description ; le prix dans la
 # description de chaque page commerciale (« sans abonnement ni commission »), et une description propre à
 # Fonctionnalités (sa maquette reprenait celle de l'accueil)
 TITRES = {
-    "eventbrite": "Alternative à Eventbrite\u00a0: Evoly ou Eventbrite\u00a0? | Evoly",
-    "weezevent": "Alternative à Weezevent\u00a0: Evoly ou Weezevent\u00a0? | Evoly",
-    "billetweb": "Alternative à Billetweb\u00a0: Evoly ou Billetweb\u00a0? | Evoly",
-    "helloasso": "Alternative à HelloAsso\u00a0: Evoly ou HelloAsso\u00a0? | Evoly",
+    "eventbrite": "Eventbrite\u00a0: frais, tarifs et alternative gratuite | Evoly",
+    "weezevent": "Weezevent\u00a0: frais, commission, alternative gratuite | Evoly",
+    "billetweb": "Billetweb\u00a0: frais, commission, alternative gratuite | Evoly",
+    "helloasso": "HelloAsso\u00a0: frais de billetterie et alternative | Evoly",
 }
 DESCRIPTIONS = {
     "fonctionnalites": "Toutes les fonctions d’Evoly, sans abonnement ni commission\u00a0: paliers de prix, codes promo, "
@@ -528,8 +529,14 @@ DESCRIPTIONS = {
                      "l’attribue. Tables comprises, sans abonnement ni commission.",
     "site": "Un bouton ou un module sur votre site\u00a0: vos acheteurs choisissent leurs billets et paient sans quitter "
             "votre page. Sans abonnement ni commission.",
-    "eventbrite": "Evoly ou Eventbrite\u00a0? Une place de marché pour trouver un public, ou une billetterie sans "
-                  "abonnement ni commission\u00a0: un comparatif sourcé et daté.",
+    "eventbrite": "Frais d’Eventbrite\u00a0: dès 3,5\u00a0% + 0,49\u00a0€ par billet payant (grille pour la "
+                  "France). Evoly est gratuit pour l’organisateur\u00a0: ni abonnement ni commission.",
+    "weezevent": "Frais de Weezevent\u00a0: 2,5\u00a0% par billet en ligne (0,99\u00a0€ minimum), frais bancaires "
+                 "inclus. Evoly est gratuit pour l’organisateur\u00a0: ni abonnement ni commission.",
+    "billetweb": "Frais de Billetweb\u00a0: 0,29\u00a0€ + 1\u00a0% par billet acheté, frais de paiement compris. "
+                 "Evoly est gratuit pour l’organisateur\u00a0: ni abonnement ni commission.",
+    "helloasso": "HelloAsso annonce 0\u00a0frais, 0\u00a0commission pour l’association et vit de contributions "
+                 "volontaires. Evoly est aussi gratuit pour elle\u00a0: ni abonnement ni commission.",
     "comparatifs": "Evoly, sans abonnement ni commission, face à Eventbrite, Weezevent, Billetweb et HelloAsso\u00a0: ce "
                    "qui change, quand choisir l’autre billetterie, nos sources.",
     "aide": "Les réponses aux questions des organisateurs\u00a0: créer un événement, tarifs et codes promo, ventes, "

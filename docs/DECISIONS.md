@@ -55,6 +55,18 @@ Sans maquette, réservée à l'équipe (RG-RGPD-07), quand une page du site s'ou
   plus.
 - Dans le back-office, l'étiquette « Test » des comptes : voir « Comptes, l'étiquette « Test » » plus bas.
 
+## 25 décembre 2026 : les titres des comparatifs disent « frais » et « commission »
+
+Demandé par le porteur : les gens cherchent le prix du concurrent (« weezevent commission », « eventbrite gebühren »), et ces
+pages ne le disaient ni dans leur titre ni dans leur extrait. Seuls le `title` et la description changent, dans les sept
+langues (`TITRES` et `DESCRIPTIONS`, `apps/web/build.py`) ; le H1, le contenu et la mise en page restent ceux des maquettes.
+
+- **Titre** : le concurrent, ses frais dans les mots de la langue, puis l'alternative (« Weezevent : frais, commission,
+  alternative gratuite »). HelloAsso, gratuit lui aussi pour une association, n'a pas « alternative gratuite ».
+- **Description** : le tarif du concurrent, tel que sourcé dans la page, puis « gratuit pour l'organisateur : ni abonnement ni
+  commission ». Celui d'Eventbrite dit toujours qu'il vaut pour la France.
+- **La règle du 21 décembre tient** : ni les frais de l'acheteur chez Evoly ni Mollie ne sont dans ces textes.
+
 ## 24 décembre 2026 : deux petits défauts d'alignement du site
 
 Relevés en mesurant les alignements, corrigés dans les maquettes puis sur le site, dans les sept langues.
@@ -580,13 +592,13 @@ est comparée à sa maquette au pixel près, écran par écran, à 1440, 1366, 7
   l'application) et quelques questions de la FAQ. Dans l'éventail de billets du bas de l'accueil, un nom trop long
   finit par des points de suspension, comme « Cercle des étudiants … » en français ; et la pastille « Billet valide »
   de la revente s'allonge quand la légende d'en face passe sur deux lignes, comme dans la maquette française à 768 px.
-- Référencement (`docs/SEO.md`) : le title d'un comparatif commence par la requête (« Alternative à Eventbrite :
-  Evoly ou Eventbrite ? ») ; la description de chaque page de fonction, des comparatifs et de l'aide dit le prix
-  (« Sans abonnement ni commission ») (`TITRES` et `DESCRIPTIONS` dans `apps/web/build.py`). L'image d'aperçu des
-  liens est le haut de l'accueil de chaque langue, sans les liens de la barre (`apps/web/tools/og.mjs`). `llms.txt` est
-  réécrit pour le nouveau site, en liens Markdown ; l'éditeur y est la société, comme dans les données structurées.
-  Au téléphone, la liste des quatre supports de l'accueil et de « Votre marque » se prend au clavier quand elle
-  défile, avec un nom (axe) ; rien ne change à l'écran.
+- Référencement (`docs/SEO.md`) : le title d'un comparatif commence par la requête (« Alternative à Eventbrite : Evoly
+  ou Eventbrite ? », changé le 25 décembre 2026) ; la description de chaque page de fonction, des comparatifs et de
+  l'aide dit le prix (« Sans abonnement ni commission ») (`TITRES` et `DESCRIPTIONS` dans `apps/web/build.py`).
+  L'image d'aperçu des liens est le haut de l'accueil de chaque langue, sans les liens de la barre
+  (`apps/web/tools/og.mjs`). `llms.txt` est réécrit pour le nouveau site, en liens Markdown ; l'éditeur y est la
+  société, comme dans les données structurées. Au téléphone, la liste des quatre supports de l'accueil et de « Votre
+  marque » se prend au clavier quand elle défile, avec un nom (axe) ; rien ne change à l'écran.
 - Le bandeau des cookies n'a pas de maquette : c'est la fenêtre du design system (son ombre ; au téléphone, sa marge
   de 24 et ses boutons empilés en taille L), posée en bas de l'écran sans voile, aux marges de la page, avec les textes
   et les trois boutons de même forme de l'app (refuser est aussi simple qu'accepter). Il fait 40 rem de large au plus,
