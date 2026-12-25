@@ -64,10 +64,12 @@ quand il n'y a pas de meilleure idée, source relue avant.
    concret et vivant (une date, une file, une ambiance, des ventes) à une règle administrative : la musique d'une salle louée, juste
    et utile, a été mise de côté par le porteur le 25 décembre 2026. S'il faut une liste générale pour le raconter, c'est un autre sujet.
 3. **Lire la source en entier**, questions fréquentes et exceptions comprises. Écrire d'abord le tableau « Ce que dit la source » de
-   `legendes.md` : une ligne par affirmation. Une phrase sans ligne ne s'écrit pas.
+   `legendes.md` : une ligne par affirmation. Une phrase sans ligne ne s'écrit pas. Un calcul se fait par un script, puis par un second
+   relecteur à qui le résultat n'est pas donné.
 4. **Écrire les images** : le problème sur la première, une idée par image, la date limite ou le geste à faire avant la fin, Evoly sur
    la dernière seulement, avec une phrase liée au sujet. Cinq ou six images, source en petit, invitation à vérifier son cas.
-5. **Dessiner** avec `outils/carrousel.js` : `conseil`, `fiche`, `rangees`, `cases`, `jours`, `clinDOeil`. Un objet tiré du sujet, et un code
+5. **Dessiner** avec `outils/carrousel.js` : `conseil`, `fiche`, `rangees`, `cases`, `jours`, `annee`, `comptes`,
+   `semaine`, `dates`, `mois`, `clinDOeil`. Un objet tiré du sujet, et un code
    couleur qui tient d'une image à l'autre, toujours doublé par des mots. Puis :
 
    ```bash
@@ -85,7 +87,8 @@ quand il n'y a pas de meilleure idée, source relue avant.
    phrase contre la source. Corriger les bloquants, puis rendre à nouveau.
 8. **Mettre à jour sa page privée** « Social network : l'astuce de la semaine », la même chaque semaine :
    `node social-networks/outils/page.cjs social-networks/publications/AAAA-MM-sujet <dossier de sortie>`, puis publier ce dossier à la place du
-   précédent. La vérifier à 390 px de large, en clair et en sombre.
+   précédent. La vérifier à 390 px de large, en clair et en sombre. La section « Pour la suite » de `legendes.md` y montre deux sujets à
+   venir, en première image seulement : le porteur choisit le prochain.
 9. **Il publie lui-même.** Noter dans `legendes.md` la date de chacune des trois versions.
 10. **Sept jours après**, relever la portée, les enregistrements, les partages et les commentaires (il les lit dans chaque réseau) et
     les visites venues de `utm_campaign` (PostHog). Les noter dans `legendes.md` : ils aident à choisir le sujet suivant.

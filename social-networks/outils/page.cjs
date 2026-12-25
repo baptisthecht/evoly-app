@@ -2,8 +2,8 @@
 //
 //   node social-networks/outils/page.cjs <dossier de la publication> <dossier de sortie>
 //
-// Tout vient de legendes.md : le titre, « ## Première image », les trois textes, « ## Textes de remplacement » et le PDF nommé
-// dans l'en-tête. Le dossier de sortie se publie tel quel en artefact privé (README, « L'astuce de la semaine »).
+// Tout vient de legendes.md : le titre, les trois textes, « ## Textes de remplacement », et deux listes facultatives, « ## Première
+// image » (des allures au choix) et « ## Pour la suite » (la première image des sujets à venir). Le PDF est celui du dossier. Le dossier de sortie se publie tel quel en artefact privé (README, « L'astuce de la semaine »).
 const {
   copyFileSync,
   mkdirSync,
@@ -45,10 +45,20 @@ const html = (s) =>
 const sujet = texte.match(/^# .*?:\s*(.+)$/m)[1];
 const pdf = readdirSync(dossier).find((f) => f.endsWith(".pdf"));
 const remplacements = liste(section("Textes de remplacement"));
-const allures = liste(section("Première image"))
-  .map((l) => l.match(/^`([^`]+)`\s*:\s*(.+?)\. (.+)$/))
-  .map(([, fichier, nom, avis]) => ({ fichier, nom, avis }));
-const prefixe = allures[0].fichier.replace(/1\.jpg$/, "");
+const choix = (nom) =>
+  (sections[nom] ? liste(sections[nom]) : [])
+
+    .map((l) => l.match(/^`([^`]+)`\s*:\s*(.+?[.?!]) (.+)$/))
+    .map(([, fichier, titre, avis]) => ({
+      fichier,
+      titre: titre.replace(/\.$/, ""),
+      avis,
+    }));
+const allures = choix("Première image");
+const suite = choix("Pour la suite");
+const prefixe = readdirSync(join(dossier, "images"))
+  .find((f) => /-1\.jpg$/.test(f))
+  .replace(/1\.jpg$/, "");
 const images = remplacements.map((_, i) => `${prefixe}${i + 1}.jpg`);
 // « Titre du document : … » est un champ à part, et une ligne en italique est une consigne : ni l'un ni l'autre dans le texte
 const publication = (nom) => {
@@ -77,6 +87,9 @@ const gestes = (l) =>
   `<ol class="gestes">${l.map((g) => `<li>${g}</li>`).join("")}</ol>`;
 const document_ = (p) =>
   `<h3>Titre du document</h3>${copier(p.titre, "Copier le titre")}<h3>Texte</h3>${copier(p.corps, "Copier le texte")}`;
+
+const bande = (nom, l, alt) =>
+  `<ul class="bande" tabindex="0" role="group" aria-label="${nom}">${l.map((a, i) => `<li><img src="images/${a.fichier}" alt="${alt(a, i)}" width="1080" height="1350" loading="lazy"><h3>${i + 1}. ${html(a.titre)}</h3><p>${html(a.avis)}</p></li>`).join("")}</ul>`;
 
 const contenu = `<!DOCTYPE html>
 <html lang="fr">
@@ -132,9 +145,13 @@ footer{padding-block:44px 60px;color:var(--doux)}
 </head>
 <body>
 <header class="cadre tete"><h1>L’astuce de la semaine</h1><p>${html(sujet[0].toUpperCase() + sujet.slice(1))}. ${images.length} images, leur PDF pour LinkedIn, et trois textes à copier.</p></header>
-<nav aria-label="Sur cette page"><div class="cadre"><a href="#allure">Allure</a><a href="#images">Images</a><a href="#pdf">PDF</a><a href="#instagram">Instagram</a><a href="#page">Page LinkedIn</a><a href="#profil">Votre profil</a></div></nav>
+<nav aria-label="Sur cette page"><div class="cadre">${allures.length ? '<a href="#allure">Allure</a>' : ""}<a href="#images">Images</a><a href="#pdf">PDF</a><a href="#instagram">Instagram</a><a href="#page">Page LinkedIn</a><a href="#profil">Votre profil</a>${suite.length ? '<a href="#suite">La suite</a>' : ""}</div></nav>
 <main class="cadre">
-<section id="allure"><div class="dit"><h2>D’abord, choisissez l’allure</h2><p>Trois premières images pour le même sujet. La première est déjà dans les images et le PDF ; pour une autre, dites-le avant de publier.</p></div><ul class="bande" tabindex="0" role="group" aria-label="Trois premières images">${allures.map((a, i) => `<li><img src="images/${a.fichier}" alt="Première image, allure ${i + 1}" width="1080" height="1350"><h3>${i + 1}. ${html(a.nom)}${i ? "" : " (conseillée)"}</h3><p>${html(a.avis)}</p></li>`).join("")}</ul></section>
+${
+  allures.length
+    ? `<section id="allure"><div class="dit"><h2>D’abord, choisissez l’allure</h2><p>La première est conseillée : elle est déjà dans les images et le PDF. Pour une autre, dites-le avant de publier.</p></div>${bande("Premières images au choix", allures, (a, i) => `Première image, allure ${i + 1}`)}</section>`
+    : ""
+}
 <section id="images"><div class="dit"><h2>Les ${images.length} images, dans l’ordre</h2><p>Un appui long sur une image l’enregistre dans vos photos. Enregistrez-les de la 1 à la ${images.length}.</p></div><ol class="images">${images.map((f, i) => `<li><img src="images/${f}" alt="${html(remplacements[i])}" width="1080" height="1350"${i > 1 ? ' loading="lazy"' : ""}><h3>Image ${i + 1} sur ${images.length}</h3>${copier(remplacements[i], "Copier le texte de remplacement", false)}</li>`).join("")}</ol></section>
 <section id="pdf"><div class="dit"><h2>Le PDF pour LinkedIn</h2><p>Les mêmes images, une par page. Enregistrez-le dans l’app Fichiers.</p></div><div class="pdf"><button type="button" id="enregistrer" hidden>Enregistrer le PDF</button><p><a href="${pdf}">Ouvrir le PDF</a></p><p class="doux" id="etat" role="status"></p></div></section>
 <section id="instagram"><div class="dit"><h2>Instagram</h2></div><div class="version">${gestes(
@@ -164,6 +181,11 @@ footer{padding-block:44px 60px;color:var(--doux)}
     "Collez le texte, relisez et publiez.",
   ],
 )}${document_(profil)}</div></section>
+${
+  suite.length
+    ? `<section id="suite"><div class="dit"><h2>Et la semaine suivante ?</h2><p>Deux sujets, en première image seulement. Dites lequel vous préférez : la suite est faite ensuite.</p></div>${bande("Sujets à venir", suite, (a) => html(a.titre))}</section>`
+    : ""
+}
 </main>
 <footer class="cadre"><p>Une fois publié, dites-le : la date est notée, et les chiffres sont relevés sept jours après.</p></footer>
 <script>
@@ -195,7 +217,10 @@ footer{padding-block:44px 60px;color:var(--doux)}
 mkdirSync(join(sortie, "images"), { recursive: true });
 mkdirSync(join(sortie, "polices"), { recursive: true });
 writeFileSync(join(sortie, "index.html"), contenu);
-for (const f of new Set([...images, ...allures.map((a) => a.fichier)]))
+for (const f of new Set([
+  ...images,
+  ...[...allures, ...suite].map((a) => a.fichier),
+]))
   copyFileSync(join(dossier, "images", f), join(sortie, "images", f));
 copyFileSync(join(dossier, pdf), join(sortie, pdf));
 for (const p of ["stack-sans-headline.woff2", "stack-sans-text.woff2"])
