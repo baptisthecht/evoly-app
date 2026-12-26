@@ -35,7 +35,8 @@ export function Shell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+    // « group/shell » : la rangée d'actions du téléphone (TabBarRow) laisse sa hauteur sous le contenu
+    <div className="group/shell min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
       {/* nouvelle charte (« .side ») : 248 px, le logo, le sélecteur d'organisation, la liste des pages ; la nuit, un
           filet la sépare du contenu, de la même encre */}
       <aside className="theme-sidebar hidden px-3 pt-6 pb-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:shadow-[var(--sidebar-edge)]">
@@ -51,7 +52,7 @@ export function Shell({
           notifications sont dans la feuille « Plus » */}
       <div className="min-w-0 max-lg:pt-[env(safe-area-inset-top,0px)]">
         {header}
-        <main className="px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] sm:px-8 lg:px-12 lg:pt-8 lg:pb-[max(env(safe-area-inset-bottom),3rem)]">
+        <main className="px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] sm:px-8 max-lg:group-has-[[data-tabbar-row]]/shell:pb-[calc(env(safe-area-inset-bottom,0px)+10.75rem)] lg:px-12 lg:pt-8 lg:pb-[max(env(safe-area-inset-bottom),3rem)]">
           <div className="mx-auto max-w-[var(--content-max)]">{children}</div>
         </main>
       </div>

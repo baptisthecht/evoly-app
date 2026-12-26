@@ -11,6 +11,7 @@ import {
   useFieldError,
 } from "@/components/forms";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { SavedNote, SettingsRow } from "@/components/ui/Controls";
 import { Field, Input, Select, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { deleteOrganizationAction, saveSettingsAction } from "./actions";
@@ -52,6 +53,7 @@ export function OrganizationSettingsForm({
   currencies,
   currencyLocked,
   readOnly,
+  namePending = false,
   extra,
 }: {
   orgSlug: string;
@@ -60,6 +62,11 @@ export function OrganizationSettingsForm({
   currencies: string[];
   currencyLocked: boolean;
   readOnly: boolean;
+  /**
+   * Le nom est encore celui de l'événement, donné par la création rapide (RG-ONB-06) : le champ reste vide, comme sur sa
+   * page, pour qu'on voie ce qu'il faut écrire.
+   */
+  namePending?: boolean;
   /** Rangées sans champ, au-dessus de la barre d'enregistrement (l'adresse de la billetterie). */
   extra?: ReactNode;
 }) {
@@ -71,6 +78,7 @@ export function OrganizationSettingsForm({
     null,
   );
   const error = useFieldError(state);
+  const nameMissing = namePending && !readOnly;
   // la barre d'enregistrement : « Modifications non enregistrées » dès la première saisie, jusqu'à l'enregistrement
   // ou à « Annuler » (qui remet les valeurs enregistrées)
   const [dirty, setDirty] = useState(false);
@@ -112,13 +120,13 @@ export function OrganizationSettingsForm({
           <Field
             label={t("name")}
             htmlFor="org-name"
-            hint={t("nameHint")}
+            hint={t(nameMissing ? "namePendingHint" : "nameHint")}
             error={error("name")}
           >
             <Input
               id="org-name"
               name="name"
-              defaultValue={values.name}
+              defaultValue={nameMissing ? "" : values.name}
               maxLength={80}
               required
             />
@@ -350,9 +358,16 @@ export function OrganizationSettingsForm({
       {extra}
       {!readOnly ? (
         // la barre d'enregistrement de la maquette : collée au bas de l'écran sur ordinateur, d'un bord à l'autre de la
-        // colonne, son filet sépare la dernière rangée ; au téléphone, à la fin du formulaire (la barre des onglets
-        // occupe le bas de l'écran)
-        <div className="-mx-5 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3 sm:-mx-8 sm:px-8 lg:sticky lg:bottom-[var(--bas-libre,0px)] lg:z-10 lg:-mx-12 lg:px-12 lg:shadow-[0_1.5rem_0_var(--surface)]">
+        // colonne, son filet sépare la dernière rangée ; au téléphone, à la fin du formulaire, et juste au-dessus des
+        // onglets dès qu'une modification attend, puis le temps de dire « Enregistré », comme celle de l'apparence ;
+        // toujours au-dessus du bandeau des cookies
+        <div
+          className={cn(
+            "-mx-5 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3 sm:-mx-8 sm:px-8 lg:sticky lg:bottom-[var(--bas-libre,0px)] lg:z-10 lg:-mx-12 lg:px-12 lg:shadow-[0_1.5rem_0_var(--surface)]",
+            (dirty || state?.ok) &&
+              "max-lg:sticky max-lg:bottom-[var(--bas-libre,var(--onglets,0px))] max-lg:z-10 max-lg:shadow-[0_1.5rem_0_var(--surface)]",
+          )}
+        >
           <div className="min-h-6">
             {dirty ? (
               <p className="flex items-center gap-2">

@@ -5,6 +5,7 @@ import {
   SettingsForm,
   type SettingsValues,
 } from "@/app/o/[orgSlug]/events/[eventId]/settings/SettingsForm";
+import { saveFirst } from "@/components/events/autosave";
 import { Fr } from "./intl";
 
 const actions = vi.hoisted(() => ({ saveEventSettingsAction: vi.fn() }));
@@ -174,6 +175,74 @@ describe("réglages d'un événement : enregistrement automatique (RG-EVT-01, RG
   });
 });
 
+describe("« Publier » attend l'enregistrement automatique (RG-EVT-13)", () => {
+  const type = (value: string) =>
+    fireEvent.change(document.getElementById("title")!, { target: { value } });
+  const calls = () => actions.saveEventSettingsAction.mock.calls;
+  /** Demande l'enregistrement, laisse React le finir, et rend la réponse (null : toujours en attente). */
+  const ask = async () => {
+    let done: boolean | null = null;
+    await act(async () => {
+      void saveFirst().then((ok) => (done = ok));
+    });
+    return () => done;
+  };
+
+  it("ce qui vient d'être tapé s'enregistre tout de suite, une seule fois ; rien à enregistrer : aucune attente", async () => {
+    draw();
+    expect([(await ask())(), calls().length]).toEqual([true, 0]);
+    type("Gala, grande salle");
+    expect([(await ask())(), calls().length]).toEqual([true, 1]);
+    expect((calls()[0]!.at(-1) as FormData).get("title")).toBe(
+      "Gala, grande salle",
+    );
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1_500)));
+    expect(calls()).toHaveLength(1);
+  });
+
+  it("saisie refusée : faux, le champ revient à l'écran et prend le focus", async () => {
+    actions.saveEventSettingsAction.mockResolvedValue({
+      ok: false,
+      error: "INVALID_INPUT",
+      fields: { title: "validation.eventTitle" },
+    });
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      top: -800,
+      bottom: -750,
+    } as DOMRect);
+    draw();
+    type("");
+    expect((await ask())()).toBe(false);
+    expect(document.activeElement?.id).toBe("title");
+    expect(scroll).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it("page quittée moins d'une seconde après la dernière touche : enregistrée quand même, et « Publier » n'attend plus", async () => {
+    const r = draw();
+    type("Gala d'hiver");
+    r.unmount();
+    expect(calls()).toHaveLength(1);
+    expect((calls()[0]!.at(-1) as FormData).get("title")).toBe("Gala d'hiver");
+    expect(await saveFirst()).toBe(true);
+    // quittée pendant l'attente : la réponse est non, rien ne reste bloqué
+    let answer!: (r: unknown) => void;
+    actions.saveEventSettingsAction.mockReturnValue(
+      new Promise((ok) => (answer = ok)),
+    );
+    const again = draw();
+    type("Gala d'été");
+    const done = await ask();
+    expect(done()).toBeNull();
+    again.unmount();
+    await act(async () => undefined);
+    expect(done()).toBe(false);
+    answer({ ok: true, data: {} });
+  });
+});
+
 describe("limites d'achat : la phrase d'exemple suit la saisie", () => {
   it("commande, personne, tarifs et prévente", () => {
     render(
@@ -213,18 +282,22 @@ describe("limites d'achat : la phrase d'exemple suit la saisie", () => {
 });
 
 describe("réglages en parties : chaque partie montre ses champs, les autres restent dans le formulaire", () => {
-  const part = (section: "general" | "venue" | "sales") =>
-    render(
-      <Fr>
-        <SettingsForm
-          orgSlug="club"
-          eventId="e1"
-          values={values()}
-          readOnly={false}
-          section={section}
-        />
-      </Fr>,
-    );
+  type Part = "general" | "venue" | "sales";
+  const page = (section: Part, over: Partial<SettingsValues> = {}) => (
+    <Fr>
+      <SettingsForm
+        key={section}
+        orgSlug="club"
+        eventId="e1"
+        values={values(over)}
+        readOnly={false}
+        section={section}
+      />
+    </Fr>
+  );
+  const part = (section: Part) => render(page(section));
+  const set = (id: string, value: string) =>
+    fireEvent.change(document.getElementById(id)!, { target: { value } });
   const shown = (el: HTMLElement) => !el.closest("[hidden]");
 
   it("Général : l'essentiel ; Lieu : le lieu ; Vente : la vente ; les champs masqués sont toujours envoyés", () => {
@@ -244,6 +317,58 @@ describe("réglages en parties : chaque partie montre ses champs, les autres res
       false,
       true,
     ]);
+  });
+
+  it("la partie ouverte est la seule enregistrée ; « Heure à choisir » n'est pas une heure donnée (RG-EVT-01, RG-ONB-06)", async () => {
+    render(
+      page("general", {
+        startsAtLocal: "2027-01-08T00:00",
+        startTimePending: true,
+      }),
+    );
+    set("title", "Gala d'hiver");
+    const first = await sent();
+    set("startsAtLocal", "2027-01-08T20:00");
+    const then = await sent();
+    expect(
+      [first, then].map((d) => [
+        d.get("section"),
+        d.get("startsAtLocal"),
+        d.get("startTimePending"),
+      ]),
+    ).toEqual([
+      ["general", "2027-01-08T00:00", "on"],
+      ["general", "2027-01-08T20:00", null],
+    ]);
+  });
+
+  it("un autre onglet ouvert juste après une saisie : elle part, et la page d'après ne croit pas à « un autre membre » (RG-EVT-10)", async () => {
+    const answer = (before: string, version: string) =>
+      actions.saveEventSettingsAction.mockResolvedValueOnce({
+        ok: true,
+        data: { before, version, concurrent: before !== "a1" },
+      });
+    answer("a1", "a2");
+    answer("a2", "a3"); // « Lieu », ouvert avant la réponse, portait encore « a1 »
+    answer("b1", "b2"); // un vrai autre membre
+    const r = render(page("general", { version: "a1" }));
+    set("title", "Gala d'hiver");
+    r.rerender(page("venue", { version: "a1" }));
+    set("locationName", "La Madeleine");
+    expect((await sent()).get("section")).toBe("venue");
+    expect(
+      actions.saveEventSettingsAction.mock.calls.map((c) => {
+        const d = c.at(-1) as FormData;
+        return [d.get("section"), d.get("title")];
+      }),
+    ).toEqual([
+      ["general", "Gala d'hiver"],
+      ["venue", "Gala"], // l'ancien titre, que le serveur n'écrit pas
+    ]);
+    expect(screen.queryByText(t.concurrentEdit!)).toBeNull();
+    set("locationName", "La Madeleine, grande salle");
+    await sent();
+    expect(screen.getByText(t.concurrentEdit!)).toBeTruthy();
   });
 
   it("Lieu : le lieu seul", () => {

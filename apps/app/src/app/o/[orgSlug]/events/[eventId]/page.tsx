@@ -20,12 +20,19 @@ import {
   StatRow,
   statUp,
 } from "@/components/ui/Stat";
-import { cn } from "@/components/ui/cn";
 import { requireOrgContext } from "@/server/context";
 import { eventPublicationBlockers, getEventWithTickets } from "@/server/events";
 import { EventCommand } from "./EventCommands";
 import { AutoRefresh } from "@/components/public/AutoRefresh";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckList } from "@/components/ui/CheckList";
+import { DraftActions } from "@/components/events/DraftActions";
+import { NextSteps } from "@/components/events/overview/NextSteps";
+import {
+  publishFixHref,
+  type PublishBlocker,
+} from "@/components/events/publishFix";
+import { eventNextSteps } from "@/components/shell/eventData";
+import { eventPublicUrl } from "@/server/urls";
 import { SalesChart } from "@/components/events/overview/SalesChart";
 import { paceBadgeTone } from "@/components/events/paceTone";
 import { RecentOrders, TiersTable } from "@/components/events/overview/Widgets";
@@ -64,25 +71,30 @@ export default async function EventOverview({
   const canPublish = can(ctx.membership, "EVENTS_PUBLISH") && !ctx.readOnly;
   const sold = event.ticketTypes.reduce((n, tt) => n + tt.quantitySold, 0);
   // RG-ONB-06 : les détails laissés à plus tard à la création rapide, montrés seulement tant qu'ils manquent
-  const pending = (
-    key: "ORGANIZATION_NAME_MISSING" | "TIME_MISSING" | "PLACE_MISSING",
-    href: string,
-  ) => (blockers.includes(key) ? [{ key, done: false, href }] : []);
+  const check = (key: PublishBlocker) => {
+    const done = !blockers.includes(key);
+    return {
+      key,
+      done,
+      label: t(`check_${key}`),
+      link: done
+        ? null
+        : {
+            href: publishFixHref(orgSlug, eventId, key),
+            label: t(`checkFix_${key}`),
+          },
+    };
+  };
+  const pending = (key: PublishBlocker) =>
+    blockers.includes(key) ? [check(key)] : [];
   const checks = [
-    ...pending("ORGANIZATION_NAME_MISSING", `/o/${orgSlug}/settings`),
-    {
-      key: "NO_TICKET_TYPE",
-      done: !blockers.includes("NO_TICKET_TYPE"),
-      href: `/o/${orgSlug}/events/${eventId}/tickets`,
-    },
-    ...pending("TIME_MISSING", `/o/${orgSlug}/events/${eventId}/settings`),
-    ...pending("PLACE_MISSING", `/o/${orgSlug}/events/${eventId}/settings`),
-    {
-      key: "IN_THE_PAST",
-      done: !blockers.includes("IN_THE_PAST"),
-      href: `/o/${orgSlug}/events/${eventId}/settings`,
-    },
+    ...pending("ORGANIZATION_NAME_MISSING"),
+    check("NO_TICKET_TYPE"),
+    ...pending("TIME_MISSING"),
+    ...pending("PLACE_MISSING"),
+    check("IN_THE_PAST"),
   ];
+  const steps = await eventNextSteps(orgSlug, eventId);
   const isLive =
     event.status === "PUBLISHED" || event.status === "SALES_PAUSED";
   const o = await eventOverview(eventId, event.timezone, period);
@@ -120,16 +132,13 @@ export default async function EventOverview({
   // la pastille du rythme (badges A), la même qu'à l'accueil : verte en avance, dans le rythme ou complet, orange
   // quand c'est lent
   const paceTone = paceBadgeTone(pace.pace);
-  // au téléphone, la forme courte (« En avance ») : le mot du rythme, la majuscule en tête
+  // au téléphone, la forme courte (« En avance ») : le mot du rythme, la majuscule en tête ; rien tant qu'il n'y a pas
+  // encore de rythme, le titre de l'encart le nomme déjà
   const tp = await getTranslations("pace");
-  const paceShortKey =
-    pace.pace === "unknown"
-      ? null
-      : (pace.pace as Exclude<typeof pace.pace, "unknown">);
-  const paceShort = paceShortKey
-    ? tp(paceShortKey).charAt(0).toLocaleUpperCase(locale) +
-      tp(paceShortKey).slice(1)
-    : ov("pace_unknown");
+  const paceWord = pace.pace === "unknown" ? null : tp(pace.pace);
+  const paceShort = paceWord
+    ? paceWord.charAt(0).toLocaleUpperCase(locale) + paceWord.slice(1)
+    : null;
   const fill = o.capacity !== null ? sold / Math.max(1, o.capacity) : 0;
   const marker =
     pace.elapsedRatio != null &&
@@ -164,58 +173,51 @@ export default async function EventOverview({
               event.status === "DRAFT" ? "checklistTitle" : "pausedTitle",
             )}
           />
-          <ul role="list">
-            {checks.map((c) => (
-              <li
-                key={c.key}
-                className="flex items-center gap-2.5 border-b border-line py-[9px]"
+          <CheckList items={checks} />
+          {event.status === "DRAFT" ? (
+            // RG-EVT-13 : au téléphone, « Aperçu » et « Publier » d'un brouillon sont au-dessus des onglets
+            <DraftActions
+              orgSlug={orgSlug}
+              eventId={eventId}
+              canPublish={canPublish}
+              place="page"
+              className="mt-3.5 max-lg:hidden"
+            />
+          ) : (
+            <div className="mt-3.5 flex flex-wrap gap-2">
+              {canPublish && blockers.length === 0 ? (
+                <EventCommand
+                  orgSlug={orgSlug}
+                  eventId={eventId}
+                  command="resume"
+                  variant="primary"
+                />
+              ) : null}
+              <Link
+                href={`${base}/preview`}
+                className={buttonClass("secondary", "lg")}
               >
-                {c.done ? (
-                  <CheckIcon
-                    className="size-4 shrink-0 text-success"
-                    strokeWidth={2.2}
-                    strokeLinecap="butt"
-                    strokeLinejoin="miter"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="size-4 shrink-0 rounded-full border-[1.5px] border-check-line"
-                  />
-                )}
-                <span
-                  className={cn("min-w-0 flex-1", c.done && "text-ink-muted")}
-                >
-                  {t(`check_${c.key}`)}
-                </span>
-                {!c.done ? (
-                  <Link
-                    href={c.href}
-                    className="shrink-0 text-[0.875rem] leading-[1.45] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[0.28em] transition-[text-decoration-color] duration-[var(--motion-base)] hover:decoration-ink"
-                  >
-                    {t(`checkFix_${c.key}`)}
-                  </Link>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            {canPublish && blockers.length === 0 ? (
-              <EventCommand
-                orgSlug={orgSlug}
-                eventId={eventId}
-                command={event.status === "DRAFT" ? "publish" : "resume"}
-                variant="primary"
-              />
-            ) : null}
-            <Link
-              href={`${base}/preview`}
-              className={buttonClass("secondary", "lg")}
-            >
-              {t("preview")}
-            </Link>
-          </div>
+                {t("preview")}
+              </Link>
+            </div>
+          )}
         </section>
+      ) : null}
+
+      {steps ? (
+        <NextSteps
+          steps={steps}
+          base={base}
+          paymentsHref={`/o/${orgSlug}/settings/payments`}
+          url={eventPublicUrl(ctx.organization, event)}
+          publishAt={
+            event.publishAt && event.publishAt > new Date()
+              ? event.publishAt
+              : null
+          }
+          timezone={tz}
+          locale={locale}
+        />
       ) : null}
 
       {showPace ? (
@@ -383,9 +385,11 @@ export default async function EventOverview({
                   ? ov("soldOutAround", { date: longDay(projected) })
                   : ov("paceTitle")}
               </b>
-              <Badge tone={paceTone} dot>
-                {paceShort}
-              </Badge>
+              {paceShort ? (
+                <Badge tone={paceTone} dot>
+                  {paceShort}
+                </Badge>
+              ) : null}
             </div>
             {o.capacity !== null ? (
               <>

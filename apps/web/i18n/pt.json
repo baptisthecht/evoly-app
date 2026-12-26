@@ -2059,5 +2059,9 @@
   "87c203d74e": "entrada grátis",
   "d97a8b00a7": "a sua organização, nome por escolher",
   "05dcd44147": "Pré-visualização da página: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizado por ${org}.",
-  "213e363d45": "Não foi possível iniciar sessão. Tente novamente ou receba um código por e-mail."
+  "213e363d45": "Não foi possível iniciar sessão. Tente novamente ou receba um código por e-mail.",
+  "84d0412c39": "Personalize a sua página",
+  "fc4bb19a34": "Adicione a sua imagem, as suas cores e o seu logótipo antes de a partilhar.",
+  "f0f5300429": "Pré-visualizar",
+  "6fd9aa3a4d": "A fazer: imagem, cores"
 }

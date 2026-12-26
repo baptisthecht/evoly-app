@@ -1,9 +1,15 @@
-import { formatMoney, formatTime, type Locale } from "@evoly/i18n";
+import {
+  formatEventWhen,
+  formatMoney,
+  formatTime,
+  type Locale,
+} from "@evoly/i18n";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CopyLinkButton } from "@/components/shell/CopyLinkButton";
 import { buttonClass } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
+import { DraftActions } from "@/components/events/DraftActions";
 import { paceBadgeTone } from "@/components/events/paceTone";
 import { SectionTitle } from "@/components/ui/Controls";
 import {
@@ -174,6 +180,61 @@ export async function NextEventBand({
   );
 }
 
+/**
+ * Encart du brouillon, quand rien n'est encore en ligne (RG-EVT-13, écran sans maquette : l'encart du prochain
+ * événement) : ce qu'il reste à faire en une phrase, le titre, la date et le lieu, puis « Aperçu » et « Publier ».
+ */
+export async function DraftBand({
+  draft,
+  orgSlug,
+  base,
+  locale,
+  canPublish,
+}: {
+  draft: NonNullable<Home["draft"]>;
+  orgSlug: string;
+  base: string;
+  locale: Locale;
+  canPublish: boolean;
+}) {
+  const t = await getTranslations("dashboard");
+  const when = formatEventWhen(
+    draft.startsAt,
+    draft.timezone,
+    locale,
+    draft.startTimePending,
+  );
+  return (
+    <HighlightBand
+      aria-labelledby="draft-event"
+      className="gap-y-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 md:p-8"
+    >
+      <div className="grid min-w-0 gap-2">
+        <BandKicker>{t("draftLabel")}</BandKicker>
+        <BandTitle>
+          <Link
+            id="draft-event"
+            href={`${base}/events/${draft.id}`}
+            className="break-words hover:underline"
+          >
+            {draft.title}
+          </Link>
+        </BandTitle>
+        <BandText>
+          {[when, draft.place].filter(Boolean).join(" \u00b7 ")}
+        </BandText>
+        <BandText>{t("draftText")}</BandText>
+      </div>
+      <DraftActions
+        orgSlug={orgSlug}
+        eventId={draft.id}
+        canPublish={canPublish}
+        place="band"
+      />
+    </HighlightBand>
+  );
+}
+
 /** Les événements suivants : le tableau des événements, sous son titre (caché au téléphone, comme la maquette). */
 export async function UpcomingTable({
   events,
@@ -296,25 +357,55 @@ export async function LiveOrders({
   );
 }
 
-const TODO_ICONS: Record<"cover" | "place" | "draft", PictoName> = {
+const TODO_ICONS: Record<"look" | "cover" | "place" | "draft", PictoName> = {
+  look: "i-palette",
   cover: "i-image",
   place: "i-pin",
   draft: "i-cal",
 };
 
 /**
- * Ce qu'il reste à faire (« .rows.todo ») : les images et les lieux manquants, les brouillons oubliés.
- * Relier Mollie n'y est pas : l'avis en haut de l'accueil le dit déjà (MollieBanner).
+ * Ce qu'il reste à faire (« .rows.todo ») : les brouillons à publier, les pages encore sans personnalisation, les images
+ * et les lieux manquants. Relier Mollie n'y est pas : l'avis en haut de l'accueil le dit déjà (MollieBanner).
  */
 export async function TodoList({
   todo,
   base,
+  canBrand,
 }: {
   todo: Home["todo"];
   base: string;
+  /** Le droit de régler l'apparence de la marque, qui change toutes les pages d'un coup. */
+  canBrand: boolean;
 }) {
   const t = await getTranslations("dashboard");
   const items = [
+    ...todo.drafts.map((d) => ({
+      href: `${base}/events/${d.id}`,
+      label: t("todoDraft", { title: d.title }),
+      action: t("todoActionDrafts"),
+      kind: "draft" as const,
+    })),
+    // RG-EVT-15 : une page en ligne avec l'apparence d'Evoly ; plusieurs, l'apparence de la marque les change toutes
+    ...(todo.plain.length === 1
+      ? [
+          {
+            href: `${base}/events/${todo.plain[0]!.id}/appearance`,
+            label: t("todoLookOne", { title: todo.plain[0]!.title }),
+            action: t("todoActionLook"),
+            kind: "look" as const,
+          },
+        ]
+      : todo.plain.length > 1
+        ? [
+            {
+              href: `${base}/${canBrand ? "brand" : "events"}`,
+              label: t("todoLook", { count: todo.plain.length }),
+              action: t("todoActionLook"),
+              kind: "look" as const,
+            },
+          ]
+        : []),
     ...(todo.noCover.length === 1
       ? [
           {
@@ -353,12 +444,6 @@ export async function TodoList({
             },
           ]
         : []),
-    ...todo.drafts.map((d) => ({
-      href: `${base}/events/${d.id}`,
-      label: t("todoDraft", { title: d.title, count: d.days }),
-      action: t("todoActionDrafts"),
-      kind: "draft" as const,
-    })),
   ];
   return (
     <section aria-labelledby="todo" className="min-w-0">

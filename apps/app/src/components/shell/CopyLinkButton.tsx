@@ -12,9 +12,12 @@ import { Picto } from "@/components/ui/Picto";
 export function CopyLinkButton({
   url,
   variant = "secondary",
+  size,
 }: {
   url: string;
   variant?: "primary" | "secondary";
+  /** 42 px par défaut ; 50 px à côté du bouton principal d'une page. */
+  size?: "md" | "lg";
 }) {
   const t = useTranslations("nav");
   const [copied, setCopied] = useState(false);
@@ -24,7 +27,13 @@ export function CopyLinkButton({
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <Button type="button" variant={variant} onClick={copy} aria-live="polite">
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      onClick={copy}
+      aria-live="polite"
+    >
       {/* nouvelle charte (maquette UIUX/appli-charte) : le pictogramme du lien */}
       <Picto name="i-link" />
       {copied ? t("linkCopied") : t("copyLink")}

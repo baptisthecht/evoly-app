@@ -145,7 +145,12 @@ export default async function EventAppearancePage({
           brand?.displayName || ctx.organization.name,
           eventId,
         )}
-        publicUrl={`${orgUrl.replace(/\/$/, "")}/${ev.slug}`}
+        // un brouillon n'a pas encore de page en ligne : rien à ouvrir, « Aperçu » la montre (RG-EVT-13)
+        publicUrl={
+          e.status === "DRAFT"
+            ? null
+            : `${orgUrl.replace(/\/$/, "")}/${ev.slug}`
+        }
       />
     </div>
   );

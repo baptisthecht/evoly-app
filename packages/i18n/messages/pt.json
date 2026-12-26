@@ -508,7 +508,8 @@
     "textLength": "Texto demasiado longo ou demasiado curto.",
     "datetime": "Data e hora inválidas.",
     "number": "Número inválido.",
-    "MOLLIE_PHONE_INVALID": "Número ilegível: indique-o com o indicativo do país, por exemplo +32 470 12 34 56."
+    "MOLLIE_PHONE_INVALID": "Número ilegível: indique-o com o indicativo do país, por exemplo +32 470 12 34 56.",
+    "eventTitle": "Dê um título ao seu evento, entre 2 e 120 caracteres."
   },
   "orders": {
     "confirmationTitle": "Está reservado!",
@@ -1086,7 +1087,7 @@
     "daysAgo": "{count, plural, =1 {ontem} other {há # dias}}",
     "beforeDoors": "até à abertura das portas",
     "todoCoverOne": "{title} não tem imagem",
-    "todoDraft": "{title}, rascunho há {count, plural, one {# dia} other {# dias}}",
+    "todoDraft": "{title} ainda é um rascunho",
     "mollieMissingTitle": "Para vender bilhetes pagos, ligue a sua conta Mollie.",
     "mollieMissingCta": "Ligar a Mollie",
     "molliePendingTitle": "Conclua a configuração da Mollie.",
@@ -1104,12 +1105,18 @@
     "nextOn": "{date}, {time}",
     "ticketsChart": "Bilhetes vendidos por dia, 30 dias",
     "ticketsChartLabel": "Bilhetes vendidos por dia em 30 dias; hoje, {count}",
-    "colSummary": "Balanço"
+    "colSummary": "Balanço",
+    "draftLabel": "Ainda não está online",
+    "draftText": "Ainda ninguém pode ver a sua página.",
+    "todoLookOne": "{title}: página por personalizar",
+    "todoLook": "{count, plural, one {# página online por personalizar} other {# páginas online por personalizar}}",
+    "todoActionLook": "Personalizar"
   },
   "events": {
     "newEvent": "Novo evento",
     "title": "Título",
     "startsAt": "Início",
+    "timeToChoose": "Hora por escolher",
     "endsAt": "Fim",
     "timezone": "Fuso horário",
     "cover": "Imagem",
@@ -1129,6 +1136,7 @@
     "status": {
       "DRAFT": "Rascunho",
       "PUBLISHED": "À venda",
+      "ONLINE": "Online",
       "SALES_PAUSED": "Vendas em pausa",
       "CANCELLED": "Cancelado",
       "ENDED": "Terminado",
@@ -1184,6 +1192,7 @@
     "checkFix_ORGANIZATION_NAME_MISSING": "Indicar o nome",
     "checkFix_TIME_MISSING": "Escolher a hora",
     "checkFix_PLACE_MISSING": "Escolher o local",
+    "publishMissing": "A fazer antes de publicar:",
     "linksTitle": "Links para partilhar",
     "linkPage": "Página de venda",
     "linkShort": "Link curto",
@@ -1239,7 +1248,8 @@
     "advCancelDesc": "As encomendas pagas são reembolsadas e os compradores avisados.",
     "exportParticipantsShort": "Exportar os participantes",
     "endsAtEmpty": "Não indicada",
-    "countEvents": "{count, plural, one {# evento} other {# eventos}}"
+    "countEvents": "{count, plural, one {# evento} other {# eventos}}",
+    "customize": "Personalizar"
   },
   "tickets": {
     "addTicketType": "Adicionar uma tarifa",
@@ -2532,6 +2542,7 @@
     "identityHint": "O nome e a forma jurídica da sua organização.",
     "name": "Nome",
     "nameHint": "Aparece nas suas páginas e nos seus e-mails.",
+    "namePendingHint": "Ainda falta para publicar: é o nome que os seus compradores vão ver.",
     "legalName": "Denominação social",
     "legalNameHint": "Consta dos documentos emitidos em seu nome.",
     "type": "Tipo de organização",
@@ -3385,7 +3396,9 @@
     "alertsWaiting": "{count, plural, one {# pessoa espera} other {# pessoas esperam}} pela abertura das vendas.",
     "botTitle": "Proteção anti-robôs",
     "botHint": "Para vendas muito procuradas: antes de reservar, o navegador de cada comprador resolve um pequeno cálculo, invisível para uma pessoa e muito custoso para um robô que reserva em massa. Sem captcha nem serviço externo.",
-    "botSaved": "Guardado."
+    "botSaved": "Guardado.",
+    "statusDraft": "Ainda é um rascunho: ninguém pode ver a página.",
+    "schedule": "Agendar"
   },
   "presale": {
     "title": "Pré-venda privada",
@@ -3835,7 +3848,13 @@
     "day": "Dia",
     "bar": "{count, plural, one {# bilhete} other {# bilhetes}} a {date}",
     "barToday": "{count, plural, one {# bilhete} other {# bilhetes}} a {date} (hoje)",
-    "onsiteSale": "Venda no local"
+    "onsiteSale": "Venda no local",
+    "nextTitle": "Próximos passos",
+    "nextOnline": "A sua página está online",
+    "nextChangeDate": "Alterar a data",
+    "nextCustomize": "Personalizar a página: imagem, cores, logótipo",
+    "nextMollie": "Abrir a venda dos bilhetes pagos",
+    "nextShare": "Partilhar o link da página"
   },
   "sections": {
     "tab_brand": "A sua marca",

@@ -2059,5 +2059,9 @@
   "87c203d74e": "Eintritt frei",
   "d97a8b00a7": "Ihre Organisation, Name offen",
   "05dcd44147": "Vorschau der Seite: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, veranstaltet von ${org}.",
-  "213e363d45": "Die Anmeldung hat nicht geklappt. Versuchen Sie es erneut oder erhalten Sie einen Code per E-Mail."
+  "213e363d45": "Die Anmeldung hat nicht geklappt. Versuchen Sie es erneut oder erhalten Sie einen Code per E-Mail.",
+  "84d0412c39": "Passen Sie Ihre Seite an",
+  "fc4bb19a34": "Fügen Sie Ihr Bild, Ihre Farben und Ihr Logo hinzu, bevor Sie die Seite teilen.",
+  "f0f5300429": "Vorschau",
+  "6fd9aa3a4d": "Zu tun: Bild, Farben"
 }

@@ -110,3 +110,26 @@ export function awaitingPayments(
 ): boolean {
   return priceMinor > 0 && !paymentsReady;
 }
+
+/**
+ * RG-ONB-03 : la page est en ligne, mais rien ne s'y vend encore : tous les tarifs actifs, paliers compris, attendent le
+ * compte de paiement. L'événement est « En ligne », pas « En vente ».
+ */
+export function salesAwaitPayments(
+  ticketTypes: readonly {
+    status: string;
+    priceMinor: number;
+    priceTiers: readonly { priceMinor: number }[];
+  }[],
+  paymentsReady: boolean,
+): boolean {
+  const active = ticketTypes.filter((t) => t.status === "ACTIVE");
+  return (
+    active.length > 0 &&
+    active.every((t) =>
+      [t, ...t.priceTiers].every((p) =>
+        awaitingPayments(p.priceMinor, paymentsReady),
+      ),
+    )
+  );
+}

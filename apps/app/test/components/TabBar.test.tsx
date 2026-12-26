@@ -171,6 +171,46 @@ describe("barre d'onglets du téléphone", () => {
   });
 });
 
+describe("rangée au-dessus des onglets (RG-EVT-13)", () => {
+  it("collée à la barre, avant la navigation ; sa hauteur suit, pour ce qu'une page pose juste au-dessus", () => {
+    nav.path = "/o/club/events/e1";
+    let measure!: () => void;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(seen: () => void) {
+          measure = seen;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    const r = render(
+      <Fr>
+        <TabBar
+          label="Navigation de l’organisation"
+          tabs={tabs}
+          more={more}
+          above={<p>Aperçu et Publier</p>}
+        />
+      </Fr>,
+    );
+    const above = screen.getByText("Aperçu et Publier");
+    expect(above.nextElementSibling).toBe(screen.getByRole("navigation"));
+    const height = () =>
+      document.documentElement.style.getPropertyValue("--onglets");
+    Object.defineProperty(above.parentElement!, "offsetHeight", {
+      value: 141,
+    });
+    measure();
+    expect(height()).toBe("141px");
+    r.unmount();
+    expect([height(), disconnect.mock.calls.length]).toEqual(["", 1]);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("feuille « Plus » : tuiles et poignée", () => {
   it("tirée lentement : elle suit le doigt, revient sous le seuil, se ferme au-delà ; un geste rapide la ferme aussi", async () => {
     nav.path = "/o/club";

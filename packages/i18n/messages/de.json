@@ -508,7 +508,8 @@
     "textLength": "Text zu lang oder zu kurz.",
     "datetime": "Ungültiges Datum oder ungültige Uhrzeit.",
     "number": "Ungültige Zahl.",
-    "MOLLIE_PHONE_INVALID": "Unlesbare Nummer: Geben Sie sie mit der Ländervorwahl ein, zum Beispiel +32 470 12 34 56."
+    "MOLLIE_PHONE_INVALID": "Unlesbare Nummer: Geben Sie sie mit der Ländervorwahl ein, zum Beispiel +32 470 12 34 56.",
+    "eventTitle": "Geben Sie Ihrer Veranstaltung einen Titel mit 2 bis 120 Zeichen."
   },
   "orders": {
     "confirmationTitle": "Reserviert!",
@@ -1086,7 +1087,7 @@
     "daysAgo": "{count, plural, =1 {gestern} other {vor # Tagen}}",
     "beforeDoors": "bis zum Einlass",
     "todoCoverOne": "{title} hat kein Bild",
-    "todoDraft": "{title}, Entwurf seit {count, plural, one {# Tag} other {# Tagen}}",
+    "todoDraft": "{title} ist noch ein Entwurf",
     "mollieMissingTitle": "Verbinden Sie Ihr Mollie-Konto, um kostenpflichtige Tickets zu verkaufen.",
     "mollieMissingCta": "Mollie verbinden",
     "molliePendingTitle": "Schließen Sie die Einrichtung von Mollie ab.",
@@ -1104,12 +1105,18 @@
     "nextOn": "{date}, {time}",
     "ticketsChart": "Verkaufte Tickets pro Tag, 30 Tage",
     "ticketsChartLabel": "Verkaufte Tickets pro Tag über 30 Tage; heute {count}",
-    "colSummary": "Bilanz"
+    "colSummary": "Bilanz",
+    "draftLabel": "Noch nicht online",
+    "draftText": "Die Seite ist noch für niemanden sichtbar.",
+    "todoLookOne": "{title}: Seite noch nicht angepasst",
+    "todoLook": "{count, plural, one {# Seite online, noch nicht angepasst} other {# Seiten online, noch nicht angepasst}}",
+    "todoActionLook": "Anpassen"
   },
   "events": {
     "newEvent": "Neue Veranstaltung",
     "title": "Titel",
     "startsAt": "Beginn",
+    "timeToChoose": "Uhrzeit noch offen",
     "endsAt": "Ende",
     "timezone": "Zeitzone",
     "cover": "Bild",
@@ -1129,6 +1136,7 @@
     "status": {
       "DRAFT": "Entwurf",
       "PUBLISHED": "Im Verkauf",
+      "ONLINE": "Online",
       "SALES_PAUSED": "Verkauf pausiert",
       "CANCELLED": "Abgesagt",
       "ENDED": "Beendet",
@@ -1184,6 +1192,7 @@
     "checkFix_ORGANIZATION_NAME_MISSING": "Namen angeben",
     "checkFix_TIME_MISSING": "Uhrzeit wählen",
     "checkFix_PLACE_MISSING": "Ort wählen",
+    "publishMissing": "Vor dem Veröffentlichen zu erledigen:",
     "linksTitle": "Links zum Teilen",
     "linkPage": "Verkaufsseite",
     "linkShort": "Kurzlink",
@@ -1239,7 +1248,8 @@
     "advCancelDesc": "Bezahlte Bestellungen werden erstattet, Käufer benachrichtigt.",
     "exportParticipantsShort": "Teilnehmende exportieren",
     "endsAtEmpty": "Nicht angegeben",
-    "countEvents": "{count, plural, one {# Veranstaltung} other {# Veranstaltungen}}"
+    "countEvents": "{count, plural, one {# Veranstaltung} other {# Veranstaltungen}}",
+    "customize": "Anpassen"
   },
   "tickets": {
     "addTicketType": "Tarif hinzufügen",
@@ -2532,6 +2542,7 @@
     "identityHint": "Name und Rechtsform Ihrer Organisation.",
     "name": "Name",
     "nameHint": "Wird auf Ihren Seiten und in Ihren E-Mails angezeigt.",
+    "namePendingHint": "Für die Veröffentlichung noch nötig: Diesen Namen sehen Ihre Käufer.",
     "legalName": "Firmenname",
     "legalNameHint": "Steht auf den Dokumenten, die auf Ihren Namen ausgestellt werden.",
     "type": "Art der Organisation",
@@ -3385,7 +3396,9 @@
     "alertsWaiting": "{count, plural, one {# Person wartet} other {# Personen warten}} auf den Verkaufsstart.",
     "botTitle": "Schutz vor Bots",
     "botHint": "Für sehr gefragte Verkäufe: Vor der Reservierung löst der Browser jedes Käufers eine kleine Rechenaufgabe, unsichtbar für Menschen und sehr aufwendig für einen Bot, der massenhaft reserviert. Ohne Captcha und ohne Drittanbieter.",
-    "botSaved": "Gespeichert."
+    "botSaved": "Gespeichert.",
+    "statusDraft": "Noch ein Entwurf: Niemand kann die Seite sehen.",
+    "schedule": "Planen"
   },
   "presale": {
     "title": "Privater Vorverkauf",
@@ -3835,7 +3848,13 @@
     "day": "Tag",
     "bar": "{count, plural, one {# Ticket} other {# Tickets}} am {date}",
     "barToday": "{count, plural, one {# Ticket} other {# Tickets}} am {date} (heute)",
-    "onsiteSale": "Verkauf vor Ort"
+    "onsiteSale": "Verkauf vor Ort",
+    "nextTitle": "Nächste Schritte",
+    "nextOnline": "Ihre Seite ist online",
+    "nextChangeDate": "Datum ändern",
+    "nextCustomize": "Die Seite anpassen: Bild, Farben, Logo",
+    "nextMollie": "Den Verkauf kostenpflichtiger Tickets starten",
+    "nextShare": "Den Link zur Seite teilen"
   },
   "sections": {
     "tab_brand": "Ihre Marke",

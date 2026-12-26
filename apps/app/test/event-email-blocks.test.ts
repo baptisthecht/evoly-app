@@ -138,6 +138,27 @@ describe("blocs des e-mails de billets et de rappel", () => {
     expect(p.warnings).toEqual([]);
   });
 
+  it("aperçu d'un brouillon dont l'heure reste à choisir : la date seule, jamais 00:00 (RG-ONB-06)", async () => {
+    const s = await setup();
+    await db.event.update({
+      where: { id: s.event.id },
+      data: {
+        startsAt: new Date("2027-01-07T23:00:00Z"),
+        startTimePending: true,
+      },
+    });
+    for (const kind of ["ticket", "reminder"] as const) {
+      const { html } = await previewEventEmailBlock(
+        s.ctx,
+        s.event.id,
+        kind,
+        para("À bientôt"),
+      );
+      expect(html, kind).toContain("8 janvier 2027");
+      expect(html, kind).not.toContain("00:00");
+    }
+  });
+
   it("aperçu dans l'e-mail de rappel : prénom par défaut « Léa » si le nom est vide ; les risques d'un bloc HTML sont listés", async () => {
     const s = await setup("   ");
     const p = await previewEventEmailBlock(

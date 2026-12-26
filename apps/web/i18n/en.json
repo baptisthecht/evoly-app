@@ -2059,5 +2059,9 @@
   "87c203d74e": "free entry",
   "d97a8b00a7": "your organisation, name to be set",
   "05dcd44147": "Page preview: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organised by ${org}.",
-  "213e363d45": "Sign-in did not go through. Try again, or get a code by email."
+  "213e363d45": "Sign-in did not go through. Try again, or get a code by email.",
+  "84d0412c39": "Customise your page",
+  "fc4bb19a34": "Add your image, your colours and your logo before sharing it.",
+  "f0f5300429": "Preview",
+  "6fd9aa3a4d": "To do: image, colours"
 }

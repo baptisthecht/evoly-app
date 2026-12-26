@@ -55,9 +55,12 @@ ce n'est pas fini.
 
 - **Boutons** (`Button`, `ButtonLink`) : 50, 42 ou 34 px de haut, coins en super-ellipse ; principal à l'encre,
   secondaire gris, discret sans fond. Un bouton qui envoie un formulaire ou ouvre une confirmation reste inactif
-  jusqu'au chargement de React (`useHydrated()`).
+  jusqu'au chargement de React (`useHydrated()`) ; ensuite, jamais éteint sans raison : refusé, il dit tout ce qui manque
+  d'un coup, chaque détail avec son lien (`PublishRefused`), et le message d'un formulaire revient à l'écran (`showRefused`).
+  Au téléphone, « Enregistrer » se colle au-dessus des onglets tant qu'une modification attend.
 - **Champs** (`Field`, `Input`, `Select`, `TEXTAREA_CLASS`) : 42 px dans l'espace organisateur, libellé en 15 px,
-  graisse 500, 8 px au-dessus, aide en 14 px gris dessous ; dates avec `DateTimeField` (« 21 nov. 2026, 20:00 ») ;
+  graisse 500, 8 px au-dessus, aide en 14 px gris dessous ; dates avec `DateTimeField` (« 21 nov. 2026, 20:00 »), sans
+  heure tant qu'elle reste à choisir (`dateOnly`, `formatEventWhen`) ;
   recherche et filtres d'une barre d'outils en 42 px. Choix exclusifs : choix segmenté (`segClass`) ou choix en cartes
   (`choiceCardClass`) ; oui ou non : interrupteur (`SwitchRow`).
 - **Tableaux** : le composant unique `DataTable` : en-têtes de 40 px en 14 px gris, graisse 500 ; lignes de 56 px ;
@@ -77,7 +80,10 @@ ce n'est pas fini.
 - **Téléphone** : la barre d'onglets en bas (Accueil, Événements, Commandes, Finances, Plus), la même dans un
   événement ; un libellé long (l'allemand) élargit sa colonne au lieu de chevaucher son voisin, et sous 16 rem (texte
   très agrandi) la barre n'a plus que ses icônes ; « Plus » ouvre une feuille en lignes par groupe ; le titre de page
-  en 28 px.
+  en 28 px. Un brouillon garde « Aperçu » et « Publier » dans une rangée collée au-dessus d'elle (`TabBarRow`, RG-EVT-13), à
+  12 px des onglets, qui s'efface quand la page a sa propre barre d'action (`data-page-bar`).
+- **Liste à cocher** (`CheckList`) : ce qu'il reste à faire, une ligne par étape, son lien à droite ; « Avant de publier » et
+  « Prochaines étapes ».
 
 ## Icônes et mouvement
 

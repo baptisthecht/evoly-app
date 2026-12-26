@@ -564,5 +564,7 @@ describe("champ de date et heure", () => {
     expect(formatLocal("2026-12-31T23:59", "en")).toBe(
       "Dec 31, 2026, 11:59 PM",
     );
+    // son heure encore à choisir : la date seule
+    expect(formatLocal("2027-01-08T00:00", "fr", true)).toBe("8 janv. 2027");
   });
 });

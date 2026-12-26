@@ -43,6 +43,7 @@ export function TicketTypesTable({
   tiersEnabled,
   tiersLocked,
   manage,
+  draft = false,
 }: {
   rows: TicketTypeRow[];
   orgSlug: string;
@@ -52,8 +53,11 @@ export function TicketTypesTable({
   tiersEnabled: boolean;
   tiersLocked: boolean;
   manage: boolean;
+  /** L'événement est encore un brouillon : rien n'est en vente. */
+  draft?: boolean;
 }) {
   const t = useTranslations("tickets");
+  const td = useTranslations("dashboard");
   const locale = useLocale() as Locale;
   const [editing, setEditing] = useState<string | null>(null);
   const current = rows.find((r) => r.id === editing) ?? null;
@@ -65,15 +69,17 @@ export function TicketTypesTable({
     // maquette : un tarif complet (vendu jusqu'au bout ou marqué complet) est « Épuisé », avec la pastille pleine
     r.status === "SOLD_OUT" || (r.status === "ACTIVE" && full(r))
       ? { label: t("tableSoldOut"), tone: "success", soldOut: true }
-      : {
-          label: t(`status_${r.status}`),
-          tone:
-            r.status === "ACTIVE"
-              ? "success"
-              : r.status === "PAUSED"
-                ? "warning"
-                : "neutral",
-        };
+      : draft && r.status === "ACTIVE"
+        ? { label: td("notOnSale"), tone: "neutral" }
+        : {
+            label: t(`status_${r.status}`),
+            tone:
+              r.status === "ACTIVE"
+                ? "success"
+                : r.status === "PAUSED"
+                  ? "warning"
+                  : "neutral",
+          };
   const window = (r: TicketTypeRow) => {
     const a = r.salesStartLocal;
     const b = r.salesEndLocal;

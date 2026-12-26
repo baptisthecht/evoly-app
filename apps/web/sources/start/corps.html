@@ -222,7 +222,7 @@
 </section>
         <div class="stack" style="--gap: var(--s-6)" data-apres-reste>
           <section class="inset pf-next" aria-labelledby="pf-pub-t" data-pub>
-            <div class="stack" style="--gap: var(--s-4)" data-hors-ligne><h2 class="h-block" id="pf-pub-t" tabindex="-1">Tout est prêt pour publier</h2><p class="muted" data-billet="gratuit">Vos billets sont gratuits : pas besoin de Mollie. Les réservations s’ouvrent dès la publication.</p><p class="muted" data-billet="payant">La page s’affiche tout de suite et se partage. Ses billets sont « bientôt en vente » jusqu’à ce que vous reliiez Mollie, juste après.</p><div><button class="btn btn-primary" type="button" data-publier>Publier</button></div><p class="field-err" data-publier-k role="alert" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p></div>
+            <div class="stack" style="--gap: var(--s-4)" data-hors-ligne><h2 class="h-block" id="pf-pub-t" tabindex="-1">Tout est prêt pour publier</h2><p class="muted" data-billet="gratuit">Vos billets sont gratuits : pas besoin de Mollie. Les réservations s’ouvrent dès la publication.</p><p class="muted" data-billet="payant">La page s’affiche tout de suite et se partage. Ses billets sont « bientôt en vente » jusqu’à ce que vous reliiez Mollie, juste après.</p><div class="pf-ordi"><button class="btn btn-primary" type="button" data-publier>Publier</button></div><p class="field-err" data-publier-k role="alert" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p></div>
             <div class="stack" style="--gap: var(--s-5)" data-en-ligne hidden>
               <h2 class="h-block" id="pf-ligne-t" tabindex="-1"><span data-o="nom">Bal des Lumières</span> est en ligne</h2>
               <div class="pf-vente" data-billet="payant">
@@ -236,6 +236,11 @@
                   <p class="t-k" data-rappel-ok tabindex="-1" hidden>Rappel prévu demain à 18 h : un seul <span class="pf-nw">e-mail</span>, à <b class="ph-no-capture" data-rappel-mail></b>. <button class="link pf-link" type="button" data-rappel-x>Annuler le rappel</button></p>
                   <p class="t-k" data-rappel-annule role="status"></p>
                 </div>
+              </div>
+              <div class="stack pf-perso" style="--gap: var(--s-3)">
+                <p class="pf-label">Personnalisez votre page</p>
+                <p class="muted">Ajoutez votre image, vos couleurs et votre logo avant de la partager.</p>
+                <div><a class="btn btn-primary" href="#" data-lien="apparence" data-perso>Personnaliser</a></div>
               </div>
               <div class="stack pf-partager" style="--gap: var(--s-3)">
                 <p class="pf-label" data-partage-t>Partagez la page</p>
@@ -258,14 +263,15 @@
           <h2 class="h-block" id="pf-chk-t" tabindex="-1">Votre billetterie</h2>
           <ul class="pf-check">
             <li data-billets><span data-billets-ok><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg></span><span class="pf-dot" data-billets-dot hidden></span><span><b>Billets</b><small>Entrée · <span data-o="prix"></span>, places illimitées</small></span><a class="btn btn-ghost btn-sm" href="#" data-lien="billets">Modifier</a></li>
-            <li><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><span><b>Page de l’événement</b><small data-o="url"></small></span><a class="btn btn-ghost btn-sm" href="#" data-lien="apparence">Personnaliser</a></li>
+            <li><span class="pf-dot"></span><span><b>Page de l’événement</b><small>À faire : image, couleurs</small></span><a class="btn btn-ghost btn-sm" href="#" data-lien="apparence">Personnaliser</a></li>
             <li data-billet="payant"><span class="pf-dot"></span><span><b>Encaissement</b><small data-encaissement>À faire : relier Mollie</small></span><span></span></li>
             <li data-billet="gratuit" hidden><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><span><b>Encaissement</b><small>Inutile pour des billets gratuits</small></span><span></span></li>
           </ul>
         </section>
       </div>
     </main>
-    <nav class="pf-tabs" aria-label="Espace organisateur"><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg><span>Accueil</span></a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg><span>Événements</span></a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg><span>Commandes</span></a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg><span>Finances</span></a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-more" /></svg><span>Plus</span></a></nav>
+    <div class="pf-bas"><div class="pf-barre" data-hors-ligne><p class="field-err" data-publier-k role="alert" hidden><svg class="ic ic-sm" aria-hidden="true"><use href="#i-warn" /></svg><span></span></p><a class="btn btn-secondary btn-md" href="#" data-lien="page">Aperçu</a><button class="btn btn-primary btn-md" type="button" data-publier>Publier</button></div>
+    <nav class="pf-tabs" aria-label="Espace organisateur"><a href="#" data-lien="accueil"><svg class="ic" aria-hidden="true"><use href="#i-home" /></svg><span>Accueil</span></a><a href="#" data-lien="evenements" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal" /></svg><span>Événements</span></a><a href="#" data-lien="commandes"><svg class="ic" aria-hidden="true"><use href="#i-order" /></svg><span>Commandes</span></a><a href="#" data-lien="finances"><svg class="ic" aria-hidden="true"><use href="#i-card" /></svg><span>Finances</span></a><a href="#" data-lien="parametres"><svg class="ic" aria-hidden="true"><use href="#i-more" /></svg><span>Plus</span></a></nav></div>
   </div>
   <div class="pf-toast" data-premier-toast role="status" hidden><svg class="state-ic" aria-hidden="true" style="--state-c: var(--positive)"><use href="#s-ok" /></svg><p><b data-premier-t>Premier billet vendu</b><span class="t-k ph-no-capture" data-premier-k></span></p><button class="btn btn-ghost btn-sm btn-icon" type="button" data-premier-x aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button></div>
 </div>

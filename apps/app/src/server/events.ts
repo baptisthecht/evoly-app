@@ -27,6 +27,7 @@ import {
   productAnalyticsEnabled,
 } from "./productAnalytics";
 import type { OrgContext } from "./context";
+import { savePublication, type PublicationInput } from "./publication";
 
 export type LocationType = "PHYSICAL" | "ONLINE" | "HYBRID";
 
@@ -45,7 +46,7 @@ export interface EventEssentials {
   onlineUrl?: string | null;
   /** l'événement a lieu dans la salle du lieu partenaire qui a parrainé l'organisation (section 9.32) */
   atVenue?: boolean;
-  /** RG-ONB-06 : création rapide, heure laissée à plus tard (00:00 en attendant) */
+  /** RG-ONB-06 : heure laissée à plus tard à la création rapide (00:00 en attendant), ou page des réglages qui le montre encore */
   startTimePending?: boolean;
   /** RG-ONB-06 : création rapide, lieu laissé à plus tard (aucun lieu en attendant) */
   placePending?: boolean;
@@ -71,7 +72,50 @@ export interface EventSettingsInput extends EventEssentials {
   resaleWaitlistFirst?: boolean;
   resaleWaitlistMinutes?: number;
   showResaleSection: boolean;
+  /** Partie des réglages que la page montre et enregistre (Général, Lieu, Vente) ; absente : tout. */
+  section?: SettingsSection;
 }
+
+/** Les champs de chaque partie des réglages d'un événement. */
+const SECTION_FIELDS = {
+  general: [
+    "title",
+    "summary",
+    "startsAtLocal",
+    "startTimePending",
+    "endsAtLocal",
+    "timezone",
+    "capacity",
+    "visibility",
+    "accessCode",
+  ],
+  venue: [
+    "locationType",
+    "locationName",
+    "addressLine1",
+    "postalCode",
+    "city",
+    "country",
+    "onlineUrl",
+    "atVenue",
+  ],
+  sales: [
+    "salesStartLocal",
+    "salesEndLocal",
+    "maxTicketsPerOrder",
+    "maxTicketsPerBuyer",
+    "presaleMaxTicketsPerBuyer",
+    "refundPolicy",
+    "refundDeadlineLocal",
+    "refundFeeMode",
+    "resaleEnabled",
+    "resaleCutoffMinutes",
+    "resaleWaitlistFirst",
+    "resaleWaitlistMinutes",
+    "showResaleSection",
+  ],
+} as const satisfies Record<string, readonly string[]>;
+export type SettingsSection = keyof typeof SECTION_FIELDS;
 
 const LOCKED: readonly string[] = ["CANCELLED", "ENDED", "ARCHIVED"];
 
@@ -308,14 +352,83 @@ function assertEditable(event: { status: string }) {
   if (LOCKED.includes(event.status)) throw new CoreError("EVENT_LOCKED");
 }
 
+type StoredEvent = Awaited<ReturnType<typeof findEvent>>;
+
+/** Les réglages enregistrés, dans la forme où la page les envoie. */
+function storedSettings(
+  e: StoredEvent,
+): Required<
+  Omit<
+    EventSettingsInput,
+    "version" | "section" | "accessCode" | "startTimePending" | "placePending"
+  >
+> {
+  const local = (d: Date | null) => (d ? utcToZonedLocal(d, e.timezone) : null);
+  return {
+    title: e.title,
+    summary: e.summary,
+    startsAtLocal: utcToZonedLocal(e.startsAt, e.timezone),
+    endsAtLocal: local(e.endsAt),
+    timezone: e.timezone,
+    locationType: e.locationType,
+    locationName: e.locationName,
+    addressLine1: e.addressLine1,
+    postalCode: e.postalCode,
+    city: e.city,
+    country: e.country,
+    onlineUrl: e.onlineUrl,
+    atVenue: !!e.venuePartnerId,
+    capacity: e.capacity,
+    maxTicketsPerOrder: e.maxTicketsPerOrder,
+    maxTicketsPerBuyer: e.maxTicketsPerBuyer,
+    presaleMaxTicketsPerBuyer: e.presaleMaxTicketsPerBuyer,
+    visibility: e.visibility,
+    refundPolicy: e.refundPolicy,
+    refundDeadlineLocal: local(e.refundDeadlineAt),
+    refundFeeMode: e.refundFeeMode,
+    salesStartLocal: local(e.salesStartAt),
+    salesEndLocal: local(e.salesEndAt),
+    resaleEnabled: e.resaleEnabled,
+    resaleCutoffMinutes: e.resaleCutoffMinutes,
+    resaleWaitlistFirst: e.resaleWaitlistFirst,
+    resaleWaitlistMinutes: e.resaleWaitlistMinutes,
+    showResaleSection: e.showResaleSection,
+  };
+}
+
+/**
+ * RG-EVT-01 : la page n'enregistre que la partie qu'elle montre, le reste garde ce qui est enregistré. Ses champs masqués
+ * datent de son ouverture : l'heure donnée dans « Général » juste avant d'ouvrir « Lieu » repassait à 00:00 au premier
+ * lieu tapé. De même, une page restée sur « Heure à choisir » ne remplace pas l'heure donnée ailleurs entre-temps.
+ */
+function ownPart(
+  event: StoredEvent,
+  sent: EventSettingsInput,
+): EventSettingsInput {
+  const stored: EventSettingsInput = storedSettings(event);
+  const input = { ...sent };
+  if (sent.section)
+    for (const [part, fields] of Object.entries(SECTION_FIELDS))
+      if (part !== sent.section)
+        Object.assign(
+          input,
+          Object.fromEntries(fields.map((f) => [f, stored[f]])),
+        );
+  if (input.startTimePending && !event.startTimePending)
+    input.startsAtLocal =
+      input.startsAtLocal.slice(0, 10) + stored.startsAtLocal.slice(10);
+  return input;
+}
+
 /** Réglages d'un événement (autosauvegarde, RG-EVT-01). Changement de date ou de lieu après publication : RG-EVT-05. */
 export async function updateEventSettings(
   ctx: OrgContext,
   eventId: string,
-  input: EventSettingsInput,
+  sent: EventSettingsInput,
 ) {
   const event = await findEvent(ctx, eventId);
   assertEditable(event);
+  const input = ownPart(event, sent);
   const { startsAt, endsAt } = resolveDates(input);
   const partner = await partnerVenueFor(ctx.organization.id); // section 9.32
   const venue =
@@ -427,7 +540,7 @@ export async function updateEventSettings(
       },
     });
   }
-  return Object.assign(updated, { concurrent });
+  return Object.assign(updated, { concurrent, before: event.updatedAt });
 }
 
 // RG-EVT-02 ; Mollie n'est pas demandé (RG-ONB-03) : ses tarifs payants restent « bientôt en vente » jusque-là ;
@@ -466,11 +579,19 @@ export async function eventPublicationBlockers(
   return blockersFor(ctx, await findEvent(ctx, eventId));
 }
 
+/** Refus de publier : le premier manque en code, tous dans `details` pour les dire d'un coup (RG-EVT-02, RG-EVT-13). */
+async function assertPublishable(
+  ...of: Parameters<typeof blockersFor>
+): Promise<void> {
+  const missing = await blockersFor(...of);
+  if (missing.length > 0)
+    throw new CoreError(`PUBLISH_${missing[0]}`, undefined, missing);
+}
+
 export async function publishEvent(ctx: OrgContext, eventId: string) {
   const event = await findEvent(ctx, eventId);
   assertTransition(EVENT_TRANSITIONS, event.status, "PUBLISHED", "événement");
-  const blockers = await blockersFor(ctx, event);
-  if (blockers.length > 0) throw new CoreError(`PUBLISH_${blockers[0]}`);
+  await assertPublishable(ctx, event);
   await db.event.update({
     where: { id: event.id },
     data: { status: "PUBLISHED", publishedAt: event.publishedAt ?? new Date() },
@@ -499,6 +620,25 @@ export async function publishEvent(ctx: OrgContext, eventId: string) {
     targetType: "Event",
     targetId: event.id,
   });
+}
+
+/**
+ * RG-EVT-14 : la page Publication publie. Sur un brouillon, « Publier » (maintenant) et « Programmer » (à une date)
+ * enregistrent leurs réglages et publient l'événement ; s'il manque un détail (RG-EVT-02), rien n'est enregistré. Une
+ * date posée sur un brouillon ne le rendait jamais public. Sur un événement déjà publié, les réglages seuls. Rend vrai
+ * si l'événement vient d'être publié ou programmé.
+ */
+export async function publishOrSave(
+  ctx: OrgContext,
+  eventId: string,
+  input: PublicationInput,
+): Promise<boolean> {
+  const event = await findEvent(ctx, eventId);
+  const draft = event.status === "DRAFT";
+  if (draft) await assertPublishable(ctx, event);
+  await savePublication(ctx, eventId, input);
+  if (draft) await publishEvent(ctx, eventId);
+  return draft;
 }
 
 export async function pauseSales(ctx: OrgContext, eventId: string) {
@@ -683,12 +823,19 @@ export async function listEvents(organizationId: string) {
       locationName: true,
       currency: true,
       salesStartAt: true,
+      publishAt: true,
       salesEndAt: true,
       publishedAt: true,
       createdAt: true,
       subdomain: true,
       ticketTypes: {
-        select: { quantitySold: true, quantity: true, priceMinor: true },
+        select: {
+          quantitySold: true,
+          quantity: true,
+          status: true,
+          priceMinor: true,
+          priceTiers: { select: { priceMinor: true } },
+        },
       },
       // refonte A3 : le bilan d'un événement passé compte les entrées
       _count: {

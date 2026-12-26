@@ -11,6 +11,7 @@ import {
   duplicateEvent,
   pauseSales,
   publishEvent,
+  publishOrSave,
   updateEventSettings,
 } from "@/server/events";
 import { createPromo, deletePromo, setPromoActive } from "@/server/promos";
@@ -47,11 +48,7 @@ import {
   previewEventEmailBlock,
   saveEventEmailBlock,
 } from "@/server/eventEmailBlocks";
-import {
-  createPreviewToken,
-  revokePreviewToken,
-  savePublication,
-} from "@/server/publication";
+import { createPreviewToken, revokePreviewToken } from "@/server/publication";
 import {
   generatePresaleCodes,
   savePresaleStart,
@@ -149,7 +146,7 @@ const price = z
   .max(12);
 
 const essentials = {
-  title: text(120).min(2, { message: "validation.textLength" }),
+  title: text(120).min(2, { message: "validation.eventTitle" }),
   summary: optionalText(280),
   startsAtLocal: localDate,
   endsAtLocal: optionalLocalDate,
@@ -213,6 +210,8 @@ const settingsSchema = z.object({
   resaleWaitlistFirst: checkbox,
   resaleWaitlistMinutes: int(5, 10_080),
   showResaleSection: checkbox,
+  section: z.enum(["general", "venue", "sales"]).optional(),
+  startTimePending: checkbox, // la page montre encore « Heure à choisir » (RG-ONB-06)
 });
 
 const ticketSchema = z.object({
@@ -278,7 +277,13 @@ export async function saveEventSettingsAction(
   _: ActionState,
   form: FormData,
 ): Promise<
-  ActionState<{ savedAt: string; version: string; concurrent: boolean }>
+  ActionState<{
+    savedAt: string;
+    version: string;
+    /** La version que cet enregistrement a remplacée. */
+    before: string;
+    concurrent: boolean;
+  }>
 > {
   const result = await runOrgAction(
     orgSlug,
@@ -289,6 +294,7 @@ export async function saveEventSettingsAction(
       return {
         savedAt: new Date().toISOString(),
         version: updated.updatedAt.toISOString(),
+        before: updated.before.toISOString(),
         concurrent: updated.concurrent,
       };
     },
@@ -330,6 +336,8 @@ export async function eventCommandAction(
     redirect(eventPath(orgSlug, String(result.data)));
   if (command === "delete") redirect(`/o/${orgSlug}/events`);
   revalidatePath(eventPath(orgSlug, eventId), "layout");
+  // publié depuis n'importe quelle page (RG-EVT-13) : la vue d'ensemble, où sont ses prochaines étapes (RG-EVT-15)
+  if (command === "publish") redirect(eventPath(orgSlug, eventId));
   return result;
 }
 
@@ -1174,7 +1182,10 @@ const publicationSchema = z.object({
   teaserText: z.string().max(160).nullable(),
 });
 
-/** Publication programmée (RG-PRG-01) : réservée aux membres qui peuvent publier. */
+/**
+ * Page Publication (RG-PRG-01, RG-EVT-14) : réservée aux membres qui peuvent publier. Un brouillon publié ou programmé
+ * mène à sa vue d'ensemble, où sont ses prochaines étapes (RG-EVT-15).
+ */
 export async function savePublicationAction(
   orgSlug: string,
   eventId: string,
@@ -1185,10 +1196,11 @@ export async function savePublicationAction(
     input,
     { schema: publicationSchema, permission: "EVENTS_PUBLISH" },
     async (d, ctx) => {
-      await savePublication(ctx, eventId, d);
+      return publishOrSave(ctx, eventId, d);
     },
   );
-  if (r?.ok) revalidatePath(`/o/${orgSlug}/events/${eventId}/settings`);
+  if (r?.ok) revalidatePath(eventPath(orgSlug, eventId), "layout");
+  if (r?.ok && r.data) redirect(eventPath(orgSlug, eventId));
   return r;
 }
 

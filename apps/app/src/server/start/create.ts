@@ -149,16 +149,96 @@ async function remaining(ctx: OrgContext, eventId: string) {
   return eventPublicationBlockers(ctx, eventId);
 }
 
+/** Ce que la création rend à la page : l'organisation, l'événement et les détails encore à donner. */
+async function creationResult(
+  ctx: OrgContext,
+  event: { id: string; title: string },
+  nouvelle: boolean,
+) {
+  const o = ctx.organization;
+  return {
+    organisation: { id: o.id, slug: o.slug, nom: o.name, nouvelle },
+    evenement: {
+      id: event.id,
+      titre: event.title,
+      adresse: await pageAddress(event.id),
+    },
+    restants: await remaining(ctx, event.id),
+  };
+}
+
+/** Le temps pendant lequel une création répétée rend celle qui existe déjà (RG-ONB-08). */
+const REPEAT_MS = 15 * 60_000;
+
+/**
+ * Le même brouillon, créé par ce compte il y a moins d'un quart d'heure et resté tel quel ; sans organisation choisie,
+ * dans une organisation dont le nom reste à confirmer (celle née avec lui).
+ */
+async function sameDraft(user: StartUser, input: StartCreation) {
+  const drafts = await db.event.findMany({
+    where: {
+      createdById: user.id,
+      deletedAt: null,
+      status: "DRAFT",
+      title: input.titre.trim(),
+      createdAt: { gt: new Date(Date.now() - REPEAT_MS) },
+      startTimePending: input.heure === null,
+      placePending: input.lieu === null,
+      locationName: input.lieu?.name.trim() ?? null,
+      organization: input.organisationId
+        ? { id: input.organisationId }
+        : { namePending: true },
+    },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      title: true,
+      startsAt: true,
+      timezone: true,
+      currency: true,
+      organization: { select: { slug: true } },
+      ticketTypes: { select: { priceMinor: true } },
+    },
+  });
+  const start = `${input.date}T${input.heure ?? "00:00"}`;
+  return drafts.find(
+    (e) =>
+      utcToZonedLocal(e.startsAt, e.timezone) === start &&
+      (input.prixCentimes === null
+        ? e.ticketTypes.length === 0
+        : e.ticketTypes.length === 1 &&
+          e.ticketTypes[0]!.priceMinor ===
+            parsePrice(price(input.prixCentimes), e.currency)),
+  );
+}
+
+/** Les créations en cours, par compte et par saisie : deux envois simultanés n'en font qu'une (RG-ONB-08). */
+const creating = new Map<string, ReturnType<typeof create>>();
+
 /**
  * Création depuis le parcours (US-ONB-03, RG-ONB-06) : l'organisation, sauf si le compte en choisit une des siennes, et
  * l'événement en brouillon. Le nom de la nouvelle organisation reste à confirmer : le nom du compte Google ou Apple est
  * seulement proposé ensuite, jamais pris d'office (il s'afficherait en public).
+ *
+ * RG-ONB-08 : le même envoi répété (double appui, retour de Google ou d'Apple, réseau lent) ne crée ni deuxième
+ * organisation ni deuxième événement.
  */
-export async function createFromStart(
+export function createFromStart(
   user: StartUser,
   input: StartCreation,
   locale: string,
 ) {
+  const key = JSON.stringify([user.id, input]);
+  const running = creating.get(key);
+  if (running) return running;
+  const creation = create(user, input, locale).finally(() =>
+    creating.delete(key),
+  );
+  creating.set(key, creation);
+  return creation;
+}
+
+async function create(user: StartUser, input: StartCreation, locale: string) {
   if (!validDay(input.date)) throw new CoreError("INVALID_DATE");
   const title = input.titre.trim();
   let ctx: OrgContext;
@@ -169,7 +249,16 @@ export async function createFromStart(
     );
     if (!mine) throw new CoreError("FORBIDDEN");
     ctx = await contextFor(user, mine.slug, "EVENTS_CREATE");
+    const same = await sameDraft(user, input);
+    if (same) return creationResult(ctx, same, false);
   } else {
+    const same = await sameDraft(user, input);
+    if (same)
+      return creationResult(
+        await contextFor(user, same.organization.slug, "EVENTS_CREATE"),
+        same,
+        true,
+      );
     const country =
       findCountry((input.lieu?.country ?? "").toUpperCase()) ??
       findCountry("BE")!;
@@ -231,20 +320,7 @@ export async function createFromStart(
       data: { latitude: input.lieu.lat, longitude: input.lieu.lon },
     });
   await reserveAddress(event.id, title, Number(input.date.slice(0, 4)));
-  return {
-    organisation: {
-      id: o.id,
-      slug: o.slug,
-      nom: o.name,
-      nouvelle: created,
-    },
-    evenement: {
-      id: event.id,
-      titre: event.title,
-      adresse: await pageAddress(event.id),
-    },
-    restants: await remaining(ctx, event.id),
-  };
+  return creationResult(ctx, event, created);
 }
 
 /** Un événement du parcours, encore en brouillon, et le contexte de son organisation. */

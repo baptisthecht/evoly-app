@@ -35,8 +35,9 @@ describe("boîte d'envoi locale (développement, tests, parcours complets)", () 
 
   it("parcours complets : un fichier d'e-mail encore vide (en cours d'écriture) est ignoré, pas une erreur", async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "evoly-boite-"));
+    const now = Date.now(); // les noms commencent par l'heure d'envoi : seuls les e-mails récents sont lus
     writeFileSync(
-      path.join(dir, "1-a.json"),
+      path.join(dir, `${now}-a.json`),
       JSON.stringify({
         to: "lea@exemple.be",
         template: "order.lookup",
@@ -44,7 +45,7 @@ describe("boîte d'envoi locale (développement, tests, parcours complets)", () 
         text: "Bonjour",
       }),
     );
-    writeFileSync(path.join(dir, "2-b.json"), ""); // plus récent, lu en premier
+    writeFileSync(path.join(dir, `${now + 1}-b.json`), ""); // plus récent, lu en premier
     vi.stubEnv("EMAIL_OUTBOX_DIR", dir);
     const { lastEmail } = await import("../e2e/outbox");
     expect((await lastEmail("lea@exemple.be", "order.lookup")).subject).toBe(

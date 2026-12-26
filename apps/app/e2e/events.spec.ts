@@ -105,11 +105,11 @@ test("tarif payant sur un brouillon : publié sans Mollie, ses billets « bient�
   await page.getByLabel(/^Prix/).fill("24,50");
   await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await page.waitForURL(new RegExp(`/o/${slug}/events/c[a-z0-9]{20,}$`));
-  // sans Mollie, la publication passe
+  // sans Mollie, la publication passe : la page est en ligne, ses billets payants pas encore en vente (RG-ONB-03)
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(
     page.getByRole("heading", { level: 1 }).locator(".."),
-  ).toContainText("En vente");
+  ).toContainText("En ligne");
   await page.goto(siteUrl(slug, `/concert-${id}`));
   await expect(page.getByText("Bientôt en vente")).toBeVisible();
 });

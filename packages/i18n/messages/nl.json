@@ -508,7 +508,8 @@
     "textLength": "Tekst te lang of te kort.",
     "datetime": "Ongeldige datum of tijd.",
     "number": "Ongeldig getal.",
-    "MOLLIE_PHONE_INVALID": "Onleesbaar nummer: vul het in met de landcode, bijvoorbeeld +32 470 12 34 56."
+    "MOLLIE_PHONE_INVALID": "Onleesbaar nummer: vul het in met de landcode, bijvoorbeeld +32 470 12 34 56.",
+    "eventTitle": "Geef je evenement een titel van 2 tot 120 tekens."
   },
   "orders": {
     "confirmationTitle": "Gereserveerd!",
@@ -1086,7 +1087,7 @@
     "daysAgo": "{count, plural, =1 {gisteren} other {# dagen geleden}}",
     "beforeDoors": "tot de deuren opengaan",
     "todoCoverOne": "{title} heeft geen afbeelding",
-    "todoDraft": "{title}, concept sinds {count, plural, one {# dag} other {# dagen}}",
+    "todoDraft": "{title} is nog een concept",
     "mollieMissingTitle": "Koppel je Mollie-account om betaalde tickets te verkopen.",
     "mollieMissingCta": "Mollie koppelen",
     "molliePendingTitle": "Rond de instelling van Mollie af.",
@@ -1104,12 +1105,18 @@
     "nextOn": "{date}, {time}",
     "ticketsChart": "Verkochte tickets per dag, 30 dagen",
     "ticketsChartLabel": "Verkochte tickets per dag over 30 dagen; vandaag {count}",
-    "colSummary": "Resultaat"
+    "colSummary": "Resultaat",
+    "draftLabel": "Nog niet online",
+    "draftText": "De pagina is nog voor niemand zichtbaar.",
+    "todoLookOne": "{title}: pagina nog aan te passen",
+    "todoLook": "{count, plural, one {# online pagina nog aan te passen} other {# online pagina’s nog aan te passen}}",
+    "todoActionLook": "Aanpassen"
   },
   "events": {
     "newEvent": "Nieuw evenement",
     "title": "Titel",
     "startsAt": "Begin",
+    "timeToChoose": "Uur nog te kiezen",
     "endsAt": "Einde",
     "timezone": "Tijdzone",
     "cover": "Afbeelding",
@@ -1129,6 +1136,7 @@
     "status": {
       "DRAFT": "Concept",
       "PUBLISHED": "In verkoop",
+      "ONLINE": "Online",
       "SALES_PAUSED": "Verkoop gepauzeerd",
       "CANCELLED": "Geannuleerd",
       "ENDED": "Afgelopen",
@@ -1184,6 +1192,7 @@
     "checkFix_ORGANIZATION_NAME_MISSING": "Naam invullen",
     "checkFix_TIME_MISSING": "Uur kiezen",
     "checkFix_PLACE_MISSING": "Locatie kiezen",
+    "publishMissing": "Nog te doen vóór het publiceren:",
     "linksTitle": "Links om te delen",
     "linkPage": "Verkooppagina",
     "linkShort": "Korte link",
@@ -1239,7 +1248,8 @@
     "advCancelDesc": "Betaalde bestellingen worden terugbetaald en kopers verwittigd.",
     "exportParticipantsShort": "Deelnemers exporteren",
     "endsAtEmpty": "Niet opgegeven",
-    "countEvents": "{count, plural, one {# evenement} other {# evenementen}}"
+    "countEvents": "{count, plural, one {# evenement} other {# evenementen}}",
+    "customize": "Aanpassen"
   },
   "tickets": {
     "addTicketType": "Tarief toevoegen",
@@ -2532,6 +2542,7 @@
     "identityHint": "De naam en de rechtsvorm van uw organisatie.",
     "name": "Naam",
     "nameHint": "Getoond op je pagina’s en in je e-mails.",
+    "namePendingHint": "Nog nodig om te publiceren: dit is de naam die je kopers zien.",
     "legalName": "Bedrijfsnaam",
     "legalNameHint": "Staat op de documenten die op jouw naam worden opgesteld.",
     "type": "Soort organisatie",
@@ -3385,7 +3396,9 @@
     "alertsWaiting": "{count, plural, one {# persoon wacht} other {# personen wachten}} op de start van de verkoop.",
     "botTitle": "Bescherming tegen bots",
     "botHint": "Voor veelgevraagde verkopen: vóór het reserveren lost de browser van elke koper een kleine berekening op, onzichtbaar voor een mens en erg duur voor een bot die massaal reserveert. Zonder captcha of externe dienst.",
-    "botSaved": "Opgeslagen."
+    "botSaved": "Opgeslagen.",
+    "statusDraft": "Nog een concept: niemand kan de pagina zien.",
+    "schedule": "Inplannen"
   },
   "presale": {
     "title": "Privévoorverkoop",
@@ -3835,7 +3848,13 @@
     "day": "Dag",
     "bar": "{count, plural, one {# ticket} other {# tickets}} op {date}",
     "barToday": "{count, plural, one {# ticket} other {# tickets}} op {date} (vandaag)",
-    "onsiteSale": "Verkoop ter plaatse"
+    "onsiteSale": "Verkoop ter plaatse",
+    "nextTitle": "Volgende stappen",
+    "nextOnline": "Je pagina staat online",
+    "nextChangeDate": "Datum wijzigen",
+    "nextCustomize": "De pagina aanpassen: afbeelding, kleuren, logo",
+    "nextMollie": "De verkoop van betaalde tickets openen",
+    "nextShare": "De link van de pagina delen"
   },
   "sections": {
     "tab_brand": "Uw merk",

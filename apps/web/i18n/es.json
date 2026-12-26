@@ -2059,5 +2059,9 @@
   "87c203d74e": "entrada gratis",
   "d97a8b00a7": "tu organización, nombre por elegir",
   "05dcd44147": "Vista previa de la página: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizado por ${org}.",
-  "213e363d45": "No se ha podido iniciar sesión. Vuelve a intentarlo o recibe un código por correo."
+  "213e363d45": "No se ha podido iniciar sesión. Vuelve a intentarlo o recibe un código por correo.",
+  "84d0412c39": "Personaliza tu página",
+  "fc4bb19a34": "Añade tu imagen, tus colores y tu logo antes de compartirla.",
+  "f0f5300429": "Vista previa",
+  "6fd9aa3a4d": "Pendiente: imagen, colores"
 }

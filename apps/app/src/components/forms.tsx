@@ -5,12 +5,31 @@ import { useFormStatus } from "react-dom";
 import {
   startTransition,
   useActionState,
+  useEffect,
+  useRef,
   type FormEvent,
   type ReactNode,
 } from "react";
 import type { ActionState } from "@/server/guard";
 import { Button } from "./ui/Button";
 import { useHydrated } from "./useHydrated";
+
+/**
+ * Un envoi refusé se voit toujours : le premier champ en erreur (ou le message général) revient à l'écran s'il en était
+ * sorti, et prend le focus. Au téléphone, le bouton d'un long formulaire est loin du premier champ : le refus n'y
+ * montrait rien, comme si le bouton ne marchait pas.
+ */
+export function showRefused(form: HTMLFormElement | null) {
+  const first = form?.querySelector<HTMLElement>(
+    '[aria-invalid="true"], [role="alert"]',
+  );
+  if (!first) return;
+  const { top, bottom } = first.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight * 0.75)
+    first.scrollIntoView({ block: "center" });
+  if (first.matches('[aria-invalid="true"]'))
+    first.focus({ preventScroll: true });
+}
 
 /**
  * Formulaire relié à une action serveur, sans la remise à zéro automatique de React 19 :
@@ -21,8 +40,13 @@ export function useActionForm<S>(
   initial: Awaited<S>,
 ) {
   const [state, dispatch, pending] = useActionState(action, initial);
+  const sent = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if ((state as ActionState)?.ok === false) showRefused(sent.current);
+  }, [state]);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    sent.current = e.currentTarget;
     // le bouton cliqué compte, comme dans un envoi natif (deux boutons, deux choix : name et value du bouton)
     const submitter = (e.nativeEvent as SubmitEvent).submitter;
     const data = new FormData(e.currentTarget, submitter);

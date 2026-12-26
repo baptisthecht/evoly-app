@@ -288,6 +288,7 @@
     "newEvent": "New event",
     "title": "Title",
     "startsAt": "Starts",
+    "timeToChoose": "Time to be set",
     "endsAt": "Ends",
     "timezone": "Time zone",
     "cover": "Image",
@@ -307,6 +308,7 @@
     "status": {
       "DRAFT": "Draft",
       "PUBLISHED": "On sale",
+      "ONLINE": "Live",
       "SALES_PAUSED": "Sales paused",
       "CANCELLED": "Cancelled",
       "ENDED": "Ended",
@@ -362,6 +364,7 @@
     "checkFix_ORGANIZATION_NAME_MISSING": "Add the name",
     "checkFix_TIME_MISSING": "Choose the time",
     "checkFix_PLACE_MISSING": "Choose the venue",
+    "publishMissing": "To do before publishing:",
     "linksTitle": "Links to share",
     "linkPage": "Ticket page",
     "linkShort": "Short link",
@@ -417,7 +420,8 @@
     "advCancelDesc": "Paid orders are refunded and buyers notified.",
     "exportParticipantsShort": "Export attendees",
     "endsAtEmpty": "Not set",
-    "countEvents": "{count, plural, one {# event} other {# events}}"
+    "countEvents": "{count, plural, one {# event} other {# events}}",
+    "customize": "Customise"
   },
   "tickets": {
     "addTicketType": "Add a ticket type",
@@ -1370,7 +1374,8 @@
     "textLength": "Text too long or too short.",
     "datetime": "Invalid date and time.",
     "number": "Invalid number.",
-    "MOLLIE_PHONE_INVALID": "Unreadable number: enter it with the country code, for example +32 470 12 34 56."
+    "MOLLIE_PHONE_INVALID": "Unreadable number: enter it with the country code, for example +32 470 12 34 56.",
+    "eventTitle": "Give your event a title, between 2 and 120 characters."
   },
   "dashboard": {
     "greeting": "hi {name},",
@@ -1429,7 +1434,7 @@
     "daysAgo": "{count, plural, =1 {yesterday} other {# days ago}}",
     "beforeDoors": "until doors open",
     "todoCoverOne": "{title} has no image",
-    "todoDraft": "{title}, draft for {count, plural, one {# day} other {# days}}",
+    "todoDraft": "{title} is still a draft",
     "mollieMissingTitle": "To sell paid tickets, connect your Mollie account.",
     "mollieMissingCta": "Connect Mollie",
     "molliePendingTitle": "Finish setting up Mollie.",
@@ -1447,7 +1452,12 @@
     "nextOn": "{date}, {time}",
     "ticketsChart": "Tickets sold per day, 30 days",
     "ticketsChartLabel": "Tickets sold per day over 30 days; today, {count}",
-    "colSummary": "Results"
+    "colSummary": "Results",
+    "draftLabel": "Not online yet",
+    "draftText": "Nobody can see its page yet.",
+    "todoLookOne": "{title}: page to customise",
+    "todoLook": "{count, plural, one {# live page to customise} other {# live pages to customise}}",
+    "todoActionLook": "Customise"
   },
   "settings": {
     "title": "Settings",
@@ -2472,6 +2482,7 @@
     "identityHint": "Your organisation's name and legal form.",
     "name": "Name",
     "nameHint": "Shown on your pages and emails.",
+    "namePendingHint": "Still needed before you can publish: it’s the name your buyers will see.",
     "legalName": "Legal name",
     "legalNameHint": "Shown on documents issued in your name.",
     "type": "Organisation type",
@@ -3385,7 +3396,9 @@
     "alertsWaiting": "{count, plural, one {# person is} other {# people are}} waiting for tickets to go on sale.",
     "botTitle": "Bot protection",
     "botHint": "For high-demand sales: before reserving, each buyer’s browser solves a small calculation, invisible to a person and very costly for a bot reserving in bulk. No captcha, no third-party service.",
-    "botSaved": "Saved."
+    "botSaved": "Saved.",
+    "statusDraft": "Still a draft: nobody can see the page.",
+    "schedule": "Schedule"
   },
   "presale": {
     "title": "Private presale",
@@ -3835,7 +3848,13 @@
     "day": "Day",
     "bar": "{count, plural, one {# ticket} other {# tickets}} on {date}",
     "barToday": "{count, plural, one {# ticket} other {# tickets}} on {date} (today)",
-    "onsiteSale": "On-site sale"
+    "onsiteSale": "On-site sale",
+    "nextTitle": "Next steps",
+    "nextOnline": "Your page is online",
+    "nextChangeDate": "Change the date",
+    "nextCustomize": "Customise the page: image, colours, logo",
+    "nextMollie": "Open sales of paid tickets",
+    "nextShare": "Share the page link"
   },
   "sections": {
     "tab_brand": "Your brand",

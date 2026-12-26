@@ -435,11 +435,12 @@ label.ck-r {
     bottom: calc(var(--b0, 1.5rem) * (1 - var(--q)) + (var(--ck-place) + var(--s-4)) * var(--q));
   }
 }
-/* L'événement créé (/start/), dans l'espace organisateur : à droite de son menu, au-dessus de ses onglets au téléphone */
+/* L'événement créé (/start/), dans l'espace organisateur : à droite de son menu ; au téléphone, au-dessus de ses onglets et
+   de la rangée « Aperçu », « Publier » (--pf-bas, mesurée par start.js), jamais dessus */
 html:has(.pf-app:not([hidden])) {
   --ck-marge: var(--s-7);
   --ck-max: 100%; /* cet espace prend toute la largeur */
-  --ck-sous: 3.75rem;
+  --ck-sous: var(--pf-bas, 3.75rem);
 }
 @media (width >= 62.5em) {
   html:has(.pf-app:not([hidden])) {

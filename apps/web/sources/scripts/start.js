@@ -353,6 +353,10 @@
     });
   };
   new ResizeObserver(ajuster).observe(d.body);
+  /* Le bas de l'espace au téléphone, ses onglets et la rangée « Aperçu », « Publier », qui grandit quand elle dit ce qui
+     manque : la fin de la page et le bandeau des cookies se posent au-dessus (start.css, suivi.css) */
+  const bas = $(".pf-bas");
+  new ResizeObserver(() => root.style.setProperty("--pf-bas", bas.offsetHeight + "px")).observe(bas);
 
   /* ---------- Le calendrier de la page d'accueil, branché sur la date du parcours ---------- */
   const A = { date: d.getElementById("pf-date-v") || d.createElement("input") };
@@ -970,6 +974,8 @@
       return erreurCompte(box, PANNE);
     }
     if (!moi) return erreurCompte(box, "La connexion n’a pas abouti. Réessayez.");
+    /* Le compte lu deux fois (au retour de Google, puis « déjà connecté ») : la création déjà partie suffit */
+    if (S.enCreation || S.cree) return;
     peindre();
     const orgs = Array.isArray(moi.organisations) ? moi.organisations : [];
     if (!orgs.length) return creation(box);
@@ -1002,6 +1008,7 @@
   /* La création : trois lignes se cochent, chacune quand l'étape est vraiment faite (le compte, la page, l'adresse),
      puis l'espace organisateur */
   const creation = async (box, organisationId) => {
+    if (S.enCreation || S.cree) return;
     S.enCreation = true;
     const t = $("[data-cr-compte]", box);
     if (t) t.textContent = S.via === "nouveau" || S.moi?.organisations?.length === 0 ? "Compte créé" : "Connecté à votre compte";
@@ -1657,6 +1664,8 @@
       (el) => (el.textContent = reste.length ? `Il reste ${NOMBRES[reste.length]} avant de le publier.` : ""),
     );
     const pret = reste.length === 0;
+    /* Un détail vient d'être donné : le refus de « Publier » ne vaut plus */
+    $$("[data-publier-k]").forEach((k) => (k.hidden = true));
     $$("[data-apres-reste]").forEach((el) => (el.hidden = !pret));
     $$("[data-avant-reste]").forEach((el) => (el.hidden = pret));
     /* Prix à fixer : ni « relier Mollie », ni « inutile pour des billets gratuits » */
@@ -1685,7 +1694,12 @@
     ORGANIZATION_NAME_SET: ["org", "Le nom de l’organisation est déjà confirmé."],
     LOCATION_REQUIRED: ["lieu", MANQUE.lieu],
   };
-  const envoyerDetail = async (cle, detail, el) => {
+  const envois = new Map(); // les détails en route : « Publier » les attend
+  const envoyerDetail = (cle, detail, el) => {
+    const envoi = enregistrerDetail(cle, detail, el).finally(() => envois.get(cle) === envoi && envois.delete(cle));
+    envois.set(cle, envoi);
+  };
+  const enregistrerDetail = async (cle, detail, el) => {
     const li = el?.closest("[data-reste-k]");
     li?.setAttribute("aria-busy", "true");
     let r;
@@ -1746,10 +1760,44 @@
     PUBLISH_PLACE_MISSING: "Choisissez le lieu avant de publier.",
     PUBLISH_IN_THE_PAST: "La date de l’événement est passée : changez-la dans votre espace avant de publier.",
   };
+  /* « Publier » enregistre d'abord ce qui vient d'être donné (RG-EVT-13) : le nom ou le prix tapé sans avoir touché son
+     bouton, puis les détails encore en route. Une saisie refusée le dit sous son champ. */
+  const finirDetails = () => {
+    for (const k of resteP2()) {
+      const f = $(`[data-reste-k="${k}"] form`);
+      if (f && !f.hidden && !envois.has(k) && $("input", f).value.trim())
+        f.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+    return Promise.all(envois.values());
+  };
+  /* « Personnaliser » : l'action principale de la page publiée, sauf quand il reste Mollie à relier (un seul bouton
+     principal par écran) */
+  const mettrePerso = (principal) =>
+    $$("[data-perso]").forEach((a) => {
+      a.classList.toggle("btn-primary", principal);
+      a.classList.toggle("btn-secondary", !principal);
+    });
   $$("[data-publier]").forEach((b) =>
     b.addEventListener("click", async () => {
       const zone = b.closest("[data-hors-ligne]");
       const k = $("[data-publier-k]", zone);
+      b.disabled = true;
+      await finirDetails();
+      b.disabled = false;
+      /* Au téléphone, « Publier » est toujours là (RG-EVT-13) : s'il manque un détail, il dit lequel et y mène */
+      const manque = resteP2()[0];
+      if (manque) {
+        $("span", k).textContent = MESSAGES_PUBLIER["PUBLISH_" + CODES[manque]];
+        k.hidden = false;
+        const li = $(`[data-reste-k="${manque}"]`);
+        /* Une saisie refusée a déjà son message, et la main */
+        if ($(".field-err:not([hidden])", li)) return;
+        const titre = $("b", li);
+        titre.tabIndex = -1;
+        titre.focus({ preventScroll: true });
+        li.scrollIntoView({ block: "center", behavior: mqReduce.matches ? "instant" : "smooth" });
+        return;
+      }
       b.disabled = true;
       let r;
       try {
@@ -1771,10 +1819,10 @@
       S.vente = !!r.data.venteOuverte;
       if (r.data.adresse) S.adresse = r.data.adresse;
       relier();
-      const sec = b.closest("[data-pub]");
       $$("[data-en-ligne]").forEach((el) => (el.hidden = false));
       $$("[data-hors-ligne]").forEach((el) => (el.hidden = true));
-      sec?.setAttribute("aria-labelledby", "pf-ligne-t");
+      $("[data-pub]").setAttribute("aria-labelledby", "pf-ligne-t");
+      mettrePerso(!p() || S.vente);
       $$("[data-statut]").forEach((el) => {
         el.className = "state state-ok";
         el.innerHTML = '<i class="state-pt"></i>';
@@ -1801,6 +1849,7 @@
     b.addEventListener("click", () => {
       const carte = b.closest("[data-billet]");
       $("[data-mollie-plein]", carte).hidden = true;
+      mettrePerso(true);
       const reduit = $("[data-mollie-reduit]", carte);
       reduit.hidden = false;
       $("p", reduit).focus();
@@ -2295,6 +2344,9 @@
   brouillonPret = true;
   garderBrouillon();
   if (etapes.length) {
+    /* Revenue de Google ou d'Apple, la page connecte elle-même (plus bas) : la question du compte n'a pas à chercher la
+       session de son côté, elle créait parfois l'événement une deuxième fois */
+    if (retour) sessionVue = true;
     pile = typeof history.state?.pf === "number" ? history.state.pf : 0;
     /* Rechargée, la page rouvre la question où l'on était ; revenue de Google ou d'Apple, celle du compte ; un
        brouillon repris depuis l'accueil, la première question sans réponse */
@@ -2308,7 +2360,6 @@
   }
   /* Revenue de Google ou d'Apple : le compte est là, la création suit */
   if (retour) {
-    sessionVue = true;
     const box = $(".pf-step:not([hidden]) [data-compte]") || comptes[0];
     etat(box, "verif");
     connecte(box, retour);

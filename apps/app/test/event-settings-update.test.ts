@@ -6,6 +6,8 @@ import {
   createEvent,
   publishEvent,
   updateEventSettings,
+  type EventSettingsInput,
+  type SettingsSection,
 } from "@/server/events";
 
 // réglages d'un événement (RG-EVT-01, 05 et 10) : jauge, dates des ventes, verrouillage, changement important, modification simultanée
@@ -209,5 +211,181 @@ describe("réglages d'un événement", () => {
       version: late.updatedAt.toISOString(),
     });
     expect(fresh.concurrent).toBe(false);
+  });
+});
+
+describe("réglages en parties : chacune n'enregistre que la sienne (RG-EVT-01)", () => {
+  const first: EventSettingsInput = {
+    ...settings,
+    summary: "Une soirée",
+    addressLine1: "Grand-Place 1",
+    postalCode: "7700",
+    capacity: 200,
+    maxTicketsPerBuyer: 8,
+    presaleMaxTicketsPerBuyer: 2,
+    refundPolicy: "UNTIL_DEADLINE",
+    refundDeadlineLocal: "2027-04-10T12:00",
+    refundFeeMode: "FULL",
+    salesStartLocal: "2027-02-01T10:00",
+    salesEndLocal: "2027-04-17T18:00",
+    resaleEnabled: true,
+    resaleCutoffMinutes: 60,
+    resaleWaitlistFirst: true,
+    resaleWaitlistMinutes: 30,
+    showResaleSection: true,
+  };
+  /** Tout change, sauf ce que la partie ouverte ne montre pas. */
+  const other: EventSettingsInput = {
+    title: "Bal du printemps",
+    summary: "Un bal",
+    startsAtLocal: "2027-05-01T21:00",
+    endsAtLocal: "2027-05-02T03:00",
+    timezone: "Europe/Lisbon",
+    locationType: "HYBRID",
+    locationName: "Halle aux draps",
+    addressLine1: "Rue Neuve 2",
+    postalCode: "7500",
+    city: "Tournai",
+    country: "FR",
+    onlineUrl: "https://exemple.be/direct",
+    capacity: 300,
+    maxTicketsPerOrder: 4,
+    maxTicketsPerBuyer: 5,
+    presaleMaxTicketsPerBuyer: 1,
+    visibility: "UNLISTED",
+    refundPolicy: "ALWAYS",
+    refundDeadlineLocal: null,
+    refundFeeMode: "MINUS_FEES",
+    salesStartLocal: "2027-03-01T10:00",
+    salesEndLocal: "2027-04-30T18:00",
+    resaleEnabled: false,
+    resaleCutoffMinutes: 0,
+    resaleWaitlistFirst: false,
+    resaleWaitlistMinutes: 10,
+    showResaleSection: false,
+  };
+  const columns: Record<SettingsSection, string[]> = {
+    // les dates de vente et de remboursement gardent leur heure affichée dans le nouveau fuseau
+    general: [
+      "capacity",
+      "endsAt",
+      "refundDeadlineAt",
+      "salesEndAt",
+      "salesStartAt",
+      "startsAt",
+      "summary",
+      "timezone",
+      "title",
+      "visibility",
+    ],
+    venue: [
+      "addressLine1",
+      "city",
+      "country",
+      "locationName",
+      "locationType",
+      "onlineUrl",
+      "postalCode",
+    ],
+    sales: [
+      "maxTicketsPerBuyer",
+      "maxTicketsPerOrder",
+      "presaleMaxTicketsPerBuyer",
+      "refundDeadlineAt",
+      "refundFeeMode",
+      "refundPolicy",
+      "resaleCutoffMinutes",
+      "resaleEnabled",
+      "resaleWaitlistFirst",
+      "resaleWaitlistMinutes",
+      "salesEndAt",
+      "salesStartAt",
+      "showResaleSection",
+    ],
+  };
+
+  it("Général, Lieu ou Vente : ses champs changent, aucun autre ne bouge", async () => {
+    const { ctx, event } = await setup();
+    const row = async () =>
+      (await db.event.findUniqueOrThrow({
+        where: { id: event.id },
+      })) as unknown as Record<string, unknown>;
+    for (const section of Object.keys(columns) as SettingsSection[]) {
+      await updateEventSettings(ctx, event.id, first);
+      const before = await row();
+      await updateEventSettings(ctx, event.id, { ...other, section });
+      const after = await row();
+      const changed = Object.keys(after).filter(
+        (k) =>
+          k !== "updatedAt" &&
+          JSON.stringify(after[k]) !== JSON.stringify(before[k]),
+      );
+      expect(changed.sort(), section).toEqual(columns[section]);
+    }
+    expect(
+      (
+        await updateEventSettings(ctx, event.id, {
+          ...other,
+          section: "general",
+        })
+      ).salesStartAt,
+    ).toEqual(new Date("2027-03-01T10:00:00Z")); // toujours 10 h, à Lisbonne
+  });
+
+  it("l'heure donnée dans « Général » reste quand le lieu est tapé dans « Lieu », ouvert avant la fin de l'enregistrement (RG-ONB-06)", async () => {
+    const { ctx, event } = await setup();
+    await db.event.update({
+      where: { id: event.id },
+      data: {
+        startsAt: new Date("2027-04-16T22:00:00Z"), // minuit à Bruxelles, en attendant l'heure
+        endsAt: null,
+        startTimePending: true,
+        placePending: true,
+        locationName: null,
+        city: null,
+      },
+    });
+    // ce que portent les champs des pages ouvertes avant l'enregistrement
+    const stale: EventSettingsInput = {
+      ...settings,
+      startsAtLocal: "2027-04-17T00:00",
+      startTimePending: true,
+      endsAtLocal: null,
+      locationName: null,
+      city: null,
+    };
+    await updateEventSettings(ctx, event.id, {
+      ...stale,
+      section: "general",
+      title: "Gala d'été",
+      startsAtLocal: "2027-04-17T20:00",
+      startTimePending: false,
+    });
+    await updateEventSettings(ctx, event.id, {
+      ...stale,
+      section: "venue",
+      locationName: "La Madeleine",
+    });
+    const given = {
+      startsAt: new Date("2027-04-17T18:00:00Z"),
+      startTimePending: false,
+      locationName: "La Madeleine",
+      placePending: false,
+    };
+    expect(
+      await updateEventSettings(ctx, event.id, {
+        ...stale,
+        section: "sales",
+        maxTicketsPerOrder: 6,
+      }),
+    ).toMatchObject({ ...given, title: "Gala d'été", maxTicketsPerOrder: 6 });
+    // une page restée sur « Heure à choisir » : le titre change, l'heure donnée ailleurs reste
+    expect(
+      await updateEventSettings(ctx, event.id, {
+        ...stale,
+        section: "general",
+        title: "Gala",
+      }),
+    ).toMatchObject({ ...given, title: "Gala" });
   });
 });

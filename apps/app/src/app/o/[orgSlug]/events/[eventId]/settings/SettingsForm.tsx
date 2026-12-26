@@ -5,16 +5,18 @@ import {
   type ReactNode,
   useActionState,
   useEffect,
+  useReducer,
   useRef,
   useState,
   startTransition,
 } from "react";
+import { registerAutosave } from "@/components/events/autosave";
 import {
   EventFields,
   type EventFieldValues,
   type PartnerVenueOption,
 } from "@/components/events/EventFields";
-import { FormError, useFieldError } from "@/components/forms";
+import { FormError, showRefused, useFieldError } from "@/components/forms";
 import { BarActions } from "@/components/shell/EventTabs";
 import {
   ExampleNote,
@@ -47,6 +49,12 @@ export interface SettingsValues extends EventFieldValues {
   showResaleSection: boolean;
 }
 
+/**
+ * RG-EVT-10 : les versions enregistrées depuis cette page. Un autre onglet des réglages, ouvert avant la fin d'un
+ * enregistrement, porte encore la version d'avant : ce n'est pas « un autre membre ».
+ */
+const ownVersions = new Set<string>();
+
 /** RG-EVT-01 : sauvegarde automatique après une seconde sans modification, avec indicateur. */
 export function SettingsForm({
   orgSlug,
@@ -64,7 +72,10 @@ export function SettingsForm({
   readOnly: boolean;
   /** Limites par personne des tarifs, pour la phrase d'exemple des limites d'achat. */
   typeLimits?: { name: string; maxPerBuyer: number | null }[];
-  /** Partie des réglages montrée (Général, Lieu, Vente) ; les autres champs restent chargés, masqués, pour être enregistrés. */
+  /**
+   * Partie des réglages montrée (Général, Lieu, Vente), la seule enregistrée ; les autres champs restent chargés, masqués,
+   * pour les règles qui les croisent.
+   */
   section?: "general" | "venue" | "sales";
 }) {
   const t = useTranslations("eventSettings");
@@ -100,10 +111,15 @@ export function SettingsForm({
     .filter(Boolean)
     .join(" ");
   const tc = useTranslations("common");
-  const [state, action, pending] = useActionState(
-    saveEventSettingsAction.bind(null, orgSlug, eventId),
-    null,
-  );
+  const save = async (
+    before: Awaited<ReturnType<typeof saveEventSettingsAction>>,
+    data: FormData,
+  ) => {
+    const r = await saveEventSettingsAction(orgSlug, eventId, before, data);
+    if (r?.ok) ownVersions.add(r.data.version);
+    return r;
+  };
+  const [state, action, pending] = useActionState(save, null);
   const error = useFieldError(state);
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -141,29 +157,60 @@ export function SettingsForm({
       : t(`refundHint_${refundMode}`);
   const [resaleEnabled, setResaleEnabled] = useState(values.resaleEnabled);
 
+  const content = (el: HTMLFormElement) => {
+    const data = new FormData(el);
+    const hours = data.get("resaleCutoffHours");
+    if (hours !== null)
+      data.set(
+        "resaleCutoffMinutes",
+        String(Math.round(Number(hours || 0) * 60)),
+      );
+    return data;
+  };
+  const stopTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const send = () => {
+    stopTimer();
+    if (!form.current) return;
+    const data = content(form.current);
+    startTransition(() => action(data));
+    setDirty(false);
+  };
   const schedule = () => {
     if (readOnly) return;
     setDirty(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      if (!form.current) return;
-      const data = new FormData(form.current);
-      const hours = data.get("resaleCutoffHours");
-      if (hours !== null)
-        data.set(
-          "resaleCutoffMinutes",
-          String(Math.round(Number(hours || 0) * 60)),
-        );
-      startTransition(() => action(data));
-      setDirty(false);
-    }, 1000);
+    stopTimer();
+    timer.current = setTimeout(send, 1000);
   };
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+  // « Publier » (RG-EVT-13) attend ici que la saisie soit enregistrée ; refusée, elle se montre et rien n'est publié
+  const waiting = useRef<((accepted: boolean) => void)[]>([]);
+  const [asked, ask] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (pending || timer.current || !waiting.current.length) return;
+    const accepted = state?.ok !== false;
+    if (!accepted) showRefused(form.current);
+    for (const done of waiting.current.splice(0)) done(accepted);
+  }, [pending, state, asked]);
+  useEffect(() => {
+    const el = form.current;
+    const leave = registerAutosave(() => {
+      if (timer.current) send();
+      return new Promise((done) => {
+        waiting.current.push(done);
+        ask();
+      });
+    });
+    return () => {
+      leave();
+      for (const done of waiting.current.splice(0)) done(false);
+      // la page quittée moins d'une seconde après la dernière touche : enregistrée aussi, au lieu d'être perdue
+      if (timer.current && el) void save(null, content(el));
+      stopTimer();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const status = pending
     ? tc("saving")
@@ -176,7 +223,8 @@ export function SettingsForm({
           : "";
   // RG-EVT-10 : version suivie d'une sauvegarde à l'autre ; avertissement si un autre membre a enregistré entre-temps
   const version = state?.ok ? state.data.version : values.version;
-  const concurrent = state?.ok && state.data.concurrent;
+  const concurrent =
+    state?.ok && state.data.concurrent && !ownVersions.has(state.data.before);
   const saved = !pending && !dirty && !(state && !state.ok);
   return (
     <>
@@ -205,6 +253,9 @@ export function SettingsForm({
         aria-describedby="save-status"
       >
         <input type="hidden" name="version" value={version ?? ""} />
+        {section ? (
+          <input type="hidden" name="section" value={section} />
+        ) : null}
         {concurrent ? (
           <p
             role="alert"

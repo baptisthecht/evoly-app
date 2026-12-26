@@ -78,6 +78,7 @@ export default async function TicketsPage({
         tiersEnabled={tiersEnabled && manage}
         tiersLocked={!manage}
         manage={manage}
+        draft={event.status === "DRAFT"}
       />
     </>
   );

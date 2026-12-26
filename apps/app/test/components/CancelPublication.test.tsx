@@ -124,6 +124,7 @@ const props = (
   mode: "HIDDEN",
   teaserText: null,
   previewUrl: null,
+  draft: false,
   status: null,
   waiting: 0,
   readOnly: false,
@@ -144,18 +145,23 @@ describe("mise en ligne d'un événement (RG-PRG-01 à 03)", () => {
     expect((await screen.findByRole("status")).textContent).toBe(pub.saved);
   });
 
-  it("programmée : date obligatoire ; présentation avant l'heure avec son texte nettoyé, ou cachée sans texte", async () => {
+  it("programmée : date obligatoire, dite sur son champ ; présentation avant l'heure avec son texte nettoyé, ou cachée sans texte", async () => {
     actions.savePublicationAction.mockResolvedValue({ ok: true, data: null });
+    Element.prototype.scrollIntoView = vi.fn();
     wrap(<EventPublication {...props()} />);
     fireEvent.click(screen.getByLabelText(pub.optScheduled!));
-    expect(save().disabled).toBe(true);
+    // sans date, le bouton n'est pas éteint sans raison : le champ le dit et prend la main, rien ne part
+    await act(async () => void fireEvent.click(save()));
+    expect(actions.savePublicationAction).not.toHaveBeenCalled();
+    expect(screen.getByText(fr.validation.required)).toBeTruthy();
+    expect(document.activeElement?.closest("fieldset")).toBeTruthy();
     fireEvent.change(
       screen.getByLabelText((l) =>
         norm(l).startsWith(norm(pub.dateLabel!.split("{")[0]!)),
       ),
       { target: { value: "2026-11-01T10:00" } },
     );
-    expect(save().disabled).toBe(false);
+    expect(screen.queryByText(fr.validation.required)).toBeNull();
     const radios = screen
       .getAllByRole("radio")
       .filter((r) => (r as HTMLInputElement).name === "publication-mode");
@@ -201,6 +207,43 @@ describe("mise en ligne d'un événement (RG-PRG-01 à 03)", () => {
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe(pub.error),
     );
+  });
+
+  it("brouillon : le bouton publie, ou programme si une date est choisie ; s'il manque un détail, il dit lequel et y mène (RG-EVT-14)", async () => {
+    actions.savePublicationAction.mockResolvedValue({
+      ok: false,
+      error: "PUBLISH_PLACE_MISSING",
+    });
+    const r = wrap(<EventPublication {...props({ draft: true })} />);
+    expect(screen.queryByRole("button", { name: pub.save })).toBeNull();
+    const row = screen
+      .getByRole("button", { name: ev.command_publish })
+      .closest("[data-page-bar]")!;
+    // au téléphone, sa rangée remplace celle des autres pages : « Aperçu » y est aussi
+    expect(
+      screen.getByRole("link", { name: ev.preview }).getAttribute("href"),
+    ).toBe("/o/club/events/e1/preview");
+    await act(
+      async () =>
+        void fireEvent.click(
+          screen.getByRole("button", { name: ev.command_publish }),
+        ),
+    );
+    const alert = await screen.findByRole("alert");
+    expect(row.contains(alert)).toBe(true);
+    expect(alert.textContent).toBe(
+      `${fr.formErrors.PUBLISH_PLACE_MISSING} ${ev.checkFix_PLACE_MISSING}`,
+    );
+    expect(alert.querySelector("a")!.getAttribute("href")).toBe(
+      "/o/club/events/e1/settings/venue",
+    );
+    fireEvent.click(screen.getByLabelText(pub.optScheduled!));
+    expect(screen.getByRole("button", { name: pub.schedule })).toBeTruthy();
+    r.unmount();
+    // déjà publié : ni rangée du téléphone, ni « Publier »
+    wrap(<EventPublication {...props()} />);
+    expect(save().closest("[data-page-bar]")).toBeNull();
+    expect(screen.queryByRole("link", { name: ev.preview })).toBeNull();
   });
 
   it("lien d'aperçu secret : création, copie, révocation", async () => {

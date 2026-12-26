@@ -1029,11 +1029,29 @@ voir(
     await nommes(p),
   );
   await appuyer(p, "close");
-  // l'événement créé, dans l'espace organisateur : au-dessus de ses onglets
+  // l'événement créé, dans l'espace organisateur : au-dessus de ses onglets et de la rangée « Aperçu », « Publier »
   await cree(p);
+  await p.waitForTimeout(100);
+  const [, dessusRangee] = await cadre(p, ".pf-bas");
   voir(
-    (await cadre(p, ".ck"))[3] < (await cadre(p, ".pf-tabs"))[1],
-    "9. dans l'espace organisateur, il se pose au-dessus des onglets",
+    (await cadre(p, ".ck"))[3] < dessusRangee &&
+      dessusRangee < (await cadre(p, ".pf-tabs"))[1],
+    "9. dans l'espace organisateur, il se pose au-dessus d'« Aperçu », « Publier » et des onglets",
+    [await cadre(p, ".ck"), await cadre(p, ".pf-bas")],
+  );
+  // « Publier » dit ce qui manque au-dessus de lui : la rangée grandit, le bandeau monte avec elle
+  await p.evaluate(() => {
+    const manque = document.querySelector(".pf-barre [data-publier-k]");
+    manque.querySelector("span").textContent =
+      "Confirmez le nom avant de publier. ".repeat(3);
+    manque.hidden = false;
+  });
+  await p.waitForTimeout(100);
+  const [, plusHaut] = await cadre(p, ".pf-bas");
+  voir(
+    plusHaut < dessusRangee && (await cadre(p, ".ck"))[3] < plusHaut,
+    "9. et il monte quand la rangée dit ce qui manque",
+    [await cadre(p, ".ck"), await cadre(p, ".pf-bas")],
   );
 
   await p.goto(`${SITE}/`, { waitUntil: "load" });

@@ -7,7 +7,7 @@ import {
 } from "@evoly/i18n";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { EventStatusBadge } from "@/components/events/StatusBadge";
+import { EventStatusBadge, opensLater } from "@/components/events/StatusBadge";
 import { cn } from "@/components/ui/cn";
 import { DateLeaf, SalesGauge } from "@/components/ui/SalesGauge";
 import { EventRowMenu } from "./EventRowMenu";
@@ -20,12 +20,16 @@ export interface EventsTableRow {
   collectedMinor: number;
   startsAt: Date;
   salesStartAt: Date | null;
+  /** Mise en ligne programmée (RG-PRG-01). */
+  publishAt?: Date | null;
   timezone: string;
   /** Lieu et ville ; vide : « Lieu à préciser ». */
   place: string;
   sold: number;
   capacity: number | null;
   pace: SalesPaceResult;
+  /** En ligne, mais ses billets payants attendent Mollie (RG-ONB-03). */
+  awaiting?: boolean;
   /** Tous les tarifs sont gratuits : « Gratuit » à la place de l'encaissé. */
   free?: boolean;
   /** Billets scannés à l'entrée (événements passés). */
@@ -121,10 +125,7 @@ export async function EventsTable({
           {events.map((e) => {
             const days = daysBetween(e.startsAt, e.timezone);
             const draft = e.status === "DRAFT";
-            const scheduled =
-              e.status === "PUBLISHED" &&
-              !!e.salesStartAt &&
-              e.salesStartAt.getTime() > now;
+            const scheduled = opensLater(e, now);
             const weekday = new Intl.DateTimeFormat(locale, {
               timeZone: e.timezone,
               weekday: "long",
@@ -166,6 +167,8 @@ export async function EventsTable({
                         <EventStatusBadge
                           status={e.status}
                           salesStartAt={e.salesStartAt}
+                          publishAt={e.publishAt}
+                          awaiting={e.awaiting}
                         />
                       </span>
                     </span>
@@ -213,7 +216,7 @@ export async function EventsTable({
                       pace={e.pace}
                       timezone={e.timezone}
                       locale={locale}
-                      opensAt={scheduled ? e.salesStartAt : null}
+                      opensAt={scheduled}
                       className="sm:min-w-[13rem]"
                     />
                   )}
@@ -236,6 +239,8 @@ export async function EventsTable({
                   <EventStatusBadge
                     status={e.status}
                     salesStartAt={e.salesStartAt}
+                    publishAt={e.publishAt}
+                    awaiting={e.awaiting}
                   />
                 </td>
                 {menu ? (

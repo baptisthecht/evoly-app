@@ -1,5 +1,12 @@
 import { EUR_TERMS } from "@evoly/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
 import { CompareOffers } from "@/app/o/[orgSlug]/billing/CompareOffers";
@@ -576,7 +583,7 @@ describe("billetterie et finances", () => {
     ).toBeNull();
   });
 
-  it("tarifs : complet, illimité, période de vente ; le nom ouvre l'édition complète", async () => {
+  it("tarifs : complet, illimité, période de vente ; le nom ouvre l'édition complète ; d'un brouillon, rien n'est en vente", async () => {
     const tt = (over: Partial<TicketTypeRow>): TicketTypeRow => ({
       id: "t1",
       name: "Adulte",
@@ -663,6 +670,28 @@ describe("billetterie et finances", () => {
         ),
     );
     expect(screen.getByRole("dialog", { name: "Enfant" })).toBeTruthy();
+    cleanup();
+    // l'événement est encore un brouillon (RG-EVT-13) : jamais de pastille verte « En vente »
+    draw(
+      <TicketTypesTable
+        orgSlug="club"
+        eventId="e1"
+        terms={EUR_TERMS.free}
+        currency="EUR"
+        tiersEnabled
+        tiersLocked={false}
+        manage
+        draft
+        rows={[
+          tt({ quantitySold: 0 }),
+          tt({ id: "t3", name: "Prévente", quantitySold: 0, status: "PAUSED" }),
+        ]}
+      />,
+    );
+    const [open, paused] = within(table()).getAllByRole("row").slice(1);
+    expect(open!.textContent).toContain(all.dashboard!.notOnSale);
+    expect(open!.textContent).not.toContain(all.tickets!.status_ACTIVE);
+    expect(paused!.textContent).toContain(all.tickets!.status_PAUSED);
   });
 
   it("finances : remboursements avec un vrai signe moins, total de la ligne en graisse 500, ni commission ni frais bancaires, l'événement mène à sa vue d'ensemble ; comparer les offres dans une fenêtre", async () => {

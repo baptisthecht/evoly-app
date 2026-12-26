@@ -288,6 +288,7 @@
     "newEvent": "Nouvel événement",
     "title": "Titre",
     "startsAt": "Début",
+    "timeToChoose": "Heure à choisir",
     "endsAt": "Fin",
     "timezone": "Fuseau horaire",
     "cover": "Image",
@@ -307,6 +308,7 @@
     "status": {
       "DRAFT": "Brouillon",
       "PUBLISHED": "En vente",
+      "ONLINE": "En ligne",
       "SALES_PAUSED": "Ventes en pause",
       "CANCELLED": "Annulé",
       "ENDED": "Terminé",
@@ -362,6 +364,7 @@
     "checkFix_ORGANIZATION_NAME_MISSING": "Donner le nom",
     "checkFix_TIME_MISSING": "Choisir l’heure",
     "checkFix_PLACE_MISSING": "Choisir le lieu",
+    "publishMissing": "À faire avant de publier :",
     "linksTitle": "Liens à partager",
     "linkPage": "Page de vente",
     "linkShort": "Lien court",
@@ -417,7 +420,8 @@
     "advCancelDesc": "Les commandes payées sont remboursées et les acheteurs prévenus.",
     "exportParticipantsShort": "Exporter les participants",
     "endsAtEmpty": "Non précisée",
-    "countEvents": "{count, plural, one {# événement} other {# événements}}"
+    "countEvents": "{count, plural, one {# événement} other {# événements}}",
+    "customize": "Personnaliser"
   },
   "tickets": {
     "addTicketType": "Ajouter un tarif",
@@ -1370,7 +1374,8 @@
     "textLength": "Texte trop long ou trop court.",
     "datetime": "Date et heure invalides.",
     "number": "Nombre invalide.",
-    "MOLLIE_PHONE_INVALID": "Numéro illisible : indiquez-le avec l’indicatif du pays, par exemple +32 470 12 34 56."
+    "MOLLIE_PHONE_INVALID": "Numéro illisible : indiquez-le avec l’indicatif du pays, par exemple +32 470 12 34 56.",
+    "eventTitle": "Donnez un titre à votre événement, de 2 à 120 caractères."
   },
   "dashboard": {
     "greeting": "bonjour {name},",
@@ -1429,7 +1434,7 @@
     "daysAgo": "{count, plural, =1 {hier} other {il y a # jours}}",
     "beforeDoors": "avant les portes",
     "todoCoverOne": "{title} n’a pas d’image",
-    "todoDraft": "{title}, brouillon depuis {count, plural, one {# jour} other {# jours}}",
+    "todoDraft": "{title} est encore en brouillon",
     "mollieMissingTitle": "Pour vendre des billets payants, reliez votre compte Mollie.",
     "mollieMissingCta": "Relier Mollie",
     "molliePendingTitle": "Terminez la configuration de Mollie.",
@@ -1447,7 +1452,12 @@
     "nextOn": "{date}, {time}",
     "ticketsChart": "Billets vendus par jour, 30 jours",
     "ticketsChartLabel": "Billets vendus par jour sur 30 jours ; aujourd’hui, {count}",
-    "colSummary": "Bilan"
+    "colSummary": "Bilan",
+    "draftLabel": "Pas encore en ligne",
+    "draftText": "Personne ne peut encore voir sa page.",
+    "todoLookOne": "{title} : page à personnaliser",
+    "todoLook": "{count, plural, one {# page en ligne à personnaliser} other {# pages en ligne à personnaliser}}",
+    "todoActionLook": "Personnaliser"
   },
   "settings": {
     "title": "Paramètres",
@@ -2472,6 +2482,7 @@
     "identityHint": "Le nom et la forme de votre organisation.",
     "name": "Nom",
     "nameHint": "Affiché sur vos pages et vos e-mails.",
+    "namePendingHint": "Ce nom manque encore pour publier : c’est celui que verront vos acheteurs.",
     "legalName": "Raison sociale",
     "legalNameHint": "Figure sur les documents émis à votre nom.",
     "type": "Type d’organisation",
@@ -3385,7 +3396,9 @@
     "alertsWaiting": "{count, plural, one {# personne attend} other {# personnes attendent}} l’ouverture des ventes.",
     "botTitle": "Protection anti-robots",
     "botHint": "Pour les ventes très demandées : avant de réserver, le navigateur de chaque acheteur résout un petit calcul, invisible pour une personne et très coûteux pour un robot qui réserve en masse. Sans captcha ni service tiers.",
-    "botSaved": "Enregistré."
+    "botSaved": "Enregistré.",
+    "statusDraft": "Encore en brouillon : personne ne peut voir la page.",
+    "schedule": "Programmer"
   },
   "presale": {
     "title": "Prévente privée",
@@ -3835,7 +3848,13 @@
     "day": "Jour",
     "bar": "{count, plural, one {# billet} other {# billets}} le {date}",
     "barToday": "{count, plural, one {# billet} other {# billets}} le {date} (aujourd’hui)",
-    "onsiteSale": "Vente sur place"
+    "onsiteSale": "Vente sur place",
+    "nextTitle": "Prochaines étapes",
+    "nextOnline": "Votre page est en ligne",
+    "nextChangeDate": "Changer la date",
+    "nextCustomize": "Personnaliser la page : image, couleurs, logo",
+    "nextMollie": "Ouvrir la vente des billets payants",
+    "nextShare": "Partager le lien de la page"
   },
   "sections": {
     "tab_brand": "Votre marque",

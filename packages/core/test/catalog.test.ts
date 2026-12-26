@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   awaitingPayments,
+  salesAwaitPayments,
   canDeleteTicketType,
   canEditBasePrice,
   canEditTierPrice,
@@ -86,5 +87,23 @@ describe("règles du catalogue", () => {
     expect(awaitingPayments(1200, false)).toBe(true);
     expect(awaitingPayments(1200, true)).toBe(false);
     expect(awaitingPayments(0, false)).toBe(false);
+  });
+
+  it("RG-ONB-03 : un événement attend quand aucun de ses tarifs actifs ne peut se vendre", () => {
+    const type = (priceMinor: number, tiers: number[] = [], on = true) => ({
+      status: on ? "ACTIVE" : "INACTIVE",
+      priceMinor,
+      priceTiers: tiers.map((t) => ({ priceMinor: t })),
+    });
+    expect(salesAwaitPayments([type(500), type(900)], false)).toBe(true);
+    expect(salesAwaitPayments([type(500), type(900)], true)).toBe(false);
+    // un tarif ou un palier gratuit se réserve déjà
+    expect(salesAwaitPayments([type(500), type(0)], false)).toBe(false);
+    expect(salesAwaitPayments([type(500, [0])], false)).toBe(false);
+    // les tarifs arrêtés ne comptent pas
+    expect(salesAwaitPayments([type(500), type(0, [], false)], false)).toBe(
+      true,
+    );
+    expect(salesAwaitPayments([type(500, [], false)], false)).toBe(false);
   });
 });

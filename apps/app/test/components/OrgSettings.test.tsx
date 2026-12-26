@@ -45,7 +45,13 @@ beforeEach(() => {
     f.mockResolvedValue({ ok: true, data: null });
   }
 });
-const draw = (over: { currencyLocked?: boolean; readOnly?: boolean } = {}) =>
+const draw = (
+  over: {
+    currencyLocked?: boolean;
+    readOnly?: boolean;
+    namePending?: boolean;
+  } = {},
+) =>
   render(
     <Fr>
       <OrganizationSettingsForm
@@ -58,6 +64,7 @@ const draw = (over: { currencyLocked?: boolean; readOnly?: boolean } = {}) =>
         currencies={["EUR", "CHF"]}
         currencyLocked={over.currencyLocked ?? false}
         readOnly={over.readOnly ?? false}
+        namePending={over.namePending}
       />
     </Fr>,
   );
@@ -87,6 +94,38 @@ describe("paramètres de l'organisation : la devise", () => {
       target: { value: "CHF" },
     });
     expect((await send()).getAll("currency")).toEqual(["CHF"]);
+  });
+});
+
+describe("paramètres de l'organisation : le nom laissé à plus tard (RG-ONB-06)", () => {
+  const field = () => document.getElementById("org-name") as HTMLInputElement;
+  // l'espace insécable du texte devient une espace simple pour la recherche
+  const hint = t.namePendingHint!.replace(/\s/g, " ");
+  it("vide, avec ce qu'il manque : le nom provisoire, celui de l'événement, ne passe pas pour rempli", async () => {
+    draw({ namePending: true });
+    expect(field().value).toBe("");
+    expect(screen.getByText(hint)).toBeTruthy();
+    fireEvent.input(field(), { target: { value: "Cercle Agro" } });
+    // au téléphone, « Enregistrer » se pose au-dessus des onglets dès qu'il y a de quoi enregistrer
+    const bar = screen
+      .getByRole("button", { name: t.save })
+      .closest<HTMLElement>("div.border-t")!;
+    expect(bar.className).toContain("max-lg:sticky");
+    expect((await send()).get("name")).toBe("Cercle Agro");
+  });
+  it("donné, ou en lecture seule : le nom affiché", () => {
+    const r = draw();
+    expect([field().value, screen.queryByText(hint)]).toEqual([
+      values.name,
+      null,
+    ]);
+    const bar = screen
+      .getByRole("button", { name: t.save })
+      .closest<HTMLElement>("div.border-t")!;
+    expect(bar.className).not.toContain("max-lg:sticky");
+    r.unmount();
+    draw({ namePending: true, readOnly: true });
+    expect(field().value).toBe(values.name);
   });
 });
 

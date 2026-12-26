@@ -6,6 +6,7 @@ import {
   formatDate,
   formatDayMonth,
   formatDateTime,
+  formatEventWhen,
   formatMoney,
   formatTime,
   fromMinor,
@@ -70,6 +71,18 @@ describe("formats", () => {
       "20:00",
     );
     expect(timeZoneLabel(d, "Europe/Brussels", "en")).toBe("GMT+1");
+  });
+  it("date d'un événement : une heure laissée à plus tard ne s'écrit pas (RG-ONB-06)", () => {
+    const d = new Date("2027-01-07T23:00:00Z"); // minuit à Bruxelles, tant que l'heure n'est pas choisie
+    expect(formatEventWhen(d, "Europe/Brussels", "fr", true)).toBe(
+      "Vendredi 8 janvier 2027",
+    );
+    expect(formatEventWhen(d, "Europe/Brussels", "fr")).toBe(
+      "Vendredi 8 janvier 2027, 00:00",
+    );
+    expect(formatEventWhen(d, "Europe/Brussels", "en", true)).toBe(
+      "Friday, 8 January 2027",
+    );
   });
 });
 

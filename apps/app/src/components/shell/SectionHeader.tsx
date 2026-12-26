@@ -2,6 +2,7 @@ import { can, hasFeature, PERMISSIONS, vatRateInput } from "@evoly/core";
 import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireOrgContext } from "@/server/context";
+import { onlyDrafts } from "@/server/home";
 import { teamOverview } from "@/server/team";
 import { countOrders } from "@/server/ordersAdmin";
 import { InviteDialog } from "@/app/o/[orgSlug]/members/MembersTable";
@@ -47,9 +48,15 @@ export async function SectionHeader({
           title={nav("home")}
           actions={
             canCreate ? (
-              // au téléphone (maquette) : un carré de 42 px avec le seul « + », le libellé reste pour les lecteurs d'écran
+              // au téléphone (maquette) : un carré de 42 px avec le seul « + », le libellé reste pour les lecteurs d'écran ;
+              // en secondaire quand l'accueil commence par un brouillon à publier (RG-EVT-13)
               <ButtonLink
                 href={`${base}/events/new`}
+                variant={
+                  (await onlyDrafts(ctx.organization.id))
+                    ? "secondary"
+                    : "primary"
+                }
                 className="max-sm:size-[var(--h-m)] max-sm:rounded-[0.9375rem] max-sm:px-0"
               >
                 <PlusIcon data-keep="" />

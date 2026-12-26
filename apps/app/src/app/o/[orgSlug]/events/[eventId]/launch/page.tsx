@@ -34,13 +34,20 @@ export default async function EventLaunchPage({
   const presaleOn = hasFeature(ctx.features, "PRESALE_CODES");
   const presale = presaleOn ? await presaleOverview(eventId) : null;
   const tp = await getTranslations("publication");
-  const when = e.publishAt
-    ? formatDateTime(e.publishAt, e.timezone, toLocale(await getLocale()))
-    : null;
-  const publicationStatus =
-    e.publishAt && when
-      ? tp(e.publishAt > new Date() ? "statusScheduled" : "statusLive", {
-          date: when,
+  // RG-EVT-14 : l'état dit vrai : un brouillon n'est ni public ni programmé, même avec une date
+  const draft = e.status === "DRAFT";
+  // une date de mise en ligne déjà passée ne programme plus rien : le brouillon s'ouvre sur « Dès maintenant »
+  const publishAt =
+    draft && e.publishAt && e.publishAt <= new Date() ? null : e.publishAt;
+  const since =
+    e.status === "PUBLISHED" || e.status === "SALES_PAUSED"
+      ? (e.publishAt ?? e.publishedAt)
+      : null;
+  const publicationStatus = draft
+    ? tp("statusDraft")
+    : since
+      ? tp(since > new Date() ? "statusScheduled" : "statusLive", {
+          date: formatDateTime(since, e.timezone, toLocale(await getLocale())),
         })
       : null;
   return (
@@ -50,7 +57,7 @@ export default async function EventLaunchPage({
           orgSlug={orgSlug}
           eventId={eventId}
           timezone={e.timezone}
-          publishLocal={e.publishAt ? local(e.publishAt) : null}
+          publishLocal={publishAt ? local(publishAt) : null}
           mode={e.prePublishMode}
           teaserText={e.teaserText}
           previewUrl={
@@ -58,6 +65,7 @@ export default async function EventLaunchPage({
               ? `${eventPublicUrl(ctx.organization, e)}?apercu=${e.previewToken}`
               : null
           }
+          draft={draft}
           status={publicationStatus}
           waiting={waiting}
           readOnly={

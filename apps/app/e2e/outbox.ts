@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const DIR = process.env.EMAIL_OUTBOX_DIR ?? "/tmp/evoly-outbox";
+/** Le dossier garde les e-mails de toutes les séries : au-delà de dix minutes, ce n'est plus celui du parcours. */
+const RECENT_MS = 10 * 60_000;
 
 type OutboxEmail = {
   to: string;
@@ -28,6 +30,8 @@ export async function lastEmail(
       }
     })();
     for (const f of files) {
+      // le nom commence par l'heure d'envoi, les plus récents d'abord : tout relire prenait vingt secondes à chaque tour
+      if (parseInt(f, 10) < Date.now() - RECENT_MS) break;
       // fichier illisible (incomplet ou retiré entre-temps, les parcours tournent en parallèle) : ignoré pour ce tour,
       // relu au suivant, au lieu de faire échouer le parcours
       let m: OutboxEmail;

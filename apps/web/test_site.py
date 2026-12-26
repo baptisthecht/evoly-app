@@ -449,6 +449,50 @@ class Start(unittest.TestCase):
             self.assertIn("LARGEUR_STORY = 1080", js)
             self.assertIn("/api/start/evenement/${encodeURIComponent(S.evt.id)}`)", js)  # la lecture des ventes
 
+    def test_publier_et_personnaliser(self):
+        # RG-EVT-13 : au téléphone, « Aperçu » et « Publier » au-dessus des onglets tant que la page n'est pas publiée ;
+        # sur ordinateur, le bouton de la page. RG-EVT-15 : la page publiée se personnalise, et la liste ne la dit plus
+        # faite avant l'heure
+        textes = {"fr": ("Aperçu", "Publier", "Personnaliser", "À faire\u00a0: image, couleurs"),
+                  "en": ("Preview", "Publish", "Customise", "To do: image, colours"),
+                  "nl": ("Voorbeeld", "Publiceren", "Aanpassen", "Te doen: afbeelding, kleuren"),
+                  "de": ("Vorschau", "Veröffentlichen", "Anpassen", "Zu tun: Bild, Farben"),
+                  "es": ("Vista previa", "Publicar", "Personalizar", "Pendiente: imagen, colores"),
+                  "it": ("Anteprima", "Pubblica", "Personalizza", "Da fare: immagine, colori"),
+                  "pt": ("Pré-visualizar", "Publicar", "Personalizar", "A fazer: imagem, cores")}
+        self.assertEqual(set(textes), set(plan.LANGUES))
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            apercu, publier, perso, reste = textes[lg]
+            rangee = re.search(r'<div class="pf-bas"><div class="pf-barre" data-hors-ligne>(.*?)</div>\s*<nav class="pf-tabs"',
+                               h, re.S).group(1)
+            self.assertIn(f'data-lien="page">{apercu}</a>', rangee, lg)
+            self.assertIn(f'data-publier>{publier}</button>', rangee, lg)
+            self.assertIn('data-publier-k role="alert" hidden>', rangee, lg)  # le refus, au-dessus des boutons
+            self.assertEqual(h.count(" data-publier>"), 2, lg)
+            self.assertIn(f'<div class="pf-ordi"><button class="btn btn-primary" type="button" data-publier>{publier}', h, lg)
+            css = re.search(r"<style>(.*?)</style>", h, re.S).group(1)
+            self.assertRegex(css, r"\.pf-bas\s*\{\s*display: none", lg)
+            # la carte des cookies et la fin de la page se posent au-dessus de cette rangée, à sa vraie hauteur
+            self.assertIn("--ck-sous: var(--pf-bas, 3.75rem)", css, lg)
+            self.assertIn("padding-bottom: calc(var(--s-7) + var(--pf-bas, 3.75rem))", css, lg)
+            # l'étape de la page publiée, avant le partage ; dans « Votre billetterie », à faire et non cochée
+            ligne = h[h.index("data-en-ligne hidden>"):h.index('class="stack pf-partager"')]
+            self.assertIn(f'data-lien="apparence" data-perso>{perso}</a>', ligne, lg)
+            page = next(li for li in re.findall(r"<li>(.*?)</li>", h, re.S) if 'data-lien="apparence"' in li)
+            self.assertIn(f"<small>{reste}</small>", page, lg)
+            self.assertNotIn("#s-ok", page, lg)
+
+    def test_une_seule_creation(self):
+        # RG-ONB-08 : revenue de Google ou d'Apple, la page ne crée l'événement qu'une fois. Elle le créait deux fois
+        # quand la question du compte trouvait aussi la session de son côté
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            js = (self.dossier / re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)).read_text(
+                encoding="utf-8")
+            self.assertEqual(js.count("if (S.enCreation || S.cree) return;"), 2, lg)
+            self.assertLess(js.index("if (retour) sessionVue = true;"), js.index("if (retour) {"), lg)
+
     def test_le_rappel_du_lendemain(self):
         # RG-ONB-07, comme dans la maquette : sur la carte de Mollie réduite (« Plus tard »), un bouton pour un seul
         # e-mail demain à 18 h, sa confirmation avec l'adresse du compte et son annulation, annoncée ; le script prévoit

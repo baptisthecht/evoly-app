@@ -36,6 +36,7 @@ export async function EventSettingsSection({
         title: e.title,
         summary: e.summary ?? "",
         startsAtLocal: local(e.startsAt),
+        startTimePending: e.startTimePending,
         endsAtLocal: local(e.endsAt),
         timezone: e.timezone,
         locationType: e.locationType,

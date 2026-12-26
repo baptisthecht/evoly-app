@@ -23,7 +23,13 @@ export type ActionError =
 
 export type ActionState<T = unknown> =
   | { ok: true; data: T }
-  | { ok: false; error: ActionError; fields?: Record<string, string> }
+  | {
+      ok: false;
+      error: ActionError;
+      fields?: Record<string, string>;
+      /** Tous les motifs du refus, quand il y en a plusieurs. */
+      details?: string[];
+    }
   | null;
 
 /** Transforme un FormData en objet simple pour Zod. */
@@ -94,7 +100,12 @@ export async function runOrgAction<S extends z.ZodType, T>(
     const data = await handler(parsed.data, ctx);
     return { ok: true, data };
   } catch (err) {
-    if (err instanceof CoreError) return { ok: false, error: err.code };
+    if (err instanceof CoreError)
+      return {
+        ok: false,
+        error: err.code,
+        ...(err.details ? { details: [...err.details] } : {}),
+      };
     throw err;
   }
 }

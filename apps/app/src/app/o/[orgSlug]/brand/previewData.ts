@@ -25,6 +25,7 @@ const SELECT = {
   id: true,
   title: true,
   startsAt: true,
+  startTimePending: true,
   timezone: true,
   currency: true,
   locationType: true,
@@ -108,7 +109,12 @@ export async function previewEvent(
     id: event.id,
     title: event.title,
     orgName,
-    when: formatEventWhen(event.startsAt, event.timezone, locale),
+    when: formatEventWhen(
+      event.startsAt,
+      event.timezone,
+      locale,
+      event.startTimePending,
+    ),
     place:
       event.locationType === "ONLINE"
         ? tp("online")

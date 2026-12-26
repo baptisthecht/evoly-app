@@ -214,6 +214,20 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 5. **Une semaine plus tard**, si tout va bien, sur le serveur : `docker image rm evoly-app:precedente`,
    `rm -r ~/site-precedent` et `rm ~/version-precedente`.
 
+**Demandé par le porteur**
+
+- **Relancer les événements jamais publiés** (26 décembre 2026) : un e-mail à qui a créé un événement et l'a laissé en brouillon,
+  quelques heures après, puis quelques jours après. Aujourd'hui, rien ne part : le seul rappel existant concerne Mollie, après la
+  publication et à la demande de la personne (RG-ONB-07).
+  - À proposer : un premier e-mail 3 à 4 heures après la dernière modification, en journée ; un second 2 à 3 jours après ; puis
+    plus rien. Tout s'arrête dès que l'événement est publié, supprimé ou passé, ou que la personne se désinscrit.
+  - Le message : le nom de l'événement, ce qui manque encore (les mêmes conditions que « Avant de publier », RG-EVT-02), un seul
+    bouton qui ouvre l'événement, et l'invitation à répondre si quelque chose bloque. Un seul e-mail par personne, même avec
+    plusieurs brouillons. Modèle C des e-mails, 7 langues, lien de désinscription.
+  - Jamais aux comptes d'essai. À mesurer : combien reviennent, combien publient.
+- **« Remettre en brouillon »** (proposé le 26 décembre 2026, à décider) : tant que rien n'est vendu ni réservé, pour qui a
+  publié trop tôt. Aujourd'hui, un événement publié se met en pause ou s'annule, mais ne redevient pas un brouillon.
+
 **Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été), la carte Google Wallet sur un vrai
 Android, les vraies messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
 langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
@@ -221,6 +235,9 @@ vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau de
 des cookies avec un lecteur d'écran, sur un vrai iPad, sur Firefox et dans les navigateurs d'Instagram et de LinkedIn.
 
 Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, « Les finitions de la nouvelle charte »).
+
+Les blocages avant « Publier », relevés le 26 décembre 2026 en rejouant le parcours au téléphone, sont corrigés (RG-ONB-08,
+RG-EVT-13 à 15 ; `docs/DECISIONS.md`, « Publier un événement, puis le personnaliser »).
 
 ## Passage à Mollie
 

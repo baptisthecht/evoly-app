@@ -67,6 +67,7 @@ export default async function SettingsPage({
       <OrganizationSettingsForm
         orgSlug={orgSlug}
         readOnly={!can(ctx.membership, "ORG_SETTINGS_EDIT") || ctx.readOnly}
+        namePending={org.namePending}
         currencyLocked={locked}
         currencies={[...new Set(currencies.map((c) => c.currency))]}
         countries={LAUNCH_COUNTRIES.map((c) => ({

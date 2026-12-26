@@ -65,6 +65,8 @@ export interface EventFieldValues {
   title: string;
   summary: string;
   startsAtLocal: string;
+  /** Heure de début laissée à plus tard à la création rapide (RG-ONB-06). */
+  startTimePending?: boolean;
   endsAtLocal: string;
   timezone: string;
   locationType: "PHYSICAL" | "ONLINE" | "HYBRID";
@@ -94,7 +96,7 @@ export function EventFields({
   values: EventFieldValues;
   error: (name: string) => string | null;
   venue?: PartnerVenueOption | null;
-  /** Sections montrées (réglages en parties) : les autres restent dans le formulaire, masquées, pour être enregistrées. */
+  /** Sections montrées (réglages en parties) : les autres restent dans le formulaire, masquées. */
   show?: { essentials: boolean; location: boolean };
 }) {
   const t = useTranslations("events");
@@ -102,6 +104,9 @@ export function EventFields({
   const [locationType, setLocationType] = useState(values.locationType);
   const [country, setCountry] = useState(values.country);
   const [atVenue, setAtVenue] = useState(!!venue && values.atVenue !== false);
+  // heure laissée à plus tard (RG-ONB-06) : jamais « 00:00 », la date seule, et ce qu'il reste à choisir
+  const [start, setStart] = useState(values.startsAtLocal);
+  const timePending = !!values.startTimePending && start.endsWith("T00:00");
   const zoneLabel = useZoneLabel();
   const zones = TIMEZONES.includes(values.timezone)
     ? TIMEZONES
@@ -151,16 +156,24 @@ export function EventFields({
             label={t("startsAt")}
             htmlFor="startsAtLocal"
             error={error("startsAtLocal")}
+            hint={timePending ? t("timeToChoose") : undefined}
           >
             <DateTimeField
               id="startsAtLocal"
               name="startsAtLocal"
               locale={locale}
               defaultValue={values.startsAtLocal}
+              onChange={(e) => setStart(e.target.value)}
+              dateOnly={timePending}
+              // « Choisir l'heure » y mène (publishFix) : le libellé reste à l'écran, au-dessus du champ
+              className="scroll-mt-12"
               required
               invalid={!!error("startsAtLocal")}
             />
           </Field>
+          {timePending ? (
+            <input type="hidden" name="startTimePending" value="on" />
+          ) : null}
           <Field
             label={t("endsAt")}
             htmlFor="endsAtLocal"

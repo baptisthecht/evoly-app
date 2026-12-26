@@ -348,6 +348,55 @@ export function appearanceFor(
   };
 }
 
+/** Ce que la personnalisation enregistre (RG-BRD-04), sur l'événement ou sur la marque ; vide : la page d'Evoly. */
+export interface CustomizationSource extends AppearanceSource {
+  primaryColor?: string | null;
+  accentColor?: string | null;
+  backgroundColor?: string | null;
+  radius?: string | null;
+  headingFont?: string | null;
+  bodyFont?: string | null;
+  buttonLabel?: string | null;
+  /** La marque : son logo. */
+  logoUrl?: string | null;
+  /** L'événement : ses images et ce qu'il montre derrière sa page. */
+  coverImageUrl?: string | null;
+  posterImageUrl?: string | null;
+  galleryImageUrls?: readonly string[] | null;
+  pageBackground?: string | null;
+}
+
+const CUSTOMIZATION = [
+  "layout",
+  "colorStyle",
+  "pageSections",
+  "primaryColor",
+  "accentColor",
+  "backgroundColor",
+  "radius",
+  "headingFont",
+  "bodyFont",
+  "buttonLabel",
+  "logoUrl",
+  "coverImageUrl",
+  "posterImageUrl",
+  "pageBackground",
+] as const satisfies readonly (keyof CustomizationSource)[];
+
+/**
+ * RG-EVT-15 : une page est personnalisée dès qu'un seul réglage ou une seule image vient de l'organisateur, sur
+ * l'événement ou sur sa marque ; sinon elle a encore l'apparence d'Evoly, et la billetterie propose de la personnaliser.
+ */
+export function isCustomized(
+  ...sources: readonly (CustomizationSource | null | undefined)[]
+): boolean {
+  return sources.some(
+    (s) =>
+      !!s &&
+      (CUSTOMIZATION.some((key) => !!s[key]) || !!s.galleryImageUrls?.length),
+  );
+}
+
 /**
  * Haut de page effectif : l'affiche demande une affiche, la bannière et le plein écran une photo ; sans elles,
  * l'en-tête de couleur (« Sans affiche : l'en-tête de couleur », maquette de la marque).

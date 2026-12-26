@@ -2059,5 +2059,9 @@
   "87c203d74e": "gratis toegang",
   "d97a8b00a7": "jouw organisatie, naam te kiezen",
   "05dcd44147": "Voorbeeld van de pagina: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, georganiseerd door ${org}.",
-  "213e363d45": "Aanmelden is niet gelukt. Probeer het opnieuw, of ontvang een code per e-mail."
+  "213e363d45": "Aanmelden is niet gelukt. Probeer het opnieuw, of ontvang een code per e-mail.",
+  "84d0412c39": "Pas je pagina aan",
+  "fc4bb19a34": "Voeg je afbeelding, je kleuren en je logo toe voordat je de pagina deelt.",
+  "f0f5300429": "Voorbeeld",
+  "6fd9aa3a4d": "Te doen: afbeelding, kleuren"
 }

@@ -1,4 +1,4 @@
-import { can } from "@evoly/core";
+import { can, salesAwaitPayments } from "@evoly/core";
 import type { Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -13,6 +13,7 @@ import { EventsTable } from "@/components/events/EventsTable";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Card";
 import { SearchField, SectionTitle } from "@/components/ui/Controls";
+import { mollieState } from "@/lib/mollieState";
 import { eventPublicUrl } from "@/server/urls";
 import { requireOrgContext } from "@/server/context";
 
@@ -45,9 +46,11 @@ export default async function EventsPage({
   const t = await getTranslations("events");
   const tt = await getTranslations("table");
   const locale = (await getLocale()) as Locale;
+  const paymentsReady = mollieState(ctx.mollie) === "ready";
   const all = (await orgEvents(ctx.organization.id)).map((e) => ({
     ...e,
     url: eventPublicUrl(ctx.organization, e),
+    awaiting: salesAwaitPayments(e.ticketTypes, paymentsReady),
   }));
   const events = q ? all.filter((e) => e.title.toLowerCase().includes(q)) : all;
   const groups = groupEvents(events);

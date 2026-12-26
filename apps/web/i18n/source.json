@@ -19301,6 +19301,30 @@
       "start"
     ]
   },
+  "84d0412c39": {
+    "fr": "Personnalisez votre page",
+    "genre": "phrase",
+    "ou": "p.pf-label",
+    "pages": [
+      "start"
+    ]
+  },
+  "fc4bb19a34": {
+    "fr": "Ajoutez votre image, vos couleurs et votre logo avant de la partager.",
+    "genre": "phrase",
+    "ou": "p.muted",
+    "pages": [
+      "start"
+    ]
+  },
+  "b9d708187c": {
+    "fr": "Personnaliser",
+    "genre": "phrase",
+    "ou": "a.btn.btn-primary",
+    "pages": [
+      "start"
+    ]
+  },
   "ba37d4a5a1": {
     "fr": "Partagez la page",
     "genre": "phrase",
@@ -19429,10 +19453,10 @@
       "start"
     ]
   },
-  "b9d708187c": {
-    "fr": "Personnaliser",
+  "6fd9aa3a4d": {
+    "fr": "À faire : image, couleurs",
     "genre": "phrase",
-    "ou": "a.btn.btn-ghost.btn-sm",
+    "ou": "small",
     "pages": [
       "start"
     ]
@@ -19449,6 +19473,14 @@
     "fr": "Inutile pour des billets gratuits",
     "genre": "phrase",
     "ou": "small",
+    "pages": [
+      "start"
+    ]
+  },
+  "f0f5300429": {
+    "fr": "Aperçu",
+    "genre": "phrase",
+    "ou": "a.btn.btn-md.btn-secondary",
     "pages": [
       "start"
     ]

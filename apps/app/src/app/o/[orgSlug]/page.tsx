@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/Stat";
 import { TicketsSpark } from "@/components/events/overview/Widgets";
 import {
+  DraftBand,
   LiveOrders,
   NextEventBand,
   TodoList,
@@ -49,8 +50,14 @@ export default async function OrgHome({
       amount: signed(n, amount),
       up: n > 0 ? statUp : (chunks) => chunks,
     });
-  // les événements publiés (en vente ou programmés) : sinon, l'état vide
+  // les événements publiés (en vente ou programmés) : sinon, le brouillon à publier (RG-EVT-13), ou l'état vide
   const events = k.events + k.scheduled;
+  const toDo = Object.values(home.todo).some((list) => list.length > 0);
+  const todoList = {
+    todo: home.todo,
+    base,
+    canBrand: can(ctx.membership, "BRAND_EDIT"),
+  };
 
   // nouvelle charte (maquette UIUX/appli-charte, « Accueil ») : l'encaissé (ventes moins remboursements, comme aux
   // finances), les billets et les événements en vente sur 30 jours ; au téléphone, les deux premiers en encarts
@@ -107,7 +114,18 @@ export default async function OrgHome({
   return (
     // au téléphone, 32 px sous le titre (12 px de la page et 20 ici), comme la maquette
     <div className="grid gap-4 max-lg:pt-5 sm:gap-8 lg:gap-12">
+      {/* RG-EVT-13 : rien en ligne, un brouillon : il passe avant tout le reste, « Publier » à portée de main */}
+      {home.draft ? (
+        <DraftBand
+          draft={home.draft}
+          orgSlug={ctx.organization.slug}
+          base={base}
+          locale={locale}
+          canPublish={can(ctx.membership, "EVENTS_PUBLISH") && !ctx.readOnly}
+        />
+      ) : null}
       <MollieBanner ctx={ctx} />
+      {home.draft && toDo ? <TodoList {...todoList} /> : null}
 
       {/* le premier jour, sans événement : ni chiffres à zéro ni graphique vide (maquette « Le premier jour ») */}
       {events > 0 ? (
@@ -159,12 +177,12 @@ export default async function OrgHome({
                 money={showMoney}
               />
             ) : null}
-            <TodoList todo={home.todo} base={base} />
+            <TodoList {...todoList} />
           </div>
         </>
       ) : null}
 
-      {events === 0 ? (
+      {events === 0 && !home.draft ? (
         <EmptyState
           first
           icon="i-cal"

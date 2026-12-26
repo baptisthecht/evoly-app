@@ -45,6 +45,11 @@ async function jusquAuCompte(page: Page, titre: string, prix: string) {
       json: { lieux: [MADELEINE] },
     }),
   );
+  // un réseau lent : « Publier », touché pendant que le nom s'enregistre, attend au lieu de se perdre (RG-EVT-13)
+  await page.route(/\/api\/start\/evenement\/[^/]+$/, async (r) => {
+    await new Promise((fini) => setTimeout(fini, 400));
+    await r.continue();
+  });
   await page.goto(
     `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix, depuis: "accueil" })}`,
   );
@@ -68,8 +73,11 @@ async function codeRecu(email: string) {
   return code;
 }
 
-/** De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. */
-async function jusquEnLigne(page: Page, prix: string) {
+/**
+ * De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. Sans
+ * `confirmer`, « Publier » est touché dès le nom tapé : au téléphone, il est toujours là.
+ */
+async function jusquEnLigne(page: Page, prix: string, confirmer = true) {
   const id = uid();
   const email = `start${id}@exemple.be`;
   const titre = `Soirée de rentrée ${id}`;
@@ -83,7 +91,7 @@ async function jusquEnLigne(page: Page, prix: string) {
   // l'événement créé en brouillon ; il reste l'organisation, puis la publication, sans Mollie (RG-EVT-02)
   await expect(page.getByText("Votre événement est créé.")).toBeVisible();
   await page.locator("#r-org").fill(`Club ${id}`);
-  await page.getByRole("button", { name: "Confirmer" }).click();
+  if (confirmer) await page.getByRole("button", { name: "Confirmer" }).click();
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByText("Votre événement est en ligne.")).toBeVisible();
   return { id, email, titre };
@@ -105,6 +113,26 @@ test("création rapide : de la barre de l'accueil à l'événement en ligne, ave
   expect(
     sql(`select "emailVerified" from "User" where email = '${email}'`),
   ).toBe("t");
+});
+
+test.describe("sans réponse aux cookies", () => {
+  test.use({ consentChosen: false });
+
+  test("création rapide au téléphone : « Publier » dès le nom tapé, sans « Confirmer », l'enregistre puis publie, même quand le bandeau des cookies attend sa réponse (RG-EVT-13, RG-RGPD-04)", async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "mobile",
+      "sur ordinateur, « Publier » paraît une fois tout donné",
+    );
+    const { id, titre } = await jusquEnLigne(page, "0", false);
+    expect(
+      sql(
+        `select e.status || '|' || o.name from "Event" e join "Organization" o on o.id = e."organizationId" where e.title = '${titre}'`,
+      ),
+    ).toBe(`PUBLISHED|Club ${id}`);
+    await expect(page.getByRole("button", { name: "Refuser" })).toBeVisible();
+  });
 });
 
 test.describe("depuis Lisbonne", () => {

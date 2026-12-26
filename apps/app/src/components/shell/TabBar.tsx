@@ -35,10 +35,13 @@ export function TabBar({
   label,
   tabs,
   more,
+  above,
 }: {
   label: string;
   tabs: TabBarTab[];
   more: TabBarSection[];
+  /** Une rangée collée au-dessus des onglets (« Aperçu » et « Publier » d'un brouillon). */
+  above?: ReactNode;
 }) {
   const t = useTranslations("nav");
   const pathname = usePathname() ?? "";
@@ -52,7 +55,7 @@ export function TabBar({
   const sheetId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
-  const barRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const still = () =>
     typeof window === "undefined" ||
     !window.matchMedia ||
@@ -62,8 +65,8 @@ export function TabBar({
     setShown(false);
     setDy(0);
   }, [pathname]);
-  // la hauteur de la barre (aucune sur un ordinateur), pour ce qui se pose juste au-dessus : le bandeau des cookies et les
-  // barres d'enregistrement (consent.css)
+  // la hauteur de la barre et de sa rangée (aucune sur un ordinateur), pour ce qui se pose juste au-dessus : le bandeau des
+  // cookies, qui laisse ainsi « Aperçu » et « Publier » à l'écran, et les barres d'enregistrement (consent.css)
   useEffect(() => {
     const bar = barRef.current;
     if (!bar) return;
@@ -160,38 +163,40 @@ export function TabBar({
   const off = "text-ink-soft";
   return (
     <div className="lg:hidden">
-      <nav
-        ref={barRef}
-        aria-label={label}
-        className="@container fixed inset-x-0 bottom-0 z-40 grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
-        style={{
-          gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(min-content, 1fr))`,
-          paddingBottom: "max(1.75rem, env(safe-area-inset-bottom, 0px))",
-        }}
-      >
-        {tabs.map((tab) => (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={tab.key === current && !open ? "page" : undefined}
-            className={cn(item, tab.key === current && !open ? on : off)}
-          >
-            <TabGlyph tab={tab} />
-            <span className={text}>{tab.label}</span>
-          </Link>
-        ))}
-        <button
-          ref={moreRef}
-          type="button"
-          onClick={() => (open ? close() : show())}
-          aria-expanded={open}
-          aria-controls={sheetId}
-          className={cn(item, moreOn ? on : off)}
+      <div ref={barRef} className="fixed inset-x-0 bottom-0 z-40">
+        {above}
+        <nav
+          aria-label={label}
+          className="@container grid gap-x-1 bg-surface px-1 pt-1.5 shadow-[inset_0_1px_0_var(--line)]"
+          style={{
+            gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(min-content, 1fr))`,
+            paddingBottom: "max(1.75rem, env(safe-area-inset-bottom, 0px))",
+          }}
         >
-          <Picto name="i-more" className="size-6" />
-          <span className={text}>{t("tabBarMore")}</span>
-        </button>
-      </nav>
+          {tabs.map((tab) => (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              aria-current={tab.key === current && !open ? "page" : undefined}
+              className={cn(item, tab.key === current && !open ? on : off)}
+            >
+              <TabGlyph tab={tab} />
+              <span className={text}>{tab.label}</span>
+            </Link>
+          ))}
+          <button
+            ref={moreRef}
+            type="button"
+            onClick={() => (open ? close() : show())}
+            aria-expanded={open}
+            aria-controls={sheetId}
+            className={cn(item, moreOn ? on : off)}
+          >
+            <Picto name="i-more" className="size-6" />
+            <span className={text}>{t("tabBarMore")}</span>
+          </button>
+        </nav>
+      </div>
 
       {open ? (
         <div className="fixed inset-0 z-50 flex flex-col justify-end">

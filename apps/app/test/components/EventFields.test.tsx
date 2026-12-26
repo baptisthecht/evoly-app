@@ -65,6 +65,22 @@ describe("informations d'un événement : champs du lieu (section 9.6)", () => {
     expect([!!address(), !!online()]).toEqual([true, true]);
   });
 
+  it("heure de début laissée à plus tard : le champ la demande, au lieu d'écrire « 00:00 » (RG-ONB-06)", () => {
+    const at = { startsAtLocal: "2027-01-08T00:00" };
+    const r = draw(values({ ...at, startTimePending: true }));
+    expect(screen.getByText("8 janv. 2027")).toBeTruthy();
+    const start = screen.getByLabelText(ev.startsAt!);
+    expect(start.getAttribute("aria-describedby")).toBe(
+      screen.getByText(ev.timeToChoose!).id,
+    );
+    fireEvent.change(start, { target: { value: "2027-01-08T19:30" } });
+    expect(screen.getByText("8 janv. 2027, 19:30")).toBeTruthy();
+    expect(screen.queryByText(ev.timeToChoose!)).toBeNull();
+    r.unmount();
+    draw(values(at)); // minuit, choisi
+    expect(screen.getByText("8 janv. 2027, 00:00")).toBeTruthy();
+  });
+
   it("salle partenaire : case cochée par défaut, son adresse affichée à la place des champs ; décochée : les champs reviennent", () => {
     const { container } = draw(values(), { venue });
     const box = screen.getByRole("checkbox") as HTMLInputElement;

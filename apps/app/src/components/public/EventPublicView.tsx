@@ -88,10 +88,15 @@ export async function EventPublicView({
   const now = new Date();
   const orgName = org.brand?.displayName ?? org.name;
   // la date et l'heure du début ; la fin, si l'organisateur l'a donnée : l'heure seule dans les 24 heures (une soirée
-  // qui finit à 1 h), sinon le jour et l'heure
+  // qui finit à 1 h), sinon le jour et l'heure ; dans l'aperçu d'un brouillon, une heure pas encore choisie ne s'écrit pas
   const end = event.endsAt;
   const when =
-    formatEventWhen(event.startsAt, event.timezone, locale) +
+    formatEventWhen(
+      event.startsAt,
+      event.timezone,
+      locale,
+      event.startTimePending,
+    ) +
     (!end || end <= event.startsAt
       ? ""
       : end.getTime() - event.startsAt.getTime() < 86_400_000

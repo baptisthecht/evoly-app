@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import type { OrgContext } from "@/server/context";
-import { homeKpis, homeOverview } from "@/server/home";
+import { homeKpis, homeOverview, onlyDrafts } from "@/server/home";
 import { createOrganization } from "@/server/onboarding";
 
 const rid = () => Math.random().toString(36).slice(2, 8);
@@ -283,13 +283,91 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
         ?.tickets;
     expect([sold(s.at(-1)), sold(s.at(-2)), sold(s.at(-3))]).toEqual([2, 0, 1]);
 
-    // à faire : image manquante d'un événement en vente, lieu à préciser, brouillon oublié depuis 10 jours ; relier
-    // Mollie n'y est pas, l'avis en haut de l'accueil le dit déjà
+    // à faire : les brouillons, le dernier touché d'abord, sans attendre une semaine ; la page du Gala, en ligne sans
+    // aucune personnalisation (RG-EVT-15), et le lieu à préciser ; relier Mollie n'y est pas, l'avis en haut de
+    // l'accueil le dit déjà
     expect(home.todo).toEqual({
-      noCover: [{ id: s.gala.id, title: "Gala" }],
+      plain: [{ id: s.gala.id, title: "Gala" }],
+      noCover: [],
       // le brouillon daté n'a ni salle ni ville : « Lieu à préciser » dans le tableau, à compléter
       noPlace: [{ id: s.dated.id, title: "Brouillon daté" }],
-      drafts: [{ id: s.stale.id, title: "Vieux brouillon", days: 10 }],
+      drafts: [
+        { id: s.dated.id, title: "Brouillon daté" },
+        { id: s.stale.id, title: "Vieux brouillon" },
+      ],
+    });
+    // des événements sont en ligne : pas d'encart de brouillon, le prochain événement garde la place
+    expect(home.draft).toBeNull();
+  });
+
+  it("à faire, une page en ligne : personnalisée d'une couleur, il lui manque son image ; avec l'image de la marque, plus rien (RG-EVT-15)", async () => {
+    const s = await orgWithActivity();
+    const todo = async () => (await homeOverview(s.ctx)).todo;
+    await db.event.update({
+      where: { id: s.gala.id },
+      data: { primaryColor: "#1D4ED8" },
+    });
+    expect(await todo()).toMatchObject({
+      plain: [],
+      noCover: [{ id: s.gala.id, title: "Gala" }],
+    });
+    // une affiche suffit : elle est l'image de la page
+    await db.event.update({
+      where: { id: s.gala.id },
+      data: { posterImageUrl: "https://exemple.be/affiche.webp" },
+    });
+    expect(await todo()).toMatchObject({ plain: [], noCover: [] });
+    // le logo de l'organisation personnalise toutes ses pages
+    await db.event.updateMany({
+      where: { organizationId: s.ctx.organization.id },
+      data: { primaryColor: null, posterImageUrl: null },
+    });
+    expect((await todo()).plain).toEqual([{ id: s.gala.id, title: "Gala" }]);
+    const logoUrl = "https://exemple.be/logo.webp";
+    await db.organizationBrand.upsert({
+      where: { organizationId: s.ctx.organization.id },
+      create: { organizationId: s.ctx.organization.id, logoUrl },
+      update: { logoUrl },
+    });
+    expect((await todo()).plain).toEqual([]);
+  });
+
+  it("rien en ligne, des brouillons : l'encart montre le dernier touché de ceux à venir, les autres restent « à faire » (RG-EVT-13)", async () => {
+    const s = await orgWithActivity();
+    const organizationId = s.ctx.organization.id;
+    expect(await onlyDrafts(organizationId)).toBe(false);
+    // la soirée passée, le Gala et le concert annulés : seuls les brouillons restent
+    await db.event.updateMany({
+      where: { organizationId, status: "PUBLISHED" },
+      data: { status: "CANCELLED" },
+    });
+    expect(await onlyDrafts(organizationId)).toBe(true);
+    const home = await homeOverview(s.ctx);
+    expect(home.next).toBeNull();
+    expect(home.draft).toEqual({
+      id: s.dated.id,
+      title: "Brouillon daté",
+      startsAt: s.at(10),
+      startTimePending: false,
+      timezone: "Europe/Brussels",
+      place: "",
+    });
+    expect(home.todo.drafts).toEqual([
+      { id: s.stale.id, title: "Vieux brouillon" },
+    ]);
+
+    // aucun à venir : le dernier touché, dont la date est à changer avant de publier
+    await db.event.updateMany({
+      where: { organizationId, status: "DRAFT" },
+      data: { startsAt: s.at(-2) },
+    });
+    expect((await homeOverview(s.ctx)).draft).not.toBeNull();
+    // et sans aucun événement : ni encart ni « à faire », l'état vide de l'accueil
+    await db.event.deleteMany({ where: { organizationId, status: "DRAFT" } });
+    expect(await onlyDrafts(organizationId)).toBe(false);
+    expect(await homeOverview(s.ctx)).toMatchObject({
+      draft: null,
+      todo: { plain: [], noCover: [], noPlace: [], drafts: [] },
     });
   });
 
@@ -311,6 +389,24 @@ describe("accueil de l'organisation (refonte A3, docs/DECISIONS.md)", () => {
     await db.event.update({
       where: { id: s.concert.id },
       data: { salesStartAt: s.at(7) },
+    });
+    expect(await homeKpis(s.ctx, new Date())).toMatchObject({
+      events: 2,
+      scheduled: 1,
+    });
+    // publié, mais public dans trois jours seulement (RG-PRG-01) : « programmé » aussi, compté une fois
+    await db.event.update({
+      where: { id: s.concert.id },
+      data: { salesStartAt: null, publishAt: s.at(3) },
+    });
+    expect(await homeKpis(s.ctx, new Date())).toMatchObject({
+      events: 2,
+      scheduled: 1,
+    });
+    // mis en pause avant ce jour : toujours compté, l'accueil ne passe pas à l'état vide
+    await db.event.update({
+      where: { id: s.concert.id },
+      data: { status: "SALES_PAUSED" },
     });
     expect(await homeKpis(s.ctx, new Date())).toMatchObject({
       events: 2,

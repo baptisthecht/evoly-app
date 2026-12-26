@@ -17,6 +17,7 @@ export function DateTimeField({
   locale,
   className,
   placeholder,
+  dateOnly = false,
   onFocus,
   onBlur,
   onClick,
@@ -29,13 +30,17 @@ export function DateTimeField({
   locale: string;
   /** Texte gris quand le champ est vide (« Dès la publication »). */
   placeholder?: string;
+  /** La date sans son heure, encore à choisir (00:00 en attendant, RG-ONB-06). */
+  dateOnly?: boolean;
   /** Bordure rouge (erreur de saisie). */
   invalid?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [own, setOwn] = useState(defaultValue ?? "");
   const value = controlled ?? own;
-  const shown = value ? formatLocal(value, locale) : (placeholder ?? "");
+  const shown = value
+    ? formatLocal(value, locale, dateOnly)
+    : (placeholder ?? "");
   return (
     <div className="relative">
       <Picto
@@ -96,8 +101,8 @@ export function DateTimeField({
 export const SUP =
   "[position:static] [vertical-align:super] [font-size:smaller] [line-height:inherit]";
 
-/** « 2026-11-21T19:00 » (heure locale de l'événement) → « 21 nov. 2026, 19:00 », sans changer de fuseau. */
-export function formatLocal(local: string, locale: string) {
+/** « 2026-11-21T19:00 » (heure locale de l'événement) → « 21 nov. 2026, 19:00 », sans changer de fuseau ; `dateOnly` : la date seule. */
+export function formatLocal(local: string, locale: string, dateOnly = false) {
   const [d, t = "00:00"] = local.split("T");
   const [y, m, day] = d!.split("-").map(Number);
   const [h, min] = t.split(":").map(Number);
@@ -109,6 +114,7 @@ export function formatLocal(local: string, locale: string) {
     month: "short",
     year: "numeric",
   }).format(date);
+  if (dateOnly) return datePart;
   const timePart = new Intl.DateTimeFormat(locale, {
     ...opts,
     hour: "2-digit",

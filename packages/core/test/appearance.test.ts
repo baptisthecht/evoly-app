@@ -9,6 +9,7 @@ import {
   effectiveLayout,
   FONT_FILE_TYPES,
   isColorStyle,
+  isCustomized,
   isFontFormat,
   isPageBackground,
   isPageFont,
@@ -157,6 +158,26 @@ describe("personnalisation de la billetterie (RG-BRD-04 à RG-BRD-07)", () => {
     expect(effectiveLayout("full", both)).toBe("full");
     expect(effectiveLayout("full", none)).toBe("color");
     expect(effectiveLayout("color", both)).toBe("color");
+  });
+
+  it("page personnalisée : un seul réglage ou une seule image suffit, sur l'événement ou sur la marque (RG-EVT-15)", () => {
+    // rien d'enregistré, des valeurs vides ou aucune marque : l'apparence d'Evoly
+    expect(isCustomized()).toBe(false);
+    expect(isCustomized(null, undefined)).toBe(false);
+    expect(
+      isCustomized(
+        { layout: null, colorStyle: "", galleryImageUrls: [] },
+        { logoUrl: null, primaryColor: null },
+      ),
+    ).toBe(false);
+    // l'événement : une image, une photo en plus, une couleur, l'ordre des sections
+    expect(isCustomized({ coverImageUrl: "photo.jpg" })).toBe(true);
+    expect(isCustomized({ posterImageUrl: "affiche.jpg" }, null)).toBe(true);
+    expect(isCustomized({ galleryImageUrls: ["1.jpg"] })).toBe(true);
+    expect(isCustomized({ pageSections: [{ key: "place" }] })).toBe(true);
+    // la marque seule : chaque événement la prend
+    expect(isCustomized({}, { logoUrl: "logo.svg" })).toBe(true);
+    expect(isCustomized(null, { colorStyle: "cobalt" })).toBe(true);
   });
 
   it("couleurs des styles prêts : Evoly garde la charte ; chaque style, son bouton et sa pastille (RG-BRD-04)", () => {

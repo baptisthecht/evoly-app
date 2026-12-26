@@ -2059,5 +2059,9 @@
   "87c203d74e": "ingresso gratuito",
   "d97a8b00a7": "la tua organizzazione, nome da scegliere",
   "05dcd44147": "Anteprima della pagina: ${t(\"nom\")}, ${quand}, ${lieu}, ${prix}, organizzato da ${org}.",
-  "213e363d45": "L’accesso non è riuscito. Riprova o ricevi un codice via e-mail."
+  "213e363d45": "L’accesso non è riuscito. Riprova o ricevi un codice via e-mail.",
+  "84d0412c39": "Personalizza la tua pagina",
+  "fc4bb19a34": "Aggiungi la tua immagine, i tuoi colori e il tuo logo prima di condividerla.",
+  "f0f5300429": "Anteprima",
+  "6fd9aa3a4d": "Da fare: immagine, colori"
 }

@@ -1,12 +1,20 @@
 import { can, hasFeature } from "@evoly/core";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { requireOrgContext } from "@/server/context";
 import { NAV } from "./nav";
 import { TabBar } from "./TabBar";
 import { ORG_TABS, type TabBarSection, type TabBarTab } from "./tabBarItems";
 
 /** Barre du téléphone dans l'organisation : Accueil, Événements, Commandes, Finances, puis « Plus » (selon les droits). */
-export async function OrgTabBar({ orgSlug }: { orgSlug: string }) {
+export async function OrgTabBar({
+  orgSlug,
+  above,
+}: {
+  orgSlug: string;
+  /** Une rangée collée au-dessus des onglets (« Aperçu » et « Publier » d'un brouillon). */
+  above?: ReactNode;
+}) {
   const ctx = await requireOrgContext(orgSlug);
   const [t, tp] = await Promise.all([
     getTranslations("nav"),
@@ -47,5 +55,7 @@ export async function OrgTabBar({ orgSlug }: { orgSlug: string }) {
         })),
     }))
     .filter((s) => s.items.length > 0);
-  return <TabBar label={t("tabBarOrg")} tabs={tabs} more={more} />;
+  return (
+    <TabBar label={t("tabBarOrg")} tabs={tabs} more={more} above={above} />
+  );
 }

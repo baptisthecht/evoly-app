@@ -15,7 +15,12 @@ const fr = JSON.parse(
   readFileSync("../../packages/i18n/messages/fr.json", "utf8"),
 ) as Record<string, Record<string, string>>;
 // écrans qu'aucun parcours n'ouvrait encore (mesure de la couverture des parcours, 19 octobre 2026)
-const [o, a, pub] = [fr.orders!, fr.auth!, fr.publication!];
+const [o, a, pub, overview] = [
+  fr.orders!,
+  fr.auth!,
+  fr.publication!,
+  fr.overview!,
+];
 test.beforeEach(({}, testInfo) =>
   test.skip(
     testInfo.project.name !== "desktop",
@@ -89,7 +94,7 @@ test("compte pas encore confirmé : l'e-mail de vérification se renvoie", async
   await expect(page.getByText(a.verifyResent!.slice(0, 20))).toBeVisible();
 });
 
-test("mise en ligne d'un brouillon : publication après le début refusée, puis programmée", async ({
+test("mise en ligne d'un brouillon : publication après le début refusée, puis programmée (RG-PRG-01, RG-EVT-14)", async ({
   page,
 }) => {
   const { slug } = await organizer(page);
@@ -97,11 +102,12 @@ test("mise en ligne d'un brouillon : publication après le début refusée, puis
   await page.goto(`${eventUrl}/launch`);
   await page.getByLabel(pub.optScheduled!).check();
   const date = page.getByLabel(/^Date et heure/);
-  const save = page
-    .getByRole("button", { name: pub.save, exact: true })
-    .first();
+  const schedule = page.getByRole("button", {
+    name: pub.schedule,
+    exact: true,
+  });
   await date.fill("2030-01-15T10:00"); // après le début de l'événement : refusé (RG-PRG-01)
-  await save.click();
+  await schedule.click();
   // chaque message visé par son texte : l'encadré « Programmé » est aussi un statut, affiché selon le rafraîchissement
   await expect(
     page
@@ -110,13 +116,22 @@ test("mise en ligne d'un brouillon : publication après le début refusée, puis
   ).toBeVisible();
   await date.fill(
     new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 16),
-  ); // dans trois heures : accepté
-  await save.click();
+  ); // dans trois heures : accepté, l'événement n'est plus un brouillon
+  await schedule.click();
   await expect(
-    page.getByRole("status").filter({ hasText: pub.saved! }),
+    page.getByRole("heading", { name: overview.nextTitle }),
   ).toBeVisible();
+  await page.goto(`${eventUrl}/launch`);
   await expect(
     page.getByRole("status").filter({ hasText: /^Programmé/ }),
+  ).toBeVisible();
+  // publié, la page n'enregistre plus que ses réglages
+  await page
+    .getByRole("button", { name: pub.save, exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: pub.saved! }),
   ).toBeVisible();
 });
 

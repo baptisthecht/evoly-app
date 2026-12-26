@@ -112,12 +112,14 @@ export function formatShortDate(
 
 /**
  * Date longue et heure d'un événement (refonte A3, maquettes UIUX/) : « Samedi 21 novembre 2026, 20:00 », la majuscule
- * en tête, une virgule avant l'heure (jamais de point médian).
+ * en tête, une virgule avant l'heure (jamais de point médian). Une heure laissée à plus tard (`timePending`, 00:00 dans
+ * la base, RG-ONB-06) ne s'écrit pas : la date seule.
  */
 export function formatEventWhen(
   date: Date,
   timeZone: string,
   locale: Locale,
+  timePending = false,
 ): string {
   const day = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     timeZone,
@@ -126,7 +128,9 @@ export function formatEventWhen(
     month: "long",
     year: "numeric",
   }).format(date);
-  const text = `${day}, ${formatTime(date, timeZone, locale)}`;
+  const text = timePending
+    ? day
+    : `${day}, ${formatTime(date, timeZone, locale)}`;
   return text.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + text.slice(1);
 }
 

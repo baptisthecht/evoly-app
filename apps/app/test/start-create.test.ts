@@ -275,6 +275,65 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
     });
   });
 
+  it("le même envoi répété ne crée qu'une organisation et qu'un événement ; une autre saisie, ou la même un quart d'heure plus tard, en crée un autre (RG-ONB-08)", async () => {
+    const { cookie, user } = await signedIn();
+    const saisie = {
+      titre: `Loto ${rid()}`,
+      date: "2027-05-22",
+      heure: "19:00",
+      lieu: madeleine,
+      prixCentimes: 500,
+    };
+    const ids = (r: Awaited<ReturnType<typeof read>>) => [
+      r.status,
+      r.body.organisation.id,
+      r.body.evenement.id,
+    ];
+    // deux envois en même temps : le retour de Google ou d'Apple en faisait parfois deux
+    const [a, b] = await Promise.all([
+      create(cookie, saisie).then(read),
+      create(cookie, saisie).then(read),
+    ]);
+    expect(ids(b)).toEqual(ids(a));
+    // puis encore une fois, la première terminée : la même réponse, rien de plus
+    const c = await read(await create(cookie, saisie));
+    expect(c).toEqual(a);
+    expect(c.body.organisation.nouvelle).toBe(true);
+    const miens = () =>
+      Promise.all([
+        db.organizationMember.count({ where: { userId: user.id } }),
+        db.event.count({ where: { createdById: user.id } }),
+      ]);
+    expect(await miens()).toEqual([1, 1]);
+
+    // dans une organisation choisie aussi
+    await give(cookie, a.body.evenement.id, { organisation: `Asso ${rid()}` });
+    const dans = {
+      ...saisie,
+      heure: null,
+      organisationId: a.body.organisation.id,
+    };
+    const [d, e] = await Promise.all([
+      create(cookie, dans).then(read),
+      create(cookie, dans).then(read),
+    ]);
+    expect(ids(e)).toEqual(ids(d));
+    expect(ids(await read(await create(cookie, dans)))).toEqual(ids(d));
+    expect(await miens()).toEqual([1, 2]);
+
+    // un autre prix : un autre événement
+    await create(cookie, { ...dans, prixCentimes: 800 });
+    expect(await miens()).toEqual([1, 3]);
+    // la même saisie un quart d'heure plus tard : voulue, elle crée son événement
+    await db.event.update({
+      where: { id: d.body.evenement.id },
+      data: { createdAt: new Date(Date.now() - 16 * 60_000) },
+    });
+    const plusTard = await read(await create(cookie, dans));
+    expect(plusTard.body.evenement.id).not.toBe(d.body.evenement.id);
+    expect(await miens()).toEqual([1, 4]);
+  });
+
   it("la page restée ouverte après la publication fête la première vente : commandes payées des acheteurs et la première, pour qui voit les commandes", async () => {
     const { cookie } = await signedIn();
     const titre = `Gala ${rid()}`;

@@ -3,6 +3,44 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 26 décembre 2026 : publier un événement, puis le personnaliser
+
+Le parcours d'un nouvel organisateur, rejoué au téléphone, s'arrêtait avant « Publier » : l'accueil disait « Aucun événement
+pour l'instant » à qui avait un brouillon, « Publier » n'était que sur la vue d'ensemble, la page « Publication » disait public
+un brouillon, un refus s'affichait hors de l'écran, et la création rapide faisait parfois deux événements au retour de Google ou
+d'Apple. Demandes du porteur : « sur mobile, pouvoir toujours voir publier et prévisualiser », et « pousser à la
+customisation » après la publication. Aucune maquette pour ces états : ils reprennent les composants de leurs voisins.
+
+- **Au téléphone, « Aperçu » et « Publier » dans une rangée collée au-dessus des onglets**, sur toutes les pages d'un brouillon ;
+  sur ordinateur, dans l'en-tête. Un seul bouton principal par écran : la rangée s'efface devant « Enregistrer » tant qu'une
+  apparence modifiée attend, et la page « Publication » y met son propre bouton (« Publier » ou « Programmer »).
+- **« Publier » n'est jamais éteint sans raison** : il enregistre d'abord ce qui vient d'être tapé ; s'il manque des détails, il les
+  dit tous d'un coup juste au-dessus de lui, chacun avec le lien qui mène à son champ. Au téléphone, 12 px le séparent des onglets.
+- **Publier en un geste, sans confirmation** : une exception, car un événement publié ne redevient pas un brouillon. Confirmer
+  retiendrait ceux qui hésitent ; rien ne part à personne, ni e-mail ni paiement, et tout reste modifiable. « Remettre en
+  brouillon » tant que rien n'est vendu est noté dans `docs/A_FAIRE.md`.
+- **« En ligne », pas « En vente »**, tant que les billets payants attendent Mollie : la pastille contredisait l'étape « Ouvrir la
+  vente des billets payants », juste en dessous.
+- **Le nom provisoire de l'organisation ne passe pas pour donné** : dans les paramètres, son champ est vide et dit pourquoi. Au
+  téléphone, « Enregistrer » reste au-dessus des onglets dès qu'une modification attend, puis le temps de le confirmer.
+- **L'accueil s'ouvre sur le brouillon** quand rien n'est en ligne, dans l'encart du prochain événement : son nom, sa date, son
+  lieu, « Personne ne peut encore voir sa page. », et les deux mêmes boutons. « Créer un événement » passe en secondaire.
+- **Après la publication, « Prochaines étapes »** prend la place d'« Avant de publier », dans la même liste à cocher : la page en
+  ligne, la personnaliser (l'action principale tant que la page a l'apparence d'Evoly), relier Mollie si la vente l'attend, puis
+  partager le lien, qui devient l'action principale une fois la page personnalisée. Elle s'arrête à la première commande.
+- **La création rapide** propose « Personnaliser » avant de partager, et sa ligne « Page de l'événement » n'est plus cochée
+  d'office : « À faire : image, couleurs ». Ses deux boutons sont dans la même rangée en bas de l'écran. Pour un événement payant,
+  « Relier Mollie » passe devant : un seul bouton principal, et « Plus tard » le rend à « Personnaliser ».
+- **Avec le bandeau des cookies** (25 décembre), tant qu'il attend : il se pose au-dessus de la rangée, « Aperçu » et « Publier »
+  restent à l'écran, à la création rapide aussi ; la barre propre à une page (« Enregistrer », ou « Publier » de la page
+  « Publication ») passe au-dessus de lui.
+- **Une heure encore à choisir ne s'écrit jamais « 00:00 »** : la date seule, et « Heure à choisir » sous le champ des réglages.
+- **Un formulaire refusé se voit toujours** : son message, ou le champ en erreur, revient à l'écran.
+- **Gardé après la relecture** : à la création rapide, « Voir la page » pour un brouillon (« Aperçu » dans l'application), choisi le
+  20 décembre ; et les deux formes de refus, l'encart rose dans l'application, le texte rouge sous la réponse à la création rapide.
+- **Pas vérifié** : tout cela sur un vrai téléphone (vu à 320 et à 390 px dans un navigateur, en clair et en sombre ; les
+  débordements mesurés dans les sept langues).
+
 ## 25 décembre 2026 : la bannière des cookies, une carte claire qui flotte en bas
 
 Refaite à la demande du porteur, la même sur le site et dans l'application, dans les sept langues. L'ancienne prenait la

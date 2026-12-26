@@ -35,6 +35,7 @@ async function ownEvent(ctx: OrgContext, eventId: string) {
       id: true,
       title: true,
       startsAt: true,
+      startTimePending: true,
       timezone: true,
       locationName: true,
       city: true,
@@ -108,6 +109,12 @@ export async function previewEventEmailBlock(
   const locale = toLocale(ctx.organization.locale);
   const firstName = ctx.user.name.trim().split(/\s+/)[0] || "Léa";
   const where = venueShort(e) ?? "";
+  const when = formatEventWhen(
+    e.startsAt,
+    e.timezone,
+    locale,
+    e.startTimePending,
+  );
   const mail =
     kind === "ticket"
       ? orderConfirmationEmail({
@@ -117,7 +124,7 @@ export async function previewEventEmailBlock(
           eventTitle: e.title,
           eventColor: e.accentColor ?? e.primaryColor,
           image: eventImage(e),
-          when: formatEventWhen(e.startsAt, e.timezone, locale),
+          when,
           where: where || null,
           online: null,
           lines: [{ name: e.ticketTypes[0]?.name ?? "-", quantity: 2 }],
@@ -137,7 +144,7 @@ export async function previewEventEmailBlock(
           eventTitle: e.title,
           eventColor: e.accentColor ?? e.primaryColor,
           image: eventImage(e),
-          when: formatEventWhen(e.startsAt, e.timezone, locale),
+          when,
           where: where || null,
           tickets: 2,
           ticketsUrl: "https://evoly.me",
