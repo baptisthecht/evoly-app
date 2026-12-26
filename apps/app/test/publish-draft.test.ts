@@ -281,7 +281,7 @@ describe("prochaines étapes d'un événement publié (RG-EVT-15)", () => {
       data: {
         organizationId: s.org.id,
         mollieOrganizationId: `org_${rid()}`,
-        refreshToken: "jeton-chiffre",
+        refreshToken: rid(),
         profileId: `pfl_${rid()}`,
         profileStatus: "verified",
         methods: ["bancontact"],

@@ -141,7 +141,7 @@ describe("compte de test (RG-RGPD-07)", () => {
   it("une page ne peut ni le décider ni le lire", async () => {
     const inscrire = async (demande: boolean, cookie?: string) => {
       const email = `page.${rid()}@exemple.be`;
-      const compte = { name: "Camille", email, password: `Un-${rid()}-9` };
+      const compte = { name: "Camille", email, password: rid() + rid() };
       await call(
         "/sign-up/email",
         { ...compte, isTest: demande },

@@ -63,6 +63,9 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Jamais `--no-verify` (ni commit, ni envoi). Une dépendance ajoutée ou mise à jour a au moins 14 jours
   (`npm_config_minimum_release_age=20160 pnpm install`, date de chaque version vérifiée) ; sinon, exception datée dans
   `docs/SECURITE.md`.
+- Aucun mot de passe écrit en toutes lettres dans un test, même inventé : il se fabrique par un appel (`rid()`), sinon
+  GitGuardian, qui surveille le dépôt, envoie une alerte au porteur. Pour une valeur exacte (le jeton d'exemple d'une
+  maquette), `// ggignore` au bout de la ligne.
 - `apps/app/AGENTS.md` est réécrit par `next dev` : le supprimer avant un commit, ne jamais l'enregistrer. Le dossier
   `marketing/` reste hors du dépôt (public) : le porteur le garde lui-même.
 - main a un historique linéaire : une branche s'y ajoute en avance rapide (`git push origin <branche>:main`).

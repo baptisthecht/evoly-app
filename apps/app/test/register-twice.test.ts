@@ -68,7 +68,7 @@ describe("deux inscriptions au même instant avec la même adresse (US-AUTH-01)"
       const body = {
         name: "Camille Dupont",
         email,
-        password: "Motdepasse-2026!",
+        password: crypto.randomUUID(),
         ...fields,
       };
       const answers = await Promise.all([

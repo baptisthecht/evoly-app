@@ -82,10 +82,14 @@ domaine de PostHog, sauf la barre d'outils des cartes de clics, ouverte par Evol
   l'équipe. Aucune étape n'est envoyée en son nom, même plus tard par un webhook (l'étiquette est lue au moment de
   l'envoi), et l'organisation qu'il a créée ne compte ni dans Administration › Acquisition ni dans l'export pour Google
   Ads. L'étiquette « Test » se met et s'enlève dans Administration › Comptes.
-- **Mise à la main**, l'étiquette vaut pour la suite (ce que PostHog a déjà reçu y reste) et pour le compte seul : les
-  appareils de la personne se marquent avec l'adresse ci-dessus, un par un et navigateur par navigateur.
-- **Le filtre de PostHog n'y suffit pas** : « Internal / Test users », dans les réglages du projet, cherche une adresse
-  e-mail, qu'Evoly n'envoie jamais ; il n'écarte donc personne. L'équipe est écartée ici, avant tout envoi.
+- **Mise à la main**, l'étiquette vaut pour la suite et pour le compte seul : les appareils de la personne se marquent
+  avec l'adresse ci-dessus, un par un et navigateur par navigateur.
+- **Ce que PostHog a déjà reçu** s'écarte dans PostHog, à la main et sans rien effacer (fait le 26 décembre 2026 pour les
+  essais d'avant) : la propriété `$internal_or_test_user`, à `true`, sur la fiche d'une personne, que le groupe
+  « Internal / Test users » reconnaît ; pour une visite sans compte, sa session (`$session_id`), ajoutée au filtre des
+  essais dans les réglages du projet. Le tableau « Conversions » suit ces deux réglages ; « Attendu contre réel » a ses
+  propres listes, à la minute d'arrivée. Seul, ce filtre n'écarte personne : il cherche une adresse e-mail, qu'Evoly
+  n'envoie jamais.
 
 ## Comptes à créer (une seule fois)
 

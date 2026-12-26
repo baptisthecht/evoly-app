@@ -390,6 +390,21 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 ## Prospection
 
 - Traiter les zips des réponses des prospects (positives, négatives, non livrées) et produire le CSV pour l'import des réponses de l'administration.
+- **Billetteries prêtes à accepter** (demandées par le porteur le 26 décembre 2026) : Evoly prépare la billetterie d'un
+  événement déjà annoncé ailleurs et l'envoie à son organisateur, qui n'a plus qu'à cliquer sur « Accepter » pour l'avoir.
+  - Avant cet accord, rien n'est en ligne : la page ne s'ouvre que par le lien reçu, ne vend rien, n'apparaît pas dans
+    Google et dit qu'Evoly l'a préparée. Sinon, Evoly vendrait au nom de quelqu'un qui n'a rien demandé.
+  - Préparée avec ce que l'organisateur a déjà rendu public (nom, date, lieu, prix), sans son affiche ni son logo.
+  - « Accepter » vérifie l'adresse par le code de connexion, fait accepter les conditions, puis crée l'organisation et
+    l'événement en brouillon : il reste à relire, à relier les paiements et à publier (RG-EVT-02). « Ce n'est pas mon
+    événement » efface tout ; sans réponse, le lien expire et tout s'efface aussi.
+  - Déjà là : la création rapide fait un brouillon à partir d'un nom, d'une date, d'un lieu et d'un prix, et l'outil de
+    prospection envoie les e-mails. Manquent la fiche préparée, la page reçue et son bouton.
+  - Pour essayer avec trois organisateurs sans rien coder : préparer leur événement en brouillon, leur écrire
+    personnellement, puis les inviter dans l'équipe (US-ORG-02, invitation à accepter dans les 48 heures) et leur
+    transférer la propriété (US-ORG-05).
+  - Maquette d'abord (l'e-mail et la page reçue), règles à écrire dans le CDC. À mesurer : combien acceptent, combien
+    publient.
 
 ## Comptes et marque
 
