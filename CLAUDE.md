@@ -143,7 +143,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   code et par clé d'accès, les billets PDF, les pass Wallet, le kit de salle et les e-mails (modèle C). Les finitions et
   « Continuer avec Apple » (secret à refaire avant le 21 juin 2027) y sont depuis le 24. Les suites et ce qui n'a jamais
   été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte ».
-- **Publier un événement** (26 décembre 2026) : un brouillon reste sous les yeux, « Aperçu » et « Publier » toujours à l'écran
+- **Publier un événement** (en ligne depuis le 26 décembre 2026) : un brouillon reste sous les yeux, « Aperçu » et « Publier » toujours à l'écran
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
   personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). À venir, à la demande du porteur : relancer
   par e-mail les événements jamais publiés (`docs/A_FAIRE.md`).
@@ -157,8 +157,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`).
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
-  et Google Ads restent tels quels. Tout changement du projet PostHog attend l'accord du porteur. Bannière des cookies refaite
-  le 25 décembre 2026 : une carte claire qui flotte en bas sans bloquer, choix du porteur (`docs/DECISIONS.md`). Les visites
+  et Google Ads restent tels quels. Tout changement du projet PostHog attend l'accord du porteur. Bannière des cookies refaite,
+  en ligne depuis le 26 décembre 2026 : une carte claire qui flotte en bas sans bloquer, choix du porteur (`docs/DECISIONS.md`). Les visites
   d'Evoly ne comptent pas : `evoly.me/?interne=oui` dans chaque navigateur, étiquette « Test » sur les comptes d'essai
   (RG-RGPD-07).
 - **Réseaux sociaux** : l'éventail retenu pour les profils le 24 décembre 2026 ; trois autres pistes gardées comme exemples.

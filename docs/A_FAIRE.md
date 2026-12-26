@@ -7,13 +7,17 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 - **Exemples datés du site** : le Bal des Lumières est au samedi 9 octobre 2027 depuis le 24 décembre 2026. Prochaines
   échéances, à déplacer un peu avant : la page « Bal de rhéto » (24 avril 2027), la page « Gala étudiant » (5 juin 2027), puis
   toutes les autres (9 octobre 2027). Méthode et règle des noms : `apps/web/i18n/exemples.md`.
-- **Ne plus compter Evoly dans ses statistiques** (RG-RGPD-07, 25 décembre 2026), par le porteur, une fois cette version
-  en ligne : ouvrir `https://evoly.me/?interne=oui` dans chaque navigateur de chaque appareil (téléphone, ordinateur),
+- **Ne plus compter Evoly dans ses statistiques** (RG-RGPD-07), par le porteur, possible depuis la mise en ligne du
+  26 décembre 2026 : ouvrir `https://evoly.me/?interne=oui` dans chaque navigateur de chaque appareil (téléphone, ordinateur),
   puis mettre l'étiquette « Test » aux comptes d'essai déjà créés (Administration › Comptes). Détail :
   `docs/TRACKING.md`, « Ne pas compter Evoly ».
-- **Aperçu des liens de création** (25 décembre 2026) : une fois cette version en ligne, un lien vers `evoly.me/start/`
+- **Aperçu des liens de création**, par le porteur, depuis la mise en ligne du 26 décembre 2026 : un lien vers `evoly.me/start/`
   déjà partagé peut garder son ancien aperçu, sans image. Le faire relire une fois, avec son adresse exacte, par Facebook
   (developers.facebook.com/tools/debug) et par LinkedIn (linkedin.com/post-inspector).
+- **Node 22 avant le 30 avril 2027** : il n'est plus maintenu après cette date (calendrier officiel de Node). Passer à Node 24
+  ou 26 (maintenus jusqu'en avril 2028 et avril 2029), en mars 2027 au plus tard : l'image de l'app (`Dockerfile`), la CI
+  (`node-version`) et `@types/node`, en une fois. npm vient avec l'image : le message « New major version of npm » du
+  déploiement ne demande rien.
 - **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
   « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
   commission », dans la limite de 30 caractères) ; sous 48 heures, les conversions « Organisation créée » (principale) et
