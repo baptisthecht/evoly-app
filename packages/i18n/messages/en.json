@@ -1650,6 +1650,7 @@
     "cdSeconds": "seconds",
     "salesOpenOn": "Tickets on sale from {date}",
     "previewLinkBanner": "Private preview: this page goes public on {date}. Purchases are disabled.",
+    "previewDraftBanner": "Private preview: this page isn’t published yet. Purchases are disabled.",
     "alertTitle": "Notify me",
     "alertIntro": "Get an email as soon as tickets go on sale.",
     "alertEmail": "Your email address",

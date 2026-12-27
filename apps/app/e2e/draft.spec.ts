@@ -163,3 +163,64 @@ test("« Publier » refusé : tout ce qui manque se lit d'un coup, et chaque lie
     ),
   ).toBe(`PUBLISHED|20:00|Halle aux draps|Cercle ${id}`);
 });
+
+test("le lien d'aperçu d'un brouillon ouvre sa page à qui l'a, sans achat, jusqu'à ce qu'on le désactive (RG-EVT-03)", async ({
+  page,
+  browser,
+}) => {
+  const { id, slug } = await organizer(page);
+  const title = `Avant-première ${id}`;
+  await page.goto(`/o/${slug}/events/new`);
+  await page.getByLabel("Titre").fill(title);
+  await page.getByLabel("Nom du lieu").fill("La Madeleine");
+  await page.getByLabel("Ville").fill("Bruxelles");
+  await page.getByLabel("Nom du tarif").fill("Entrée");
+  await page.getByLabel(/^Prix/).fill("0");
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await page.waitForURL(/\/events\/c[a-z0-9]{20,}$/);
+  await page.goto(`${page.url()}/launch`);
+  const create = page.getByRole("button", { name: "Créer un lien d’aperçu" });
+  await create.click();
+  const field = page.getByRole("textbox", { name: "Lien d’aperçu" });
+  const link = await field.inputValue();
+
+  // une personne sans compte, avec le lien : la page complète, sous un bandeau qui dit qu'elle n'est pas publiée
+  const visitor = await (
+    await browser.newContext({ locale: "fr-BE" })
+  ).newPage();
+  expect((await visitor.goto(link))?.status()).toBe(200);
+  await expect(
+    visitor
+      .getByRole("status")
+      .filter({ hasText: "cette page n’est pas encore publiée" }),
+  ).toBeVisible();
+  await expect(
+    visitor.getByRole("heading", { name: title, level: 1 }),
+  ).toBeVisible();
+  await expect(visitor.getByText("Entrée", { exact: true })).toBeVisible();
+  await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+
+  // sans le jeton : introuvable
+  const bare = (url: string) => url.split("?")[0]!;
+  expect((await visitor.goto(bare(link)))?.status()).toBe(404);
+
+  // sur la propre adresse de l'événement (création rapide, RG-ONB-05), de même
+  const own = `avant-premiere-${id}`;
+  sql(`update "Event" set subdomain = '${own}' where title = '${title}'`);
+  await page.reload();
+  const ownLink = await field.inputValue();
+  expect(ownLink).toContain(`//${own}.`);
+  expect((await visitor.goto(ownLink))?.status()).toBe(200);
+  await expect(
+    visitor.getByRole("heading", { name: title, level: 1 }),
+  ).toBeVisible();
+  expect((await visitor.goto(bare(ownLink)))?.status()).toBe(404);
+
+  // le lien désactivé n'ouvre plus rien
+  await page.getByRole("button", { name: "Désactiver le lien" }).click();
+  await expect(create).toBeVisible();
+  expect((await visitor.goto(ownLink))?.status()).toBe(404);
+});

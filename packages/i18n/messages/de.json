@@ -89,6 +89,7 @@
     "cdSeconds": "Sekunden",
     "salesOpenOn": "Vorverkauf ab {date}",
     "previewLinkBanner": "Private Vorschau: Diese Seite wird am {date} öffentlich. Käufe sind deaktiviert.",
+    "previewDraftBanner": "Private Vorschau: Diese Seite ist noch nicht veröffentlicht. Käufe sind deaktiviert.",
     "alertTitle": "Benachrichtigen Sie mich",
     "alertIntro": "Erhalten Sie eine E-Mail, sobald der Verkauf beginnt.",
     "alertEmail": "Ihre E-Mail-Adresse",

@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
 import { organizationPublicUrl } from "./urls";
 import { effectivePlan, hasFeature } from "@evoly/core";
 import { awaitingPayments, isPrepublished, salesOpeningAt } from "@evoly/core";
-import { publiclyVisible } from "./publication";
+import { previewAllowed, publiclyVisible } from "./publication";
 import { presaleUsable } from "./presale";
 import { blockedForPublic } from "./waitlist";
 import { mollieReady } from "./mollieAccounts";
@@ -227,6 +227,23 @@ const loadPublicEventOnce = cache(
       atDoor,
     }),
 );
+
+/**
+ * Un brouillon par son lien d'aperçu (RG-EVT-03) : la page complète, tant que l'événement reste un brouillon. Sans le bon
+ * jeton, rien ne dit qu'il existe.
+ */
+export async function loadDraftPreview(
+  where: { organizationId: string; slug: string } | { id: string },
+  token: string | undefined,
+) {
+  if (!token) return null;
+  const draft = await db.event.findFirst({
+    where: { ...where, status: "DRAFT", deletedAt: null },
+    select: { id: true, previewToken: true },
+  });
+  if (!draft || !previewAllowed(draft, token)) return null;
+  return loadPublicEvent({ id: draft.id }, { allowDraft: true });
+}
 
 /** Une commande payée au moins (billets ou options) : l'annulation de l'événement rembourse alors des acheteurs. */
 export const hasPaidOrders = async (eventId: string) =>

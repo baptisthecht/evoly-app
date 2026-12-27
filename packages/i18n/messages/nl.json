@@ -89,6 +89,7 @@
     "cdSeconds": "seconden",
     "salesOpenOn": "Tickets te koop vanaf {date}",
     "previewLinkBanner": "Privévoorbeeld: deze pagina wordt openbaar op {date}. Kopen is uitgeschakeld.",
+    "previewDraftBanner": "Privévoorbeeld: deze pagina is nog niet gepubliceerd. Kopen is uitgeschakeld.",
     "alertTitle": "Verwittig mij",
     "alertIntro": "Krijg een e-mail zodra de verkoop start.",
     "alertEmail": "Je e-mailadres",

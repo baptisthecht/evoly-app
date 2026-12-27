@@ -89,6 +89,7 @@
     "cdSeconds": "secondi",
     "salesOpenOn": "Biglietti in vendita dal {date}",
     "previewLinkBanner": "Anteprima privata: questa pagina sarà pubblica il {date}. Gli acquisti sono disattivati.",
+    "previewDraftBanner": "Anteprima privata: questa pagina non è ancora pubblicata. Gli acquisti sono disattivati.",
     "alertTitle": "Avvisami",
     "alertIntro": "Ricevi un’e-mail non appena si aprono le vendite.",
     "alertEmail": "Il tuo indirizzo e-mail",

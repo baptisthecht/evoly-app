@@ -89,6 +89,7 @@
     "cdSeconds": "segundos",
     "salesOpenOn": "Bilhetes à venda a partir de {date}",
     "previewLinkBanner": "Pré-visualização privada: esta página fica pública a {date}. As compras estão desativadas.",
+    "previewDraftBanner": "Pré-visualização privada: esta página ainda não foi publicada. As compras estão desativadas.",
     "alertTitle": "Avise-me",
     "alertIntro": "Receba um e-mail assim que as vendas abrirem.",
     "alertEmail": "O seu endereço de e-mail",

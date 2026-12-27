@@ -14,7 +14,7 @@ import { eventPublicUrl } from "@/server/urls";
 import { AlertForm } from "./AlertForm";
 import { PresaleAutoUnlock } from "./PresaleAutoUnlock";
 import { PresaleForm } from "./PresaleForm";
-import { loadPublicEvent } from "@/server/publicEvents";
+import { loadDraftPreview, loadPublicEvent } from "@/server/publicEvents";
 import { presaleCookie } from "@/server/presale";
 import { withEventTheme } from "@/server/brand";
 import { Countdown } from "./Countdown";
@@ -51,6 +51,28 @@ export async function prepublishedMetadata(
   };
 }
 
+/** La page complète, sans achat, sous un bandeau qui dit qu'elle n'est pas encore publique (RG-PRG-03). */
+function LinkPreview({
+  org,
+  data,
+  homeHref,
+  banner,
+}: {
+  org: PublicOrganization;
+  data: PublicEventData;
+  homeHref: string;
+  banner: string;
+}) {
+  return (
+    <>
+      <p role="status" className="bg-info-soft px-4 py-3 text-center text-sm">
+        {banner}
+      </p>
+      <PublicEventPage org={org} data={data} homeHref={homeHref} preview />
+    </>
+  );
+}
+
 /** Aperçu par lien secret (page complète, sans achat), redirection si l'événement est invisible, sinon l'annonce floutée. */
 export async function PrepublishedEvent({
   org,
@@ -69,12 +91,12 @@ export async function PrepublishedEvent({
   const when = formatDateTime(e.publishAt!, e.timezone, locale);
   if (previewAllowed(e, token))
     return (
-      <>
-        <p role="status" className="bg-info-soft px-4 py-3 text-center text-sm">
-          {t("previewLinkBanner", { date: when })}
-        </p>
-        <PublicEventPage org={org} data={data} homeHref={homeHref} preview />
-      </>
+      <LinkPreview
+        org={org}
+        data={data}
+        homeHref={homeHref}
+        banner={t("previewLinkBanner", { date: when })}
+      />
     );
   if (e.prePublishMode === "HIDDEN") redirect(homeHref);
   const name = org.brand?.displayName ?? org.name;
@@ -237,14 +259,18 @@ export async function SalesCountdown({
 
 type Query = { apercu?: string; prevente?: string; attente?: string };
 
-/** Chargement pour un visiteur : avec un code de prévente mémorisé et valable, la vente lui est ouverte (RG-PRV-02). */
+/**
+ * Chargement pour un visiteur : avec un code de prévente mémorisé et valable, la vente lui est ouverte (RG-PRV-02) ; un
+ * brouillon ne s'ouvre qu'avec son lien d'aperçu (RG-EVT-03).
+ */
 export async function loadEventForVisitor(
   org: PublicOrganization,
   where: { organizationId: string; slug: string } | { id: string },
+  previewToken: string | undefined,
 ) {
   const data = await loadPublicEvent(where);
+  if (!data) return loadDraftPreview(where, previewToken);
   if (
-    !data ||
     (!data.prepublished && data.salesOpen) ||
     !hasFeature(org.features, "PRESALE_CODES")
   )
@@ -255,13 +281,13 @@ export async function loadEventForVisitor(
   return unlocked?.presale ? unlocked : data;
 }
 
-/** Métadonnées : jamais indexé en prévente ni avant la publication. */
+/** Métadonnées : jamais indexé en prévente, en brouillon ni avant la publication. */
 export async function eventRouteMetadata(
   org: PublicOrganization,
   data: PublicEventData,
   query: Query,
 ): Promise<Metadata> {
-  if (data.presale)
+  if (data.presale || data.event.status === "DRAFT")
     return {
       ...(await eventMetadata(org, data)),
       robots: { index: false, follow: false },
@@ -270,7 +296,7 @@ export async function eventRouteMetadata(
   return eventMetadata(org, data);
 }
 
-/** Aiguillage d'une page d'événement : prévente, lien de prévente, pas encore publié, ou page normale. */
+/** Aiguillage d'une page d'événement : brouillon, prévente, lien de prévente, pas encore publié, ou page normale. */
 export async function EventRouteView({
   org: site,
   data,
@@ -285,6 +311,16 @@ export async function EventRouteView({
   // style propre à l'événement (Pro) : sa page, l'achat, l'aperçu et la prévente, sur toutes ses adresses
   const org = withEventTheme(site, data.event);
   const t = await getTranslations("public");
+  // un brouillon n'arrive ici que par son lien d'aperçu (loadEventForVisitor)
+  if (data.event.status === "DRAFT")
+    return (
+      <LinkPreview
+        org={org}
+        data={data}
+        homeHref={homeHref}
+        banner={t("previewDraftBanner")}
+      />
+    );
   if (data.presale)
     return (
       <>

@@ -823,7 +823,7 @@ Paramètres
 
 - RG-EVT-01 : sauvegarde automatique toutes les secondes d'inactivité, avec indicateur « Enregistré ». Reprise à l'étape en cours. Chaque partie des réglages (Général, Lieu, Vente) n'enregistre que ses champs ; une saisie part aussi quand la page est quittée avant cette seconde.
 - RG-EVT-02 : publication impossible sans au moins un tarif actif, ni tant qu'un détail laissé à plus tard à la création rapide reste à donner (RG-ONB-06). Mollie n'est pas demandé pour publier : les tarifs payants restent « bientôt en vente » jusque-là (RG-ONB-03).
-- RG-EVT-03 : un brouillon n'est jamais accessible publiquement (page 404).
+- RG-EVT-03 : un brouillon n'est jamais accessible publiquement (page 404). Seul son lien d'aperçu, que l'organisation crée et désactive sur la page « Publication », ouvre sa page complète, sous un bandeau qui le dit : sans achat, hors des moteurs de recherche, et seulement tant qu'il est un brouillon.
 - RG-EVT-04 : événement complet (plus aucun billet disponible) : la page affiche « Épuisé » et met en avant la section Revente si elle contient des places.
 - RG-EVT-05 : changement de date, d'heure ou de lieu d'un événement publié : e-mail automatique aux acheteurs, avec l'ancienne et la nouvelle valeur, et possibilité de demander un remboursement pendant 14 jours ⚠ (motif `EVENT_CHANGED`, à partir de `Event.lastMajorChangeAt`).
 - RG-EVT-06 : fin de l'événement (`endsAt`, ou `startsAt` + 6 heures à défaut) : passage automatique en `ENDED`.

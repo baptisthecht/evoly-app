@@ -1650,6 +1650,7 @@
     "cdSeconds": "secondes",
     "salesOpenOn": "Ouverture des ventes le {date}",
     "previewLinkBanner": "Aperçu privé : cette page sera publique le {date}. Les achats sont désactivés.",
+    "previewDraftBanner": "Aperçu privé : cette page n’est pas encore publiée. Les achats sont désactivés.",
     "alertTitle": "Prévenez-moi",
     "alertIntro": "Recevez un e-mail dès l’ouverture des ventes.",
     "alertEmail": "Votre adresse e-mail",

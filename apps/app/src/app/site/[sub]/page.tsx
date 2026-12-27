@@ -44,8 +44,13 @@ export async function generateMetadata({
   const { sub } = await params;
   const site = await resolveSite(sub);
   if (site?.kind === "EVENT") {
-    const data = await loadEventForVisitor(site.org, { id: site.eventId });
-    return data ? eventRouteMetadata(site.org, data, await searchParams) : {};
+    const query = await searchParams;
+    const data = await loadEventForVisitor(
+      site.org,
+      { id: site.eventId },
+      query.apercu,
+    );
+    return data ? eventRouteMetadata(site.org, data, query) : {};
   }
   if (site?.kind !== "ORG") return {};
   const name = site.org.brand?.displayName ?? site.org.name;
@@ -92,14 +97,19 @@ export default async function OrganizationPublicPage({
     return <DisabledSite fallback={site.fallback} />;
   if (site.kind === "EVENT") {
     // hôte dédié à un événement (sous-domaine d'événement ou domaine personnalisé) : la page de l'événement
-    const data = await loadEventForVisitor(site.org, { id: site.eventId });
+    const query = await searchParams;
+    const data = await loadEventForVisitor(
+      site.org,
+      { id: site.eventId },
+      query.apercu,
+    );
     if (!data) notFound();
     return (
       <EventRouteView
         org={site.org}
         data={data}
         homeHref={await canonicalOrgUrl(site.org)}
-        query={await searchParams}
+        query={query}
       />
     );
   }

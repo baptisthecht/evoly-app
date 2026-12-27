@@ -28,11 +28,13 @@ export async function generateMetadata({
   const { sub, eventSlug } = await params;
   const site = await resolveSite(sub);
   if (site?.kind !== "ORG" && site?.kind !== "EVENT") return {};
-  const data = await loadEventForVisitor(site.org, {
-    organizationId: site.org.id,
-    slug: eventSlug,
-  });
-  return data ? eventRouteMetadata(site.org, data, await searchParams) : {};
+  const query = await searchParams;
+  const data = await loadEventForVisitor(
+    site.org,
+    { organizationId: site.org.id, slug: eventSlug },
+    query.apercu,
+  );
+  return data ? eventRouteMetadata(site.org, data, query) : {};
 }
 
 export default async function PublicEventRoute({
@@ -43,22 +45,19 @@ export default async function PublicEventRoute({
   const site = await siteGate(sub, `/${eventSlug}`);
   if (site.kind === "DISABLED")
     return <DisabledSite fallback={site.fallback} />;
-  const data = await loadEventForVisitor(site.org, {
-    organizationId: site.org.id,
-    slug: eventSlug,
-  });
+  const query = await searchParams;
+  const data = await loadEventForVisitor(
+    site.org,
+    { organizationId: site.org.id, slug: eventSlug },
+    query.apercu,
+  );
   if (!data) notFound();
   const eventId =
     "event" in data && data.event ? (data.event as { id: string }).id : null;
   return (
     <>
       {eventId ? <ViewBeacon eventId={eventId} /> : null}
-      <EventRouteView
-        org={site.org}
-        data={data}
-        homeHref="/"
-        query={await searchParams}
-      />
+      <EventRouteView org={site.org} data={data} homeHref="/" query={query} />
     </>
   );
 }

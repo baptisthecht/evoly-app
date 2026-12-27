@@ -3,7 +3,11 @@ import { utcToZonedLocal } from "@evoly/core";
 import { db } from "@/lib/db";
 import { CartRejected, reserveOrder } from "@/server/checkout";
 import type { OrgContext } from "@/server/context";
-import { listPublicEvents, loadPublicEvent } from "@/server/publicEvents";
+import {
+  listPublicEvents,
+  loadDraftPreview,
+  loadPublicEvent,
+} from "@/server/publicEvents";
 import {
   createPreviewToken,
   notifyPublishedEvents,
@@ -145,6 +149,71 @@ describe("publication programmée (RG-PRG-01 à 03)", () => {
       (await db.event.findUniqueOrThrow({ where: { id: event.id } }))
         .previewToken,
     ).toBeNull();
+  });
+
+  it("RG-EVT-03 : un brouillon ne s'ouvre qu'avec son lien d'aperçu, sans achat, et seulement tant qu'il est un brouillon", async () => {
+    const { org, event, ctx } = await setup();
+    const status = (s: "DRAFT" | "PUBLISHED" | "CANCELLED" | "ARCHIVED") =>
+      db.event.update({ where: { id: event.id }, data: { status: s } });
+    await status("DRAFT");
+    const bySlug = { organizationId: org.id, slug: event.slug };
+    const byId = { id: event.id };
+    // sans lien d'aperçu créé, aucun jeton n'ouvre rien
+    expect(await loadDraftPreview(bySlug, "nimporte")).toBeNull();
+    const token = await createPreviewToken(ctx, event.id);
+    for (const where of [bySlug, byId]) {
+      const data = await loadDraftPreview(where, token);
+      expect(data!.event.id).toBe(event.id);
+      expect(data!.event.status).toBe("DRAFT");
+      expect(data!.salesOpen).toBe(false);
+      expect(data!.ticketTypes.map((t) => [t.name, t.onSale])).toEqual([
+        ["Entrée", false],
+      ]);
+      expect(await loadDraftPreview(where, undefined)).toBeNull();
+      expect(await loadDraftPreview(where, "")).toBeNull();
+      expect(await loadDraftPreview(where, `${token}x`)).toBeNull();
+    }
+    // le chargement public, lui, l'ignore toujours, et le serveur refuse d'y vendre
+    expect(await loadPublicEvent(bySlug)).toBeNull();
+    await expect(
+      reserveOrder({
+        eventId: event.id,
+        lines: [{ ticketTypeId: event.ticketTypes[0]!.id, quantity: 1 }],
+        locale: "fr",
+      }),
+    ).rejects.toBeInstanceOf(CartRejected);
+    // le jeton d'un autre brouillon n'ouvre pas celui-ci
+    const other = await setup();
+    await db.event.update({
+      where: { id: other.event.id },
+      data: { status: "DRAFT" },
+    });
+    const otherToken = await createPreviewToken(other.ctx, other.event.id);
+    expect(await loadDraftPreview(bySlug, otherToken)).toBeNull();
+    expect(
+      await loadDraftPreview(
+        { organizationId: other.org.id, slug: event.slug },
+        token,
+      ),
+    ).toBeNull();
+    // publié, annulé ou archivé : ce n'est plus un brouillon, le lien ne contourne rien
+    for (const s of ["PUBLISHED", "CANCELLED", "ARCHIVED"] as const) {
+      await status(s);
+      expect(await loadDraftPreview(bySlug, token), s).toBeNull();
+    }
+    await status("DRAFT");
+    expect(await loadDraftPreview(bySlug, token)).not.toBeNull();
+    await db.event.update({
+      where: { id: event.id },
+      data: { deletedAt: new Date() },
+    });
+    expect(await loadDraftPreview(bySlug, token)).toBeNull();
+    await db.event.update({
+      where: { id: event.id },
+      data: { deletedAt: null },
+    });
+    await revokePreviewToken(ctx, event.id);
+    expect(await loadDraftPreview(bySlug, token)).toBeNull();
   });
 
   it("prévient l'organisation une seule fois à la publication, et pas quand elle publie elle-même tout de suite", async () => {

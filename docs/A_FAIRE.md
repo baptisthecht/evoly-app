@@ -405,9 +405,10 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
     événement » efface tout ; sans réponse, le lien expire et tout s'efface aussi.
   - Déjà là : la création rapide fait un brouillon à partir d'un nom, d'une date, d'un lieu et d'un prix, et l'outil de
     prospection envoie les e-mails. Manquent la fiche préparée, la page reçue et son bouton.
-  - Pour essayer avec trois organisateurs sans rien coder : préparer leur événement en brouillon, leur écrire
-    personnellement, puis les inviter dans l'équipe (US-ORG-02, invitation à accepter dans les 48 heures) et leur
-    transférer la propriété (US-ORG-05).
+  - Pour essayer avec trois organisateurs sans rien coder : préparer leur événement en brouillon par la création rapide,
+    dans une organisation à part pour chacun (« Une autre organisation », jamais au nom du club : elle a aussitôt une page
+    publique, et une invitation ouvre toute l'organisation), leur envoyer son lien d'aperçu (RG-EVT-03), puis les inviter
+    dans l'équipe (US-ORG-02, invitation à accepter dans les 48 heures) et leur transférer la propriété (US-ORG-05).
   - Maquette d'abord (l'e-mail et la page reçue), règles à écrire dans le CDC. À mesurer : combien acceptent, combien
     publient.
 
