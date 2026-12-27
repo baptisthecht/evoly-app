@@ -15,7 +15,8 @@
   const t = conf.textes || {};
   const base = (conf.base || "evoly.me").split(":")[0];
   const hote = location.hostname;
-  const surEvoly = hote === base || hote.endsWith("." + base);
+  const chezEvoly = (h) => h === base || h.endsWith("." + base);
+  const surEvoly = chezEvoly(hote);
   const domaine = surEvoly ? "; Domain=." + base : "";
   // CONSENT_VERSION de packages/core/src/tracking.ts : un choix vaut pour le site et l'app
   const VERSION = 2;
@@ -82,6 +83,36 @@
   if (demande === "non" && interne()) ecrire("evoly_interne", "", 0);
   const compte = surEvoly && !interne();
 
+  /* ---------- Les adresses transmises, à Google comme à PostHog ---------- */
+  // Adresse transmise : paramètres de campagne (utm_*) seulement, sans ancre ; hors du site et de l'application, le site
+  // seul ; un lien mailto: ou tel:, son type seul (cleanUrl de packages/core/src/tracking.ts). Celle d'une billetterie,
+  // qui dit le nom de l'événement créé ici, devient « *.evoly.me »
+  const RELATIF = "http://relatif.invalid";
+  const CAMPAGNE = /^utm_[a-z]+$/;
+  const DEDANS = [base, "www." + base, "app." + base, "localhost"];
+  const hotePropre = (h) =>
+    chezEvoly(h) && !DEDANS.includes(h) ? "*." + base : h;
+  const propre = (brut, garder = CAMPAGNE) => {
+    if (!brut) return brut;
+    let u;
+    try {
+      u = new URL(brut, RELATIF);
+    } catch {
+      return "";
+    }
+    if (u.protocol !== "http:" && u.protocol !== "https:") return u.protocol;
+    if (u.origin !== RELATIF && !DEDANS.includes(u.hostname))
+      return chezEvoly(u.hostname) ? `https://*.${base}/` : `${u.origin}/`;
+    u.search = new URLSearchParams(
+      [...u.searchParams].filter(([k]) => garder.test(k)),
+    ).toString();
+    u.hash = "";
+    return u.origin === RELATIF ? u.pathname + u.search : u.toString();
+  };
+  // À Google, en plus, ce qu'il lit dans une adresse pour relier une visite à son annonce (googlePage du cœur)
+  const POUR_GOOGLE =
+    /^(utm_[a-z]+|gclid|gbraid|wbraid|dclid|gclsrc|gad_[a-z]+|_gl)$/;
+
   /* ---------- Google Analytics 4 et Google Ads, mode Consentement v2 : tout refusé tant que rien n'est choisi ---------- */
   const signaux = (c) => {
     const a = c && c.analytics ? "granted" : "denied";
@@ -114,6 +145,13 @@
     gtag("consent", "default", { ...signaux(c0), wait_for_update: 500 });
     gtag("set", "ads_data_redaction", true);
     gtag("set", "url_passthrough", true);
+    // sans elles, chaque envoi porterait l'adresse entière : le nom de l'événement, le lieu, le prix tapés sur l'accueil
+    gtag("set", {
+      page_location: propre(location.href, POUR_GOOGLE),
+      ...(d.referrer && {
+        page_referrer: propre(d.referrer, POUR_GOOGLE),
+      }),
+    });
     gtag("js", new Date());
     if (conf.ga) gtag("config", conf.ga, { anonymize_ip: true });
     if (conf.ads) gtag("config", conf.ads);
@@ -125,11 +163,14 @@
     apres(() => d.head.appendChild(s));
   }
 
-  /* ---------- Source de la première visite (acquisitionFromVisit du cœur), gardée 90 jours avec un accord ---------- */
+  /* ---------- Source de la première visite (RG-RGPD-08, acquisitionFromVisit du cœur), gardée 90 jours avec un
+     accord ---------- */
   const borne = (v, n = 120) => {
     v = (v || "").replace(/[\u0000-\u001f<>"'`]/g, "").trim();
     return v ? v.slice(0, n) : null;
   };
+  // Les identifiants de clic de Google Ads ; sur iPhone, souvent gbraid ou wbraid seuls
+  const CLICS = ["gclid", "gbraid", "wbraid"];
   const source = (c) => {
     if (!c || (!c.analytics && !c.ads)) {
       if (lire("evoly_src")) ecrire("evoly_src", "", 0);
@@ -157,18 +198,23 @@
     try {
       ref = d.referrer ? new URL(d.referrer).hostname.toLowerCase() : null;
     } catch {}
-    if (
-      ref &&
-      (ref === base || ref.endsWith("." + base) || ref === "localhost")
-    )
-      ref = null;
-    const gclid = borne(q.get("gclid"));
+    // Une page d'Evoly ou une connexion chez Google ou Apple : on en revient, on n'en arrive pas
+    const interieur =
+      !!ref &&
+      (chezEvoly(ref) ||
+        ref === "localhost" ||
+        ref === "accounts.google.com" ||
+        ref === "appleid.apple.com");
+    if (interieur) ref = null;
+    const clic = CLICS.some((k) => borne(q.get(k)));
+    const campagne = borne(q.get("utm_source")) || (clic ? "google" : null);
+    // Sans campagne dans l'adresse, l'arrivée n'est alors plus connue : rien, plutôt qu'un « direct » faux
+    if (interieur && !campagne) return;
     const a = {
-      source:
-        borne(q.get("utm_source")) || (gclid ? "google" : ref || "direct"),
+      source: campagne || ref || "direct",
       medium:
         borne(q.get("utm_medium")) ||
-        (gclid
+        (clic
           ? "cpc"
           : ref
             ? /(^|\.)google\.|bing\.|duckduckgo\.|ecosia\.|qwant\./.test(ref)
@@ -183,7 +229,7 @@
       firstAt: new Date().toISOString(),
     };
     if (c.ads)
-      for (const k of ["gclid", "gbraid", "wbraid"]) {
+      for (const k of CLICS) {
         const v = borne(q.get(k));
         if (v) a[k] = v.replace(/[^\w-]/g, "").slice(0, 120);
       }
@@ -195,30 +241,65 @@
   };
   source(c0);
 
-  /* ---------- PostHog, région UE, par le relais d'evoly.me (ops/Caddyfile) : réglages de posthogConfig dans l'app ---------- */
-  // Adresse transmise : paramètres de campagne (utm_*) seulement, sans ancre ; un lien mailto: ou tel:, son type seul
-  // (cleanUrl de packages/core/src/tracking.ts)
-  const RELATIF = "http://relatif.invalid";
-  const propre = (brut) => {
-    if (!brut) return brut;
-    let u;
-    try {
-      u = new URL(brut, RELATIF);
-    } catch {
-      return "";
+  /* ---------- L'inscription et l'organisation que l'app vient de confirmer depuis /start/ (start.js) : à Google
+     Analytics avec un accord, leur conversion à Google Ads avec l'accord à la publicité (queueTrackedEvent et
+     sendServerEvents dans l'app). La carte ne bloque pas : sans réponse, ils attendent dans la page, et partent ou
+     s'oublient avec elle ---------- */
+  const confirmes = [];
+  const transmettre = () => {
+    const c = accord();
+    if (!c) return;
+    const liste = confirmes.splice(0);
+    if (!window.gtag || (!c.analytics && !c.ads)) return;
+    for (const e of liste) {
+      gtag("event", e);
+      const etiquette = (conf.etiquettes || {})[e];
+      if (conf.ads && c.ads && etiquette)
+        gtag("event", "conversion", { send_to: `${conf.ads}/${etiquette}` });
     }
-    if (u.protocol !== "http:" && u.protocol !== "https:") return u.protocol;
-    u.search = new URLSearchParams(
-      [...u.searchParams].filter(([k]) => /^utm_[a-z]+$/.test(k)),
-    ).toString();
-    u.hash = "";
-    return u.origin === RELATIF ? u.pathname + u.search : u.toString();
   };
+  addEventListener("evoly:mesure", (e) => {
+    confirmes.push(...e.detail);
+    transmettre();
+  });
+
+  /* ---------- PostHog, région UE, par le relais d'evoly.me (ops/Caddyfile) : réglages de posthogConfig dans l'app ---------- */
   const CLE_URL = /url|referrer|pathname|href/i;
+  const CLE_HOTE = /referring_domain$/i;
   const objet = (v) => !!v && typeof v === "object";
+  // Jusque dans les objets que le lot contient : les mesures de vitesse y répètent l'adresse entière de la page. Jamais
+  // dans un élément de la page ni un objet du navigateur, qui en contiennent d'autres sans fin
+  const simple = (v) =>
+    Array.isArray(v) ||
+    (objet(v) && Object.getPrototypeOf(v) === Object.prototype);
   const adresses = (sac) => {
-    for (const [k, v] of Object.entries(sac))
-      if (typeof v === "string" && CLE_URL.test(k)) sac[k] = propre(v);
+    for (const [k, v] of Object.entries(sac)) {
+      if (typeof v === "string") {
+        if (CLE_URL.test(k)) sac[k] = propre(v);
+        else if (CLE_HOTE.test(k)) sac[k] = hotePropre(v);
+      } else if (simple(v) && k !== "$snapshot_data") adresses(v);
+    }
+  };
+  // Une session rejouée (replayText et replayAttribute du cœur) : jamais une adresse e-mail, ni un texte dit par un
+  // attribut, ni ce qu'un lien passe à la page suivante. Ce qui répète la saisie porte une classe dans la page :
+  // « ph-no-capture » (un bloc vide, dont les clics ne sont pas comptés), ou « ph-mask ph-sensitive » (des étoiles, et
+  // des clics comptés sans leur texte)
+  const etoiles = (s) => s.replace(/\S/g, "*");
+  const COURRIEL = /[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+/g;
+  const DITS = [
+    "aria-label",
+    "aria-description",
+    "aria-valuetext",
+    "title",
+    "alt",
+  ];
+  const attribut = (nom, valeur, el) => {
+    if (DITS.includes(nom)) return etoiles(valeur);
+    const lien =
+      (nom === "href" && /^(a|area)$/i.test(el?.tagName)) ||
+      nom === "action" ||
+      nom === "formaction";
+    return lien ? propre(valeur) : valeur;
   };
   // Dernier contrôle de chaque événement (scrubEvent du cœur) : adresses des propriétés, des éléments cliqués et des
   // enregistrements de session réduites aux paramètres de campagne ; rien depuis un appareil d'Evoly, même s'il ne l'est
@@ -243,6 +324,15 @@
             s.data.href = propre(s.data.href);
           if (objet(s.data.payload)) adresses(s.data.payload);
         }
+      // Cartes de chaleur : les points y sont rangés sous l'adresse de leur page
+      if (objet(p.$heatmap_data)) {
+        const pages = {};
+        for (const [url, points] of Object.entries(p.$heatmap_data)) {
+          const k = propre(url);
+          if (Array.isArray(points)) pages[k] = (pages[k] || []).concat(points);
+        }
+        p.$heatmap_data = pages;
+      }
     }
     return e;
   };
@@ -292,8 +382,15 @@
     person_profiles: "identified_only",
     disable_session_recording: true,
     enable_recording_console_log: false,
+    advanced_disable_feature_flags: true,
     session_recording: {
       maskAllInputs: true,
+      maskTextSelector: "*",
+      maskTextFn: (texte, el) =>
+        el?.closest(".ph-mask")
+          ? etoiles(texte)
+          : texte.replace(COURRIEL, etoiles),
+      maskAttributeFn: attribut,
       maskCapturedNetworkRequestFn: (r) => ({ ...r, name: propre(r.name) }),
     },
     before_send: nettoyer,
@@ -452,6 +549,7 @@
     applique = c.at;
     if (window.gtag) gtag("consent", "update", signaux(c));
     source(c);
+    transmettre();
     accorder();
   };
   const enregistrer = (analytics, ads, choix) => {
@@ -582,7 +680,8 @@
   const VERS_CREATION = /\/(register|inscription|start)(?:[?#/]|$)/;
   let parti = false;
   const depart = (url) => {
-    if (parti || !window.gtag) return;
+    // les formulaires de la création elle-même y mènent aussi : on y est déjà
+    if (parti || !window.gtag || VERS_CREATION.test(location.pathname)) return;
     parti = true;
     gtag("event", "sign_up_start", { link_url: propre(url) });
   };
@@ -610,6 +709,25 @@
     },
     true,
   );
+
+  /* ---------- Tant que la question est sans réponse, l'arrivée n'est gardée nulle part : sa campagne suit les liens
+     d'Evoly, jusqu'à la page où l'accord est donné, même ouverts dans un nouvel onglet. Écouté en dernier : une barre
+     de création qui a pris le clic l'emporte elle-même (barre.js, liaison.js) ; le navigateur parti, le lien reprend son
+     adresse, à laquelle ces barres le reconnaissent. Jamais vers une billetterie, où rien n'est mesuré ---------- */
+  const SUIT = /^(utm_[a-z]+|gclid|gbraid|wbraid)$/;
+  const emporter = (e) => {
+    const lien = e.target.closest?.("a[href]");
+    if (!lien || e.defaultPrevented || e.button > 1 || accord()) return;
+    if (!DEDANS.includes(lien.hostname)) return;
+    const u = new URL(lien.href);
+    for (const [k, v] of new URLSearchParams(location.search))
+      if (SUIT.test(k) && !u.searchParams.has(k)) u.searchParams.set(k, v);
+    if (u.href === lien.href) return;
+    const adresse = lien.getAttribute("href");
+    lien.href = u.href;
+    setTimeout(() => lien.setAttribute("href", adresse));
+  };
+  for (const clic of ["click", "auxclick"]) addEventListener(clic, emporter);
 
   // La question se pose d'elle-même tant qu'aucun choix n'est gardé, jamais sur une page légale (la politique se lit
   // avant de répondre)

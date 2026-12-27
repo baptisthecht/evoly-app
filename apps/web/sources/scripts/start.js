@@ -1070,6 +1070,8 @@
     S.orgOk = !S.restants.includes("ORGANIZATION_NAME_MISSING");
     S.org = S.orgOk ? o.organisation.nom : "";
     peindre();
+    /* L'inscription et l'organisation confirmées par l'app, que tracking.js transmet (avec un accord seulement) */
+    dispatchEvent(new CustomEvent("evoly:mesure", { detail: Array.isArray(o.mesure) ? o.mesure : [] }));
     const reste = Math.max(0, 2 * pas - (performance.now() - debut));
     setTimeout(() => cocher(lignes[1]), reste);
     setTimeout(() => cocher(lignes[2]), reste + pas);
@@ -1093,12 +1095,15 @@
     $$("[data-titre]").forEach((el) => (el.hidden = el.dataset.titre !== titre));
   };
   /* Google et Apple : la page part chez eux, puis revient ici (retour=…) ; le brouillon garde tout ce qui est saisi */
+  const CAMPAGNE = /^(utm_[a-z]+|gclid|gbraid|wbraid)$/;
   const versFournisseur = async (box, fournisseur) => {
     const ici = new URL(location.pathname, location.href);
     ["evenement", "date", "prix", "couleur"].forEach((k) => {
       const v = { evenement: S.nom.trim(), date: S.date, prix: S.prix, couleur: (conf.themes[iCouleur] || {}).c }[k];
       if (v) ici.searchParams.set(k, v);
     });
+    /* La campagne de l'arrivée revient aussi : l'accord aux cookies vient parfois après la connexion */
+    for (const [k, v] of new URLSearchParams(location.search)) if (CAMPAGNE.test(k)) ici.searchParams.set(k, v);
     const erreurUrl = new URL(ici);
     ici.searchParams.set("retour", fournisseur);
     erreurUrl.searchParams.set("erreur", fournisseur);

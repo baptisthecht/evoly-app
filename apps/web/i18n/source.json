@@ -263,7 +263,7 @@
   "69cf7d763a": {
     "fr": "Bal des<br />Lumières",
     "genre": "phrase",
-    "ou": "p.cover-t",
+    "ou": "p.cover-t.ph-no-capture",
     "pages": [
       "accueil",
       "guide",
@@ -285,8 +285,8 @@
       "start"
     ]
   },
-  "7578f39275": {
-    "fr": "Cercle des étudiants en droit · <span data-o=\"dateCourte\">9 octobre 2027</span>",
+  "8ac0509abe": {
+    "fr": "Cercle des étudiants en droit · <span class=\"ph-no-capture\" data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -296,7 +296,7 @@
   "d7d54cb61a": {
     "fr": "Bal des Lumières",
     "genre": "phrase",
-    "ou": "p.h-screen",
+    "ou": "p.h-screen.ph-no-capture",
     "pages": [
       "accueil",
       "guide",
@@ -318,8 +318,8 @@
       "start"
     ]
   },
-  "569e236e14": {
-    "fr": "<span data-o=\"dateLong\">Samedi 9 octobre 2027</span>, 20&nbsp;h",
+  "7ae037318b": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"dateLong\">Samedi 9 octobre 2027</span>, 20&nbsp;h",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -474,7 +474,7 @@
   "3e12fea653": {
     "fr": "15,00&nbsp;€ · étudiants",
     "genre": "phrase",
-    "ou": "span.t-k",
+    "ou": "span.ph-no-capture.t-k",
     "pages": [
       "accueil"
     ]
@@ -606,7 +606,7 @@
   "d70389c74e": {
     "fr": "oct.",
     "genre": "phrase",
-    "ou": "span",
+    "ou": "span.ph-no-capture",
     "pages": [
       "accueil",
       "guide",
@@ -656,7 +656,7 @@
   "e5a32533a3": {
     "fr": "Sam. 9 oct., 20&nbsp;h",
     "genre": "phrase",
-    "ou": "b",
+    "ou": "b.ph-no-capture",
     "pages": [
       "accueil"
     ]
@@ -735,8 +735,8 @@
       "start"
     ]
   },
-  "1e9141098d": {
-    "fr": "Normal · <span data-o=\"prixPass\">22,00&nbsp;€</span>",
+  "09b254315a": {
+    "fr": "Normal · <span class=\"ph-no-capture\" data-o=\"prixPass\">22,00&nbsp;€</span>",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -827,8 +827,8 @@
       "guide"
     ]
   },
-  "fdfdf4bf30": {
-    "fr": "<span data-o=\"nom\">Bal des Lumières</span> · Normal",
+  "ebb0fac666": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> · Normal",
     "genre": "phrase",
     "ou": "span.nt-s",
     "pages": [
@@ -943,8 +943,8 @@
       "accueil"
     ]
   },
-  "1d60c5801d": {
-    "fr": "<span data-o=\"pDate\">Samedi 9 octobre 2027</span>, <span data-o=\"pPrix\">billet à 22&nbsp;€</span>",
+  "fd4ea4b645": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"pDate\">Samedi 9 octobre 2027</span>, <span class=\"ph-no-capture\" data-o=\"pPrix\">billet à 22&nbsp;€</span>",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -962,7 +962,7 @@
   "0add2c6166": {
     "fr": "bal-des-lumieres.evoly.me",
     "genre": "phrase",
-    "ou": "span",
+    "ou": "span.ph-no-capture",
     "pages": [
       "accueil",
       "guide",
@@ -7698,7 +7698,7 @@
   "654c870c75": {
     "fr": "Date : aucune, choisir une date",
     "genre": "attribut",
-    "ou": "aria-label de button.hx-date",
+    "ou": "aria-label de button.hx-date.ph-mask.ph-sensitive",
     "pages": [
       "guide",
       "tarifs",
@@ -7748,7 +7748,7 @@
   "3c179d2b21": {
     "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "guide",
       "site"
@@ -7757,7 +7757,7 @@
   "6288394453": {
     "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "guide"
     ]
@@ -9817,7 +9817,7 @@
   "8c0e7e121c": {
     "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 oct., 20 h, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "associations"
     ]
@@ -9825,7 +9825,7 @@
   "248c561ac0": {
     "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "associations"
     ]
@@ -10407,7 +10407,7 @@
   "c77c0869c6": {
     "fr": "Exemple de page de vente avant l’ouverture : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, 22,00 €.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "ouverture"
     ]
@@ -10415,7 +10415,7 @@
   "8e85a41729": {
     "fr": "Exemple de page de vente avant l’ouverture : {n}, {d}. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, {p}.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "ouverture"
     ]
@@ -11224,7 +11224,7 @@
   "0eeea48308": {
     "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 novembre 2027, 19 h, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 novembre ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "prix-dynamiques"
     ]
@@ -11232,7 +11232,7 @@
   "12803e1ab0": {
     "fr": "Exemple de page de vente : {n}, {d}, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "prix-dynamiques"
     ]
@@ -12128,7 +12128,7 @@
   "3d8085f776": {
     "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : Bal des Lumières, Cercle des étudiants en droit, 9 octobre 2027. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "marque"
     ]
@@ -12136,7 +12136,7 @@
   "da8dbeef93": {
     "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : {n}, Cercle des étudiants en droit, {a}. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "marque"
     ]
@@ -12988,7 +12988,7 @@
   "72214d62d5": {
     "fr": "Exemple de choix des places : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "plan-de-salle"
     ]
@@ -12996,7 +12996,7 @@
   "126c04b0b3": {
     "fr": "Exemple de choix des places : {n}, {d}. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "plan-de-salle"
     ]
@@ -14139,7 +14139,7 @@
   "4037047c74": {
     "fr": "Exemple d’écran du scanner : Bal des Lumières, entrée principale, 287 entrées sur 450. Billet valide : Hugo Lambert, Prévente, billet 1 sur 1. Bouton Scanner le suivant.",
     "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.sx-fade",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "scanner"
     ]
@@ -14147,7 +14147,7 @@
   "9e0000fd75": {
     "fr": "Exemple d’écran du scanner : {n}, entrée principale, 287 entrées sur 450. Billet valide : Hugo Lambert, Prévente, billet 1 sur 1. Bouton Scanner le suivant.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "scanner"
     ]
@@ -14820,7 +14820,7 @@
   "c25a4fdea5": {
     "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
-    "ou": "data-ev-aria de div.pg-scene.sx-fade",
+    "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "site"
     ]
@@ -18583,7 +18583,7 @@
   "471035316a": {
     "fr": "Sam. 9 oct., 20&nbsp;h",
     "genre": "phrase",
-    "ou": "b",
+    "ou": "b.ph-no-capture",
     "pages": [
       "start"
     ]
@@ -18591,13 +18591,13 @@
   "843d69a7dc": {
     "fr": "À choisir",
     "genre": "phrase",
-    "ou": "b",
+    "ou": "b.ph-no-capture",
     "pages": [
       "start"
     ]
   },
-  "ffb26a12dd": {
-    "fr": "Entrée · <span data-o=\"prixPass\">22,00&nbsp;€</span>",
+  "b1ebd7ee2f": {
+    "fr": "Entrée · <span class=\"ph-no-capture\" data-o=\"prixPass\">22,00&nbsp;€</span>",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -18676,8 +18676,8 @@
       "start"
     ]
   },
-  "0c16bbb27a": {
-    "fr": "À quelle heure commence <span data-o=\"nom\">Bal des Lumières</span> ?",
+  "e9e48dfaf8": {
+    "fr": "À quelle heure commence <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> ?",
     "genre": "phrase",
     "ou": "h1.pf-q",
     "pages": [
@@ -18759,7 +18759,7 @@
   "ded2e3542c": {
     "fr": "Lieux trouvés",
     "genre": "attribut",
-    "ou": "aria-label de ul.menu.pf-list",
+    "ou": "aria-label de ul.menu.pf-list.ph-mask.ph-sensitive",
     "pages": [
       "start"
     ]
@@ -18772,8 +18772,8 @@
       "start"
     ]
   },
-  "c16230c1e7": {
-    "fr": "Enregistrez <span data-o=\"nom\">Bal des Lumières</span>",
+  "735b1f79c3": {
+    "fr": "Enregistrez <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18788,8 +18788,8 @@
       "start"
     ]
   },
-  "e16b7f6c29": {
-    "fr": "Connectez-vous pour enregistrer <span data-o=\"nom\">Bal des Lumières</span>",
+  "ff80eb477b": {
+    "fr": "Connectez-vous pour enregistrer <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18804,8 +18804,8 @@
       "start"
     ]
   },
-  "84b1c68ee7": {
-    "fr": "Gratuit, sans mot de passe ni carte bancaire. <span data-o=\"nom\">Bal des Lumières</span> y est enregistré.",
+  "2b70f37885": {
+    "fr": "Gratuit, sans mot de passe ni carte bancaire. <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> y est enregistré.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18820,8 +18820,8 @@
       "start"
     ]
   },
-  "4c84988c58": {
-    "fr": "L’adresse <b data-o=\"url\">bal-des-lumieres.evoly.me</b> est libre. Elle est à vous dès l’enregistrement.",
+  "dfe4b99f99": {
+    "fr": "L’adresse <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b> est libre. Elle est à vous dès l’enregistrement.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -18957,8 +18957,8 @@
       "start"
     ]
   },
-  "d4b3f63c10": {
-    "fr": "Création de <span data-o=\"nom\">Bal des Lumières</span>…",
+  "693f7cc747": {
+    "fr": "Création de <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>…",
     "genre": "phrase",
     "ou": "p.h-block.pf-cr-t",
     "pages": [
@@ -18981,8 +18981,8 @@
       "start"
     ]
   },
-  "424ea0ff88": {
-    "fr": "Adresse réservée : <b data-o=\"url\">bal-des-lumieres.evoly.me</b>",
+  "50121abc10": {
+    "fr": "Adresse réservée : <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -19053,8 +19053,8 @@
       "start"
     ]
   },
-  "27892548ea": {
-    "fr": "<span class=\"ph-no-capture\" data-o=\"org\">Votre organisation</span> · <span data-o=\"dateCourte\">9 octobre 2027</span>",
+  "3dfc329de7": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"org\">Votre organisation</span> · <span class=\"ph-no-capture\" data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -19064,7 +19064,7 @@
   "49e3d90e49": {
     "fr": "Samedi 9 octobre 2027",
     "genre": "phrase",
-    "ou": "span",
+    "ou": "span.ph-no-capture",
     "pages": [
       "start"
     ]
@@ -19072,7 +19072,7 @@
   "c1915b5bfc": {
     "fr": "Lieu à choisir",
     "genre": "phrase",
-    "ou": "span",
+    "ou": "span.ph-no-capture",
     "pages": [
       "start"
     ]
@@ -19101,8 +19101,8 @@
       "start"
     ]
   },
-  "812991b740": {
-    "fr": "Aperçu de votre page · <b data-o=\"url\">bal-des-lumieres.evoly.me</b>",
+  "67fc1e25ce": {
+    "fr": "Aperçu de votre page · <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -19229,8 +19229,8 @@
       "start"
     ]
   },
-  "f5d179a86b": {
-    "fr": "<span data-o=\"nom\">Bal des Lumières</span> est en ligne",
+  "14b892b4b4": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> est en ligne",
     "genre": "phrase",
     "ou": "h2.h-block",
     "pages": [
@@ -19365,8 +19365,8 @@
       "start"
     ]
   },
-  "6dbeca3678": {
-    "fr": "À imprimer sur vos affiches : il ouvre <b data-o=\"url\"></b>.",
+  "b291fe5ca9": {
+    "fr": "À imprimer sur vos affiches : il ouvre <b class=\"ph-no-capture\" data-o=\"url\"></b>.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -19429,8 +19429,8 @@
       "start"
     ]
   },
-  "3dbc96b3ba": {
-    "fr": "Entrée · <span data-o=\"prix\"></span>, places illimitées",
+  "785b5fa16c": {
+    "fr": "Entrée · <span class=\"ph-no-capture\" data-o=\"prix\"></span>, places illimitées",
     "genre": "phrase",
     "ou": "small",
     "pages": [
@@ -19528,13 +19528,13 @@
   "c7a553e769": {
     "fr": "Aperçu de l’image de la story",
     "genre": "attribut",
-    "ou": "aria-label de div.pf-story-img",
+    "ou": "aria-label de div.pf-story-img.ph-no-capture",
     "pages": [
       "start"
     ]
   },
-  "51cbe58be1": {
-    "fr": "<span data-story-etat>Billets</span> sur <b data-o=\"url\"></b>",
+  "cb726ebf6d": {
+    "fr": "<span data-story-etat>Billets</span> sur <b class=\"ph-no-capture\" data-o=\"url\"></b>",
     "genre": "phrase",
     "ou": "p.pf-story-u",
     "pages": [

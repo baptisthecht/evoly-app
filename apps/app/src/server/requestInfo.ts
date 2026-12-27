@@ -22,14 +22,24 @@ export async function clientIp(): Promise<string> {
 }
 
 /**
+ * Hôte demandé par le visiteur : celui que Caddy transmet (X-Forwarded-Host), avant celui de la connexion. Après un
+ * formulaire qui pose un cookie puis redirige (une connexion, une inscription), Next demande lui-même la page suivante à
+ * localhost : `host` n'y est plus celui du visiteur.
+ */
+export async function visitedHost(): Promise<string> {
+  const h = await headers();
+  return (h.get("x-forwarded-host") ?? h.get("host") ?? "")
+    .split(",")[0]!
+    .trim();
+}
+
+/**
  * Site visité (sous-domaine ou domaine personnalisé), construit d'après la requête, jamais reçu tel quel du navigateur :
  * retour après la page de paiement de Mollie. null pour un hôte illisible.
  */
 export async function siteOrigin(): Promise<string | null> {
   const h = await headers();
-  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "")
-    .split(",")[0]!
-    .trim();
+  const host = await visitedHost();
   if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return null;
   const forwarded = h.get("x-forwarded-proto");
   const proto =

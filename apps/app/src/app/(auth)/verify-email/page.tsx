@@ -37,7 +37,8 @@ export default async function VerifyEmailPage({
             <h1 className="page-title">{t("verifyTitle")}</h1>
             {/* un lien expiré : on ne redit pas « Nous vous avons envoyé un lien » */}
             {error && !email ? null : (
-              <p className="text-ink-muted">
+              // ph-no-capture : ni l'adresse ni l'événement n'apparaissent dans une session enregistrée (docs/TRACKING.md)
+              <p className={cn("text-ink-muted", email && "ph-no-capture")}>
                 {email ? t("verifyBody", { email }) : t("verifyBodyNoEmail")}
               </p>
             )}
@@ -65,7 +66,7 @@ export default async function VerifyEmailPage({
                 />
                 {t("startSavedTitle")}
               </p>
-              <p className="text-sm">
+              <p className="ph-no-capture text-sm">
                 <strong>{notice.title}</strong>
                 {when ? ` · ${when}` : ""}
                 {notice.place ? ` · ${notice.place}` : ""}

@@ -51,7 +51,9 @@ describe("double authentification du compte (RG-AUTH-04)", () => {
     await send(screen.getByRole("button", { name: t.enable }));
     await waitFor(() => expect(screen.getByText(t.codesTitle!)).toBeTruthy());
     for (const c of codes)
-      expect(screen.getByText((x) => x.includes(c))).toBeTruthy();
+      expect(
+        screen.getByText((x) => x.includes(c)).closest(".ph-no-capture"),
+      ).toBeTruthy(); // jamais dans une session enregistrée (RG-RGPD-04)
     expect(
       (actions.enableAction.mock.calls[0]!.at(-1) as FormData).get("code"),
     ).toBe("123456");

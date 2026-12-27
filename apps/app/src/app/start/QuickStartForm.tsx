@@ -115,7 +115,10 @@ function Steps({ step, t }: { step: 1 | 2; t: T }) {
   );
 }
 
-/** Aperçu de la billetterie, mis à jour pendant la saisie. */
+/**
+ * Aperçu de la billetterie, mis à jour pendant la saisie. Il redit ce qui est tapé (nom, lieu, prix, organisation) :
+ * « ph-no-capture », rien n'en part à PostHog (RG-RGPD-04).
+ */
 function Preview({
   ev,
   t,
@@ -173,7 +176,7 @@ function Preview({
   if (compact)
     return (
       <div
-        className="flex items-center gap-3 rounded-lg bg-surface-accent p-3 ring-1 ring-line"
+        className="ph-no-capture flex items-center gap-3 rounded-lg bg-surface-accent p-3 ring-1 ring-line"
         aria-label={t("preview")}
         role="region"
       >
@@ -190,7 +193,7 @@ function Preview({
   return (
     <section
       aria-label={t("preview")}
-      className="overflow-hidden rounded-lg bg-surface-raised shadow-lg ring-1 ring-line"
+      className="ph-no-capture overflow-hidden rounded-lg bg-surface-raised shadow-lg ring-1 ring-line"
     >
       <div className="flex items-center gap-1.5 border-b border-line px-3.5 py-2.5">
         {[0, 1, 2].map((i) => (

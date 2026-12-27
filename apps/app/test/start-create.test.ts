@@ -1,10 +1,23 @@
-import { slugify, utcToZonedLocal } from "@evoly/core";
-import { describe, expect, it, vi } from "vitest";
+import {
+  acquisitionFromVisit,
+  serializeAcquisition,
+  slugify,
+  SOURCE_COOKIE,
+  utcToZonedLocal,
+} from "@evoly/core";
+import { Prisma } from "@evoly/db";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// appels du site vitrine (evoly.me/start) vers l'app, rejoués tels quels : requêtes avec leur origine, sans navigateur
+// appels du site vitrine (evoly.me/start) vers l'app, rejoués tels quels : requêtes avec leur origine, sans navigateur ;
+// l'origine de la visite, que le navigateur y joint après un accord aux cookies et que Next donne déjà décodée
+const visite = vi.hoisted(() => ({ origine: undefined as string | undefined }));
+beforeEach(() => void (visite.origine = undefined));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: () => undefined,
+    get: (name: string) =>
+      name === SOURCE_COOKIE && visite.origine
+        ? { name, value: decodeURIComponent(visite.origine) }
+        : undefined,
     set: () => undefined,
     delete: () => undefined,
   }),
@@ -22,6 +35,7 @@ const { findOrgContext } = await import("@/server/context");
 const { updateEventSettings } = await import("@/server/events");
 const { updateOrganizationSettings } = await import("@/server/organization");
 const { loadPublicEvent } = await import("@/server/publicEvents");
+const { acquisitionFunnel } = await import("@/server/acquisitionReport");
 const jsQR = (await import("jsqr")).default;
 
 const BASE = process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "localhost:3001";
@@ -98,6 +112,7 @@ const read = async (res: Response) => ({
     restants: string[];
     organisation: { id: string; slug: string; nom: string; nouvelle: boolean };
     evenement: { id: string; titre: string; adresse: string };
+    mesure: string[];
     error?: string;
   },
 });
@@ -295,9 +310,14 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
       create(cookie, saisie).then(read),
     ]);
     expect(ids(b)).toEqual(ids(a));
+    // l'inscription et l'organisation ne se transmettent à Google qu'une fois
+    expect([a, b].flatMap((r) => r.body.mesure)).toEqual([
+      "sign_up",
+      "organization_created",
+    ]);
     // puis encore une fois, la première terminée : la même réponse, rien de plus
     const c = await read(await create(cookie, saisie));
-    expect(c).toEqual(a);
+    expect(c).toEqual({ ...a, body: { ...a.body, mesure: [] } });
     expect(c.body.organisation.nouvelle).toBe(true);
     const miens = () =>
       Promise.all([
@@ -332,6 +352,119 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
     const plusTard = await read(await create(cookie, dans));
     expect(plusTard.body.evenement.id).not.toBe(d.body.evenement.id);
     expect(await miens()).toEqual([1, 4]);
+  });
+
+  it("l'origine de la visite suit le compte jusqu'à l'administration ; à Google, l'inscription d'un compte né ici et chaque nouvelle organisation (RG-RGPD-08)", async () => {
+    const origine = (url: string, referrer = "") =>
+      serializeAcquisition(
+        acquisitionFromVisit({
+          url,
+          referrer,
+          baseDomain: "evoly.me",
+          adsAllowed: true,
+        })!,
+      );
+    const gardee = async (id: string) =>
+      (await db.organization.findUniqueOrThrow({ where: { id } })).acquisition;
+    const saisie = () => ({ titre: `Bal ${rid()}`, ...tout });
+
+    // arrivée par une annonce, cookies acceptés
+    visite.origine = origine(
+      "https://evoly.me/start/?utm_source=google&utm_medium=cpc&utm_campaign=belgique+-20%25&gclid=Cj0abc",
+    );
+    const a = await signedIn();
+    const annonce = (await read(await create(a.cookie, saisie()))).body;
+    expect(annonce.mesure).toEqual(["sign_up", "organization_created"]);
+    expect(await gardee(annonce.organisation.id)).toMatchObject({
+      source: "google",
+      medium: "cpc",
+      campaign: "belgique -20%",
+      gclid: "Cj0abc",
+      landing: "/start/",
+    });
+    const { detail } = await acquisitionFunnel(new Date(Date.now() - 60_000));
+    expect(detail.find((d) => d.id === annonce.organisation.id)).toMatchObject({
+      source: "google",
+      campaign: "belgique -20%",
+      gclid: "Cj0abc",
+    });
+    // une deuxième organisation n'est pas une deuxième inscription ; un événement de plus dans la sienne n'est rien
+    const autre = (await read(await create(a.cookie, saisie()))).body;
+    expect(autre.mesure).toEqual(["organization_created"]);
+    const dedans = await create(a.cookie, {
+      ...saisie(),
+      organisationId: autre.organisation.id,
+    });
+    expect((await read(dedans)).body.mesure).toEqual([]);
+
+    // inscription dans l'application, qui l'a déjà transmise, puis connexion une minute plus tard ; compte plus ancien
+    for (const minutes of [1, 16]) {
+      const { cookie, user } = await signedIn();
+      await db.user.update({
+        where: { id: user.id },
+        data: { createdAt: new Date(Date.now() - minutes * 60_000) },
+      });
+      const { mesure } = (await read(await create(cookie, saisie()))).body;
+      expect(mesure, `${minutes} min`).toEqual(["organization_created"]);
+    }
+
+    // cookies acceptés après la création : l'origine arrive avec l'étape suivante, puis ne change plus
+    visite.origine = undefined;
+    const b = await signedIn();
+    const tard = (await read(await create(b.cookie, saisie()))).body;
+    const id = tard.organisation.id;
+    expect(await gardee(id)).toBeNull();
+    await give(b.cookie, tard.evenement.id, { heure: "20:00" });
+    expect(await gardee(id)).toBeNull();
+    // un membre invité est arrivé autrement : son origine n'est pas celle de l'organisation
+    const invite = await signedIn();
+    const role = await db.role.findFirstOrThrow({
+      where: { systemKey: "ADMIN" },
+    });
+    await db.organizationMember.create({
+      data: { organizationId: id, userId: invite.user.id, roleId: role.id },
+    });
+    visite.origine = origine("https://evoly.me/?utm_source=courriel");
+    const parInvite = { heure: "21:00" };
+    expect(
+      (await read(await give(invite.cookie, tard.evenement.id, parInvite)))
+        .status,
+    ).toBe(200);
+    expect(await gardee(id)).toBeNull();
+    visite.origine = origine(
+      "https://evoly.me/start/",
+      "https://www.google.be/",
+    );
+    await give(b.cookie, tard.evenement.id, { organisation: `Club ${rid()}` });
+    expect(await gardee(id)).toMatchObject({ medium: "organic" });
+    visite.origine = origine("https://evoly.me/?utm_source=instagram");
+    await give(b.cookie, tard.evenement.id, { lieu: madeleine });
+    expect(await gardee(id)).toMatchObject({ medium: "organic" });
+    // à la publication aussi ; une organisation plus ancienne garde son origine inconnue
+    for (const [age, source] of [
+      [1, "instagram"],
+      [25, undefined],
+    ] as const) {
+      await db.organization.update({
+        where: { id },
+        data: {
+          acquisition: Prisma.DbNull,
+          createdAt: new Date(Date.now() - age * 3600_000),
+        },
+      });
+      await db.event.update({
+        where: { id: tard.evenement.id },
+        data: { status: "DRAFT" },
+      });
+      if (age === 1)
+        await give(b.cookie, tard.evenement.id, { prixCentimes: 0 });
+      expect(
+        (await read(await publish(b.cookie, tard.evenement.id))).status,
+      ).toBe(200);
+      expect((await gardee(id)) as { source?: string } | null).toEqual(
+        source ? expect.objectContaining({ source }) : null,
+      );
+    }
   });
 
   it("la page restée ouverte après la publication fête la première vente : commandes payées des acheteurs et la première, pour qui voit les commandes", async () => {

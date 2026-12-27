@@ -128,6 +128,10 @@
     const u = new URL(CIBLE, location.href);
     for (const n of ["evenement", "date", "prix"]) if (g[n]) u.searchParams.set(n, g[n]);
     u.searchParams.set("depuis", "accueil");
+    /* La campagne de l'arrivée suit (utm_*, clic sur une annonce) : l'accord aux cookies vient parfois à la page
+       suivante, qui sans elle ne saurait plus d'où vient la visite */
+    for (const [k, v] of new URLSearchParams(location.search))
+      if (/^(utm_[a-z]+|gclid|gbraid|wbraid)$/.test(k)) u.searchParams.set(k, v);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return location.assign(u.href);
     parti = true;
     root.classList.add("hx-part", "hx-part-tout");

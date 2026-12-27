@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
+import * as OTPAuth from "otpauth";
 import { firstLink, lastEmail } from "./outbox";
 
 let drawn = 0;
@@ -68,6 +69,31 @@ export async function organizer(page: Page) {
   await signUpAndVerify(page, `orga${id}@exemple.be`);
   await createOrganization(page, `Orga ${id}`, slug);
   await page.goto(`/o/${slug}`);
+  return { id, slug };
+}
+
+/** Compte de l'équipe Evoly, sa double authentification activée : le back-office lui est ouvert. */
+export async function staff(page: Page) {
+  const { id, slug } = await organizer(page);
+  const email = `orga${id}@exemple.be`;
+  sql(`update "User" set "platformRole" = 'ADMIN' where email = '${email}'`);
+  await page.goto(appUrl("/admin"));
+  await page.waitForURL(/\/compte\/securite$/);
+  const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
+  await page.getByLabel("Code").fill(
+    new OTPAuth.TOTP({
+      issuer: "Evoly",
+      label: email,
+      algorithm: "SHA1",
+      digits: 6,
+      period: 30,
+      secret: OTPAuth.Secret.fromBase32(secret),
+    }).generate(),
+  );
+  await page
+    .getByRole("button", { name: "Activer la double authentification" })
+    .click();
+  await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(8);
   return { id, slug };
 }
 

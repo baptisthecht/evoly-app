@@ -432,6 +432,51 @@ class Start(unittest.TestCase):
             for b in balises:
                 self.assertRegex(b, r'^<[^>]* class="[^"]*\bph-no-capture\b', lg)
 
+    def test_ce_qui_repete_la_saisie_dans_posthog(self):
+        # RG-RGPD-04 : une session rejouée ne montre jamais ce que l'internaute a saisi. Les aperçus, le billet, la story,
+        # le code QR et les récapitulatifs le répètent : chaque endroit rempli par la page (data-o) est masqué, sauf deux
+        # textes d'Evoly. La liste des lieux porte « ph-mask ph-sensitive » : des étoiles dans la session, et le choix
+        # d'une ligne reste compté, sans son texte
+        fixes = {"role", "totalK"}
+        for cle in ("accueil", "start"):
+            for lg in plan.LANGUES:
+                h = self.pages[build.fichier_de(cle, lg)]
+                remplis = re.findall(r'(<[a-z0-9]+ [^<>]*?data-o="([A-Za-z]+)"[^<>]*>)', h)
+                self.assertGreater(len({k for _, k in remplis}), 5, f"{cle} ({lg})")
+                for balise, k in remplis:
+                    self.assertEqual(bool(re.search(r' class="[^"]*\bph-no-capture\b', balise)), k not in fixes,
+                                     f"{cle} ({lg}) : {balise}")
+        for lg in plan.LANGUES:
+            h = self.page(lg)
+            for motif, n in ((r"<p [^<>]*data-legende=", 2), (r'<p class="pf-picked\b', 2),
+                             (r'<small class="pf-reste-v\b', 3), (r'<div class="pf-story-img\b', 1),
+                             (r'<div class="pf-qr\b', 1)):
+                balises = re.findall(rf"{motif}[^<>]*>", h)
+                self.assertGreaterEqual(len(balises), n, f"{lg} : {motif}")
+                for b in balises:
+                    self.assertIn("ph-no-capture", b, lg)
+            listes = re.findall(r'<ul class="menu pf-list\b[^<>]*>', h)
+            self.assertEqual(["ph-mask ph-sensitive" in x for x in listes], [True] * 2, lg)
+        js = (ICI / "sources/scripts/liaison.js").read_text(encoding="utf-8")
+        self.assertIn('pastille.className = "hx-reprise ph-no-capture";', js)  # le brouillon proposé sur l'accueil
+
+    def test_la_date_et_les_exemples_dans_posthog(self):
+        # RG-RGPD-04, sur toutes les pages : la date choisie et l'exemple d'une page intérieure, rempli du nom, de la date
+        # et du prix tapés dans sa barre, se lisent en étoiles, et leurs clics sont comptés sans texte ; un clic dans les
+        # jours du calendrier n'est pas compté, celui qui l'ouvre l'est
+        masque, bloc = "ph-mask ph-sensitive", "ph-no-capture"
+        attendus = {r"<[a-z]+ [^<>]*\bdata-date-btn\b[^<>]*>": masque, r"<[a-z]+ [^<>]*\bdata-ev-vis\b[^<>]*>": masque,
+                    r'<table [^<>]*\brole="grid"[^<>]*>': bloc}
+        vus = dict.fromkeys(attendus, 0)
+        for nom, h in self.pages.items():
+            for motif, classes in attendus.items():
+                balises = re.findall(motif, h)
+                vus[motif] += len(balises)
+                for b in balises:
+                    self.assertRegex(b, rf' class="[^"]*\b{classes}\b', nom)
+            self.assertEqual(" data-ev=" in h, " data-ev-vis" in h, nom)  # ce que la barre remplit est dans l'exemple
+        self.assertGreaterEqual(min(vus.values()), 7, vus)
+
     def test_apres_la_publication(self):
         # comme dans la maquette : quatre partages (WhatsApp, e-mail, story Instagram, code QR), le code QR sous les
         # boutons, la story dans sa fenêtre et la notification de la première vente ; le code QR (ses modules) et la
@@ -439,7 +484,7 @@ class Start(unittest.TestCase):
         for lg in plan.LANGUES:
             h = self.page(lg)
             self.assertEqual(re.findall(r'data-partage="([a-z]+)"', h), ["whatsapp", "email", "qr"], lg)
-            for x in ('data-story aria-haspopup="dialog"', 'aria-controls="pf-qr"', '<div class="pf-qr" id="pf-qr" hidden>',
+            for x in ('data-story aria-haspopup="dialog"', 'aria-controls="pf-qr"', '<div class="pf-qr ph-no-capture" id="pf-qr" hidden>',
                       "<img data-qr-page", '<dialog class="pf-prov pf-story" id="pf-story"', "data-story-ok",
                       "data-story-k", 'data-premier-toast role="status" hidden', "data-premier-x"):
                 self.assertEqual(h.count(x), 1, f"{lg} : {x}")
@@ -838,10 +883,13 @@ class Suivi(unittest.TestCase):
         analytics = self.lire("apps/app/src/components/tracking/Analytics.tsx")
         self.assertIn(f'ga: "{build.SUIVI["ga"]}"', analytics)
         self.assertIn(f'ads: "{build.SUIVI["ads"]}"', analytics)
+        # les deux conversions de Google Ads, transmises depuis /start/ comme depuis l'app
+        self.assertEqual(dict(re.findall(r'^    (\w+): "([\w-]+)",$', analytics, re.M)), build.SUIVI["etiquettes"])
         posthog = self.lire("apps/app/src/lib/posthog.ts")
         self.assertIn(f'"{build.POSTHOG}"', posthog)
         self.assertEqual(build.SUIVI["base"], "evoly.me")
-        self.assertIn("const surEvoly = hote === base || hote.endsWith(\".\" + base);", self.js)
+        self.assertIn('const chezEvoly = (h) => h === base || h.endsWith("." + base);', self.js)
+        self.assertIn("const surEvoly = chezEvoly(hote);", self.js)
         # ni ailleurs, ni sur un appareil d'Evoly (RG-RGPD-07)
         self.assertIn("const compte = surEvoly && !interne();", self.js)
         self.assertIn("if (compte && conf.posthog)", self.js)
@@ -860,6 +908,35 @@ class Suivi(unittest.TestCase):
         self.assertIn("export const SOURCE_MAX_AGE = 90 * 24 * 3600;", core)
         self.assertIn(f"const UN_AN = {365 * 24 * 3600};", self.js)
         self.assertIn(f"const QUATRE_VINGT_DIX_JOURS = {90 * 24 * 3600};", self.js)
+
+    def test_l_origine_d_une_visite(self):
+        # RG-RGPD-08 : les identifiants de clic de Google Ads et les pages de connexion, qui ne sont jamais une origine,
+        # sont ceux du cœur
+        core = self.lire("packages/core/src/tracking.ts")
+        mots = lambda motif, source: re.findall(r'"([a-z.]+)"', re.search(motif, source, re.S).group(1))
+        clics = mots(r"const CLICK_IDS = \[([^\]]*)\]", core)
+        self.assertEqual(clics, mots(r"const CLICS = \[([^\]]*)\]", self.js))
+        for hote in mots(r"const SIGN_IN_HOSTS = \[([^\]]*)\]", core):
+            self.assertIn(f'ref === "{hote}"', self.js)
+        # la campagne suit d'une page à l'autre : la barre, le brouillon proposé, Google et Apple
+        suite = "|".join(["utm_[a-z]+", *clics])
+        self.assertIn(f"const SUIT = /^({suite})$/;", self.js)  # un lien simple, tant que la question est sans réponse
+        for script in ("barre", "liaison", "start"):
+            self.assertIn(f"/^({suite})$/", (ICI / f"sources/scripts/{script}.js").read_text(encoding="utf-8"), script)
+
+    def test_les_adresses_donnees_a_google(self):
+        # Google reçoit la page et la précédente sans ce qui y est tapé (gtag « set ») : les mêmes paramètres gardés que
+        # dans l'app, donnés avant qu'il ne compte la page
+        core = self.lire("packages/core/src/tracking.ts")
+        self.assertEqual(re.search(r"const GOOGLE_PARAMS =\s*(/.+/);", core).group(1),
+                         re.search(r"const POUR_GOOGLE =\s*(/.+/);", self.js).group(1))
+        self.assertLess(self.js.index("page_location: propre(location.href, POUR_GOOGLE)"), self.js.index('gtag("js", new Date());'))
+        # il lit aussi où mène un formulaire : sans « action », ce serait l'adresse de la page, saisie comprise
+        for lg in plan.LANGUES:
+            formulaires = re.findall(r"<form\b[^>]*>", self.pages[build.fichier_de("start", lg)])
+            self.assertEqual(len(formulaires), 5, lg)
+            for f in formulaires:
+                self.assertIn(f' action="{build.start_de(lg)}"', f)
 
     def test_l_appareil_d_evoly(self):
         # RG-RGPD-07 : le même cookie que l'app, posé par Caddy pour un an (Safari ne garde que sept jours celui d'un
@@ -891,14 +968,23 @@ class Suivi(unittest.TestCase):
         reglages = dict(re.findall(r"^ {4}([a-z_]+): ([^,{\n]+),$", bloc, re.M))
         self.assertEqual(set(reglages), {"api_host", "ui_host", "defaults", "cookieless_mode",
                                          "opt_out_capturing_by_default", "person_profiles",
-                                         "disable_session_recording", "enable_recording_console_log", "loaded"})
+                                         "disable_session_recording", "enable_recording_console_log",
+                                         "advanced_disable_feature_flags", "loaded"})
         for cle, valeur in reglages.items():
             if cle == "loaded":
                 continue
             valeur = consts.get(valeur, valeur)
             self.assertIn(f"    {cle}: {valeur},", self.js, cle)
-        self.assertIn("maskAllInputs: true,", app)
-        self.assertIn("maskAllInputs: true,", self.js)
+        for masque in ("maskAllInputs: true,", 'maskTextSelector: "*",', "maskTextFn:", "maskAttributeFn:"):
+            self.assertIn(masque, app)
+            self.assertIn(masque, self.js)
+        # les mêmes adresses e-mail et les mêmes attributs masqués que dans l'app (replayText, replayAttribute)
+        core = self.lire("packages/core/src/tracking.ts")
+        self.assertEqual(re.search(r"const EMAIL = (/.+/g);", core).group(1),
+                         re.search(r"const COURRIEL = (/.+/g);", self.js).group(1))
+        attributs = [re.findall(r'"([a-z-]+)"', re.search(debut + r"([^\]]*)\]", source).group(1)) for debut, source in
+                     ((r"const SPOKEN = new Set\(\[", core), (r"const DITS = \[", self.js))]
+        self.assertEqual(attributs[0], attributs[1])
         self.assertIn('s.src = "/relais/static/array.js";', self.js)
         self.assertIn('`${POSTHOG_RELAY}/static/array.js`', app)
 
@@ -977,6 +1063,17 @@ class Caddy(unittest.TestCase):
         self.assertIn(f"FROM caddy:{version}-builder AS construction\n", recette)
         self.assertIn(f"xcaddy build v{version} ", recette)
         self.assertIn(f"image: evoly-caddy:{version}-ovh{module}\n", (depot / "compose.yaml").read_text(encoding="utf-8"))
+
+    def test_le_relais_ne_dit_pas_la_page(self):
+        # RG-RGPD-04 : le navigateur joint à chaque demande au relais l'adresse entière de la page (Referer), avec ce qui
+        # est tapé dans la barre ou une adresse e-mail, et les cookies d'evoly.me. PostHog ne reçoit que le site
+        caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
+        relais = re.findall(r"reverse_proxy https://eu(?:-assets)?\.i\.posthog\.com \{\n(.*?)\n\t+\}", caddy, re.S)
+        self.assertEqual(len(relais), 4)  # le site et l'application, les fichiers de la bibliothèque et les envois
+        self.assertEqual(len(relais), caddy.count("reverse_proxy https://"))
+        for r in relais:
+            self.assertEqual([x.strip() for x in r.split("\n")[1:]],
+                             ["header_up -Cookie", "header_up Referer https://{host}/"])
 
 
 if __name__ == "__main__":

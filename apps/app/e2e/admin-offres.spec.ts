@@ -1,33 +1,11 @@
 import { expect, test } from "./fixtures";
-import * as OTPAuth from "otpauth";
-import { appUrl, organizer, sql } from "./helpers";
-
-const code = (secret: string, label: string) =>
-  new OTPAuth.TOTP({
-    issuer: "Evoly",
-    label,
-    algorithm: "SHA1",
-    digits: 6,
-    period: 30,
-    secret: OTPAuth.Secret.fromBase32(secret),
-  }).generate();
+import { appUrl, sql, staff } from "./helpers";
 
 test("back-office : offre Partenaire d'une organisation abonnée par Mollie (message, pas de plantage), puis attribuée et toujours là après rechargement (RG-ADM-02)", async ({
   page,
 }) => {
-  const { id, slug } = await organizer(page);
+  const { id, slug } = await staff(page);
   const orgId = sql(`select id from "Organization" where slug = '${slug}'`);
-  sql(
-    `update "User" set "platformRole" = 'ADMIN' where email = 'orga${id}@exemple.be'`,
-  );
-  await page.goto(appUrl("/admin"));
-  await page.waitForURL(/\/compte\/securite$/);
-  const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
-  await page.getByLabel("Code").fill(code(secret, `orga${id}@exemple.be`));
-  await page
-    .getByRole("button", { name: "Activer la double authentification" })
-    .click();
-  await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(8);
 
   // abonnement payé par Mollie en cours : l'attribution d'une offre est refusée avec un message, sans plantage
   sql(

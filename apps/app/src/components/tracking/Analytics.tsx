@@ -3,7 +3,9 @@
 import {
   acquisitionFromVisit,
   EVENT_COOKIE,
+  googleAllowed,
   googleConsent,
+  googlePage,
   internalDevice,
   parseAcquisition,
   parseEvents,
@@ -57,7 +59,7 @@ function ids() {
 }
 
 /** Source de la première visite, avec consentement : gardée si absente ; identifiants de clic retirés si la publicité est refusée. */
-function rememberSource(consent: Consent | null) {
+function rememberSource(consent: Consent | null, arrival: string) {
   // cookie non nécessaire : seulement avec un consentement (mesure d'audience ou publicité) ; effacé au refus
   if (!consent?.analytics && !consent?.ads) {
     if (readCookie(SOURCE_COOKIE)) writeCookie(SOURCE_COOKIE, "", 0);
@@ -74,40 +76,54 @@ function rememberSource(consent: Consent | null) {
     return;
   }
   const a = acquisitionFromVisit({
-    url: location.href,
+    url: arrival,
     referrer: document.referrer,
     baseDomain: (
       process.env.NEXT_PUBLIC_BASE_DOMAIN ?? location.hostname
     ).split(":")[0]!,
     adsAllowed: !!consent?.ads,
   });
-  writeCookie(SOURCE_COOKIE, serializeAcquisition(a), SOURCE_MAX_AGE);
+  if (a) writeCookie(SOURCE_COOKIE, serializeAcquisition(a), SOURCE_MAX_AGE);
 }
 
-/** Événements confirmés par le serveur (inscription, organisation créée) : envoyés une seule fois, puis effacés. */
+/**
+ * Événements confirmés par le serveur (inscription, organisation créée) : envoyés une seule fois, puis effacés ; sur une
+ * page où Google n'est pas, ils attendent la prochaine page chargée. La conversion de Google Ads, seulement avec l'accord
+ * à la publicité.
+ */
 function sendServerEvents() {
   const events = parseEvents(readCookie(EVENT_COOKIE));
   if (!events.length) return;
-  writeCookie(EVENT_COOKIE, "", 0);
+  // sur un appareil d'Evoly, il ne partira jamais : rien n'attend (RG-RGPD-07)
+  if (!window.gtag && !internalDevice(document.cookie)) return;
+  // posé par le serveur pour app.evoly.me seul : effacé sans domaine, sinon il reste et chaque page renvoie la conversion
+  document.cookie = `${EVENT_COOKIE}=; Max-Age=0; Path=/`;
   const { ads, labels } = ids();
+  const adsAllowed = !!readConsent()?.ads;
   for (const e of events) {
     window.gtag?.("event", e);
-    if (ads && labels[e])
+    if (ads && adsAllowed && labels[e])
       window.gtag?.("event", "conversion", { send_to: `${ads}/${labels[e]}` });
   }
 }
 
 /**
  * Google Analytics 4 et Google Ads en mode Consentement v2 : tout est refusé par défaut, mis à jour au choix de
- * l'internaute. Sans identifiant configuré, ou sur un appareil d'Evoly (RG-RGPD-07), rien n'est chargé ; la source des
- * visites est gardée dans tous les cas (cookie propre, sans donnée personnelle).
+ * l'internaute. Sans identifiant configuré, sur un appareil d'Evoly (RG-RGPD-07) ou là où Google lirait lui-même une
+ * recherche ou un jeton (`googleAllowed`), rien n'est chargé ; la source des visites est gardée dans tous les cas (cookie
+ * propre, sans donnée personnelle).
  */
-export function Analytics() {
+export function Analytics({ path }: { path: string }) {
   useEffect(() => {
     const consent = readConsent();
-    rememberSource(consent);
+    const arrival = location.href;
+    rememberSource(consent, arrival);
     const { ga: GA_ID, ads: ADS_ID } = ids();
-    if ((GA_ID || ADS_ID) && !internalDevice(document.cookie)) {
+    if (
+      (GA_ID || ADS_ID) &&
+      !internalDevice(document.cookie) &&
+      googleAllowed(location.pathname, location.search)
+    ) {
       window.dataLayer = window.dataLayer ?? [];
       // eslint-disable-next-line prefer-rest-params
       window.gtag =
@@ -121,6 +137,7 @@ export function Analytics() {
       });
       window.gtag("set", "ads_data_redaction", true);
       window.gtag("set", "url_passthrough", true);
+      window.gtag("set", googlePage(location.href, document.referrer));
       window.gtag("js", new Date());
       if (GA_ID) window.gtag("config", GA_ID, { anonymize_ip: true });
       if (ADS_ID) window.gtag("config", ADS_ID);
@@ -132,14 +149,19 @@ export function Analytics() {
         document.head.appendChild(s);
       }
     }
-    sendServerEvents();
     const onConsent = (e: Event) => {
       const c = (e as CustomEvent<Consent>).detail;
       window.gtag?.("consent", "update", googleConsent(c));
-      rememberSource(c);
+      rememberSource(c, arrival);
     };
     window.addEventListener("evoly:consent", onConsent);
     return () => window.removeEventListener("evoly:consent", onConsent);
   }, []);
+  // à l'arrivée, puis à chaque page ouverte sans rechargement (créer son organisation y mène) : l'adresse nettoyée, et
+  // ce que le serveur vient de confirmer
+  useEffect(() => {
+    window.gtag?.("set", googlePage(location.href, document.referrer));
+    sendServerEvents();
+  }, [path]);
   return null;
 }

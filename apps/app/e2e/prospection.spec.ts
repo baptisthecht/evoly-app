@@ -1,32 +1,10 @@
 import { expect, test } from "./fixtures";
-import * as OTPAuth from "otpauth";
-import { appUrl, organizer, sql } from "./helpers";
-
-const code = (secret: string, label: string) =>
-  new OTPAuth.TOTP({
-    issuer: "Evoly",
-    label,
-    algorithm: "SHA1",
-    digits: 6,
-    period: 30,
-    secret: OTPAuth.Secret.fromBase32(secret),
-  }).generate();
+import { appUrl, sql, staff } from "./helpers";
 
 test("prospection (back-office) : lot importé sans boîte active (en attente), doublon écarté, fiche d'un prospect : statut, relance, notes", async ({
   page,
 }) => {
-  const { id } = await organizer(page);
-  sql(
-    `update "User" set "platformRole" = 'ADMIN' where email = 'orga${id}@exemple.be'`,
-  );
-  await page.goto(appUrl("/admin"));
-  await page.waitForURL(/\/compte\/securite$/);
-  const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
-  await page.getByLabel("Code").fill(code(secret, `orga${id}@exemple.be`));
-  await page
-    .getByRole("button", { name: "Activer la double authentification" })
-    .click();
-  await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(8);
+  const { id } = await staff(page);
 
   // import d'un lot : la même adresse deux fois, aucune boîte d'envoi active
   await page.goto(appUrl("/admin/prospection"));

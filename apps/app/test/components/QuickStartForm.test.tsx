@@ -138,6 +138,34 @@ describe("création rapide (visiteurs des annonces)", () => {
     expect(preview).toContain(t.draft!);
   });
 
+  it("ce que l'aperçu redit de la saisie n'est jamais lu par PostHog, à aucune des deux étapes (RG-RGPD-04)", () => {
+    const { container } = render(
+      <Fr>
+        <QuickStartForm offer={null} />
+      </Fr>,
+    );
+    const readable = () =>
+      [...container.querySelectorAll("*")].filter(
+        (el) =>
+          !el.closest(".ph-no-capture") &&
+          [...el.childNodes].some(
+            (n) =>
+              n.nodeType === Node.TEXT_NODE &&
+              /rentrée|Salle des fêtes|Namur|17,35|Cercle/.test(
+                n.textContent ?? "",
+              ),
+          ),
+      );
+    fillRequired();
+    change("qs-price", "17,35");
+    expect(screen.getAllByText("Soirée de rentrée").length).toBeGreaterThan(0);
+    expect(readable()).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: t.next }));
+    change("qs-org", "Cercle Zed");
+    expect(container.textContent).toContain("Cercle Zed");
+    expect(readable()).toEqual([]);
+  });
+
   it("lieu choisi dans les suggestions : ville remplie, adresse, code postal et pays envoyés avec le compte", async () => {
     render(
       <Fr>

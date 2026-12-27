@@ -13,6 +13,7 @@ Contact pour vos données : hello@evoly.me.
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Compte organisateur                             | Nom, e-mail, mot de passe haché, organisation                                                                                                                                                                     | Exécution du contrat                                                   |
 | Connexion avec Google ou Apple                  | Nom, adresse e-mail, photo de profil, identifiant du compte (voir la section 3)                                                                                                                                   | Exécution du contrat                                                   |
+| Origine d'un compte organisateur                | Campagne, site d'origine ou annonce qui a amené votre première visite, gardés avec votre organisation                                                                                                             | Consentement (cookies de mesure d'audience)                            |
 | Commande et billets                             | Identité, e-mail, téléphone si demandé, réponses aux questions, paiement (traité par Mollie)                                                                                                                      | Exécution du contrat                                                   |
 | Contrôle des entrées                            | Passages, horodatage, appareil                                                                                                                                                                                    | Exécution du contrat                                                   |
 | Billets vendus par un réseau                    | Nom, e-mail, téléphone, réservation, place, code-barres, importés par l'organisateur                                                                                                                              | Exécution du contrat (Evoly sous-traitant)                             |
@@ -62,7 +63,7 @@ L'utilisation et le transfert à toute autre application des informations reçue
 
 ## 4. Durées de conservation
 
-- Compte organisateur : tant que le compte existe.
+- Compte organisateur, et son origine : tant que le compte existe.
 - Commandes et relevés : durée légale de conservation des pièces comptables (sept ans en Belgique) ; à la suppression d'une organisation, les commandes sont anonymisées.
 - Contacts marketing : jusqu'à la désinscription ou la suppression de l'organisation.
 - Journaux de sécurité : 12 mois.

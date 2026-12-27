@@ -282,7 +282,8 @@ function CodeStep({
           {t.rich("sentTo", {
             email,
             b: (chunks) => (
-              <b className="font-medium [overflow-wrap:anywhere] text-ink">
+              // ph-no-capture : l'adresse n'apparaît jamais dans une session enregistrée (docs/TRACKING.md)
+              <b className="ph-no-capture font-medium [overflow-wrap:anywhere] text-ink">
                 {chunks}
               </b>
             ),

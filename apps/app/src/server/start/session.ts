@@ -3,7 +3,14 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { twoFactorSatisfied } from "@/server/twoFactor";
 
-export type StartUser = { id: string; name: string; email: string };
+export type StartUser = {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: Date;
+  /** Début de la connexion en cours. */
+  signedInAt: Date;
+};
 
 /**
  * Compte connecté pour un appel du parcours de création : adresse vérifiée (le code, Google et Apple la vérifient), et
@@ -20,9 +27,10 @@ export async function startUser(
     return { ok: false, error: "UNAUTHENTICATED" };
   const u = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, twoFactorEnabled: true },
+    select: { id: true, twoFactorEnabled: true, createdAt: true },
   });
-  if (u && !(await twoFactorSatisfied(u, session.session.id)))
+  if (!u) return { ok: false, error: "UNAUTHENTICATED" };
+  if (!(await twoFactorSatisfied(u, session.session.id)))
     return { ok: false, error: "TWO_FACTOR_REQUIRED" };
   return {
     ok: true,
@@ -30,6 +38,8 @@ export async function startUser(
       id: session.user.id,
       name: session.user.name,
       email: session.user.email,
+      createdAt: u.createdAt,
+      signedInAt: new Date(session.session.createdAt),
     },
   };
 }

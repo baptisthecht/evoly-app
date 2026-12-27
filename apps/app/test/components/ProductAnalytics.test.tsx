@@ -45,6 +45,7 @@ type Config = {
   before_send: (e: unknown) => unknown;
   session_recording: {
     maskTextFn: (s: string) => string;
+    maskAttributeFn: (name: string, value: string, el?: Element) => string;
     maskCapturedNetworkRequestFn: (r: { name: string }) => { name: string };
   };
 } & Record<string, unknown>;
@@ -113,6 +114,7 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
       person_profiles: "identified_only",
       disable_session_recording: true,
       enable_recording_console_log: false,
+      advanced_disable_feature_flags: true, // cette demande portait l'adresse entière de la première page
       session_recording: { maskAllInputs: true, maskTextSelector: "*" },
     });
     // aucun choix : ni accord, ni compte reconnu, ni session enregistrée, rien de gardé sur l'appareil
@@ -130,14 +132,28 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
       event: "$pageview",
       properties: { $current_url: "http://localhost/start" },
     });
-    expect(config.session_recording.maskTextFn("Jeanne")).toBe("Jeanne");
+    const { maskTextFn, maskAttributeFn } = config.session_recording;
+    expect(maskTextFn("Code envoyé à jeanne@exemple.be")).toBe(
+      "Code envoyé à *****************",
+    );
+    const lien = document.createElement("a");
+    expect(maskAttributeFn("href", "/verify-email?email=a%40b.be", lien)).toBe(
+      "/verify-email",
+    );
+    expect(maskAttributeFn("href", "#i-check")).toBe("#i-check"); // une icône : sans élément connu, rien ne change
     expect(
       config.session_recording.maskCapturedNetworkRequestFn({
         name: "http://localhost/api/x?q=jeanne",
       }),
     ).toEqual({ name: "http://localhost/api/x" });
     go("/o/asso/orders");
-    expect(config.session_recording.maskTextFn("Jeanne D.")).toBe("****** **");
+    expect(maskTextFn("Jeanne D.")).toBe("****** **");
+    expect(maskAttributeFn("href", "mailto:jeanne@exemple.be", lien)).toBe(
+      "mailto:",
+    );
+    expect(maskAttributeFn("aria-label", "Jeanne D.", lien)).toBe("****** **");
+    go("/compte/securite");
+    expect(maskTextFn("JBSW Y3DP")).toBe("**** ****");
     go("/mon-espace");
     expect(config.before_send({ event: "$pageview" })).toBeNull();
   });
@@ -272,8 +288,11 @@ describe("PostHog : mesure sans cookie, puis complète après accord (RG-RGPD-04
     scriptLoaded(ph);
     expect(ph.opt_in_capturing).toHaveBeenCalledTimes(1);
     expect(ph.startSessionRecording).toHaveBeenCalled();
-    // retour sur une page mesurée après une page d'acheteur : le script n'est pas rechargé
+    // la mesure quitte la page : l'enregistrement s'arrête avec elle, plutôt que de suivre les pages d'après
+    expect(ph.stopSessionRecording).not.toHaveBeenCalled();
     a.unmount();
+    expect(ph.stopSessionRecording).toHaveBeenCalled();
+    // retour sur une page mesurée après une page d'acheteur : le script n'est pas rechargé
     render(
       <Fr>
         <Tracking />

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { appUrl, sql, uid } from "./helpers";
+import { appUrl, sql, staff, uid } from "./helpers";
 import { lastEmail } from "./outbox";
 import { appareil } from "./webauthn";
 
@@ -28,8 +28,16 @@ const MADELEINE = {
   lon: 4.3554,
 };
 
-/** De la barre de l'accueil à la question du compte : ce que la barre a passé est repris, restent l'heure et le lieu. */
-async function jusquAuCompte(page: Page, titre: string, prix: string) {
+/**
+ * De la barre de l'accueil à la question du compte : ce que la barre a passé est repris, restent l'heure et le lieu.
+ * `campagne` : les paramètres de l'annonce ou de la publication par laquelle on arrive.
+ */
+async function jusquAuCompte(
+  page: Page,
+  titre: string,
+  prix: string,
+  campagne: Record<string, string> = {},
+) {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": ip() });
   // ni l'invite de Google (l'identifiant des parcours est factice), ni le service des lieux ; dès qu'un appel est
   // intercepté, Playwright répond lui-même aux questions préalables (CORS) : la réponse de l'app à celles-ci est
@@ -51,7 +59,7 @@ async function jusquAuCompte(page: Page, titre: string, prix: string) {
     await r.continue();
   });
   await page.goto(
-    `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix, depuis: "accueil" })}`,
+    `${SITE}/start/?${new URLSearchParams({ evenement: titre, date: dans60Jours(), prix, depuis: "accueil", ...campagne })}`,
   );
 
   // une question à la fois
@@ -75,13 +83,21 @@ async function codeRecu(email: string) {
 
 /**
  * De la barre de l'accueil à la page en ligne : l'heure, le lieu, le compte (un code par e-mail), l'organisation. Sans
- * `confirmer`, « Publier » est touché dès le nom tapé : au téléphone, il est toujours là.
+ * `confirmer`, « Publier » est touché dès le nom tapé : au téléphone, il est toujours là. Avec une `campagne`, on arrive
+ * d'une annonce et on accepte les cookies en chemin.
  */
-async function jusquEnLigne(page: Page, prix: string, confirmer = true) {
+async function jusquEnLigne(
+  page: Page,
+  prix: string,
+  confirmer = true,
+  campagne?: Record<string, string>,
+) {
   const id = uid();
   const email = `start${id}@exemple.be`;
   const titre = `Soirée de rentrée ${id}`;
-  await jusquAuCompte(page, titre, prix);
+  await jusquAuCompte(page, titre, prix, campagne);
+  if (campagne)
+    await page.getByRole("button", { name: "Accepter", exact: true }).click();
 
   // le compte : un code par e-mail, sans mot de passe ; il vérifie aussi l'adresse
   await page.locator("#c-mail").fill(email);
@@ -132,6 +148,39 @@ test.describe("sans réponse aux cookies", () => {
       ),
     ).toBe(`PUBLISHED|Club ${id}`);
     await expect(page.getByRole("button", { name: "Refuser" })).toBeVisible();
+  });
+
+  test("venu d'une annonce : l'origine suit le compte, de la création à Administration › Acquisition (RG-RGPD-08)", async ({
+    page,
+    browser,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+    const nom = `belgique-${uid()}`;
+    const { id } = await jusquEnLigne(page, "0", true, {
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: nom,
+      gclid: "EssaiClic-1",
+    });
+    expect(
+      sql(
+        `select concat_ws('|', acquisition->>'source', acquisition->>'medium', acquisition->>'campaign', acquisition->>'gclid', acquisition->>'landing') from "Organization" where name = 'Club ${id}'`,
+      ),
+    ).toBe(`google|cpc|${nom}|EssaiClic-1|/start/`);
+
+    const bureau = await (
+      await browser.newContext({ locale: "fr-BE" })
+    ).newPage();
+    await staff(bureau);
+    await bureau.goto(appUrl("/admin/acquisition"));
+    await expect(
+      bureau.getByRole("row", { name: `google cpc ${nom} 1 1 · 100 %` }),
+    ).toBeVisible();
+    await expect(
+      bureau.getByRole("row", {
+        name: new RegExp(`Club ${id} .*google / cpc`),
+      }),
+    ).toBeVisible();
   });
 });
 
@@ -225,7 +274,7 @@ test("après la publication, une clé d'accès (RG-AUTH-11) : créée sur l'appa
   ).toBe("t");
 });
 
-test("ni le nom ni l'adresse du visiteur ne partent à PostHog, dans un clic ou une session rejouée (RG-RGPD-04)", async ({
+test("ni le nom ni l'adresse du visiteur, ni l'événement, son lieu et son prix ne partent à PostHog, dans un clic ou une session rejouée (RG-RGPD-04)", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
@@ -236,7 +285,10 @@ test("ni le nom ni l'adresse du visiteur ne partent à PostHog, dans un clic ou 
   sql(
     `insert into "User" (id, name, email, "emailVerified", "updatedAt") values ('zelie-${id}', 'Zélie Testard', '${email}', true, now())`,
   );
-  /** Ce que PostHog lirait : les textes et les attributs qui le portent, hors de « ph-no-capture ». */
+  /**
+   * Ce que PostHog lirait : les textes et les attributs qui le portent, hors de « ph-no-capture » ; les textes d'une liste
+   * « ph-mask » n'y sont que des étoiles.
+   */
   const lisible = () =>
     page.evaluate(
       (mots) => {
@@ -245,16 +297,29 @@ test("ni le nom ni l'adresse du visiteur ne partent à PostHog, dans un clic ou 
           .filter(
             (el) =>
               !el.closest(".ph-no-capture") &&
-              ([...el.childNodes].some(
-                (n) => n.nodeType === Node.TEXT_NODE && porte(n.textContent),
-              ) ||
+              ((!el.closest(".ph-mask") &&
+                [...el.childNodes].some(
+                  (n) => n.nodeType === Node.TEXT_NODE && porte(n.textContent),
+                )) ||
                 [...el.attributes].some((a) => porte(a.value))),
           )
           .map((el) => (el.cloneNode(true) as Element).outerHTML);
       },
-      ["Zélie", "Testard", local],
+      [
+        "Zélie",
+        "Testard",
+        local,
+        "Zanzibar",
+        "Madeleine",
+        "Duquesnoy",
+        "17,35",
+      ],
     );
-  await jusquAuCompte(page, `Gala ${id}`, "15");
+  await jusquAuCompte(page, `Gala Zanzibar ${id}`, "17,35");
+  await expect(page.locator('[data-o="lieu"]').first()).toContainText(
+    "La Madeleine",
+  );
+  expect(await lisible()).toEqual([]);
 
   // l'adresse corrigée, sur un bouton ; puis celle où le code est parti
   await page.locator("#c-mail").fill(`${local}@gmial.com`);
@@ -287,7 +352,7 @@ test("ni le nom ni l'adresse du visiteur ne partent à PostHog, dans un clic ou 
   expect(await lisible()).toEqual([]);
 
   // de retour, déjà connecté : son prénom, et ses organisations
-  await jusquAuCompte(page, `Gala bis ${id}`, "0");
+  await jusquAuCompte(page, `Gala Zanzibar bis ${id}`, "0");
   await expect(page.getByText("Bon retour, Zélie")).toBeVisible();
   await expect(
     page.getByRole("radio", { name: /Zélie Testard/ }),

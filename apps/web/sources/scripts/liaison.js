@@ -29,6 +29,10 @@
     const u = new URL(CIBLE, location.href);
     for (const n of ["evenement", "date", "prix", "couleur"]) if (g[n]) u.searchParams.set(n, g[n]);
     u.searchParams.set("depuis", "accueil");
+    /* La campagne de l'arrivée suit (utm_*, clic sur une annonce) : l'accord aux cookies vient parfois à la page
+       suivante, qui sans elle ne saurait plus d'où vient la visite */
+    for (const [k, v] of new URLSearchParams(location.search))
+      if (/^(utm_[a-z]+|gclid|gbraid|wbraid)$/.test(k)) u.searchParams.set(k, v);
     return u;
   };
   const rect = (el) => {
@@ -202,7 +206,8 @@
     u.searchParams.set("reprise", "1");
     if (!pastille) {
       pastille = d.createElement("section");
-      pastille.className = "hx-reprise";
+      /* « ph-no-capture » : le nom du brouillon, dit aussi par ses boutons, ne sort jamais d'ici (RG-RGPD-04) */
+      pastille.className = "hx-reprise ph-no-capture";
       pastille.setAttribute("aria-label", "Votre brouillon");
       pastille.innerHTML =
         '<p><b></b><span class="t-k">Brouillon gardé sur cet appareil</span></p>' +

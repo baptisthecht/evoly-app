@@ -85,6 +85,11 @@ SUIVI = {
     "ads": os.environ.get("EVOLY_GOOGLE_ADS_ID", "AW-18525196474"),
     "posthog": os.environ.get("EVOLY_POSTHOG_KEY", POSTHOG),
     "base": os.environ.get("EVOLY_BASE_DOMAIN", "evoly.me"),
+    # les deux conversions de Google Ads, transmises depuis /start/ quand l'app les confirme
+    "etiquettes": {
+        "sign_up": os.environ.get("EVOLY_GOOGLE_ADS_SIGNUP_LABEL", "G9UICOXg0KQdELqhwIFF"),
+        "organization_created": os.environ.get("EVOLY_GOOGLE_ADS_ORG_LABEL", "xRrGCOLg0KQdELqhwIFF"),
+    },
 }
 MESSAGES = ICI.parent.parent / "packages" / "i18n" / "messages"
 
@@ -979,8 +984,9 @@ class Site:
         themes = [{k: t[k] for k in ("c", "glow", "from", "to")} for t in json.loads(lire("cadre/themes.json"))["themes"]]
         conf = json.dumps({"app": plan.APP, "langue": langue, "base": "evoly.me", "themes": themes},
                           ensure_ascii=False).replace("</", "<\\/")
+        etapes = lire("start/corps.html").rstrip("\n").replace('action="/start"', f'action="{start_de(langue)}"')
         corps = f"""  <body class="pf" data-p="2">
-{lire("start/corps.html").rstrip(chr(10))}
+{etapes}
 
     <script type="application/json" id="pf-conf">{conf}</script>
     <script src="{js["start"]}"></script>

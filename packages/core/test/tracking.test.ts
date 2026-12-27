@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   acquisitionFromVisit,
   cleanPath,
+  googleAllowed,
+  googlePage,
   cleanUrl,
   cookieDomain,
   CONSENT_VERSION,
@@ -14,6 +16,8 @@ import {
   parseEvents,
   privateArea,
   replayAllowed,
+  replayAttribute,
+  replayText,
   scrubEvent,
   serializeAcquisition,
   serializeConsent,
@@ -28,7 +32,7 @@ const visit = (url: string, referrer = "", adsAllowed = false) =>
     baseDomain: "evoly.me",
     adsAllowed,
     now: new Date("2026-10-20T10:00:00Z"),
-  });
+  })!;
 
 describe("consentement (RGPD, ePrivacy)", () => {
   it("un choix valable est relu tel quel ; aucun choix, un choix illisible ou d'une ancienne version : le bandeau revient", () => {
@@ -86,17 +90,19 @@ describe("source d'une visite", () => {
   });
 
   it("clic Google Ads : source et support déduits ; identifiant gardé seulement avec le consentement à la publicité", () => {
-    expect(visit("https://evoly.me/?gclid=Cj0-abc_1")).toMatchObject({
-      source: "google",
-      medium: "cpc",
-    });
+    // sur iPhone, l'annonce n'ajoute souvent que gbraid ou wbraid
+    for (const id of ["gclid", "gbraid", "wbraid"])
+      expect(visit(`https://evoly.me/?${id}=Cj0-abc_1`)).toMatchObject({
+        source: "google",
+        medium: "cpc",
+      });
     expect(visit("https://evoly.me/?gclid=Cj0-abc_1").gclid).toBeUndefined();
     expect(visit("https://evoly.me/?gclid=Cj0-abc_1", "", true).gclid).toBe(
       "Cj0-abc_1",
     );
   });
 
-  it("site d'origine : moteur de recherche (naturel) ou site tiers (lien) ; nos propres sites ne sont jamais une source", () => {
+  it("site d'origine : moteur de recherche (naturel) ou site tiers (lien) ; sans page précédente, « direct »", () => {
     expect(visit("https://evoly.me/", "https://www.google.be/")).toMatchObject({
       source: "www.google.be",
       medium: "organic",
@@ -108,12 +114,32 @@ describe("source d'une visite", () => {
       medium: "referral",
       referrer: "www.facebook.com",
     });
-    expect(
-      visit("https://app.evoly.me/register", "https://evoly.me/"),
-    ).toMatchObject({ source: "direct", medium: "none", referrer: null });
-    expect(
-      visit("https://app.evoly.me/register", "https://club.evoly.me/gala"),
-    ).toMatchObject({ source: "direct" });
+    expect(visit("https://evoly.me/")).toMatchObject({
+      source: "direct",
+      medium: "none",
+      referrer: null,
+    });
+  });
+
+  it("depuis une autre page d'Evoly ou une connexion : l'arrivée n'est plus connue, jamais un « direct » inventé, sauf si l'adresse porte encore la campagne (RG-RGPD-08)", () => {
+    const interieures = [
+      "https://evoly.me/",
+      "https://club.evoly.me/gala",
+      "http://localhost:3000/",
+      "https://accounts.google.com/",
+      "https://appleid.apple.com/",
+    ];
+    for (const depuis of interieures) {
+      expect(visit("https://evoly.me/start/?retour=google", depuis)).toBeNull();
+      expect(
+        visit("https://evoly.me/start/?utm_source=instagram", depuis),
+      ).toMatchObject({ source: "instagram", medium: "none", referrer: null });
+      expect(visit("https://evoly.me/start/?gclid=abc", depuis)).toMatchObject({
+        source: "google",
+        medium: "cpc",
+        referrer: null,
+      });
+    }
   });
 
   it("valeurs piégées : caractères dangereux retirés, longueurs bornées", () => {
@@ -140,6 +166,11 @@ describe("source d'une visite", () => {
     expect(
       parseAcquisition(encodeURIComponent(JSON.stringify({ medium: "y" }))),
     ).toBeNull();
+    // sur le serveur, le cookie arrive déjà décodé : un « % » dans le nom d'une campagne ne l'efface pas
+    const promo = visit("https://evoly.me/?utm_source=x&utm_campaign=-20%25");
+    expect(promo.campaign).toBe("-20%");
+    const recu = decodeURIComponent(serializeAcquisition(promo));
+    expect(parseAcquisition(recu)).toEqual(promo);
   });
 
   it("publicité refusée ou consentement retiré : identifiants de clic retirés", () => {
@@ -164,6 +195,9 @@ describe("cookies sur tout le domaine, et événements confirmés", () => {
       "organization_created",
     ]);
     expect(parseEvents(undefined)).toEqual([]);
+    // la virgule arrive encodée dans la page ; une valeur abîmée n'empêche jamais la page de s'ouvrir
+    expect(parseEvents("sign_up%2Corganization_created")).toHaveLength(2);
+    expect(parseEvents("%,sign_up")).toEqual(["sign_up"]);
   });
 });
 
@@ -209,6 +243,7 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
       "/ambassadeur/jeton",
       "/invitations/jeton",
       "/reset-password",
+      "/rappel/jeton",
     ])
       expect(trackingAllowed(p)).toBe(false);
     expect(trackingAllowed("/scanners-pro")).toBe(true); // une rubrique, pas un début de mot
@@ -235,6 +270,71 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
     expect(cleanUrl("http://[")).toBe("");
     expect(cleanPath("/attente/jeton")).toBe("/attente");
     expect(cleanPath("/start")).toBe("/start");
+  });
+
+  it("hors du site et de l'application : le site seul, et jamais le nom d'une billetterie", () => {
+    for (const [adresse, gardee] of [
+      [
+        "https://bal-de-jeanne.evoly.me/gala?utm_source=x",
+        "https://*.evoly.me/",
+      ],
+      [
+        "https://billets.cercle.be/bal-de-jeanne?p=1#x",
+        "https://billets.cercle.be/",
+      ],
+      ["https://wa.me/?text=Bal%20de%20Jeanne", "https://wa.me/"],
+      ["https://www.evoly.me/tarifs/?p=1", "https://www.evoly.me/tarifs/"],
+      ["http://localhost:3001/start?p=1", "http://localhost:3001/start"],
+    ] as const)
+      expect(cleanUrl(adresse), adresse).toBe(gardee);
+    expect(
+      scrubEvent(
+        {
+          event: "$pageview",
+          properties: { $referring_domain: "bal-de-jeanne.evoly.me" },
+          $set_once: { $initial_referring_domain: "www.google.com" },
+        },
+        "/start",
+      ),
+    ).toEqual({
+      event: "$pageview",
+      properties: { $referring_domain: "*.evoly.me" },
+      $set_once: { $initial_referring_domain: "www.google.com" },
+    });
+  });
+
+  it("Google reçoit la page et la précédente sans ce qui y est saisi, avec ce qui les relie à une annonce", () => {
+    const annonce =
+      "utm_source=google&gclid=a1&gbraid=b2&wbraid=c3&dclid=d4&gclsrc=aw.ds&gad_source=1&gad_campaignid=7&_gl=1*x";
+    expect(
+      googlePage(
+        `https://app.evoly.me/verify-email?email=a%40b.be&${annonce}#x`,
+        "https://evoly.me/start/?evenement=Bal+de+Jeanne&prix=12&gclid=a1",
+      ),
+    ).toEqual({
+      page_location: `https://app.evoly.me/verify-email?${annonce}`,
+      page_referrer: "https://evoly.me/start/?gclid=a1",
+    });
+    expect(googlePage("https://app.evoly.me/rappel/jeton", "")).toEqual({
+      page_location: "https://app.evoly.me/rappel",
+    });
+    // une recherche de l'espace organisateur, souvent le nom d'un acheteur : Google ne s'y charge pas
+    expect(googleAllowed("/o/asso/orders", "?q=Jeanne")).toBe(false);
+    expect(googleAllowed("/o/asso/orders", "?q=")).toBe(false);
+    expect(googleAllowed("/o/asso/orders", "?event=x")).toBe(true);
+    expect(googleAllowed("/register", "?q=x")).toBe(true);
+    // ni sur la connexion qui y mène sans rechargement, ou qui mène à une page jamais mesurée et à son jeton
+    const vers = (next: string) => `?next=${encodeURIComponent(next)}`;
+    for (const next of [
+      "/o/asso/orders?q=Jeanne",
+      "/invitations/jeton",
+      "/admin",
+      `/register${vers("/invitations/jeton")}`,
+      "http://[",
+    ])
+      expect(googleAllowed("/login", vers(next)), next).toBe(false);
+    for (const next of ["/o/asso/orders", "/onboarding", ""])
+      expect(googleAllowed("/login", vers(next)), next).toBe(true);
   });
 
   it("chaque événement : rien depuis une page non mesurée ; adresses nettoyées partout, y compris la personne", () => {
@@ -266,9 +366,73 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
       $current_url: "https://app.evoly.me/start?utm_campaign=noel",
     });
     expect(e.$set_once).toEqual({
-      $initial_referrer: "https://www.google.com/search",
+      $initial_referrer: "https://www.google.com/",
     });
     expect(scrubEvent({ event: "x" }, "/start")).toEqual({ event: "x" });
+  });
+
+  it("mesures de vitesse et cartes de chaleur : l'adresse entière s'y trouvait plus loin que les propriétés, ou à la place d'un nom", () => {
+    const page = "https://evoly.me/start/?evenement=Bal+de+Jeanne&prix=12";
+    const mesure = () => ({
+      name: "LCP",
+      value: 812,
+      $current_url: page,
+      navigationURL: page,
+      attribution: { url: `${page}#haut`, target: "h1" },
+      entries: [{ url: page }],
+    });
+    // un élément de la page se contient lui-même (React) : jamais parcouru
+    class Element {
+      moi = this;
+      url = page;
+    }
+    const element = new Element();
+    const e = scrubEvent(
+      {
+        event: "$web_vitals",
+        properties: {
+          $current_url: page,
+          $web_vitals_LCP_value: 812,
+          $web_vitals_LCP_event: mesure(),
+          element,
+        },
+        $set: { premiere: { $current_url: page } },
+      },
+      "/start/",
+    )!;
+    const nette = "https://evoly.me/start/";
+    expect(e.properties).toEqual({
+      $current_url: nette,
+      $web_vitals_LCP_value: 812,
+      $web_vitals_LCP_event: {
+        name: "LCP",
+        value: 812,
+        $current_url: nette,
+        navigationURL: nette,
+        attribution: { url: nette, target: "h1" },
+        entries: [{ url: nette }],
+      },
+      element,
+    });
+    expect(element.url).toBe(page);
+    expect(e.$set).toEqual({ premiere: { $current_url: nette } });
+
+    const point = (x: number) => ({ x, y: 1, target_fixed: false });
+    expect(
+      scrubEvent(
+        {
+          event: "$$heatmap",
+          properties: {
+            $heatmap_data: {
+              [page]: [point(1)],
+              "https://evoly.me/start/?evenement=Gala": [point(2), point(3)],
+              "https://evoly.me/": "illisible",
+            },
+          },
+        },
+        "/start/",
+      )!.properties,
+    ).toEqual({ $heatmap_data: { [nette]: [point(1), point(2), point(3)] } });
   });
 
   it("espace organisateur : aucun texte d'un clic (noms des acheteurs), liens gardés sans paramètres", () => {
@@ -338,6 +502,46 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
       $elements: [{ $el_text: "Créer ma billetterie", attr__href: "/start" }],
       $elements_chain: 'a:text="Créer ma billetterie"href="/start"',
     });
+  });
+
+  it("sessions rejouées : aucun texte dans l'espace organisateur, jamais une adresse e-mail ailleurs", () => {
+    expect(replayText("Jeanne Dupont, 2 billets", "/o/asso/orders")).toBe(
+      "****** ******* * *******",
+    );
+    expect(
+      replayText("Code envoyé à jeanne.d+bal@exemple.be. Modifier", "/login"),
+    ).toBe("Code envoyé à ************************ Modifier");
+    expect(replayText("Billets @ 12 €", "/login")).toBe("Billets @ 12 €");
+    // les pages où aucune session ne s'enregistre : rien de lisible, si l'une d'elles y arrivait
+    for (const p of ["/compte/securite", "/2fa", "/mon-espace"])
+      expect(replayText("JBSW Y3DP", p), p).toBe("**** ****");
+  });
+
+  it("sessions rejouées : un attribut ne dit jamais un nom, un lien ne garde que ses campagnes", () => {
+    const lien =
+      "https://evoly.me/start/?evenement=Bal+de+Jeanne&utm_source=x#";
+    expect(replayAttribute("aria-label", "Écrire à Jeanne", "button")).toBe(
+      "****** * ******",
+    );
+    expect(replayAttribute("title", "Jeanne", "SPAN")).toBe("******");
+    expect(replayAttribute("href", lien, "A")).toBe(
+      "https://evoly.me/start/?utm_source=x",
+    );
+    expect(replayAttribute("href", "mailto:jeanne@exemple.be", "a")).toBe(
+      "mailto:",
+    );
+    expect(replayAttribute("action", "/recherche?q=jeanne", "FORM")).toBe(
+      "/recherche",
+    );
+    expect(replayAttribute("formaction", "/x?q=jeanne", "BUTTON")).toBe("/x");
+    // l'aperçu d'un e-mail est une page entière, avec le nom de qui le recevra
+    expect(replayAttribute("srcdoc", "<p>Bonjour Jeanne</p>", "IFRAME")).toBe(
+      "",
+    );
+    // ce qui dessine la page ne change pas : une icône, une feuille de style, une classe
+    expect(replayAttribute("href", "#i-check", "use")).toBe("#i-check");
+    expect(replayAttribute("href", "/a.css?v=1", "LINK")).toBe("/a.css?v=1");
+    expect(replayAttribute("class", "btn", "A")).toBe("btn");
   });
 
   it("enregistrements de session : adresse des pages nettoyée", () => {

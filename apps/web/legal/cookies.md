@@ -22,7 +22,7 @@ Aucun cookie de mesure ou de publicité n'est déposé sur les billetteries des 
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
 | Google Analytics (_ga, _ga_…) | Compter les visites et comprendre le parcours sur le site, pour l'améliorer                                                                                        | 13 mois    |
 | PostHog (ph_…_posthog)        | Reconnaître votre navigateur d'une visite à l'autre, relier vos visites à votre compte et rejouer vos sessions (saisies masquées), pour améliorer le site et l'app | 1 an       |
-| evoly_src                     | Retenir d'où vient votre première visite (campagne, site d'origine), sans donnée personnelle                                                                       | 90 jours   |
+| evoly_src                     | Retenir d'où vient votre première visite (campagne, site d'origine), pour le noter avec l'organisation que vous créez                                              | 90 jours   |
 | evoly_evt                     | Transmettre une inscription confirmée à la page suivante, puis s'effacer                                                                                           | 10 minutes |
 
 ## Publicité (avec votre accord)

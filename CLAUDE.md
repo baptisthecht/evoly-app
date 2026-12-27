@@ -160,7 +160,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`).
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
-  et Google Ads restent tels quels. Tout changement du projet PostHog attend l'accord du porteur. Bannière des cookies refaite,
+  et Google Ads restent tels quels, avec des adresses de page nettoyées ; l'origine d'un compte le suit jusqu'à
+  Administration › Acquisition (RG-RGPD-08). Tout changement du projet PostHog attend l'accord du porteur. Bannière des cookies refaite,
   en ligne depuis le 26 décembre 2026 : une carte claire qui flotte en bas sans bloquer, choix du porteur (`docs/DECISIONS.md`). Les visites
   d'Evoly ne comptent pas : `evoly.me/?interne=oui` dans chaque navigateur, étiquette « Test » sur les comptes d'essai
   (RG-RGPD-07).

@@ -1,12 +1,12 @@
 "use client";
 
-import { internalDevice, trackingAllowed } from "@evoly/core";
+import { googleAllowed, internalDevice, trackingAllowed } from "@evoly/core";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Analytics } from "./Analytics";
 import { ConsentBanner } from "./ConsentBanner";
 import { ProductAnalytics } from "./ProductAnalytics";
-import { productAnalyticsPage } from "./posthogClient";
+import { productAnalyticsLeft, productAnalyticsPage } from "./posthogClient";
 
 /**
  * Mesure d'audience et bandeau, sur app.evoly.me seulement. Jamais sur la billetterie intégrée, le scanner, le
@@ -24,10 +24,23 @@ export function Tracking() {
     )
       location.reload();
   }, [path]);
+  useEffect(() => productAnalyticsLeft, []);
+  // retour arrière vers une page où Google ne se charge pas (une recherche, un lien à jeton) alors qu'il est déjà là : il
+  // en lirait l'adresse entière. La page repart en entier, sans lui ; écouté avant lui et avant Next.js.
+  useEffect(() => {
+    const back = (e: PopStateEvent) => {
+      if (!window.gtag || googleAllowed(location.pathname, location.search))
+        return;
+      e.stopImmediatePropagation();
+      location.reload();
+    };
+    window.addEventListener("popstate", back, true);
+    return () => window.removeEventListener("popstate", back, true);
+  }, []);
   if (!trackingAllowed(path)) return null;
   return (
     <>
-      <Analytics />
+      <Analytics path={path} />
       <ProductAnalytics />
       <ConsentBanner />
     </>

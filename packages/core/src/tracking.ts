@@ -47,11 +47,15 @@ export function makeConsent(
   return { v: CONSENT_VERSION, analytics, ads, at: now.toISOString() };
 }
 
+/** Contenu d'un cookie : encore encodé dans la page (`document.cookie`), déjà décodé sur le serveur (`next/headers`). */
+const cookieJson = (raw: string): unknown =>
+  JSON.parse(raw.startsWith("{") ? raw : decodeURIComponent(raw));
+
 /** Choix valable de la version en cours, sinon aucun (le bandeau s'affiche). */
 export function parseConsent(raw: string | null | undefined): Consent | null {
   if (!raw) return null;
   try {
-    const c = JSON.parse(decodeURIComponent(raw)) as Partial<Consent>;
+    const c = cookieJson(raw) as Partial<Consent>;
     if (
       c.v !== CONSENT_VERSION ||
       typeof c.analytics !== "boolean" ||
@@ -111,14 +115,24 @@ const hostOf = (u: string) => {
     return null;
   }
 };
-/** Le site vitrine, l'application et les billetteries ne sont jamais une « source ». */
+/**
+ * Le site vitrine, l'application et les billetteries ne sont jamais une « source », ni les pages de connexion de Google
+ * et d'Apple : on en revient, on n'en arrive pas.
+ */
+const SIGN_IN_HOSTS = ["accounts.google.com", "appleid.apple.com"];
 const isOwn = (host: string, baseDomain: string) =>
   host === baseDomain ||
   host.endsWith(`.${baseDomain}`) ||
-  host === "localhost";
+  host === "localhost" ||
+  SIGN_IN_HOSTS.includes(host);
+
+/** Identifiants de clic de Google Ads ; sur iPhone, souvent gbraid ou wbraid seuls. */
+const CLICK_IDS = ["gclid", "gbraid", "wbraid"] as const;
 
 /**
- * Source de la visite d'après son adresse : paramètres de campagne (utm_*), sinon le site d'origine, sinon « direct ».
+ * Source de la visite d'après son adresse : paramètres de campagne (utm_*), sinon un clic sur une annonce Google, sinon
+ * le site d'origine, sinon « direct ». Rien quand la page vient d'une autre page d'Evoly ou d'une connexion, sans
+ * campagne dans son adresse : la visite a commencé plus tôt, et un « direct » serait faux (RG-RGPD-08).
  * Les identifiants de clic publicitaire ne sont gardés que si `adsAllowed`.
  */
 export function acquisitionFromVisit(input: {
@@ -127,16 +141,19 @@ export function acquisitionFromVisit(input: {
   baseDomain: string;
   adsAllowed: boolean;
   now?: Date;
-}): Acquisition {
+}): Acquisition | null {
   const url = new URL(input.url);
   const q = (k: string) => clip(url.searchParams.get(k));
   const ref = input.referrer ? hostOf(input.referrer) : null;
-  const external = ref && !isOwn(ref, input.baseDomain) ? ref : null;
-  const gclid = q("gclid");
-  const source = q("utm_source") ?? (gclid ? "google" : (external ?? "direct"));
+  const inside = !!ref && isOwn(ref, input.baseDomain);
+  const external = inside ? null : ref;
+  const clicked = CLICK_IDS.some((k) => q(k));
+  const campaign = q("utm_source") ?? (clicked ? "google" : null);
+  if (inside && !campaign) return null;
+  const source = campaign ?? external ?? "direct";
   const medium =
     q("utm_medium") ??
-    (gclid
+    (clicked
       ? "cpc"
       : external
         ? /(^|\.)google\.|bing\.|duckduckgo\.|ecosia\.|qwant\./.test(external)
@@ -154,7 +171,7 @@ export function acquisitionFromVisit(input: {
     firstAt: (input.now ?? new Date()).toISOString(),
   };
   if (input.adsAllowed) {
-    for (const k of ["gclid", "gbraid", "wbraid"] as const) {
+    for (const k of CLICK_IDS) {
       const v = q(k);
       if (v) a[k] = v.replace(/[^\w-]/g, "").slice(0, 120);
     }
@@ -168,7 +185,7 @@ export function parseAcquisition(
 ): Acquisition | null {
   if (!raw) return null;
   try {
-    const a = JSON.parse(decodeURIComponent(raw)) as Record<string, unknown>;
+    const a = cookieJson(raw) as Record<string, unknown>;
     const s = (k: string, n?: number) =>
       typeof a[k] === "string" ? clip(a[k] as string, n) : null;
     const source = s("source"),
@@ -184,7 +201,7 @@ export function parseAcquisition(
       landing: s("landing", 200) ?? "/",
       firstAt: s("firstAt", 40) ?? new Date(0).toISOString(),
     };
-    for (const k of ["gclid", "gbraid", "wbraid"] as const) {
+    for (const k of CLICK_IDS) {
       const v = s(k);
       if (v) out[k] = v.replace(/[^\w-]/g, "");
     }
@@ -217,19 +234,18 @@ export function cookieDomain(
 
 /** Événements confirmés par le serveur, transmis à la page suivante par un cookie de quelques minutes. */
 export type TrackedEvent = "sign_up" | "organization_created";
-export function parseEvents(raw: string | null | undefined): TrackedEvent[] {
-  if (!raw) return [];
-  return decodeURIComponent(raw)
-    .split(",")
+export const parseEvents = (raw: string | null | undefined): TrackedEvent[] =>
+  (raw ?? "")
+    .split(/,|%2C/i)
     .filter(
       (e): e is TrackedEvent => e === "sign_up" || e === "organization_created",
     );
-}
 
 /**
  * Pages jamais mesurées, par aucun outil (RG-RGPD-04) : billetterie intégrée, scanner, back-office d'Evoly, pages des
  * acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) et liens à jeton (invitation,
- * nouveau mot de passe). Les billetteries des organisateurs sont sur d'autres hôtes, où rien n'est chargé.
+ * nouveau mot de passe, rappel de la création rapide). Les billetteries des organisateurs sont sur d'autres hôtes, où
+ * rien n'est chargé.
  */
 const UNTRACKED = [
   "/integre",
@@ -243,6 +259,7 @@ const UNTRACKED = [
   "/ambassadeur",
   "/invitations",
   "/reset-password",
+  "/rappel",
 ];
 const under = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(`${p}/`));
@@ -260,11 +277,17 @@ export const cleanPath = (path: string) =>
   trackingAllowed(path) ? path : `/${path.split("/")[1] ?? ""}`;
 
 const RELATIVE = "http://relatif.invalid";
+const CAMPAIGN = /^utm_[a-z]+$/;
+/** Le site et l'application ; toute autre adresse en evoly.me est une billetterie, et dit le nom de l'événement. */
+const INSIDE = /^(?:(?:www|app)\.)?evoly\.me$|^localhost$/i;
+const cleanHost = (host: string) =>
+  /\.evoly\.me$/i.test(host) && !INSIDE.test(host) ? "*.evoly.me" : host;
 /**
  * Adresse transmise à la mesure : paramètres de campagne (utm_*) seulement, sans ancre ; jamais une adresse e-mail,
- * une recherche ni un jeton. Lien d'un autre type (mailto:, tel:) : son type seul.
+ * une recherche ni un jeton. Hors du site et de l'application, le site seul, « *.evoly.me » pour une billetterie. Lien
+ * d'un autre type (mailto:, tel:) : son type seul.
  */
-export function cleanUrl(raw: string): string {
+export function cleanUrl(raw: string, kept = CAMPAIGN): string {
   if (!raw) return raw;
   let u: URL;
   try {
@@ -273,12 +296,46 @@ export function cleanUrl(raw: string): string {
     return "";
   }
   if (u.protocol !== "http:" && u.protocol !== "https:") return u.protocol;
+  if (u.origin !== RELATIVE && !INSIDE.test(u.hostname)) {
+    const host = cleanHost(u.hostname);
+    return host === u.hostname ? `${u.origin}/` : `https://${host}/`;
+  }
   u.search = new URLSearchParams(
-    [...u.searchParams].filter(([k]) => /^utm_[a-z]+$/.test(k)),
+    [...u.searchParams].filter(([k]) => kept.test(k)),
   ).toString();
   u.hash = "";
   u.pathname = cleanPath(u.pathname);
   return u.origin === RELATIVE ? u.pathname + u.search : u.toString();
+}
+
+/** Ce que Google lit dans une adresse pour relier une visite à son annonce : la campagne et ses identifiants de clic. */
+const GOOGLE_PARAMS =
+  /^(utm_[a-z]+|gclid|gbraid|wbraid|dclid|gclsrc|gad_[a-z]+|_gl)$/;
+/**
+ * Adresses de la page et de la précédente données à Google Analytics et à Google Ads (gtag « set ») : sans elles, chaque
+ * envoi porte l'adresse entière, avec l'adresse e-mail ou le nom de l'événement qu'elle contient.
+ */
+export const googlePage = (href: string, referrer: string) => ({
+  page_location: cleanUrl(href, GOOGLE_PARAMS),
+  ...(referrer && { page_referrer: cleanUrl(referrer, GOOGLE_PARAMS) }),
+});
+
+/**
+ * Google relève lui-même l'adresse entière d'une page ouverte sans rechargement, et les mots d'une recherche. Il ne se
+ * charge donc ni sur une recherche de l'espace organisateur (« ?q= », souvent le nom d'un acheteur), ni sur la connexion
+ * qui y mène, ou qui mène à une page jamais mesurée (« ?next= », un lien d'invitation et son jeton).
+ */
+export function googleAllowed(path: string, search: string): boolean {
+  const q = new URLSearchParams(search);
+  if (!trackingAllowed(path) || (privateArea(path) && q.has("q"))) return false;
+  const next = q.get("next");
+  if (!next) return true;
+  try {
+    const to = new URL(next, RELATIVE);
+    return googleAllowed(to.pathname, to.search);
+  } catch {
+    return false;
+  }
 }
 
 /** Événement tel que PostHog le prépare dans le navigateur, avant l'envoi. */
@@ -290,6 +347,7 @@ export interface CapturedEvent {
 }
 
 const URL_KEY = /url|referrer|pathname|href/i;
+const HOST_KEY = /referring_domain$/i;
 const KEPT_ATTRS = new Set(["class", "id", "href", "type", "role", "name"]);
 /** Texte d'un élément cliqué ou attribut parlant (aria-label, title, alt, data-…) : retirés dans l'espace organisateur. */
 const isText = (k: string) =>
@@ -298,10 +356,28 @@ const isText = (k: string) =>
   (k.startsWith("attr__") && !KEPT_ATTRS.has(k.slice(6)));
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object";
+/** Un objet simple ou une liste : ni un élément de la page ni un objet du navigateur, qui en contiennent d'autres sans fin. */
+const isPlain = (v: unknown): v is Record<string, unknown> =>
+  Array.isArray(v) ||
+  (isRecord(v) && Object.getPrototypeOf(v) === Object.prototype);
 
+/** Les adresses d'un lot de propriétés, jusque dans les objets qu'il contient (les mesures de vitesse, par exemple). */
 function cleanUrls(bag: Record<string, unknown>) {
-  for (const [k, v] of Object.entries(bag))
-    if (typeof v === "string" && URL_KEY.test(k)) bag[k] = cleanUrl(v);
+  for (const [k, v] of Object.entries(bag)) {
+    if (typeof v === "string") {
+      if (URL_KEY.test(k)) bag[k] = cleanUrl(v);
+      else if (HOST_KEY.test(k)) bag[k] = cleanHost(v);
+    } else if (isPlain(v) && k !== "$snapshot_data") cleanUrls(v);
+  }
+}
+
+/** Cartes de chaleur : les points y sont rangés sous l'adresse de leur page. */
+function scrubHeatmap(p: Record<string, unknown>) {
+  if (!isRecord(p.$heatmap_data)) return;
+  const pages: Record<string, unknown[]> = {};
+  for (const [url, points] of Object.entries(p.$heatmap_data))
+    if (Array.isArray(points)) (pages[cleanUrl(url)] ??= []).push(...points);
+  p.$heatmap_data = pages;
 }
 
 function scrubElements(p: Record<string, unknown>, hide: boolean) {
@@ -337,6 +413,39 @@ function scrubSnapshots(p: Record<string, unknown>) {
   }
 }
 
+const stars = (text: string) => text.replace(/\S/g, "*");
+const EMAIL = /[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+/g;
+/**
+ * Texte d'une session rejouée : rien de lisible dans l'espace organisateur, ni là où aucune session ne s'enregistre, si
+ * l'une d'elles y arrivait ; jamais une adresse e-mail ailleurs.
+ */
+export const replayText = (text: string, path: string) =>
+  privateArea(path) || !replayAllowed(path)
+    ? stars(text)
+    : text.replace(EMAIL, stars);
+
+/** Attributs qui disent un texte (un nom, une adresse) sans l'afficher : une session rejouée s'en passe. */
+const SPOKEN = new Set([
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "title",
+  "alt",
+]);
+/**
+ * Attribut d'une session rejouée : les textes masqués, l'adresse d'un lien ou d'un formulaire nettoyée, l'aperçu d'un
+ * e-mail (une page entière dans un attribut) laissé vide.
+ */
+export function replayAttribute(name: string, value: string, tag: string) {
+  if (SPOKEN.has(name)) return stars(value);
+  if (name === "srcdoc") return "";
+  const link =
+    (name === "href" && /^(a|area)$/i.test(tag)) ||
+    name === "action" ||
+    name === "formaction";
+  return link ? cleanUrl(value) : value;
+}
+
 /**
  * Dernier contrôle de chaque événement avant son envoi à PostHog (RG-RGPD-04) : rien depuis une page non mesurée ;
  * adresses réduites aux paramètres de campagne ; dans l'espace organisateur, aucun texte de la page.
@@ -351,6 +460,7 @@ export function scrubEvent<T extends CapturedEvent>(
   if (e.properties) {
     scrubElements(e.properties, privateArea(path));
     scrubSnapshots(e.properties);
+    scrubHeatmap(e.properties);
   }
   return e;
 }

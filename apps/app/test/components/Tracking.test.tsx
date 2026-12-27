@@ -485,6 +485,76 @@ describe("Google en mode Consentement v2, source des visites, événements confi
     expect(cookie(EVENT_COOKIE)).toBeNull();
   });
 
+  it("Google reçoit l'adresse des pages sans ce qui y est saisi, à l'arrivée puis à chaque page ouverte", async () => {
+    window.history.pushState(
+      {},
+      "",
+      "/register?email=a%40b.be&utm_source=google&gclid=Cj0abc",
+    );
+    const Tracking = await load({ NEXT_PUBLIC_GA_ID: "G-TEST123" });
+    const { rerender } = render(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    const given = () =>
+      calls().filter(([, v]) =>
+        (v as object | null)?.hasOwnProperty("page_location"),
+      );
+    const order = calls().map(([k, v]) =>
+      k === "set" && typeof v === "object" ? "adresse" : k,
+    );
+    expect(order.indexOf("adresse")).toBeLessThan(order.indexOf("js"));
+    expect(given().length).toBeGreaterThan(0);
+    for (const g of given())
+      expect(g).toEqual([
+        "set",
+        {
+          page_location: `${location.origin}/register?utm_source=google&gclid=Cj0abc`,
+        },
+      ]);
+    // la page suivante, ouverte sans recharger
+    window.history.pushState({}, "", "/verify-email?email=a%40b.be");
+    nav.path = "/verify-email";
+    rerender(
+      <Fr>
+        <Tracking />
+      </Fr>,
+    );
+    expect(given().at(-1)).toEqual([
+      "set",
+      { page_location: `${location.origin}/verify-email` },
+    ]);
+    // l'accord donné ici garde l'arrivée, une page plus tôt
+    press(t.accept);
+    expect(parseAcquisition(cookie(SOURCE_COOKIE))).toMatchObject({
+      source: "google",
+      medium: "cpc",
+      gclid: "Cj0abc",
+      landing: "/register",
+    });
+  });
+
+  it("une recherche de l'espace organisateur, souvent le nom d'un acheteur, ou la connexion qui y mène : Google ne s'y charge pas", async () => {
+    const Tracking = await load({ NEXT_PUBLIC_GA_ID: "G-TEST123" });
+    for (const adresse of [
+      "/o/asso/orders?q=Jeanne+Exemple",
+      "/login?next=%2Fo%2Fasso%2Forders%3Fq%3DJeanne",
+      "/register?next=%2Finvitations%2Fjeton",
+    ]) {
+      window.history.pushState({}, "", adresse);
+      nav.path = location.pathname;
+      const { unmount } = render(
+        <Fr>
+          <Tracking />
+        </Fr>,
+      );
+      expect(document.getElementById("evoly-gtag"), adresse).toBeNull();
+      expect([window.gtag, window.dataLayer]).toEqual([undefined, undefined]);
+      unmount();
+    }
+  });
+
   it("source de la première visite : seulement avec consentement ; identifiant de clic seulement avec la publicité", async () => {
     window.history.pushState(
       {},
@@ -540,6 +610,7 @@ describe("Google en mode Consentement v2, source des visites, événements confi
   });
 
   it("événements confirmés par le serveur : envoyés une fois avec leur conversion Google Ads, puis effacés", async () => {
+    document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics: true, ads: true, at: "x" }))}; Path=/`;
     document.cookie = `${EVENT_COOKIE}=sign_up; Path=/`;
     const Tracking = await load({
       NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123",

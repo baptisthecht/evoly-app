@@ -20,9 +20,14 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   déploiement ne demande rien.
 - **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
   « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
-  commission », dans la limite de 30 caractères) ; sous 48 heures, les conversions « Organisation créée » (principale) et
-  « Inscription » (secondaire) passent de « Inactive » à l'enregistrement ; après deux ou trois semaines, rapport
-  « Performances des éléments », pour remplacer les titres classés « Faible ».
+  commission », dans la limite de 30 caractères) ; mettre d'abord en ligne l'origine et les conversions des comptes créés
+  sur `evoly.me/start/` (RG-RGPD-08, codées le 27 décembre 2026) ; sous 48 heures, les conversions « Organisation créée »
+  (principale) et « Inscription » (secondaire) passent de « Inactive » à l'enregistrement ; après deux ou trois semaines,
+  rapport « Performances des éléments », pour remplacer les titres classés « Faible ».
+- **Enregistrements de visites** (PostHog) : après la mise en ligne du masquage (RG-RGPD-04, codé le 27 décembre 2026),
+  ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
+  e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
+  enregistrée.
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 

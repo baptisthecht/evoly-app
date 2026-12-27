@@ -1,8 +1,9 @@
 import {
   cleanUrl,
   internalDevice,
-  privateArea,
   replayAllowed,
+  replayAttribute,
+  replayText,
   scrubEvent,
   type CapturedEvent,
   type Consent,
@@ -53,8 +54,10 @@ let answers: ConsentAnswer[] = [];
  * Réglages de PostHog. Sans accord : mesure sans cookie ni stockage sur l'appareil (PostHog compte les visiteurs du
  * jour avec une empreinte qu'il calcule lui-même), ni compte reconnu, ni session enregistrée. Après accord : mesure
  * complète (cookie sur tout evoly.me, compte reconnu, sessions rejouées). Toujours : saisies masquées, textes de
- * l'espace organisateur masqués, adresses nettoyées, rien depuis une page non mesurée (RG-RGPD-04) ni un appareil
- * d'Evoly, même s'il ne le devient qu'une fois PostHog chargé (RG-RGPD-07).
+ * l'espace organisateur et des réglages du compte masqués, adresses e-mail aussi, adresses des pages nettoyées, rien
+ * depuis une page non mesurée (RG-RGPD-04) ni un appareil d'Evoly, même s'il ne le devient qu'une fois PostHog chargé
+ * (RG-RGPD-07). Les fonctionnalités à activer à distance ne servent pas ici : sans elles, une demande de moins, qui
+ * portait l'adresse entière de la première page.
  */
 export function posthogConfig(onLoaded: (p: PostHog) => void) {
   return {
@@ -66,11 +69,13 @@ export function posthogConfig(onLoaded: (p: PostHog) => void) {
     person_profiles: "identified_only",
     disable_session_recording: true,
     enable_recording_console_log: false,
+    advanced_disable_feature_flags: true,
     session_recording: {
       maskAllInputs: true,
       maskTextSelector: "*",
-      maskTextFn: (text: string) =>
-        privateArea(location.pathname) ? text.replace(/\S/g, "*") : text,
+      maskTextFn: (text: string) => replayText(text, location.pathname),
+      maskAttributeFn: (name: string, value: string, element?: Element) =>
+        replayAttribute(name, value, element?.tagName ?? ""),
       maskCapturedNetworkRequestFn: (r: { name: string }) => ({
         ...r,
         name: cleanUrl(r.name),
@@ -169,6 +174,9 @@ function sendAnswers() {
 
 /** Nouvelle page : sessions enregistrées seulement là où c'est permis. */
 export const productAnalyticsPage = () => sync();
+
+/** Plus rien ne suit les pages : la session s'arrête, plutôt que de continuer là où elle n'est pas permise. */
+export const productAnalyticsLeft = () => ph?.stopSessionRecording();
 
 /** Compte connecté (null : plus de compte à reconnaître). */
 export function identifyVisitor(v: Visitor | null) {

@@ -38,14 +38,15 @@
 	@interneNon query interne=non
 	header @interneNon +Set-Cookie "evoly_interne=; Domain=.{$SITE_DOMAIN}; Path=/; Max-Age=0; SameSite=Lax; Secure"
 	# mesure d'audience du site (PostHog, région UE, docs/TRACKING.md), relayée comme celle de l'app : le navigateur
-	# ne parle qu'à evoly.me ; aucun cookie n'est transmis ; l'adresse réelle du visiteur l'est, pour le compter sans
-	# cookie
+	# ne parle qu'à evoly.me ; aucun cookie n'est transmis, ni l'adresse de la page (Referer), où passe ce qui est saisi
+	# dans la barre de création : le site seul ; l'adresse réelle du visiteur l'est, pour le compter sans cookie
 	@posthogFichiers path /relais/static/* /relais/array/*
 	handle @posthogFichiers {
 		uri strip_prefix /relais
 		reverse_proxy https://eu-assets.i.posthog.com {
 			header_up Host eu-assets.i.posthog.com
 			header_up -Cookie
+			header_up Referer https://{host}/
 		}
 	}
 	@posthog path /relais/*
@@ -54,6 +55,7 @@
 		reverse_proxy https://eu.i.posthog.com {
 			header_up Host eu.i.posthog.com
 			header_up -Cookie
+			header_up Referer https://{host}/
 		}
 	}
 	@app path /e/* /r/*
@@ -94,8 +96,8 @@ www.{$SITE_DOMAIN} {
 	header @private X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	# mesure d'audience (PostHog, région UE, docs/TRACKING.md) relayée sur app.<domaine> : le navigateur ne parle qu'à
-	# Evoly ; les cookies de l'app ne sont jamais transmis ; l'adresse réelle du visiteur l'est (X-Forwarded-For), pour
-	# le compter sans cookie
+	# Evoly ; les cookies de l'app ne sont jamais transmis, ni l'adresse de la page (Referer), qui porte parfois une adresse
+	# e-mail ou une recherche ; l'adresse réelle du visiteur l'est (X-Forwarded-For), pour le compter sans cookie
 	@posthogFichiers {
 		host app.{$SITE_DOMAIN}
 		path /relais/static/* /relais/array/*
@@ -105,6 +107,7 @@ www.{$SITE_DOMAIN} {
 		reverse_proxy https://eu-assets.i.posthog.com {
 			header_up Host eu-assets.i.posthog.com
 			header_up -Cookie
+			header_up Referer https://{host}/
 		}
 	}
 	@posthog {
@@ -116,6 +119,7 @@ www.{$SITE_DOMAIN} {
 		reverse_proxy https://eu.i.posthog.com {
 			header_up Host eu.i.posthog.com
 			header_up -Cookie
+			header_up Referer https://{host}/
 		}
 	}
 	# accès complet à la base (RG-ADM-01) : pgAdmin sur app.<domaine>/pgadmin, seulement si l'app confirme un administrateur Evoly

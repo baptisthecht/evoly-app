@@ -12,11 +12,13 @@ const label =
   "grid gap-1.5 text-[length:var(--label-size)] [font-weight:var(--label-weight)] text-ink";
 const title = "font-display text-lg leading-[1.3] font-medium";
 
+// ph-no-capture, ici et sur la clé : aucune session ne s'enregistre sur ces pages, et si l'une y arrivait, elle n'aurait
+// qu'un bloc vide (RG-RGPD-04)
 function Codes({ codes }: { codes: string[] }) {
   const t = useTranslations("twoFactor");
   return (
     <div
-      className="grid gap-2 rounded-[var(--r-md)] bg-warning-soft p-4"
+      className="ph-no-capture grid gap-2 rounded-[var(--r-md)] bg-warning-soft p-4"
       role="status"
     >
       <p className="font-medium">{t("codesTitle")}</p>
@@ -158,7 +160,7 @@ export function TwoFactorPanel({
       ) : setup ? (
         <>
           {/* l'encart gris de la maquette : le QR code et la clé à saisir à la main (l'introduction est sous le titre) */}
-          <div className="flex flex-wrap items-center gap-6 rounded-[var(--r-xl)] bg-surface-sunken p-6">
+          <div className="ph-no-capture flex flex-wrap items-center gap-6 rounded-[var(--r-xl)] bg-surface-sunken p-6">
             <div
               className="size-36 shrink-0 rounded-[var(--r-md)] bg-white p-3 [&>svg]:size-full"
               dangerouslySetInnerHTML={{ __html: setup.qr }}

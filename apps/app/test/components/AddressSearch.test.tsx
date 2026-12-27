@@ -57,9 +57,9 @@ describe("recherche d'adresse (liste de suggestions accessible)", () => {
     await new Promise((r) => setTimeout(r, 300));
     expect(fetchMock).not.toHaveBeenCalled();
     fireEvent.change(box, { target: { value: "La Mad" } });
-    expect(
-      await screen.findByRole("option", { name: /La Madeleine/ }),
-    ).toBeTruthy();
+    const lieu = await screen.findByRole("option", { name: /La Madeleine/ });
+    // le lieu cherché ne part ni dans un clic ni dans une session enregistrée (RG-RGPD-04)
+    expect(lieu.closest(".ph-no-capture")).toBeTruthy();
     expect(String(fetchMock.mock.calls[0]![0])).toContain(
       "/api/places?q=La+Mad&lang=fr",
     );

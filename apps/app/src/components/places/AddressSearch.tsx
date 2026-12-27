@@ -159,7 +159,8 @@ export function AddressSearch({
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open ? (
-        <div className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-md bg-surface-raised shadow-md ring-1 ring-line">
+        // ph-no-capture : le lieu cherché ne part ni dans un clic ni dans une session enregistrée (RG-RGPD-04)
+        <div className="ph-no-capture absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-md bg-surface-raised shadow-md ring-1 ring-line">
           <ul id={listId} role="listbox" aria-label={t("suggestions")}>
             {places.map((p, i) => (
               <li

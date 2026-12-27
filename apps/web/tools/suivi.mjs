@@ -180,6 +180,12 @@ const sourceLue = async (ctx, url = SITE) => {
   const c = (await ctx.cookies(url)).find((x) => x.name === "evoly_src");
   return c ? JSON.parse(decodeURIComponent(c.value)) : null;
 };
+// les adresses données à Google, avant qu'il ne compte la page (« js » et « config »)
+const adresseGoogle = async (p) => {
+  const dl = await couche(p);
+  const i = dl.findIndex((x) => x[0] === "set" && x[1]?.page_location);
+  return i >= 0 && i < dl.findIndex((x) => x[0] === "js") ? dl[i][1] : null;
+};
 const surPh = (ctx) =>
   ctx
     .cookies(SITE)
@@ -380,6 +386,7 @@ async function axe(p, quoi) {
     person_profiles: "identified_only",
     disable_session_recording: true,
     enable_recording_console_log: false,
+    advanced_disable_feature_flags: true,
   };
   const recu = Object.fromEntries(
     Object.keys(attendu).map((k) => [k, ph.conf[k]]),
@@ -415,6 +422,17 @@ async function axe(p, quoi) {
         $snapshot_data: [
           { type: 4, data: { href: "https://evoly.me/aide/?token=abc#q" } },
         ],
+        $web_vitals_LCP_event: {
+          value: 812,
+          navigationURL: "https://evoly.me/start/?evenement=Bal&prix=12",
+        },
+        $heatmap_data: {
+          "https://evoly.me/start/?evenement=Bal": [{ x: 1 }],
+          "https://evoly.me/start/?evenement=Gala": [{ x: 2 }],
+        },
+        $external_click_url: "https://bal-des-lumieres.evoly.me/",
+        $referring_domain: "bal-des-lumieres.evoly.me",
+        $session_entry_referring_domain: "www.google.com",
       },
       $set: { $current_url: "https://evoly.me/?gclid=x" },
       $set_once: { $initial_referrer: "https://lien.example/?id=7" },
@@ -422,22 +440,59 @@ async function axe(p, quoi) {
     const r = __ph.conf.session_recording.maskCapturedNetworkRequestFn({
       name: "https://evoly.me/x?email=y",
     });
-    return { e, r: r.name };
+    const { maskTextFn, maskAttributeFn } = __ph.conf.session_recording;
+    const a = document.createElement("a");
+    const liste = Object.assign(document.createElement("ul"), {
+      className: "ph-mask",
+    });
+    const masques = [
+      maskTextFn("Code envoyé à zelie@exemple.be", a),
+      maskTextFn("La Madeleine", liste.appendChild(a)),
+      maskAttributeFn("href", "https://evoly.me/start/?evenement=Bal#", a),
+      maskAttributeFn("href", "https://bal-des-lumieres.evoly.me/", a),
+      maskAttributeFn("href", "https://app.evoly.me/o/asso", a),
+      maskAttributeFn("alt", "Code QR de bal", a),
+      maskAttributeFn("href", "#i-cal", document.createElement("use")),
+      maskAttributeFn("class", "btn", a),
+    ];
+    return { e, r: r.name, masques };
   });
   voir(
     egal(net.e.properties, {
       $current_url: "https://evoly.me/tarifs/?utm_source=lk",
-      $referrer: "https://www.google.com/search",
+      $referrer: "https://www.google.com/",
       $pathname: "/tarifs/",
       $elements_chain: 'a:href="/start?utm_medium=y"nth-child="1"text="Créer"',
       $elements: [{ attr__href: "mailto:", $el_text: "Écrire" }],
       $snapshot_data: [{ type: 4, data: { href: "https://evoly.me/aide/" } }],
+      $web_vitals_LCP_event: {
+        value: 812,
+        navigationURL: "https://evoly.me/start/",
+      },
+      $heatmap_data: { "https://evoly.me/start/": [{ x: 1 }, { x: 2 }] },
+      $external_click_url: "https://*.evoly.me/",
+      $referring_domain: "*.evoly.me",
+      $session_entry_referring_domain: "www.google.com",
     }) &&
       net.e.$set.$current_url === "https://evoly.me/" &&
       net.e.$set_once.$initial_referrer === "https://lien.example/" &&
       net.r === "https://evoly.me/x",
-    "1. PostHog : adresses réduites aux paramètres de campagne (événements, clics, sessions, requêtes)",
+    "1. PostHog : adresses réduites aux paramètres de campagne (événements, clics, sessions, requêtes, mesures de vitesse, cartes de chaleur), et hors d'Evoly au site seul",
     net,
+  );
+  voir(
+    egal(net.masques, [
+      "Code envoyé à ****************",
+      "** *********",
+      "https://evoly.me/start/",
+      "https://*.evoly.me/",
+      "https://app.evoly.me/o/asso",
+      "**** ** ** ***",
+      "#i-cal",
+      "btn",
+    ]),
+    "1. PostHog : une session rejouée ne dit ni adresse e-mail, ni nom, ni ce qu'un lien transporte",
+    net.masques,
   );
   await axe(p, "la question, ordinateur");
   await appuyer(p, "refuse");
@@ -677,6 +732,14 @@ async function axe(p, quoi) {
   const a = (await accordLu(ctx)).valeur;
   voir(a.analytics && a.ads, "3. « Accept all » : tout accordé", a);
   const s = await sourceLue(ctx);
+  const donnee = await adresseGoogle(p);
+  voir(
+    egal(donnee, {
+      page_location: `${SITE}/en/pricing/?utm_source=newsletter&gclid=abc123`,
+    }),
+    "3. Google reçoit l'adresse de la page, l'annonce comprise",
+    donnee,
+  );
   voir(
     s &&
       s.source === "newsletter" &&
@@ -1602,6 +1665,241 @@ for (const [chemin, sel, quoi] of [
   await avis(p).waitFor({ state: "detached", timeout: 12000 });
   voir(true, "15. la phrase s'en va d'elle-même");
   await ctx.close();
+}
+
+// ---------- 16. L'origine de la visite la suit jusqu'à la création, sans jamais en inventer une ; l'inscription confirmée
+// part à Google une fois, avec un accord seulement (RG-RGPD-08) ----------
+{
+  const conversions = (p) =>
+    couche(p).then((xs) =>
+      xs.filter((x) => x[0] === "event" && x[1] !== "sign_up_start"),
+    );
+  // ce que start.js passe à la mesure quand l'application a créé le compte et l'organisation
+  const confirmer = (p) =>
+    p.evaluate(() =>
+      dispatchEvent(
+        new CustomEvent("evoly:mesure", {
+          detail: ["sign_up", "organization_created"],
+        }),
+      ),
+    );
+  const versGoogle = [
+    ["event", "sign_up"],
+    ["event", "conversion", { send_to: "AW-18525196474/G9UICOXg0KQdELqhwIFF" }],
+    ["event", "organization_created"],
+    ["event", "conversion", { send_to: "AW-18525196474/xRrGCOLg0KQdELqhwIFF" }],
+  ];
+
+  // venu d'une annonce sur un iPhone (gbraid seul), sans répondre à la question ; l'accord n'est donné qu'à la création
+  const a = await contexte(1440);
+  const p = await page(a.ctx, `${SITE}/?utm_campaign=belgique&gbraid=abc123`);
+  await p.locator("#hx-nom").fill("Bal des Lumières");
+  await p.locator("#hx-nom").press("Enter");
+  await p.waitForURL(/^https:\/\/evoly\.me\/start\//);
+  await p.waitForLoadState("networkidle");
+  voir(
+    (await sourceLue(a.ctx)) === null,
+    "16. sans réponse, aucune origine gardée",
+  );
+  const arrivee = "?utm_campaign=belgique&gbraid=abc123";
+  const donnee = await adresseGoogle(p);
+  voir(
+    egal(donnee, {
+      page_location: `${SITE}/start/${arrivee}`,
+      page_referrer: `${SITE}/${arrivee}`,
+    }) && new URL(p.url()).searchParams.get("evenement"),
+    "16. Google n'a ni le nom de l'événement ni sa date, que porte l'adresse",
+    [donnee, p.url()],
+  );
+  await confirmer(p);
+  await p.evaluate(() =>
+    document
+      .querySelector("[data-mail-form]")
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+  );
+  voir(
+    (await couche(p)).every((x) => x[0] !== "event"),
+    "16. ni aucune inscription transmise à Google, ni un clic vers la création où l'on est déjà",
+    await couche(p),
+  );
+  await appuyer(p, "accept");
+  const s = await sourceLue(a.ctx);
+  voir(
+    s &&
+      s.source === "google" &&
+      s.medium === "cpc" &&
+      s.campaign === "belgique" &&
+      s.gbraid === "abc123",
+    "16. l'accord donné à la création : l'annonce de l'arrivée, qui a suivi depuis l'accueil",
+    s,
+  );
+  voir(
+    egal(await conversions(p), versGoogle),
+    "16. l'inscription et l'organisation partent alors, avec leur conversion",
+    await conversions(p),
+  );
+  await p.locator("[data-evoly-cookies]").first().click();
+  await appuyer(p, "accept_all");
+  voir(
+    egal(await conversions(p), versGoogle),
+    "16. une fois : une autre réponse ne les renvoie pas",
+    await conversions(p),
+  );
+  await a.ctx.close();
+
+  // un refus les oublie, même si l'accord vient ensuite
+  const b = await contexte(1440);
+  const q = await page(b.ctx, `${SITE}/start/`);
+  await confirmer(q);
+  await appuyer(q, "refuse");
+  await q.locator("[data-evoly-cookies]").first().click();
+  await appuyer(q, "accept_all");
+  voir(
+    (await conversions(q)).length === 0,
+    "16. un refus les oublie, un accord donné plus tard ne les ramène pas",
+    await conversions(q),
+  );
+  await b.ctx.close();
+
+  // la mesure d'audience sans la publicité : l'inscription pour Google Analytics, sans conversion pour Google Ads
+  const g = await contexte(1440);
+  const w = await page(g.ctx, `${SITE}/start/`);
+  await confirmer(w);
+  await appuyer(w, "customize");
+  await cocher(w, "analytics");
+  await appuyer(w, "save");
+  voir(
+    egal(
+      await conversions(w),
+      versGoogle.filter((x) => x[1] !== "conversion"),
+    ),
+    "16. sans l'accord à la publicité, aucune conversion pour Google Ads",
+    await conversions(w),
+  );
+  await g.ctx.close();
+
+  // un lien simple emporte aussi la campagne, de page en page, jusqu'à la réponse ; après un refus, plus rien
+  const c = await contexte(1440);
+  const l = await page(
+    c.ctx,
+    `${SITE}/fonctionnalites/?utm_source=instagram&utm_medium=social&x=1`,
+  );
+  await l.locator('footer a[href="/tarifs/"]').first().click();
+  await l.waitForURL(/\/tarifs\//);
+  await l.locator('.nav a[href="/start/"]').first().click();
+  await l.waitForURL(/\/start\//);
+  const suite = new URL(l.url()).searchParams;
+  suite.delete("depuis");
+  voir(
+    String(suite) === "utm_source=instagram&utm_medium=social",
+    "16. les liens emportent la campagne, et elle seule",
+    l.url(),
+  );
+  await appuyer(l, "accept");
+  const o2 = await sourceLue(c.ctx);
+  voir(
+    o2 && o2.source === "instagram" && o2.medium === "social",
+    "16. l'origine est celle de l'arrivée, deux pages plus tôt",
+    o2,
+  );
+  await c.ctx.close();
+  const e = await contexte(1440);
+  const m = await page(e.ctx, `${SITE}/fonctionnalites/?utm_source=instagram`);
+  await appuyer(m, "refuse");
+  await m.locator('footer a[href="/tarifs/"]').first().click();
+  await m.waitForURL(/\/tarifs\//);
+  voir(
+    m.url() === `${SITE}/tarifs/`,
+    "16. la réponse donnée, les liens restent tels quels",
+    m.url(),
+  );
+  await e.ctx.close();
+
+  // ouvert dans un nouvel onglet (la molette, ou la touche Commande), le lien emporte la campagne et reprend son
+  // adresse : un clic simple, ensuite, garde ce qui est tapé dans la barre
+  const n = await contexte(1440);
+  const o = await page(
+    n.ctx,
+    `${SITE}/billetterie-gala-etudiant/?utm_source=instagram`,
+  );
+  await o.locator('form[data-gbar] [name="evenement"]').fill("Bal");
+  const bouton = o.locator(".nav-cta");
+  for (const [quoi, comment] of [
+    ["la molette", { button: "middle" }],
+    ["la touche Commande", { modifiers: ["ControlOrMeta"] }],
+  ]) {
+    const onglet = n.ctx.waitForEvent("page");
+    await bouton.click(comment);
+    const neuf = await onglet;
+    await neuf.waitForURL(/\/start\//);
+    voir(
+      new URL(neuf.url()).search === "?utm_source=instagram" &&
+        (await bouton.getAttribute("href")) === "/start/",
+      `16. ${quoi} : la campagne suit dans le nouvel onglet, et le lien garde son adresse`,
+      [neuf.url(), await bouton.getAttribute("href")],
+    );
+    await neuf.close();
+  }
+  // une billetterie n'est pas mesurée : rien ne s'ajoute à son adresse
+  const ajouts = await o.evaluate(() =>
+    ["https://app.evoly.me/login", "https://bal.evoly.me/", "/aide/"].map(
+      (href) => {
+        const lien = document.createElement("a");
+        lien.href = href;
+        document.body.append(lien);
+        let parti;
+        addEventListener(
+          "click",
+          (e) => {
+            parti = lien.href;
+            e.preventDefault();
+          },
+          { once: true },
+        );
+        lien.click();
+        lien.remove();
+        return parti;
+      },
+    ),
+  );
+  voir(
+    egal(ajouts, [
+      "https://app.evoly.me/login?utm_source=instagram",
+      "https://bal.evoly.me/",
+      `${SITE}/aide/?utm_source=instagram`,
+    ]),
+    "16. le site et l'application reçoivent la campagne, jamais une billetterie",
+    ajouts,
+  );
+  await bouton.click();
+  await o.waitForURL(/\/start\//);
+  voir(
+    new URL(o.url()).searchParams.get("evenement") === "Bal" &&
+      new URL(o.url()).searchParams.get("utm_source") === "instagram",
+    "16. puis un clic simple garde ce qui est tapé dans la barre",
+    o.url(),
+  );
+  await n.ctx.close();
+
+  // depuis une autre page d'Evoly ou une connexion, sans campagne : l'arrivée n'est plus connue, rien n'est inventé
+  for (const [depuis, attendu] of [
+    [`${SITE}/tarifs/`, null],
+    ["https://accounts.google.com/", null],
+    ["https://appleid.apple.com/", null],
+    ["https://www.google.be/", "www.google.be"],
+  ]) {
+    const { ctx } = await contexte(1440);
+    const r = await ctx.newPage();
+    await r.goto(`${SITE}/start/`, { referer: depuis, waitUntil: "load" });
+    await appuyer(r, "accept");
+    const o = await sourceLue(ctx);
+    voir(
+      (o && o.source) === attendu,
+      `16. venu de ${depuis} : ${attendu ? "son origine" : "aucune origine inventée"}`,
+      o,
+    );
+    await ctx.close();
+  }
 }
 
 await nav.close();

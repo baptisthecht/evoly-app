@@ -7,6 +7,7 @@ import {
   utcToZonedLocal,
   zonedLocalToUtc,
   type Permission,
+  type TrackedEvent,
 } from "@evoly/core";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
@@ -22,6 +23,11 @@ import {
 import { mollieReady } from "@/server/mollieAccounts";
 import { createOrganization } from "@/server/onboarding";
 import { subdomainAvailability } from "@/server/subdomains";
+import {
+  completeAcquisition,
+  justSignedUp,
+  readAcquisition,
+} from "@/server/trackingServer";
 import { organizationPublicUrl } from "@/server/urls";
 import {
   confirmOrganizationName,
@@ -149,11 +155,15 @@ async function remaining(ctx: OrgContext, eventId: string) {
   return eventPublicationBlockers(ctx, eventId);
 }
 
-/** Ce que la création rend à la page : l'organisation, l'événement et les détails encore à donner. */
+/**
+ * Ce que la création rend à la page : l'organisation, l'événement, les détails encore à donner, et ce qu'elle transmet
+ * à Google, avec un accord seulement (RG-RGPD-08) ; rien quand la création est répétée.
+ */
 async function creationResult(
   ctx: OrgContext,
   event: { id: string; title: string },
   nouvelle: boolean,
+  mesure: TrackedEvent[] = [],
 ) {
   const o = ctx.organization;
   return {
@@ -164,6 +174,7 @@ async function creationResult(
       adresse: await pageAddress(event.id),
     },
     restants: await remaining(ctx, event.id),
+    mesure,
   };
 }
 
@@ -230,7 +241,7 @@ export function createFromStart(
 ) {
   const key = JSON.stringify([user.id, input]);
   const running = creating.get(key);
-  if (running) return running;
+  if (running) return running.then((r): typeof r => ({ ...r, mesure: [] }));
   const creation = create(user, input, locale).finally(() =>
     creating.delete(key),
   );
@@ -242,7 +253,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
   if (!validDay(input.date)) throw new CoreError("INVALID_DATE");
   const title = input.titre.trim();
   let ctx: OrgContext;
-  let created = false;
+  const mesure: TrackedEvent[] = [];
   if (input.organisationId) {
     const mine = (await organizationsForStart(user.id)).find(
       (o) => o.id === input.organisationId,
@@ -265,6 +276,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
     // prix contrôlé avant toute création : jamais une organisation laissée sans son événement
     if (input.prixCentimes !== null)
       parsePrice(price(input.prixCentimes), country.currency);
+    if (await justSignedUp(user)) mesure.push("sign_up");
     let org: { slug: string } | null = null;
     for (let attempt = 0; attempt < 5 && !org; attempt++) {
       try {
@@ -277,7 +289,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
             country: country.code,
             type: "ASSOCIATION", // modifiable dans les réglages de l'organisation
           },
-          null,
+          await readAcquisition(),
           null,
         );
       } catch (err) {
@@ -287,7 +299,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
     }
     if (!org) throw new CoreError("SUBDOMAIN_TAKEN");
     ctx = await contextFor(user, org.slug, "EVENTS_CREATE");
-    created = true;
+    mesure.push("organization_created");
   }
   const o = ctx.organization;
   const event = await createEvent(
@@ -320,7 +332,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
       data: { latitude: input.lieu.lat, longitude: input.lieu.lon },
     });
   await reserveAddress(event.id, title, Number(input.date.slice(0, 4)));
-  return creationResult(ctx, event, created);
+  return creationResult(ctx, event, mesure.length > 0, mesure);
 }
 
 /** Un événement du parcours, encore en brouillon, et le contexte de son organisation. */
@@ -414,6 +426,7 @@ export async function giveDetails(
   ]);
   if (d.organisation !== undefined)
     await confirmOrganizationName(event.organization.id, d.organisation);
+  await completeAcquisition(event.organization.id, user.id);
   return { restants: await remaining(ctx, eventId) };
 }
 
@@ -424,6 +437,7 @@ export async function giveDetails(
 export async function publishFromStart(user: StartUser, eventId: string) {
   const { ctx } = await draftFor(user, eventId, "EVENTS_PUBLISH");
   await publishEvent(ctx, eventId);
+  await completeAcquisition(ctx.organization.id, user.id);
   const adresse = await pageAddress(eventId);
   return {
     adresse,
