@@ -12,7 +12,11 @@ import {
 } from "@/components/forms";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { cn } from "@/components/ui/cn";
-import { LAUNCH_COUNTRIES } from "@/lib/countries";
+import {
+  DEFAULT_COUNTRY,
+  deviceCountry,
+  LAUNCH_COUNTRIES,
+} from "@/lib/countries";
 import { checkSubdomainAction, createOrganizationAction } from "./actions";
 
 type Availability =
@@ -45,6 +49,13 @@ export function OrganizationForm({
   const [touched, setTouched] = useState(false);
   const [availability, setAvailability] = useState<Availability>("idle");
   const seq = useRef(0);
+
+  // RG-ONB-09 : le pays de l'appareil, connu du navigateur seulement ; un choix déjà fait reste
+  useEffect(() => {
+    const select = document.getElementById("country");
+    if (select instanceof HTMLSelectElement && select.value === DEFAULT_COUNTRY)
+      select.value = deviceCountry();
+  }, []);
 
   useEffect(() => {
     if (!touched) setSubdomain(slugify(name));
@@ -138,7 +149,7 @@ export function OrganizationForm({
             htmlFor="country"
             error={fieldError("country")}
           >
-            <Select id="country" name="country" defaultValue="BE">
+            <Select id="country" name="country" defaultValue={DEFAULT_COUNTRY}>
               {LAUNCH_COUNTRIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.name[locale]}

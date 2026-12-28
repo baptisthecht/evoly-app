@@ -296,7 +296,7 @@
     "ticketsSubtotal": "Tickets",
     "subtotal": "Zwischensumme",
     "serviceFeeNotRefundable": "Die Servicegebühr wird nicht erstattet.",
-    "mollieNotice": "Sie schließen die Zahlung auf der sicheren Seite von Mollie ab: Karten, Bancontact, Apple Pay."
+    "mollieNotice": "Sie schließen die Zahlung auf der sicheren Seite von Mollie ab: Karten, Apple Pay, Bancontact."
   },
   "seatPicker": {
     "title": "Wählen Sie Ihre Plätze",
@@ -1499,7 +1499,7 @@
     "CURRENCY_LOCKED": "Die Währung kann nach dem ersten Verkauf nicht mehr geändert werden.",
     "CURRENCY_NOT_SUPPORTED": "Diese Währung wird noch nicht unterstützt.",
     "WEBSITE_INVALID": "Ungültige Website-Adresse.",
-    "VAT_NUMBER_INVALID": "Ungültige USt-IdNr.: Länderkürzel gefolgt von der Nummer, zum Beispiel BE0123456789.",
+    "VAT_NUMBER_INVALID": "Ungültige USt-IdNr.: Länderkürzel gefolgt von der Nummer, zum Beispiel DE123456789.",
     "DELETE_CONFIRMATION_MISMATCH": "Der eingegebene Name stimmt nicht mit dem der Organisation überein.",
     "DELETE_BLOCKED_UPCOMING_SALES": "Eine kommende Veranstaltung hat Gäste: Löschen ist derzeit nicht möglich.",
     "DELETE_BLOCKED_ACTIVE_SUBSCRIPTION": "Kündigen Sie zuerst das Pro-Abo.",
@@ -2577,7 +2577,7 @@
     "postalCode": "Postleitzahl",
     "city": "Stadt",
     "vatNumber": "USt-IdNr.",
-    "vatNumberHint": "Mit Länderkürzel, zum Beispiel BE0123456789.",
+    "vatNumberHint": "Mit Länderkürzel, zum Beispiel DE123456789.",
     "vatRegistered": "Umsatzsteuerpflichtige Organisation",
     "saved": "Einstellungen gespeichert.",
     "unsaved": "Nicht gespeicherte Änderungen",
@@ -3747,7 +3747,7 @@
     "accountTitle": "Ihr Ticketing ist fast fertig",
     "accountLead": "Erstellen Sie Ihr Konto, um es zu speichern: Sie veröffentlichen, wann Sie möchten.",
     "orgName": "Name Ihrer Organisation",
-    "orgNamePh": "Jugendclub, Studentenverbindung…",
+    "orgNamePh": "Comedy-Club, Location, Sportverein…",
     "type": "Sie sind",
     "type_ASSOCIATION": "Verein",
     "type_COMPANY": "Unternehmen",

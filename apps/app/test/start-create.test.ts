@@ -143,7 +143,8 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
       name: titre,
       namePending: true,
       type: "ASSOCIATION",
-      country: "BE",
+      country: "FR", // rien ne dit le pays : ni lieu, ni fuseau (RG-ONB-09)
+      timezone: "Europe/Paris",
     });
     expect(org.subdomain).toMatch(/^org-[a-z0-9]{8}$/);
     expect(org.termsAcceptedAt).not.toBeNull();
@@ -694,6 +695,75 @@ describe("création rapide depuis evoly.me/start (US-ONB-03, RG-ONB-05, RG-ONB-0
         select: { namePending: true, subdomain: true },
       }),
     ).toEqual({ namePending: false, subdomain: slugify(nom) });
+  });
+
+  it("RG-ONB-09 : la nouvelle organisation prend le pays du lieu, sinon celui de l'appareil, sinon la France, avec sa devise, son fuseau et sa langue", async () => {
+    const born = async (body: object) => {
+      const { cookie } = await signedIn();
+      const res = await read(
+        await create(cookie, { titre: `Concert ${rid()}`, ...tout, ...body }),
+      );
+      expect(res.status).toBe(200);
+      const org = await db.organization.findUniqueOrThrow({
+        where: { id: res.body.organisation.id },
+        select: {
+          country: true,
+          currency: true,
+          timezone: true,
+          locale: true,
+          events: { select: { country: true, timezone: true } },
+        },
+      });
+      return [
+        org.country,
+        org.currency,
+        org.timezone,
+        org.locale,
+        ...org.events.flatMap((e) => [e.country, e.timezone]),
+      ];
+    };
+    const france = ["FR", "EUR", "Europe/Paris", "fr", "FR", "Europe/Paris"];
+    expect(await born({ fuseau: "Europe/Paris" })).toEqual(france);
+    expect(await born({ fuseau: "Europe/Zurich" })).toEqual([
+      ...["CH", "CHF", "Europe/Zurich", "fr"],
+      ...["CH", "Europe/Zurich"],
+    ]);
+    // le lieu passe avant l'appareil
+    expect(await born({ fuseau: "Europe/Paris", lieu: madeleine })).toEqual([
+      ...["BE", "EUR", "Europe/Brussels", "fr"],
+      ...["BE", "Europe/Brussels"],
+    ]);
+    // un fuseau d'ailleurs ou illisible n'empêche jamais de créer
+    expect(await born({ fuseau: "America/Montreal" })).toEqual(france);
+    expect(await born({ fuseau: "x".repeat(100) })).toEqual(france);
+    expect(await born({ fuseau: 12 })).toEqual(france);
+  });
+
+  it("RG-EVT-16 : les lieux proposés sont d'abord cherchés dans le pays du fuseau de l'appareil", async () => {
+    const asked: URL[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        asked.push(new URL(url));
+        return new Response(JSON.stringify({ features: [] }));
+      }),
+    );
+    try {
+      for (const zone of ["Europe/Lisbon", "", null])
+        await lieux.GET(
+          new Request(
+            `${APP}/api/start/lieux?q=${rid()}${zone === null ? "" : `&fuseau=${encodeURIComponent(zone)}`}`,
+            { headers: { origin: SITE, "x-evoly-locale": "fr" } },
+          ),
+        );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(asked.map((u) => u.searchParams.get("lat"))).toEqual([
+      "38.7223",
+      "48.8566",
+      "48.8566",
+    ]);
   });
 
   it("appels refusés (RG-AUTH-10) : sans compte, depuis un autre site ou une page d'organisateur, données invalides ; la question préalable et les lieux", async () => {

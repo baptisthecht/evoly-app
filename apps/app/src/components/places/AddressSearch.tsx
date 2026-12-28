@@ -9,6 +9,7 @@ import {
   type InputHTMLAttributes,
 } from "react";
 import { Input } from "@/components/ui/Field";
+import { deviceCountry } from "@/lib/countries";
 import type { PlaceSuggestion } from "@/server/places";
 
 /** Valeur posée par le code dans un champ non contrôlé, avec l'événement de saisie (enregistrement automatique). */
@@ -28,6 +29,8 @@ type Props = Omit<
   id: string;
   /** Lieu ou adresse choisi dans les suggestions. */
   onSelect: (place: PlaceSuggestion) => void;
+  /** RG-EVT-16 : pays dont les lieux passent d'abord ; sans lui, celui de l'appareil. */
+  country?: string;
   invalid?: boolean;
 };
 
@@ -41,6 +44,7 @@ export function AddressSearch({
   onChange,
   value,
   className,
+  country,
   invalid,
   ...rest
 }: Props) {
@@ -76,7 +80,7 @@ export function AddressSearch({
       setOpen(true);
       try {
         const res = await fetch(
-          `/api/places?${new URLSearchParams({ q, lang: locale })}`,
+          `/api/places?${new URLSearchParams({ q, lang: locale, country: country || deviceCountry() })}`,
           { signal: ctrl.signal },
         );
         const data = res.ok

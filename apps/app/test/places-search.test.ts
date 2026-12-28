@@ -35,7 +35,9 @@ afterEach(() => {
 describe("recherche de lieux", () => {
   it("moins de 3 caractères : aucune requête", async () => {
     const fetchImpl = vi.fn();
-    expect(await searchPlaces("  la ", "fr", fetchImpl as never)).toEqual([]);
+    expect(await searchPlaces("  la ", "fr", "FR", fetchImpl as never)).toEqual(
+      [],
+    );
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
@@ -43,7 +45,7 @@ describe("recherche de lieux", () => {
     process.env.GEOAPIFY_API_KEY = "cle-de-test";
     const fetchImpl = vi.fn(async () => geojson("La Madeleine"));
     const q = `Madeleine ${rid()}`;
-    const first = await searchPlaces(q, "nl-BE", fetchImpl as never);
+    const first = await searchPlaces(q, "nl-BE", "FR", fetchImpl as never);
     expect(first.length).toBeGreaterThan(0);
     const url = new URL(String((fetchImpl.mock.calls[0] as unknown[])[0]));
     expect([
@@ -51,9 +53,9 @@ describe("recherche de lieux", () => {
       url.searchParams.get("lang"),
       url.searchParams.get("apiKey"),
     ]).toEqual(["api.geoapify.com", "nl", "cle-de-test"]);
-    await searchPlaces(q, "nl-BE", fetchImpl as never);
+    await searchPlaces(q, "nl-BE", "FR", fetchImpl as never);
     expect(fetchImpl).toHaveBeenCalledTimes(1); // gardé en cache
-    await searchPlaces(`Zénith ${rid()}`, "pl", fetchImpl as never);
+    await searchPlaces(`Zénith ${rid()}`, "pl", "FR", fetchImpl as never);
     expect(
       new URL(
         String((fetchImpl.mock.calls[1] as unknown[])[0]),
@@ -66,7 +68,7 @@ describe("recherche de lieux", () => {
       async () => new Response("indisponible", { status: 503 }),
     );
     expect(
-      await searchPlaces(`Grand-Place ${rid()}`, "nl", failing as never),
+      await searchPlaces(`Grand-Place ${rid()}`, "nl", "FR", failing as never),
     ).toEqual([]);
     const url = new URL(String((failing.mock.calls[0] as unknown[])[0]));
     expect([url.host, url.searchParams.get("lang")]).toEqual([
@@ -77,7 +79,7 @@ describe("recherche de lieux", () => {
       throw new TypeError("fetch failed");
     });
     expect(
-      await searchPlaces(`Atomium ${rid()}`, "fr", offline as never),
+      await searchPlaces(`Atomium ${rid()}`, "fr", "FR", offline as never),
     ).toEqual([]);
   });
 });

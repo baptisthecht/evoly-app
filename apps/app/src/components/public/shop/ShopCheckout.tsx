@@ -27,8 +27,8 @@ export interface ShippingChoice {
 
 /** Pays proposés pour la livraison : l'Union européenne, la Suisse, le Royaume-Uni et la Norvège. */
 export const SHIPPING_COUNTRIES = [
-  "BE",
   "FR",
+  "BE",
   "NL",
   "LU",
   "DE",
@@ -74,7 +74,7 @@ export function ShopCheckout({
   locale,
   points,
   shippingMethods = [],
-  defaultCountry = "BE",
+  defaultCountry = "FR",
   payable,
   paymentFailed = false,
 }: {
@@ -122,7 +122,7 @@ export function ShopCheckout({
     city: "",
     country: (SHIPPING_COUNTRIES as readonly string[]).includes(defaultCountry)
       ? defaultCountry
-      : "BE",
+      : "FR",
   });
   const method =
     mode === "SHIPPING"

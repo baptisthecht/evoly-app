@@ -383,7 +383,7 @@ export async function quickStartAction(
         addressLine1: d.addressLine1 ?? "",
         postalCode: d.postalCode ?? "",
         city: d.city,
-        country: d.country || "BE",
+        country: d.country,
         price: d.price || "0",
         quantity: typeof d.quantity === "number" ? d.quantity : null,
       },

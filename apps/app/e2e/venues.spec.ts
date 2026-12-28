@@ -1,6 +1,9 @@
 import { expect, test } from "./fixtures";
 import { appUrl, organizer, sql } from "./helpers";
 
+// programme réservé aux lieux situés en Belgique : l'appareil y est, et l'organisation en prend le pays (RG-ONB-09)
+test.use({ timezoneId: "Europe/Brussels" });
+
 test("lieu partenaire : le lieu active le programme et renseigne sa salle ; l'organisateur inscrit par son lien y est rattaché, et sa salle lui est proposée d'office (section 9.32)", async ({
   page,
   browser,

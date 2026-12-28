@@ -57,9 +57,10 @@ la billetterie en avant, avec un clin d'œil à Evoly à la fin. Un carrousel su
 son profil. Une semaine à la fois, pour suivre l'actualité. Une publication finie mais mise de côté attend dans `reserve/` : elle sort
 quand il n'y a pas de meilleure idée, source relue avant.
 
-1. **Chercher l'actualité.** Ce qui change ou approche pour un organisateur en Belgique francophone : sites officiels d'abord
-   (Unisono, SPF Finances et Économie, Région wallonne, Bruxelles, Union des Villes et Communes, communes, INAMI), puis la presse
-   (RTBF, L'Avenir, Le Soir). Relever la date de chaque page.
+1. **Chercher l'actualité.** Ce qui change ou approche pour un organisateur en France d'abord (décision du porteur,
+   28 décembre 2026), puis dans les autres pays d'Evoly : sites officiels (service-public.gouv.fr, ministères de la Culture et des
+   Sports, Sacem, fédérations, préfectures et communes), puis la presse nationale, régionale et du spectacle. Relever la date de
+   chaque page. S'adresser à tous les organisateurs, d'un club de sport à une salle, jamais aux seuls cercles étudiants.
 2. **Choisir un seul sujet**, celui qui sert le plus aux organisateurs dans les six à huit semaines qui viennent. Préférer un sujet
    concret et vivant (une date, une file, une ambiance, des ventes) à une règle administrative : la musique d'une salle louée, juste
    et utile, a été mise de côté par le porteur le 25 décembre 2026. S'il faut une liste générale pour le raconter, c'est un autre sujet.

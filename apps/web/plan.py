@@ -12,8 +12,8 @@ APP = "https://app.evoly.me"
 LANGUES = ["fr", "en", "nl", "de", "es", "it", "pt"]
 NOMS = {"fr": "Français", "en": "English", "nl": "Nederlands", "de": "Deutsch", "es": "Español", "it": "Italiano",
         "pt": "Português"}
-# Open Graph : la langue et le pays d'où Evoly part (Belgique pour le français et le néerlandais)
-OG = {"fr": "fr_BE", "en": "en_GB", "nl": "nl_BE", "de": "de_DE", "es": "es_ES", "it": "it_IT", "pt": "pt_PT"}
+# Open Graph : la langue et son pays principal pour Evoly (la France pour le français, docs/SEO.md)
+OG = {"fr": "fr_FR", "en": "en_GB", "nl": "nl_BE", "de": "de_DE", "es": "es_ES", "it": "it_IT", "pt": "pt_PT"}
 X_DEFAULT = "en"
 # La langue des nombres, des prix et des dates dans les scripts des pages (un pays de l'euro pour chaque langue)
 LOCALES = {"fr": "fr-BE", "en": "en-IE", "nl": "nl-BE", "de": "de-DE", "es": "es-ES", "it": "it-IT", "pt": "pt-PT"}

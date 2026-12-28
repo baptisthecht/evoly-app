@@ -1,3 +1,5 @@
+import { DEFAULT_COUNTRY, findCountry } from "@/lib/countries";
+
 /**
  * Recherche d'adresses et de lieux (données OpenStreetMap), appelée par notre serveur : l'adresse IP des visiteurs ne
  * part pas chez un tiers, les recherches sont limitées et gardées en cache une journée. Geoapify (rapide, clé gratuite
@@ -9,7 +11,7 @@ export interface PlaceSuggestion {
   kind: "venue" | "address" | "street" | "city";
   /** Nom du lieu (salle, théâtre…), ou l'adresse elle-même. */
   name: string;
-  /** Rue et numéro, à la belge : « Rue Duquesnoy 14 ». */
+  /** Rue et numéro, dans l'ordre du pays : « 211 Avenue Jean Jaurès » en France, « Rue Duquesnoy 14 » en Belgique. */
   addressLine1: string;
   postalCode: string;
   city: string;
@@ -32,8 +34,18 @@ const cache = new Map<string, { at: number; places: PlaceSuggestion[] }>();
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-/** Réponse de Photon → suggestions lisibles, sans doublon, cinq au plus. */
-export function placesFromPhoton(json: unknown): PlaceSuggestion[] {
+/** Pays où le numéro s'écrit avant la rue. */
+const NUMBER_FIRST = new Set(["FR", "LU", "IE", "GB"]);
+const streetLine = (street: string, number: string, country: string) =>
+  (NUMBER_FIRST.has(country) ? [number, street] : [street, number])
+    .filter(Boolean)
+    .join(" ");
+
+/** Réponse de Photon → suggestions lisibles, sans doublon, cinq au plus ; le pays écrit hors de `home` seulement. */
+export function placesFromPhoton(
+  json: unknown,
+  home: string = DEFAULT_COUNTRY,
+): PlaceSuggestion[] {
   const features = (json as { features?: unknown[] } | null)?.features;
   if (!Array.isArray(features)) return [];
   const out: PlaceSuggestion[] = [];
@@ -73,8 +85,8 @@ export function placesFromPhoton(json: unknown): PlaceSuggestion[] {
             : "address";
     const addressLine1 =
       kind === "street"
-        ? [named || street, number].filter(Boolean).join(" ")
-        : [street, number].filter(Boolean).join(" ");
+        ? streetLine(named || street, number, country)
+        : streetLine(street, number, country);
     const name =
       kind === "venue"
         ? named
@@ -85,7 +97,7 @@ export function placesFromPhoton(json: unknown): PlaceSuggestion[] {
     const detail = [
       kind === "venue" ? addressLine1 : "",
       [postalCode, city].filter(Boolean).join(" "),
-      country !== "BE" ? str(p.country) : "",
+      country !== home ? str(p.country) : "",
     ]
       .filter(Boolean)
       .join(", ");
@@ -110,7 +122,10 @@ export function placesFromPhoton(json: unknown): PlaceSuggestion[] {
 }
 
 /** Réponse de Geoapify → les mêmes suggestions que Photon. */
-export function placesFromGeoapify(json: unknown): PlaceSuggestion[] {
+export function placesFromGeoapify(
+  json: unknown,
+  home: string = DEFAULT_COUNTRY,
+): PlaceSuggestion[] {
   const features = (json as { features?: unknown[] } | null)?.features;
   if (!Array.isArray(features)) return [];
   const out: PlaceSuggestion[] = [];
@@ -150,8 +165,8 @@ export function placesFromGeoapify(json: unknown): PlaceSuggestion[] {
           : "address";
     const addressLine1 =
       kind === "street"
-        ? [street || named, number].filter(Boolean).join(" ")
-        : [street, number].filter(Boolean).join(" ");
+        ? streetLine(street || named, number, country)
+        : streetLine(street, number, country);
     const name =
       kind === "venue"
         ? named
@@ -162,7 +177,7 @@ export function placesFromGeoapify(json: unknown): PlaceSuggestion[] {
     const detail = [
       kind === "venue" ? addressLine1 : "",
       [postalCode, city].filter(Boolean).join(" "),
-      country !== "BE" ? str(p.country) : "",
+      country !== home ? str(p.country) : "",
     ]
       .filter(Boolean)
       .join(", ");
@@ -186,14 +201,21 @@ export function placesFromGeoapify(json: unknown): PlaceSuggestion[] {
   return out;
 }
 
-/** Recherche : 3 caractères au moins, l'Europe seulement (la Belgique d'abord) ; une panne donne aucune suggestion. */
+/**
+ * RG-EVT-16, recherche : 3 caractères au moins, l'Europe seulement, d'abord autour de la plus grande ville du pays de
+ * l'organisateur ; une panne donne aucune suggestion. Sans ce point, Geoapify cherche autour de l'adresse IP qui
+ * l'appelle : celle de notre serveur, et tous les organisateurs voyaient les salles des fêtes de ses environs.
+ */
 export async function searchPlaces(
   query: string,
   locale: string,
+  country: string = DEFAULT_COUNTRY,
   fetchImpl: typeof fetch = fetch,
 ): Promise<PlaceSuggestion[]> {
   const q = query.replace(/\s+/g, " ").trim().slice(0, 120);
   if (q.length < 3) return [];
+  const home = findCountry(country) ?? findCountry(DEFAULT_COUNTRY)!;
+  const { lat, lon } = home.center;
   const apiKey = process.env.GEOAPIFY_API_KEY ?? "";
   const lang2 = locale.slice(0, 2);
   const lang = apiKey
@@ -203,18 +225,18 @@ export async function searchPlaces(
     : PHOTON_LANGS.has(lang2)
       ? lang2
       : "default";
-  const key = `${apiKey ? "geoapify" : "photon"}|${lang}|${q.toLowerCase()}`;
+  const key = `${apiKey ? "geoapify" : "photon"}|${lang}|${home.code}|${q.toLowerCase()}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.places;
   // Geoapify si une clé est fournie (réponse rapide) ; sinon Photon public, souvent 5 à 7 secondes : délai de 9 secondes
   const [url, timeout, read] = apiKey
     ? ([
-        `${GEOAPIFY}?${new URLSearchParams({ text: q, lang, limit: "5", filter: `rect:${EUROPE_BBOX}`, bias: "countrycode:be", format: "geojson", apiKey })}`,
+        `${GEOAPIFY}?${new URLSearchParams({ text: q, lang, limit: "5", filter: `rect:${EUROPE_BBOX}`, bias: `proximity:${lon},${lat}`, format: "geojson", apiKey })}`,
         4000,
         placesFromGeoapify,
       ] as const)
     : ([
-        `${PHOTON}?${new URLSearchParams({ q, lang, limit: "8", lat: "50.6", lon: "4.6", bbox: EUROPE_BBOX })}`,
+        `${PHOTON}?${new URLSearchParams({ q, lang, limit: "8", lat: String(lat), lon: String(lon), bbox: EUROPE_BBOX })}`,
         9000,
         placesFromPhoton,
       ] as const);
@@ -227,7 +249,7 @@ export async function searchPlaces(
       signal: AbortSignal.timeout(timeout),
     });
     if (!res.ok) return [];
-    const places = read(await res.json());
+    const places = read(await res.json(), home.code);
     if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value!);
     cache.set(key, { at: Date.now(), places });
     return places;

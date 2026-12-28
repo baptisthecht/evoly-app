@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const places = await searchPlaces(
     url.searchParams.get("q") ?? "",
     url.searchParams.get("lang") ?? "fr",
+    url.searchParams.get("country") ?? undefined,
   );
   return Response.json(
     { places },

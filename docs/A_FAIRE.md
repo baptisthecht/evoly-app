@@ -227,6 +227,21 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 
 **Demandé par le porteur**
 
+- **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
+  la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
+  1. **Le monde d'exemple** du site, de l'écran de connexion et des images de partage (Bal des Lumières, Cercle de droit, Dinant,
+     Comité des fêtes, asbl) : un événement et des lieux français, des organisateurs variés, dans les 7 langues
+     (`apps/web/i18n/exemples.md`, `loginTickets` de `packages/i18n`, `apps/web/tools/og.mjs`). Maquettes d'abord ; aucun nom d'un
+     vrai organisateur.
+  2. **Une page par type d'organisateur** : concert et groupe, sport, humour, bar et club, salle, société de production. Les cinq
+     pages actuelles sont associatives ou étudiantes (`docs/SEO.md`, « Pages par type d'événement »).
+  3. **Ce que demandent les salles et les spectacles en France** : numéro de licence et raison sociale de l'organisateur sur le
+     billet, export pour SIBIL (`docs/COMPATIBILITE_RESEAUX.md`).
+  4. **Les frais de Mollie estimés** pour un remboursement « moins les frais » (RG-REF-10) suivent la grille belge, 1,8 % + 0,25 € ;
+     en France, une carte CB de particulier coûte 1,2 % + 0,25 € (mollie.com/fr/pricing, lu le 28 décembre 2026). Prendre la grille
+     du pays du compte (`packages/core/src/bankFees.ts`).
+  5. **La création rapide écrit les prix en euros**, même pour un organisateur suisse ou britannique, dont l'événement naît en francs
+     suisses ou en livres : montrer sa devise, avant de démarcher ces deux pays.
 - **Relancer les événements jamais publiés** (26 décembre 2026) : un e-mail à qui a créé un événement et l'a laissé en brouillon,
   quelques heures après, puis quelques jours après. Aujourd'hui, rien ne part : le seul rappel existant concerne Mollie, après la
   publication et à la demande de la personne (RG-ONB-07).
@@ -472,7 +487,7 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
     10 jours ; compte revendeur gratuit, livraison directe au client sans la marque du fournisseur ; commande en ligne
     livrée en Belgique seulement ; aucune API annoncée ; pas de reprise.
   - À décider avant de coder : la marge, la facture et la TVA (Evoly vendrait un objet), les petites quantités (300,
-    c'est trop pour beaucoup de cercles), les 13 pays, la façon dont la commande part chez le fournisseur.
+    c'est trop pour beaucoup de petites soirées), les 13 pays, la façon dont la commande part chez le fournisseur.
 
 ## Déjà fait (novembre 2026)
 

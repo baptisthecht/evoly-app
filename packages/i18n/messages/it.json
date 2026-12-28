@@ -296,7 +296,7 @@
     "ticketsSubtotal": "Biglietti",
     "subtotal": "Subtotale",
     "serviceFeeNotRefundable": "Le commissioni di servizio non sono rimborsabili.",
-    "mollieNotice": "Completi il pagamento sulla pagina sicura di Mollie: carte, Bancontact, Apple Pay."
+    "mollieNotice": "Completi il pagamento sulla pagina sicura di Mollie: carte, Apple Pay, Bancontact."
   },
   "seatPicker": {
     "title": "Scegli i tuoi posti",
@@ -1499,7 +1499,7 @@
     "CURRENCY_LOCKED": "La valuta non può più cambiare dopo la prima vendita.",
     "CURRENCY_NOT_SUPPORTED": "Questa valuta non è ancora supportata.",
     "WEBSITE_INVALID": "Indirizzo del sito non valido.",
-    "VAT_NUMBER_INVALID": "Partita IVA non valida: prefisso del paese seguito dal numero, per esempio BE0123456789.",
+    "VAT_NUMBER_INVALID": "Partita IVA non valida: prefisso del paese seguito dal numero, per esempio IT12345678901.",
     "DELETE_CONFIRMATION_MISMATCH": "Il nome inserito non corrisponde a quello dell’organizzazione.",
     "DELETE_BLOCKED_UPCOMING_SALES": "Un evento in arrivo ha dei partecipanti: per ora non è possibile eliminare.",
     "DELETE_BLOCKED_ACTIVE_SUBSCRIPTION": "Disdici prima l’abbonamento Pro.",
@@ -2577,7 +2577,7 @@
     "postalCode": "CAP",
     "city": "Città",
     "vatNumber": "Partita IVA",
-    "vatNumberHint": "Con il prefisso del paese, per esempio BE0123456789.",
+    "vatNumberHint": "Con il prefisso del paese, per esempio IT12345678901.",
     "vatRegistered": "Organizzazione soggetta a IVA",
     "saved": "Impostazioni salvate.",
     "unsaved": "Modifiche non salvate",
@@ -3747,7 +3747,7 @@
     "accountTitle": "La tua biglietteria è quasi pronta",
     "accountLead": "Crea il tuo account per salvarla: la pubblicherai quando vuoi.",
     "orgName": "Nome della tua organizzazione",
-    "orgNamePh": "Club giovanile, Associazione studentesca…",
+    "orgNamePh": "Comedy club, locale, club sportivo…",
     "type": "Sei",
     "type_ASSOCIATION": "Associazione",
     "type_COMPANY": "Azienda",

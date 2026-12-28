@@ -97,15 +97,17 @@ Evoly est une billetterie en ligne en libre-service. Un organisateur crée son �
 
 ### 2.4 Cibles
 
-- Associations, cercles et associations étudiantes, clubs, collectifs, indépendants.
-- Salles, lieux de vie nocturne, festivals, PME organisant des événements réguliers.
-- **Segment d'entrée** : associations étudiantes et vie nocturne (besoins identiques d'un pays à l'autre, soirées complètes, forte demande de revente, bouche-à-oreille entre villes).
+Tous ceux qui vendent des entrées, entreprises comprises (décision du porteur, 28 décembre 2026) :
+
+- Événements sportifs et clubs de sport ; groupes, chanteurs, humoristes et sociétés de production.
+- Salles, bars, clubs et autres lieux de vie nocturne ; festivals ; entreprises, collectifs et indépendants.
+- Associations, comités, cercles et associations étudiantes : une petite part, jamais la cible ni l'exemple par défaut.
 
 ### 2.5 Marchés
 
 Le produit est conçu pour l'Europe puis le reste du monde. Ordre de déploiement commercial indicatif :
 
-1. Socle francophone : Belgique, France, Luxembourg, Suisse romande.
+1. La France d'abord, puis le reste du socle francophone : Belgique, Luxembourg, Suisse romande.
 2. Royaume-Uni et Irlande.
 3. Pays-Bas et pays nordiques.
 4. Allemagne, Espagne, Italie.
@@ -705,6 +707,7 @@ REQUESTED → REJECTED
 - RG-ONB-06 : création rapide (`evoly.me/start`) : le prix, l'heure et le lieu peuvent attendre (« Plus tard ») ; le nom de l'organisation créée avec l'événement se demande après le compte. En attendant, l'organisation porte le titre de l'événement et une adresse provisoire, jamais montrée, remplacée par celle de son nom une fois confirmé ; l'heure est 00:00, jamais écrite nulle part (la date seule, et « Heure à choisir » dans les réglages) ; aucun lieu ni tarif. L'événement reste en brouillon et ne se publie qu'une fois les quatre donnés (RG-EVT-02). Dans l'app, l'heure est donnée quand une autre heure que 00:00 est choisie, et une page restée sur « Heure à choisir » ne la remplace plus ; le lieu dès qu'il est saisi ; le nom dès que les paramètres de l'organisation sont enregistrés, où son champ reste vide tant qu'il est provisoire. Le nom du compte Google ou Apple est proposé pour l'organisation, jamais pris d'office (il s'afficherait en public). L'organisation créée est une association, en Belgique sauf si le lieu est dans un autre pays d'Evoly ; son premier tarif s'appelle « Entrée » dans la langue de la page.
 - RG-ONB-07 : création rapide (`evoly.me/start`) : sur la page publiée d'un événement payant dont la vente attend Mollie, après « Plus tard », « Me le rappeler demain à 18 h » prévoit un seul e-mail, le lendemain à 18 h à l'heure de l'appareil (à défaut, celle de l'événement), à l'adresse du compte et dans la langue de la page. Seul un membre qui peut relier Mollie le demande ; redemandé avant l'heure, il se reprogramme ; parti, il ne se redemande plus. Il s'annule sur la page, depuis le lien de l'e-mail (une page qui demande de confirmer) ou en un clic depuis la messagerie. À l'heure dite, il ne part que s'il sert encore : événement en ligne et à venir, vente toujours en attente de Mollie, compte qui peut encore la relier. Il s'efface 30 jours après.
 - RG-ONB-08 : création rapide (`evoly.me/start`) : le même envoi répété (double appui, retour de Google ou d'Apple, réseau lent) rend l'événement déjà créé, sans deuxième événement ni deuxième organisation. Il est reconnu pendant un quart d'heure, pour le même compte, au même nom, à la même date, à la même heure, au même lieu et au même prix, tant que l'événement est resté en brouillon et tel quel.
+- RG-ONB-09 : le pays d'une nouvelle organisation donne sa devise, son fuseau horaire et sa langue. À la création rapide, c'est celui du lieu de l'événement ; si le lieu attend, celui du fuseau horaire de l'appareil ; hors des pays d'Evoly, la France. À l'inscription, la liste des pays s'ouvre de même sur celui de l'appareil. Tout se change ensuite dans les paramètres (la devise, jusqu'à la première vente).
 
 ### 9.3 Organisations, membres et rôles (P0)
 
@@ -836,6 +839,7 @@ Paramètres
 - RG-EVT-13 : un brouillon ne se perd pas de vue. Quand rien n'est encore en ligne, l'accueil s'ouvre sur le brouillon à venir touché en dernier (son nom, sa date, son lieu, « Personne ne peut encore voir sa page. »), jamais sur « Aucun événement » ; les autres sont dans « À faire ». « Aperçu » et « Publier » sont sur toutes les pages d'un brouillon : dans l'en-tête sur ordinateur, dans une rangée toujours visible au-dessus des onglets au téléphone. « Publier » enregistre d'abord ce qui vient d'être tapé dans les réglages ; s'il manque des détails (RG-EVT-02), il les dit tous d'un coup, chacun avec le lien qui mène à son champ, sans rien publier. À la création rapide, il attend de même la réponse tapée ou en cours d'enregistrement. Sans le droit de publier, ou en lecture seule, « Aperçu » reste seul. Le tarif d'un brouillon est « Pas encore en vente ».
 - RG-EVT-14 : la page « Publication » d'un brouillon le publie (« Dès maintenant ») ou le programme (« À une date précise ») ; s'il manque un détail (RG-EVT-02), rien n'est enregistré. Une date déjà passée ne programme rien : la page s'ouvre sur « Dès maintenant ». Elle ne dit jamais public un événement encore en brouillon. Publié pour une date à venir, un événement est « Programmé » jusqu'à elle, et ne compte pas parmi les événements en ligne.
 - RG-EVT-15 : après la publication, la vue d'ensemble montre les prochaines étapes à la place de « Avant de publier » : la page en ligne (ou programmée), personnaliser la page, relier Mollie si un tarif payant l'attend, partager le lien. « Personnaliser » est l'action principale tant que la page a l'apparence d'Evoly ; elle est personnalisée dès qu'un réglage ou une image vient de l'organisateur, sur l'événement ou sur sa marque (logo compris). Ces étapes s'arrêtent à la première commande d'un acheteur, gratuite ou payante (ni billet offert ni liste importée), ou au début de l'événement. La personnalisation reste dans « À faire » de l'accueil. La création rapide la propose aussi après la publication ; quand des billets payants attendent Mollie, elle propose d'abord de le relier, et « Plus tard » rend l'action principale à « Personnaliser ».
+- RG-EVT-16 : les lieux et adresses proposés pendant la saisie sont cherchés en Europe, d'abord autour de la plus grande ville du pays de l'événement (à la création rapide, du pays de l'appareil, RG-ONB-09), jamais autour du serveur d'Evoly. Le pays n'est écrit que pour un lieu situé dans un autre. La rue s'écrit dans l'ordre du pays : numéro avant la rue en France, au Luxembourg, en Irlande et au Royaume-Uni, après la rue ailleurs.
 
 ### 9.6 Tarifs et prix dynamiques
 

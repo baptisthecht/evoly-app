@@ -17,14 +17,14 @@ const ev = {
   title: "Soirée de rentrée",
   startsAtLocal: "2027-02-20T20:00",
   locationName: "Salle des fêtes",
-  city: "Namur",
+  city: "Nantes",
   price: "12,50",
   quantity: 150,
 };
 
 describe("création rapide : organisation et premier événement d'un coup", () => {
   it("adresse tirée du nom ; événement en brouillon avec son tarif", async () => {
-    const name = `Club Jeunesse ${rid()}`;
+    const name = `Comedy Club ${rid()}`;
     const { organization, event } = await createStarterOrganizationAndEvent(
       await user(),
       { name, type: "ASSOCIATION" },
@@ -34,7 +34,7 @@ describe("création rapide : organisation et premier événement d'un coup", () 
     const org = await db.organization.findUniqueOrThrow({
       where: { id: organization.id },
     });
-    expect(org.subdomain).toMatch(/^club-jeunesse-/);
+    expect(org.subdomain).toMatch(/^comedy-club-/);
     const row = await db.event.findUniqueOrThrow({
       where: { id: event.id },
       include: { ticketTypes: true },
@@ -47,10 +47,35 @@ describe("création rapide : organisation et premier événement d'un coup", () 
     expect(row.ticketTypes.map((t) => [t.priceMinor, t.quantity])).toEqual([
       [1_250, 150],
     ]);
+    // RG-ONB-09 : sans pays, la France
+    expect([org.country, org.timezone, row.country, row.timezone]).toEqual([
+      "FR",
+      "Europe/Paris",
+      "FR",
+      "Europe/Paris",
+    ]);
+  });
+
+  it("RG-ONB-09 : le pays du lieu est celui de l'organisation ; un pays où Evoly n'est pas : la France", async () => {
+    const countries = async (country: string) => {
+      const { organization, event } = await createStarterOrganizationAndEvent(
+        await user(),
+        { name: `Salle ${rid()}`, type: "COMPANY" },
+        { ...ev, country },
+        null,
+      );
+      const [o, e] = await Promise.all([
+        db.organization.findUniqueOrThrow({ where: { id: organization.id } }),
+        db.event.findUniqueOrThrow({ where: { id: event.id } }),
+      ]);
+      return [o.country, o.currency, e.country, e.timezone];
+    };
+    expect(await countries("CH")).toEqual(["CH", "CHF", "CH", "Europe/Zurich"]);
+    expect(await countries("MC")).toEqual(["FR", "EUR", "MC", "Europe/Paris"]);
   });
 
   it("adresse déjà prise : une variante est choisie", async () => {
-    const name = `Cercle ${rid()}`;
+    const name = `Salle des fêtes ${rid()}`;
     const a = await createStarterOrganizationAndEvent(
       await user(),
       { name, type: "ASSOCIATION" },

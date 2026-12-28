@@ -341,7 +341,6 @@ export function OrganizationSettingsForm({
                 id="org-vat"
                 name="vatNumber"
                 defaultValue={values.vatNumber}
-                placeholder="BE0123456789"
               />
             </Field>
             <label className="flex items-center gap-3">

@@ -550,7 +550,7 @@ describe("paiement d'une commande livrée (US-SHOP-08, RG-SHOP-14)", () => {
     expect(screen.getByText(p.modeTitle!)).toBeTruthy();
     expect(screen.queryByLabelText(p.addressName!)).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: p.modeShipping }));
-    // un seul mode de livraison : choisi d'office ; pays hors liste : la Belgique
+    // un seul mode de livraison : choisi d'office ; pays hors liste : la France
     expect(
       (
         screen.getByRole("radio", {
@@ -559,7 +559,7 @@ describe("paiement d'une commande livrée (US-SHOP-08, RG-SHOP-14)", () => {
       ).checked,
     ).toBe(true);
     expect((screen.getByLabelText(p.country!) as HTMLSelectElement).value).toBe(
-      "BE",
+      "FR",
     );
     expect(screen.getByRole("button", { name: /^Payer 54/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: p.modePickup }));

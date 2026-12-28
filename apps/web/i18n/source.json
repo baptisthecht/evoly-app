@@ -19173,8 +19173,8 @@
       "start"
     ]
   },
-  "77db4d94ac": {
-    "fr": "Il s’affiche sur la page et sur les billets. Par exemple : Cercle des étudiants en droit.",
+  "9d57c67aa6": {
+    "fr": "Il s’affiche sur la page et sur les billets. Par exemple, le nom de votre salle, de votre club ou de votre groupe.",
     "genre": "phrase",
     "ou": "p.field-help",
     "pages": [

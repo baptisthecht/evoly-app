@@ -11,6 +11,7 @@ import fr from "../../../../packages/i18n/messages/fr.json";
 import { ImportContacts } from "@/app/o/[orgSlug]/marketing/ImportContacts";
 import { PreferencesForm } from "@/app/o/[orgSlug]/notifications/preferences/PreferencesForm";
 import { OrganizationForm } from "@/app/onboarding/OrganizationForm";
+import { deviceCountry } from "@/lib/countries";
 import { Fr } from "./intl";
 
 const onboarding = vi.hoisted(() => ({
@@ -112,7 +113,22 @@ describe("création d'une organisation à l'inscription (US-ONB-01)", () => {
     expect(screen.queryByText(ob.addressAvailable!)).toBeNull();
   });
 
-  it("envoi : nom, adresse, pays par défaut, type et acceptation des conditions", async () => {
+  it("RG-ONB-09 : le pays de l'appareil est proposé d'abord", () => {
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({
+      timeZone: "Europe/Zurich",
+    } as Intl.ResolvedDateTimeFormatOptions);
+    render(
+      <Fr>
+        <OrganizationForm baseDomain="evoly.me" siteUrl="https://evoly.me" />
+      </Fr>,
+    );
+    vi.restoreAllMocks();
+    const pays = document.getElementById("country") as HTMLSelectElement;
+    expect(pays.value).toBe("CH");
+    expect(pays.options[0]!.value).toBe("FR");
+  });
+
+  it("envoi : nom, adresse, pays de l'appareil, type et acceptation des conditions", async () => {
     render(
       <Fr>
         <OrganizationForm baseDomain="evoly.me" siteUrl="https://evoly.me" />
@@ -142,7 +158,7 @@ describe("création d'une organisation à l'inscription (US-ONB-01)", () => {
       data.get("country"),
       !!data.get("type"),
       data.get("terms"),
-    ]).toEqual(["Club", "club", "BE", true, "on"]);
+    ]).toEqual(["Club", "club", deviceCountry(), true, "on"]);
   });
 });
 

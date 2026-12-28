@@ -22,6 +22,26 @@ venaient ; la page qui suit l'achat, elle, n'en parlait pas (RG-BRD-08).
 - **Compter sans suivre personne** : une étiquette fixe par endroit, la même pour tous. Administration › Acquisition gagne un
   quatrième chiffre, « Venues des billets », avec le nombre de commandes en ligne en regard.
 
+## 28 décembre 2026 : la France d'abord, tous les organisateurs
+
+Demande du porteur, déjà faite et perdue de vue en route : Evoly est européen et, quand il faut choisir, se base sur la France, pas
+sur la Belgique ; ses clients sont tous ceux qui vendent des entrées (événements sportifs, clubs de sport, groupes, chanteurs,
+salles, bars, humoristes, sociétés de production…), entreprises comprises. Les cercles étudiants et les associations n'en sont
+qu'une petite part : ni la cible, ni l'exemple par défaut.
+
+- **Un organisateur français ne naît plus belge** : sans lieu donné, une nouvelle organisation prenait la Belgique. Elle prend
+  maintenant le pays du lieu, sinon celui de l'appareil, sinon la France, en tête des listes de pays et de fuseaux (RG-ONB-09).
+- **Les lieux de son pays d'abord** : le service qui les cherche regardait autour de l'adresse IP qui l'appelle, celle de notre
+  serveur, même avec un pays imposé (vu sur sa page d'essai : « salle des fêtes » donnait des communes voisines de l'appelant). Un
+  point de départ, la plus grande ville du pays, corrige les deux : « zenith » donne Paris, « 14 rue de la République » des adresses
+  françaises (RG-EVT-16). Le reste de l'Europe se trouve toujours, avec le nom de la ville.
+- **L'adresse à la française** : « 211 avenue Jean Jaurès », plus « Avenue Jean Jaurès 211 ». La Belgique, l'Allemagne ou l'Italie
+  gardent leur ordre.
+- **Les exemples des champs** : comedy club, salle, club de sport ; un site et un numéro de TVA français dans l'interface française ;
+  Bancontact après les cartes et Apple Pay. Les parcours de test jouent un organisateur français.
+- **Reste** le monde d'exemple du site, de l'écran de connexion et des images de partage, et les pages par type d'organisateur, tous
+  étudiants, associatifs et belges : des maquettes validées, dans 7 langues, à refaire avec le porteur (`docs/A_FAIRE.md`).
+
 ## 26 décembre 2026 : publier un événement, puis le personnaliser
 
 Le parcours d'un nouvel organisateur, rejoué au téléphone, s'arrêtait avant « Publier » : l'accueil disait « Aucun événement

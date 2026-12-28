@@ -20,7 +20,7 @@ const feature = (p: Record<string, unknown>, coords = [4.35, 50.85]) => ({
 
 describe("recherche d'adresses (Photon, via notre serveur)", () => {
   it("vraie réponse : lieu nommé, adresse à la belge, code postal, ville et pays", () => {
-    const [first, , street] = placesFromPhoton(sample);
+    const [first, , street] = placesFromPhoton(sample, "BE");
     expect(first).toMatchObject({
       kind: "venue",
       name: "La Madeleine",
@@ -38,8 +38,8 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
     });
   });
 
-  it("adresse avec numéro ; ville seule ; pays étranger affiché ; sans pays ou sans coordonnées : ignoré ; doublons retirés", () => {
-    const places = placesFromPhoton({
+  it("adresse avec numéro, dans l'ordre du pays ; ville seule ; pays étranger affiché ; sans pays ou sans coordonnées : ignoré ; doublons retirés", () => {
+    const answer = {
       features: [
         feature({
           type: "house",
@@ -82,9 +82,9 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
           postcode: "5000",
         }),
       ],
-    });
+    };
     expect(
-      places.map((p) => [
+      placesFromPhoton(answer, "BE").map((p) => [
         p.kind,
         p.name,
         p.addressLine1,
@@ -105,31 +105,45 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
       [
         "venue",
         "Le Zénith",
-        "Avenue Jean Jaurès 211",
+        "211 Avenue Jean Jaurès",
         "Paris",
         "FR",
-        "Avenue Jean Jaurès 211, 75019 Paris, France",
+        "211 Avenue Jean Jaurès, 75019 Paris, France",
       ],
     ]);
+    // en France, le pays ne s'écrit que pour un lieu à l'étranger
+    expect(placesFromPhoton(answer).at(-1)!.detail).toBe(
+      "211 Avenue Jean Jaurès, 75019 Paris",
+    );
     expect(placesFromPhoton(null)).toEqual([]);
   });
 
-  it("recherche : 3 caractères au moins, l'Europe seulement, la Belgique d'abord, langue de Photon ; résultat gardé en cache", async () => {
+  it("recherche : 3 caractères au moins, l'Europe seulement, d'abord autour de Paris, langue de Photon ; résultat gardé en cache", async () => {
     const f = ok(sample);
-    expect(
-      await searchPlaces("la", "fr", f as unknown as typeof fetch),
-    ).toEqual([]);
+    const find = (q: string, country?: string) =>
+      searchPlaces(q, "nl", country, f as unknown as typeof fetch);
+    expect(await find("la")).toEqual([]);
     expect(f).not.toHaveBeenCalled();
-    await searchPlaces("La  Madeleine ", "nl", f as unknown as typeof fetch);
-    await searchPlaces("la madeleine", "nl", f as unknown as typeof fetch);
+    await find("La  Madeleine ");
+    await find("la madeleine", "FR");
+    await find("la madeleine", "XX"); // pays inconnu d'Evoly : la France
     expect(f).toHaveBeenCalledTimes(1);
-    const url = new URL(String((f.mock.calls[0] as unknown as [string])[0]));
-    expect([
-      url.searchParams.get("q"),
-      url.searchParams.get("lang"),
-      url.searchParams.get("bbox"),
-      url.searchParams.get("lat"),
-    ]).toEqual(["La Madeleine", "default", "-25,34,45,72", "50.6"]);
+    const asked = (n: number) =>
+      new URL(String((f.mock.calls[n] as unknown as [string])[0])).searchParams;
+    expect(
+      ["q", "lang", "bbox", "lat", "lon"].map((k) => asked(0).get(k)),
+    ).toEqual(["La Madeleine", "default", "-25,34,45,72", "48.8566", "2.3522"]);
+    // un organisateur belge : autour de Bruxelles, et sa propre réponse en cache (son pays n'y est pas écrit)
+    const [place] = await find("La Madeleine", "BE");
+    expect(f).toHaveBeenCalledTimes(2);
+    expect([asked(1).get("lat"), asked(1).get("lon")]).toEqual([
+      "50.8467",
+      "4.3525",
+    ]);
+    expect(place!.detail).toBe("Rue Duquesnoy, 1000 Bruxelles");
+    expect((await find("La Madeleine"))[0]!.detail).toMatch(
+      /^Rue Duquesnoy, 1000 Bruxelles, Belg/,
+    );
   });
 
   it("panne ou réponse en erreur : aucune suggestion, et rien de gardé en cache", async () => {
@@ -137,19 +151,19 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
       throw new Error("réseau");
     });
     expect(
-      await searchPlaces("Namur", "fr", down as unknown as typeof fetch),
+      await searchPlaces("Namur", "fr", "BE", down as unknown as typeof fetch),
     ).toEqual([]);
     const err = vi.fn(async () => new Response("", { status: 503 }));
     expect(
-      await searchPlaces("Namur", "fr", err as unknown as typeof fetch),
+      await searchPlaces("Namur", "fr", "BE", err as unknown as typeof fetch),
     ).toEqual([]);
     const f = ok({
       features: [feature({ type: "city", name: "Namur", countrycode: "BE" })],
     });
     expect(
-      (await searchPlaces("Namur", "fr", f as unknown as typeof fetch)).map(
-        (p) => p.name,
-      ),
+      (
+        await searchPlaces("Namur", "fr", "BE", f as unknown as typeof fetch)
+      ).map((p) => p.name),
     ).toEqual(["Namur"]);
   });
 
@@ -219,6 +233,7 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
     const places = await searchPlaces(
       "La Madeleine",
       "nl",
+      "FR",
       f as unknown as typeof fetch,
     );
     const url = new URL(String((f.mock.calls[0] as unknown as [string])[0]));
@@ -227,14 +242,20 @@ describe("recherche d'adresses (Photon, via notre serveur)", () => {
       url.searchParams.get("text"),
       url.searchParams.get("lang"),
       url.searchParams.get("apiKey"),
+      url.searchParams.get("filter"),
       url.searchParams.get("bias"),
     ]).toEqual([
       "api.geoapify.com",
       "La Madeleine",
       "nl",
       "cle-test",
-      "countrycode:be",
+      "rect:-25,34,45,72",
+      // autour de Paris : sans ce point, Geoapify cherche autour de l'adresse IP de notre serveur
+      "proximity:2.3522,48.8566",
     ]);
-    expect(places[0]!.name).toBe("La Madeleine");
+    expect(places[0]).toMatchObject({
+      name: "La Madeleine",
+      detail: "Rue Duquesnoy 14, 1000 Bruxelles, Belgique",
+    });
   });
 });

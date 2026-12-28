@@ -26,7 +26,7 @@ test("compte Mollie : téléphone exigé, départ vers l'autorisation de Mollie,
       body: "<h1>Mollie</h1>",
     }),
   );
-  await phone.fill("0470 12 34 56");
+  await phone.fill("06 12 34 56 78");
   await page
     .getByRole("button", { name: "J’ai déjà un compte Mollie" })
     .click();
@@ -40,7 +40,7 @@ test("compte Mollie : téléphone exigé, départ vers l'autorisation de Mollie,
   expect(authorize.get("scope")).toContain("payments.write");
   expect(authorize.get("state")).toBeTruthy();
   expect(sql(`select phone from "Organization" where id = '${orgId}'`)).toBe(
-    "+32470123456",
+    "+33612345678",
   );
 
   // compte relié, inscription à compléter chez Mollie (relu il y a moins d'une minute : pas de nouvel appel à Mollie)

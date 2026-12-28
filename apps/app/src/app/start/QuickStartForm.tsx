@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { AddressSearch } from "@/components/places/AddressSearch";
 import { Field, Input } from "@/components/ui/Field";
 import { CheckIcon } from "@/components/ui/icons";
+import { deviceCountry } from "@/lib/countries";
 
 const EVENT_FIELDS = [
   "title",
@@ -270,6 +271,9 @@ export function QuickStartForm({ offer }: { offer: string | null }) {
   const error = useFieldError(state);
   const [step, setStep] = useState<1 | 2>(1);
   const [ev, setEv] = useState<Ev>(empty);
+  // RG-ONB-09 : sans lieu choisi dans la liste, le pays de l'appareil
+  const [home, setHome] = useState("");
+  useEffect(() => setHome(deviceCountry()), []);
   const [org, setOrg] = useState("");
   const [type, setType] = useState<(typeof TYPES)[number]>("ASSOCIATION");
   const [pass, setPass] = useState("");
@@ -506,7 +510,13 @@ export function QuickStartForm({ offer }: { offer: string | null }) {
                 key={k}
                 type="hidden"
                 name={k}
-                value={k === "startsAtLocal" ? `${ev.date}T${ev.time}` : ev[k]}
+                value={
+                  k === "startsAtLocal"
+                    ? `${ev.date}T${ev.time}`
+                    : k === "country"
+                      ? ev.country || home
+                      : ev[k]
+                }
               />
             ))}
             <input type="hidden" name="type" value={type} />

@@ -12,15 +12,15 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
   sql(
     `insert into "Subscription" (id, "organizationId", "planId", status, "currentPeriodEnd", "updatedAt") values ('sub_${id}', '${orgId}', 'pro', 'ACTIVE', now() + interval '60 days', now()) on conflict ("organizationId") do update set "planId" = 'pro', status = 'ACTIVE', "currentPeriodEnd" = now() + interval '60 days'`,
   );
-  // un sweat à retirer ou à livrer (45 €, TVA 21 %), un lieu de retrait, un mode de livraison à 4,90 €
+  // un sweat à retirer ou à livrer (45 €, TVA 20 %), un lieu de retrait, un mode de livraison à 4,90 €
   sql(
-    `insert into "PickupPoint" (id, "organizationId", name, address, "updatedAt") values ('pp${id}', '${orgId}', 'Accueil', 'Rue Haute 1, 1000 Bruxelles', now())`,
+    `insert into "PickupPoint" (id, "organizationId", name, address, "updatedAt") values ('pp${id}', '${orgId}', 'Accueil', '1 rue Haute, 59000 Lille', now())`,
   );
   sql(
     `insert into "ShippingMethod" (id, "organizationId", name, "priceMinor", "updatedAt") values ('sm${id}', '${orgId}', 'Colis suivi', 490, now())`,
   );
   sql(
-    `insert into "Product" (id, "organizationId", name, slug, "priceMinor", currency, "vatRateBps", status, "shippingEnabled", "updatedAt") values ('pr${id}', '${orgId}', 'Sweat ${id}', 'sweat-${id}', 4500, 'EUR', 2100, 'ON_SALE', true, now())`,
+    `insert into "Product" (id, "organizationId", name, slug, "priceMinor", currency, "vatRateBps", status, "shippingEnabled", "updatedAt") values ('pr${id}', '${orgId}', 'Sweat ${id}', 'sweat-${id}', 4500, 'EUR', 2000, 'ON_SALE', true, now())`,
   );
   sql(
     `insert into "ProductVariant" (id, "productId", key, label, "priceDeltaMinor", stock, "sortOrder", "updatedAt") values ('vt${id}', 'pr${id}', '', '', 0, null, 0, now())`,
@@ -45,11 +45,11 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
   await expect(page.getByText("Livraison · Colis suivi")).toBeVisible();
   await expect(page.getByText(/^49,90\s€$/)).toBeVisible();
   await expect(page.getByLabel("Destinataire")).toBeVisible();
-  await expect(page.getByLabel("Pays")).toHaveValue("BE");
+  await expect(page.getByLabel("Pays")).toHaveValue("FR");
 
   // paiement simulé (aucun compte Mollie dans les parcours) : la commande payée, à livrer
   sql(
-    `update "ShopOrder" set status = 'PAID', "paidAt" = now(), "holdExpiresAt" = null, "buyerFirstName" = 'Léa', "buyerLastName" = 'Martin', "buyerEmail" = 'lea.${id}@exemple.be', "fulfillmentMode" = 'SHIPPING', "shippingMethodId" = 'sm${id}', "shippingName" = 'Colis suivi', "shippingMinor" = 490, "shippingVatBps" = 2100, "totalMinor" = 4990, "vatMinor" = 866, "shipName" = 'Léa Martin', "shipAddress1" = 'Rue Basse 2', "shipPostalCode" = '1000', "shipCity" = 'Bruxelles', "shipCountry" = 'BE' where "organizationId" = '${orgId}'`,
+    `update "ShopOrder" set status = 'PAID', "paidAt" = now(), "holdExpiresAt" = null, "buyerFirstName" = 'Léa', "buyerLastName" = 'Martin', "buyerEmail" = 'lea.${id}@exemple.be', "fulfillmentMode" = 'SHIPPING', "shippingMethodId" = 'sm${id}', "shippingName" = 'Colis suivi', "shippingMinor" = 490, "shippingVatBps" = 2000, "totalMinor" = 4990, "vatMinor" = 832, "shipName" = 'Léa Martin', "shipAddress1" = '2 rue Basse', "shipPostalCode" = '59000', "shipCity" = 'Lille', "shipCountry" = 'FR' where "organizationId" = '${orgId}'`,
   );
   sql(`update "ProductVariant" set held = 0, sold = 1 where id = 'vt${id}'`);
   await page.goto(orderUrl);
@@ -61,7 +61,7 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
     page.getByRole("heading", { name: "Livraison à" }),
   ).toBeVisible();
   await expect(
-    page.getByText(/Rue Basse 2\s+1000 Bruxelles\s+Belgique/),
+    page.getByText(/2 rue Basse\s+59000 Lille\s+France/),
   ).toBeVisible();
   await expect(
     page.getByText(/sera expédiée à l’adresse ci-dessous/),
@@ -69,13 +69,13 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
   await expect(page.getByText("Livraison · Colis suivi")).toBeVisible();
 
   // organisation : la fiche de la commande, son adresse, « Envoyer le suivi à l'acheteur »
-  const trackingUrl = "https://track.example/CD123456789BE";
+  const trackingUrl = "https://track.example/CD123456789FR";
   await page.goto(appUrl(`/o/${slug}/shop?tab=orders`));
   await page.getByText("Léa Martin").first().click();
   await page.waitForURL(/\/shop\/orders\/c?[a-z0-9]+$/);
-  await expect(page.getByText(/Rue Basse 2/)).toBeVisible();
-  await page.getByLabel("Transporteur").fill("bpost");
-  await page.getByLabel("Numéro de suivi").fill("CD123456789BE");
+  await expect(page.getByText(/2 rue Basse/)).toBeVisible();
+  await page.getByLabel("Transporteur").fill("Colissimo");
+  await page.getByLabel("Numéro de suivi").fill("CD123456789FR");
   await page.getByLabel("Lien de suivi").fill(trackingUrl);
   await page.getByRole("button", { name: /^Envoyer le suivi/ }).click();
   await expect
@@ -85,7 +85,9 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
       ),
     )
     .toBe("1");
-  await expect(page.getByText("Suivi : bpost, CD123456789BE")).toBeVisible();
+  await expect(
+    page.getByText("Suivi : Colissimo, CD123456789FR"),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Ouvrir le suivi" }),
   ).toHaveAttribute("href", trackingUrl);
@@ -95,7 +97,7 @@ test("boutique, livraison : mode et adresse au paiement, frais au total ; expéd
   await page.goto(orderUrl);
   await expect(page.getByText("Expédiée", { exact: true })).toBeVisible();
   await expect(
-    page.getByText(/avec bpost, numéro de suivi CD123456789BE/),
+    page.getByText(/avec Colissimo, numéro de suivi CD123456789FR/),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Suivre mon colis" }),

@@ -20,7 +20,10 @@ export default defineConfig({
   },
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3001",
-    locale: "fr-BE",
+    // un organisateur français (docs/DECISIONS.md, « La France d'abord ») : la langue et le fuseau de l'appareil, qui
+    // donne le pays de l'organisation (RG-ONB-09), le même sur un Mac et dans l'intégration continue
+    locale: "fr-FR",
+    timezoneId: "Europe/Paris",
     trace: "retain-on-failure",
     // les domaines en .test (domaines personnalisés des tests) pointent vers le serveur local
     launchOptions: {

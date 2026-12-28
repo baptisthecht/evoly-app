@@ -1,4 +1,5 @@
 import { CoreError, slugify, type Acquisition } from "@evoly/core";
+import { DEFAULT_COUNTRY, findCountry } from "@/lib/countries";
 import { findOrgContext, type OrgContext } from "./context";
 import { createEvent } from "./events";
 import { createOrganization } from "./onboarding";
@@ -12,7 +13,7 @@ export interface StarterEvent {
   addressLine1?: string;
   postalCode?: string;
   city: string;
-  /** Pays du lieu (ISO), sinon la Belgique. */
+  /** Pays du lieu (ISO), sinon celui de l'appareil ; il donne celui de l'organisation (RG-ONB-09). */
   country?: string;
   /** « 0 » : billets gratuits. */
   price: string;
@@ -33,6 +34,7 @@ export async function createStarterOrganizationAndEvent(
   const base =
     (slugify(org.name) || "organisation").slice(0, 40).replace(/-+$/, "") ||
     "organisation";
+  const home = findCountry(ev.country ?? "") ?? findCountry(DEFAULT_COUNTRY)!;
   let created: { id: string; slug: string } | null = null;
   for (let attempt = 0; attempt < 6 && !created; attempt++) {
     const subdomain =
@@ -42,7 +44,12 @@ export async function createStarterOrganizationAndEvent(
     try {
       created = await createOrganization(
         user.id,
-        { name: org.name, subdomain, country: "BE", type: org.type } as never,
+        {
+          name: org.name,
+          subdomain,
+          country: home.code,
+          type: org.type,
+        } as never,
         acquisition,
       );
     } catch (e) {
@@ -62,13 +69,13 @@ export async function createStarterOrganizationAndEvent(
       summary: "",
       startsAtLocal: ev.startsAtLocal,
       endsAtLocal: "",
-      timezone: "Europe/Brussels",
+      timezone: home.timezone,
       locationType: "PHYSICAL",
       locationName: ev.locationName,
       addressLine1: ev.addressLine1 ?? "",
       postalCode: ev.postalCode ?? "",
       city: ev.city,
-      country: ev.country || "BE",
+      country: ev.country || home.code,
       onlineUrl: "",
     } as never,
     { name: "Entrée", price: ev.price, quantity: ev.quantity },

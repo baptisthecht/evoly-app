@@ -296,7 +296,7 @@
     "ticketsSubtotal": "Tickets",
     "subtotal": "Subtotaal",
     "serviceFeeNotRefundable": "De servicekosten worden niet terugbetaald.",
-    "mollieNotice": "Je rondt de betaling af op de beveiligde pagina van Mollie: kaarten, Bancontact, Apple Pay."
+    "mollieNotice": "Je rondt de betaling af op de beveiligde pagina van Mollie: kaarten, Apple Pay, Bancontact."
   },
   "seatPicker": {
     "title": "Kies je plaatsen",
@@ -1499,7 +1499,7 @@
     "CURRENCY_LOCKED": "De munteenheid kan na de eerste verkoop niet meer veranderen.",
     "CURRENCY_NOT_SUPPORTED": "Deze munteenheid wordt nog niet ondersteund.",
     "WEBSITE_INVALID": "Ongeldig website-adres.",
-    "VAT_NUMBER_INVALID": "Ongeldig btw-nummer: landcode gevolgd door het nummer, bijvoorbeeld BE0123456789.",
+    "VAT_NUMBER_INVALID": "Ongeldig btw-nummer: landcode gevolgd door het nummer, bijvoorbeeld NL123456789B01.",
     "DELETE_CONFIRMATION_MISMATCH": "De ingevulde naam komt niet overeen met die van de organisatie.",
     "DELETE_BLOCKED_UPCOMING_SALES": "Een komend evenement heeft bezoekers: verwijderen is momenteel niet mogelijk.",
     "DELETE_BLOCKED_ACTIVE_SUBSCRIPTION": "Zeg eerst het Pro-abonnement op.",
@@ -2577,7 +2577,7 @@
     "postalCode": "Postcode",
     "city": "Stad",
     "vatNumber": "Btw-nummer",
-    "vatNumberHint": "Met de landcode, bijvoorbeeld BE0123456789.",
+    "vatNumberHint": "Met de landcode, bijvoorbeeld NL123456789B01.",
     "vatRegistered": "Btw-plichtige organisatie",
     "saved": "Instellingen opgeslagen.",
     "unsaved": "Niet-opgeslagen wijzigingen",
@@ -3747,7 +3747,7 @@
     "accountTitle": "Uw ticketing is bijna klaar",
     "accountLead": "Maak uw account aan om ze te bewaren: u publiceert wanneer u wilt.",
     "orgName": "Naam van uw organisatie",
-    "orgNamePh": "Jeugdclub, Studentenkring…",
+    "orgNamePh": "Comedyclub, zaal, sportclub…",
     "type": "U bent",
     "type_ASSOCIATION": "Vereniging",
     "type_COMPANY": "Bedrijf",

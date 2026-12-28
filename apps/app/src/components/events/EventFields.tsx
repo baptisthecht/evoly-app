@@ -9,8 +9,8 @@ import { cn } from "../ui/cn";
 import { AddressSearch, fillInput } from "@/components/places/AddressSearch";
 
 export const TIMEZONES = [
-  "Europe/Brussels",
   "Europe/Paris",
+  "Europe/Brussels",
   "Europe/Luxembourg",
   "Europe/Amsterdam",
   "Europe/Berlin",
@@ -269,6 +269,7 @@ export function EventFields({
               <AddressSearch
                 id="locationName"
                 name="locationName"
+                country={country}
                 defaultValue={values.locationName}
                 maxLength={120}
                 placeholder={t("locationNamePlaceholder")}

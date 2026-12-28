@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../../../packages/i18n/messages/fr.json";
 import { AddressSearch } from "@/components/places/AddressSearch";
+import { deviceCountry } from "@/lib/countries";
 import { Fr } from "./intl";
 
 const t = (fr as unknown as Record<string, Record<string, string>>)
@@ -60,11 +61,27 @@ describe("recherche d'adresse (liste de suggestions accessible)", () => {
     const lieu = await screen.findByRole("option", { name: /La Madeleine/ });
     // le lieu cherché ne part ni dans un clic ni dans une session enregistrée (RG-RGPD-04)
     expect(lieu.closest(".ph-no-capture")).toBeTruthy();
-    expect(String(fetchMock.mock.calls[0]![0])).toContain(
-      "/api/places?q=La+Mad&lang=fr",
+    // RG-EVT-16 : d'abord le pays de l'appareil
+    expect(String(fetchMock.mock.calls[0]![0])).toBe(
+      `/api/places?q=La+Mad&lang=fr&country=${deviceCountry()}`,
     );
     expect(box.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText(t.attribution!)).toBeTruthy();
+  });
+
+  it("RG-EVT-16 : le pays de l'événement, s'il est connu, passe avant celui de l'appareil", async () => {
+    render(
+      <Fr>
+        <AddressSearch id="lieu" country="CH" onSelect={() => {}} />
+      </Fr>,
+    );
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "salle" },
+    });
+    await screen.findByRole("option", { name: /Le Zénith/ });
+    expect(String(fetchMock.mock.calls[0]![0])).toBe(
+      "/api/places?q=salle&lang=fr&country=CH",
+    );
   });
 
   it("clavier : flèche puis Entrée choisit, sans envoyer le formulaire ; le champ prévient l'enregistrement automatique", async () => {

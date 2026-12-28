@@ -12,7 +12,7 @@ import {
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { findCountry } from "@/lib/countries";
+import { countryOfTimeZone, findCountry } from "@/lib/countries";
 import { findOrgContext, type OrgContext } from "@/server/context";
 import {
   createEvent,
@@ -56,6 +56,8 @@ export interface StartCreation {
   prixCentimes: number | null; // 0 : gratuit
   /** une organisation du compte (où il peut créer un événement) ; absent : une nouvelle, nom à confirmer */
   organisationId?: string | null;
+  /** fuseau de l'appareil : le pays de la nouvelle organisation tant que le lieu attend (RG-ONB-09) */
+  fuseau?: string;
 }
 
 export interface StartDetails {
@@ -272,7 +274,7 @@ async function create(user: StartUser, input: StartCreation, locale: string) {
       );
     const country =
       findCountry((input.lieu?.country ?? "").toUpperCase()) ??
-      findCountry("BE")!;
+      findCountry(countryOfTimeZone(input.fuseau))!;
     // prix contrôlé avant toute création : jamais une organisation laissée sans son événement
     if (input.prixCentimes !== null)
       parsePrice(price(input.prixCentimes), country.currency);

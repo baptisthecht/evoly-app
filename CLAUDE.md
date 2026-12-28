@@ -30,6 +30,11 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Finir le travail.** Le porteur veut le travail fait, en production et propre, plutôt que des rappels : quand il
   dit « fais tout maintenant », tout est fait tout de suite. Une exception à une règle du dépôt n'est faite qu'avec des
   contrôles à la place et écrite avec sa raison (par exemple dans `docs/MAINTENANCE.md`).
+- **La France d'abord, tous les organisateurs** (28 décembre 2026) : Evoly est européen et se base sur la France (règles,
+  prix, exemples, villes, calendrier, réglages par défaut), puis les 12 autres pays. Ses clients sont tous ceux qui vendent
+  des entrées : événements sportifs, clubs de sport, groupes, chanteurs, salles, bars, humoristes, sociétés de production,
+  festivals, entreprises comprises. Les cercles étudiants et les associations n'en sont qu'une petite part : jamais la cible
+  ni l'exemple par défaut, dans le produit, les textes, les publications ou la prospection.
 - **Aucun secret dans la conversation.** Les clés vont dans le `.env` (jamais dans un message, jamais affichées). Pour
   vérifier un `.env` sans rien dévoiler, sur le serveur, dans `/opt/evoly` :
   `awk -F= '/^(MOLLIE_[A-Z_]+|EVOLY_LEGAL_ADDRESS|EVOLY_VAT_NUMBER)=/ { v = substr($0, index($0, "=") + 1); gsub(/"/, "", v); if (v == "") s = "vide"; else if ($1 == "MOLLIE_TESTMODE") s = v; else if ($1 == "MOLLIE_API_KEY") s = substr(v, 1, 5) "…"; else if ($1 == "MOLLIE_CLIENT_ID") s = "…" substr(v, length(v) - 3); else s = "renseigné"; print $1 " : " s }' .env`
@@ -150,6 +155,9 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
   personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). À venir, à la demande du porteur : relancer
   par e-mail les événements jamais publiés (`docs/A_FAIRE.md`).
+- **Chaque acheteur peut vendre ses propres billets** (codé le 28 décembre 2026, à mettre en ligne) : « Vous organisez aussi ? »
+  après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
+  France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
   l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).
@@ -170,8 +178,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   blanche. Le porteur publie lui-même. Depuis le 25 décembre 2026, une astuce par semaine pour les organisateurs, en
   carrousel, avec un clin d'œil à Evoly à la fin (Instagram, page LinkedIn, profil du porteur) : un sujet concret et vivant,
   vérifié à la source, jamais une règle administrative (`social-networks/README.md`, « L'astuce de la semaine »).
-- **Prospection** : plan des 100 premiers clients dans `marketing/` (hors dépôt) ; le démarchage attend le premier
-  vrai paiement d'un organisateur ; cible : cercles et associations étudiantes de Belgique francophone, puis
-  organisateurs de soirées, clubs et associations locales ; jamais hors des 13 pays d'Evoly.
+- **Prospection** : documents dans `marketing/` (hors dépôt) ; cible corrigée le 28 décembre 2026 : la France d'abord, tous
+  les organisateurs, entreprises comprises ; jamais hors des 13 pays d'Evoly. Rien ne part sans l'accord du porteur, lot par lot.
 - **Reversements aux lieux partenaires** : en pause (transferts entre soldes Connect à étudier).
 - **Branches gardées sur GitHub** : `boutique` (à la demande du porteur) et `mollie`, déjà sur main.

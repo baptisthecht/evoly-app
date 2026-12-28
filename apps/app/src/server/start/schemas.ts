@@ -20,6 +20,8 @@ export const creationSchema = z.object({
   lieu: placeSchema.nullable(),
   prixCentimes: centsSchema.nullable(),
   organisationId: z.string().max(40).nullable().optional(),
+  // une aide, jamais une raison de refuser la création : illisible, il est ignoré
+  fuseau: z.string().max(64).optional().catch(undefined),
 });
 
 export const detailsSchema = z

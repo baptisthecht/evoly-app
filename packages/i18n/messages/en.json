@@ -636,7 +636,7 @@
     "ticketsSubtotal": "Tickets",
     "subtotal": "Subtotal",
     "serviceFeeNotRefundable": "The service fee is non-refundable.",
-    "mollieNotice": "You complete the payment on the secure Mollie page: cards, Bancontact, Apple Pay."
+    "mollieNotice": "You complete the payment on the secure Mollie page: cards, Apple Pay, Bancontact."
   },
   "orders": {
     "confirmationTitle": "You’re in!",
@@ -1264,7 +1264,7 @@
     "CURRENCY_LOCKED": "The currency can’t change after the first sale.",
     "CURRENCY_NOT_SUPPORTED": "This currency isn’t supported yet.",
     "WEBSITE_INVALID": "Invalid website address.",
-    "VAT_NUMBER_INVALID": "Invalid VAT number: country prefix followed by the number, for example BE0123456789.",
+    "VAT_NUMBER_INVALID": "Invalid VAT number: country prefix followed by the number, for example IE1234567FA.",
     "DELETE_CONFIRMATION_MISMATCH": "The name you typed doesn’t match the organisation’s.",
     "DELETE_BLOCKED_UPCOMING_SALES": "An upcoming event has attendees: deletion isn’t possible for now.",
     "DELETE_BLOCKED_ACTIVE_SUBSCRIPTION": "Cancel the Pro subscription first.",
@@ -2517,7 +2517,7 @@
     "postalCode": "Postcode",
     "city": "City",
     "vatNumber": "VAT number",
-    "vatNumberHint": "With the country prefix, for example BE0123456789.",
+    "vatNumberHint": "With the country prefix, for example IE1234567FA.",
     "vatRegistered": "VAT-registered organisation",
     "saved": "Settings saved.",
     "unsaved": "Unsaved changes",
@@ -3747,7 +3747,7 @@
     "accountTitle": "Your ticketing is almost ready",
     "accountLead": "Create your account to save it: publish it whenever you like.",
     "orgName": "Your organisation’s name",
-    "orgNamePh": "Youth Club, Student Society…",
+    "orgNamePh": "Comedy club, venue, sports club…",
     "type": "You are",
     "type_ASSOCIATION": "Association",
     "type_COMPANY": "Company",

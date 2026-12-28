@@ -24,12 +24,12 @@ test("boutique : produit avec photo, tailles et stock, mis en vente après l'ajo
   );
   await expect(page.locator(`aside a[href="/o/${slug}/shop"]`)).toBeAttached();
 
-  // nouveau produit : TVA proposée d'après le pays (Belgique, 21 %), puis sa fiche
+  // nouveau produit : TVA proposée d'après le pays (France, 20 %), puis sa fiche
   await page.getByRole("button", { name: "Nouveau produit" }).first().click();
   const create = page.getByRole("dialog", { name: "Nouveau produit" });
   await create.getByLabel(/^Nom/).fill(`T-shirt ${id}`);
   await create.getByLabel(/^Prix/).fill("25");
-  await expect(create.getByLabel(/^TVA/)).toHaveValue("21");
+  await expect(create.getByLabel(/^TVA/)).toHaveValue("20");
   await create.getByRole("button", { name: "Créer le produit" }).click();
   await page.waitForURL(/\/shop\/products\/c[a-z0-9]{20,}$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(

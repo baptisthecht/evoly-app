@@ -90,6 +90,16 @@
   const PANNE = "La connexion avec Evoly a échoué. Vérifiez votre connexion internet, puis réessayez.";
   const TROP = "Trop de demandes en peu de temps. Réessayez dans quelques minutes.";
 
+  /* Le fuseau de l'appareil : l'heure du rappel (RG-ONB-07), le pays de l'organisation (RG-ONB-09) et celui des lieux
+     proposés d'abord (RG-EVT-16) */
+  const fuseau = () => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   /* ---------- Le brouillon : tant que l'événement n'est pas créé, ce qui est saisi reste sur cet appareil sept
      jours. La page d'accueil propose de le reprendre, ou de le supprimer d'une touche. ---------- */
   const BROUILLON = "evoly-brouillon";
@@ -775,7 +785,9 @@
       attente = setTimeout(async () => {
         const n0 = ++demande;
         try {
-          const r = await appel("/api/start/lieux?q=" + encodeURIComponent(q.slice(0, 120)));
+          const r = await appel(
+            `/api/start/lieux?q=${encodeURIComponent(q.slice(0, 120))}&fuseau=${encodeURIComponent(fuseau() || "")}`,
+          );
           if (n0 !== demande || d.activeElement !== input) return;
           montrer(r.ok && Array.isArray(r.data.lieux) ? r.data.lieux : []);
         } catch {
@@ -1042,7 +1054,7 @@
         heure: S.heure || null,
         lieu: S.lieu || null,
         prixCentimes: prixConnu() || (vide && !S.prix.trim()) ? (prixConnu() ? cents(S.prix) : 0) : null,
-        ...(organisationId ? { organisationId } : {}),
+        ...(organisationId ? { organisationId } : { fuseau: fuseau() }),
       });
     } catch {
       r = null;
@@ -1907,13 +1919,6 @@
   /* RG-ONB-07 : un rappel, un seul, demain à 18 h à l'heure de l'appareil, sur demande, à l'adresse du compte ; il
      s'annule d'une touche */
   const rappelDe = (id) => `/api/start/evenement/${encodeURIComponent(id)}/rappel`;
-  const fuseau = () => {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
-    } catch {
-      return undefined;
-    }
-  };
   $$("[data-rappel]").forEach((b) =>
     b.addEventListener("click", async () => {
       const zone = b.closest("[data-mollie-reduit]");

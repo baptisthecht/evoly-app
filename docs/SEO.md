@@ -10,7 +10,8 @@ test et démarches du porteur. Le rapport complet de la veille, avec toutes ses 
 ## Objectif
 
 Être premier sur « créer une billetterie (en ligne) gratuite » et ses variantes, dans les 7 langues et les 13 pays
-d'Evoly, en commençant par la Belgique, en français et en néerlandais.
+d'Evoly, en commençant par la France, pour tous les organisateurs (décision du porteur, 28 décembre 2026 : ni la
+Belgique d'abord, ni les cercles étudiants).
 
 - **Ce qui gagne en 2026 : être le produit, pas un article.** Sur plus de 400 sites étudiés par Zyppy, 70 % des
   gagnants proposent un produit et 84 % laissent accomplir la tâche sur la page, contre 35 % et 50 % des perdants. Les
@@ -19,9 +20,10 @@ d'Evoly, en commençant par la Belgique, en français et en néerlandais.
 - **Ce qui ne rapporte plus** : les FAQ et HowTo en résultats enrichis (retirés), les pages par ville, le contenu
   purement informatif (aux États-Unis, 68 % des recherches Google finissent sans clic), `llms.txt` (presque jamais
   lu), les balises « pour l'IA ».
-- **Réaliste** : la Belgique d'abord, sur les formes longues et le vocabulaire local (cercle, TD, fuif, eetfestijn),
-  puis l'italien et le portugais, où la concurrence est faible. La tête de requête (« billetterie en ligne gratuite »)
-  demande des mois de signaux extérieurs : mentions, liens de sources de confiance, avis, recherches de la marque.
+- **Réaliste** : la France d'abord, sur les formes longues, par type d'événement et d'organisateur (concert, club de
+  sport, spectacle d'humour, soirée, salle : mots à mesurer, voir « Pages par type d'événement »), puis l'italien et le
+  portugais, où la concurrence est faible. La tête de requête (« billetterie en ligne gratuite ») demande des mois de
+  signaux extérieurs : mentions, liens de sources de confiance, avis, recherches de la marque.
 - **L'argument** : 0 € pour l'organisateur, sans abonnement ni commission, toutes les fonctions incluses. Les frais de
   l'acheteur (aucun concurrent trouvé n'a un plafond aussi bas que 1,49 €) et Mollie restent discrets, règle du porteur
   du 21 décembre 2026 : ni calculateur, ni section, ni étape, ni tableau, ni question qui leur soit consacrés ; une
@@ -88,7 +90,7 @@ P0 : prêtes à la mise en ligne. P1 : dans les trois premiers mois. P2 : ensuit
 | Nouveaux comparatifs                                               | `/evoly-ou-helloasso/` et voisines   | frais billetterie HelloAsso                 | HelloAsso en maquette ; les autres à créer   | P1       |
 | Pages par type d'événement                                         | liste ci-dessous                     | vocabulaire local                           | 4 maquettes en français ; autres à créer     | P1       |
 | Aide                                                               | `/aide/`                             | questions des organisateurs                 | À créer : maquette du 21 décembre            | P1       |
-| Outils gratuits                                                    | à définir                            | créer des billets, budget d'un TD           | Générateur de billets ou d'affiches, budget  | P2       |
+| Outils gratuits                                                    | à définir                            | créer des billets, budget d'une soirée      | Générateur de billets ou d'affiches, budget  | P2       |
 
 Adresses des nouvelles pages P0 dans les autres langues (à faire relire avec les textes) :
 
@@ -142,8 +144,10 @@ Une page par mot local, dans sa seule langue, chacune avec son contenu propre : 
 (prix des billets seulement), prévente et vente sur place, passage au comité suivant. En ligne et indexées avant la
 saison du mot.
 
-- Français : cercles et TD, souper et soirée d'ASBL, bal de rhéto (Belgique) ; gala étudiant et BDE (France). Avant
-  fin août : rentrée, TD et baptêmes.
+- Français, **à créer d'abord** (décision du porteur, 28 décembre 2026 : tous les organisateurs, la France d'abord) :
+  concert et groupe ; événement sportif et club de sport ; spectacle d'humour et comedy club ; soirée en bar ou en
+  club ; salle de spectacle ; société de production. Mots à mesurer avec le Keyword Planner, en France, avant d'écrire.
+- Français, en ligne : cercles et TD, souper et soirée d'ASBL, bal de rhéto (Belgique) ; gala étudiant et BDE (France).
 - Néerlandais : fuif, galabal, eetfestijn (Flandre) ; kaartverkoop pour une vereniging et toneel (Pays-Bas).
 - Allemand : Abiball (Allemagne), avant avril ; Maturaball (Autriche), avant août, pics en octobre et novembre.
 - Anglais : debs et table quiz (Irlande), debs avant mai ; événements caritatifs (Royaume-Uni).
@@ -186,7 +190,7 @@ Classés par preuves (autocomplétion de Google et de Bing pays par pays, Google
 au moins sûr, avec la page qui les vise. Aucun volume public n'existe pour ces requêtes : les volumes se mesurent avec
 le Keyword Planner, puis avec la Search Console.
 
-**Français** (Belgique, France, Suisse, Luxembourg) ; « billetterie en ligne » est en hausse en France (Trends 44)
+**Français** (France, Belgique, Suisse, Luxembourg) ; « billetterie en ligne » est en hausse en France (Trends 44)
 
 - Accueil : billetterie en ligne ; billetterie en ligne gratuite (title) ; billetterie gratuite en ligne ; vente de
   billets en ligne ; billetterie en ligne belgique.
@@ -451,7 +455,7 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
 - [ ] Fiches G2, Capterra, GetApp et Appvizer ; invitations à laisser un avis envoyées à de vrais organisateurs, sans
       contrepartie liée à la note (les faux avis sont interdits dans l'Union européenne, directive Omnibus).
 - [ ] Evoly proposé aux auteurs des listes qui se classent (Blog du Modérateur, La Fabrique du Net, hackceleration,
-      Leptidigital, OMR, Dr. Web), à la presse belge et aux fédérations étudiantes et associatives.
+      Leptidigital, OMR, Dr. Web), à la presse française et aux réseaux d'organisateurs (salles, sport, spectacle).
 - [ ] Tutoriels courts sur YouTube (français, puis néerlandais et anglais) et publications LinkedIn, liés depuis la
       page guide.
 - [ ] Mesure de l'IA : rapports de la Search Console et de Bing, canal « assistants IA » dans la mesure d'audience,
@@ -464,9 +468,9 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
 
 - [ ] Revue trimestrielle des tarifs et des comparatifs ; mise à jour seulement si un fait change, avec date visible,
       `lastmod` et IndexNow.
-- [ ] Étude annuelle de données anonymisées (prix et frais des soirées étudiantes en Belgique, par exemple) pour
+- [ ] Étude annuelle de données anonymisées (prix des billets de concert et de soirée en France, par exemple) pour
       gagner des liens.
-- [ ] Outils gratuits secondaires (générateur de billets ou d'affiches, QR code de billet, budget d'un TD ou d'un bal),
+- [ ] Outils gratuits secondaires (générateur de billets ou d'affiches, QR code de billet, budget d'une soirée ou d'un concert),
       chacun menant à la création.
 - [ ] Élément Wikidata quand des sources indépendantes existent ; jamais d'article Wikipédia écrit par Evoly.
 - [ ] Expériences avant et après sur des groupes de pages, avec un groupe témoin, hors mises à jour principales.
