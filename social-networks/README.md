@@ -100,22 +100,27 @@ Demandé par le porteur le 28 décembre 2026, en commençant par Facebook ; la m
 qui parle à sa famille et à ses amis, pas une marque. Ses textes ne sont jamais dans ce dépôt public : ils restent dans
 `marketing/posts-perso/`, et seules les images sont ici.
 
-1. **Un seul post, simple et direct**, c'est sa demande : ce qu'il a créé, « 100 % gratuit pour les organisateurs », une demande, merci.
-   À la première personne, avec ses mots. Trois pistes plus travaillées (un remerciement, une histoire vraie, un jeu) ont été écartées
-   le soir même. Rien d'inventé.
-2. **« Partagez svp » peut ouvrir le texte**, c'est son choix. Facebook dit pourtant
-   [montrer moins les posts qui demandent un partage](https://transparency.meta.com/fr-fr/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/) :
-   le lui rappeler en une ligne, sans insister.
-3. **L'image est l'éventail**, avec un titre à la première personne (« J'ai créé Evoly. ») et un concert, un festival ou une soirée devant.
+1. **Un seul post, simple, direct et vivant**, c'est sa demande : ce qu'il a créé, « 100 % gratuit pour les organisateurs », une demande,
+   merci. À la première personne, avec ses mots. Ici, les émojis sont bienvenus, contrairement aux comptes d'Evoly. Trois pistes plus
+   travaillées (un remerciement, une histoire vraie, un jeu) ont été écartées le soir même. Rien d'inventé.
+2. **La demande de partage reste légère** : « Les partages sont les bienvenus ! » en première ligne, à la place de « Partagez svp, ça
+   m'aiderait beaucoup ! » (son choix). Facebook dit aussi
+   [montrer moins les posts qui demandent un partage](https://transparency.meta.com/fr-fr/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/).
+3. **Aucune phrase sur l'image**, c'est sa demande : des objets d'Evoly qui parlent seuls, avec `seul()`. Lui en montrer plusieurs, bien
+   différentes et chacune en grand, la meilleure d'abord ; les cinq premières sont dans `publications/2026-12-profil-facebook/`. Des billets
+   de tous les genres (concert, tournoi, spectacle, fête), des dates encore à venir et des organisateurs génériques (« Le club de tennis ») :
+   « Les Nuits du Parc », d'`objets.js`, est presque le nom d'un vrai événement, dans l'Ain.
 4. **Le lien est dans le texte**, pour partir avec chaque partage : `/start/`, avec sa source et `utm_campaign=AAAA-MM-perso`. Sans elle, une
    visite dont l'application de Facebook tait la provenance est comptée « directe ». La note sur les frais ferme le texte.
-5. **Pour publier** : l'image d'abord, puis le texte, sinon le lien ajoute son propre aperçu. L'audience est « Public », réglée sous le nom :
+5. **Pour publier** : l'image d'abord, puis le texte. Sans image, Facebook montre le lien en grand, avec l'image de partage du site (1200 x 630 ;
+   [Meta en demande au moins 600 x 315](https://developers.facebook.com/docs/sharing/webmasters/images)) : le post marche aussi, mais cette image
+   porte une phrase et le logo. C'est l'un ou l'autre, jamais les deux. L'audience est « Public », réglée sous le nom :
    un post réservé aux amis [ne se partage pas au-delà](https://fr-fr.facebook.com/help/163779957017799). Facebook peut garder
    ce réglage pour le post suivant : le lui dire.
 6. **La page privée** : écrire `marketing/posts-perso/<réseau>-AAAA-MM.md` (format en tête de l'outil), puis
 
    ```bash
-   node social-networks/outils/page-perso.cjs <posts.md> <dossier des images> <dossier de sortie>
+   node social-networks/outils/page-perso.cjs <post.md> <dossier des images> <dossier de sortie>
    ```
 
    Vérifier la page à 390 px de large, en clair et en sombre, la faire relire, puis la publier en artefact privé. Il choisit et publie.

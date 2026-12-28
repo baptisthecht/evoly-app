@@ -180,8 +180,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   blanche. Le porteur publie lui-même. Depuis le 25 décembre 2026, une astuce par semaine pour les organisateurs, en
   carrousel, avec un clin d'œil à Evoly à la fin (Instagram, page LinkedIn, profil du porteur) : un sujet concret et vivant,
   vérifié à la source, jamais une règle administrative (`social-networks/README.md`, « L'astuce de la semaine »). Depuis le
-  28 décembre 2026, des posts aussi pour ses comptes personnels, Facebook d'abord : un seul à la fois, simple et direct, comme on
-  parle à sa famille et à ses amis ; les textes restent hors du dépôt (« Un profil personnel », même document).
+  28 décembre 2026, des posts aussi pour ses comptes personnels, Facebook d'abord : un seul à la fois, simple et vivant, comme on
+  parle à sa famille et à ses amis, sans phrase sur l'image ; les textes restent hors du dépôt (« Un profil personnel », même document).
 - **Prospection** : documents dans `marketing/` (hors dépôt) ; cible corrigée le 28 décembre 2026 : la France d'abord, tous
   les organisateurs, entreprises comprises ; jamais hors des 13 pays d'Evoly. Rien ne part sans l'accord du porteur, lot par lot.
 - **Reversements aux lieux partenaires** : en pause (transferts entre soldes Connect à étudier).

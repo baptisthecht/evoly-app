@@ -5,6 +5,7 @@
 //   grosPlan(titre, objets, fond)              un morceau du produit agrandi, une phrase dessous
 //   anneau(titre, objets, rose)                le symbole en géant ; dansLaFente() y fait passer les billets
 //   banniere(objets, genre)                    la bannière de la page LinkedIn, avec la phrase d'Evoly
+//   seul(objets, fond)                         des objets sans phrase, pour un profil personnel
 //
 // Un titre tient sur deux lignes ; <br> choisit la coupure, avant un groupe de mots et jamais au milieu.
 
@@ -68,6 +69,14 @@ window.anneau = (titre, objets, rose = false) =>
   image(
     `anneau${rose ? " plein" : ""}`,
     `${symbole(GEANT)}${objets}<h1>${titre}</h1>${logo()}`,
+  );
+
+/** Un profil personnel : les objets parlent seuls, sans phrase. Sur l'encre, le logo est blanc. */
+window.seul = (objets, fond = "#f4f4f6") =>
+  image(
+    "seul",
+    objets,
+    `background:${fond};color:${fond === "#121216" ? "#fff" : "#121216"}`,
   );
 
 window.banniere =

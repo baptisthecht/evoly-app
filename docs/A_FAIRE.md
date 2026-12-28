@@ -232,7 +232,8 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
   1. **Le monde d'exemple** du site, de l'écran de connexion et des images de partage (Bal des Lumières, Cercle de droit, Dinant,
      Comité des fêtes, asbl) : un événement et des lieux français, des organisateurs variés, dans les 7 langues
      (`apps/web/i18n/exemples.md`, `loginTickets` de `packages/i18n`, `apps/web/tools/og.mjs`). Maquettes d'abord ; aucun nom d'un
-     vrai organisateur.
+     vrai organisateur : « Les Nuits du Parc » est presque celui d'un événement de l'Ain. Au passage, le titre d'un billet du site
+     coupe le bas des lettres g et p (`.pz-ev`, déjà corrigé pour les images dans `social-networks/outils/style.css`).
   2. **Une page par type d'organisateur** : concert et groupe, sport, humour, bar et club, salle, société de production. Les cinq
      pages actuelles sont associatives ou étudiantes (`docs/SEO.md`, « Pages par type d'événement »).
   3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont codés (RG-ORG-09,
