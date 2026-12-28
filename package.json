@@ -50,7 +50,8 @@
     },
     "auditConfig": {
       "ignoreGhsas": [
-        "GHSA-fc5q-39xc-vjpf"
+        "GHSA-fc5q-39xc-vjpf",
+        "GHSA-v27q-xm59-5w47"
       ]
     }
   },

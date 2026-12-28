@@ -407,6 +407,8 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   OVH et une fausse autorité : mise en place, pannes, retour en arrière. Par le porteur, avant une grosse semaine de
   prospection : créer le jeton OVH, puis `ops/certificat.sh` (`docs/DEPLOIEMENT.md`, « Un seul certificat pour toutes les
   adresses »).
+- **10 janvier 2027** : installer node-forge 1.5.0 (ou 1.4.6), qui aura 14 jours, et retirer l'exclusion de l'avis
+  GHSA-v27q-xm59-5w47 (`package.json`, `docs/SECURITE.md`) ; relancer les tests des pass Wallet.
 - picomatch : dès qu'une version corrige l'avis GHSA-fc5q-39xc-vjpf et a 14 jours, l'installer (dépendance indirecte,
   `pnpm-lock.yaml`) et retirer son exclusion de `pnpm audit` (`package.json`, `docs/SECURITE.md`).
 - Libérer de la place sur le disque du serveur (79 % le 26 octobre 2026) : `docker image prune -f` et `docker builder prune -f --filter until=72h`.
