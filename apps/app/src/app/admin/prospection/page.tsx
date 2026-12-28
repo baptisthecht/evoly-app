@@ -15,6 +15,7 @@ import {
   sendNowAction,
   withdrawAction,
 } from "./actions";
+import { ProspectSource } from "./ProspectSource";
 import { RepliesImport } from "./RepliesImport";
 import { UploadForm } from "./UploadForm";
 import { AdminShell } from "../AdminShell";
@@ -236,15 +237,7 @@ export default async function ProspectionPage({
                   ) : null}
                   {e.source ? (
                     <p className="mt-1 break-all">
-                      Source :{" "}
-                      <a
-                        href={e.source}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className={adminLink}
-                      >
-                        {e.source}
-                      </a>
+                      Source : <ProspectSource source={e.source} />
                     </p>
                   ) : null}
                 </details>
