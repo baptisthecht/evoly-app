@@ -1,6 +1,6 @@
 /*
  * Le panneau de la connexion et de l'inscription (maquette UIUX/connexion/eventail.html, choisi par le porteur le 23
- * décembre 2026) : une phrase et cinq billets ouverts en éventail, ceux de la section Wallet de l'accueil d'evoly.me.
+ * décembre 2026) : une phrase et cinq billets ouverts en éventail, ceux de l'image de partage d'evoly.me.
  * L'éventail s'ouvre une fois à l'arrivée, puis respire quand un champ reçoit le focus (`--p`, posé par
  * EventailVivant.tsx) ; aucune boucle, donc pas de bouton pause.
  */
@@ -81,27 +81,27 @@
 }
 
 /* Les couleurs des billets : celles de l'accueil (halo, haut et bas du dégradé) */
-.cx-billet.is-lights {
+.cx-billet.is-concert {
   --halo: #3b6dff;
   --haut: #1a2a66;
   --bas: #0b1230;
 }
-.cx-billet.is-spring {
+.cx-billet.is-comedy {
   --halo: #ff6fb3;
   --haut: #5e1638;
   --bas: #230814;
 }
-.cx-billet.is-park {
+.cx-billet.is-festival {
   --halo: #ff7a45;
   --haut: #6b2410;
   --bas: #250b04;
 }
-.cx-billet.is-gala {
+.cx-billet.is-electro {
   --halo: #9a7bff;
   --haut: #2c1a66;
   --bas: #100a29;
 }
-.cx-billet.is-club {
+.cx-billet.is-match {
   --halo: #2ed18a;
   --haut: #0e4a33;
   --bas: #041a12;
@@ -208,6 +208,9 @@
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  /* le bas des lettres (g, p, q) dépasse de la dernière ligne : sans cette marge, il est coupé */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 .cx-billet-jour {
   display: grid;
@@ -252,7 +255,7 @@
   text-overflow: ellipsis;
 }
 /* Sur le billet de devant, un prénom composé passe à la ligne après son trait d'union */
-.cx-panneau:not(.is-bande) .is-lights .cx-billet-champs > div:last-child > b {
+.cx-panneau:not(.is-bande) .is-concert .cx-billet-champs > div:last-child > b {
   white-space: normal;
 }
 /* Cinq codes de décor dans une image (public/connexion/qr.svg), un par billet, dans l'ordre de l'éventail */
@@ -330,7 +333,8 @@
   --fond: 0px;
   --leve: 2rem;
   --taille: 0.58;
-  right: calc(var(--marge) + 3.825rem);
+  /* sur un écran étroit, l'éventail reste à côté de la phrase : le bord droit coupe la date, jamais le titre */
+  right: min(var(--marge) + 3.825rem, 100% - 18.75rem);
   left: auto;
   height: 8.5rem;
 }
@@ -343,11 +347,6 @@
 }
 .cx-panneau.is-bande .cx-billet-champs > div:last-child {
   order: -1;
-}
-@media (max-width: 23.5rem) {
-  .cx-panneau.is-bande .cx-eventail {
-    right: 0.5rem;
-  }
 }
 @media (min-width: 40rem) {
   .cx-panneau.is-bande {

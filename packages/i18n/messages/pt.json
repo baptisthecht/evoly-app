@@ -855,54 +855,54 @@
     "price": "Tarifa",
     "holder": "Titular",
     "organizedBy": "Organizado por",
-    "lights": {
-      "letter": "D",
-      "org": "Núcleo de Direito",
-      "event": "Baile das Luzes",
+    "concert": {
+      "letter": "J",
+      "org": "O clube de jazz",
+      "event": "Concerto acústico",
       "month": "out.",
       "date": "Sáb., 9 out., 20h",
-      "venue": "Tomar",
+      "venue": "Sala grande",
       "price": "Normal · 22,00 €",
       "holder": "Ana Silva"
     },
-    "spring": {
+    "comedy": {
       "letter": "C",
-      "org": "Comissão de Festas",
-      "event": "Baile da Primavera",
+      "org": "O café-teatro",
+      "event": "Noite de humor",
       "month": "mar.",
       "date": "Sáb., 20 mar., 20h",
-      "venue": "Braga",
+      "venue": "Sala 1",
       "price": "Normal · 20,00 €",
       "holder": "Clara Dias"
     },
-    "park": {
-      "letter": "N",
-      "org": "Noites do Parque",
-      "event": "Noites do Parque",
+    "festival": {
+      "letter": "F",
+      "org": "A equipa do festival",
+      "event": "Festival de verão",
       "month": "jul.",
       "date": "Sex., 2 jul., 18h",
-      "venue": "Aveiro",
+      "venue": "Praia",
       "price": "1 dia · 35,00 €",
       "holder": "Duarte Reis"
     },
-    "gala": {
-      "letter": "G",
-      "org": "Comissão da gala",
-      "event": "Gala de Engenharia",
+    "electro": {
+      "letter": "D",
+      "org": "A discoteca",
+      "event": "Noite eletrónica",
       "month": "nov.",
-      "date": "Sáb., 13 nov., 19h",
-      "venue": "Sintra",
-      "price": "Gala · 45,00 €",
+      "date": "Sáb., 13 nov., 23h",
+      "venue": "Sala 2",
+      "price": "Normal · 15,00 €",
       "holder": "Inês Alves"
     },
-    "club": {
-      "letter": "T",
-      "org": "Clube de Ténis",
-      "event": "Jantar do clube",
+    "match": {
+      "letter": "F",
+      "org": "O clube de futebol",
+      "event": "Jogo solidário",
       "month": "nov.",
       "date": "Sáb., 6 nov., 19h",
-      "venue": "Óbidos",
-      "price": "Adulto · 25,00 €",
+      "venue": "Campo 1",
+      "price": "Adulto · 10,00 €",
       "holder": "Rita Sousa"
     }
   },

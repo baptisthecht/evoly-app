@@ -162,7 +162,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   pass, le bas des pages publiques et des e-mails de campagne, avec celui d'un producteur invité (RG-ORG-09, RG-EVT-17).
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
-  l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).
+  l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`) ; depuis le 28 décembre 2026, un billet par sorte
+  d'organisateur (`loginTickets`), que l'accueil n'a pas encore.
 - **Bracelets tissés** : le porteur « adore » ceux de `UIUX/connexion/bracelet.html`, à garder tels quels pour les vendre
   plus tard depuis l'espace de l'organisateur (`docs/A_FAIRE.md`, « Plus tard »).
 - **Site vitrine** : l'ancien site est remplacé par le nouveau ; plan du site, mots clés des 7 langues et

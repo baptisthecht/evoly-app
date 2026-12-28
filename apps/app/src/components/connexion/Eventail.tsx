@@ -2,13 +2,16 @@ import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { NomSaisi, Ouverture } from "./EventailVivant";
 
-/** Les cinq billets de la section Wallet de l'accueil d'evoly.me : `i` est leur place dans l'éventail, 0 devant. */
+/**
+ * Les cinq billets de l'image de partage du site (apps/web/tools/og.mjs), un par sorte d'organisateur : `i` est leur
+ * place dans l'éventail, 0 devant.
+ */
 const BILLETS = [
-  { cle: "gala", i: -2, jour: 13, code: "EV-2710-1" },
-  { cle: "club", i: 2, jour: 6, code: "EV-0312-1" },
-  { cle: "spring", i: -1, jour: 20, code: "EV-1932-1" },
-  { cle: "park", i: 1, jour: 2, code: "EV-2207-1" },
-  { cle: "lights", i: 0, jour: 9, code: "EV-1048-1" },
+  { cle: "electro", i: -2, jour: 13, code: "EV-2710-1" },
+  { cle: "match", i: 2, jour: 6, code: "EV-0312-1" },
+  { cle: "comedy", i: -1, jour: 20, code: "EV-1932-1" },
+  { cle: "festival", i: 1, jour: 2, code: "EV-2207-1" },
+  { cle: "concert", i: 0, jour: 9, code: "EV-1048-1" },
 ] as const;
 
 /**

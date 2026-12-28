@@ -855,54 +855,54 @@
     "price": "Tarief",
     "holder": "Houder",
     "organizedBy": "Organisator",
-    "lights": {
-      "letter": "R",
-      "org": "Rechtenkring",
-      "event": "Bal van het Licht",
+    "concert": {
+      "letter": "J",
+      "org": "De jazzclub",
+      "event": "Akoestisch concert",
       "month": "okt.",
       "date": "Za 9 okt., 20 uur",
-      "venue": "Lier",
+      "venue": "Grote zaal",
       "price": "Normaal · € 22",
-      "holder": "Lotte Claes"
+      "holder": "Lotte Smit"
     },
-    "spring": {
-      "letter": "F",
-      "org": "Feestcomité",
-      "event": "Lentebal",
+    "comedy": {
+      "letter": "T",
+      "org": "Het theater",
+      "event": "Avondje cabaret",
       "month": "mrt.",
       "date": "Za 20 mrt., 20 uur",
-      "venue": "Maastricht",
+      "venue": "Kleine zaal",
       "price": "Normaal · € 20",
-      "holder": "Fien Wuyts"
+      "holder": "Fien Visser"
     },
-    "park": {
-      "letter": "P",
-      "org": "Parknachten vzw",
-      "event": "Parknachten",
+    "festival": {
+      "letter": "Z",
+      "org": "Het zomerfestival",
+      "event": "Open air",
       "month": "jul.",
       "date": "Vr 2 jul., 18 uur",
-      "venue": "Brugge",
+      "venue": "Strand",
       "price": "1 dag · € 35",
       "holder": "Noah Maes"
     },
-    "gala": {
-      "letter": "G",
-      "org": "Galacomité",
-      "event": "Galabal",
+    "electro": {
+      "letter": "D",
+      "org": "De discotheek",
+      "event": "Electronacht",
       "month": "nov.",
-      "date": "Za 13 nov., 19 uur",
-      "venue": "Knokke",
-      "price": "Gala · € 45",
-      "holder": "Ines Aerts"
+      "date": "Za 13 nov., 23 uur",
+      "venue": "Zaal 2",
+      "price": "Normaal · € 15",
+      "holder": "Ines de Vries"
     },
-    "club": {
-      "letter": "T",
-      "org": "Tennisclub De Vijver",
-      "event": "Clubsouper",
+    "match": {
+      "letter": "V",
+      "org": "De voetbalclub",
+      "event": "De derby",
       "month": "nov.",
       "date": "Za 6 nov., 19 uur",
-      "venue": "Mechelen",
-      "price": "Normaal · € 25",
+      "venue": "Hoofdveld",
+      "price": "Normaal · € 10",
       "holder": "Emma Baert"
     }
   },

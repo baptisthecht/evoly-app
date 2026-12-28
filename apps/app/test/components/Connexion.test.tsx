@@ -17,7 +17,7 @@ const panneau = (bande = false, champs?: ReactNode) =>
   );
 /** Le nom écrit sur le billet de devant, dans son dernier champ (« Organisé par »). */
 const nom = () =>
-  document.querySelector(".is-lights .cx-billet-champs > div:last-child b")!
+  document.querySelector(".is-concert .cx-billet-champs > div:last-child b")!
     .textContent;
 
 describe("panneau de la connexion : l'éventail de billets", () => {
@@ -38,11 +38,11 @@ describe("panneau de la connexion : l'éventail de billets", () => {
     expect(eventail.className).toContain("ph-no-capture");
     expect(eventail.querySelectorAll(".cx-billet")).toHaveLength(5);
     expect(eventail.querySelectorAll(".cx-billet-qr")).toHaveLength(5);
-    const devant = eventail.querySelector(".is-lights")!;
-    expect(devant.textContent).toContain("Bal des Lumières");
+    const devant = eventail.querySelector(".is-concert")!;
+    expect(devant.textContent).toContain("Concert acoustique");
     expect(devant.textContent).toContain("Organisé parLéa Martin");
     expect(devant.textContent).not.toContain("Titulaire");
-    expect(eventail.querySelector(".is-spring")!.textContent).toContain(
+    expect(eventail.querySelector(".is-comedy")!.textContent).toContain(
       "TitulaireChloé Roy",
     );
     // rien ne tourne en boucle : plus de bouton pause

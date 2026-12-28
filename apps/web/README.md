@@ -124,8 +124,9 @@ La liste de contrôle de `docs/SEO.md` est faite à la construction :
   sous `/fr/` renvoient en 301 vers le dossier), un an de cache pour les fichiers à empreinte, revérifiés à chaque
   visite pour le reste.
 
-Les images d'aperçu se refont quand le haut de l'accueil change : `node apps/web/tools/og.mjs http://127.0.0.1:8081`
-(le site servi en local). Les vérifications, sur le site construit servi par le Caddyfile du dépôt :
+Les images d'aperçu se refont quand le titre de l'accueil ou les billets de la connexion (`loginTickets` de `packages/i18n`)
+changent : `node apps/web/tools/og.mjs http://127.0.0.1:8081` (le site servi en local). Les vérifications, sur le site
+construit servi par le Caddyfile du dépôt :
 
 ```
 python3 -I apps/web/tools/caddy.py [--image caddy:2]                          # http://127.0.0.1:8081

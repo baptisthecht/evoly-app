@@ -3,6 +3,33 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 28 décembre 2026 : l'image de partage et la connexion, un billet par sorte d'organisateur
+
+Pour son post Facebook, le porteur a demandé si un lien s'affichait en grand. Oui, avec l'image de partage du site, qui montrait encore
+un « Cercle de droit ». La refaire sans lui ? « Oui, refais-la. » C'est la suite de « la France d'abord, tous les organisateurs »
+(plus bas), sans attendre le monde d'exemple du site.
+
+- **Cinq métiers** : un club de jazz devant, un café-théâtre, une discothèque, un festival et un club de rugby, à la place d'un cercle,
+  de deux comités, d'une asbl et du souper d'un club de tennis. Le logo, la phrase, les couleurs, les dates et la mise en page du 23
+  décembre restent ; comparées au pixel, l'ancienne image et la nouvelle ne diffèrent que sur les billets.
+- **Des noms communs, avec leur article** : « Le club de jazz », « Concert acoustique ». Aucun ne peut passer pour un vrai client, alors
+  que « Les Nuits du Parc » est presque le nom d'un événement de l'Ain et que « The Comedy Club », essayé en anglais, existe à Cork. Pas de
+  ville non plus : « La cave », « Bord du lac ».
+- **L'écran de connexion change avec elle** : depuis le 23 décembre, les deux éventails montrent les mêmes billets (`loginTickets`).
+  L'accueil garde les siens tant que le monde d'exemple du site n'est pas refait (`docs/A_FAIRE.md`).
+- **Ce qui dépasse derrière le billet de devant compte aussi** : « Match de gala » ne laissait lire que « gala », « Festival de verano »
+  qu'un « o ». Ces titres ont changé.
+- **Sur un petit téléphone** (iPhone SE et mini), les billets de la connexion sautaient vers la droite, comme sur la maquette, et le bord
+  de l'écran coupait le titre. Ils restent maintenant à côté de la phrase : le titre se lit en entier dès 320 px dans les sept
+  langues, et la date dès 375 px. Un écart avec `UIUX/connexion/panneaux.css`, qui garde l'ancien saut à 376 px.
+- **Deux défauts corrigés au passage** : le bas des g, des p et des q était coupé sur le titre d'un billet ; un mot trop long se coupait
+  n'importe où, et `apps/web/tools/og.mjs` s'arrête maintenant quand cela arrive.
+- **Relecture** par un relecteur neuf avant de le montrer. Deux pièges de langue, corrigés : « Noche de humor », coupé par le billet de
+  devant, se lisait « Noche de humo » (nuit de fumée), et « Der Club » est le surnom du 1. FC Nürnberg. Corrigés aussi : « Soirée
+  d'humour » coupé en « d'humou », une nuit électro à 19 h dans quatre langues, trois noms flamands en néerlandais, et « Regular » en
+  anglais, que l'application appelle « Standard ». Rien à redire sur le billet de devant. Pas vérifié : un vrai iPhone, un locuteur
+  natif, l'aperçu réel de Facebook.
+
 ## 28 décembre 2026 : numéro de licence de spectacle
 
 En France, la billetterie et la publicité d'un spectacle vivant portent le numéro de licence de qui le produit ou le diffuse. Le
@@ -53,8 +80,9 @@ qu'une petite part : ni la cible, ni l'exemple par défaut.
   gardent leur ordre.
 - **Les exemples des champs** : comedy club, salle, club de sport ; un site et un numéro de TVA français dans l'interface française ;
   Bancontact après les cartes et Apple Pay. Les parcours de test jouent un organisateur français.
-- **Reste** le monde d'exemple du site, de l'écran de connexion et des images de partage, et les pages par type d'organisateur, tous
-  étudiants, associatifs et belges : des maquettes validées, dans 7 langues, à refaire avec le porteur (`docs/A_FAIRE.md`).
+- **Reste** le monde d'exemple du site et les pages par type d'organisateur, tous étudiants, associatifs et belges : des maquettes
+  validées, dans 7 langues, à refaire avec le porteur (`docs/A_FAIRE.md`). L'écran de connexion et les images de partage sont faits
+  (plus haut).
 
 ## 26 décembre 2026 : publier un événement, puis le personnaliser
 

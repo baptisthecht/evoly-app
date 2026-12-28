@@ -50,6 +50,20 @@ déplacer avant cette date, de 39 ou 52 semaines pour garder les jours, avec les
 | « festival, Les Nuits du Parc » (e.js)                     | festival, Park Nights              | festival, Parknachten             | Festival, Parknächte         | festival, Noches del Parque                             | festival, Notti al Parco               | festival, Noites do Parque            |
 | « club sportif, Souper du club » (e.js)                    | sports club, Club Dinner           | sportclub, Clubsouper             | Sportverein, Vereinsessen    | club deportivo, Cena del club                           | club sportivo, Cena del club           | clube desportivo, Jantar do clube     |
 
+## Les billets de la connexion et de l'image de partage
+
+Cinq billets, un par sorte d'organisateur (28 décembre 2026, `docs/DECISIONS.md`), écrits dans `loginTickets` de
+`packages/i18n/messages` et non dans les pages. Ce sont des noms communs, avec leur article : aucun ne peut passer pour un
+vrai organisateur. L'accueil garde les siens, plus haut, tant que le monde d'exemple du site n'est pas refait.
+
+| Français                              | Anglais                             | Néerlandais                      | Allemand                           | Espagnol                                  | Italien                                  | Portugais                                |
+| ------------------------------------- | ----------------------------------- | -------------------------------- | ---------------------------------- | ----------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| Le club de jazz : Concert acoustique  | The jazz club : Acoustic Session    | De jazzclub : Akoestisch concert | Der Jazzclub : Akustik-Konzert     | El club de jazz : Concierto acústico      | Il jazz club : Concerto acustico         | O clube de jazz : Concerto acústico      |
+| Le café-théâtre : Soirée humour       | The theatre : Comedy Night          | Het theater : Avondje cabaret    | Die Kleinkunstbühne : Comedy Night | El café teatro : Noche de risas           | Il cabaret : Serata comica               | O café-teatro : Noite de humor           |
+| L’équipe du festival : Festival d’été | The summer festival : Opening Night | Het zomerfestival : Open air     | Das Sommerfestival : Open Air      | El equipo del festival : Festival de rock | Il team del festival : Festival d’estate | A equipa do festival : Festival de verão |
+| La discothèque : Nuit électro         | The nightclub : Electro Night       | De discotheek : Electronacht     | Die Diskothek : Elektronacht       | La discoteca : Noche electrónica          | La discoteca : Notte elettronica         | A discoteca : Noite eletrónica           |
+| Le club de rugby : Soir de derby      | The rugby club : Charity Match      | De voetbalclub : De derby        | Der Sportverein : Benefizspiel     | El club de fútbol : Partido benéfico      | Il club di rugby : Partita benefica      | O clube de futebol : Jogo solidário      |
+
 ## Lieux
 
 | Français                                          | Anglais       | Néerlandais | Allemand     | Espagnol         | Italien          | Portugais       |

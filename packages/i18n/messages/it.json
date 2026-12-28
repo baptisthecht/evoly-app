@@ -855,54 +855,54 @@
     "price": "Tariffa",
     "holder": "Titolare",
     "organizedBy": "Organizzato da",
-    "lights": {
-      "letter": "D",
-      "org": "Circolo di Diritto",
-      "event": "Ballo delle Luci",
+    "concert": {
+      "letter": "J",
+      "org": "Il jazz club",
+      "event": "Concerto acustico",
       "month": "ott",
       "date": "Sab 9 ott, 20:00",
-      "venue": "Orvieto",
+      "venue": "Sala grande",
       "price": "Intero · 22,00 €",
       "holder": "Giulia Rossi"
     },
-    "spring": {
+    "comedy": {
       "letter": "C",
-      "org": "Comitato Feste",
-      "event": "Ballo di Primavera",
+      "org": "Il cabaret",
+      "event": "Serata comica",
       "month": "mar",
       "date": "Sab 20 mar",
-      "venue": "Lugano",
+      "venue": "Sala piccola",
       "price": "Intero · 20,00 €",
       "holder": "Alice Bruno"
     },
-    "park": {
-      "letter": "N",
-      "org": "Notti al Parco APS",
-      "event": "Notti al Parco",
+    "festival": {
+      "letter": "F",
+      "org": "Il team del festival",
+      "event": "Festival d’estate",
       "month": "lug",
       "date": "Ven 2 lug, 18:00",
-      "venue": "Firenze",
-      "price": "1 giorno · 35 €",
+      "venue": "Lungolago",
+      "price": "1 giorno · 35 €",
       "holder": "Luca Gallo"
     },
-    "gala": {
-      "letter": "G",
-      "org": "Comitato del gala",
-      "event": "Gala degli Ingegneri",
+    "electro": {
+      "letter": "D",
+      "org": "La discoteca",
+      "event": "Notte elettronica",
       "month": "nov",
-      "date": "Sab 13 nov, 19:00",
-      "venue": "Stresa",
-      "price": "Gala · 45,00 €",
+      "date": "Sab 13 nov, 23:00",
+      "venue": "Sala 2",
+      "price": "Intero · 15,00 €",
       "holder": "Sofia Ricci"
     },
-    "club": {
-      "letter": "T",
-      "org": "Tennis Club del Lago",
-      "event": "Cena del club",
+    "match": {
+      "letter": "R",
+      "org": "Il club di rugby",
+      "event": "Partita benefica",
       "month": "nov",
       "date": "Sab 6 nov, 19:00",
-      "venue": "Como",
-      "price": "Adulto · 25,00 €",
+      "venue": "Campo 1",
+      "price": "Adulto · 10,00 €",
       "holder": "Emma Greco"
     }
   },

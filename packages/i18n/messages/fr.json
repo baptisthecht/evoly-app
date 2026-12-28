@@ -184,54 +184,54 @@
     "price": "Tarif",
     "holder": "Titulaire",
     "organizedBy": "Organisé par",
-    "lights": {
-      "letter": "D",
-      "org": "Cercle de droit",
-      "event": "Bal des Lumières",
+    "concert": {
+      "letter": "J",
+      "org": "Le club de jazz",
+      "event": "Concert acoustique",
       "month": "oct.",
       "date": "Sam. 9 oct., 20 h",
-      "venue": "Dinant",
+      "venue": "La cave",
       "price": "Normal · 22,00 €",
       "holder": "Léa Martin"
     },
-    "spring": {
+    "comedy": {
       "letter": "C",
-      "org": "Comité des fêtes",
-      "event": "Bal de Printemps",
+      "org": "Le café-théâtre",
+      "event": "Soirée humour",
       "month": "mars",
       "date": "Sam. 20 mars",
-      "venue": "Lille",
+      "venue": "Petite salle",
       "price": "Normal · 20,00 €",
       "holder": "Chloé Roy"
     },
-    "park": {
-      "letter": "N",
-      "org": "Les Nuits du Parc, asbl",
-      "event": "Les Nuits du Parc",
+    "festival": {
+      "letter": "F",
+      "org": "L’équipe du festival",
+      "event": "Festival d’été",
       "month": "juil.",
       "date": "Ven. 2 juil., 18 h",
-      "venue": "Liège",
+      "venue": "Bord du lac",
       "price": "1 jour · 35,00 €",
-      "holder": "Noah Maes"
+      "holder": "Noah Petit"
     },
-    "gala": {
-      "letter": "G",
-      "org": "Comité du gala",
-      "event": "Gala des Ingénieurs",
+    "electro": {
+      "letter": "D",
+      "org": "La discothèque",
+      "event": "Nuit électro",
       "month": "nov.",
       "date": "Sam. 13 nov.",
-      "venue": "Spa",
-      "price": "Gala · 45,00 €",
+      "venue": "Salle 2",
+      "price": "Normal · 15,00 €",
       "holder": "Inès Blin"
     },
-    "club": {
-      "letter": "T",
-      "org": "Tennis Club du Lac",
-      "event": "Souper du club",
+    "match": {
+      "letter": "R",
+      "org": "Le club de rugby",
+      "event": "Soir de derby",
       "month": "nov.",
       "date": "Sam. 6 nov., 19 h",
-      "venue": "Genval",
-      "price": "Adulte · 25,00 €",
+      "venue": "Stade",
+      "price": "Adulte · 10,00 €",
       "holder": "Emma Colin"
     }
   },

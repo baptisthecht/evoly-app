@@ -6,7 +6,7 @@ import { Eventail } from "./Eventail";
 
 /**
  * Le panneau de la connexion (maquette UIUX/connexion, « L'éventail », choisi par le porteur le 23 décembre 2026) : le
- * logo, une phrase et les billets de l'accueil d'evoly.me, ouverts en éventail. Ils s'ouvrent une fois à l'arrivée, puis
+ * logo, une phrase et les billets de l'image de partage d'evoly.me, en éventail. Ils s'ouvrent une fois à l'arrivée, puis
  * répondent à ce que l'on fait dans le formulaire ; rien ne tourne en boucle. Le formulaire n'en sait rien : pour changer
  * le panneau, on ne touche qu'à ce dossier. `bande` : sa forme du téléphone, en haut de la connexion.
  */

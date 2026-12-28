@@ -855,54 +855,54 @@
     "price": "Tarif",
     "holder": "Inhaber",
     "organizedBy": "Organisiert von",
-    "lights": {
-      "letter": "F",
-      "org": "Fachschaft Jura",
-      "event": "Lichterball",
+    "concert": {
+      "letter": "J",
+      "org": "Der Jazzclub",
+      "event": "Akustik-Konzert",
       "month": "Okt.",
       "date": "Sa., 9. Okt., 20 Uhr",
-      "venue": "Ulm",
+      "venue": "Großer Saal",
       "price": "Normal · 22,00 €",
       "holder": "Lea Becker"
     },
-    "spring": {
-      "letter": "H",
-      "org": "Heimatverein",
-      "event": "Frühlingsball",
+    "comedy": {
+      "letter": "K",
+      "org": "Die Kleinkunstbühne",
+      "event": "Comedy Night",
       "month": "März",
       "date": "Sa., 20. März",
-      "venue": "Wien",
+      "venue": "Kleiner Saal",
       "price": "Normal · 20,00 €",
       "holder": "Marie Wolf"
     },
-    "park": {
-      "letter": "P",
-      "org": "Parknächte e.V.",
-      "event": "Parknächte",
+    "festival": {
+      "letter": "S",
+      "org": "Das Sommerfestival",
+      "event": "Open Air",
       "month": "Juli",
       "date": "Fr., 2. Juli, 18 Uhr",
-      "venue": "Leipzig",
+      "venue": "Am See",
       "price": "1 Tag · 35,00 €",
       "holder": "Noah Braun"
     },
-    "gala": {
-      "letter": "B",
-      "org": "Ballkomitee",
-      "event": "Galaball",
+    "electro": {
+      "letter": "D",
+      "org": "Die Diskothek",
+      "event": "Elektronacht",
       "month": "Nov.",
       "date": "Sa., 13. Nov.",
-      "venue": "Goslar",
-      "price": "Gala · 45,00 €",
+      "venue": "Floor 2",
+      "price": "Normal · 15,00 €",
       "holder": "Mia Koch"
     },
-    "club": {
-      "letter": "T",
-      "org": "Tennisclub am See",
-      "event": "Vereinsessen",
+    "match": {
+      "letter": "S",
+      "org": "Der Sportverein",
+      "event": "Benefizspiel",
       "month": "Nov.",
       "date": "Sa., 6. Nov.",
-      "venue": "Konstanz",
-      "price": "Normal · 25,00 €",
+      "venue": "Sportplatz",
+      "price": "Normal · 10,00 €",
       "holder": "Emma Klein"
     }
   },

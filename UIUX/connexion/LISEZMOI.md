@@ -4,7 +4,8 @@
 (`apps/app/src/components/connexion`) et repris pour l'image de partage du site. Sa phrase de départ, « Toutes vos soirées
 sont ici. », n'était « pas hyper beau » : « Votre public vous attend. » la remplace. Les bracelets de la piste 1, qu'il
 « adore », sont gardés tels quels pour un service à venir : commander des bracelets depuis l'espace de l'organisateur
-(`docs/A_FAIRE.md`, « Plus tard »).
+(`docs/A_FAIRE.md`, « Plus tard »). Les textes des billets ont changé le 28 décembre 2026 (`docs/DECISIONS.md`) : ceux de
+ces maquettes sont les anciens.
 
 Dans le dépôt : ces deux pistes et ce qui les fait marcher. La planche, la piste et la file (10 Mo d'images et de vidéos)
 et les sources des rendus restent sur le poste du porteur : leurs liens ne mènent nulle part ici.

@@ -855,54 +855,54 @@
     "price": "Tarifa",
     "holder": "Titular",
     "organizedBy": "Organizado por",
-    "lights": {
-      "letter": "D",
-      "org": "Club de Derecho",
-      "event": "Gala de las Luces",
+    "concert": {
+      "letter": "J",
+      "org": "El club de jazz",
+      "event": "Concierto acústico",
       "month": "oct",
       "date": "Sáb, 9 oct, 20:00",
-      "venue": "Ronda",
+      "venue": "Sala grande",
       "price": "General · 22,00 €",
       "holder": "Lucía Vega"
     },
-    "spring": {
+    "comedy": {
       "letter": "C",
-      "org": "Comisión de Fiestas",
-      "event": "Baile de Primavera",
+      "org": "El café teatro",
+      "event": "Noche de risas",
       "month": "mar",
       "date": "Sáb, 20 mar",
-      "venue": "Sevilla",
+      "venue": "Sala 1",
       "price": "General · 20,00 €",
       "holder": "Paula Vidal"
     },
-    "park": {
-      "letter": "N",
-      "org": "Noches del Parque",
-      "event": "Noches del Parque",
+    "festival": {
+      "letter": "F",
+      "org": "El equipo del festival",
+      "event": "Festival de rock",
       "month": "jul",
       "date": "Vie, 2 jul, 18:00",
-      "venue": "Granada",
+      "venue": "Playa",
       "price": "1 día · 35,00 €",
       "holder": "Mateo Gil"
     },
-    "gala": {
-      "letter": "G",
-      "org": "Comité de la gala",
-      "event": "Gala de Ingenieros",
+    "electro": {
+      "letter": "D",
+      "org": "La discoteca",
+      "event": "Noche electrónica",
       "month": "nov",
       "date": "Sáb, 13 nov",
-      "venue": "Sitges",
-      "price": "Gala · 45,00 €",
+      "venue": "Sala 2",
+      "price": "General · 15,00 €",
       "holder": "Inés Ruiz"
     },
-    "club": {
-      "letter": "T",
-      "org": "Club de Tenis",
-      "event": "Cena del club",
+    "match": {
+      "letter": "F",
+      "org": "El club de fútbol",
+      "event": "Partido benéfico",
       "month": "nov",
       "date": "Sáb, 6 nov, 19:00",
-      "venue": "Banyoles",
-      "price": "Adulto · 25,00 €",
+      "venue": "Campo 1",
+      "price": "Adulto · 10,00 €",
       "holder": "Emma Díaz"
     }
   },

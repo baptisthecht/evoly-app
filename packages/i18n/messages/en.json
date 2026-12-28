@@ -184,54 +184,54 @@
     "price": "Ticket type",
     "holder": "Holder",
     "organizedBy": "Organised by",
-    "lights": {
-      "letter": "L",
-      "org": "Law Students’ Society",
-      "event": "Lantern Ball",
+    "concert": {
+      "letter": "J",
+      "org": "The jazz club",
+      "event": "Acoustic Session",
       "month": "Oct",
       "date": "Sat 9 Oct, 8 pm",
-      "venue": "Westport",
-      "price": "Regular · €22.00",
+      "venue": "Main room",
+      "price": "Standard · €22",
       "holder": "Ciara Hayes"
     },
-    "spring": {
-      "letter": "S",
-      "org": "Social Committee",
-      "event": "Spring Ball",
+    "comedy": {
+      "letter": "T",
+      "org": "The theatre",
+      "event": "Comedy Night",
       "month": "Mar",
       "date": "Sat 20 Mar, 8 pm",
-      "venue": "Cork",
-      "price": "Regular · €20.00",
+      "venue": "Studio",
+      "price": "Standard · €20",
       "holder": "Chloe Kane"
     },
-    "park": {
-      "letter": "P",
-      "org": "Park Nights CLG",
-      "event": "Park Nights",
+    "festival": {
+      "letter": "S",
+      "org": "The summer festival",
+      "event": "Opening Night",
       "month": "Jul",
       "date": "Fri 2 Jul, 6 pm",
-      "venue": "Kilkenny",
-      "price": "1 day · €35.00",
+      "venue": "Lakeside",
+      "price": "1 day · €35",
       "holder": "Noah Quinn"
     },
-    "gala": {
-      "letter": "B",
-      "org": "Ball Committee",
-      "event": "Engineers’ Ball",
+    "electro": {
+      "letter": "N",
+      "org": "The nightclub",
+      "event": "Electro Night",
       "month": "Nov",
-      "date": "Sat 13 Nov, 7 pm",
-      "venue": "Kinsale",
-      "price": "Gala · €45.00",
+      "date": "Sat 13 Nov, 11 pm",
+      "venue": "Room 2",
+      "price": "Standard · €15",
       "holder": "Grace Lynch"
     },
-    "club": {
+    "match": {
       "letter": "R",
-      "org": "Riverside Tennis Club",
-      "event": "Club Dinner",
+      "org": "The rugby club",
+      "event": "Charity Match",
       "month": "Nov",
       "date": "Sat 6 Nov, 7 pm",
-      "venue": "Athlone",
-      "price": "Adult · €25.00",
+      "venue": "Main pitch",
+      "price": "Adult · €10",
       "holder": "Emma Kelly"
     }
   },

@@ -28,11 +28,11 @@ const BASE = (process.argv[2] || "http://127.0.0.1:8081").replace(/\/$/, "");
 const LANGUES = ["fr", "en", "nl", "de", "es", "it", "pt"];
 // La place de chaque billet dans l'éventail (0 devant), et son jour, comme à la connexion (Eventail.tsx)
 const BILLETS = {
-  "-2": { cle: "gala", jour: 13 },
-  "-1": { cle: "spring", jour: 20 },
-  0: { cle: "lights", jour: 9 },
-  1: { cle: "park", jour: 2 },
-  2: { cle: "club", jour: 6 },
+  "-2": { cle: "electro", jour: 13 },
+  "-1": { cle: "comedy", jour: 20 },
+  0: { cle: "concert", jour: 9 },
+  1: { cle: "festival", jour: 2 },
+  2: { cle: "match", jour: 6 },
 };
 const STYLE = `
 .og { --logo-anneau: #ff3d8b; position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; background: #f4f4f6; color: #121216 }
@@ -40,7 +40,8 @@ const STYLE = `
 .og > p { position: absolute; left: 50%; top: 203px; margin: 0; font: 400 90px/1 "Stack Sans Headline"; letter-spacing: -0.02em; text-align: center; white-space: pre; transform: translate(-50%, -50%) }
 .og > div { position: absolute; left: 600px; top: 352px }
 .og > div > div { position: absolute; left: -140px; top: 0; width: 280px; transform-origin: 50% 0; transform: translate(calc(var(--i) * 215px), calc(var(--i) * var(--i) * 8px)) rotate(calc(var(--i) * 7.5deg)) scale(1.44) }
-.og .pz-f, .og > div > div:not([data-cle]) .pz > *, .og [data-cle="gala"] .pz-day span, .og [data-cle="club"] .pz-day span { visibility: hidden }`;
+.og .pz-ev { padding-bottom: 0.15em; margin-bottom: -0.15em }
+.og .pz-f, .og > div > div:not([data-cle]) .pz > *, .og [data-cle="electro"] .pz-day span, .og [data-cle="match"] .pz-day span { visibility: hidden }`;
 
 mkdirSync(join(WEB, "static/og"), { recursive: true });
 mkdirSync(APP, { recursive: true });
@@ -99,14 +100,21 @@ try {
         if (large > 616)
           titre.style.fontSize = `${Math.floor((90 * 616) / large)}px`;
         await new Promise((ok) => setTimeout(ok, 400));
-        return [...og.querySelectorAll("[data-cle] .pz-org + span")]
-          .filter((b) => b.scrollWidth > b.clientWidth)
-          .map((b) => b.textContent);
+        const textesDe = (ou) => [...og.querySelectorAll(`[data-cle] ${ou}`)];
+        // un mot trop long pour son billet se couperait n'importe où (« Comedyavo nd ») : sans cette coupure, il dépasse
+        for (const e of textesDe(".pz-ev")) e.style.overflowWrap = "normal";
+        const trop = [...textesDe(".pz-org + span"), ...textesDe(".pz-ev")]
+          .filter((e) => e.scrollWidth > e.clientWidth)
+          .map((e) => e.textContent);
+        for (const e of textesDe(".pz-ev")) e.style.overflowWrap = "";
+        return trop;
       },
       { textes: loginTickets, billets: BILLETS },
     );
     if (coupes.length)
-      throw new Error(`${lg} : texte coupé sur un billet : ${coupes}`);
+      throw new Error(
+        `${lg} : texte coupé sur un billet : ${coupes.join(", ")}`,
+      );
     const sortie = join(WEB, "static/og", `${lg}.jpg`);
     const image = await p.screenshot({ type: "jpeg", quality: 90 });
     writeFileSync(sortie, image);
