@@ -20,11 +20,11 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   déploiement ne demande rien.
 - **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
   « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
-  commission », dans la limite de 30 caractères) ; mettre d'abord en ligne l'origine et les conversions des comptes créés
-  sur `evoly.me/start/` (RG-RGPD-08, codées le 27 décembre 2026) ; sous 48 heures, les conversions « Organisation créée »
+  commission », dans la limite de 30 caractères) ; l'origine et les conversions des comptes créés sur `evoly.me/start/`
+  sont en ligne depuis le 28 décembre 2026 (RG-RGPD-08) ; sous 48 heures, les conversions « Organisation créée »
   (principale) et « Inscription » (secondaire) passent de « Inactive » à l'enregistrement ; après deux ou trois semaines,
   rapport « Performances des éléments », pour remplacer les titres classés « Faible ».
-- **Enregistrements de visites** (PostHog) : après la mise en ligne du masquage (RG-RGPD-04, codé le 27 décembre 2026),
+- **Enregistrements de visites** (PostHog) : le masquage est en ligne depuis le 28 décembre 2026 (RG-RGPD-04) ; reste à
   ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
   e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
   enregistrée.
@@ -163,7 +163,7 @@ site :
      fait le même jour (lot 16, RG-AUTH-12) ; sa refonte (session de l'appli) n'en change que l'habillage.
    - « Vous organisez aussi ? » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`) : fait le
      28 décembre 2026 (RG-BRD-08), avec des liens étiquetés aussi dans l'e-mail des billets, les pass et la mention ; rien
-     quand l'organisateur a retiré la mention d'Evoly (RG-BRD-03). À regarder un mois après la mise en ligne :
+     quand l'organisateur a retiré la mention d'Evoly (RG-BRD-03). En ligne depuis le même soir ; à regarder fin janvier 2027 :
      Administration › Acquisition › « Venues des billets » ; sans une organisation pour mille commandes, revoir la place
      ou les mots de la carte.
    - Plus tard : proposer d'abord les heures les plus choisies, quand il y aura des données.

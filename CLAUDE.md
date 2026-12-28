@@ -129,7 +129,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Vérifications de l'extérieur après un déploiement : `https://app.evoly.me/api/health`, les pages, l'en-tête CSP, une
   tâche planifiée qui répond 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400).
 
-## État au 26 décembre 2026
+## État au 28 décembre 2026
 
 - **Modèle économique** (13 décembre 2026, en ligne depuis le 20) : Evoly gratuit pour l'organisateur, formule unique
   avec toutes les fonctions, plus d'abonnement ni de commission ; frais de service de 0,49 € + 3 % (plafond 1,49 €)
@@ -155,7 +155,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
   personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). À venir, à la demande du porteur : relancer
   par e-mail les événements jamais publiés (`docs/A_FAIRE.md`).
-- **Chaque acheteur peut vendre ses propres billets** (codé le 28 décembre 2026, à mettre en ligne) : « Vous organisez aussi ? »
+- **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
