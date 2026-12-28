@@ -128,6 +128,24 @@ describe("informations d'un événement : champs du lieu (section 9.6)", () => {
     expect(utcOffset("Pas/Un_Fuseau")).toBe("");
   });
 
+  it("licence d'un producteur invité : sous la description courte, en France seulement (RG-EVT-17)", () => {
+    const { unmount } = draw();
+    expect(screen.queryByLabelText(ev.producerLicence!)).toBeNull();
+    unmount();
+    draw(values({ producerLicence: "2-654321" }), {
+      error: (n) => (n === "producerLicence" ? "Invalide." : null),
+    });
+    const field = screen.getByLabelText(ev.producerLicence!);
+    expect(field).toHaveProperty("value", "2-654321");
+    expect(field).toHaveProperty("name", "producerLicence");
+    expect(screen.getByText("Invalide.")).toBeTruthy();
+    expect(
+      screen
+        .getByLabelText(new RegExp(ev.summary!))
+        .compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("erreurs affichées sous leur champ, et le champ signalé", () => {
     draw(values(), { error: (n) => (n === "title" ? "Obligatoire." : null) });
     expect(screen.getByText("Obligatoire.")).toBeTruthy();

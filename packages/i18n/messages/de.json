@@ -510,6 +510,8 @@
     "datetime": "Ungültiges Datum oder ungültige Uhrzeit.",
     "number": "Ungültige Zahl.",
     "MOLLIE_PHONE_INVALID": "Unlesbare Nummer: Geben Sie sie mit der Ländervorwahl ein, zum Beispiel +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Ungültige Lizenznummer: Übernehmen Sie die Nummer der Bescheinigung, zum Beispiel 2-123456, nicht die des Antrags.",
+    "TOO_MANY_LICENCES": "Höchstens sechs Nummern.",
     "eventTitle": "Geben Sie Ihrer Veranstaltung einen Titel mit 2 bis 120 Zeichen."
   },
   "orders": {
@@ -1156,6 +1158,8 @@
     "sectionTickets": "Die Tickets",
     "optional": "Optional",
     "summaryHint": "Zwei oder drei Sätze, oben auf der Verkaufsseite angezeigt.",
+    "producerLicence": "Lizenznummer des Produzenten",
+    "producerLicenceHint": "Nur wenn ein anderer Produzent diese Aufführung präsentiert. Sie wird zusammen mit Ihrer angezeigt.",
     "locationType_PHYSICAL": "Vor Ort",
     "locationType_ONLINE": "Online",
     "locationType_HYBRID": "Beides",
@@ -2550,6 +2554,8 @@
     "namePendingHint": "Für die Veröffentlichung noch nötig: Diesen Namen sehen Ihre Käufer.",
     "legalName": "Firmenname",
     "legalNameHint": "Steht auf den Dokumenten, die auf Ihren Namen ausgestellt werden.",
+    "licenceNumbers": "Nummer der Veranstalterlizenz",
+    "licenceNumbersHint": "Pflicht auf Ihren Tickets, wenn Sie eine Lizenz haben. Mehrere Nummern: durch Kommas trennen.",
     "type": "Art der Organisation",
     "type_ASSOCIATION": "Verein",
     "type_COMPANY": "Unternehmen",

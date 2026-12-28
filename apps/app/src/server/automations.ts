@@ -565,6 +565,7 @@ async function automationMail(
         startsAt: e.startsAt,
         timezone: e.timezone,
         place: eventPlace(e),
+        producerLicence: e.producerLicence,
       },
       url,
       color: e.accentColor ?? e.primaryColor,

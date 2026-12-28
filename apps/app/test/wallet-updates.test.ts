@@ -158,6 +158,48 @@ describe("cartes Wallet tenues à jour (RG-POST-04)", () => {
     expect(walletFingerprint(t2)).not.toBe(walletFingerprint(t1));
   });
 
+  it("licence de spectacle ajoutée ou retirée : les passes déjà ajoutés suivent ; sans numéro, ils ne changent pas (RG-ORG-09, RG-EVT-17)", async () => {
+    const { event, ticket } = await billet();
+    const read = async () => {
+      const t = (await walletTicketById(ticket.id))!;
+      return { licence: t.brand.licence, hash: walletFingerprint(t) };
+    };
+    const organisation = (data: {
+      legalName?: string;
+      licenceNumbers?: string | null;
+    }) => db.organization.update({ where: { id: event.organizationId }, data });
+    const avant = await read();
+    expect(avant.licence).toBeUndefined();
+    // la raison sociale seule n'est jamais écrite
+    await organisation({ legalName: "SAS Tilleul Production" });
+    expect(await read()).toEqual(avant);
+    await organisation({ licenceNumbers: "2-123456" });
+    const un = await read();
+    const { name } = await db.organization.findUniqueOrThrow({
+      where: { id: event.organizationId },
+    });
+    expect(un.licence).toEqual({
+      numbers: "2-123456",
+      organizer: `${name} (SAS Tilleul Production)`,
+    });
+    expect(un.hash).not.toBe(avant.hash);
+    await db.event.update({
+      where: { id: event.id },
+      data: { producerLicence: "2-654321" },
+    });
+    const deux = await read();
+    expect(deux.licence!.numbers).toBe("2-123456, 2-654321");
+    expect(deux.hash).not.toBe(un.hash);
+    // le numéro du producteur suffit
+    await organisation({ licenceNumbers: null });
+    expect((await read()).licence!.numbers).toBe("2-654321");
+    await db.event.update({
+      where: { id: event.id },
+      data: { producerLicence: null },
+    });
+    expect(await read()).toEqual(avant);
+  });
+
   it("service web Apple : jeton propre au billet ; inscription d'un téléphone, passes modifiés depuis sa dernière synchronisation, désinscription", async () => {
     const { ticket } = await billet();
     const autre = await billet();

@@ -41,6 +41,7 @@ import { eventFace } from "./ticketDesign/eventFont";
 import { ticketCopy, type VoidReason } from "./ticketDesign/copy";
 import { ticketDayMonth, ticketTime, ticketWhen } from "./ticketDesign/format";
 import { eyebrow, groupCode, seatLong } from "./ticketDesign/model";
+import type { TicketLicence } from "./wallet/identity";
 import { opaqueChip } from "./wallet/images";
 import { PdfText } from "./ticketDesign/pdfText";
 import {
@@ -110,6 +111,7 @@ export interface TicketsPdfInput {
     photo?: Uint8Array | null;
     poweredBy: boolean;
     contact?: string | null;
+    licence?: TicketLicence;
   };
   event: {
     title: string;
@@ -217,6 +219,19 @@ const FITS: Fit[] = [
     clamp: undefined,
   },
   { qr: 180, head: 36, gapQr: 22, gapInfo: 22, bandBottom: 32, clamp: 2 },
+];
+/** Avec une licence (RG-ORG-09), sa ligne se prend d'abord dans les espaces : le QR code garde sa taille. */
+const FITS_LICENCE: Fit[] = [
+  FITS[0]!,
+  {
+    qr: 252,
+    head: 44,
+    gapQr: 24,
+    gapInfo: 24,
+    bandBottom: 36,
+    clamp: undefined,
+  },
+  ...FITS.slice(1),
 ];
 
 interface Faces {
@@ -574,8 +589,9 @@ function planPage(
       : []),
     [
       c.organizer,
-      `${o.brand.name}${o.brand.contact ? ` · ${o.brand.contact}` : ""}`,
+      `${o.brand.licence?.organizer ?? o.brand.name}${o.brand.contact ? ` · ${o.brand.contact}` : ""}`,
     ],
+    [c.licence, o.brand.licence?.numbers ?? null],
   ];
   for (const [label, value] of info) {
     if (!value) continue;
@@ -594,6 +610,17 @@ function planPage(
     y += 1 + 9 + Math.max(dt.length * LH.label, dd.length * LH.dd) + 9;
   }
   return { ops, bottom: y };
+}
+
+/** La page de la maquette ; resserrée si le contenu ne tient pas. */
+function fitPage(o: TicketsPdfInput, p: TicketsPdfPage, f: Faces) {
+  const [first, ...tighter] = o.brand.licence ? FITS_LICENCE : FITS;
+  let plan = planPage(o, p, f, first!);
+  for (const fit of tighter) {
+    if (plan.bottom <= PAGE_H - FOOT_H) break;
+    plan = planPage(o, p, f, fit);
+  }
+  return plan;
 }
 
 /** Le pied, posé en bas de la page : la commande, la mention d'Evoly (RG-BRD-03). */
@@ -815,12 +842,7 @@ export async function buildTicketsPdf(
     ticketColors(o.brand.color, o.brand.accent),
   );
   for (const p of o.pages) {
-    // la page de la maquette ; resserrée si le contenu ne tient pas
-    let plan = planPage(o, p, f, FITS[0]!);
-    for (const fit of FITS.slice(1)) {
-      if (plan.bottom <= PAGE_H - FOOT_H) break;
-      plan = planPage(o, p, f, fit);
-    }
+    const plan = fitPage(o, p, f);
     painter.newPage();
     const gray = !!p.void;
     const foot = planFoot(o, f, Math.max(plan.bottom, PAGE_H - FOOT_H));
@@ -944,11 +966,7 @@ export async function buildTicketSvg(input: TicketsPdfInput): Promise<string> {
   const out: string[] = [];
   const p = o.pages[0];
   if (p) {
-    let plan = planPage(o, p, f, FITS[0]!);
-    for (const fit of FITS.slice(1)) {
-      if (plan.bottom <= PAGE_H - FOOT_H) break;
-      plan = planPage(o, p, f, fit);
-    }
+    const plan = fitPage(o, p, f);
     const foot = planFoot(o, f, Math.max(plan.bottom, PAGE_H - FOOT_H));
     for (const op of [...plan.ops, ...foot])
       out.push(await svgOp(op, o, colors));

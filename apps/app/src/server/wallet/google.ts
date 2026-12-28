@@ -212,8 +212,11 @@ export function googleWalletClaims(
             ...module(
               "organizer",
               c.organizer,
-              [t.brand.name, t.brand.contact].filter(Boolean).join(" · "),
+              [t.brand.licence?.organizer ?? t.brand.name, t.brand.contact]
+                .filter(Boolean)
+                .join(" · "),
             ),
+            ...module("licence", c.licence, t.brand.licence?.numbers ?? null),
           ],
           // RG-BRD-03 : mention d'Evoly quand la page et le PDF l'affichent (liste vide sinon : retirée à la mise à jour)
           linksModuleData: {

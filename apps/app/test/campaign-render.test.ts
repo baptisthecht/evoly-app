@@ -95,6 +95,42 @@ describe("rendu d'une campagne (section 9.18, RG-MKT-02)", () => {
     );
   });
 
+  it("numéros de licence de spectacle au pied, en HTML comme en texte, avec celui du producteur d'un événement annoncé ; sans numéro, aucune ligne (RG-ORG-09, RG-EVT-17)", () => {
+    const sans = render();
+    expect(sans.html + sans.text).not.toContain("de licence");
+    const gala = {
+      title: "Gala de printemps",
+      startsAt: new Date("2026-11-20T19:00:00Z"),
+      timezone: "Europe/Paris",
+      place: "Salle des fêtes",
+      url: "https://club.evoly.me/gala",
+      coverImageUrl: null,
+      producerLicence: "2-654321",
+    };
+    const events = new Map([["evgala0001", gala]]);
+    const r = render({ organizationLicences: "2-123456, 3-123457", events });
+    // sous l'adresse ; un numéro n'est jamais coupé à la ligne
+    const whole = (n: string) => `<span style="white-space:nowrap">${n}</span>`;
+    expect(r.html).toContain(
+      `Rue Haute 1, Bruxelles.<br>N° de licence ${["2-123456", "3-123457", "2-654321"].map(whole).join(", ")}.`,
+    );
+    expect(r.text).toContain("N° de licence 2-123456, 3-123457, 2-654321.");
+    expect(render({ events }).text).toContain("N° de licence 2-654321");
+    expect(
+      render({ locale: "en", organizationLicences: "2-123456" }).text,
+    ).toContain("Licence no. 2-123456");
+    // un e-mail automatique porte celui du producteur de son événement, sans doublon
+    expect(
+      render({
+        organizationLicences: "2-123456",
+        automation: {
+          type: "LAST_TICKETS",
+          event: { ...gala, producerLicence: "2-123456, 2-654321" },
+        },
+      } as Parameters<typeof render>[0]).text,
+    ).toContain("N° de licence 2-123456, 2-654321");
+  });
+
   it("en-tête : logo de la marque, sinon le nom de l'organisation", () => {
     expect(
       render({

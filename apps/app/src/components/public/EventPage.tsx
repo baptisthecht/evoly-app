@@ -1,4 +1,4 @@
-import { effectiveEnd, venueShort } from "@evoly/core";
+import { effectiveEnd, joinLicences, venueShort } from "@evoly/core";
 import type { Metadata } from "next";
 import { formatDateTime, formatMoney, type Locale } from "@evoly/i18n";
 import { eventOgImageUrl } from "@/server/seo";
@@ -207,7 +207,13 @@ export async function PublicEventPage({
   // réglages de l'Apparence avec les images de l'événement (disposition, photo floutée) : la page et son enveloppe
   const theme = publicTheme(org.brand, e);
   return (
-    <PublicShell org={org} homeHref={homeHref} theme={theme} topBar="desktop">
+    <PublicShell
+      org={org}
+      homeHref={homeHref}
+      theme={theme}
+      topBar="desktop"
+      licence={joinLicences(org.licenceNumbers, e.producerLicence)}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

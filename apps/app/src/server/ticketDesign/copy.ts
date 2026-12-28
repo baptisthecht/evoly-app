@@ -46,6 +46,8 @@ export interface TicketCopy {
   refund: string;
   refundUntil: (date: string) => string;
   organizer: string;
+  /** Numéro de licence de spectacle (RG-ORG-09) : sur le billet, les pass, les pages et les e-mails de campagne. */
+  licence: string;
   ticketing: string;
   poweredBy: string;
   poweredByLong: string;
@@ -89,6 +91,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Remboursement",
     refundUntil: (d) => `Remboursable jusqu’au ${d}.`,
     organizer: "Organisé par",
+    licence: "N° de licence",
     ticketing: "Billetterie",
     poweredBy: "Propulsée par Evoly",
     poweredByLong: "Billetterie propulsée par Evoly",
@@ -135,6 +138,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Refunds",
     refundUntil: (d) => `Refundable until ${d}.`,
     organizer: "Organised by",
+    licence: "Licence no.",
     ticketing: "Ticketing",
     poweredBy: "Powered by Evoly",
     poweredByLong: "Ticketing powered by Evoly",
@@ -181,6 +185,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Reembolso",
     refundUntil: (d) => `Reembolsable hasta el ${d}.`,
     organizer: "Organizado por",
+    licence: "N.º de licencia",
     ticketing: "Venta de entradas",
     poweredBy: "Con Evoly",
     poweredByLong: "Venta de entradas con Evoly",
@@ -228,6 +233,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Erstattung",
     refundUntil: (d) => `Erstattbar bis zum ${d}.`,
     organizer: "Veranstaltet von",
+    licence: "Lizenznummer",
     ticketing: "Ticketing",
     poweredBy: "Bereitgestellt von Evoly",
     poweredByLong: "Ticketing von Evoly",
@@ -275,6 +281,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Rimborso",
     refundUntil: (d) => `Rimborsabile fino al ${d}.`,
     organizer: "Organizzato da",
+    licence: "N. di licenza",
     ticketing: "Biglietteria",
     poweredBy: "Con Evoly",
     poweredByLong: "Biglietteria con Evoly",
@@ -321,6 +328,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Reembolso",
     refundUntil: (d) => `Reembolsável até ${d}.`,
     organizer: "Organizado por",
+    licence: "N.º de licença",
     ticketing: "Bilheteira",
     poweredBy: "Com Evoly",
     poweredByLong: "Bilheteira com Evoly",
@@ -367,6 +375,7 @@ const COPY: Record<Locale, TicketCopy> = {
     refund: "Terugbetaling",
     refundUntil: (d) => `Terugbetaalbaar tot ${d}.`,
     organizer: "Georganiseerd door",
+    licence: "Licentienummer",
     ticketing: "Ticketverkoop",
     poweredBy: "Met Evoly",
     poweredByLong: "Ticketverkoop met Evoly",

@@ -510,6 +510,8 @@
     "datetime": "Data e ora non valide.",
     "number": "Numero non valido.",
     "MOLLIE_PHONE_INVALID": "Numero illeggibile: indicalo con il prefisso del paese, per esempio +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Numero di licenza non valido: copia quello della ricevuta, per esempio 2-123456, e non quello della pratica.",
+    "TOO_MANY_LICENCES": "Sei numeri al massimo.",
     "eventTitle": "Dai un titolo al tuo evento, da 2 a 120 caratteri."
   },
   "orders": {
@@ -1156,6 +1158,8 @@
     "sectionTickets": "I biglietti",
     "optional": "Facoltativo",
     "summaryHint": "Due o tre frasi, mostrate in cima alla pagina di vendita.",
+    "producerLicence": "Numero di licenza del produttore",
+    "producerLicenceHint": "Solo se un altro produttore presenta questo spettacolo. Compare insieme al tuo.",
     "locationType_PHYSICAL": "In presenza",
     "locationType_ONLINE": "Online",
     "locationType_HYBRID": "Entrambi",
@@ -2550,6 +2554,8 @@
     "namePendingHint": "Manca ancora per pubblicare: è il nome che vedranno i tuoi acquirenti.",
     "legalName": "Ragione sociale",
     "legalNameHint": "Compare sui documenti emessi a tuo nome.",
+    "licenceNumbers": "Numero di licenza di spettacolo",
+    "licenceNumbersHint": "Obbligatorio sui tuoi biglietti se hai una licenza. Più numeri: separali con una virgola.",
     "type": "Tipo di organizzazione",
     "type_ASSOCIATION": "Associazione",
     "type_COMPANY": "Impresa",

@@ -35,6 +35,12 @@ export async function EventSettingsSection({
       values={{
         title: e.title,
         summary: e.summary ?? "",
+        // RG-EVT-17 : en France, par l'organisation ou par le lieu, ou déjà rempli
+        producerLicence:
+          e.producerLicence ??
+          ([ctx.organization.country, e.country].includes("FR")
+            ? ""
+            : undefined),
         startsAtLocal: local(e.startsAt),
         startTimePending: e.startTimePending,
         endsAtLocal: local(e.endsAt),

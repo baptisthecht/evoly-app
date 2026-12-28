@@ -235,8 +235,10 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
      vrai organisateur.
   2. **Une page par type d'organisateur** : concert et groupe, sport, humour, bar et club, salle, société de production. Les cinq
      pages actuelles sont associatives ou étudiantes (`docs/SEO.md`, « Pages par type d'événement »).
-  3. **Ce que demandent les salles et les spectacles en France** : numéro de licence et raison sociale de l'organisateur sur le
-     billet, export pour SIBIL (`docs/COMPATIBILITE_RESEAUX.md`).
+  3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont codés (RG-ORG-09,
+     RG-EVT-17), à mettre en ligne. Restent l'export pour SIBIL (`docs/COMPATIBILITE_RESEAUX.md`), le dossier technique que l'organisateur
+     joint à sa déclaration aux impôts (BOFiP, BOI-TVA-DECLA-20-30-20-30, § 270) et la déclaration demandée aux éditeurs de
+     billetterie (§ 340 ; à trancher : un billet PDF compte-t-il comme un billet papier ?).
   4. **Les frais de Mollie estimés** pour un remboursement « moins les frais » (RG-REF-10) suivent la grille belge, 1,8 % + 0,25 € ;
      en France, une carte CB de particulier coûte 1,2 % + 0,25 € (mollie.com/fr/pricing, lu le 28 décembre 2026). Prendre la grille
      du pays du compte (`packages/core/src/bankFees.ts`).

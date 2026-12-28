@@ -212,6 +212,10 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
   it("aperçu de l'organisateur : l'e-mail qui part, au caractère près, objet compris", async () => {
     const s = await setup();
     const hot = await s.mk("gala", 10, [20]);
+    await db.event.update({
+      where: { id: hot.id },
+      data: { producerLicence: "2-654321" },
+    });
     const other = await s.mk("bal", 12);
     const clara = await s.buy(other, "Clara", true);
     const input = {
@@ -243,6 +247,7 @@ describe("e-mails marketing automatiques (US-MKT-02, section 9.18)", () => {
       input,
     );
     expect(preview.html).toBe(await outboxHtml(msg.id));
+    expect(preview.html).toContain("2-654321"); // la licence du producteur, au pied (RG-EVT-17)
     expect(preview.subject).toBe(msg.subject);
   });
 

@@ -323,6 +323,8 @@
     "sectionTickets": "Les billets",
     "optional": "Facultatif",
     "summaryHint": "Deux ou trois phrases, affichées en haut de la page de vente.",
+    "producerLicence": "Numéro de licence du producteur",
+    "producerLicenceHint": "Seulement si un autre producteur présente ce spectacle. Il s’affiche avec le vôtre.",
     "locationType_PHYSICAL": "Sur place",
     "locationType_ONLINE": "En ligne",
     "locationType_HYBRID": "Les deux",
@@ -1379,6 +1381,8 @@
     "datetime": "Date et heure invalides.",
     "number": "Nombre invalide.",
     "MOLLIE_PHONE_INVALID": "Numéro illisible : indiquez-le avec l’indicatif du pays, par exemple +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Numéro de licence invalide : recopiez celui du récépissé, par exemple 2-123456, et non celui du dossier.",
+    "TOO_MANY_LICENCES": "Six numéros au plus.",
     "eventTitle": "Donnez un titre à votre événement, de 2 à 120 caractères."
   },
   "dashboard": {
@@ -2490,6 +2494,8 @@
     "namePendingHint": "Ce nom manque encore pour publier : c’est celui que verront vos acheteurs.",
     "legalName": "Raison sociale",
     "legalNameHint": "Figure sur les documents émis à votre nom.",
+    "licenceNumbers": "Numéro de licence de spectacle",
+    "licenceNumbersHint": "Obligatoire sur vos billets si vous avez une licence. Plusieurs numéros : séparez-les par une virgule.",
     "type": "Type d’organisation",
     "type_ASSOCIATION": "Association",
     "type_COMPANY": "Entreprise",

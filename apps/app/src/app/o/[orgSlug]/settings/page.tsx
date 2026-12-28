@@ -77,6 +77,7 @@ export default async function SettingsPage({
         values={{
           name: org.name,
           legalName: org.legalName ?? "",
+          licenceNumbers: org.licenceNumbers ?? "",
           type: org.type,
           description: org.description ?? "",
           contactEmail: org.contactEmail ?? "",

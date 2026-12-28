@@ -120,6 +120,7 @@ export function passJson(
         : x,
     );
   const state = t.void ? voidLabel(t.void, t.locale) : null;
+  const organizer = t.brand.licence?.organizer ?? t.brand.name;
   const barcode = {
     format: "PKBarcodeFormatQR",
     message: t.code,
@@ -194,14 +195,15 @@ export function passJson(
           label: c.organizer,
           // sur une ligne, comme le PDF : Apple ne lit que le lien dans attributedValue
           value: t.brand.contact
-            ? `${t.brand.name} · ${t.brand.contact}`
-            : t.brand.name,
+            ? `${organizer} · ${t.brand.contact}`
+            : organizer,
           ...(t.brand.contact
             ? {
-                attributedValue: `${escapeHtml(t.brand.name)} · <a href="mailto:${escapeHtml(t.brand.contact)}">${escapeHtml(t.brand.contact)}</a>`,
+                attributedValue: `${escapeHtml(organizer)} · <a href="mailto:${escapeHtml(t.brand.contact)}">${escapeHtml(t.brand.contact)}</a>`,
               }
             : {}),
         },
+        ...f("licence", c.licence, t.brand.licence?.numbers ?? null),
         // RG-BRD-03 : mention d'Evoly quand la page et le PDF l'affichent
         ...(t.brand.poweredBy
           ? [

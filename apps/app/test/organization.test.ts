@@ -150,6 +150,39 @@ describe("paramètres et suppression de l'organisation (section 9.3)", () => {
     ).rejects.toThrow("COUNTRY_NOT_SUPPORTED");
   });
 
+  it("numéro de licence de spectacle : nettoyé ; gardé quand le champ n'est pas montré, effacé quand il est vidé ; un numéro de dossier refusé, sans rien enregistrer (RG-ORG-09)", async () => {
+    const s = await setup();
+    const ctx = await s.ctxOf(s.owner.id);
+    const save = async (
+      licenceNumbers?: string | null,
+      name = `Asso ${s.id}`,
+    ) =>
+      (
+        await updateOrganizationSettings(ctx, {
+          ...base(s.id),
+          name,
+          licenceNumbers,
+        })
+      ).licenceNumbers;
+    expect(await save(" Licences n° 2 - 123456 et 3-123457 ")).toBe(
+      "2-123456, 3-123457",
+    );
+    expect(await save(undefined)).toBe("2-123456, 3-123457");
+    await expect(save("0001234567", "Autre nom")).rejects.toThrow(
+      "LICENCE_NUMBER_INVALID",
+    );
+    await expect(
+      save(Array.from({ length: 7 }, (_, i) => `2-12345${i}`).join(" ")),
+    ).rejects.toThrow("TOO_MANY_LICENCES");
+    expect(
+      await db.organization.findUniqueOrThrow({ where: { id: s.org.id } }),
+    ).toMatchObject({
+      name: `Asso ${s.id}`,
+      licenceNumbers: "2-123456, 3-123457",
+    });
+    expect(await save("")).toBeNull();
+  });
+
   it("suppression bloquée par des participants à venir ou un abonnement payé par Mollie qui se renouvelle", async () => {
     expect(
       await deletionBlockers((await setup({ withTickets: true })).org.id),

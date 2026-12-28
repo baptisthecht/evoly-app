@@ -2,7 +2,7 @@
 
 import { LOCALE_NAMES, LOCALES } from "@evoly/i18n";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { TIMEZONES, useZoneLabel } from "@/components/events/EventFields";
 import {
   FormError,
@@ -19,6 +19,7 @@ import { deleteOrganizationAction, saveSettingsAction } from "./actions";
 export interface SettingsValues {
   name: string;
   legalName: string;
+  licenceNumbers: string;
   type: string;
   description: string;
   contactEmail: string;
@@ -85,6 +86,12 @@ export function OrganizationSettingsForm({
   useEffect(() => {
     if (state?.ok) setDirty(false);
   }, [state]);
+  // les numéros sont rangés à l'enregistrement : le champ montre alors ceux qui seront sur les billets (RG-ORG-09)
+  const licence = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (state?.ok && licence.current)
+      licence.current.value = values.licenceNumbers;
+  }, [state, values.licenceNumbers]);
   // la devise fixée se lit comme la maquette : « Euro (EUR) »
   const currencyName = (() => {
     try {
@@ -143,6 +150,23 @@ export function OrganizationSettingsForm({
               maxLength={160}
             />
           </Field>
+          {/* RG-ORG-09 : la licence de spectacle n'existe qu'en France */}
+          {values.country === "FR" || values.licenceNumbers ? (
+            <Field
+              label={t("licenceNumbers")}
+              htmlFor="org-licence"
+              hint={t("licenceNumbersHint")}
+              error={error("licenceNumbers")}
+            >
+              <Input
+                ref={licence}
+                id="org-licence"
+                name="licenceNumbers"
+                defaultValue={values.licenceNumbers}
+                maxLength={300}
+              />
+            </Field>
+          ) : null}
           {/* maquette : le type en boutons radio, les uns sous les autres */}
           <fieldset className="grid gap-3" disabled={readOnly}>
             <legend className={`${LABEL} mb-3`}>{t("type")}</legend>

@@ -3,6 +3,20 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 28 décembre 2026 : numéro de licence de spectacle
+
+En France, la billetterie et la publicité d'un spectacle vivant portent le numéro de licence de qui le produit ou le diffuse. Le
+porteur a répondu « Oui aux trois » à la page qui montrait le billet, les deux champs et le bas de page (RG-ORG-09, RG-EVT-17).
+
+- **Sur le billet et les pass** : une ligne « N° de licence » sous « Organisé par ». Sans numéro, le billet ne change pas d'un pixel.
+  Avec un numéro, sa ligne se prend d'abord dans les espaces de la page, un cran que la maquette `UIUX/billets-wallet.html` n'a pas :
+  le QR code garde sa taille.
+- **En bas des pages publiques et des e-mails de campagne** : une ligne sous le nom de l'organisateur ou son adresse. Rien dans le
+  module intégrable, qui ouvre la page de vente, ni dans les e-mails de commande, qui portent le billet.
+- **Un producteur invité** : son numéro s'écrit dans l'événement et s'ajoute à ceux de l'organisation ; il ne les remplace pas.
+- **La raison sociale entre parenthèses** après le nom, sur le billet et les pass, seulement avec un numéro de licence.
+- **Jamais exigé, ni montré ailleurs qu'en France** : le champ est à sa place dans les réglages, sans rappel ni étape de plus.
+
 ## 28 décembre 2026 : chaque acheteur peut vendre ses propres billets
 
 Demande du porteur, sur la proposition du 27 décembre : « Chaque acheteur de billets peut vendre les siens. Code ce qui

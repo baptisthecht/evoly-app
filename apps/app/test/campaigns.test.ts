@@ -217,12 +217,19 @@ describe("campagnes (US-MKT-03, RG-MKT-01 à 07)", () => {
     const s = await setup();
     await db.organization.update({
       where: { id: s.org.id },
-      data: { marketingDailyCap: 2 },
+      data: { marketingDailyCap: 2, licenceNumbers: "2-123456" },
+    });
+    await db.event.update({
+      where: { id: s.e2.id },
+      data: { producerLicence: "2-654321" },
     });
     const c = await saveCampaign(s.ctx, {
       name: "Printemps",
       subject: "{{prenom}}, le printemps arrive",
-      content: blocksToEmailDoc(BLOCKS),
+      content: blocksToEmailDoc([
+        ...BLOCKS,
+        { type: "event", eventId: s.e2.id },
+      ]),
       segment: { kind: "ALL_CONSENTING" },
     });
     await scheduleCampaign(s.ctx, c.id, null);
@@ -252,9 +259,12 @@ describe("campagnes (US-MKT-03, RG-MKT-01 à 07)", () => {
     )!;
     const out = JSON.parse(await readFile(`${dir}/${file}`, "utf8")) as {
       html: string;
+      text: string;
       headers?: Record<string, string>;
     };
     expect(out.html).toContain("Rue Haute 1, 1000 Bruxelles");
+    // RG-ORG-09, RG-EVT-17 : la licence de l'organisation, et celle du producteur de l'événement annoncé
+    expect(out.text).toContain("N° de licence 2-123456, 2-654321.");
     expect(out.html).toContain("Se désinscrire");
     expect(out.headers?.["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",

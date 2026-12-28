@@ -41,5 +41,6 @@ export async function pdfBrand(
       : null,
     poweredBy: b?.poweredBy ?? true,
     contact: b?.contact ?? null,
+    licence: b?.licence,
   };
 }

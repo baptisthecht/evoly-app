@@ -5,7 +5,13 @@ import { LOCALES } from "@evoly/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { formToObject, runOrgAction, type ActionState } from "@/server/guard";
+import {
+  formToObject,
+  LICENCE_ERRORS,
+  onField,
+  runOrgAction,
+  type ActionState,
+} from "@/server/guard";
 import { disconnectMollie } from "@/server/mollieConnect";
 import { saveFeatured } from "@/server/orgPage";
 import {
@@ -23,6 +29,7 @@ const optional = (max: number) =>
 const settingsSchema = z.object({
   name: z.string().trim().min(2, { message: "validation.textLength" }).max(80),
   legalName: optional(160),
+  licenceNumbers: optional(300).optional(), // montré en France seulement : absent, il garde sa valeur
   type: z.enum(["INDIVIDUAL", "ASSOCIATION", "COMPANY", "PUBLIC_BODY"]),
   description: optional(500),
   contactEmail: z.preprocess(
@@ -62,7 +69,7 @@ export async function saveSettingsAction(
     },
   );
   if (r?.ok) revalidatePath(`/o/${orgSlug}`, "layout");
-  return r;
+  return onField(r, "licenceNumbers", LICENCE_ERRORS);
 }
 
 /** RG-ORG-06 : suppression par le propriétaire, confirmée deux fois (case cochée, nom saisi). */

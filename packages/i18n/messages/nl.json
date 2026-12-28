@@ -510,6 +510,8 @@
     "datetime": "Ongeldige datum of tijd.",
     "number": "Ongeldig getal.",
     "MOLLIE_PHONE_INVALID": "Onleesbaar nummer: vul het in met de landcode, bijvoorbeeld +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Ongeldig licentienummer: neem het nummer van het ontvangstbewijs over, bijvoorbeeld 2-123456, niet dat van het dossier.",
+    "TOO_MANY_LICENCES": "Maximaal zes nummers.",
     "eventTitle": "Geef je evenement een titel van 2 tot 120 tekens."
   },
   "orders": {
@@ -1156,6 +1158,8 @@
     "sectionTickets": "De tickets",
     "optional": "Optioneel",
     "summaryHint": "Twee of drie zinnen, bovenaan de verkooppagina getoond.",
+    "producerLicence": "Licentienummer van de producent",
+    "producerLicenceHint": "Alleen als een andere producent deze voorstelling brengt. Het staat naast dat van jou.",
     "locationType_PHYSICAL": "Ter plaatse",
     "locationType_ONLINE": "Online",
     "locationType_HYBRID": "Allebei",
@@ -2550,6 +2554,8 @@
     "namePendingHint": "Nog nodig om te publiceren: dit is de naam die je kopers zien.",
     "legalName": "Bedrijfsnaam",
     "legalNameHint": "Staat op de documenten die op jouw naam worden opgesteld.",
+    "licenceNumbers": "Licentienummer voor voorstellingen",
+    "licenceNumbersHint": "Verplicht op je tickets als je een licentie hebt. Meerdere nummers: scheid ze met een komma.",
     "type": "Soort organisatie",
     "type_ASSOCIATION": "Vereniging",
     "type_COMPANY": "Bedrijf",

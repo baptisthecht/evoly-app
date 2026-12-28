@@ -214,10 +214,30 @@ describe("réglages d'un événement", () => {
   });
 });
 
+describe("licence d'un producteur invité (RG-EVT-17)", () => {
+  it("nettoyée ; gardée quand le champ n'est pas montré, effacée quand il est vidé ; un numéro de dossier refusé", async () => {
+    const { ctx, event } = await setup();
+    const save = async (producerLicence?: string | null) =>
+      (
+        await updateEventSettings(ctx, event.id, {
+          ...settings,
+          producerLicence,
+        })
+      ).producerLicence;
+    expect(await save("n° 2 \u2013 654321")).toBe("2-654321");
+    expect(await save(undefined)).toBe("2-654321");
+    await expect(save("0001234567")).rejects.toEqual(
+      refused("LICENCE_NUMBER_INVALID"),
+    );
+    expect(await save(null)).toBeNull();
+  });
+});
+
 describe("réglages en parties : chacune n'enregistre que la sienne (RG-EVT-01)", () => {
   const first: EventSettingsInput = {
     ...settings,
     summary: "Une soirée",
+    producerLicence: "2-654321",
     addressLine1: "Grand-Place 1",
     postalCode: "7700",
     capacity: 200,
@@ -238,6 +258,7 @@ describe("réglages en parties : chacune n'enregistre que la sienne (RG-EVT-01)"
   const other: EventSettingsInput = {
     title: "Bal du printemps",
     summary: "Un bal",
+    producerLicence: "2-765432",
     startsAtLocal: "2027-05-01T21:00",
     endsAtLocal: "2027-05-02T03:00",
     timezone: "Europe/Lisbon",
@@ -269,6 +290,7 @@ describe("réglages en parties : chacune n'enregistre que la sienne (RG-EVT-01)"
     general: [
       "capacity",
       "endsAt",
+      "producerLicence",
       "refundDeadlineAt",
       "salesEndAt",
       "salesStartAt",

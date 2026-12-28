@@ -64,6 +64,13 @@ const ticket = (over: Partial<WalletTicket> = {}): WalletTicket => ({
   void: null,
   ...over,
 });
+const licensed: WalletTicket["brand"] = {
+  ...ticket().brand,
+  licence: {
+    numbers: "2-123456, 2-654321",
+    organizer: "Club (SAS Club & Co)",
+  },
+};
 const dayAfter = (d: Date) =>
   new Date(d.getTime() + 24 * 3_600_000).toISOString();
 const keys = (fields: Array<{ key: string }>) => fields.map((f) => f.key);
@@ -213,6 +220,22 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
       value: "Club · contact@club.example",
       attributedValue:
         'Club · <a href="mailto:contact@club.example">contact@club.example</a>',
+    });
+  });
+
+  it("RG-ORG-09 : le numéro de licence au dos, après l'organisateur et sa raison sociale", () => {
+    const back = passJson(ticket({ brand: licensed }), creds).eventTicket
+      .backFields;
+    expect(keys(back).slice(-3)).toEqual(["organizer", "licence", "evoly"]);
+    expect(field(back, "organizer")).toMatchObject({
+      value: "Club (SAS Club & Co) · contact@club.example",
+      attributedValue:
+        'Club (SAS Club &amp; Co) · <a href="mailto:contact@club.example">contact@club.example</a>',
+    });
+    expect(field(back, "licence")).toEqual({
+      key: "licence",
+      label: "N° de licence",
+      value: "2-123456, 2-654321",
     });
   });
 
@@ -482,6 +505,23 @@ describe("carte Google Wallet (US-POST-03)", () => {
         header: "Organisé par",
         body: "Club · contact@club.example",
       },
+    ]);
+  });
+
+  it("RG-ORG-09 : le numéro de licence dans les détails, après l'organisateur et sa raison sociale", () => {
+    const { textModulesData } = googleWalletClaims(
+      ticket({ brand: licensed }),
+      g,
+      "https://club.evoly.me",
+      now,
+    ).payload.eventTicketObjects[0]!;
+    expect(textModulesData.slice(-2)).toEqual([
+      {
+        id: "organizer",
+        header: "Organisé par",
+        body: "Club (SAS Club & Co) · contact@club.example",
+      },
+      { id: "licence", header: "N° de licence", body: "2-123456, 2-654321" },
     ]);
   });
 

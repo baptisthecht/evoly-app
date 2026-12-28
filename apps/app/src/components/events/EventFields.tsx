@@ -64,6 +64,8 @@ export interface EventFieldValues {
   atVenue?: boolean;
   title: string;
   summary: string;
+  /** Réglages d'un événement en France (RG-EVT-17) ; absent, le champ n'est pas montré. */
+  producerLicence?: string;
   startsAtLocal: string;
   /** Heure de début laissée à plus tard à la création rapide (RG-ONB-06). */
   startTimePending?: boolean;
@@ -205,6 +207,21 @@ export function EventFields({
             className={TEXTAREA_CLASS}
           />
         </Field>
+        {values.producerLicence === undefined ? null : (
+          <Field
+            label={t("producerLicence")}
+            htmlFor="producerLicence"
+            hint={t("producerLicenceHint")}
+            error={error("producerLicence")}
+          >
+            <Input
+              id="producerLicence"
+              name="producerLicence"
+              defaultValue={values.producerLicence}
+              maxLength={300}
+            />
+          </Field>
+        )}
       </SettingsRow>
 
       <SettingsRow

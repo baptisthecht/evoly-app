@@ -323,6 +323,8 @@
     "sectionTickets": "Tickets",
     "optional": "Optional",
     "summaryHint": "Two or three sentences, shown at the top of the ticket page.",
+    "producerLicence": "Producer’s licence number",
+    "producerLicenceHint": "Only if another producer presents this show. It appears alongside yours.",
     "locationType_PHYSICAL": "In person",
     "locationType_ONLINE": "Online",
     "locationType_HYBRID": "Both",
@@ -1379,6 +1381,8 @@
     "datetime": "Invalid date and time.",
     "number": "Invalid number.",
     "MOLLIE_PHONE_INVALID": "Unreadable number: enter it with the country code, for example +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Invalid licence number: copy the one on your registration receipt, for example 2-123456, not the application number.",
+    "TOO_MANY_LICENCES": "Six numbers at most.",
     "eventTitle": "Give your event a title, between 2 and 120 characters."
   },
   "dashboard": {
@@ -2490,6 +2494,8 @@
     "namePendingHint": "Still needed before you can publish: it’s the name your buyers will see.",
     "legalName": "Legal name",
     "legalNameHint": "Shown on documents issued in your name.",
+    "licenceNumbers": "Live performance licence number",
+    "licenceNumbersHint": "Required on your tickets if you hold a licence. Several numbers: separate them with a comma.",
     "type": "Organisation type",
     "type_ASSOCIATION": "Non-profit",
     "type_COMPANY": "Company",

@@ -510,6 +510,8 @@
     "datetime": "Data e hora inválidas.",
     "number": "Número inválido.",
     "MOLLIE_PHONE_INVALID": "Número ilegível: indique-o com o indicativo do país, por exemplo +32 470 12 34 56.",
+    "LICENCE_NUMBER_INVALID": "Número de licença inválido: copie o do comprovativo, por exemplo 2-123456, e não o do processo.",
+    "TOO_MANY_LICENCES": "Seis números no máximo.",
     "eventTitle": "Dê um título ao seu evento, entre 2 e 120 caracteres."
   },
   "orders": {
@@ -1156,6 +1158,8 @@
     "sectionTickets": "Os bilhetes",
     "optional": "Opcional",
     "summaryHint": "Duas ou três frases, mostradas no topo da página de venda.",
+    "producerLicence": "Número de licença do produtor",
+    "producerLicenceHint": "Só se outro produtor apresentar este espetáculo. Aparece junto com o seu.",
     "locationType_PHYSICAL": "Presencial",
     "locationType_ONLINE": "Online",
     "locationType_HYBRID": "Ambos",
@@ -2550,6 +2554,8 @@
     "namePendingHint": "Ainda falta para publicar: é o nome que os seus compradores vão ver.",
     "legalName": "Denominação social",
     "legalNameHint": "Consta dos documentos emitidos em seu nome.",
+    "licenceNumbers": "Número de licença de espetáculos",
+    "licenceNumbersHint": "Obrigatório nos seus bilhetes se tiver uma licença. Vários números: separe-os com uma vírgula.",
     "type": "Tipo de organização",
     "type_ASSOCIATION": "Associação",
     "type_COMPANY": "Empresa",

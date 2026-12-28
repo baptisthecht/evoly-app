@@ -8,6 +8,7 @@ import {
   isValidTimeZone,
   netOfSums,
   normalizeAccessCode,
+  parseLicences,
   parseMajorToMinor,
   publicationBlockers,
   salesPace,
@@ -53,6 +54,8 @@ export interface EventEssentials {
 }
 
 export interface EventSettingsInput extends EventEssentials {
+  /** RG-EVT-17 : licence d'un producteur invité, telle que saisie (absent : inchangée). */
+  producerLicence?: string | null;
   capacity?: number | null;
   maxTicketsPerOrder: number;
   maxTicketsPerBuyer?: number | null;
@@ -81,6 +84,7 @@ const SECTION_FIELDS = {
   general: [
     "title",
     "summary",
+    "producerLicence",
     "startsAtLocal",
     "startTimePending",
     "endsAtLocal",
@@ -367,6 +371,7 @@ function storedSettings(
   return {
     title: e.title,
     summary: e.summary,
+    producerLicence: e.producerLicence,
     startsAtLocal: utcToZonedLocal(e.startsAt, e.timezone),
     endsAtLocal: local(e.endsAt),
     timezone: e.timezone,
@@ -492,6 +497,9 @@ export async function updateEventSettings(
     data: {
       title: input.title.trim(),
       summary: input.summary?.trim() || null,
+      ...(input.producerLicence !== undefined
+        ? { producerLicence: parseLicences(input.producerLicence) }
+        : {}),
       timezone: input.timezone,
       startsAt,
       endsAt,
@@ -688,6 +696,7 @@ export async function duplicateEvent(ctx: OrgContext, eventId: string) {
           publicCode: eventPublicCode(),
           title,
           summary: source.summary,
+          producerLicence: source.producerLicence, // RG-EVT-17
           description: source.description ?? undefined,
           coverImageUrl: source.coverImageUrl,
           visibility:

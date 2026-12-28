@@ -11,6 +11,7 @@ import {
 import { EMAIL_MESSAGES, formatEventWhen, type Locale } from "@evoly/i18n";
 import { createTranslator } from "next-intl";
 import { buyerSiteLink, type BuyerPlace } from "@/lib/siteLinks";
+import { ticketCopy } from "../ticketDesign/copy";
 import { esc, type MailBlock, type MailLine } from "./render";
 import { sanitizeEmailHtml } from "./sanitize";
 
@@ -147,6 +148,8 @@ export interface FooterOptions {
   contact?: string | null;
   /** L'adresse postale de l'organisateur. */
   address?: string | null;
+  /** Les licences de spectacle d'une campagne (RG-ORG-09, RG-EVT-17). */
+  licence?: string | null;
   event?: string;
   /** Le lien de désinscription (rappels, campagnes, liste d'attente, alerte, lettre). */
   unsubscribeUrl?: string;
@@ -189,6 +192,17 @@ export function footer(
         return [
           off("marketing", o.unsubscribeUrl),
           x.h(k(o.address ? "orgAddress" : "orgName"), v),
+          // un numéro n'est jamais coupé à la ligne : l'ancienne forme a trois tirets
+          ...(o.licence
+            ? [
+                `${ticketCopy(x.locale).licence} ${o.licence
+                  .split(", ")
+                  .map(
+                    (n) => `<span style="white-space:nowrap">${esc(n)}</span>`,
+                  )
+                  .join(", ")}.`,
+              ]
+            : []),
         ];
       case "waitlist":
         return [by(false), off("waitlist", o.unsubscribeUrl)];

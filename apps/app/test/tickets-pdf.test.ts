@@ -28,6 +28,8 @@ import { ticketWhen } from "@/server/ticketDesign/format";
 import { voidReasonOf } from "@/server/ticketDesign/model";
 import {
   buildTicketsPdf,
+  buildTicketSvg,
+  qrPath,
   type TicketsPdfInput,
   type TicketsPdfPage,
 } from "@/server/ticketsPdf";
@@ -489,6 +491,75 @@ describe("billet PDF : maquette du 22 décembre 2026 (section 9.12)", () => {
     const row = wordsOf(long.file).filter((w) => w.y1 < 100);
     expect(row.at(-1)!.w).toMatch(/…$/);
     expect(row.at(-1)!.x1).toBeGreaterThan(794 - 56 - 40);
+  });
+
+  describe("numéro de licence de spectacle (RG-ORG-09, RG-EVT-17)", () => {
+    const avec = (numbers: string): Partial<TicketsPdfInput> => ({
+      brand: {
+        ...input().brand,
+        licence: {
+          numbers,
+          organizer: "Les Soirées du Tilleul (SAS Tilleul Production)",
+        },
+      },
+    });
+    /** Côté du QR code dessiné, marge blanche comprise, en pixels de la maquette. */
+    const qrSize = async (i: TicketsPdfInput) => {
+      const scale = (await buildTicketSvg(i)).match(
+        /translate\([\d.]+ [\d.]+\) scale\(([\d.]+)\)" d="M0 0h7/,
+      )![1]!;
+      return Math.round(+scale * (qrPath(page().code).n + 8));
+    };
+
+    it("sous l'organisateur et sa raison sociale, dans les 7 langues ; sans numéro, rien n'est écrit", async () => {
+      for (const locale of LOCALES) {
+        const c = ticketCopy(locale);
+        const { file } = await pdf(
+          input({ locale, ...avec("2-123456, 2-654321") }),
+        );
+        const text = textOf(file);
+        expect(text).toContain(
+          "Les Soirées du Tilleul (SAS Tilleul Production) · contact@cercle-droit.example",
+        );
+        // le libellé tient sur une ligne : le premier numéro est à sa hauteur
+        const words = wordsOf(file);
+        const number = words.find((w) => w.w === "2-123456,")!;
+        const label = words.filter(
+          (w) => w.x0 < 56 + 132 && Math.abs(w.y0 - number.y0) < 3,
+        );
+        expect(label.map((w) => w.w).join(" ")).toBe(flat(c.licence));
+        expect(text).toContain("2-123456, 2-654321");
+        expect(textOf((await pdf(input({ locale }))).file)).not.toContain(
+          flat(c.licence),
+        );
+      }
+    });
+
+    it("la ligne se prend dans les espaces : le QR code garde sa taille, même avec une place numérotée", async () => {
+      const assis = [page({ seat: { row: "C", label: "12" } })];
+      expect(await qrSize(input())).toBe(252);
+      expect(await qrSize(input(avec("2-123456")))).toBe(252);
+      expect(await qrSize(input(avec("2-123456"), assis))).toBe(252);
+    });
+
+    it("douze numéros à l'ancienne forme, le plus possible : tous écrits, au-dessus du pied", async () => {
+      const numbers = Array.from(
+        { length: 12 },
+        (_, i) => `PLATESV-R-2023-0123${10 + i}`,
+      );
+      const { file } = await pdf(
+        input(avec(numbers.join(", ")), [
+          page({ seat: { row: "C", label: "12" } }),
+        ]),
+      );
+      const words = wordsOf(file);
+      const foot = words.find((w) => w.w === "Commande")!;
+      for (const n of numbers) {
+        const w = words.find((x) => x.w.replace(",", "") === n)!;
+        expect(w.y1).toBeLessThan(foot.y0);
+        expect(w.x1).toBeLessThanOrEqual(794 - 56 + 5);
+      }
+    });
   });
 
   it("contenu très long : tout tient sur la page, sans déborder ni toucher le pied ; un billet par page", async () => {

@@ -204,9 +204,14 @@ describe("vie d'un événement (RG-EVT-01, RG-EVT-07, RG-EVT-08)", () => {
       },
     });
     expect(await finalizeOrder(r.orderId)).toBe("PAID");
+    await db.event.update({
+      where: { id: e.id },
+      data: { producerLicence: "2-654321" },
+    });
     const copy = await duplicateEvent(s.ctx, e.id);
     const c = await getEventWithTickets(s.ctx, copy.id);
     expect(c.status).toBe("DRAFT");
+    expect(c.producerLicence).toBe("2-654321"); // RG-EVT-17
     expect(c.ticketTypes).toEqual([
       expect.objectContaining({
         name: "Entrée",

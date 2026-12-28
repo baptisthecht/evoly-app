@@ -11,7 +11,7 @@ vi.mock("next/headers", () => ({
 }));
 
 const { db } = await import("@/lib/db");
-const { formToObject, runOrgAction, zodFields } =
+const { formToObject, onField, runOrgAction, zodFields } =
   await import("@/server/guard");
 
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -187,6 +187,27 @@ describe("garde des actions d'organisation (RG-ARC-03)", () => {
         async (d, ctx) => `${d.name} · ${ctx.organization.slug}`,
       ),
     ).toEqual({ ok: true, data: `Gala · ${s.org.slug}` });
+  });
+
+  it("un refus métier qui ne concerne qu'un champ s'affiche dessous ; tout le reste est inchangé", () => {
+    const codes = ["LICENCE_NUMBER_INVALID"];
+    expect(
+      onField(
+        { ok: false, error: "LICENCE_NUMBER_INVALID" },
+        "licenceNumbers",
+        codes,
+      ),
+    ).toEqual({
+      ok: false,
+      error: "INVALID_INPUT",
+      fields: { licenceNumbers: "validation.LICENCE_NUMBER_INVALID" },
+    });
+    for (const r of [
+      null,
+      { ok: true as const, data: 1 },
+      { ok: false as const, error: "FORBIDDEN" },
+    ])
+      expect(onField(r, "licenceNumbers", codes)).toBe(r);
   });
 
   it("formulaires : seuls les champs texte sont gardés ; un message par champ, le premier", () => {

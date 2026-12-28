@@ -367,6 +367,7 @@ model Organization {
   slug               String             @unique // identifiant d'URL interne (dashboard)
   name               String
   legalName          String?
+  licenceNumbers     String? // licence de spectacle (France), numéros joints par « , » : billets, pages et e-mails (RG-ORG-09)
   type               OrganizationType   @default(ASSOCIATION)
   status             OrganizationStatus @default(ACTIVE)
   description        String?
@@ -714,6 +715,7 @@ model Event {
   publicCode                String          @unique // court et global : evoly.me/e/7KQ2XM
   title                     String
   summary                   String?
+  producerLicence           String? // licence d'un producteur invité, écrite avec celle de l'organisation (RG-EVT-17)
   description               Json? // contenu riche (blocs)
   coverImageUrl             String?
   status                    EventStatus     @default(DRAFT)

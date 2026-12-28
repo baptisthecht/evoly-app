@@ -48,6 +48,24 @@ export function zodFields(error: z.ZodError): Record<string, string> {
   return fields;
 }
 
+/** Un refus métier qui ne concerne qu'un champ s'affiche dessous (« validation.CODE »), pas en haut du formulaire. */
+export function onField<T>(
+  state: ActionState<T>,
+  field: string,
+  codes: readonly string[],
+): ActionState<T> {
+  return state && !state.ok && codes.includes(state.error)
+    ? {
+        ok: false,
+        error: "INVALID_INPUT",
+        fields: { [field]: `validation.${state.error}` },
+      }
+    : state;
+}
+
+/** RG-ORG-09 : les refus de `parseLicences`. */
+export const LICENCE_ERRORS = ["LICENCE_NUMBER_INVALID", "TOO_MANY_LICENCES"];
+
 /**
  * Enveloppe unique des actions d'organisation (RG-ARC-03) :
  * validation, authentification, appartenance, permission, offre, lecture seule, puis traitement.

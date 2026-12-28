@@ -5,6 +5,7 @@ import {
   CoreError,
   effectiveEnd,
   isValidTimeZone,
+  parseLicences,
   renewsWithMollie,
 } from "@evoly/core";
 import { db } from "@/lib/db";
@@ -17,6 +18,8 @@ import { addressFromConfirmedName } from "./start/organisation";
 export interface OrganizationSettingsInput {
   name: string;
   legalName?: string | null;
+  /** RG-ORG-09 : numéros de licence de spectacle, tels que saisis (absent : inchangés). */
+  licenceNumbers?: string | null;
   type: "INDIVIDUAL" | "ASSOCIATION" | "COMPANY" | "PUBLIC_BODY";
   description?: string | null;
   contactEmail?: string | null;
@@ -98,6 +101,9 @@ export async function updateOrganizationSettings(
       name: input.name.trim(),
       namePending: false, // RG-ONB-06 : le nom enregistré ici est confirmé
       legalName: input.legalName?.trim() || null,
+      ...(input.licenceNumbers !== undefined
+        ? { licenceNumbers: parseLicences(input.licenceNumbers) }
+        : {}),
       type: input.type,
       description: input.description?.trim() || null,
       contactEmail: input.contactEmail?.trim().toLowerCase() || null,
@@ -259,6 +265,7 @@ export async function eraseOrganization(id: string, now = new Date()) {
         slug: `supprimee-${id}`,
         subdomain: null,
         legalName: null,
+        licenceNumbers: null,
         description: null,
         contactEmail: null,
         phone: null,

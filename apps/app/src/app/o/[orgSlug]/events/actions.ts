@@ -4,7 +4,13 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { formToObject, runOrgAction, type ActionState } from "@/server/guard";
+import {
+  formToObject,
+  LICENCE_ERRORS,
+  onField,
+  runOrgAction,
+  type ActionState,
+} from "@/server/guard";
 import {
   createEvent,
   deleteDraft,
@@ -173,6 +179,7 @@ const createSchema = z.object({
 
 const settingsSchema = z.object({
   ...essentials,
+  producerLicence: optionalText(300).optional(), // montré en France seulement : absent, il garde sa valeur
   capacity: optionalInt(1, 1_000_000),
   maxTicketsPerOrder: int(1, 50),
   maxTicketsPerBuyer: z
@@ -300,7 +307,7 @@ export async function saveEventSettingsAction(
     },
   );
   if (result?.ok) revalidatePath(eventPath(orgSlug, eventId), "layout");
-  return result;
+  return onField(result, "producerLicence", LICENCE_ERRORS);
 }
 
 type EventCommand = "publish" | "pause" | "resume" | "duplicate" | "delete";

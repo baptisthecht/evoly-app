@@ -1,4 +1,4 @@
-import { venueShort, displayTitle } from "@evoly/core";
+import { displayTitle, joinLicences, venueShort } from "@evoly/core";
 import { formatDate, formatMoney, formatTime, type Locale } from "@evoly/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,7 +50,11 @@ export default async function ResaleListingPage({
           trimZeroCents: true,
         });
   return (
-    <PublicShell org={org} homeHref="/">
+    <PublicShell
+      org={org}
+      homeHref="/"
+      licence={joinLicences(org.licenceNumbers, e.producerLicence)}
+    >
       <div className="mx-auto grid max-w-xl gap-6 px-5 pt-4 pb-16 sm:px-8">
         <p className="text-sm font-medium text-ink-muted">{t("pageTitle")}</p>
         <section className="grid gap-1 rounded-[calc(var(--r-xl)*4/3)] bg-surface-sunken p-6 [corner-shape:var(--corner)]">

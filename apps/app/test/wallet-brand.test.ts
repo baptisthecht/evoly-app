@@ -800,6 +800,33 @@ describe("billets et pass qui suivent la personnalisation (RG-BRD-05)", () => {
     ).toBeLessThanOrEqual(8);
   });
 
+  it("RG-ORG-09, RG-EVT-17 : billet PDF d'une vraie commande : les numéros de licence de l'organisation et du producteur invité, avec la raison sociale", async () => {
+    const org = await organisateur({});
+    await db.organization.update({
+      where: { id: org.id },
+      data: {
+        legalName: "SAS Tilleul Production",
+        licenceNumbers: "2-123456, 3-123457",
+      },
+    });
+    const t = await billet(org.id, { producerLicence: "2-654321" });
+    const order = await db.order.findFirstOrThrow({
+      where: { eventId: t.eventId },
+      include: {
+        organization: { select: { name: true } },
+        event: true,
+        tickets: { include: { ticketType: { select: { name: true } } } },
+      },
+    });
+    const file = join(dir, `licence-${rid()}.pdf`);
+    writeFileSync(file, await ticketsPdfFor(order, "fr"));
+    const text = execFileSync("pdftotext", [file, "-"], {
+      encoding: "utf8",
+    }).replace(/\s+/g, " ");
+    expect(text).toContain("(SAS Tilleul Production)");
+    expect(text).toContain("N° de licence 2-123456, 3-123457, 2-654321");
+  });
+
   it("carte Google : la photo en bandeau, 1 032 × 336, servie à sa version ; version périmée, autre organisation ou sans photo : introuvable", async () => {
     const org = await organisateur({ brand: async () => ({ layout: "full" }) });
     const cover = await stored(

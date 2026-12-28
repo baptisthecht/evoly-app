@@ -3,11 +3,12 @@ import "./public.css";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@evoly/i18n";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "../ui/cn";
 import { buyerSiteLink } from "@/lib/siteLinks";
 import type { PublicOrganization } from "@/server/publicEvents";
 import { onCustomDomain } from "@/server/requestInfo";
+import { ticketCopy } from "@/server/ticketDesign/copy";
 import { OrgMark } from "./OrgMark";
 import { publicTheme, type PublicTheme } from "./publicTheme";
 import { brandSocials, SOCIAL_NAMES } from "./socials";
@@ -25,6 +26,7 @@ export async function PublicShell({
   theme: given,
   topBar = "always",
   column,
+  licence = org.licenceNumbers,
 }: {
   org: PublicOrganization;
   homeHref: string;
@@ -35,8 +37,11 @@ export async function PublicShell({
   /** Page à colonne centrée (page de l'organisation, billets) : sur ordinateur, la barre et le pied prennent ses bords
    * (public.css, « data-col ») au lieu de la largeur de la page de vente. */
   column?: "org" | "billets";
+  /** Licences de spectacle (RG-ORG-09) ; sur les pages d'un événement, avec celle du producteur invité (RG-EVT-17). */
+  licence?: string | null;
 }) {
   const t = await getTranslations("public");
+  const locale = (await getLocale()) as Locale;
   const theme = given ?? publicTheme(org.brand);
   const name = org.brand?.displayName ?? org.name;
   // réseaux sociaux et site web de l'organisateur, dans l'ordre de la page Marque
@@ -81,6 +86,17 @@ export async function PublicShell({
         >
           <p>
             © {new Date().getFullYear()} {name}
+            {licence ? (
+              <span className="block">
+                {ticketCopy(locale).licence}{" "}
+                {licence.split(", ").map((n, i) => (
+                  <Fragment key={n}>
+                    {i ? ", " : null}
+                    <span className="whitespace-nowrap">{n}</span>
+                  </Fragment>
+                ))}
+              </span>
+            ) : null}
           </p>
           {socials.length ? (
             <nav
@@ -102,7 +118,7 @@ export async function PublicShell({
           ) : null}
           {org.showPoweredBy ? (
             <a
-              href={buyerSiteLink("mention", (await getLocale()) as Locale)}
+              href={buyerSiteLink("mention", locale)}
               // sur le domaine de l'organisateur, un lien vers un autre site : il ne vaut pas recommandation (docs/SEO.md)
               rel={(await onCustomDomain()) ? "nofollow" : undefined}
               className="pub-tap font-medium text-ink"

@@ -5,6 +5,8 @@ import {
   effectivePlan,
   hasFeature,
   isColorStyle,
+  joinLicences,
+  organizerName,
   ticketLook,
 } from "@evoly/core";
 import { db } from "@/lib/db";
@@ -14,6 +16,15 @@ import { getPlans } from "../plans";
 import { WHITE, ticketColors, type TicketColors } from "../ticketDesign/colors";
 import { initialOf } from "../ticketDesign/model";
 import { logoPixels } from "./images";
+
+/**
+ * Licence de spectacle d'un billet (RG-ORG-09, RG-EVT-17) : les numéros de l'organisation et du producteur invité, et
+ * l'organisateur avec sa raison sociale. Absente sans numéro : le billet et les pass ne changent pas.
+ */
+export interface TicketLicence {
+  numbers: string;
+  organizer: string;
+}
 
 /** Ce que la marque donne au pass, avec la règle de la page des billets et du PDF (RG-BRD-02, RG-BRD-03). */
 export interface WalletBrandInput {
@@ -45,6 +56,7 @@ export interface WalletBrandInput {
    * (RG-BRD-05) ; en bandeau de la carte Google.
    */
   photo: string | null;
+  licence?: TicketLicence;
 }
 
 /** Place du logo de la marque sur le billet et les pass. */
@@ -102,6 +114,7 @@ export interface WalletIdentity {
   poweredBy: boolean;
   /** Photo de l'événement (bannière ou plein écran) : en haut du pass Apple, en bandeau de la carte Google. */
   photo: string | null;
+  licence?: TicketLicence;
 }
 
 /** RG-BRD-02 : marque de l'organisation (Pro) avec le style propre de l'événement, sinon thème Evoly (RG-BRD-03). */
@@ -115,6 +128,8 @@ export async function walletBrandInput(
     where: { id: organizationId },
     select: {
       name: true,
+      legalName: true,
+      licenceNumbers: true,
       contactEmail: true,
       brand: {
         select: {
@@ -138,23 +153,24 @@ export async function walletBrandInput(
     effectivePlan(org.subscription, new Date())
   ].features;
   const branded = hasFeature(features, "BRANDING");
-  const storedEvent =
-    branded && eventId
-      ? await db.event.findUnique({
-          where: { id: eventId },
-          select: {
-            primaryColor: true,
-            accentColor: true,
-            backgroundColor: true,
-            headingFont: true,
-            layout: true,
-            colorStyle: true,
-            coverImageUrl: true,
-            posterImageUrl: true,
-          },
-        })
-      : null;
-  const event = storedEvent ? withDraft(storedEvent, draft?.event) : null;
+  const storedEvent = eventId
+    ? await db.event.findUnique({
+        where: { id: eventId },
+        select: {
+          producerLicence: true,
+          primaryColor: true,
+          accentColor: true,
+          backgroundColor: true,
+          headingFont: true,
+          layout: true,
+          colorStyle: true,
+          coverImageUrl: true,
+          posterImageUrl: true,
+        },
+      })
+    : null;
+  const event =
+    branded && storedEvent ? withDraft(storedEvent, draft?.event) : null;
   const theme = branded ? themeForEvent(org.brand, event) : null;
   const brand = branded ? org.brand : null;
   // la teinte du style prêt et la photo de l'événement, dans la limite du dessin validé (RG-BRD-05)
@@ -168,8 +184,21 @@ export async function walletBrandInput(
     color: theme?.primaryColor ?? null,
     photo,
   });
+  const name = brand?.displayName ?? org.name;
+  const licence = joinLicences(
+    org.licenceNumbers,
+    storedEvent?.producerLicence,
+  );
   return {
-    name: brand?.displayName ?? org.name,
+    name,
+    ...(licence
+      ? {
+          licence: {
+            numbers: licence,
+            organizer: organizerName(name, org.legalName),
+          },
+        }
+      : {}),
     logoUrl: brand?.logoUrl ?? null,
     iconUrl: brand?.faviconUrl ?? null,
     primary: branded ? look.color : null,
@@ -276,6 +305,7 @@ export function walletIdentity(
     contact: b.contact,
     poweredBy: b.poweredBy,
     photo: b.photo,
+    licence: b.licence,
   };
 }
 

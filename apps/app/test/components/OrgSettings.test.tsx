@@ -23,6 +23,7 @@ const t = (fr as unknown as Record<string, Record<string, string>>)
 const values: SettingsValues = {
   name: "Club",
   legalName: "Club ASBL",
+  licenceNumbers: "",
   type: "ASSOCIATION",
   description: "",
   contactEmail: "info@club.be",
@@ -45,29 +46,30 @@ beforeEach(() => {
     f.mockResolvedValue({ ok: true, data: null });
   }
 });
-const draw = (
-  over: {
-    currencyLocked?: boolean;
-    readOnly?: boolean;
-    namePending?: boolean;
-  } = {},
-) =>
-  render(
-    <Fr>
-      <OrganizationSettingsForm
-        orgSlug="club"
-        values={values}
-        countries={[
-          { code: "BE", name: "Belgique" },
-          { code: "CH", name: "Suisse" },
-        ]}
-        currencies={["EUR", "CHF"]}
-        currencyLocked={over.currencyLocked ?? false}
-        readOnly={over.readOnly ?? false}
-        namePending={over.namePending}
-      />
-    </Fr>,
-  );
+interface Over {
+  currencyLocked?: boolean;
+  readOnly?: boolean;
+  namePending?: boolean;
+  values?: Partial<SettingsValues>;
+}
+const form = (over: Over) => (
+  <Fr>
+    <OrganizationSettingsForm
+      orgSlug="club"
+      values={{ ...values, ...over.values }}
+      countries={[
+        { code: "FR", name: "France" },
+        { code: "BE", name: "Belgique" },
+        { code: "CH", name: "Suisse" },
+      ]}
+      currencies={["EUR", "CHF"]}
+      currencyLocked={over.currencyLocked ?? false}
+      readOnly={over.readOnly ?? false}
+      namePending={over.namePending}
+    />
+  </Fr>
+);
+const draw = (over: Over = {}) => render(form(over));
 const send = async () => {
   await act(
     async () =>
@@ -126,6 +128,54 @@ describe("paramètres de l'organisation : le nom laissé à plus tard (RG-ONB-06
     r.unmount();
     draw({ namePending: true, readOnly: true });
     expect(field().value).toBe(values.name);
+  });
+});
+
+describe("paramètres de l'organisation : numéro de licence de spectacle (RG-ORG-09)", () => {
+  const field = () => document.getElementById("org-licence");
+  it("montré à une organisation en France, ou qui a déjà un numéro ; ailleurs, ni affiché ni envoyé", async () => {
+    let r = draw();
+    expect(field()).toBeNull();
+    expect((await send()).has("licenceNumbers")).toBe(false);
+    r.unmount();
+    r = draw({ values: { licenceNumbers: "2-123456" } });
+    expect(field()).toHaveProperty("value", "2-123456");
+    r.unmount();
+    draw({ values: { country: "FR" } });
+    expect(screen.getByLabelText(t.licenceNumbers!)).toBe(field());
+    fireEvent.input(field()!, { target: { value: "2-123456, 3-123457" } });
+    expect((await send()).get("licenceNumbers")).toBe("2-123456, 3-123457");
+  });
+
+  it("enregistré : le champ montre le numéro rangé, celui du billet, sans perdre le curseur ; une saisie d'après reste", async () => {
+    const { rerender } = draw({ values: { country: "FR" } });
+    field()!.focus();
+    fireEvent.input(field()!, { target: { value: "n° 2 - 123456" } });
+    await send();
+    const saved = { country: "FR", licenceNumbers: "2-123456" };
+    rerender(form({ values: saved })); // la page revient avec ce que le serveur a gardé
+    expect(field()).toHaveProperty("value", "2-123456");
+    expect(document.activeElement).toBe(field());
+    fireEvent.input(field()!, { target: { value: "2-123456, 3-1" } });
+    rerender(form({ values: saved }));
+    expect(field()).toHaveProperty("value", "2-123456, 3-1");
+  });
+
+  it("un numéro refusé : dit sous le champ, avec un exemple, et ce qui était tapé reste", async () => {
+    actions.saveSettingsAction.mockResolvedValue({
+      ok: false,
+      error: "INVALID_INPUT",
+      fields: { licenceNumbers: "validation.LICENCE_NUMBER_INVALID" },
+    });
+    draw({ values: { country: "FR" } });
+    fireEvent.input(field()!, { target: { value: "0001234567" } });
+    await send();
+    await waitFor(() =>
+      expect(document.getElementById("org-licence-error")?.textContent).toBe(
+        fr.validation.LICENCE_NUMBER_INVALID,
+      ),
+    );
+    expect(field()).toHaveProperty("value", "0001234567");
   });
 });
 

@@ -23,6 +23,7 @@ import {
   buyerBearsRefundFees,
   checkRefundRequest,
   estimateBankFee,
+  joinLicences,
   optionLineName,
   venueShort,
   displayTitle,
@@ -268,7 +269,12 @@ export default async function BuyerTicketsPage({
   );
 
   return (
-    <PublicShell org={org} homeHref="/" column="billets">
+    <PublicShell
+      org={org}
+      homeHref="/"
+      column="billets"
+      licence={joinLicences(org.licenceNumbers, e.producerLicence)}
+    >
       <div className="mx-auto grid max-w-[30rem] gap-6 px-5 pt-6 pb-10">
         <NotifyOpener
           paid={paid}

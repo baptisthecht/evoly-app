@@ -18,9 +18,11 @@ const key = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+/** Deux textes qui disent la même chose : casse, accents et ponctuation ignorés. */
+export const sameWords = (a: string, b: string) => key(a) === key(b);
 /** Ce que le nom du lieu dit déjà : « Rue de Fer 25, Namur » donne la rue et la ville. */
 const told = (name: string, what: string) =>
-  [name, ...name.split(",")].some((part) => key(part) === key(what));
+  [name, ...name.split(",")].some((part) => sameWords(part, what));
 
 /**
  * Le nom du lieu, puis ce que l'adresse y ajoute : « Salle des fêtes » et « Rue de Fer 25, 5000 Namur » ; sans nom, la

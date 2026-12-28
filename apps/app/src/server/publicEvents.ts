@@ -29,6 +29,7 @@ const VISIBLE_STATUSES = [
 const ORG_SELECT = {
   id: true,
   name: true,
+  licenceNumbers: true,
   description: true,
   featuredMode: true,
   featuredEventId: true,

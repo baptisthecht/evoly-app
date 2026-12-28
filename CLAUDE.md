@@ -158,6 +158,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
+- **Numéro de licence de spectacle** (codé le 28 décembre 2026, pas encore en ligne) : facultatif, en France ; sur les billets, les
+  pass, le bas des pages publiques et des e-mails de campagne, avec celui d'un producteur invité (RG-ORG-09, RG-EVT-17).
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
   l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`).

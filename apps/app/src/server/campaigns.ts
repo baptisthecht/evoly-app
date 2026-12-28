@@ -180,6 +180,7 @@ export async function eventCards(
       locationName: true,
       city: true,
       coverImageUrl: true,
+      producerLicence: true,
     },
   });
   const cards = new Map<string, CampaignEventCard>();
@@ -190,6 +191,7 @@ export async function eventCards(
       timezone: e.timezone,
       place: venueShort(e) ?? "",
       coverImageUrl: e.coverImageUrl,
+      producerLicence: e.producerLicence,
       url: pub ? await canonicalEventUrl(pub, e) : "",
     });
   return cards;
@@ -210,7 +212,13 @@ export async function campaignBase(campaign: CampaignLike) {
   const [org, brand] = await Promise.all([
     db.organization.findUniqueOrThrow({
       where: { id: campaign.organizationId },
-      select: { name: true, addressLine1: true, postalCode: true, city: true },
+      select: {
+        name: true,
+        licenceNumbers: true,
+        addressLine1: true,
+        postalCode: true,
+        city: true,
+      },
     }),
     emailBrandFor(campaign.organizationId),
   ]);
@@ -294,6 +302,7 @@ export function renderWithBase(
     ]
       .filter(Boolean)
       .join(", "),
+    organizationLicences: org.licenceNumbers,
     firstName: recipient.firstName,
     locale: toLocale(recipient.locale),
     unsubscribeUrl: unsubscribeUrl(

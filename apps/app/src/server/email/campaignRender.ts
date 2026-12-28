@@ -1,5 +1,5 @@
 import "server-only";
-import { applyMergeTags, type EmailDoc } from "@evoly/core";
+import { applyMergeTags, joinLicences, type EmailDoc } from "@evoly/core";
 import { formatEventWhen, type Locale } from "@evoly/i18n";
 import type { EmailBrand } from "./brand";
 import { titledContent } from "./eventMails";
@@ -22,6 +22,8 @@ export interface CampaignEventCard {
   place: string;
   url: string;
   coverImageUrl: string | null;
+  /** Licence d'un producteur invité (RG-EVT-17). */
+  producerLicence?: string | null;
 }
 
 /** Un e-mail automatique d'un événement, rendu comme une campagne avec l'événement dans l'en-tête. */
@@ -33,6 +35,7 @@ export interface CampaignAutomation {
     startsAt: Date;
     timezone: string;
     place: string | null;
+    producerLicence?: string | null;
   };
   /** Dernières places : la page de l'événement, derrière « Réserver ma place ». */
   url?: string | null;
@@ -53,6 +56,8 @@ export function renderCampaign(o: {
   brand: EmailBrand;
   organizationName: string;
   organizationAddress: string;
+  /** Licences de spectacle de l'organisation (RG-ORG-09). */
+  organizationLicences?: string | null;
   firstName?: string | null;
   locale: Locale;
   unsubscribeUrl: string;
@@ -131,6 +136,12 @@ export function renderCampaign(o: {
     footer: footer(x, "marketing", {
       organization: o.organizationName,
       address: o.organizationAddress || null,
+      // avec celles des producteurs invités des événements annoncés
+      licence: joinLicences(
+        o.organizationLicences,
+        a?.event.producerLicence,
+        ...[...o.events.values()].map((e) => e.producerLicence),
+      ),
       unsubscribeUrl: o.unsubscribeUrl,
       mention: o.brand.showPoweredBy,
     }),
