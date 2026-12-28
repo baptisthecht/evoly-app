@@ -1,6 +1,6 @@
 # Réseaux sociaux
 
-Les images et les textes d'Evoly pour Instagram, LinkedIn et, plus tard, Facebook. Le porteur publie lui-même ; Claude
+Les images et les textes d'Evoly pour Instagram, LinkedIn et Facebook. Le porteur publie lui-même ; Claude
 prépare les images, les légendes et leur ordre. Quatre pistes dessinées le 24 décembre 2026 servent d'exemples pour la
 suite : **l'éventail** est retenu pour le profil, les trois autres sont gardées pour les prochaines publications.
 
@@ -94,18 +94,48 @@ quand il n'y a pas de meilleure idée, source relue avant.
 10. **Sept jours après**, relever la portée, les enregistrements, les partages et les commentaires (il les lit dans chaque réseau) et
     les visites venues de `utm_campaign` (PostHog). Les noter dans `legendes.md` : ils aident à choisir le sujet suivant.
 
+## Un profil personnel
+
+Demandé par le porteur le 28 décembre 2026, en commençant par Facebook ; la même méthode sert pour ses autres comptes. C'est une personne
+qui parle à sa famille et à ses amis, pas une marque. Ses textes ne sont jamais dans ce dépôt public : ils restent dans
+`marketing/posts-perso/`, et seules les images sont ici.
+
+1. **Un seul post, simple et direct**, c'est sa demande : ce qu'il a créé, « 100 % gratuit pour les organisateurs », une demande, merci.
+   À la première personne, avec ses mots. Trois pistes plus travaillées (un remerciement, une histoire vraie, un jeu) ont été écartées
+   le soir même. Rien d'inventé.
+2. **« Partagez svp » peut ouvrir le texte**, c'est son choix. Facebook dit pourtant
+   [montrer moins les posts qui demandent un partage](https://transparency.meta.com/fr-fr/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/) :
+   le lui rappeler en une ligne, sans insister.
+3. **L'image est l'éventail**, avec un titre à la première personne (« J'ai créé Evoly. ») et un concert, un festival ou une soirée devant.
+4. **Le lien est dans le texte**, pour partir avec chaque partage : `/start/`, avec sa source et `utm_campaign=AAAA-MM-perso`. Sans elle, une
+   visite dont l'application de Facebook tait la provenance est comptée « directe ». La note sur les frais ferme le texte.
+5. **Pour publier** : l'image d'abord, puis le texte, sinon le lien ajoute son propre aperçu. L'audience est « Public », réglée sous le nom :
+   un post réservé aux amis [ne se partage pas au-delà](https://fr-fr.facebook.com/help/163779957017799). Facebook peut garder
+   ce réglage pour le post suivant : le lui dire.
+6. **La page privée** : écrire `marketing/posts-perso/<réseau>-AAAA-MM.md` (format en tête de l'outil), puis
+
+   ```bash
+   node social-networks/outils/page-perso.cjs <posts.md> <dossier des images> <dossier de sortie>
+   ```
+
+   Vérifier la page à 390 px de large, en clair et en sombre, la faire relire, puis la publier en artefact privé. Il choisit et publie.
+
 ## Formats
 
 | Usage                        | Taille      | À savoir                                                                                              |
 | ---------------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
 | Publication                  | 1080 × 1350 | Le profil Instagram la recadre en 3:4 : 34 px coupés de chaque côté, donc 88 px de marge à gauche     |
+| Publication Facebook         | 1080 × 1350 | La même image, en 4:5. Une seule par post : plusieurs photos deviennent une grille fixe               |
 | Story                        | 1080 × 1920 | 250 px libres en haut et en bas (interface d'Instagram)                                               |
 | Photo de profil              | 1024 × 1024 | Ronde sur Instagram, carrée sur LinkedIn                                                              |
 | Bannière de la page LinkedIn | 1512 × 256  | Le logo cache le bas à gauche jusqu'à 470 px au téléphone : le texte commence à 500 px. Moins de 3 Mo |
 
 Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309),
 [Buffer](https://buffer.com/resources/instagram-image-size/),
-[Oktopost](https://www.oktopost.com/blog/instagram-grid-size-guide/). Facebook n'a pas été regardé.
+[Oktopost](https://www.oktopost.com/blog/instagram-grid-size-guide/). Facebook, relevé le 28 décembre 2026 : Meta ne donne plus de taille
+pour un post ordinaire ; son [guide des publicités](https://www.facebook.com/business/ads-guide/update/image/facebook-feed) demande du 4:5 dans le
+fil (1440 × 1800), et la [grille fixe](https://about.fb.com/news/2025/12/making-it-easier-to-create-discover-and-share-content-on-facebook/) date de
+décembre 2025.
 
 ## Règles
 
