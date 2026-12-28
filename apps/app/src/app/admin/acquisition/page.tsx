@@ -8,7 +8,7 @@ import {
   adminLink,
   blockTitle,
   screenTitle,
-  statsGrid,
+  statsGrid4,
   tabLink,
   tableClass,
   tdClass,
@@ -32,7 +32,7 @@ export default async function AcquisitionPage({
     365,
     Math.max(7, Number((await searchParams).jours) || 90),
   );
-  const { rows, detail } = await acquisitionFunnel(
+  const { rows, detail, buyers } = await acquisitionFunnel(
     new Date(Date.now() - days * 86_400_000),
   );
   const total = rows.reduce(
@@ -78,7 +78,7 @@ export default async function AcquisitionPage({
           </a>
         </div>
       </header>
-      <section aria-label="Bilan" className={statsGrid}>
+      <section aria-label="Bilan" className={statsGrid4}>
         <Stat label="Organisations créées" value={String(total.o)} />
         <Stat
           label="Ont publié"
@@ -89,6 +89,12 @@ export default async function AcquisitionPage({
           label="Ont vendu"
           value={String(total.s)}
           note={pct(total.s, total.o)}
+        />
+        {/* RG-BRD-08 : les acheteurs devenus organisateurs, en regard des commandes où le lien leur était proposé */}
+        <Stat
+          label="Venues des billets"
+          value={String(buyers.organizations)}
+          note={`sur ${buyers.orders.toLocaleString("fr")} commande${buyers.orders > 1 ? "s" : ""} en ligne`}
         />
       </section>
       <section aria-labelledby="sources" className="grid min-w-0 gap-3">

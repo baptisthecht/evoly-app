@@ -168,10 +168,11 @@ Les billetteries (`<organisation>.evoly.me`, domaines personnalisés, widget) on
 données Event et `noindex` sur les pages privées. Chaque page d'événement est vue par des acheteurs qui organisent
 eux-mêmes : c'est le meilleur relais de la marque.
 
-- « Propulsé par Evoly » mène à l'accueil dans la langue de la page (aujourd'hui toujours `https://evoly.me`,
-  `components/public/PublicShell.tsx`), avec une ancre de marque (« Evoly », jamais « billetterie gratuite »),
-  `rel="nofollow"` sur les domaines personnalisés et dans le widget, et n'est jamais imposé par les conditions.
-- « Créez votre billetterie » sur la confirmation de commande (décidé le 20 décembre 2026) suit les mêmes règles.
+- « Billetterie propulsée par Evoly » mène à l'accueil dans la langue de la page, avec une ancre de marque (« Evoly »,
+  jamais « billetterie gratuite »), `rel="nofollow"` sur les domaines personnalisés, et n'est jamais imposée par les
+  conditions ; le widget n'en a pas (RG-EMB-05). Fait le 28 décembre 2026 (`apps/app/src/lib/siteLinks.ts`, RG-BRD-08).
+- « Vous organisez aussi ? », sur la confirmation de commande (décidé le 20 décembre 2026, fait le 28), mène à la création
+  rapide dans la langue de l'acheteur ; la page des billets, privée, reste en `noindex`.
 - Les liens écrits par les organisateurs sont en `rel="ugc nofollow"` ; les pages de partage en `noindex` ; un
   événement supprimé répond 404 ou 410.
 - Données Event complètes pour les événements publics à lieu physique : name, startDate, location (Place et
@@ -418,8 +419,8 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
 
 ### Billetteries des organisateurs (P0)
 
-- [ ] « Propulsé par Evoly » et « Créez votre billetterie » comme décrits plus haut. Vérification : test de bout en bout
-      sur une page d'événement en néerlandais et sur un domaine personnalisé.
+- [x] La mention d'Evoly et « Vous organisez aussi ? » comme décrits plus haut : une page en néerlandais
+      (`locales.spec.ts`) et un domaine personnalisé (`brand.spec.ts`) dans les parcours, depuis le 28 décembre 2026.
 - [ ] Liens des organisateurs en `rel="ugc nofollow"`, pages de partage en `noindex`, événements supprimés en 404 ou
       410, règle d'indexation des nouvelles organisations. Vérification : tests avec une organisation neuve et un
       événement supprimé.

@@ -762,7 +762,11 @@
     "refundFeesWithheld": "Payment and service fees kept: {amount}",
     "paymentFailedTitle": "Payment not completed",
     "paymentFailedBody": "The payment was cancelled or declined. Your places stay reserved for a few more minutes: you can try again.",
-    "paymentRetry": "Try the payment again"
+    "paymentRetry": "Try the payment again",
+    "organizeTitle": "Organising events too?",
+    "organizeBody": "Evoly is free for organisers: no subscription and no commission, every feature included.",
+    "organizeButton": "Create my ticketing",
+    "organizeLine": "Organising events too? <link>Create your ticketing</link>"
   },
   "resale": {
     "sell": "Resell my ticket",

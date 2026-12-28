@@ -244,3 +244,20 @@ Toujours des paramètres `utm_*` sur les liens partagés (e-mails, réseaux, par
 `https://evoly.me/?utm_source=newsletter&utm_medium=email&utm_campaign=rentree-2026`. Ceux des profils Instagram et
 LinkedIn sont dans `social-networks/profils/textes.md` (`utm_campaign=profil`). Google Ads ajoute lui-même `gclid`
 (balisage automatique, activé par défaut).
+
+**Des billets vers Evoly** (RG-BRD-08, depuis le 28 décembre 2026) : les liens d'Evoly vus par les acheteurs portent
+`utm_source=billets`, et l'endroit dans `utm_campaign`. L'étiquette est la même pour tous les acheteurs : elle dit d'où vient
+une visite, jamais qui a touché le lien (`apps/app/src/lib/siteLinks.ts`).
+
+| `utm_campaign`  | Où                                                          | Mène à             |
+| --------------- | ----------------------------------------------------------- | ------------------ |
+| `confirmation`  | Carte ou ligne « Vous organisez aussi ? », page des billets | la création rapide |
+| `email-billets` | « Créez votre billetterie », dans l'e-mail des billets      | la création rapide |
+| `mention`       | « Billetterie propulsée par Evoly », pages publiques        | l'accueil          |
+| `email-mention` | La même mention, dans les e-mails                           | l'accueil          |
+| `pass`          | Le lien d'Evoly au dos des pass Wallet                      | l'accueil          |
+
+Où le lire : Administration › Acquisition › « Venues des billets » (les organisations créées, face aux commandes en ligne qui
+montraient le lien), et PostHog, Web analytics filtré sur `utm_source = billets`, pour les visites, accord ou non. Une visite
+sans accord reste comptée, mais l'organisation créée ensuite reste « inconnue » (RG-RGPD-08) : le nombre d'organisations venues
+des billets est donc un minimum.

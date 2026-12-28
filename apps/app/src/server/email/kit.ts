@@ -10,7 +10,7 @@ import {
 } from "@evoly/core";
 import { EMAIL_MESSAGES, formatEventWhen, type Locale } from "@evoly/i18n";
 import { createTranslator } from "next-intl";
-import { env } from "@/lib/env";
+import { buyerSiteLink, type BuyerPlace } from "@/lib/siteLinks";
 import { esc, type MailBlock, type MailLine } from "./render";
 import { sanitizeEmailHtml } from "./sanitize";
 
@@ -116,10 +116,6 @@ export function mailText(locale: Locale): MailText {
   };
 }
 
-/** Le site d'Evoly, sans paramètre de suivi (jamais de suivi des acheteurs). */
-export const siteUrl = (path = "/") =>
-  env().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "") + path;
-
 /* ---------- Les pieds de page ---------- */
 
 /**
@@ -214,11 +210,12 @@ export function footer(
   })();
   const buyer = !["evoly", "admin", "owner", "news", "internal"].includes(kind);
   if (!buyer || !o.mention) return lines;
+  const site = (place: BuyerPlace) => ({
+    link: buyerSiteLink(place, x.locale),
+  });
   const mention =
-    x.h(k("poweredBy"), {}, { link: siteUrl("/") }, true) +
-    (o.create
-      ? " " + x.h(k("create"), {}, { link: siteUrl("/start/") }, true)
-      : "");
+    x.h(k("poweredBy"), {}, site("email-mention"), true) +
+    (o.create ? " " + x.h(k("create"), {}, site("email-billets"), true) : "");
   return lines.concat(mention);
 }
 

@@ -155,4 +155,78 @@ describe("rapport d'acquisition de l'administration", () => {
         .map((x) => x.name),
     ).toEqual(["Organisation créée"]);
   });
+
+  it("acheteurs devenus organisateurs : les organisations venues de leurs liens, sur les commandes en ligne où ces liens étaient montrés (RG-BRD-08)", async () => {
+    const since = new Date(Date.now() - 60_000);
+    const before = (await acquisitionFunnel(since)).buyers;
+    await org({
+      source: "billets",
+      medium: "referral",
+      campaign: "confirmation",
+      landing: "/start/",
+      firstAt: new Date().toISOString(),
+    });
+    await org(null);
+    const seller = await org(null);
+    const discreet = await org(null); // a retiré la mention d'Evoly : rien n'est proposé à ses acheteurs
+    await db.organizationBrand.upsert({
+      where: { organizationId: discreet.id },
+      create: { organizationId: discreet.id, hideEvolyBranding: true },
+      update: { hideEvolyBranding: true },
+    });
+    const essai = await org(null, { isTest: true });
+    const sell = async (
+      organizationId: string,
+      source: "ONLINE" | "RESALE" | "COMPLIMENTARY" | "BOX_OFFICE",
+      over: { status?: "PAID" | "PENDING"; paidAt?: Date } = {},
+    ) => {
+      const event = await db.event.create({
+        data: {
+          organizationId,
+          slug: `e-${rid()}`,
+          publicCode: rid().toUpperCase(),
+          title: "Trail",
+          currency: "EUR",
+          timezone: "Europe/Paris",
+          startsAt: new Date(Date.now() + 30 * 86_400_000),
+        },
+      });
+      await db.order.create({
+        data: {
+          reference: `EVO-${rid()}`,
+          organizationId,
+          eventId: event.id,
+          buyerEmail: "lea@exemple.fr",
+          buyerFirstName: "Léa",
+          buyerLastName: "Martin",
+          currency: "EUR",
+          subtotalMinor: 0,
+          totalMinor: 0,
+          source,
+          status: "PAID",
+          paidAt: new Date(),
+          feeSnapshot: {},
+          accessTokenHash: `${rid()}${rid()}`,
+          ...over,
+        },
+      });
+    };
+    await sell(seller.id, "ONLINE");
+    await sell(seller.id, "ONLINE");
+    await sell(seller.id, "RESALE");
+    await sell(seller.id, "COMPLIMENTARY"); // offert par l'organisateur : pas une commande d'acheteur
+    await sell(seller.id, "BOX_OFFICE");
+    await sell(seller.id, "ONLINE", { status: "PENDING" });
+    await sell(seller.id, "ONLINE", {
+      paidAt: new Date(Date.now() - 3_600_000),
+    }); // avant la période
+    await sell(discreet.id, "ONLINE");
+    await sell(essai.id, "ONLINE");
+
+    const after = (await acquisitionFunnel(since)).buyers;
+    expect({
+      organizations: after.organizations - before.organizations,
+      orders: after.orders - before.orders,
+    }).toEqual({ organizations: 1, orders: 3 });
+  });
 });

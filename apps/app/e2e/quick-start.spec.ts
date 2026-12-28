@@ -1,5 +1,14 @@
 import { expect, test, type Page } from "./fixtures";
-import { appUrl, sql, staff, uid } from "./helpers";
+import {
+  appUrl,
+  buyFree,
+  organizer,
+  publishedFreeEvent,
+  siteUrl,
+  sql,
+  staff,
+  uid,
+} from "./helpers";
 import { lastEmail } from "./outbox";
 import { appareil } from "./webauthn";
 
@@ -180,6 +189,68 @@ test.describe("sans réponse aux cookies", () => {
       bureau.getByRole("row", {
         name: new RegExp(`Club ${id} .*google / cpc`),
       }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("un acheteur devient organisateur", () => {
+  test.use({ consentChosen: false });
+
+  test("« Créer ma billetterie », après sa commande : son organisation porte l'origine « billets » jusqu'à Administration › Acquisition (RG-BRD-08, RG-RGPD-08)", async ({
+    page,
+    browser,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "un seul format suffit");
+    test.slow(); // quatre parcours en un : vendre, acheter, créer, lire le compte
+    const seller = await (
+      await browser.newContext({ locale: "fr-FR" })
+    ).newPage();
+    const { id: vente, slug } = await organizer(seller);
+    await publishedFreeEvent(seller, slug, `Trail ${vente}`, 10);
+
+    // il achète, puis touche la carte
+    await buyFree(
+      page,
+      siteUrl(slug, `/trail-${vente}`),
+      "Fosse",
+      1,
+      `lea${vente}@exemple.fr`,
+    );
+    await page.getByRole("link", { name: "Créer ma billetterie" }).click();
+    await page.waitForURL(/\/start\/\?utm_source=billets&/);
+    // un appui dans la demi-seconde qui suit son apparition visait la page : la carte des cookies n'en tient pas compte
+    const accepter = page.getByRole("button", {
+      name: "Accepter",
+      exact: true,
+    });
+    await expect(accepter).toBeVisible();
+    await page.waitForTimeout(600);
+    await accepter.click();
+    await expect(accepter).toHaveCount(0);
+    const { id } = await jusquEnLigne(page, "0");
+    expect(
+      sql(
+        `select concat_ws('|', acquisition->>'source', acquisition->>'medium', acquisition->>'campaign', acquisition->>'landing') from "Organization" where name = 'Club ${id}'`,
+      ),
+    ).toBe("billets|referral|confirmation|/start/");
+
+    const bureau = await (
+      await browser.newContext({ locale: "fr-FR" })
+    ).newPage();
+    await staff(bureau);
+    await bureau.goto(appUrl("/admin/acquisition"));
+    await expect(
+      bureau.getByRole("row", { name: /^billets referral confirmation \d/ }),
+    ).toBeVisible();
+    await expect(
+      bureau.getByRole("row", {
+        name: new RegExp(`Club ${id} .*billets / referral`),
+      }),
+    ).toBeVisible();
+    await expect(
+      bureau
+        .getByRole("region", { name: "Bilan" })
+        .getByText(/^sur \d+ commandes? en ligne$/),
     ).toBeVisible();
   });
 });

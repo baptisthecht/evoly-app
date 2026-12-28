@@ -3,6 +3,7 @@ import { createHash, createHmac } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
 import forge from "node-forge";
 import { env } from "@/lib/env";
+import { buyerSiteLink } from "@/lib/siteLinks";
 import { PHOTO_VEIL } from "../ticketDesign/art";
 import {
   appleRgb,
@@ -208,7 +209,7 @@ export function passJson(
                 key: "evoly",
                 label: c.ticketing,
                 value: `${c.poweredBy} · evoly.me`,
-                attributedValue: `${escapeHtml(c.poweredBy)} · <a href="https://evoly.me">evoly.me</a>`,
+                attributedValue: `${escapeHtml(c.poweredBy)} · <a href="${escapeHtml(buyerSiteLink("pass", t.locale))}">evoly.me</a>`,
               },
             ]
           : []),

@@ -762,7 +762,11 @@
     "refundFeesWithheld": "Frais de paiement et de service retenus : {amount}",
     "paymentFailedTitle": "Paiement non abouti",
     "paymentFailedBody": "Le paiement a été annulé ou refusé. Vos places restent réservées encore quelques minutes : vous pouvez réessayer.",
-    "paymentRetry": "Réessayer le paiement"
+    "paymentRetry": "Réessayer le paiement",
+    "organizeTitle": "Vous organisez aussi ?",
+    "organizeBody": "Evoly est gratuit pour l’organisateur : ni abonnement ni commission, toutes les fonctions incluses.",
+    "organizeButton": "Créer ma billetterie",
+    "organizeLine": "Vous organisez aussi ? <link>Créez votre billetterie</link>"
   },
   "resale": {
     "sell": "Revendre ma place",

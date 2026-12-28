@@ -161,9 +161,11 @@ site :
      créés par un code : faite le même jour (lot 15, RG-AUTH-11). La page de connexion
      de l'app (`app.evoly.me/login`) propose aussi le code par e-mail et la clé d'accès, dans la page actuelle :
      fait le même jour (lot 16, RG-AUTH-12) ; sa refonte (session de l'appli) n'en change que l'habillage.
-   - « Créez votre billetterie » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`), et dans
-     l'e-mail de commande si c'est permis dans ce type de message ; rien quand l'organisateur a retiré la mention
-     d'Evoly (RG-BRD-03).
+   - « Vous organisez aussi ? » sur la confirmation de commande (`UIUX/creation-rapide-tour-2-2.html`) : fait le
+     28 décembre 2026 (RG-BRD-08), avec des liens étiquetés aussi dans l'e-mail des billets, les pass et la mention ; rien
+     quand l'organisateur a retiré la mention d'Evoly (RG-BRD-03). À regarder un mois après la mise en ligne :
+     Administration › Acquisition › « Venues des billets » ; sans une organisation pour mille commandes, revoir la place
+     ou les mots de la carte.
    - Plus tard : proposer d'abord les heures les plus choisies, quand il y aura des données.
 
    Le nouveau `/start/` lit ce que la barre envoie (`evenement`, `date`, `prix`, `couleur`). Les marches suivies et

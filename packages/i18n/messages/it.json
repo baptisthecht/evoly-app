@@ -636,7 +636,11 @@
     "refundFeesWithheld": "Spese di pagamento e di servizio trattenute: {amount}",
     "paymentFailedTitle": "Pagamento non completato",
     "paymentFailedBody": "Il pagamento è stato annullato o rifiutato. I tuoi posti restano riservati ancora per qualche minuto: puoi riprovare.",
-    "paymentRetry": "Riprova il pagamento"
+    "paymentRetry": "Riprova il pagamento",
+    "organizeTitle": "Organizzi anche tu degli eventi?",
+    "organizeBody": "Evoly è gratis per l’organizzatore: né abbonamento né commissioni, tutte le funzioni incluse.",
+    "organizeButton": "Crea la mia biglietteria",
+    "organizeLine": "Organizzi anche tu degli eventi? <link>Crea la tua biglietteria</link>"
   },
   "scanner": {
     "valid": "Biglietto valido",

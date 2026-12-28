@@ -636,7 +636,11 @@
     "refundFeesWithheld": "Einbehaltene Zahlungs- und Servicegebühren: {amount}",
     "paymentFailedTitle": "Zahlung nicht abgeschlossen",
     "paymentFailedBody": "Die Zahlung wurde abgebrochen oder abgelehnt. Ihre Plätze bleiben noch einige Minuten reserviert: Sie können es erneut versuchen.",
-    "paymentRetry": "Zahlung erneut versuchen"
+    "paymentRetry": "Zahlung erneut versuchen",
+    "organizeTitle": "Sie organisieren auch Veranstaltungen?",
+    "organizeBody": "Evoly ist für Veranstalter kostenlos: weder Abo noch Provision, alle Funktionen inklusive.",
+    "organizeButton": "Mein Ticketing erstellen",
+    "organizeLine": "Sie organisieren auch Veranstaltungen? <link>Erstellen Sie Ihr Ticketing</link>"
   },
   "scanner": {
     "valid": "Gültiges Ticket",

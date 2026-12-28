@@ -18,6 +18,7 @@ import { AutoRefresh } from "@/components/public/AutoRefresh";
 import { HolderEditor } from "@/components/public/HolderEditor";
 import { ResaleControl } from "@/components/public/ResaleControl";
 import { RefundRequest } from "@/components/public/RefundRequest";
+import { justBought, OrganizeToo } from "@/components/public/OrganizeToo";
 import {
   buyerBearsRefundFees,
   checkRefundRequest,
@@ -667,6 +668,10 @@ export default async function BuyerTicketsPage({
             {t("allMyTickets")}
           </a>
         </p>
+        {/* RG-BRD-08 : la dernière chose de la page, et rien quand l'organisateur a retiré la mention d'Evoly */}
+        {paid && org.showPoweredBy ? (
+          <OrganizeToo recent={justBought(order.paidAt)} />
+        ) : null}
       </div>
     </PublicShell>
   );

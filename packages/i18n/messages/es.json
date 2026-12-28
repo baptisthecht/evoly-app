@@ -636,7 +636,11 @@
     "refundFeesWithheld": "Gastos de pago y de servicio retenidos: {amount}",
     "paymentFailedTitle": "Pago no completado",
     "paymentFailedBody": "El pago se ha cancelado o rechazado. Tus plazas siguen reservadas unos minutos más: puedes volver a intentarlo.",
-    "paymentRetry": "Reintentar el pago"
+    "paymentRetry": "Reintentar el pago",
+    "organizeTitle": "¿También organizas eventos?",
+    "organizeBody": "Evoly es gratis para el organizador: ni suscripción ni comisión, todas las funciones incluidas.",
+    "organizeButton": "Crear mi ticketing",
+    "organizeLine": "¿También organizas eventos? <link>Crea tu ticketing</link>"
   },
   "scanner": {
     "valid": "Entrada válida",

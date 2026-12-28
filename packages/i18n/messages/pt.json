@@ -636,7 +636,11 @@
     "refundFeesWithheld": "Taxas de pagamento e de serviço retidas: {amount}",
     "paymentFailedTitle": "Pagamento não concluído",
     "paymentFailedBody": "O pagamento foi cancelado ou recusado. Os seus lugares continuam reservados durante mais alguns minutos: pode tentar novamente.",
-    "paymentRetry": "Tentar o pagamento novamente"
+    "paymentRetry": "Tentar o pagamento novamente",
+    "organizeTitle": "Também organiza eventos?",
+    "organizeBody": "A Evoly é gratuita para o organizador: sem subscrição nem comissão, com todas as funcionalidades incluídas.",
+    "organizeButton": "Criar a minha bilheteira",
+    "organizeLine": "Também organiza eventos? <link>Crie a sua bilheteira</link>"
   },
   "scanner": {
     "valid": "Bilhete válido",

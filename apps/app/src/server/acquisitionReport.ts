@@ -1,5 +1,7 @@
 import { parseAcquisition } from "@evoly/core";
+import type { Prisma } from "@evoly/db";
 import { db } from "@/lib/db";
+import { BUYER_SOURCE } from "@/lib/siteLinks";
 import { isTestAccount, TEST_ACCOUNT } from "./productAnalytics";
 
 export interface AcquisitionRow {
@@ -10,6 +12,16 @@ export interface AcquisitionRow {
   published: number;
   firstSale: number;
 }
+
+/** Le créateur d'une organisation : son premier membre (organizationCreator). */
+const CREATOR = {
+  orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
+  select: { user: { select: TEST_ACCOUNT } },
+  take: 1,
+} satisfies Prisma.Organization$membersArgs;
+const createdForReal = (o: {
+  members: Array<{ user: Parameters<typeof isTestAccount>[0] }>;
+}) => !o.members.some((m) => isTestAccount(m.user));
 
 /**
  * Organisations par source de leur première visite, et jusqu'où elles sont allées : publication, première vente. Sans
@@ -29,16 +41,11 @@ export async function acquisitionFunnel(since: Date) {
         select: { id: true },
         take: 1,
       },
-      // le créateur : son premier membre (organizationCreator)
-      members: {
-        orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
-        select: { user: { select: TEST_ACCOUNT } },
-        take: 1,
-      },
+      members: CREATOR,
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
-  const orgs = all.filter((o) => !o.members.some((m) => isTestAccount(m.user)));
+  const orgs = all.filter(createdForReal);
   const sales = await db.order.groupBy({
     by: ["organizationId"],
     where: {
@@ -90,7 +97,40 @@ export async function acquisitionFunnel(since: Date) {
         y.organizations - x.organizations || x.source.localeCompare(y.source),
     ),
     detail,
+    // les acheteurs devenus organisateurs (RG-BRD-08) : les organisations venues de leurs liens, et les commandes où ils
+    // les ont vus
+    buyers: {
+      organizations: detail.filter((d) => d.source === BUYER_SOURCE).length,
+      orders: await ordersOfferedToSell(since),
+    },
   };
+}
+
+/**
+ * Commandes en ligne des acheteurs à qui Evoly a proposé de vendre leurs propres billets (RG-BRD-08) : à comparer aux
+ * organisations venues de ces liens. Sans les organisations qui ont retiré la mention d'Evoly, où rien n'est proposé, ni
+ * celles créées par un compte de test (RG-RGPD-07).
+ */
+async function ordersOfferedToSell(since: Date): Promise<number> {
+  const orders = await db.order.groupBy({
+    by: ["organizationId"],
+    where: {
+      source: { in: ["ONLINE", "RESALE"] },
+      status: { in: ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"] },
+      paidAt: { gte: since },
+      organization: { NOT: { brand: { is: { hideEvolyBranding: true } } } },
+    },
+    _count: { _all: true },
+  });
+  const orgs = await db.organization.findMany({
+    where: { id: { in: orders.map((o) => o.organizationId) } },
+    select: { id: true, members: CREATOR },
+  });
+  const real = new Set(orgs.filter(createdForReal).map((o) => o.id));
+  return orders.reduce(
+    (n, o) => n + (real.has(o.organizationId) ? o._count._all : 0),
+    0,
+  );
 }
 
 /** Conversions hors ligne pour Google Ads (Outils › Conversions › Importer) : organisation créée, premier billet vendu. */

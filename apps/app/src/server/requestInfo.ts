@@ -33,6 +33,13 @@ export async function visitedHost(): Promise<string> {
     .trim();
 }
 
+/** La page est servie sur le domaine de l'organisateur (`billets.mon-club.fr`), pas sur celui d'Evoly ni ses sous-domaines. */
+export async function onCustomDomain(): Promise<boolean> {
+  const host = (await visitedHost()).toLowerCase();
+  const base = env().NEXT_PUBLIC_BASE_DOMAIN;
+  return !!host && host !== base && !host.endsWith(`.${base}`);
+}
+
 /**
  * Site visité (sous-domaine ou domaine personnalisé), construit d'après la requête, jamais reçu tel quel du navigateur :
  * retour après la page de paiement de Mollie. null pour un hôte illisible.

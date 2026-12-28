@@ -3,6 +3,25 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 28 décembre 2026 : chaque acheteur peut vendre ses propres billets
+
+Demande du porteur, sur la proposition du 27 décembre : « Chaque acheteur de billets peut vendre les siens. Code ce qui
+manque. » L'e-mail des billets et la mention au pied des pages y menaient déjà, sans que rien ne dise combien d'organisateurs en
+venaient ; la page qui suit l'achat, elle, n'en parlait pas (RG-BRD-08).
+
+- **Une carte juste après l'achat, une ligne ensuite**, comme le recommandait la maquette du 20 décembre 2026
+  (`UIUX/creation-rapide-tour-2-2.html`) : l'encart « B » dans la demi-heure du paiement, quand l'achat est encore frais ; la
+  ligne « A » quand la page est rouverte, souvent à l'entrée, billet en main : là, rien ne doit gêner le QR code.
+- **Tout en bas, après la commande** : la maquette la montrait sous le récapitulatif ; la vraie page a, en plus, l'annulation et
+  « Tous mes billets Evoly ». Ce qui concerne la commande passe d'abord.
+- **Les mots de la maquette, sans un mot des frais** (le point resté à trancher) : « Evoly est gratuit pour l'organisateur : ni
+  abonnement ni commission, toutes les fonctions incluses. » L'acheteur vient de voir ses frais de service ; la carte n'y revient
+  pas, comme partout ailleurs (règle du 21 décembre 2026).
+- **Rien d'autre** : ni fenêtre, ni case cochée d'avance, ni compte à rebours. Rien du tout quand l'organisateur a retiré la mention
+  d'Evoly (RG-BRD-03).
+- **Compter sans suivre personne** : une étiquette fixe par endroit, la même pour tous. Administration › Acquisition gagne un
+  quatrième chiffre, « Venues des billets », avec le nombre de commandes en ligne en regard.
+
 ## 26 décembre 2026 : publier un événement, puis le personnaliser
 
 Le parcours d'un nouvel organisateur, rejoué au téléphone, s'arrêtait avant « Publier » : l'accueil disait « Aucun événement

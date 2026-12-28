@@ -1,6 +1,13 @@
 import { expect, test } from "./fixtures";
 import { lastEmail, firstLink } from "./outbox";
-import { appUrl, organizer, publishedFreeEvent, siteUrl, sql } from "./helpers";
+import {
+  appUrl,
+  buyFree,
+  organizer,
+  publishedFreeEvent,
+  siteUrl,
+  sql,
+} from "./helpers";
 
 test("achat gratuit : réservation, coordonnées, billets avec QR codes, e-mail, puis complet", async ({
   page,
@@ -170,4 +177,59 @@ test("achat payant : ligne « Frais de service » et total frais compris avant d
       `select "totalMinor" || '|' || "serviceFeeMinor" || '|' || "applicationFeeMinor" from "Order" where "organizationId" = '${orgId}'`,
     ),
   ).toBe("6500|307|0");
+});
+
+test("« Vous organisez aussi ? » : une carte juste après l'achat, une ligne quand la page est rouverte, rien sans la mention d'Evoly (RG-BRD-08, RG-BRD-03)", async ({
+  page,
+  browser,
+}) => {
+  const { id, slug } = await organizer(page);
+  await publishedFreeEvent(page, slug, `Trail ${id}`, 5);
+  const buyer = await (await browser.newContext({ locale: "fr-FR" })).newPage();
+  const email = `lea${id}@exemple.fr`;
+  await buyFree(buyer, siteUrl(slug, `/trail-${id}`), "Fosse", 1, email);
+  const start =
+    "http://localhost:3000/start/?utm_source=billets&utm_medium=referral&utm_campaign=confirmation";
+
+  // la carte vient après le billet, jamais avant
+  const card = buyer.getByRole("complementary", {
+    name: /^Vous organisez aussi/,
+  });
+  await expect(card).toContainText("Evoly est gratuit pour l’organisateur");
+  await expect(
+    card.getByRole("link", { name: "Créer ma billetterie" }),
+  ).toHaveAttribute("href", start);
+  const qr = buyer.getByRole("img", { name: /QR code du billet/ });
+  expect((await card.boundingBox())!.y).toBeGreaterThan(
+    (await qr.boundingBox())!.y,
+  );
+  // la mention du pied de page mène à l'accueil, avec sa propre étiquette
+  const mention = buyer.getByRole("link", {
+    name: "Billetterie propulsée par Evoly",
+  });
+  await expect(mention).toHaveAttribute(
+    "href",
+    "http://localhost:3000/?utm_source=billets&utm_medium=referral&utm_campaign=mention",
+  );
+  await expect(mention).not.toHaveAttribute("rel", /./);
+
+  // la page rouverte une heure plus tard, depuis l'e-mail : une ligne
+  sql(
+    `update "Order" set "paidAt" = "paidAt" - interval '1 hour' where "buyerEmail" = '${email}'`,
+  );
+  await buyer.reload();
+  const line = buyer.getByRole("link", { name: "Créez votre billetterie" });
+  await expect(line).toHaveAttribute("href", start);
+  await expect(card).toHaveCount(0);
+
+  // l'organisateur retire la mention d'Evoly : ni la ligne, ni la mention
+  sql(
+    `insert into "OrganizationBrand" (id, "organizationId", "hideEvolyBranding", "updatedAt") select 'b_' || id, id, true, now() from "Organization" where slug = '${slug}'`,
+  );
+  await buyer.reload();
+  await expect(
+    buyer.getByRole("heading", { name: "C’est réservé" }),
+  ).toBeVisible();
+  await expect(line).toHaveCount(0);
+  await expect(mention).toHaveCount(0);
 });

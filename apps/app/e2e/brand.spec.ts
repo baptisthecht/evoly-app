@@ -143,6 +143,14 @@ test("marque, sous-domaine d'événement, changement d'adresse et domaine person
     "href",
     `http://billetterie-${id}.test:3001/soiree-${id}`,
   );
+  // la mention remise : sur le domaine de l'organisateur, son lien ne vaut pas recommandation (docs/SEO.md)
+  sql(
+    `update "OrganizationBrand" set "hideEvolyBranding" = false where "organizationId" = '${orgId}'`,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Billetterie propulsée par Evoly" }),
+  ).toHaveAttribute("rel", "nofollow");
 
   // RG-CDM-04 et RG-DOM-05 : avant le 13 décembre 2026, un retour en Free désactivait le domaine et le sous-domaine
   // de l'événement. Formule unique : un ancien abonnement Pro terminé ne retire plus rien

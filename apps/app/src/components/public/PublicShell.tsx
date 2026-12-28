@@ -1,10 +1,13 @@
 import "@evoly/ui/brand-fonts.css";
 import "./public.css";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@evoly/i18n";
 import type { ReactNode } from "react";
 import { cn } from "../ui/cn";
+import { buyerSiteLink } from "@/lib/siteLinks";
 import type { PublicOrganization } from "@/server/publicEvents";
+import { onCustomDomain } from "@/server/requestInfo";
 import { OrgMark } from "./OrgMark";
 import { publicTheme, type PublicTheme } from "./publicTheme";
 import { brandSocials, SOCIAL_NAMES } from "./socials";
@@ -98,7 +101,12 @@ export async function PublicShell({
             </nav>
           ) : null}
           {org.showPoweredBy ? (
-            <a href="https://evoly.me" className="pub-tap font-medium text-ink">
+            <a
+              href={buyerSiteLink("mention", (await getLocale()) as Locale)}
+              // sur le domaine de l'organisateur, un lien vers un autre site : il ne vaut pas recommandation (docs/SEO.md)
+              rel={(await onCustomDomain()) ? "nofollow" : undefined}
+              className="pub-tap font-medium text-ink"
+            >
               {t("poweredBy")}
             </a>
           ) : null}

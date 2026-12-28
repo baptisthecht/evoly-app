@@ -2,6 +2,7 @@ import "server-only";
 import { toLocale } from "@evoly/i18n";
 import { createSign } from "node:crypto";
 import { env } from "@/lib/env";
+import { buyerSiteLink } from "@/lib/siteLinks";
 import { googleBackground, gray } from "../ticketDesign/colors";
 import { ticketCopy, voidLabel } from "../ticketDesign/copy";
 import {
@@ -220,7 +221,7 @@ export function googleWalletClaims(
               ? [
                   {
                     id: "evoly",
-                    uri: "https://evoly.me",
+                    uri: buyerSiteLink("pass", t.locale),
                     description: `${c.poweredBy} · evoly.me`,
                   },
                 ]

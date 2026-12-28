@@ -636,7 +636,11 @@
     "refundFeesWithheld": "Ingehouden betaal- en servicekosten: {amount}",
     "paymentFailedTitle": "Betaling niet voltooid",
     "paymentFailedBody": "De betaling is geannuleerd of geweigerd. Je plaatsen blijven nog enkele minuten gereserveerd: je kunt het opnieuw proberen.",
-    "paymentRetry": "Betaling opnieuw proberen"
+    "paymentRetry": "Betaling opnieuw proberen",
+    "organizeTitle": "Organiseer je ook evenementen?",
+    "organizeBody": "Evoly is gratis voor de organisator: geen abonnement en geen commissie, alle functies inbegrepen.",
+    "organizeButton": "Mijn ticketing aanmaken",
+    "organizeLine": "Organiseer je ook evenementen? <link>Maak je ticketing aan</link>"
   },
   "scanner": {
     "valid": "Geldig ticket",

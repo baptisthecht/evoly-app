@@ -36,7 +36,22 @@ test("acheteur espagnol : page d'événement, commande et confirmation en espagn
   await expect(
     guest.getByRole("img", { name: /^Código QR de la entrada / }),
   ).toHaveCount(1);
+  // RG-BRD-08 : la proposition d'Evoly mène au site dans sa langue
+  await expect(
+    guest.getByRole("link", { name: "Crear mi ticketing" }),
+  ).toHaveAttribute(
+    "href",
+    "http://localhost:3000/es/start/?utm_source=billets&utm_medium=referral&utm_campaign=confirmation",
+  );
   await ctx.close();
+
+  const nl = await (await browser.newContext({ locale: "nl-BE" })).newPage();
+  await nl.goto(siteUrl(slug, `/fiesta-${id}`));
+  await expect(nl.locator("html")).toHaveAttribute("lang", "nl");
+  await expect(nl.locator('footer a[href*="utm_campaign"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3000/nl/?utm_source=billets&utm_medium=referral&utm_campaign=mention",
+  );
 });
 
 test("organisateur allemand : inscription en allemand, d'après la langue du navigateur", async ({

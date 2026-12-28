@@ -1,6 +1,7 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { LOCALES } from "@evoly/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { buyerSiteLink } from "@/lib/siteLinks";
 import { appleRgb, ticketColors } from "@/server/ticketDesign/colors";
 import { ticketCopy } from "@/server/ticketDesign/copy";
 import type { WalletTicket } from "@/server/wallet/ticket";
@@ -380,12 +381,14 @@ describe("carte Apple Wallet (US-POST-03, RG-POST-04)", () => {
           (f) => f.key === "evoly",
         ) as { value: string; attributedValue: string },
     );
-    for (const m of mentions) {
+    // le site dans la langue du billet, avec l'étiquette de l'endroit, la même pour tous (RG-BRD-08)
+    mentions.forEach((m, i) => {
       expect(m.value).toMatch(/Evoly.* · evoly\.me$/);
-      expect(m.attributedValue).toContain(
-        '<a href="https://evoly.me">evoly.me</a>',
+      const href = m.attributedValue.match(/<a href="([^"]+)">evoly\.me<\/a>$/);
+      expect(href?.[1]?.replace(/&amp;/g, "&")).toBe(
+        buyerSiteLink("pass", LOCALES[i]!),
       );
-    }
+    });
     expect(mentions.map((m) => m.value)).toEqual(
       LOCALES.map((l) => `${ticketCopy(l).poweredBy} · evoly.me`),
     );
@@ -628,7 +631,7 @@ describe("carte Google Wallet (US-POST-03)", () => {
     expect(links({})).toEqual([
       {
         id: "evoly",
-        uri: "https://evoly.me",
+        uri: buyerSiteLink("pass", "fr"),
         description: "Propulsée par Evoly · evoly.me",
       },
     ]);
