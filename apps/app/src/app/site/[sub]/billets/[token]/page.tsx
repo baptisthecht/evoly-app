@@ -271,6 +271,7 @@ export default async function BuyerTicketsPage({
     <PublicShell org={org} homeHref="/" column="billets">
       <div className="mx-auto grid max-w-[30rem] gap-6 px-5 pt-6 pb-10">
         <NotifyOpener
+          paid={paid}
           tickets={order.tickets.length}
           amountMinor={order.totalMinor + order.serviceFeeMinor}
           currency={order.currency}

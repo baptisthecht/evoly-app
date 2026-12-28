@@ -195,4 +195,23 @@ test("billetterie intégrable : la page qui ouvre la fenêtre d'achat apprend la
   expect(
     JSON.stringify(await page.evaluate(() => (window as unknown as Recu).recu)),
   ).not.toContain("@"); // aucune adresse e-mail
+
+  // billets payants : c'est au retour de la page de paiement que la commande s'annonce, une seule fois ; l'adresse
+  // redevient celle des billets
+  const tickets = popup.url();
+  await page.evaluate(() => {
+    (window as unknown as Recu).recu = [];
+  });
+  await popup.goto(`${tickets}?retour=paiement`);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as Recu).recu.length))
+    .toBe(1);
+  await expect(popup).toHaveURL(tickets);
+  await popup.reload();
+  await expect(
+    popup.getByRole("heading", { name: "C’est réservé" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as unknown as Recu).recu.length),
+  ).toBe(1);
 });

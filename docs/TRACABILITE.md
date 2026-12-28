@@ -331,7 +331,7 @@
 | RG-EMB-04 | | la langue suit celle de la page qui accueille le cadre, ou le réglage du code, parmi les 7 langues. | fait | langue de la page (proxy.ts) ; non testé |
 | RG-EMB-05 | | ouvert à toutes les organisations depuis le 13 décembre 2026 ; le cadre est aux couleurs de l'organisateur, sans mention | fait, testé | embed.test.ts |
 | RG-EMB-06 | | les règles d'achat sont celles de la page de vente : réservation, protection anti-robots, prévente, codes promo, revente | fait | page de vente habituelle |
-| RG-EMB-07 | | la page qui accueille le cadre ne reçoit que des événements sans donnée personnelle (ouverture ; commande terminée avec | fait, testé | embedEvents.ts, Embed.tsx, embed.js, CheckoutPanel.tsx, conquete.spec.ts |
+| RG-EMB-07 | | la page qui accueille le cadre ne reçoit que des événements sans donnée personnelle (ouverture ; commande terminée avec | fait, testé | embedEvents.ts, NotifyOpener.tsx, Embed.tsx, embed.js, CheckoutPanel.tsx, NotifyOpener.test.tsx, conquete.spec.ts |
 | US-POS-01 | | en tant que membre de l'équipe à l'entrée, je vends une place depuis mon téléphone en quelques secondes, et le client en | fait | section 9.26 à 9.31 |
 | US-POS-02 | | en tant que client, je paie sans contact sur le téléphone de l'équipe (carte, téléphone ou montre), ou sur mon propre té | fait | section 9.26 à 9.31 |
 | US-POS-03 | | en tant qu'organisateur, je suis les ventes sur place par vendeur et par mode de paiement, dans les mêmes statistiques q | fait | section 9.26 à 9.31 |

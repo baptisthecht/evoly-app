@@ -11,6 +11,12 @@ export type EmbedEvent =
       currency: string;
     };
 
+/**
+ * Paramètre de l'adresse où Mollie ramène l'acheteur (`?retour=paiement`) : ce retour annonce la commande à la page
+ * d'origine ; la page des billets rouverte plus tard, depuis l'e-mail, n'annonce rien.
+ */
+export const PAYMENT_RETURN = "retour";
+
 /** Ne garde que les événements connus et leurs champs autorisés : jamais de nom, d'e-mail ni de référence de commande. */
 export function sanitizeEmbedEvent(data: unknown): EmbedEvent | null {
   if (!data || typeof data !== "object") return null;

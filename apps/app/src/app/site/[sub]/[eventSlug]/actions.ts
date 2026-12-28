@@ -36,6 +36,7 @@ import {
   type BotChallenge,
 } from "@/server/botProtection";
 import { clientIp, siteOrigin } from "@/server/requestInfo";
+import { PAYMENT_RETURN } from "@/components/public/embedEvents";
 import { safeError } from "@/lib/redact";
 import { joinWaitlist } from "@/server/waitlist";
 import { toLocale } from "@evoly/i18n";
@@ -261,7 +262,7 @@ export async function submitBuyerAction(
     return {
       ok: true,
       data: await submitBuyer(token, parsed.data, undefined, {
-        returnUrl: `${origin}/billets/${token}`,
+        returnUrl: `${origin}/billets/${token}?${PAYMENT_RETURN}=paiement`,
       }),
     };
   } catch (err) {

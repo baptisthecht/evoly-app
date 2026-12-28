@@ -1294,7 +1294,7 @@ Pages publiques : `evoly.me/cgu`, `evoly.me/privacy`, `evoly.me/legal`, `evoly.m
 - RG-EMB-04 : la langue suit celle de la page qui accueille le cadre, ou le réglage du code, parmi les 7 langues.
 - RG-EMB-05 : ouvert à toutes les organisations depuis le 13 décembre 2026 ; le cadre est aux couleurs de l'organisateur, sans mention d'Evoly.
 - RG-EMB-06 : les règles d'achat sont celles de la page de vente : réservation, protection anti-robots, prévente, codes promo, revente, liste d'attente.
-- RG-EMB-07 : la page qui accueille le cadre ne reçoit que des événements sans donnée personnelle (ouverture ; commande terminée avec le nombre de billets et le montant), jamais l'e-mail de l'acheteur.
+- RG-EMB-07 : la page qui accueille le cadre ne reçoit que des événements sans donnée personnelle (ouverture ; commande terminée avec le nombre de billets et le montant), jamais l'e-mail de l'acheteur. La commande terminée est annoncée une seule fois : tout de suite si elle est gratuite, au retour du paiement si elle est payante.
 
 **Critères d'acceptation**
 
