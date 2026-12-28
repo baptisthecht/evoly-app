@@ -38,8 +38,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Aucun secret dans la conversation.** Les clés vont dans le `.env` (jamais dans un message, jamais affichées). Pour
   vérifier un `.env` sans rien dévoiler, sur le serveur, dans `/opt/evoly` :
   `awk -F= '/^(MOLLIE_[A-Z_]+|EVOLY_LEGAL_ADDRESS|EVOLY_VAT_NUMBER)=/ { v = substr($0, index($0, "=") + 1); gsub(/"/, "", v); if (v == "") s = "vide"; else if ($1 == "MOLLIE_TESTMODE") s = v; else if ($1 == "MOLLIE_API_KEY") s = substr(v, 1, 5) "…"; else if ($1 == "MOLLIE_CLIENT_ID") s = "…" substr(v, length(v) - 3); else s = "renseigné"; print $1 " : " s }' .env`
-- **La production est déployée par le porteur.** Claude prépare main, puis vérifie de l'extérieur après son
-  déploiement (voir « Production »).
+- **Claude met la production à jour, toujours avec l'accord du porteur** (demandé par lui le 28 décembre 2026) : préparer main,
+  demander l'accord pour cette version-là, lancer la mise à jour, puis vérifier de l'extérieur (voir « Production »).
 - **Interface conforme aux maquettes** validées de `UIUX/` (nouvelle charte du 16 décembre 2026 ; pour l'application,
   `UIUX/appli-charte/index.html`) : « à 100 % », vérifié par captures et images de différence contre les maquettes ;
   chaque écart restant est listé avec sa raison (`docs/DECISIONS.md`). Un écran sans maquette reprend les composants et
@@ -123,9 +123,12 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 
 ## Production
 
-- Un serveur avec Docker Compose (Caddy, l'application, PostgreSQL), décrit dans `docs/DEPLOIEMENT.md`. Le porteur
-  s'y connecte et, dans `/opt/evoly` (utilisateur `evoly`), lance éventuellement `ops/backup.sh`, puis
-  `ops/deploy.sh` : récupération de main, image, migrations, bascule sans coupure.
+- Un serveur avec Docker Compose (Caddy, l'application, PostgreSQL), décrit dans `docs/DEPLOIEMENT.md`. Une mise à jour,
+  c'est `ops/backup.sh`, puis `ops/deploy.sh` : récupération de main, image, migrations, bascule sans coupure.
+- Depuis le Mac du porteur, une clé réservée la lance et ne sait rien faire d'autre (`docs/DEPLOIEMENT.md`, « Depuis un poste, avec
+  une clé réservée » ; la commande est dans la mémoire de Claude). Jamais sans l'accord du porteur, jamais pendant un scan ou une
+  ouverture des ventes, une seule session à la fois. Le porteur peut toujours le faire à la main, dans `/opt/evoly`
+  (utilisateur `evoly`).
 - Vérifications de l'extérieur après un déploiement : `https://app.evoly.me/api/health`, les pages, l'en-tête CSP, une
   tâche planifiée qui répond 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400).
 
@@ -158,7 +161,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
-- **Numéro de licence de spectacle** (codé le 28 décembre 2026, pas encore en ligne) : facultatif, en France ; sur les billets, les
+- **Numéro de licence de spectacle** (en ligne depuis le 28 décembre 2026) : facultatif, en France ; sur les billets, les
   pass, le bas des pages publiques et des e-mails de campagne, avec celui d'un producteur invité (RG-ORG-09, RG-EVT-17).
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait

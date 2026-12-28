@@ -192,6 +192,20 @@ ops/deploy.sh
 
 Récupère le code, reconstruit l'image, applique les migrations, redémarre l'app (coupure de quelques secondes) et vérifie qu'elle répond. À éviter pendant un événement (scanner, ouverture des ventes).
 
+Compter une dizaine de minutes.
+
+### Depuis un poste, avec une clé réservée
+
+Depuis le 28 décembre 2026, une mise à jour se lance aussi sans ouvrir de session sur le serveur, avec une clé SSH qui ne sert qu'à cela. Sa ligne, dans `/home/evoly/.ssh/authorized_keys`, impose la commande :
+
+```
+restrict,command="cd /opt/evoly && case $SSH_ORIGINAL_COMMAND in deploiement) ops/backup.sh && ops/deploy.sh;; *) git log -1 --oneline;; esac" ssh-ed25519 <clé publique> <nom>
+```
+
+- Avec le mot `deploiement` : sauvegarde de la base, puis mise à jour. Une sauvegarde ratée arrête tout avant la mise à jour.
+- Sans rien, ou avec n'importe quoi d'autre : la version en place, une ligne. Terminal, fichiers et tunnels sont refusés.
+- Une clé par poste, créée avec `ssh-keygen -t ed25519`. Pour la retirer, effacer sa ligne.
+
 ### Le site vitrine
 
 `ops/deploy.sh` construit aussi le site vitrine sur le serveur (`apps/web/build.py`, Python seul, sans dépendance :
