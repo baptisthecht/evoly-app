@@ -155,9 +155,9 @@ Relevés le 24 décembre 2026 : [LinkedIn](https://www.linkedin.com/help/linkedi
 Des sujets que le produit prouve déjà, avec la piste qui leur va :
 
 - la série J-30, J-14, J-7, J-1, jour J, J+1, une par semaine sur LinkedIn (piste 2, images prêtes) ;
-- « Bancontact, carte ou Apple Pay. » et « Vos ventes, en direct. » (pistes 4 et 3, images prêtes) ;
+- « Vos ventes, en direct. » (piste 3, image prête) ; « Bancontact, carte ou Apple Pay. » pour la Belgique seulement (piste 4) ;
 - la liste d'attente : une place se libère, le premier inscrit est prévenu ;
 - les options retirées au scanner : jetons boisson, vestiaire, t-shirt ;
 - les ambassadeurs : un lien de vente par membre, et le classement ;
 - le plan de salle et le choix des places ;
-- préparer un bal de rhéto, un souper d'association, un gala : les guides du site, une étape par image.
+- préparer un concert, un tournoi, une soirée d'humour, un gala : une étape par image.

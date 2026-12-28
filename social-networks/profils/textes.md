@@ -1,6 +1,7 @@
 # Textes des deux profils
 
-Écrits le 24 décembre 2026, à la place de ceux de l'ancien modèle (« commission plafonnée », offre Pro, Stripe).
+Écrits le 24 décembre 2026, à la place de ceux de l'ancien modèle (« commission plafonnée », offre Pro, Stripe). Première phrase
+de « À propos » refaite le 28 décembre 2026 pour tous les organisateurs, à recopier sur la page LinkedIn.
 
 ## Instagram
 
@@ -26,8 +27,8 @@
 
 **À propos** (champ « Description », 2 000 signes au plus) :
 
-> Evoly est une billetterie en ligne pour les organisateurs d’événements : cercles étudiants, associations, clubs, salles,
-> organisateurs de soirées et de concerts.
+> Evoly est une billetterie en ligne pour tous ceux qui organisent des événements : salles, bars et clubs, groupes,
+> humoristes, clubs de sport, festivals, sociétés de production, associations.
 >
 > Vous créez votre événement, vous partagez le lien, et vos billets se vendent à vos couleurs. Evoly est gratuit pour
 > l’organisateur : ni abonnement, ni commission, et toutes les fonctions sont incluses, quel que soit le nombre de billets

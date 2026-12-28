@@ -434,8 +434,9 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
 - **Réseaux sociaux** : images faites et choisies le 24 décembre 2026 (`social-networks/README.md`) ; les deux profils sont à
   jour, relus en ligne le même jour (photo, textes, lien d'Instagram), et les six publications de l'éventail sont sur
   Instagram, dans l'ordre prévu ; bannière LinkedIn posée (le porteur, 25 décembre). À faire par le porteur, sur Instagram, la
-  page LinkedIn et son profil : une astuce par semaine (« 52 week-ends en 2027. Il en reste 28. » est prête, à publier avant le
-  8 janvier ou à garder en réserve, `social-networks/publications/2026-12-dates-2027`) ; et sur LinkedIn, entre deux astuces,
+  page LinkedIn et son profil : une astuce par semaine (« 52 week-ends en 2027. Il en reste 23. », refaite pour la France le
+  28 décembre, est prête, à publier avant le 8 janvier, `social-networks/publications/2026-12-dates-2027`) ; et sur LinkedIn, la
+  première phrase de « À propos » à recopier (`social-networks/profils/textes.md`), puis, entre deux astuces,
   les publications de lancement (`social-networks/publications/2026-12-lancement`). Les
   formats de Facebook restent à relever si une page est ouverte.
 - **Ancien logo sur la page de connexion de Google** : la marque est validée (la page de Google nomme « Evoly » et montre un

@@ -1,88 +1,86 @@
-// L'astuce de la semaine : les week-ends de 2027 sans congé scolaire ni long week-end. Le compte et ses choix : legendes.md.
+// L'astuce de la semaine : les week-ends de 2027 sans vacances scolaires ni long week-end, en France. Le compte et ses choix : legendes.md.
 const LIBRES = {
   1: [9, 16, 23, 30],
-  2: [6, 13],
   3: [13, 20],
-  4: [3, 10, 17],
   5: [22, 29],
   6: [5, 12, 19, 26],
-  9: [4, 11, 18],
+  9: [4, 11, 18, 25],
   10: [2, 9, 16],
   11: [20, 27],
-  12: [4, 11, 18],
+  12: [4, 11],
 };
-const LU = "lu le 25 décembre 2026";
 
 window.SCENES = {
   "dates-1": conseil(
-    "52 week-ends<br>en 2027.<br>Il en reste 28.",
+    "52 week-ends<br>en 2027.<br>Il en reste 23.",
     annee(2027, LIBRES),
-    { classe: "une", note: "En rose : ni congé scolaire, ni long week-end." },
+    {
+      classe: "une",
+      note: "En rose : ni vacances scolaires, ni long week-end.",
+    },
   ),
   "dates-2": conseil(
-    "20 week-ends pris par<br>les congés scolaires.",
+    "25 sont pris par les<br>vacances scolaires.",
     comptes([
-      ["Détente (carnaval)", "Samedis du 20 février au 6 mars", 3],
-      ["Printemps", "Samedis du 24 avril au 8 mai", 3],
+      ["Hiver", "Samedis du 6 février au 6 mars", 5],
+      ["Printemps", "Samedis du 3 avril au 1er mai", 5],
       ["Été", "Samedis du 3 juillet au 28 août", 9],
-      ["Automne", "Samedis du 23 octobre au 6 novembre", 3],
-      ["Hiver", "Samedis 2 janvier et 25 décembre", 2],
+      ["Toussaint", "Samedis du 23 octobre au 6 novembre", 3],
+      ["Noël", "Samedis 2 janvier, 18 et 25 décembre", 3],
     ]),
     {
       classe: "tasse",
-      note: `Un festival d’été y a son public : tout dépend du vôtre.<br>Source : enseignement.be, ${LU}`,
+      note: "Pris dès qu’une des trois zones est en vacances.<br>Source : service-public.gouv.fr, décembre 2026",
     },
   ),
   "dates-3": conseil(
     "4 autres pris par<br>les longs week-ends.",
     semaine([
       ["Pâques", "Lundi 29 mars", ["S 27", "D 28", "+L 29"]],
+      ["Ascension", "Jeudi 6 mai, pont", ["+J 6", "V 7", "S 8", "D 9"]],
       ["Pentecôte", "Lundi 17 mai", ["S 15", "D 16", "+L 17"]],
-      [
-        "Fête de la Fédération",
-        "Lundi 27 septembre",
-        ["S 25", "D 26", "+L 27"],
-      ],
       ["Armistice", "Jeudi 11 nov., pont", ["+J 11", "V 12", "S 13", "D 14"]],
     ]),
     {
       fond: "blanc",
       classe: "tasse",
-      note: "Fédération Wallonie-Bruxelles : congé scolaire.<br>Mardi gras, le 9 février, n’est pas compté.<br>Sources : enseignement.be et Observatoire royal",
+      note: "Vendredi 7 mai : pas d’école dans les zones A, B et C.<br>Le 8 mai, férié, tombe ce samedi-là.<br>Sources : service-public.gouv.fr et api.gouv.fr",
     },
   ),
   "dates-4": conseil(
-    "En mars et en avril,<br>il n’en reste que 5.",
+    "En février et en avril,<br>il n’en reste aucun.",
     dates([
       [
-        "Mars",
+        "Février : en vacances",
         [
-          ["6", "Congé", "pris"],
-          ["13", "Libre"],
-          ["20", "Libre"],
-          ["27", "Pâques", "pris"],
+          ["6", "Zone C", "pris"],
+          ["13", "A et C", "pris"],
+          ["20", "Toutes", "pris"],
+          ["27", "A et B", "pris"],
         ],
       ],
       [
-        "Avril",
+        "Avril : en vacances",
         [
-          ["3", "Libre"],
-          ["10", "Libre"],
-          ["17", "Libre"],
-          ["24", "Congé", "pris"],
+          ["3", "Zone C", "pris"],
+          ["10", "A et C", "pris"],
+          ["17", "Toutes", "pris"],
+          ["24", "A et B", "pris"],
         ],
       ],
-    ]) +
-      `<p class="quoi">Réservez la salle maintenant.</p><p>Demandez deux dates, gardez-en une.</p>`,
-    { classe: "tasse", note: `Source : enseignement.be, ${LU}` },
+    ]) + `<p class="quoi">Une seule zone ? Il en reste 27.</p>`,
+    {
+      classe: "tasse",
+      note: "Élection présidentielle les dimanches 11 et 25 avril :<br>demandez si la salle sert de bureau de vote.<br>Sources : service-public.gouv.fr et elysee.fr",
+    },
   ),
   "dates-5": conseil(
-    "28 samedis pour 2027.",
+    "23 samedis pour 2027.",
     mois([
       ["Janvier", LIBRES[1]],
-      ["Février", LIBRES[2]],
+      ["Février", "Selon votre zone"],
       ["Mars", LIBRES[3]],
-      ["Avril", LIBRES[4]],
+      ["Avril", "Selon votre zone"],
       ["Mai", LIBRES[5]],
       ["Juin", LIBRES[6]],
       ["Juillet, août", "Vacances d’été"],
@@ -94,25 +92,25 @@ window.SCENES = {
     {
       fond: "blanc",
       classe: "agenda",
-      note: "Belgique francophone, sans congé ni long week-end.<br>Étudiants : examens en janvier et dès fin mai,<br>congé dès le 17 avril.<br>Flandre : congés les 6 et 13 février, 3 et 10 avril.",
+      note: "Pour une seule zone, 4 dates de plus :<br>A : 6 février, 6 mars, 3 avril, 1er mai.<br>B : 6 et 13 février, 3 et 10 avril.<br>C : 27 février, 6 mars, 24 avril, 1er mai.<br>Hors Corse et outre-mer.",
     },
   ),
   "dates-6": clinDOeil(
-    "Votre date est choisie ?<br>Ouvrez les ventes.",
-    pose(billet(EV.bal, 3.1), 540, 600, -5),
+    "Votre date est choisie ?<br>Ouvrez les ventes.",
+    pose(billet(EV.jazz, 3.1), 540, 600, -5),
   ),
   // la première image de deux sujets à venir
   "suite-file": conseil(
-    "300 personnes,<br>un seul scanner :<br>50 minutes de file.",
+    "300 personnes,<br>un seul scanner :<br>50 minutes de file.",
     `<div class="file"><i></i></div><p class="geant">À deux, 25.</p>`,
     {
       classe: "une",
-      note: "Hypothèse : 10 secondes par personne, tout le monde<br>arrivé en même temps. C’est l’attente du dernier.",
+      note: "Hypothèse : 10 secondes par personne, tout le monde<br>arrivé en même temps. C’est l’attente du dernier.",
     },
   ),
   "suite-affiche": conseil(
-    "20 h : les portes<br>ou le concert ?",
-    `<div class="affiche"><p>Concert</p><p>Samedi 9 octobre</p><strong>20 h</strong></div>`,
+    "20 h : les portes<br>ou le concert ?",
+    `<div class="affiche"><p>Concert</p><p>Samedi 9 octobre</p><strong>20 h</strong></div>`,
     { classe: "une" },
   ),
 };
