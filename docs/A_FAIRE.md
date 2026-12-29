@@ -295,8 +295,8 @@ Relevés la même nuit en dessinant une maquette, retrouvés dans le code, pas e
   elle que voit chaque personne à qui un organisateur envoie son lien. À dessiner d'abord, il n'y a pas de maquette.
 - **Le téléphone dessiné en haut de l'accueil**, dans Safari : l'heure est rognée et la batterie disparaît (`.status`,
   `apps/web/sources/styles/base.css` : des colonnes en `rem` dans un bloc réduit par `zoom`). De même dans « Voir ma page ».
-- **« Comment ça marche »**, sur l'accueil : trois pistes en maquette, avec une page de vente d'exemple. Rien ne se code avant le
-  choix du porteur.
+- **« Comment ça marche »**, sur l'accueil : en pause depuis le 29 décembre 2026. Le porteur préfère garder la section actuelle,
+  simple et efficace ; trois pistes dessinées restent de côté, avec une page de vente d'exemple. Rien ne se code sans sa demande.
 
 ## Passage à Mollie
 

@@ -217,7 +217,16 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
   organisations par source. Sans accord, une visite n'est pas reliée à un compte : les totaux se comparent.
 - **Visites par lien** (tableau « Attendu contre réel », depuis le 28 décembre 2026) : les personnes venues par chaque lien
   étiqueté, sur 30 jours, accord ou non, sans les essais d'Evoly. Un nouveau lien y apparaît tout seul ; son nom lisible est
-  une ligne du `multiIf … AS lien` de la requête.
+  une ligne du `multiIf … AS lien` de la requête. Depuis le 29 décembre 2026, les robots qui ouvrent les liens (sécurité des
+  messageries, moteurs) sont mis à part : horloge réglée hors d'Europe, ou fenêtre d'ordinateur exactement aussi grande que
+  l'écran ; et qui accepte les cookies n'est plus compté deux fois.
+- **Clics sur les liens des e-mails** (depuis le 29 décembre 2026, à la demande du porteur) : une ligne par vraie visite venue
+  de `utm_source=invitation`, avec l'heure, la famille d'événements, la langue, l'appareil, le temps passé et « Voir ma page »
+  ouvert ou non ; les robots sont écartés par la même règle. Une visite s'arrête après 30 minutes sans rien, et qui accepte les
+  cookies y reste la même visite. L'alerte « Clic sur un lien des e-mails », vérifiée à la minute 5 de chaque heure, envoie au
+  porteur un e-mail pour les visites de l'heure pleine d'avant : chacune est dite une fois. Elle dit la famille, jamais
+  l'organisateur, l'étiquette étant la même pour tous (« Liens de campagne », plus bas). L'offre gratuite de PostHog permet
+  5 alertes, vérifiées chaque heure au plus vite.
 - **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).
