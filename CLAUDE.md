@@ -134,7 +134,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Le site pendant une mise à jour se mesure avec `ops/mesure.sh`, jamais avec une connexion neuve par seconde : la ligne du Mac
   finit par en perdre, vers n'importe quel site, et Evoly a l'air en panne (`docs/DEPLOIEMENT.md`, section 9).
 
-## État au 29 décembre 2026
+## État au 30 décembre 2026
 
 - **Modèle économique** (13 décembre 2026, en ligne depuis le 20) : Evoly gratuit pour l'organisateur, formule unique
   avec toutes les fonctions, plus d'abonnement ni de commission ; frais de service de 0,49 € + 3 % (plafond 1,49 €)
@@ -175,14 +175,18 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   plus tard depuis l'espace de l'organisateur (`docs/A_FAIRE.md`, « Plus tard »).
 - **Site vitrine** : l'ancien site est remplacé par le nouveau ; plan du site, mots clés des 7 langues et
   liste de contrôle dans `docs/SEO.md` ; maquettes de référence dans `UIUX/` (`page-accueil.html`,
-  `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`).
+  `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`). Analyse du référencement faite le 29 décembre
+  2026 : « Concerts et spectacles » et deux guides « Organiser », en français, acceptés par le porteur le 30 ; l'exemple du site
+  devient un concert en France (son choix du même jour).
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
   et Google Ads restent tels quels, avec des adresses de page nettoyées ; l'origine d'un compte le suit jusqu'à
   Administration › Acquisition (RG-RGPD-08). Tout changement du projet PostHog attend l'accord du porteur. Bannière des cookies refaite,
   en ligne depuis le 26 décembre 2026 : une carte claire qui flotte en bas sans bloquer, choix du porteur (`docs/DECISIONS.md`). Les visites
   d'Evoly ne comptent pas : `evoly.me/?interne=oui` dans chaque navigateur, étiquette « Test » sur les comptes d'essai
-  (RG-RGPD-07).
+  (RG-RGPD-07). Depuis le 30 décembre 2026, un e-mail à l'équipe pour chaque compte, organisation et événement créé (RG-ADM-05).
+- **Lire la base de production** (demandé par le porteur le 29 décembre 2026) : en lecture seule, par `ops/lecture.sh`, sans les
+  secrets ni l'identité des acheteurs ; fermé tant qu'il ne l'a pas ouvert sur le serveur (RG-ADM-06, `docs/DEPLOIEMENT.md`).
 - **Réseaux sociaux** : l'éventail retenu pour les profils le 24 décembre 2026 ; trois autres pistes gardées comme exemples.
   Les publications seront fréquentes : partir de `social-networks/README.md` et de ses modèles, jamais d'une feuille
   blanche. Le porteur publie lui-même. Depuis le 25 décembre 2026, une astuce par semaine pour les organisateurs, en

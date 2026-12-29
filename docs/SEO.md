@@ -147,7 +147,7 @@ Une page par mot local, dans sa seule langue, chacune avec son contenu propre : 
 saison du mot.
 
 - Français, **la France d'abord, tous les organisateurs** (décision du porteur, 28 décembre 2026). Écrites le 29, avec son
-  accord, après avoir mesuré les mots en France :
+  accord, après avoir mesuré les mots en France, et acceptées par lui le 30 :
   - « Concerts et spectacles » (`/billetterie-concert-spectacle/`), une seule page pour les concerts, l'humour, le
     théâtre, les salles et les producteurs : ils cherchent les mêmes mots, et une page par métier se ferait concurrence ;
   - deux guides, « Organiser un concert » et « Organiser un tournoi » : un club de sport ne cherche pas « billetterie », il

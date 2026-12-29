@@ -28,9 +28,11 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
   e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
   enregistrée.
-- **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), codé le 29 décembre 2026, pas encore en ligne : à sa sortie, vérifier
-  qu'il arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redirait la même chose
-  une heure après (`docs/TRACKING.md`).
+- **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), en ligne depuis le 30 décembre 2026 : vérifier avec le porteur qu'il
+  arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redit la même chose une heure
+  après (`docs/TRACKING.md`).
+- **Lecture de la base de production depuis un poste** (RG-ADM-06), codée le 30 décembre 2026 : fermée tant que le porteur ne l'a
+  pas ouverte lui-même sur le serveur (`docs/DEPLOIEMENT.md`, « Lire la base depuis un poste »).
 - **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
@@ -241,14 +243,15 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 - **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
   la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
   1. **Le monde d'exemple** du site (Bal des Lumières, Cercle de droit, Dinant, asbl) : un événement et des lieux français, des
-     organisateurs variés, dans les 7 langues (`apps/web/i18n/exemples.md`). Maquettes d'abord ; aucun nom d'un vrai organisateur :
+     organisateurs variés, dans les 7 langues (`apps/web/i18n/exemples.md`). Le porteur a choisi le concert, sur trois maquettes, le
+     30 décembre 2026 : à poser sur toutes les pages, puis à lui montrer avant la mise en ligne. Aucun nom d'un vrai organisateur :
      « Les Nuits du Parc » est presque celui d'un événement de l'Ain. Faits : l'écran de connexion et les images de partage le 28
      décembre 2026 (`loginTickets`), le guide et la page Associations le 29 (`docs/DECISIONS.md`). Restent l'accueil, dont l'éventail
      (section Wallet) n'est plus le même que celui de la connexion, les fonctionnalités, les tarifs, les pages de fonction et les
      comparatifs ; l'aide et À propos nomment encore la Belgique avant la France dans la liste des pays.
   2. **Une page par type d'organisateur** : trois pages en français sont écrites depuis le 29 décembre 2026, « Concerts et spectacles »
-     et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`). Le porteur les lit en entier avant la mise
-     en ligne. Restent les bars et les clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type
+     et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`), acceptées par le porteur le 30. Restent
+     les bars et les clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type
      d'événement »).
   3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont en ligne
      depuis le 28 décembre 2026 (RG-ORG-09, RG-EVT-17) ; les pass Wallet restent à voir sur un vrai téléphone. Restent l'export

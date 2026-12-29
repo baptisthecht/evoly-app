@@ -233,7 +233,8 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
   Elle dit le compte et la façon de s'inscrire, l'organisation (son pays), l'événement (payant ou gratuit), sa publication
   et la première vente, jamais un nom ni une adresse : son lien ouvre la fiche dans l'administration. L'alerte « Du nouveau
   sur Evoly », vérifiée une fois par heure, vers la minute 14, en envoie les lignes de l'heure pleine d'avant au porteur : elle
-  est à arrêter à la mise en ligne de RG-ADM-05, où Evoly écrit lui-même, en une minute et avec le nom.
+  est à arrêter dès que le premier vrai e-mail de RG-ADM-05 est arrivé, où Evoly écrit lui-même, en une minute et avec le nom
+  (en ligne depuis le 30 décembre 2026).
 - **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).
