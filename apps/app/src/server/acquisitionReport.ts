@@ -13,6 +13,10 @@ export interface AcquisitionRow {
   firstSale: number;
 }
 
+/** L'origine gardée avec une organisation (RG-RGPD-08), relue champ par champ ; aucune quand elle n'est pas connue. */
+export const storedAcquisition = (value: Prisma.JsonValue) =>
+  parseAcquisition(value ? encodeURIComponent(JSON.stringify(value)) : null);
+
 /** Le créateur d'une organisation : son premier membre (organizationCreator). */
 const CREATOR = {
   orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
@@ -59,9 +63,7 @@ export async function acquisitionFunnel(since: Date) {
   );
   const rows = new Map<string, AcquisitionRow>();
   const detail = orgs.map((o) => {
-    const a = parseAcquisition(
-      o.acquisition ? encodeURIComponent(JSON.stringify(o.acquisition)) : null,
-    );
+    const a = storedAcquisition(o.acquisition);
     const source = a?.source ?? "inconnue",
       medium = a?.medium ?? "-",
       campaign = a?.campaign ?? "-";

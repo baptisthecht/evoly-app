@@ -2085,6 +2085,13 @@ model StartReminder {
   @@index([doneAt, dueAt])
 }
 
+/// Jusqu'où l'équipe d'Evoly a été prévenue des nouveautés (RG-ADM-05) : une seule ligne, avancée chaque minute par la
+/// tâche planifiée. Rien n'est écrit au moment d'une création, qui n'attend donc jamais cet e-mail.
+model TeamNewsCursor {
+  id        Int      @id @default(1)
+  seenUntil DateTime
+}
+
 /// Prévente privée (RG-PRV-01) : codes qui ouvrent l'achat avant l'ouverture publique ; une utilisation = une commande
 model PresaleCode {
   id         String    @id @default(cuid())

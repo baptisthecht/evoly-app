@@ -28,6 +28,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
   e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
   enregistrée.
+- **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), codé le 29 décembre 2026, pas encore en ligne : à sa sortie, vérifier
+  qu'il arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redirait la même chose
+  une heure après (`docs/TRACKING.md`).
 - **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre

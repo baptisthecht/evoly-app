@@ -476,12 +476,14 @@ export async function platformOrganizations(now = new Date()) {
   }));
 }
 
-/** Moyen d'inscription : le premier rattaché au compte ; sans aucun, un code reçu par e-mail (RG-AUTH-09). */
 const SIGN_UP_METHODS: Record<string, string> = {
   google: "Google",
   apple: "Apple",
   credential: "Mot de passe",
 };
+/** Moyen d'inscription : le premier rattaché au compte ; sans aucun, un code reçu par e-mail (RG-AUTH-09). */
+export const signUpMethodName = (provider: string | undefined) =>
+  provider ? (SIGN_UP_METHODS[provider] ?? provider) : "Code par e-mail";
 
 /**
  * Les personnes inscrites, les plus récentes d'abord (RG-ADM-04) : qui s'est inscrit, comment, et qui s'est arrêté avant
@@ -534,9 +536,7 @@ export async function platformAccounts() {
       verified: u.emailVerified,
       staff: u.platformRole !== "NONE",
       test: isTestAccount(u),
-      method: provider
-        ? (SIGN_UP_METHODS[provider] ?? provider)
-        : "Code par e-mail",
+      method: signUpMethodName(provider),
       createdAt: u.createdAt,
       lastSeenAt: seen[0] ?? null,
       organizations: u.memberships.map((m) => m.organization),

@@ -3,6 +3,21 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 29 décembre 2026 : Evoly prévient son équipe de chaque nouveauté
+
+Le porteur voulait être prévenu de « chaque événement compte et organisation par mail ». PostHog le fait depuis le soir même, une
+fois par heure et sans nom. Avec son accord (« oui evoly peut écrire tout de suite »), Evoly l'écrit aussi lui-même (RG-ADM-05).
+
+- **Un e-mail par nouveauté, pas un résumé.** Ce qu'une personne crée d'un trait (à la création rapide : le compte, l'organisation et
+  l'événement) tient en un seul, au titre du plus avancé. La publication et la première vente en ont un aussi.
+- **20 secondes, puis la tâche de chaque minute** : sans cette attente, une même inscription ferait deux e-mails. Tout se lit dans la
+  base : rien n'est ajouté au moment où quelqu'un crée son compte ou son événement.
+- **Le modèle C au thème d'Evoly**, avec la fiche des autres e-mails (`UIUX/emails.html`, « Interne ») : validé par le porteur le
+  lendemain, sur deux images. En français seulement, comme le back-office, à l'adresse de chaque compte administrateur.
+- **Ni le nom ni l'adresse du compte dans l'objet** : il reste au journal des e-mails après la suppression du compte. Le nom est
+  dans la première phrase, que la messagerie montre sous l'objet.
+- **Plus de 10 d'un coup : un seul e-mail**, avec les nombres, pour qu'une vague de robots ne remplisse pas sa boîte.
+
 ## 29 décembre 2026 : des exemples français sur deux pages du site, et une phrase corrigée
 
 Suite de « la France d'abord, tous les organisateurs » (28 décembre), avec l'accord du porteur (« Oui, prépare-les »), dans les 7

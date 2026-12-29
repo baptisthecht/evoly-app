@@ -1645,7 +1645,7 @@ export function htmlToText(html: string): string {
       /<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
       (_m, href: string, label: string) => {
         const l = label.replace(/<[^>]+>/g, "");
-        const u = href.replace(/&amp;/g, "&");
+        const u = href.replace(/&amp;/g, "&").replace(/^mailto:/, "");
         /* Le libellé se compare décodé : une adresse avec « & » (« ?token=…&callbackURL=… ») y est reconnue. */
         const seen = l.replace(
           /&(amp|lt|gt|quot|#39|nbsp);/g,
@@ -1717,7 +1717,7 @@ export function renderMailText(msg: Mail): string {
             label +
               colon +
               htmlToText(value).replace(/\n/g, ", ") +
-              (was ? " (" + htmlToText(was) + ")" : ""),
+              (was ? " (" + htmlToText(was).replace(/\n/g, ", ") + ")" : ""),
           );
         break;
       case "notice":

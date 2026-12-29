@@ -1536,8 +1536,9 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
         "Evoly Solutions, Mouscron (Belgique), BCE 1043.315.766. Une question : hello@evoly.me.",
       ],
       internal: ["E-mail interne, envoyé à l’adresse du support d’Evoly."],
+      team: ["E-mail interne, envoyé aux administrateurs d’Evoly."],
     }[kind];
-    const buyer = !["evoly", "admin", "owner", "news", "internal"].includes(kind);
+    const buyer = !["evoly", "admin", "owner", "news", "internal", "team"].includes(kind);
     return buyer && mention ? lines.concat(mention) : lines;
   }
 
@@ -1586,7 +1587,7 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
       title: "À venir",
       text: "Prévus par le parcours de création et le back-office : le modèle les accueille déjà.",
     },
-    { id: "interne", short: "Interne", title: "Interne", text: "Envoyé au support d’Evoly, jamais à un client." },
+    { id: "interne", short: "Interne", title: "Interne", text: "Envoyés à l’équipe d’Evoly, jamais à un client. En français." },
   ];
 
   const EMAILS = [
@@ -2585,6 +2586,130 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
                 ["Erreur", "The amount is higher than the refundable amount."],
               ],
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: "nouveautes",
+      group: "interne",
+      name: "Du nouveau sur Evoly",
+      to: "les administrateurs d’Evoly",
+      when: "un compte, une organisation ou un événement est créé, un événement est publié, une organisation fait sa première vente ; en une minute environ",
+      kind: "interne",
+      keys: "team.news",
+      brand: "evoly",
+      variants: [
+        {
+          name: "Événement",
+          subject: "Nouvel événement : Concert acoustique",
+          preheader: "Camille Martin vient de créer un compte, une organisation et un événement.",
+          foot: "team",
+          blocks: [
+            T("Nouvel événement"),
+            P("Camille Martin vient de créer un compte, une organisation et un événement."),
+            {
+              t: "facts",
+              rows: [
+                ["Événement", "Concert acoustique", "Vendredi 12 mars 2027, 20:00<br>Salle des fêtes"],
+                ["Prix", "12 €"],
+                ["Organisation", "Concert acoustique", "France<br>Nom à confirmer"],
+                ["Compte", "Camille Martin", a("camille@exemple.fr", true) + "<br>Inscription : Google"],
+                ["Origine", "google, organic"],
+              ],
+            },
+            B("Ouvrir la fiche"),
+          ],
+        },
+        {
+          name: "Organisation",
+          subject: "Nouvelle organisation : Le club de jazz",
+          preheader: "Camille Martin vient de créer une organisation.",
+          foot: "team",
+          blocks: [
+            T("Nouvelle organisation"),
+            P("Camille Martin vient de créer une organisation."),
+            {
+              t: "facts",
+              rows: [
+                ["Organisation", "Le club de jazz", "France"],
+                ["Compte", "Camille Martin", a("camille@exemple.fr", true)],
+                ["Origine", "Inconnue", "Connue seulement si les cookies sont acceptés"],
+              ],
+            },
+            B("Ouvrir la fiche"),
+          ],
+        },
+        {
+          name: "Compte",
+          subject: "Nouveau compte sur Evoly",
+          preheader: "camille@exemple.fr vient de créer un compte.",
+          foot: "team",
+          blocks: [
+            T("Nouveau compte"),
+            P("camille@exemple.fr vient de créer un compte."),
+            {
+              t: "facts",
+              rows: [
+                ["Compte", a("camille@exemple.fr"), "Inscription : Code par e-mail<br>Invitation : Le club de jazz"],
+              ],
+            },
+            B("Voir les comptes"),
+          ],
+        },
+        {
+          name: "Publication",
+          subject: "Événement publié : Concert acoustique",
+          preheader: "L’événement est en ligne.",
+          foot: "team",
+          blocks: [
+            T("Événement publié"),
+            P("L’événement est en ligne."),
+            {
+              t: "facts",
+              rows: [
+                ["Événement", "Concert acoustique", "Vendredi 12 mars 2027, 20:00<br>Salle des fêtes"],
+                ["Prix", "De 8 € à 15 €"],
+                ["Organisation", "Le club de jazz", "France"],
+                ["Compte", "Camille Martin", a("camille@exemple.fr", true)],
+                ["Origine", "google, organic"],
+              ],
+            },
+            B("Ouvrir la fiche"),
+          ],
+        },
+        {
+          name: "Première vente",
+          subject: "Première vente : Concert acoustique",
+          preheader: "Le club de jazz vient de faire sa première vente.",
+          foot: "team",
+          blocks: [
+            T("Première vente"),
+            P("Le club de jazz vient de faire sa première vente."),
+            {
+              t: "facts",
+              rows: [
+                ["Événement", "Concert acoustique", "Vendredi 12 mars 2027, 20:00<br>Salle des fêtes"],
+                ["Prix", "De 8 € à 15 €"],
+                ["Vente", "2 billets, 24 €"],
+                ["Organisation", "Le club de jazz", "France"],
+                ["Compte", "Camille Martin", a("camille@exemple.fr", true)],
+                ["Origine", "google, organic"],
+              ],
+            },
+            B("Ouvrir la fiche"),
+          ],
+        },
+        {
+          name: "Beaucoup d’un coup",
+          subject: "37 nouveautés d’un coup",
+          preheader: "C’est bien plus que d’habitude : un succès, ou des robots. Les fiches sont dans l’administration.",
+          foot: "team",
+          blocks: [
+            T("37 nouveautés d’un coup"),
+            P("C’est bien plus que d’habitude : un succès, ou des robots. Les fiches sont dans l’administration."),
+            { t: "facts", rows: [["Comptes créés", "35"], ["Organisations créées", "6"], ["Événements créés", "4"]] },
+            B("Voir les comptes"),
           ],
         },
       ],
