@@ -17,6 +17,8 @@ read -r -p "La base actuelle sera remplacée par $name. Tapez RESTAURER pour con
 if [ "$ok" != "RESTAURER" ]; then echo "Annulé."; exit 1; fi
 
 docker compose stop app caddy
-docker compose exec -T db pg_restore -U evoly -d evoly --clean --if-exists --no-owner < "$file"
+# sans les droits du compte de lecture : il n'existe pas sur un serveur neuf, et la restauration s'arrêterait là ; ils sont refaits après
+docker compose exec -T db pg_restore -U evoly -d evoly --clean --if-exists --no-owner --no-privileges < "$file"
+ops/lecture.sh droits || echo "Droits de lecture non refaits : ops/lecture.sh droits"
 docker compose up -d
 echo "Base restaurée depuis $name."

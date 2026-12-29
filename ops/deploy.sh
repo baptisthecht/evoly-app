@@ -20,6 +20,8 @@ docker compose build app
 caddy_pret=oui
 docker image inspect "$(sed -n 's/^ *image: \(evoly-caddy:\)/\1/p' compose.yaml)" >/dev/null 2>&1 || docker compose build caddy >/dev/null 2>&1 || caddy_pret=non
 docker compose run --rm --no-deps -v "$PWD/packages/db/prisma:/app/packages/db/prisma:ro" app sh -c "cd /app/packages/db && npx prisma migrate deploy"
+# les colonnes ajoutées par une migration, pour le compte de lecture s'il est ouvert (ops/lecture.sh) ; jamais de quoi arrêter une mise à jour
+ops/lecture.sh droits || echo "Droits de lecture non refaits : l'accès garde les anciens. Détail : ops/lecture.sh droits"
 
 healthy() { [ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}aucun{{end}}' "$1" 2>/dev/null)" = "healthy" ]; }
 

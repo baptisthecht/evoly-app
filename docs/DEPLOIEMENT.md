@@ -393,14 +393,28 @@ pgAdmin est servi sur `https://app.<domaine>/pgadmin` (lien « Base de données 
 2. `ops/deploy.sh` : il démarre pgAdmin et, quand le Caddyfile a changé, le vérifie (`caddy validate`) avant de recréer Caddy ; un Caddyfile refusé laisse l'ancien en service, avec le détail de l'erreur. À la main : `docker compose up -d pgadmin`, puis `docker compose up -d --no-deps --force-recreate caddy` (le Caddyfile est monté comme un fichier : après un `git pull`, un simple `caddy reload` relirait l'ancien).
 3. Se connecter au back-office (`/admin`) avec un compte administrateur, ouvrir « Base de données », se connecter à pgAdmin. Le serveur « Evoly (production) » est déjà déclaré : saisir une fois le mot de passe de la base (`POSTGRES_PASSWORD` de `.env`), qu'on peut faire retenir par pgAdmin.
 
-Prudence : c'est un accès complet, en écriture. Pour explorer sans risque, un rôle en lecture seule :
-
-```sql
-CREATE ROLE lecture LOGIN PASSWORD 'un-mot-de-passe-fort';
-GRANT CONNECT ON DATABASE evoly TO lecture;
-GRANT USAGE ON SCHEMA public TO lecture;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO lecture;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO lecture;
-```
+Prudence : c'est un accès complet, en écriture. Pour explorer sans risque, voir la section suivante.
 
 Les sauvegardes nocturnes (section 10) restent le filet de sécurité : avant une modification importante à la main, lancer `ops/backup.sh`.
+
+## Lire la base depuis un poste (lecture seule)
+
+Pour répondre à une question sur les organisations, les événements ou les ventes sans ouvrir pgAdmin (RG-ADM-06). Une clé SSH ne sait faire que cela : poser une question SQL et recevoir la réponse. Aucun port n'est ouvert, aucun mot de passe n'existe.
+
+1. Sur le poste, une clé réservée : `ssh-keygen -t ed25519 -f ~/.ssh/evoly_lecture -N "" -C evoly-lecture`.
+2. Sur le serveur, avec l'utilisateur `evoly`, dans `/opt/evoly`, avec la clé publique (`evoly_lecture.pub`) entre guillemets :
+
+   ```
+   ops/lecture.sh ouvrir "ssh-ed25519 AAAA… evoly-lecture"
+   ```
+
+   Le compte `evoly_lecture` est créé dans la base, la clé ajoutée à `~/.ssh/authorized_keys`, et un essai dit combien d'organisations sont lues.
+
+3. Depuis le poste : `ssh -i ~/.ssh/evoly_lecture -o IdentitiesOnly=yes evoly@<serveur> <<< 'select count(*) from "Event"'`. La réponse arrive en CSV.
+
+- **Fermer** : `ops/lecture.sh fermer` retire les clés de lecture et le compte de la base, sans toucher aux autres clés.
+- **Ce qui reste caché** : les secrets et ce qui désigne un acheteur, listés dans `packages/db/prisma/sql/lecture.sql`. `select *` est donc refusé sur une table qui en contient : nommer les colonnes. Celles qui se lisent : `select table_name, column_name from information_schema.column_privileges`.
+- **Après une migration**, `ops/deploy.sh` refait les droits ; une colonne nouvelle reste fermée jusque-là. `ops/restore.sh` les refait aussi.
+- **Limites** : 20 secondes par question, trois questions à la fois. Pas de question longue pendant une mise à jour : une migration l'attendrait.
+- **Journal** : `journalctl -t evoly-lecture` montre tout ce qui a été demandé.
+- **Données personnelles** : les noms et les adresses des comptes organisateurs se lisent. Un assistant qui pose les questions les reçoit : son fournisseur figure parmi les sous-traitants de la politique de confidentialité, et rien n'est recopié ailleurs.

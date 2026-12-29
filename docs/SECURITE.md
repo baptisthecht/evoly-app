@@ -27,6 +27,8 @@ Les erreurs sont journalisées par `safeError()` (`apps/app/src/lib/redact.ts`) 
 
 Authentification par Better Auth (mots de passe hachés en scrypt, vérification d'e-mail, limitation des tentatives, double authentification), fonction d'autorisation unique `can()`, politique de sécurité du contenu et en-têtes de sécurité, cookies `HttpOnly`, `Secure` et `SameSite`, limitation de débit, jetons aléatoires stockés hachés, webhooks idempotents (Resend : signés ; Mollie : identifiant seul, paiement toujours relu chez Mollie), jetons OAuth des comptes Mollie chiffrés en base, journal d'audit.
 
+Lecture de la base depuis un poste (RG-ADM-06, `docs/DEPLOIEMENT.md`) : la protection vient des droits du compte dans PostgreSQL, pas du script. Vérifié le 30 décembre 2026 sur une base d'essai, une trentaine de tentatives toutes refusées par la base : écrire, même en rouvrant la transaction en écriture ; lire un secret ou un acheteur ; changer de compte ; lire un fichier ou lancer un programme ; détourner `psql`. Deux surprises corrigées : un compte sans aucun droit peut créer des « gros objets » dans PostgreSQL, et l'objet d'un e-mail contient le code de connexion.
+
 ## Avant le lancement : test d'intrusion externe
 
 À confier à un prestataire indépendant (CDC section 13.1). Périmètre proposé :
