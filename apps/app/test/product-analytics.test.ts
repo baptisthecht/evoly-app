@@ -6,6 +6,7 @@ import { reserveOrder, submitBuyer } from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
 import {
   createEvent,
+  duplicateEvent,
   publishEvent,
   updateEventSettings,
 } from "@/server/events";
@@ -223,6 +224,7 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
       title: "Gala d'été",
     });
     await publishEvent(ctx, second.id);
+    const copy = await duplicateEvent(ctx, first.id);
     const ticketTypeId = (
       await db.ticketType.findFirstOrThrow({ where: { eventId: first.id } })
     ).id;
@@ -239,7 +241,7 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
         marketingOptIn: false,
       });
     }
-    await allSent(6);
+    await allSent(7);
     const mine = sent()
       .filter((e) => e.distinct_id === owner.id)
       .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
@@ -249,6 +251,7 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
       "event_published",
       "event_created",
       "event_published",
+      "event_created", // la copie d'un événement en est un de plus
       "first_ticket_sold",
     ]);
     expect(mine[0]!.properties).toMatchObject({
@@ -270,7 +273,12 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
         .filter((e) => e.event === "event_published")
         .map((e) => e.properties.first),
     ).toEqual([true, false]);
-    expect(mine[5]!.properties).toMatchObject({
+    expect(mine[5]!.properties).toEqual({
+      organization_id: org.id,
+      event_id: copy.id,
+      paid: false,
+    });
+    expect(mine[6]!.properties).toMatchObject({
       organization_id: org.id,
       event_id: first.id,
       amount_minor: 0,

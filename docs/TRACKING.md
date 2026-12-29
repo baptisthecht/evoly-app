@@ -24,7 +24,7 @@ pages des acheteurs (espace participant, liste d'attente, alerte, désinscriptio
 Étapes envoyées par le serveur (`apps/app/src/server/productAnalytics.ts`), après la réponse (une panne de PostHog ne
 bloque rien) : `sign_up` (méthode : `email`, `google`, `apple`, et depuis `evoly.me/start` `google_one_tap` ou
 `email_code`), `email_verified`, `organization_created` (pays, type,
-source, support et campagne de la première visite), `event_created` (payant ou non), `event_published` (première de
+source, support et campagne de la première visite), `event_created` (payant ou non, copies comprises), `event_published` (première de
 l'organisation ou non), `payments_connected` (Mollie relié), `payments_ready` (Mollie prêt à encaisser),
 `first_ticket_sold` (première commande payée de l'organisation, toutes sources). Les étapes qui ne viennent pas d'un clic
 (Mollie, premier billet) sont au nom du créateur de l'organisation. Jamais une adresse e-mail ni une donnée d'acheteur.
@@ -224,10 +224,15 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 - **Clics sur les liens des e-mails** (depuis le 29 décembre 2026, à la demande du porteur) : une ligne par vraie visite venue
   de `utm_source=invitation`, avec l'heure, la famille d'événements, la langue, l'appareil, le temps passé et « Voir ma page »
   ouvert ou non ; les robots sont écartés par la même règle. Une visite s'arrête après 30 minutes sans rien, et qui accepte les
-  cookies y reste la même visite. L'alerte « Clic sur un lien des e-mails », vérifiée à la minute 5 de chaque heure, envoie au
+  cookies y reste la même visite. L'alerte « Clic sur un lien des e-mails », vérifiée une fois par heure, vers la minute 10, envoie au
   porteur un e-mail pour les visites de l'heure pleine d'avant : chacune est dite une fois. Elle dit la famille, jamais
   l'organisateur, l'étiquette étant la même pour tous (« Liens de campagne », plus bas). L'offre gratuite de PostHog permet
   5 alertes, vérifiées chaque heure au plus vite.
+- **Nouveaux comptes, organisations et événements** (depuis le 29 décembre 2026, à la demande du porteur) : une ligne par
+  personne et par heure, faite des étapes du serveur, donc complète, accord aux cookies ou non, sans les comptes de test.
+  Elle dit le compte et la façon de s'inscrire, l'organisation (pays, type), l'événement (payant ou gratuit), sa publication
+  et la première vente, jamais un nom ni une adresse : son lien ouvre la fiche dans l'administration. L'alerte « Du nouveau
+  sur Evoly », vérifiée une fois par heure, vers la minute 14, en envoie les lignes de l'heure pleine d'avant au porteur.
 - **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).

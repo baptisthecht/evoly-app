@@ -790,6 +790,12 @@ export async function duplicateEvent(ctx: OrgContext, eventId: string) {
         targetId: copy.id,
         metadata: { sourceId: source.id },
       });
+      // une copie est un événement de plus : la même étape qu'un événement neuf (docs/TRACKING.md)
+      captureFunnelEvent("event_created", ctx.user.id, {
+        organization_id: ctx.organization.id,
+        event_id: copy.id,
+        paid: source.ticketTypes.some((t) => t.priceMinor > 0),
+      });
       return copy;
     } catch (err) {
       if (!isUniqueViolation(err) || attempt === 4) throw err;
