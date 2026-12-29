@@ -122,7 +122,9 @@ La liste de contrôle de `docs/SEO.md` est faite à la construction :
 - À la racine : `robots.txt`, `llms.txt` (liens Markdown), `logo.png` et la clé IndexNow.
 - `ops/Caddyfile`, bloc du site : une seule adresse par page (son `index.html`, le fichier de l'accueil et le français
   sous `/fr/` renvoient en 301 vers le dossier), un an de cache pour les fichiers à empreinte, revérifiés à chaque
-  visite pour le reste.
+  visite pour le reste. Une adresse qui n'existe pas répond 404 avec `404.html` ou `<langue>/404.html`
+  (`sources/pages/introuvable.html`), à un navigateur qui demande une page ; un script ou une image absents, une réponse
+  vide.
 
 Les images d'aperçu se refont quand le titre de l'accueil ou les billets de la connexion (`loginTickets` de `packages/i18n`)
 changent : `node apps/web/tools/og.mjs http://127.0.0.1:8081` (le site servi en local). Les vérifications, sur le site

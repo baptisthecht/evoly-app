@@ -103,7 +103,7 @@ def suivi_textes(langue):
 def suivi_poser(corps, langue, legale=False):
     """Ce que tracking.js lit dans #suivi-conf (les identifiants et les textes du bandeau) et le texte de « Gérer les
     cookies », posés après la traduction : ils sont déjà dans la langue. Sur une page légale, le bandeau ne vient pas de
-    lui-même : la politique cookies se lit avant de répondre."""
+    lui-même : la politique cookies se lit avant de répondre. Sur la page d'une adresse qui n'existe pas non plus."""
     textes = suivi_textes(langue)
     conf = dict(SUIVI, textes=textes, **({"legale": True} if legale else {}))
     conf = json.dumps(conf, ensure_ascii=False).replace("</", "<\\/")
@@ -111,6 +111,8 @@ def suivi_poser(corps, langue, legale=False):
     return corps.replace("<!--suivi:conf-->", f'<script type="application/json" id="suivi-conf">{conf}</script>')
 
 
+# La page d'une adresse qui n'existe pas (404.html, en/404.html…) : hors du plan du site et des moteurs
+INTROUVABLE = "introuvable"
 PAGES_LD = ("WebPage", "AboutPage", "CollectionPage", "FAQPage")
 
 
@@ -492,7 +494,7 @@ def pied(cle, langue="fr"):
     )
     langs = []
     for lg in plan.LANGUES:
-        url = plan.chemin(cle, lg) or plan.chemin("accueil", lg)
+        url = (cle in plan.SLUGS and plan.chemin(cle, lg)) or plan.chemin("accueil", lg)
         cur = ' aria-current="page"' if lg == langue else ""
         langs.append(f'<a href="{url}" hreflang="{lg}" lang="{lg}"{cur}>{plan.NOMS[lg]}</a>')
     if cle == "accueil":
@@ -518,16 +520,22 @@ def pied(cle, langue="fr"):
 # « Contenu et promesse ») : sur les comparatifs, les mots cherchés (frais, commission du concurrent, alternative) dans
 # le title et le tarif du concurrent, tel que sourcé dans la page, en tête de la description ; le prix dans la
 # description de chaque page commerciale (« sans abonnement ni commission »), et une description propre à
-# Fonctionnalités (sa maquette reprenait celle de l'accueil)
+# Fonctionnalités (sa maquette reprenait celle de l'accueil). Les mots des clients (29 décembre 2026, accord du porteur) :
+# « logiciel de billetterie » sur Fonctionnalités, « billetterie en ligne » sur Associations, et ce qu'on organise en
+# tête de la description de l'accueil, qui sert aussi à l'aperçu des liens partagés
 TITRES = {
+    "fonctionnalites": "Logiciel de billetterie en ligne, complet et gratuit | Evoly",
+    "associations": "Billetterie en ligne gratuite pour association | Evoly",
     "eventbrite": "Eventbrite\u00a0: frais, tarifs et alternative gratuite | Evoly",
     "weezevent": "Weezevent\u00a0: frais, commission, alternative gratuite | Evoly",
     "billetweb": "Billetweb\u00a0: frais, commission, alternative gratuite | Evoly",
     "helloasso": "HelloAsso\u00a0: frais de billetterie et alternative | Evoly",
 }
 DESCRIPTIONS = {
-    "fonctionnalites": "Toutes les fonctions d’Evoly, sans abonnement ni commission\u00a0: paliers de prix, codes promo, "
-                       "liste d’attente, tables, plan de salle, scanner et rappels.",
+    "accueil": "Concert, spectacle, match ou festival\u00a0: votre billetterie en ligne en 2\u00a0minutes. 100\u00a0% gratuit, "
+               "sans CB\u00a0: Evoly ne facture ni abonnement ni commission.",
+    "fonctionnalites": "Un logiciel de billetterie complet, gratuit pour l’organisateur\u00a0: tarifs, codes promo, plan de "
+                       "salle, liste d’attente, scanner. Sans abonnement ni commission.",
     "scanner": "Scannez les billets QR code dans le navigateur d’un téléphone\u00a0: un lien pour votre équipe, sans "
                "application, même sans réseau. Sans abonnement ni commission.",
     "plan-de-salle": "Vendez des places numérotées sur votre plan de salle\u00a0: l’acheteur choisit sa place ou Evoly "
@@ -850,7 +858,7 @@ class Site:
 """
         if lg:
             corps = lg.liens(lg.html(corps))
-        corps = suivi_poser(corps, langue, legale=cle in plan.LEGALES)
+        corps = suivi_poser(corps, langue, legale=cle in plan.LEGALES + [INTROUVABLE])
         if cle == "apropos" and not self.apercu:
             corps = editeur(corps)
         # Les styles de la page : ceux que son HTML et ses scripts peuvent utiliser
@@ -917,7 +925,8 @@ class Site:
             lignes.append(f'<link rel="preload" href="{police}" as="font" type="font/woff2" crossorigin />')
         lignes += [
             f"<title>{titre}</title>",
-            f'<meta name="description" content="{desc}" />',
+            '<meta name="robots" content="noindex" />' if cle == INTROUVABLE
+            else f'<meta name="description" content="{desc}" />',
             '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
             '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
@@ -926,6 +935,8 @@ class Site:
             f"<script>\n{lire('scripts/tete.js').rstrip()}\n    </script>",
             f"<style>{css}</style>",
         ]
+        if cle == INTROUVABLE:  # elle répond à n'importe quelle adresse : ni la sienne, ni autre langue, ni aperçu
+            return "  <head>\n" + "".join(f"    {x}\n" for x in lignes) + "  </head>"
         canon = plan.adresse(cle, langue)
         lignes.append(f'<link rel="canonical" href="{canon}" />')
         # les mêmes liens que dans sitemap.xml, tirés de la même fonction
@@ -1052,16 +1063,21 @@ class Site:
 # Construction
 
 
-# Les pages construites : celles du plan du site, puis la création rapide (dans toutes les langues)
-PAGES = plan.CODEES + ["start"]
+# Les pages construites : celles du plan du site, puis la création rapide et la page d'une adresse qui n'existe pas
+# (dans toutes les langues)
+PAGES = plan.CODEES + ["start", INTROUVABLE]
 
 
 def langues_de(cle):
-    return plan.LANGUES if cle == "start" else plan.langues(cle)
+    return plan.langues(cle) if cle in plan.SLUGS else plan.LANGUES
 
 
 def fichier_de(cle, langue="fr"):
-    return start_de(langue).lstrip("/") + "index.html" if cle == "start" else plan.fichier(cle, langue)
+    if cle == "start":
+        return start_de(langue).lstrip("/") + "index.html"
+    if cle == INTROUVABLE:  # ops/Caddyfile (handle_errors) la sert avec le statut 404, dans la langue de l'adresse
+        return ("" if langue == "fr" else f"{langue}/") + "404.html"
+    return plan.fichier(cle, langue)
 
 
 def catalogue():

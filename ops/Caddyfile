@@ -77,6 +77,21 @@
 		header @start No-Vary-Search "params"
 		file_server
 	}
+	# une adresse qui n'existe pas : une page dans la langue de l'adresse, toujours avec le statut 404 (la réponse était
+	# vide) ; à un navigateur qui demande une page seulement, jamais à la place d'un script, d'une image ou d'une police.
+	# Aucune absence n'est gardée : celle d'un fichier à empreinte l'était un an
+	handle_errors 404 {
+		header Cache-Control "public, no-cache"
+		@page header Accept *text/html*
+		handle @page {
+			encode zstd gzip
+			root * /srv/web
+			@langue path_regexp langue ^/(en|nl|de|es|it|pt)(/|$)
+			rewrite @langue /{re.langue.1}/404.html
+			rewrite /404.html
+			file_server
+		}
+	}
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff

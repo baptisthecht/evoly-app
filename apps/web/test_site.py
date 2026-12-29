@@ -39,6 +39,10 @@ def pages_traduites(pages):
             yield f"{cle} ({lg})", lg, pages[build.fichier_de(cle, lg)]
 
 
+# Les pages construites hors du plan du site
+HORS_PLAN = ["start", build.INTROUVABLE]
+
+
 def langue_du_fichier(nom):
     """La langue d'une page construite, d'après son fichier (« en/features/index.html » : en)."""
     tete = nom.split("/")[0]
@@ -128,11 +132,11 @@ class Pages(unittest.TestCase):
 
     def test_pages_codees(self):
         attendu = [plan.fichier(c, lg) for c in plan.CODEES for lg in plan.langues(c)]
-        attendu += [build.fichier_de("start", lg) for lg in plan.LANGUES]
+        attendu += [build.fichier_de(cle, lg) for cle in HORS_PLAN for lg in plan.LANGUES]
         self.assertEqual(sorted(self.pages), sorted(attendu))
-        # 17 pages dans les 7 langues ; les pages par type, HelloAsso et les pages légales en français seulement ; la
-        # création rapide (/start, hors du plan du site) dans les 7 langues
-        self.assertEqual(len(attendu), 17 * 7 + 11 + 7)
+        # 17 pages dans les 7 langues ; les pages par type, HelloAsso et les pages légales en français seulement ; hors du
+        # plan du site, la création rapide (/start) et la page d'une adresse qui n'existe pas, dans les 7 langues
+        self.assertEqual(len(attendu), 17 * 7 + 11 + 2 * 7)
 
     def test_poids_et_fichiers(self):
         for nom, html_ in self.pages.items():
@@ -191,16 +195,33 @@ class Pages(unittest.TestCase):
 
     def test_titres_et_descriptions(self):
         titres, descriptions = {}, {}
-        starts = {build.fichier_de("start", lg) for lg in plan.LANGUES}
+        hors_plan = {build.fichier_de(cle, lg) for cle in HORS_PLAN for lg in plan.LANGUES}
         for nom, h in self.pages.items():
-            if nom in starts:
-                continue  # une étape du parcours, sans description, à ne pas trouver dans un moteur (classe Start)
+            if nom in hors_plan:
+                continue  # sans description, à ne pas trouver dans un moteur (classes Start et Introuvable)
             t = traduction.texte_brut(re.search(r"<title>(.*?)</title>", h).group(1))
             d = traduction.texte_brut(re.search(r'<meta name="description" content="([^"]*)"', h).group(1))
             self.assertTrue(t.endswith(" | Evoly"), nom)
             self.assertNotIn(t, titres, f"{nom} : même title que {titres.get(t)}")
             self.assertNotIn(d, descriptions, f"{nom} : même description que {descriptions.get(d)}")
             titres[t], descriptions[d] = nom, nom
+
+    def test_le_haut_n_attend_pas_les_scripts(self):
+        # le titre et le chapeau d'une page intérieure apparaissent en CSS seul, comme sur l'accueil : cachés jusqu'à ce
+        # qu'un script les montre (is-in), ils manquaient une seconde sur un téléphone lent (sections.css)
+        for nom, h in self.pages.items():
+            if nom.endswith("start/index.html") or nom in {plan.fichier("accueil", lg) for lg in plan.LANGUES}:
+                continue
+            haut = re.search(r'<main id="contenu">.*?(<section\b[^>]*>)', h, re.S).group(1)
+            gabarit = re.search(r'class="[^"]*\b(pg-top|d4-page)\b', haut)
+            self.assertTrue(gabarit, f"{nom} : {haut}")
+            css = re.search(r"<style>(.*?)</style>", h, re.S).group(1)
+            visibles = next(r for r in re.findall(r"([^{}]+)\{opacity: 1;\s*filter: none;[^{}]*transition: none\}", css))
+            sous = "" if gabarit.group(1) == "pg-top" else ".sx-head "
+            for quoi in (".sx-fold .sx-w", ".sx-fade"):
+                self.assertIn(f".js .{gabarit.group(1)} {sous}{quoi}", visibles, nom)
+            for animation in ("hx-w", "sx-fondu"):
+                self.assertIn(f"@keyframes {animation}", css, nom)
 
     def test_meme_resultat_a_chaque_construction(self):
         with tempfile.TemporaryDirectory() as d:
@@ -631,6 +652,50 @@ class Start(unittest.TestCase):
         for argv in (["--app", "http://localhost:3002"], ["--apercu", "x", "--app", "http://localhost:3002/x"]):
             with self.assertRaises(SystemExit):
                 build.main(argv)
+
+
+class Introuvable(unittest.TestCase):
+    """La page d'une adresse qui n'existe pas (RG-UI-03 sur le site) : dans la langue de l'adresse, toujours en 404."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dossier, cls.pages = site()
+
+    def test_dans_chaque_langue(self):
+        for lg in plan.LANGUES:
+            h = self.pages[build.fichier_de(build.INTROUVABLE, lg)]
+            tete = h.split("</head>")[0]
+            self.assertIn(f'<html lang="{lg}">', h)
+            self.assertEqual(h.count("<h1"), 1, lg)
+            # hors des moteurs : une adresse qui n'existe pas n'a ni adresse canonique, ni autres langues, ni aperçu
+            self.assertIn('<meta name="robots" content="noindex" />', tete)
+            for absent in ('rel="canonical"', "hreflang=", "og:", 'name="description"'):
+                self.assertNotIn(absent, tete, lg)
+            # les mots de la page introuvable de l'application
+            mots = json.loads((ICI.parent.parent / f"packages/i18n/messages/{lg}.json").read_text(encoding="utf-8"))["notFoundPage"]
+            texte = traduction.texte_brut(re.sub(r"<(script|style)\b.*?</\1>", "", h, flags=re.S))
+            for k in ("body", "home", "tickets"):
+                self.assertIn(mots[k], texte, f"{lg} : {k}")
+            self.assertIn(f'aria-label="{mots["title"]}"', h, lg)
+            # le menu et l'accueil de la langue ; chaque langue du pied mène à son accueil
+            self.assertIn(f'<a class="btn btn-primary" href="{plan.chemin("accueil", lg)}">', h, lg)
+            for autre in plan.LANGUES:
+                self.assertIn(f'<a href="{plan.chemin("accueil", autre)}" hreflang="{autre}" lang="{autre}"', h, lg)
+
+    def test_hors_du_plan_du_site(self):
+        self.assertNotIn("404", (self.dossier / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertNotIn(build.INTROUVABLE, plan.SLUGS)
+
+    def test_servie_dans_la_langue_de_l_adresse(self):
+        caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
+        apercu = (ICI / "tools" / "apercu.py").read_text(encoding="utf-8")
+        site_ = caddy[caddy.index("{$SITE_DOMAIN} {"):]
+        erreurs = re.search(r"\n\thandle_errors 404 \{\n(.*?)\n\t\}\n", site_[:site_.index("\n}\n")], re.S).group(1)
+        langues = "|".join(plan.LANGUES[1:])
+        self.assertIn(f"path_regexp langue ^/({langues})(/|$)", erreurs)
+        self.assertIn(f'r"/({langues})(?:/|$)"', apercu)
+        self.assertIn("rewrite @langue /{re.langue.1}/404.html", erreurs)
+        self.assertIn("header Accept *text/html*", erreurs)
 
 
 class Legales(unittest.TestCase):

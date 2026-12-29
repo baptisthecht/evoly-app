@@ -196,9 +196,11 @@ le Keyword Planner, puis avec la Search Console.
   billets en ligne ; billetterie en ligne belgique.
 - Guide : créer une billetterie en ligne gratuite ; comment créer une billetterie en ligne (gratuite) ; créer une
   billetterie en ligne ; billetterie gratuite.
-- Fonctionnalités : logiciel de billetterie ; logiciel billetterie gratuit.
+- Fonctionnalités : logiciel de billetterie ; logiciel billetterie gratuit (title, description et chapeau depuis le 29
+  décembre 2026).
 - Tarifs : billetterie en ligne gratuite sans commission ; sans frais.
-- Associations : billetterie gratuite association ; billetterie association ; billetterie association loi 1901.
+- Associations : billetterie en ligne association (title depuis le 29 décembre 2026) ; billetterie gratuite association ;
+  billetterie association loi 1901.
 - Comparatifs : frais billetterie helloasso ; alternative helloasso ; alternative eventbrite ; eventbrite gratuit ;
   weezevent gratuit ; alternative weezevent.
 - Scanner : billetterie qr code.
@@ -303,6 +305,10 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
   0,064 au plus (l'accueil à 375 px, quand la scène du haut prend sa taille ; 0,009 au plus à 1440 px), LCP de 2,3 s
   au plus (pages intérieures : le chapeau du haut apparaît en fondu quand les scripts sont chargés). Les décalages dus
   aux polices ne dépassent pas 0,003 : une police de secours aux mêmes métriques n'apporterait presque rien.
+- Depuis le 29 décembre 2026, le haut des pages intérieures apparaît en CSS seul, comme celui de l'accueil. Même
+  téléphone lent simulé, page guide, médiane de trois : titre entier lisible à 1,1 s au lieu de 2,1 s, LCP de 0,65 s au
+  lieu de 2,7 s ; les 123 pages intérieures montrent leur haut même sans aucun script. Un test le garde
+  (`test_le_haut_n_attend_pas_les_scripts`).
 - Accessibilité : `apps/web/tools/axe.mjs` (axe des tests de l'app, règles WCAG 2.2 A et AA, contraste compris),
   aucune violation sur les 130 pages à 1440 et à 375 px, après une correction : au téléphone, la liste des quatre
   supports de l'accueil et de « Votre marque », qui défile de côté, se prend au clavier.
@@ -332,7 +338,8 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
       images, polices et scripts en fichiers externes, jamais en base64 dans la page. Vérification : contrôle SEO.
 - [ ] Codes justes : 200 pour les pages, 404 ou 410 pour les absentes ; aucun 403 aux robots de Google, Bing, OpenAI,
       Anthropic et Perplexity (pare-feu, protection contre les robots). Vérification : contrôle SEO ; requêtes avec
-      leurs user-agents.
+      leurs user-agents. Depuis le 29 décembre 2026, une adresse absente répond 404 avec une page dans sa langue
+      (`noindex`, hors du sitemap), au lieu d'une réponse vide.
 - [ ] `robots.txt` ouvert à tous, avec la ligne Sitemap ; `/start` et les pages d'application en `noindex`, hors du
       sitemap, jamais bloquées. Vérification : contrôle SEO ; `curl -I /start` et sa meta robots.
 - [ ] Sitemap égal aux adresses canoniques indexables, en https, sans redirection, avec un `lastmod` vrai (dernière

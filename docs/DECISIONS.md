@@ -18,6 +18,22 @@ fois par heure et sans nom. Avec son accord (« oui evoly peut écrire tout de s
   dans la première phrase, que la messagerie montre sous l'objet.
 - **Plus de 10 d'un coup : un seul e-mail**, avec les nombres, pour qu'une vague de robots ne remplisse pas sa boîte.
 
+## 29 décembre 2026 : les mots des clients dans Google, des titres immédiats et une page d'erreur
+
+Suite de l'analyse du référencement demandée par le porteur, avec son accord point par point. Aucune maquette nouvelle : les pages
+reprennent les blocs validés.
+
+- **Les mots des clients** dans ce que Google affiche : la description de l'accueil dit ce qu'on organise (« Concert, spectacle, match ou
+  festival »), avant la promesse, qui ne change pas ; « logiciel de billetterie » entre dans le titre de l'onglet, la description et le
+  chapeau de Fonctionnalités, « billetterie en ligne » dans le titre de l'onglet d'Associations, où « ASBL » reste dans la page. Le titre
+  en haut de chaque page est gardé. Dans les autres langues, chaque texte garde le mot clé qu'il portait déjà.
+- **Le haut des pages intérieures n'attend plus les scripts** : le titre mot à mot dans le flou, le chapeau et la scène gardent leur
+  apparition, jouée en CSS seul comme sur l'accueil, un peu plus serrée. Sur un téléphone lent, la page s'ouvrait une seconde sans son
+  titre.
+- **Une adresse qui n'existe pas** sur evoly.me répond avec une page (RG-UI-03), au lieu d'une page vide : les mots de l'application (« Cette
+  page n'existe pas »), l'accueil, puis quatre liens en rangées à filets, « Retrouver mes billets » d'abord, pour l'acheteur qui s'est
+  trompé d'adresse. Dans la langue de l'adresse, sans question sur les cookies.
+
 ## 29 décembre 2026 : des exemples français sur deux pages du site, et une phrase corrigée
 
 Suite de « la France d'abord, tous les organisateurs » (28 décembre), avec l'accord du porteur (« Oui, prépare-les »), dans les 7

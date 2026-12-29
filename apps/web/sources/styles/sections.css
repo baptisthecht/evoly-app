@@ -127,6 +127,35 @@
 .js .sx-fade.is-in {
   opacity: 1;
 }
+/* Le haut d'une page intérieure est à l'écran dès l'ouverture : son titre, son chapeau et sa scène apparaissent de la
+   même façon, mais en CSS seul, comme le haut de l'accueil. Ils attendaient les scripts : sur un téléphone lent, la page
+   restait une seconde sans son titre (29 décembre 2026). Sans la classe « intro » (onglet caché à l'ouverture,
+   animations réduites), tout est là d'emblée. Rien ne reste après l'entrée : une opacité animée garderait le calendrier
+   de la barre sous la suite de la page. */
+.js .pg-top .sx-fold .sx-w,
+.js .d4-page .sx-head .sx-fold .sx-w,
+.js .pg-top .sx-fade,
+.js .d4-page .sx-head .sx-fade {
+  opacity: 1;
+  filter: none;
+  translate: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro .pg-top .sx-fold .sx-w,
+  .intro .d4-page .sx-head .sx-fold .sx-w {
+    animation: hx-w 0.8s var(--e-folde) calc(var(--k, 0) * 0.035s) backwards;
+  }
+  .intro .pg-top .sx-fade,
+  .intro .d4-page .sx-head .sx-fade {
+    animation: sx-fondu 0.6s var(--e-folde) calc(var(--k, 0) * 0.04s) backwards;
+  }
+}
+@keyframes sx-fondu {
+  from {
+    opacity: 0.001;
+  }
+}
 /* La phrase de Saro : chaque mot part de 0,12 d'opacité et 14 px plus bas, ressort sans rebond (0,9 s) ; chaque
    pastille part de rien, petite et tournée, ressort à rebond (1 s) ; une case de 0,04 s par élément */
 .sx-saro.is-split .sx-sw {

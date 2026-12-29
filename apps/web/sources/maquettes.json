@@ -1978,5 +1978,22 @@
   "sx_conf": "accueil",
   "barre": false,
   "clavier": true
+ },
+ "introuvable": {
+  "title": "Page introuvable | Evoly",
+  "description": "",
+  "jsonld": [],
+  "sujets_css": [
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "o"
+  ],
+  "styles": "fonctions",
+  "scripts": [],
+  "sx_conf": "accueil",
+  "barre": false,
+  "clavier": true
  }
 }
