@@ -1,7 +1,6 @@
 import "server-only";
 import { createHash, createHmac } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
-import forge from "node-forge";
 import { env } from "@/lib/env";
 import { buyerSiteLink } from "@/lib/siteLinks";
 import { PHOTO_VEIL } from "../ticketDesign/art";
@@ -30,15 +29,12 @@ import {
   appleThumbnail,
   type Chip,
 } from "./passArt";
+import { signManifest, type PassSigner } from "./signature";
 import type { WalletTicket } from "./ticket";
 
-export interface AppleCredentials {
+export interface AppleCredentials extends PassSigner {
   passTypeIdentifier: string;
   teamIdentifier: string;
-  certPem: string;
-  keyPem: string;
-  passphrase?: string;
-  wwdrPem: string;
 }
 
 const b64 = (v: string) => Buffer.from(v, "base64").toString("utf8");
@@ -229,38 +225,6 @@ const escapeHtml = (v: string) =>
 
 const sha1 = (data: Uint8Array) =>
   createHash("sha1").update(data).digest("hex");
-
-/** Signature PKCS#7 détachée du manifeste, avec le certificat du type de pass et le certificat intermédiaire WWDR. */
-function signManifest(
-  manifest: Uint8Array,
-  creds: AppleCredentials,
-): Uint8Array {
-  const cert = forge.pki.certificateFromPem(creds.certPem);
-  const key = creds.passphrase
-    ? forge.pki.decryptRsaPrivateKey(creds.keyPem, creds.passphrase)
-    : forge.pki.privateKeyFromPem(creds.keyPem);
-  if (!key) throw new Error("clé du certificat Apple illisible");
-  const p7 = forge.pkcs7.createSignedData();
-  p7.content = forge.util.createBuffer(
-    Buffer.from(manifest).toString("binary"),
-  );
-  p7.addCertificate(cert);
-  p7.addCertificate(forge.pki.certificateFromPem(creds.wwdrPem));
-  p7.addSigner({
-    key,
-    certificate: cert,
-    digestAlgorithm: forge.pki.oids.sha256!,
-    authenticatedAttributes: [
-      { type: forge.pki.oids.contentType!, value: forge.pki.oids.data! },
-      { type: forge.pki.oids.messageDigest! },
-      { type: forge.pki.oids.signingTime!, value: new Date().toISOString() },
-    ],
-  });
-  p7.sign({ detached: true });
-  return Uint8Array.from(
-    Buffer.from(forge.asn1.toDer(p7.toAsn1()).getBytes(), "binary"),
-  );
-}
 
 /**
  * Images du pass (maquette `UIUX/billets-wallet.html`) : le fond en couleur profonde, la date en grand à côté du nom, la
