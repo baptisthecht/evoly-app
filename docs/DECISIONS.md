@@ -3,6 +3,28 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 29 décembre 2026 : des exemples français sur deux pages du site, et une phrase corrigée
+
+Suite de « la France d'abord, tous les organisateurs » (28 décembre), avec l'accord du porteur (« Oui, prépare-les »), dans les 7
+langues. Aucune maquette nouvelle : la mise en page ne change pas, seulement les noms.
+
+- **Le guide « Créer une billetterie gratuite »** montre le concert du club de jazz, l'exemple déjà choisi pour la connexion et l'image
+  de partage, à la place du bal d'un cercle de droit à Dinant. À l'étape des paiements : la carte, Apple Pay et Google Pay. Bancontact
+  reste dans la réponse sur les moyens de paiement de chaque pays, qui commence par la France en français. La liste des 13 pays de
+  cette page commence par la France dans les 7 langues.
+- **La page Associations** garde le Bal des Lumières, organisé par un comité des fêtes : un repas dansant, un concert de printemps, une
+  soirée années 80 et un repas de Noël remplacent les soupers et les TD.
+- **Pas de ville**, comme sur les billets de la connexion : « La cave », « Grande salle », « Théâtre ». « Salle des fêtes », essayé
+  d'abord, était coupé sur le billet.
+- **Le solde et les virements se lisent chez Mollie** : sept pages du site disaient encore que les Finances les montraient, ce qui
+  n'est plus vrai depuis le 23 décembre 2026 (US-FIN-02).
+- **Le bas des g, des p et des q** n'est plus coupé sur le titre d'un billet du site, comme déjà à la connexion et sur l'image de
+  partage : « acoustique » en a un.
+- **Sur les petits téléphones**, plus rien ne sort des cartes du guide : « Zahlungsmethoden » et « Betaalmethoden » se coupent, une rangée
+  trop longue passe à la ligne et l'adresse d'exemple est un peu plus petite sous 360 px.
+- **Gardés** : les pages en français seulement sur les cercles, les galas, les bals de rhéto et les soupers, belges par leur sujet, et
+  tout le reste du monde d'exemple, qui attend des maquettes (`docs/A_FAIRE.md`).
+
 ## 29 décembre 2026 : créer un événement au téléphone, quatre corrections
 
 Quatre défauts du parcours, corrigés avec l'accord du porteur (« Oui, corrigez »). Le clavier et le calendrier ont d'abord été

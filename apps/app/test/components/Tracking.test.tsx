@@ -460,7 +460,7 @@ describe("Google en mode Consentement v2, source des visites, événements confi
         analytics_storage: "granted",
         ad_storage: "granted",
         ad_user_data: "granted",
-        ad_personalization: "granted",
+        ad_personalization: "denied",
       },
     ]);
   });

@@ -77,7 +77,8 @@ export function parseConsent(raw: string | null | undefined): Consent | null {
 export const serializeConsent = (c: Consent) =>
   encodeURIComponent(JSON.stringify(c));
 
-/** Signaux du mode Consentement v2 de Google : tout refusé tant que l'internaute n'a pas choisi. */
+/** Signaux du mode Consentement v2 de Google : tout refusé tant que l'internaute n'a pas choisi. Google Ads ne sert qu'à
+ * mesurer les inscriptions : la personnalisation des annonces reste refusée, quel que soit le choix (RG-RGPD-04). */
 export function googleConsent(c: Consent | null) {
   const a = c?.analytics ? "granted" : "denied";
   const ad = c?.ads ? "granted" : "denied";
@@ -85,7 +86,7 @@ export function googleConsent(c: Consent | null) {
     analytics_storage: a,
     ad_storage: ad,
     ad_user_data: ad,
-    ad_personalization: ad,
+    ad_personalization: "denied",
   } as const;
 }
 

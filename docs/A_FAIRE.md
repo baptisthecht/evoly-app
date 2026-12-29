@@ -237,12 +237,12 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 
 - **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
   la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
-  1. **Le monde d'exemple** du site (Bal des Lumières, Cercle de droit, Dinant, Comité des fêtes, asbl) : un événement et des lieux
-     français, des organisateurs variés, dans les 7 langues (`apps/web/i18n/exemples.md`). Maquettes d'abord ; aucun nom d'un vrai
-     organisateur : « Les Nuits du Parc » est presque celui d'un événement de l'Ain. L'écran de connexion et les images de partage sont
-     faits le 28 décembre 2026 (`loginTickets`, `docs/DECISIONS.md`) : en attendant, l'éventail de l'accueil (section Wallet) n'est plus
-     le même que le leur. Au passage, le titre d'un billet du site coupe le bas des lettres g et p (`.pz-ev` dans
-     `apps/web/sources/styles/base.css`, déjà corrigé partout ailleurs).
+  1. **Le monde d'exemple** du site (Bal des Lumières, Cercle de droit, Dinant, asbl) : un événement et des lieux français, des
+     organisateurs variés, dans les 7 langues (`apps/web/i18n/exemples.md`). Maquettes d'abord ; aucun nom d'un vrai organisateur :
+     « Les Nuits du Parc » est presque celui d'un événement de l'Ain. Faits : l'écran de connexion et les images de partage le 28
+     décembre 2026 (`loginTickets`), le guide et la page Associations le 29 (`docs/DECISIONS.md`). Restent l'accueil, dont l'éventail
+     (section Wallet) n'est plus le même que celui de la connexion, les fonctionnalités, les tarifs, les pages de fonction et les
+     comparatifs ; l'aide et À propos nomment encore la Belgique avant la France dans la liste des pays.
   2. **Une page par type d'organisateur** : concert et groupe, sport, humour, bar et club, salle, société de production. Les cinq
      pages actuelles sont associatives ou étudiantes (`docs/SEO.md`, « Pages par type d'événement »).
   3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont en ligne

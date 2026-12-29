@@ -70,7 +70,22 @@ describe("consentement (RGPD, ePrivacy)", () => {
       ad_user_data: "denied",
       ad_personalization: "denied",
     });
-    expect(googleConsent(makeConsent(true, true)).ad_user_data).toBe("granted");
+  });
+
+  it("RG-RGPD-04 : publicité acceptée, Google mesure les inscriptions sans jamais personnaliser d'annonces", () => {
+    const accepte = {
+      ad_storage: "granted",
+      ad_user_data: "granted",
+      ad_personalization: "denied",
+    };
+    expect(googleConsent(makeConsent(true, true))).toEqual({
+      analytics_storage: "granted",
+      ...accepte,
+    });
+    expect(googleConsent(makeConsent(false, true))).toEqual({
+      analytics_storage: "denied",
+      ...accepte,
+    });
   });
 });
 

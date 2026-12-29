@@ -216,6 +216,13 @@ const refuse = {
   ad_user_data: "denied",
   ad_personalization: "denied",
 };
+// Tout accepté : Google Ads mesure les inscriptions, la personnalisation des annonces reste refusée
+const accepte = {
+  analytics_storage: "granted",
+  ad_storage: "granted",
+  ad_user_data: "granted",
+  ad_personalization: "denied",
+};
 async function axe(p, quoi) {
   const r = await new AxeBuilder({ page: p })
     .withTags(TAGS)
@@ -1517,7 +1524,7 @@ voir(
   const m = await google();
   voir(
     (await bandeau(p).count()) === 0 &&
-      m?.[2].analytics_storage === "granted" &&
+      egal(m?.[2], accepte) &&
       (await appels(p)).includes("opt_in") &&
       (await reponses(p)).length === 0,
     "13. au retour sur lui, le bandeau s'en va et la réponse vaut, sans être comptée deux fois",
@@ -1549,7 +1556,7 @@ voir(
   );
   voir(
     (await bandeau(p).count()) === 0 &&
-      (await google())[2].ad_storage === "granted" &&
+      egal((await google())[2], accepte) &&
       egal((await appels(p)).slice(-2), ["opt_in", "start"]),
     "13. le bandeau rouvert se ferme sur la réponse donnée ailleurs",
     [await google(), await appels(p)],

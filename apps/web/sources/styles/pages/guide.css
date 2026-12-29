@@ -173,6 +173,8 @@
 /* 3. L'encaissement prêt, tel que les réglages de l'espace organisateur le montrent */
 .gd-enc {
   display: grid;
+  /* une rangée trop longue passe à la ligne, elle n'élargit pas la carte */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   width: min(23rem, 100% - 2.5rem);
   padding: var(--s-5);
@@ -183,6 +185,7 @@
 }
 .gd-enc-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
@@ -231,6 +234,7 @@
 /* 4. Le lien de la page et les ventes qui arrivent */
 .gd-share {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--s-3);
   width: min(21rem, 100% - 2rem);
@@ -285,6 +289,18 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+@media (width < 22.5em) {
+  /* les plus petits téléphones : les rangées et la plus longue adresse d'exemple tiennent en entier */
+  .gd-enc {
+    padding: var(--s-4);
+  }
+  .gd-pis {
+    font-size: 1.75rem;
+  }
+  .gd-url {
+    font-size: 0.8125rem;
+  }
 }
 
 /* 5. Le scanner et le billet qu'il lit */

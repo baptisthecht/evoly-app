@@ -1,7 +1,8 @@
 # Traçage : mesure d'audience, parcours des organisateurs, Google Ads et source des inscriptions
 
 Sans accord, rien n'est déposé sur l'appareil : seulement les cookies nécessaires et une mesure d'audience sans cookie
-(PostHog). Avec l'accord « Mesure d'audience », la mesure complète ; avec l'accord « Publicité », Google Ads. Un geste
+(PostHog). Avec l'accord « Mesure d'audience », la mesure complète ; avec l'accord « Publicité », Google Ads, qui mesure les
+inscriptions venues des annonces ; la personnalisation des annonces reste toujours refusée (`ad_personalization`). Un geste
 suffit pour refuser comme pour accepter, et le choix se change à tout moment (« Gérer les cookies »). **Jamais** de
 traçage sur les billetteries des organisateurs, la billetterie intégrée (`/integre`), le scanner, le back-office, les
 pages des acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) ni les liens à jeton
@@ -192,7 +193,7 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 ## Vérifier
 
 - Google Tag Assistant (tagassistant.google.com) sur evoly.me puis app.evoly.me : avant le choix, les signaux de
-  consentement sont tous « denied » ; après « Accepter », « granted ».
+  consentement sont tous « denied » ; après « Accepter », « granted », sauf `ad_personalization`, toujours « denied ».
 - Analytics › Rapports › Temps réel : la visite apparaît après acceptation, pas avant.
 - Google Ads › Conversions : « Inscription » passe à « Enregistrement des conversions » après une inscription de test.
 - L'origine d'un compte : ouvrir `https://evoly.me/?utm_source=essai&utm_medium=cpc`, accepter les cookies, créer un

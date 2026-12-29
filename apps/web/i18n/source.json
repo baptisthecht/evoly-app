@@ -332,10 +332,8 @@
     "ou": "p.cluster",
     "pages": [
       "accueil",
-      "guide",
       "fonctionnalites",
       "tarifs",
-      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -535,10 +533,8 @@
     "ou": "span.pz-org",
     "pages": [
       "accueil",
-      "guide",
       "fonctionnalites",
       "tarifs",
-      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -560,10 +556,8 @@
     "ou": "span",
     "pages": [
       "accueil",
-      "guide",
       "fonctionnalites",
       "tarifs",
-      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -692,10 +686,8 @@
     "ou": "b",
     "pages": [
       "accueil",
-      "guide",
       "fonctionnalites",
       "tarifs",
-      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -1360,10 +1352,8 @@
     "ou": "p.cover-s",
     "pages": [
       "accueil",
-      "guide",
       "fonctionnalites",
       "tarifs",
-      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -3307,7 +3297,8 @@
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
-      "accueil"
+      "accueil",
+      "associations"
     ],
     "sens": "span.pz-org"
   },
@@ -3316,7 +3307,8 @@
     "genre": "phrase",
     "ou": "span",
     "pages": [
-      "accueil"
+      "accueil",
+      "associations"
     ]
   },
   "a451234125": {
@@ -7695,6 +7687,14 @@
       "guide"
     ]
   },
+  "d493a3c739": {
+    "fr": "Concert acoustique",
+    "genre": "attribut",
+    "ou": "placeholder de input",
+    "pages": [
+      "guide"
+    ]
+  },
   "654c870c75": {
     "fr": "Date : aucune, choisir une date",
     "genre": "attribut",
@@ -7745,32 +7745,44 @@
       "aide"
     ]
   },
-  "3c179d2b21": {
-    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "c9f9a11333": {
+    "fr": "Exemple de page de vente : Concert acoustique, Le club de jazz, Samedi 9 octobre 2027, 20 h, La cave. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
-      "guide",
-      "site"
+      "guide"
     ]
   },
-  "6288394453": {
-    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "6cbadf9d21": {
+    "fr": "Exemple de page de vente : {n}, Le club de jazz, {d}, La cave. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "guide"
     ]
   },
-  "290b8009d2": {
-    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">9 octobre 2027</span>",
+  "fa8b10e6d3": {
+    "fr": "Concert<br />acoustique",
+    "genre": "phrase",
+    "ou": "p.cover-t",
+    "pages": [
+      "guide"
+    ]
+  },
+  "2d2246067a": {
+    "fr": "Le club de jazz · <span data-ev=\"a\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
-      "guide",
-      "ouverture",
-      "marque",
-      "site"
+      "guide"
+    ]
+  },
+  "11d13aa4b5": {
+    "fr": "La cave",
+    "genre": "phrase",
+    "ou": "p.cluster",
+    "pages": [
+      "guide"
     ]
   },
   "686e4f7f11": {
@@ -7805,8 +7817,8 @@
       "guide"
     ]
   },
-  "6511220123": {
-    "fr": "Bal des Lumières<i class=\"gd-caret\"></i>",
+  "da643cd99f": {
+    "fr": "Concert acoustique<i class=\"gd-caret\"></i>",
     "genre": "phrase",
     "ou": "span.gd-fv",
     "pages": [
@@ -7833,6 +7845,14 @@
     "fr": "Ajoutez vos tarifs, par exemple une prévente et un tarif réduit, puis une description, une image et vos couleurs. L’aperçu vous montre la page telle que vos acheteurs la verront, avant de la publier.",
     "genre": "phrase",
     "ou": "p",
+    "pages": [
+      "guide"
+    ]
+  },
+  "ba6dbb1b23": {
+    "fr": "Le club de jazz · 9 octobre 2027",
+    "genre": "phrase",
+    "ou": "p.cover-s",
     "pages": [
       "guide"
     ]
@@ -7918,8 +7938,16 @@
       "guide"
     ]
   },
-  "36eac77f99": {
-    "fr": "Bal des Lumières · Normal",
+  "9f4d8f8075": {
+    "fr": "concert-acoustique.evoly.me",
+    "genre": "phrase",
+    "ou": "span",
+    "pages": [
+      "guide"
+    ]
+  },
+  "e42cb43bd3": {
+    "fr": "Concert acoustique · Normal",
     "genre": "phrase",
     "ou": "span.nt-s",
     "pages": [
@@ -7954,6 +7982,23 @@
     "fr": "Le jour de l’événement, le scanner s’ouvre dans le navigateur du téléphone, sans application. Votre équipe reçoit un lien, sans compte à créer, et le scan marche aussi sans réseau. Un billet déjà scanné est signalé.",
     "genre": "phrase",
     "ou": "p",
+    "pages": [
+      "guide"
+    ]
+  },
+  "e708679706": {
+    "fr": "J",
+    "genre": "phrase",
+    "ou": "span.pz-jazz.pz-org",
+    "pages": [
+      "guide"
+    ],
+    "sens": "span.pz-jazz.pz-org"
+  },
+  "c1ed31460e": {
+    "fr": "Le club de jazz",
+    "genre": "phrase",
+    "ou": "span",
     "pages": [
       "guide"
     ]
@@ -8081,8 +8126,8 @@
       "aide"
     ]
   },
-  "72306a3bdc": {
-    "fr": "Directement sur votre propre compte Mollie, à chaque vente, puis sur votre compte bancaire, selon vos réglages. Evoly ne garde jamais votre argent. La page Finances de votre espace organisateur montre votre solde et vos derniers versements.",
+  "09e9aae5bb": {
+    "fr": "Directement sur votre propre compte Mollie, à chaque vente, puis sur votre compte bancaire, selon vos réglages. Evoly ne garde jamais votre argent. La page Finances de votre espace organisateur montre vos ventes ; votre solde et vos virements se consultent dans votre compte Mollie.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -8097,8 +8142,8 @@
       "guide"
     ]
   },
-  "17d294097c": {
-    "fr": "Ceux qui sont activés sur le compte qui reçoit vos ventes : par exemple Bancontact en Belgique, iDEAL | Wero aux Pays-Bas, TWINT en Suisse, MB WAY au Portugal, eps en Autriche, Bizum en Espagne ou Satispay en Italie ; ailleurs, surtout les cartes, Apple Pay et Google Pay.",
+  "0213db7511": {
+    "fr": "Ceux qui sont activés sur le compte qui reçoit vos ventes : en France, surtout les cartes, Apple Pay et Google Pay ; ailleurs, des moyens locaux s’y ajoutent, par exemple Bancontact en Belgique, iDEAL | Wero aux Pays-Bas, TWINT en Suisse, MB WAY au Portugal, eps en Autriche, Bizum en Espagne ou Satispay en Italie.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -8129,8 +8174,8 @@
       "guide"
     ]
   },
-  "95b6cfcd8b": {
-    "fr": "Dans 13 pays : la Belgique, la France, le Luxembourg, les Pays-Bas, l’Irlande, l’Allemagne, l’Autriche, l’Espagne, l’Italie, le Portugal, la Finlande, le Royaume-Uni et la Suisse. Les ventes se font en euros, en livres sterling au Royaume-Uni et en francs suisses en Suisse ; les montants de cette page sont en euros.",
+  "0e9468e28f": {
+    "fr": "Dans 13 pays : la France, la Belgique, le Luxembourg, les Pays-Bas, l’Irlande, l’Allemagne, l’Autriche, l’Espagne, l’Italie, le Portugal, la Finlande, le Royaume-Uni et la Suisse. Les ventes se font en euros, en livres sterling au Royaume-Uni et en francs suisses en Suisse ; les montants de cette page sont en euros.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -9806,24 +9851,24 @@
       "associations"
     ]
   },
-  "c2397a940d": {
-    "fr": "ASBL, association loi 1901, cercle ou club : Evoly ne vous coûte rien, ni abonnement ni commission. Vendez vos billets en ligne, gérez vos événements à plusieurs et scannez les billets à l’entrée avec votre équipe.",
+  "5ea5c9fb72": {
+    "fr": "Association loi 1901, ASBL, club ou comité des fêtes : Evoly ne vous coûte rien, ni abonnement ni commission. Vendez vos billets en ligne, gérez vos événements à plusieurs et scannez les billets à l’entrée avec votre équipe.",
     "genre": "phrase",
     "ou": "p.lead.sx-fade",
     "pages": [
       "associations"
     ]
   },
-  "8c0e7e121c": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. Bal des Lumières, Sam. 9 oct., 20 h, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "5538dabf79": {
+    "fr": "Exemple de page d’association sur Evoly : Comité des fêtes, 3 dates à venir. Bal des Lumières, Sam. 9 oct., 20 h, Grande salle ; Repas dansant, Ven. 26 nov., 19 h, Grande salle ; Concert de printemps, Sam. 18 mars, 20 h, Théâtre. Événements passés : Soirée années 80, Sam. 10 oct., 21 h ; Repas de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "associations"
     ]
   },
-  "248c561ac0": {
-    "fr": "Exemple de page d’association sur Evoly : Cercle des étudiants en droit, 3 dates à venir. {n}, {c}, Dinant ; Souper du cercle, Ven. 26 nov., 19 h, Dinant ; TD de printemps, Jeu. 16 mars, 22 h, Dinant. Événements passés : TD de rentrée, Jeu. 8 oct., 22 h ; Souper de Noël, Ven. 11 déc., 19 h.",
+  "79939f1b12": {
+    "fr": "Exemple de page d’association sur Evoly : Comité des fêtes, 3 dates à venir. {n}, {c}, Grande salle ; Repas dansant, Ven. 26 nov., 19 h, Grande salle ; Concert de printemps, Sam. 18 mars, 20 h, Théâtre. Événements passés : Soirée années 80, Sam. 10 oct., 21 h ; Repas de Noël, Ven. 11 déc., 19 h.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -9846,41 +9891,40 @@
       "associations"
     ]
   },
-  "8e4321e82f": {
-    "fr": "<span data-ev=\"c\">Sam. 9 oct., 20 h</span> · Dinant",
+  "b20f6f8976": {
+    "fr": "<span data-ev=\"c\">Sam. 9 oct., 20 h</span> · Grande salle",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
       "associations"
     ]
   },
-  "ddc3e9140e": {
-    "fr": "Souper du cercle",
+  "8c9d1143ff": {
+    "fr": "Repas dansant",
     "genre": "phrase",
     "ou": "b",
     "pages": [
-      "associations",
-      "prix-dynamiques"
+      "associations"
     ]
   },
-  "7cd3a3a66b": {
-    "fr": "<span>Ven. 26 nov., 19 h</span> · Dinant",
+  "6406354180": {
+    "fr": "<span>Ven. 26 nov., 19 h</span> · Grande salle",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
       "associations"
     ]
   },
-  "25f9d9ce76": {
-    "fr": "TD de printemps",
+  "f0af8bae10": {
+    "fr": "Concert de printemps",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "associations"
     ]
   },
-  "2515895579": {
-    "fr": "<span>Jeu. 16 mars, 22 h</span> · Dinant",
+  "53f29adfd9": {
+    "fr": "<span>Sam. 18 mars, 20 h</span> · Théâtre",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9895,16 +9939,16 @@
       "associations"
     ]
   },
-  "184bcca23a": {
-    "fr": "TD de rentrée",
+  "179b6b4567": {
+    "fr": "Soirée années 80",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "associations"
     ]
   },
-  "c0b13cffab": {
-    "fr": "Jeu. 8 oct., 22 h · Dinant",
+  "ad90231356": {
+    "fr": "Sam. 10 oct., 21 h · Grande salle",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -9919,16 +9963,16 @@
       "associations"
     ]
   },
-  "b01d1f29d6": {
-    "fr": "Souper de Noël",
+  "08e595c208": {
+    "fr": "Repas de Noël",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "associations"
     ]
   },
-  "ecdf296c5b": {
-    "fr": "Ven. 11 déc., 19 h · Dinant",
+  "c511429814": {
+    "fr": "Ven. 11 déc., 19 h · Grande salle",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -10021,8 +10065,8 @@
       "associations"
     ]
   },
-  "5a37b4128a": {
-    "fr": "Un bal, un souper, un TD, un tournoi ou une conférence : chaque événement a sa page et son lien, et la page de l’association réunit ceux à venir.",
+  "120b9007e5": {
+    "fr": "Un bal, un concert, un repas, un tournoi ou une conférence : chaque événement a sa page et son lien, et la page de l’association réunit ceux à venir.",
     "genre": "phrase",
     "ou": "p.lead.sx-fade",
     "pages": [
@@ -10109,8 +10153,8 @@
       "associations"
     ]
   },
-  "6b8ec9040f": {
-    "fr": "Exemple d’équipe : Julie Gérard, propriétaire ; Antoine Leclercq, gestion des événements ; Sarah Willems, billetterie ; Mehdi Haddad, contrôle des entrées ; Claire Dumont, lecture seule.",
+  "9f52d080a7": {
+    "fr": "Exemple d’équipe : Julie Gérard, propriétaire ; Antoine Leclercq, gestion des événements ; Sarah Moreau, billetterie ; Mehdi Haddad, contrôle des entrées ; Claire Dumont, lecture seule.",
     "genre": "attribut",
     "ou": "aria-label de div.pu-team-panel.sx-fade.sx-panel",
     "pages": [
@@ -10158,8 +10202,8 @@
       "associations"
     ]
   },
-  "f633c8e2e3": {
-    "fr": "SW",
+  "cb44ff66ba": {
+    "fr": "SM",
     "genre": "phrase",
     "ou": "span.avatar",
     "pages": [
@@ -10167,8 +10211,8 @@
     ],
     "sens": "span.avatar"
   },
-  "48a7558c62": {
-    "fr": "Sarah Willems",
+  "528c1a24a7": {
+    "fr": "Sarah Moreau",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -10289,8 +10333,8 @@
       "associations"
     ]
   },
-  "f3faa4e2ad": {
-    "fr": "Directement sur le compte Mollie de l’association, que vous créez ou reliez depuis Evoly. Selon les réglages de ce compte, l’argent est ensuite viré vers le compte bancaire de l’association, et vous suivez le solde et les versements depuis Evoly. Un événement gratuit se publie sans ce compte.",
+  "1c517b1b21": {
+    "fr": "Directement sur le compte Mollie de l’association, que vous créez ou reliez depuis Evoly. Selon les réglages de ce compte, l’argent est ensuite viré vers le compte bancaire de l’association. Vous suivez les ventes dans Evoly, le solde et les virements dans Mollie. Un événement gratuit se publie sans ce compte.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -10372,6 +10416,22 @@
       "scanner"
     ]
   },
+  "1eae260415": {
+    "fr": "Comité des fêtes · 9 octobre 2027",
+    "genre": "phrase",
+    "ou": "p.cover-s",
+    "pages": [
+      "associations"
+    ]
+  },
+  "872cfa6129": {
+    "fr": "Grande salle",
+    "genre": "phrase",
+    "ou": "p.cluster",
+    "pages": [
+      "associations"
+    ]
+  },
   "0a5197b93e": {
     "fr": "Programmer l’ouverture des ventes de billets | Evoly",
     "genre": "title",
@@ -10418,6 +10478,16 @@
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "ouverture"
+    ]
+  },
+  "290b8009d2": {
+    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">9 octobre 2027</span>",
+    "genre": "phrase",
+    "ou": "p.cover-s",
+    "pages": [
+      "ouverture",
+      "marque",
+      "site"
     ]
   },
   "280c5a8267": {
@@ -11233,6 +11303,14 @@
     "fr": "Exemple de page de vente : {n}, {d}, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
+    "pages": [
+      "prix-dynamiques"
+    ]
+  },
+  "ddc3e9140e": {
+    "fr": "Souper du cercle",
+    "genre": "phrase",
+    "ou": "p.cover-t",
     "pages": [
       "prix-dynamiques"
     ]
@@ -14817,6 +14895,14 @@
       "site"
     ]
   },
+  "3c179d2b21": {
+    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+    "genre": "attribut",
+    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
+    "pages": [
+      "site"
+    ]
+  },
   "c25a4fdea5": {
     "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
@@ -18092,8 +18178,8 @@
       "aide"
     ]
   },
-  "51c41af535": {
-    "fr": "Directement sur votre compte Mollie, que vous créez ou reliez depuis Evoly : Evoly ne détient jamais votre argent, qui part ensuite vers votre banque selon les réglages de votre compte. La page Finances de votre espace montre vos ventes, votre solde et vos derniers versements.",
+  "2e94ec53c8": {
+    "fr": "Directement sur votre compte Mollie, que vous créez ou reliez depuis Evoly : Evoly ne détient jamais votre argent, qui part ensuite vers votre banque selon les réglages de votre compte. La page Finances de votre espace montre vos ventes ; votre solde et vos virements se consultent dans votre compte Mollie.",
     "genre": "phrase",
     "ou": "p",
     "pages": [

@@ -121,7 +121,8 @@
       analytics_storage: a,
       ad_storage: p,
       ad_user_data: p,
-      ad_personalization: p,
+      // la personnalisation des annonces reste refusée, quel que soit le choix (googleConsent du cœur, RG-RGPD-04)
+      ad_personalization: "denied",
     };
   };
   const c0 = accord();

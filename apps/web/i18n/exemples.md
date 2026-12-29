@@ -21,8 +21,6 @@ déplacer avant cette date, de 39 ou 52 semaines pour garder les jours, avec les
 | Gala d’hiver (« au Gala d’hiver », « du Gala d’hiver ») | Winter Gala            | Wintergala                 | Wintergala               | Gala de Invierno            | Gala d’Inverno               | Gala de Inverno             |
 | Soirée de printemps                                     | Spring Social          | Lenteavond                 | Frühlingsabend           | Noche de Primavera          | Serata di Primavera          | Noite de Primavera          |
 | soiree-de-printemps.evoly.me                            | spring-social.evoly.me | lenteavond.evoly.me        | fruehlingsabend.evoly.me | noche-de-primavera.evoly.me | serata-di-primavera.evoly.me | noite-de-primavera.evoly.me |
-| Souper de Noël                                          | Christmas Dinner       | Kerstsouper                | Weihnachtsessen          | Cena de Navidad             | Cena di Natale               | Jantar de Natal             |
-| TD de rentrée (la soirée étudiante de la rentrée)       | Freshers’ Party        | Openingsfuif               | Ersti-Party              | Fiesta de Bienvenida        | Festa delle Matricole        | Receção aos Caloiros        |
 | Minuit Électro                                          | Midnight Electro       | Middernacht Electro        | Mitternacht Electro      | Medianoche Electro          | Mezzanotte Electro           | Meia-Noite Eletro           |
 | Soirée Jazz & Vin                                       | Jazz & Wine Night      | Jazz & Wijn                | Jazz & Wein              | Jazz y Vino                 | Jazz & Vino                  | Jazz & Vinho                |
 | Gala des Ingénieurs                                     | Engineers’ Ball        | Ingenieursgala             | Ingenieursball           | Gala de Ingenieros          | Gala degli Ingegneri         | Gala de Engenharia          |
@@ -64,6 +62,24 @@ vrai organisateur. L'accueil garde les siens, plus haut, tant que le monde d'exe
 | La discothèque : Nuit électro         | The nightclub : Electro Night       | De discotheek : Electronacht     | Die Diskothek : Elektronacht       | La discoteca : Noche electrónica          | La discoteca : Notte elettronica         | A discoteca : Noite eletrónica           |
 | Le club de rugby : Soir de derby      | The rugby club : Charity Match      | De voetbalclub : De derby        | Der Sportverein : Benefizspiel     | El club de fútbol : Partido benéfico      | Il club di rugby : Partita benefica      | O clube de futebol : Jogo solidário      |
 
+## Le guide et la page Associations
+
+Depuis le 29 décembre 2026, ces deux pages ne montrent plus le cercle de droit ni Dinant (`docs/DECISIONS.md`). Le guide prend le
+concert du club de jazz, un des billets de la connexion : mêmes noms qu'au-dessus, même initiale (J) dans les sept langues. La page
+Associations garde le Bal des Lumières, organisé par le Comité des fêtes, avec quatre autres dates. Aucune ville, et un nom de
+salle court : « Salle des fêtes » ne tient pas sur le billet.
+
+| Français                              | Anglais                   | Néerlandais                 | Allemand                 | Espagnol                    | Italien                    | Portugais                  |
+| ------------------------------------- | ------------------------- | --------------------------- | ------------------------ | --------------------------- | -------------------------- | -------------------------- |
+| concert-acoustique.evoly.me           | acoustic-session.evoly.me | akoestisch-concert.evoly.me | akustik-konzert.evoly.me | concierto-acustico.evoly.me | concerto-acustico.evoly.me | concerto-acustico.evoly.me |
+| La cave (la salle du guide)           | Main room                 | Grote zaal                  | Großer Saal              | Sala grande                 | Sala grande                | Sala grande                |
+| Grande salle (celle des associations) | Main hall                 | Grote zaal                  | Großer Saal              | Sala grande                 | Sala grande                | Sala grande                |
+| Théâtre                               | Theatre                   | Theater                     | Theater                  | Teatro                      | Teatro                     | Teatro                     |
+| Repas dansant                         | Dinner Dance              | Diner dansant               | Tanzabend                | Cena con baile              | Cena danzante              | Jantar dançante            |
+| Concert de printemps                  | Spring Concert            | Lenteconcert                | Frühlingskonzert         | Concierto de primavera      | Concerto di primavera      | Concerto de primavera      |
+| Soirée années 80                      | 80s Night                 | Jaren 80-avond              | 80er-Party               | Noche de los 80             | Serata anni ’80            | Noite dos anos 80          |
+| Repas de Noël                         | Christmas Dinner          | Kerstsouper                 | Weihnachtsessen          | Cena de Navidad             | Cena di Natale             | Jantar de Natal            |
+
 ## Lieux
 
 | Français                                          | Anglais       | Néerlandais | Allemand     | Espagnol         | Italien          | Portugais       |
@@ -96,7 +112,7 @@ vrai organisateur. L'accueil garde les siens, plus haut, tant que le monde d'exe
 | « Bonjour Léa »                                 | « Hi Ciara »           | « Dag Lotte »           | « Hallo Lea »          | « Hola, Lucía »         | « Ciao Giulia »         | « Olá, Beatriz »         |
 | Julie Gérard (JG, équipe de l'organisateur)     | Niamh Kelly (NK)       | Julie Wouters (JW)      | Julia Wagner (JW)      | Laura Romero (LR)       | Chiara Ferrari (CF)     | Mariana Santos (MS)      |
 | Antoine Leclercq (AL, équipe de l'organisateur) | David O’Connor (DO)    | Pieter Jacobs (PJ)      | Jonas Fischer (JF)     | Javier Navarro (JN)     | Marco Russo (MR)        | João Ferreira (JF)       |
-| Sarah Willems (SW, équipe de l'organisateur)    | Sarah Doyle (SD)       | Sarah Willems (SW)      | Sarah Weber (SW)       | Sara Moreno (SM)        | Sara Bianchi (SB)       | Sara Pereira (SP)        |
+| Sarah Moreau (SM, équipe de l'organisateur)     | Sarah Doyle (SD)       | Sarah Willems (SW)      | Sarah Weber (SW)       | Sara Moreno (SM)        | Sara Bianchi (SB)       | Sara Pereira (SP)        |
 | Mehdi Haddad (MH, équipe de l'organisateur)     | Mehdi Haddad (MH)      | Mehdi Haddad (MH)       | Mehdi Haddad (MH)      | Mehdi Haddad (MH)       | Mehdi Haddad (MH)       | Mehdi Haddad (MH)        |
 | Claire Dumont (CD, équipe de l'organisateur)    | Claire Ryan (CR)       | Sofie De Smet (SD)      | Clara Hoffmann (CH)    | Clara Ortega (CO)       | Elena Romano (ER)       | Catarina Oliveira (CO)   |
 | Hugo Simon                                      | Jack Walsh             | Wout Smets              | Felix Schulz           | Hugo Sanz               | Luca Riva               | Tiago Costa              |

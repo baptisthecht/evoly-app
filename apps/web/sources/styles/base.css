@@ -5058,6 +5058,9 @@ legend {
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
+  /* le bas des lettres (g, p, q) dépasse de la dernière ligne : sans cette marge, il est coupé */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 .pz-day {
   display: grid;
