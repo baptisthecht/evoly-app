@@ -68,6 +68,10 @@ python3 apps/web/build.py --apercu DOSSIER && python3 -I apps/web/tools/apercu.p
 node apps/web/tools/pixels.mjs <dossier UIUX> http://127.0.0.1:8081/ <sortie> [clé…]
 ```
 
+Quatre pages n'ont pas de maquette et se modifient directement dans `sources/` : Concerts et spectacles, les guides « Organiser »
+un concert et un tournoi, et la page d'une adresse qui n'existe pas. L'import récrit `maquettes.json` à partir des seules
+maquettes : relire son diff et garder ces pages, comme les textes changés depuis.
+
 Pour chaque page et chaque largeur, l'outil donne le nombre de pixels qui diffèrent et la première ligne touchée,
 à comparer au haut du pied de page ; chaque écran qui diffère est écrit dans `<sortie>` (maquette, site, différence).
 La création rapide, hors du plan du site, se compare avec ce que la barre lui envoie (`--requete`), contre l'app :

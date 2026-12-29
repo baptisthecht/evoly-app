@@ -29,6 +29,11 @@ SX.def("pg-haut", (v) => {
       const [a, mo, jo] = date.split("-").map(Number);
       x = new Date(a, mo - 1, jo, 12);
     }
+    /* L'écran qui annonce l'ouverture des ventes la place dans deux jours, comme son décompte : pour un événement plus
+       proche, il garde la date de l'exemple */
+    const o = new Date();
+    o.setDate(o.getDate() + 2);
+    if (x && x < o.setHours(23) && champs.some((e) => e.dataset.ev === "o")) x = null;
     for (const el of champs) {
       const k = el.dataset.ev;
       let val = null;
@@ -36,6 +41,8 @@ SX.def("pg-haut", (v) => {
       else if (k === "d" && x)
         val = cap(x.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + ", " + h + " h";
       else if (k === "c" && x) val = cap(x.toLocaleDateString("fr-BE", { weekday: "short", day: "numeric", month: "short" })) + ", " + h + " h";
+      else if (k === "o" && x)
+        val = o.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ", 12 h";
       else if (k === "j" && x) val = String(x.getDate());
       else if (k === "m" && x) val = x.toLocaleDateString("fr-BE", { month: "short" });
       else if (k === "p" && prix != null) val = prix === 0 ? "Gratuit" : (el.dataset.evPre || "") + eur(prix);

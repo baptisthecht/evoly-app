@@ -311,6 +311,8 @@
     fermerDp(true);
   };
   for (const f of F) f.dateBtn.addEventListener("click", () => ouvrirDp(f.dateBtn));
+  /* Un bouton posé plus bas dans la page ouvre le même calendrier (guides : la date dont partent les démarches) */
+  for (const b of $$("[data-date-ouvre]")) b.addEventListener("click", () => ouvrirDp(b));
   dpBody.addEventListener("click", (e) => {
     const td = e.target.closest("td[data-iso]");
     if (td && td.getAttribute("aria-disabled") !== "true") choisir(lire(td.dataset.iso));

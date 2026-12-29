@@ -246,13 +246,16 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
      décembre 2026 (`loginTickets`), le guide et la page Associations le 29 (`docs/DECISIONS.md`). Restent l'accueil, dont l'éventail
      (section Wallet) n'est plus le même que celui de la connexion, les fonctionnalités, les tarifs, les pages de fonction et les
      comparatifs ; l'aide et À propos nomment encore la Belgique avant la France dans la liste des pays.
-  2. **Une page par type d'organisateur** : concert et groupe, sport, humour, bar et club, salle, société de production. Les cinq
-     pages actuelles sont associatives ou étudiantes (`docs/SEO.md`, « Pages par type d'événement »).
+  2. **Une page par type d'organisateur** : trois pages en français sont écrites depuis le 29 décembre 2026, « Concerts et spectacles »
+     et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`). Le porteur les lit en entier avant la mise
+     en ligne. Restent les bars et les clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type
+     d'événement »).
   3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont en ligne
      depuis le 28 décembre 2026 (RG-ORG-09, RG-EVT-17) ; les pass Wallet restent à voir sur un vrai téléphone. Restent l'export
      pour SIBIL (`docs/COMPATIBILITE_RESEAUX.md`), le dossier technique que l'organisateur joint à sa déclaration aux impôts
      (BOFiP, BOI-TVA-DECLA-20-30-20-30, § 270) et la déclaration demandée aux éditeurs de billetterie (§ 340 ; à trancher : un
-     billet PDF compte-t-il comme un billet papier ?).
+     billet PDF compte-t-il comme un billet papier ?). Le guide « Organiser un concert » dit à l'organisateur de signaler sa
+     billetterie aux impôts : une fois en ligne, il fera demander ce dossier.
   4. **Les frais de Mollie estimés** pour un remboursement « moins les frais » (RG-REF-10) suivent la grille belge, 1,8 % + 0,25 € ;
      en France, une carte CB de particulier coûte 1,2 % + 0,25 € (mollie.com/fr/pricing, lu le 28 décembre 2026). Prendre la grille
      du pays du compte (`packages/core/src/bankFees.ts`).
@@ -297,9 +300,26 @@ Relevés la même nuit en dessinant une maquette, retrouvés dans le code, pas e
 - **L'image de partage d'un événement ou d'une organisation** est restée à l'ancienne charte (`apps/app/src/app/api/og/`). C'est
   elle que voit chaque personne à qui un organisateur envoie son lien. À dessiner d'abord, il n'y a pas de maquette.
 - **Le téléphone dessiné en haut de l'accueil**, dans Safari : l'heure est rognée et la batterie disparaît (`.status`,
-  `apps/web/sources/styles/base.css` : des colonnes en `rem` dans un bloc réduit par `zoom`). De même dans « Voir ma page ».
+  `apps/web/sources/styles/base.css` : des colonnes en `rem` dans un bloc réduit par `zoom`). De même dans « Voir ma page » et
+  dans tous les écrans dessinés du site, les nouvelles pages comprises : les lignes s'y écartent et passent à deux lignes. Mesuré
+  le 29 décembre 2026 : Safari ne réduit ni `gap`, ni les colonnes et rangées de grille, ni `transform` et `translate` quand ils
+  sont en `rem` ; en `px`, ou par une propriété déclarée `@property` de type `<length>`, il les réduit. Essayé sur une copie de
+  l'accueil : une propriété `--rem` déclarée ainsi (1 rem), les espacements `--s-1` à `--s-10` aussi, et `calc(3 * var(--rem))` à la
+  place de `3rem` dans ces règles ; tout est juste sur l'iPhone simulé, et Chrome ne change pas d'un pixel. À faire avec le nouvel
+  exemple français, qui redessine les mêmes écrans (« La France d'abord »).
 - **« Comment ça marche »**, sur l'accueil : en pause depuis le 29 décembre 2026. Le porteur préfère garder la section actuelle,
   simple et efficace ; trois pistes dessinées restent de côté, avec une page de vente d'exemple. Rien ne se code sans sa demande.
+
+Relevés le 29 décembre 2026 en vérifiant les guides « Organiser », retrouvés dans le code, pas encore corrigés :
+
+- **Un changement de date, d'heure ou de lieu n'envoie aucun e-mail aux acheteurs** (RG-EVT-05) : seule une ligne du journal est
+  écrite (`apps/app/src/server/events.ts`, `event.major_change`). L'aide du site promet pourtant cet e-mail dans les 7 langues, et
+  `docs/TRACABILITE.md` dit la règle faite. Le remboursement demandé pendant 14 jours, lui, marche. D'ici là, les nouvelles pages
+  disent à l'organisateur d'écrire lui-même à ses acheteurs.
+- **Un événement dupliqué ne reprend ni les questions, ni les options, ni le plan de salle** (RG-EVT-07 et l'aide disent les questions
+  copiées), et ses paliers de prix gardent leurs anciennes dates.
+- **Un billet offert sur un tarif à places numérotées n'a pas de place** (`apps/app/src/server/complimentary.ts`), et rien ne retire
+  un siège de la vente.
 
 ## Passage à Mollie
 

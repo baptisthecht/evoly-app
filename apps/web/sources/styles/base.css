@@ -5426,8 +5426,10 @@ legend {
 }
 
 @media (min-width: 62.5em) {
+  /* La date garde la place de la plus longue de ses formes courtes, toutes langues comprises (« 30. Sept. 2027 ») : sur
+     une tablette à l'horizontale, elle finissait en points de suspension */
   .hx-bar {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
+    grid-template-columns: minmax(0, 1.5fr) minmax(calc(14.5rem - 4rem * var(--q)), 1fr) minmax(0, 0.8fr) auto;
     align-items: stretch;
   }
   /* Tout ce qui change quand la barre devient flottante suit --q (0 dans la page, 1 flottante) */

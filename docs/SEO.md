@@ -88,6 +88,8 @@ P0 : prêtes à la mise en ligne. P1 : dans les trois premiers mois. P2 : ensuit
 | Billetterie sur votre site                                         | `/billetterie-sur-votre-site/`       | vendre des billets sur son site             | À créer : maquette du 21 décembre            | P1       |
 | Comparatifs, page d'ensemble                                       | `/comparatifs/`                      | alternative à une billetterie               | À créer : maquette du 21 décembre            | P1       |
 | Nouveaux comparatifs                                               | `/evoly-ou-helloasso/` et voisines   | frais billetterie HelloAsso                 | HelloAsso en maquette ; les autres à créer   | P1       |
+| Concerts et spectacles (en français)                               | `/billetterie-concert-spectacle/`    | billetterie en ligne spectacle, concert     | Écrite le 29 décembre 2026                   | P1       |
+| Guides « Organiser un concert », « Organiser un tournoi »          | `/organiser-un-concert/` et voisine  | organiser un concert, organiser un tournoi  | Écrits le 29 décembre 2026, en français      | P1       |
 | Pages par type d'événement                                         | liste ci-dessous                     | vocabulaire local                           | 4 maquettes en français ; autres à créer     | P1       |
 | Aide                                                               | `/aide/`                             | questions des organisateurs                 | À créer : maquette du 21 décembre            | P1       |
 | Outils gratuits                                                    | à définir                            | créer des billets, budget d'une soirée      | Générateur de billets ou d'affiches, budget  | P2       |
@@ -144,9 +146,14 @@ Une page par mot local, dans sa seule langue, chacune avec son contenu propre : 
 (prix des billets seulement), prévente et vente sur place, passage au comité suivant. En ligne et indexées avant la
 saison du mot.
 
-- Français, **à créer d'abord** (décision du porteur, 28 décembre 2026 : tous les organisateurs, la France d'abord) :
-  concert et groupe ; événement sportif et club de sport ; spectacle d'humour et comedy club ; soirée en bar ou en
-  club ; salle de spectacle ; société de production. Mots à mesurer avec le Keyword Planner, en France, avant d'écrire.
+- Français, **la France d'abord, tous les organisateurs** (décision du porteur, 28 décembre 2026). Écrites le 29, avec son
+  accord, après avoir mesuré les mots en France :
+  - « Concerts et spectacles » (`/billetterie-concert-spectacle/`), une seule page pour les concerts, l'humour, le
+    théâtre, les salles et les producteurs : ils cherchent les mêmes mots, et une page par métier se ferait concurrence ;
+  - deux guides, « Organiser un concert » et « Organiser un tournoi » : un club de sport ne cherche pas « billetterie », il
+    cherche comment organiser son tournoi. Chaque guide laisse faire quelque chose sur place (les délais calculés depuis la
+    date choisie, le nombre de billets à vendre, la durée des matchs) et cite la source de chaque règle.
+  - Restent la soirée en bar ou en club et l'événement sportif : seulement si leurs mots sont cherchés.
 - Français, en ligne : cercles et TD, souper et soirée d'ASBL, bal de rhéto (Belgique) ; gala étudiant et BDE (France).
 - Néerlandais : fuif, galabal, eetfestijn (Flandre) ; kaartverkoop pour une vereniging et toneel (Pays-Bas).
 - Allemand : Abiball (Allemagne), avant avril ; Maturaball (Autriche), avant août, pics en octobre et novembre.
@@ -164,6 +171,10 @@ saison du mot.
   Tarifs depuis sa section « Evoly ne vous coûte rien. ».
 - Fonctionnalités mène à chaque page de fonction, qui mène en retour à Fonctionnalités et à la page guide.
 - La page guide mène aux tarifs, aux comparatifs, aux pages par type d'événement et à l'aide.
+- Une page qui n'existe qu'en français se relie sans traduction : le générateur retire des autres langues les éléments de
+  liste et les liens du pied qui y mènent. Depuis le 29 décembre 2026, le pied français mène à « Concerts et spectacles »
+  et aux deux guides « Organiser », que relient aussi le guide, les associations, l'aide, le plan de salle et l'ouverture
+  des ventes.
 - Le sélecteur de langue mène à la même page dans l'autre langue (dans les maquettes, il mène aux accueils).
 
 ### Billetteries des organisateurs
@@ -204,6 +215,10 @@ le Keyword Planner, puis avec la Search Console.
 - Comparatifs : frais billetterie helloasso ; alternative helloasso ; alternative eventbrite ; eventbrite gratuit ;
   weezevent gratuit ; alternative weezevent.
 - Scanner : billetterie qr code.
+- Concerts et spectacles : billetterie en ligne spectacle ; billetterie en ligne concert ; logiciel billetterie
+  spectacle ; créer des billets de spectacle.
+- Guides : organiser un concert (démarches, autorisation, Sacem, budget) ; organiser un tournoi (football, pétanque,
+  poker, jeux vidéo ; matchs, inscription).
 
 **Néerlandais** (Belgique, Pays-Bas) ; aux Pays-Bas, « kaartverkoop » (Trends 30) pèse plus que « tickets verkopen » (4)
 
@@ -475,6 +490,8 @@ Chaque point se vérifie par un test, un outil ou une lecture précise. P0 bloqu
 
 - [ ] Revue trimestrielle des tarifs et des comparatifs ; mise à jour seulement si un fait change, avec date visible,
       `lastmod` et IndexNow.
+- [ ] Les guides « Organiser », relus à leurs sources deux fois par an, en janvier (barème de la Sacem, seuils d'impôt) et en
+      juillet (règles des fédérations) : la date affichée en haut de page ne change qu'après cette relecture.
 - [ ] Étude annuelle de données anonymisées (prix des billets de concert et de soirée en France, par exemple) pour
       gagner des liens.
 - [ ] Outils gratuits secondaires (générateur de billets ou d'affiches, QR code de billet, budget d'une soirée ou d'un concert),

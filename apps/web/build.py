@@ -460,10 +460,13 @@ def nav(cle, langue="fr"):
     )
 
 
-# Les colonnes du pied de page (le cadre des pages du 21 décembre 2026 : quatre colonnes qui portent le plan du site)
+# Les colonnes du pied de page (le cadre des pages du 21 décembre 2026 : quatre colonnes qui portent le plan du site). Une
+# page qui n'existe qu'en français (Concerts et spectacles, les deux guides, Evoly ou HelloAsso) n'y est qu'en français
 PIED = [
     ("Découvrir", [("Créer une billetterie gratuite", "guide"), ("Fonctionnalités", "fonctionnalites"),
-                   ("Tarifs", "tarifs"), ("Associations", "associations"), ("À propos", "apropos")]),
+                   ("Tarifs", "tarifs"), ("Associations", "associations"), ("Concerts et spectacles", "concerts"),
+                   ("Organiser un concert", "organiser-concert"), ("Organiser un tournoi", "organiser-tournoi"),
+                   ("À propos", "apropos")]),
     ("Fonctions", [("Ouverture des ventes", "ouverture"), ("Prix dynamiques", "prix-dynamiques"),
                    ("Votre marque", "marque"), ("Plan de salle", "plan-de-salle"), ("Scanner de billets", "scanner"),
                    ("Billetterie sur votre site", "site")]),

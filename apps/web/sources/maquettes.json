@@ -1113,6 +1113,198 @@
   "barre": true,
   "clavier": true
  },
+ "concerts": {
+  "maquette": null,
+  "chemin": "/billetterie-concert-spectacle/",
+  "title": "Billetterie en ligne pour concerts et spectacles | Evoly",
+  "description": "Vendez les places de vos concerts et spectacles, debout ou numérotées, en ligne et à l’entrée. Gratuit pour l’organisateur : ni abonnement ni commission.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Concerts et spectacles",
+      "item": "https://evoly.me/billetterie-concert-spectacle/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "organiser-concert": {
+  "maquette": null,
+  "chemin": "/organiser-un-concert/",
+  "title": "Organiser un concert : démarches, délais, budget | Evoly",
+  "description": "Licence, mairie, musiciens, Sacem, billets : ce que la loi demande à un organisateur de concert en France, avec chaque délai calculé depuis votre date.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Concerts",
+      "item": "https://evoly.me/billetterie-concert-spectacle/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Organiser un concert",
+      "item": "https://evoly.me/organiser-un-concert/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement",
+   "rebours",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
+ "organiser-tournoi": {
+  "maquette": null,
+  "chemin": "/organiser-un-tournoi/",
+  "title": "Organiser un tournoi : matchs, démarches, délais | Evoly",
+  "description": "Football, pétanque, padel ou jeux vidéo : combien de matchs, quelles démarches et quand, quel prix d’inscription. Un guide pour la France, avec ses sources.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://evoly.me/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Organiser un tournoi",
+      "item": "https://evoly.me/organiser-un-tournoi/"
+     }
+    ]
+   }
+  ],
+  "sujets_css": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "n",
+   "o"
+  ],
+  "sujets_js": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "k",
+   "o"
+  ],
+  "styles": "evenements",
+  "scripts": [
+   "scene-evenement",
+   "rebours",
+   "matchs",
+   "vie"
+  ],
+  "sx_conf": "accueil",
+  "barre": true,
+  "clavier": true
+ },
  "comparatifs": {
   "maquette": "page-comparatifs.html",
   "chemin": "/comparatifs/",

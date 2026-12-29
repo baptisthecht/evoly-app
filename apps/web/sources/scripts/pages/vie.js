@@ -14,3 +14,19 @@
   });
   io.observe(sc);
 })();
+/* Le décompte avant l'ouverture des ventes (organiser un concert) : quatre secondes passent, puis l'écran se pose ; un
+   mouvement de moins de cinq secondes n'a pas besoin d'un bouton pour l'arrêter */
+(() => {
+  const el = document.querySelector(".pg-scene [data-tic]");
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    let n = 4;
+    const id = setInterval(() => {
+      el.textContent = String(Number(el.textContent) - 1).padStart(2, "0");
+      if (!--n) clearInterval(id);
+    }, 1000);
+  });
+  io.observe(el);
+})();

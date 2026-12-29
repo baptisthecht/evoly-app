@@ -1,6 +1,6 @@
 # Evoly
 
-> Evoly (https://evoly.me) est une billetterie en ligne européenne pour les organisateurs d’événements : associations, cercles étudiants, salles, spectacles, galas, clubs sportifs, conférences. Evoly est gratuit pour l’organisateur : ni abonnement ni commission, une seule formule avec toutes les fonctions, quel que soit le nombre de billets vendus. Sur les billets payants, l’acheteur paie des frais de service de 0,49 € plus 3 % du prix, 1,49 € au plus, et les ventes arrivent sur le compte Mollie de l’organisateur, moins les frais de paiement de Mollie.
+> Evoly (https://evoly.me) est une billetterie en ligne européenne pour les organisateurs d’événements : concerts, spectacles, salles, festivals, clubs de sport, bars, associations, entreprises. Evoly est gratuit pour l’organisateur : ni abonnement ni commission, une seule formule avec toutes les fonctions, quel que soit le nombre de billets vendus. Sur les billets payants, l’acheteur paie des frais de service de 0,49 € plus 3 % du prix, 1,49 € au plus, et les ventes arrivent sur le compte Mollie de l’organisateur, moins les frais de paiement de Mollie.
 
 Evoly est édité par Evoly Solutions, société belge inscrite à la Banque-Carrefour des Entreprises sous le numéro 1043.315.766 et établie à Mouscron (Belgique). Contact : hello@evoly.me. Evoly est aussi sur [LinkedIn](https://www.linkedin.com/company/evoly-tickets/) et [Instagram](https://www.instagram.com/evoly.me/).
 
@@ -12,6 +12,9 @@ Evoly est édité par Evoly Solutions, société belge inscrite à la Banque-Car
 - [Créer une billetterie gratuite](https://evoly.me/creer-une-billetterie-gratuite/) : le guide pas à pas, de la création de l’événement au contrôle des entrées.
 - [Fonctionnalités](https://evoly.me/fonctionnalites/) : toutes les fonctions, incluses pour tous les organisateurs.
 - [Tarifs](https://evoly.me/tarifs/) : 0 € pour l’organisateur, toutes les fonctions comprises.
+- [Concerts et spectacles](https://evoly.me/billetterie-concert-spectacle/) : places debout ou numérotées, plusieurs dates, invités et contrôle à l’entrée.
+- [Organiser un concert](https://evoly.me/organiser-un-concert/) : le guide pour la France, démarches, délais calculés depuis la date, lieu et budget, avec ses sources.
+- [Organiser un tournoi](https://evoly.me/organiser-un-tournoi/) : le guide pour la France, durée des matchs, démarches, règles de chaque sport et inscriptions, avec ses sources.
 - [Associations](https://evoly.me/associations/) : la billetterie des associations et des ASBL.
 - [Cercles et TD](https://evoly.me/billetterie-cercles-et-td/) : les soirées des cercles étudiants.
 - [Souper d’ASBL](https://evoly.me/billetterie-souper-asbl/) : réservations, tables et repas.

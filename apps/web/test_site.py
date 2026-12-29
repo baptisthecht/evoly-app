@@ -3,8 +3,10 @@
     python3 -I apps/web/test_site.py
 """
 
+import datetime
 import html
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -66,12 +68,22 @@ class Cadre(unittest.TestCase):
         self.assertEqual(build.nav("guide").replace(build.START, "/start"), ref)
 
     def test_pied_de_page(self):
-        # celui de la maquette, avec « Gérer les cookies » sous « Cookies » (écart écrit dans docs/DECISIONS.md : le
-        # choix des cookies se change à tout moment, RG-RGPD-04)
-        ref = re.search(r"<footer.*?</footer>", (CADRE / "maquette-pied.html").read_text(encoding="utf-8"), re.S)
+        # celui de la maquette, avec deux écarts écrits dans docs/DECISIONS.md : « Gérer les cookies » sous « Cookies » (le
+        # choix des cookies se change à tout moment, RG-RGPD-04), et les pages Concerts et tournois sous « Associations »
+        ref = re.search(r"<footer.*?</footer>", (CADRE / "maquette-pied.html").read_text(encoding="utf-8"), re.S).group(0)
         cookies = '<li><a href="/cookies/">Cookies</a></li>'
         gerer = '<li class="foot-js"><button type="button" data-evoly-cookies><!--suivi:gerer--></button></li>'
-        self.assertEqual(build.pied("guide"), ref.group(0).replace(cookies, cookies + gerer, 1))
+        associations = '<li><a href="/associations/">Associations</a></li>'
+        nouvelles = "".join(f'<li><a href="{plan.chemin(c)}">{n}</a></li>' for n, c in (
+            ("Concerts et spectacles", "concerts"), ("Organiser un concert", "organiser-concert"),
+            ("Organiser un tournoi", "organiser-tournoi")))
+        for repere, ajout in ((cookies, gerer), (associations, nouvelles)):
+            self.assertEqual(ref.count(repere), 1)
+            ref = ref.replace(repere, repere + ajout)
+        self.assertEqual(build.pied("guide"), ref)
+        # en français seulement : aucune autre langue ne mène à une page qu'elle n'a pas
+        for lg in plan.LANGUES[1:]:
+            self.assertNotIn("organiser-un-", build.pied("guide", lg), lg)
 
     def test_pied_de_l_accueil(self):
         p = build.pied("accueil")
@@ -82,6 +94,124 @@ class Cadre(unittest.TestCase):
     def test_pied_d_une_page_en_francais_seulement(self):
         # une page sans version dans une langue mène à l'accueil de cette langue
         self.assertIn('<a href="/nl/" hreflang="nl" lang="nl">Nederlands</a>', build.pied("cercles"))
+
+
+class Guides(unittest.TestCase):
+    """Les guides « Organiser un concert » et « Organiser un tournoi » : sans script, l'exemple écrit dans la page est celui
+    que les scripts calculeraient (rebours.js, matchs.js), et chaque partie qui donne une règle cite ses sources."""
+
+    MOIS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
+    # Forfait réduit de la Sacem (hors taxes) pour un concert payant : {dépenses: {prix du billet: forfait}}, barème 2027 cité dans
+    # la page. Un nouveau barème se recopie ici ; le test dit alors quelles cases de la page changer
+    SACEM = {1000: {8: 79.13, 12: 124.78, 16: 188.30, 20: 188.30}, 2000: {8: 173.48, 12: 237.39, 16: 316.52, 20: 316.52},
+             3000: {8: 292.94, 12: 346.19, 16: 434.07, 20: 434.07}, 5000: {8: 487.01, 12: 519.30, 16: 599.03, 20: 599.03}}
+
+    @staticmethod
+    def guide(cle):
+        return build.lire(f"pages/{cle}.html")
+
+    @staticmethod
+    def texte(fragment):
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment)).replace("\u00a0", " ").replace("\u202f", " ")).strip()
+
+    @staticmethod
+    def delai(jour, regle):
+        n, mois = int(regle[1:]), jour.year * 12 + jour.month - 1
+
+        def le(m, j):  # le jour j du mois m, ou le dernier de ce mois
+            suivant = datetime.date((m + 1) // 12, (m + 1) % 12 + 1, 1)
+            return datetime.date(m // 12, m % 12 + 1, min(j, (suivant - datetime.timedelta(1)).day))
+
+        if regle[0] == "j":
+            return jour + datetime.timedelta(n)
+        if regle[0] == "f":
+            return le(mois + n, 31)
+        if regle[0] == "t":
+            return le(mois - mois % 3 + 3, n)
+        return le(mois + n, jour.day)
+
+    def test_delais_de_l_exemple(self):
+        for cle in ("organiser-concert", "organiser-tournoi"):
+            page = self.guide(cle)
+            jour = datetime.date.fromisoformat(re.search(r'data-rb-jour="([^"]+)"', page).group(1))
+            self.assertIn(f'data-ex="{jour}"', page, f"{cle} : la barre et le calendrier partent de la même date")
+            tuiles = re.findall(r'<time class="or-t[^"]*" datetime="([^"]*)" data-rb="([^"]*)"><b>(\d+)</b><span>([^<]*)</span>'
+                                r'<small>([^<]*)</small></time>(.*?)</li>', page, re.S)
+            self.assertEqual(len(tuiles), page.count("data-rb=\""), cle)
+            self.assertGreaterEqual(len(tuiles), 6, cle)
+            for iso, regle, j, m, an, suite in tuiles:
+                y = self.delai(jour, regle)
+                ou = f"{cle}, {regle}"
+                self.assertEqual((iso, int(j), m), (str(y), y.day, self.MOIS[y.month - 1]), ou)
+                self.assertEqual(an, "" if y.year == jour.year else str(y.year), ou)
+                # « Au moins 2 mois avant » compte bien deux mois
+                dit = re.search(r"(\d+) (jours|mois) avant", self.texte(suite))
+                if regle[1] == "-":
+                    self.assertEqual((dit.group(1), dit.group(2)), (regle[2:], {"j": "jours", "m": "mois"}[regle[0]]), ou)
+
+    def test_billets_a_vendre(self):
+        def seuil(depenses, prix):
+            """Le premier nombre de billets qui paie les dépenses, le forfait de la Sacem et la taxe sur les spectacles (3,5 %,
+            due à partir de 80 € par an)."""
+            n = 1
+            while n * prix * (1 - (0.035 if 0.035 * n * prix >= 80 else 0)) < depenses + self.SACEM[depenses][prix]:
+                n += 1
+            return n
+
+        page = self.guide("organiser-concert")
+        table = re.search(r'<table class="table pg-table".*?</table>', page, re.S).group(0)
+        prix = [int(self.texte(x).split()[0]) for x in re.findall(r'<th scope="col" class="r">(.*?)</th>', table)]
+        lignes = re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', table)
+        self.assertEqual([int(self.texte(d).replace(" ", "").rstrip("€")) for d, _ in lignes], list(self.SACEM))
+        for (depenses, _), (_, cases) in zip(self.SACEM.items(), lignes):
+            self.assertEqual([int(x) for x in re.findall(r"<td[^>]*>(\d+)</td>", cases)], [seuil(depenses, p) for p in prix], depenses)
+        texte = self.texte(page)
+        self.assertIn(f"coûte 2 000 €, avec un billet à 12 €, il faut {seuil(2000, 12)} entrées payantes", texte)
+        self.assertIn(f"il est de {self.SACEM[2000][12]:.2f} € hors taxes".replace(".", ","), texte)
+
+    def test_duree_des_matchs(self):
+        def finales(n, t):  # créneaux d'un tableau final ; la petite finale se joue avec la finale s'il y a deux terrains
+            creneaux = math.ceil(2 / t)
+            while n > 2:
+                creneaux, n = creneaux + math.ceil(n / 2 / t), n // 2
+            return creneaux
+
+        def poules(n, t):  # poules de quatre : six matchs en trois tours au moins, deux équipes qualifiées
+            return max(3, math.ceil(6 * (n // 4) / t)) + finales(n // 2, t)
+
+        def dire(minutes):
+            h, m = divmod(minutes, 60)
+            return (f"{h} h" if h else "") + (f" {m:02d}" if h and m else f"{m} min" if m else "")
+
+        page = self.guide("organiser-tournoi")
+        table = re.search(r'<table class="table pg-table or-parts".*?</table>', page, re.S).group(0)
+        corps = re.findall(r"<tbody>(.*?)</tbody>", table, re.S)
+        self.assertEqual(len(corps), 2)
+        for groupe, compte, matchs in zip(corps, (poules, finales), (2, 1)):
+            lignes = re.findall(r'<tr><th scope="row">(\d+)</th><td class="r num">(\d+)</td>(.*?)</tr>', groupe)
+            self.assertEqual([int(n) for n, _, _ in lignes], [8, 16, 32])
+            for n, m, cases in lignes:
+                n = int(n)
+                self.assertEqual(int(m), matchs * n, n)
+                attendu = [(compte(n, t), dire(30 * compte(n, t)), 30 * compte(n, t) > 600) for t in (1, 2, 4)]
+                vu = [(int(k), self.texte(d), "is-long" in c) for c, k, d in
+                      re.findall(r'<td class="([^"]*)" data-cr="(\d+)">(.*?)</td>', cases)]
+                self.assertEqual(vu, attendu, n)
+        self.assertRegex(page, r'<input type="radio" name="rythme" value="30" checked />')
+        self.assertIn(f"Avec 16 équipes, 2 terrains et un match toutes les 30 minutes, les poules et les finales prennent "
+                      f"{poules(16, 2) // 2} heures", self.texte(page))
+
+    def test_sources_et_date(self):
+        for cle in ("organiser-concert", "organiser-tournoi"):
+            page = self.guide(cle)
+            sources = re.findall(r'<p class="or-src">(.*?)</p>', page, re.S)
+            self.assertGreaterEqual(len(sources), 4, cle)
+            dates = {re.search(r"lues? le (.*?) :", self.texte(s)).group(1) for s in sources}
+            self.assertEqual(len(dates), 1, f"{cle} : une seule date de lecture")
+            self.assertRegex(self.texte(page), rf"vérifiés le {dates.pop()}\.", cle)
+            for s in sources:
+                for url in re.findall(r'href="([^"]+)"', s):
+                    self.assertTrue(url.startswith("https://"), f"{cle} : {url}")
 
 
 class Styles(unittest.TestCase):
@@ -134,9 +264,10 @@ class Pages(unittest.TestCase):
         attendu = [plan.fichier(c, lg) for c in plan.CODEES for lg in plan.langues(c)]
         attendu += [build.fichier_de(cle, lg) for cle in HORS_PLAN for lg in plan.LANGUES]
         self.assertEqual(sorted(self.pages), sorted(attendu))
-        # 17 pages dans les 7 langues ; les pages par type, HelloAsso et les pages légales en français seulement ; hors du
-        # plan du site, la création rapide (/start) et la page d'une adresse qui n'existe pas, dans les 7 langues
-        self.assertEqual(len(attendu), 17 * 7 + 11 + 2 * 7)
+        # 17 pages dans les 7 langues ; les pages par type, les guides « Organiser », HelloAsso et les pages légales en
+        # français seulement ; hors du plan du site, la création rapide (/start) et la page d'une adresse qui n'existe pas,
+        # dans les 7 langues
+        self.assertEqual(len(attendu), 17 * 7 + 14 + 2 * 7)
 
     def test_poids_et_fichiers(self):
         for nom, html_ in self.pages.items():
@@ -159,7 +290,9 @@ class Pages(unittest.TestCase):
     def test_liens(self):
         starts = {build.fichier_de("start", lg) for lg in plan.LANGUES}
         for nom, html_ in self.pages.items():
-            self.assertNotRegex(html_, r'(?:href|action|src)="[^"#]*\.html', nom)
+            # aucun lien vers le fichier d'une maquette (les sources citées, sur d'autres sites, gardent leur adresse)
+            self.assertNotRegex(html_, r'(?:href|action|src)="(?!https://)[^"#]*\.html', nom)
+            self.assertNotRegex(html_, re.escape(plan.SITE) + r'/[^"#\s]*\.html', nom)
             if nom not in starts:
                 # le bouton de la barre mène à la création rapide de la langue de la page
                 cta = f'<a class="btn btn-primary btn-sm nav-cta" href="{build.start_de(langue_du_fichier(nom))}">'

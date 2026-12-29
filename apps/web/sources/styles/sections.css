@@ -78,7 +78,10 @@
 /* ---------- Apparitions ----------
    Titre : mot par mot dans le flou, comme le haut de page (Folde). Phrase à pastilles : l'apparition de Saro, à
    l'identique. Objets : ils montent en place (Buzzy). Rien ne bouge avec « réduire les animations ». */
+/* Les mots se peignent par-dessus les surlignages : celui de la deuxième ligne coupait les jambages de la première
+   (le g d'« Organiser », 29 décembre 2026) */
 .sx-w {
+  position: relative;
   display: inline-block;
 }
 .js .sx-fold .sx-w {

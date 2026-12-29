@@ -18,6 +18,27 @@ fois par heure et sans nom. Avec son accord (« oui evoly peut écrire tout de s
   dans la première phrase, que la messagerie montre sous l'objet.
 - **Plus de 10 d'un coup : un seul e-mail**, avec les nombres, pour qu'une vague de robots ne remplisse pas sa boîte.
 
+## 29 décembre 2026 : une page « Concerts et spectacles » et deux guides, en français
+
+Suite de l'analyse du référencement, avec l'accord du porteur : « Concerts et spectacles » (`/billetterie-concert-spectacle/`),
+« Organiser un concert » (`/organiser-un-concert/`) et « Organiser un tournoi » (`/organiser-un-tournoi/`). Aucune n'a de maquette :
+elles reprennent le haut « en guide », les sections, les panneaux et les rangées des pages validées.
+
+- **Une couleur par page**, celle de son événement : orange pour les spectacles, jaune pour le concert, vert pour le tournoi. L'iPhone du
+  haut montre une vraie page de vente, jamais la même scène que la démonstration juste en dessous. Aucun nom de ville, ni d'un
+  organisateur, ni d'un événement réel.
+- **Concerts et spectacles** : les places, les dates, le remplissage, les invités et l'entrée, dans l'ordre où une salle ou un producteur se
+  pose la question. Une seule page pour l'humour, le théâtre et la musique.
+- **Les guides laissent faire quelque chose.** « Date de votre concert » ou « de votre tournoi » ouvre le calendrier de la barre : chaque
+  délai devient une vraie date, sur une tuile à la couleur de la page, et un délai passé se dit en toutes lettres. Le concert donne le
+  nombre de billets à vendre pour couvrir ses dépenses ; le tournoi, la durée des matchs selon le rythme choisi. Sans script, un exemple
+  complet reste lisible.
+- **Des situations, pas un tableau** : « Un bar, un café », « Une rue ou une place » en rangées à filets, avec les mêmes deux ou trois
+  réponses, lisibles d'un trait au téléphone.
+- **Chaque règle a sa source et sa date**, sous sa section. Ce qui dépend du département ou de la fédération est écrit ainsi, et ce
+  qu'Evoly ne fait pas aussi (« Evoly ne tire pas les poules »).
+- **Écart avec la maquette du pied de page** : trois liens de plus sous « Associations », en français seulement.
+
 ## 29 décembre 2026 : les mots des clients dans Google, des titres immédiats et une page d'erreur
 
 Suite de l'analyse du référencement demandée par le porteur, avec son accord point par point. Aucune maquette nouvelle : les pages
