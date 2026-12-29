@@ -106,6 +106,13 @@ export function EventFields({
   const [locationType, setLocationType] = useState(values.locationType);
   const [country, setCountry] = useState(values.country);
   const [atVenue, setAtVenue] = useState(!!venue && values.atVenue !== false);
+  // RG-EVT-01 : l'adresse d'un événement « En ligne » et le lien d'un événement « Sur place » restent dans la page, masqués
+  // et désactivés (rien n'est envoyé) : revenir au premier choix les retrouve. L'enregistrement automatique, qui les efface
+  // de l'événement, ne les vide pas ici
+  const [first] = useState(values);
+  const place = values.locationType === "ONLINE" ? first : values;
+  const link = values.locationType === "PHYSICAL" ? first : values;
+  const noAddress = locationType === "ONLINE" || (!!venue && atVenue);
   // heure laissée à plus tard (RG-ONB-06) : jamais « 00:00 », la date seule, et ce qu'il reste à choisir
   const [start, setStart] = useState(values.startsAtLocal);
   const timePending = !!values.startTimePending && start.endsWith("T00:00");
@@ -276,83 +283,91 @@ export function EventFields({
             </span>
           </label>
         ) : null}
-        {locationType !== "ONLINE" && !(venue && atVenue) ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field
-              label={t("locationName")}
-              htmlFor="locationName"
-              error={error("locationName")}
-            >
-              <AddressSearch
-                id="locationName"
-                name="locationName"
-                country={country}
-                defaultValue={values.locationName}
-                maxLength={120}
-                placeholder={t("locationNamePlaceholder")}
-                onSelect={(p) => {
-                  // lieu choisi : adresse complète remplie (et enregistrée automatiquement dans les réglages)
-                  fillInput(
-                    document.getElementById(
-                      "addressLine1",
-                    ) as HTMLInputElement | null,
-                    p.addressLine1,
-                  );
-                  fillInput(
-                    document.getElementById(
-                      "postalCode",
-                    ) as HTMLInputElement | null,
-                    p.postalCode,
-                  );
-                  fillInput(
-                    document.getElementById("city") as HTMLInputElement | null,
-                    p.city,
-                  );
-                  setCountry(p.country);
-                }}
-              />
-            </Field>
-            <Field
-              label={t("address")}
-              htmlFor="addressLine1"
-              error={error("addressLine1")}
-            >
+        <fieldset
+          role="none"
+          hidden={noAddress}
+          disabled={noAddress}
+          className="grid min-w-0 gap-3 sm:grid-cols-2"
+        >
+          <Field
+            label={t("locationName")}
+            htmlFor="locationName"
+            error={error("locationName")}
+          >
+            <AddressSearch
+              id="locationName"
+              name="locationName"
+              country={country}
+              defaultValue={place.locationName}
+              maxLength={120}
+              placeholder={t("locationNamePlaceholder")}
+              onSelect={(p) => {
+                // lieu choisi : adresse complète remplie (et enregistrée automatiquement dans les réglages)
+                fillInput(
+                  document.getElementById(
+                    "addressLine1",
+                  ) as HTMLInputElement | null,
+                  p.addressLine1,
+                );
+                fillInput(
+                  document.getElementById(
+                    "postalCode",
+                  ) as HTMLInputElement | null,
+                  p.postalCode,
+                );
+                fillInput(
+                  document.getElementById("city") as HTMLInputElement | null,
+                  p.city,
+                );
+                setCountry(p.country);
+              }}
+            />
+          </Field>
+          <Field
+            label={t("address")}
+            htmlFor="addressLine1"
+            error={error("addressLine1")}
+          >
+            <Input
+              icon="pin"
+              id="addressLine1"
+              name="addressLine1"
+              defaultValue={place.addressLine1}
+              maxLength={160}
+              autoComplete="street-address"
+            />
+          </Field>
+          {/* sur la même grille que les champs du dessus (12 px entre les colonnes) */}
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 sm:col-span-2 sm:grid-cols-2">
+            <Field label={t("postalCode")} htmlFor="postalCode">
               <Input
-                icon="pin"
-                id="addressLine1"
-                name="addressLine1"
-                defaultValue={values.addressLine1}
-                maxLength={160}
-                autoComplete="street-address"
+                icon="hash"
+                id="postalCode"
+                name="postalCode"
+                defaultValue={place.postalCode}
+                maxLength={16}
+                autoComplete="postal-code"
               />
             </Field>
-            {/* sur la même grille que les champs du dessus (12 px entre les colonnes) */}
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 sm:col-span-2 sm:grid-cols-2">
-              <Field label={t("postalCode")} htmlFor="postalCode">
-                <Input
-                  icon="hash"
-                  id="postalCode"
-                  name="postalCode"
-                  defaultValue={values.postalCode}
-                  maxLength={16}
-                  autoComplete="postal-code"
-                />
-              </Field>
-              <Field label={t("city")} htmlFor="city">
-                <Input
-                  icon="building"
-                  id="city"
-                  name="city"
-                  defaultValue={values.city}
-                  maxLength={80}
-                  autoComplete="address-level2"
-                />
-              </Field>
-            </div>
-            <input type="hidden" name="country" value={country} />
+            <Field label={t("city")} htmlFor="city">
+              <Input
+                icon="building"
+                id="city"
+                name="city"
+                defaultValue={place.city}
+                maxLength={80}
+                autoComplete="address-level2"
+              />
+            </Field>
           </div>
-        ) : null}
-        {locationType !== "PHYSICAL" ? (
+          <input type="hidden" name="country" value={country} />
+        </fieldset>
+        <fieldset
+          role="none"
+          hidden={locationType === "PHYSICAL"}
+          disabled={locationType === "PHYSICAL"}
+          className="min-w-0"
+        >
           <Field
             label={t("onlineUrl")}
             htmlFor="onlineUrl"
@@ -365,11 +380,11 @@ export function EventFields({
               name="onlineUrl"
               type="url"
               inputMode="url"
-              defaultValue={values.onlineUrl}
+              defaultValue={link.onlineUrl}
               placeholder="https://"
             />
           </Field>
-        ) : null}
+        </fieldset>
       </SettingsRow>
     </>
   );

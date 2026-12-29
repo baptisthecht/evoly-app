@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import {
+  type ChangeEvent,
   type ReactNode,
   useActionState,
   useEffect,
@@ -24,7 +25,7 @@ import {
   SettingsRow,
   SwitchRow,
 } from "@/components/ui/Controls";
-import { DateTimeField } from "@/components/ui/DateTimeField";
+import { DateTimeField, stillPicking } from "@/components/ui/DateTimeField";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { saveEventSettingsAction } from "../../actions";
 
@@ -171,24 +172,28 @@ export function SettingsForm({
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
+  /** Une modification pas encore partie : elle attend sa seconde, ou que le calendrier de l'iPhone se ferme. */
+  const unsent = useRef(false);
   const send = () => {
     stopTimer();
+    unsent.current = false;
     if (!form.current) return;
     const data = content(form.current);
     startTransition(() => action(data));
     setDirty(false);
   };
-  const schedule = () => {
+  const schedule = (e: ChangeEvent<HTMLFormElement>) => {
     if (readOnly) return;
     setDirty(true);
     stopTimer();
-    timer.current = setTimeout(send, 1000);
+    unsent.current = true;
+    if (!stillPicking(e.target)) timer.current = setTimeout(send, 1000);
   };
   // « Publier » (RG-EVT-13) attend ici que la saisie soit enregistrée ; refusée, elle se montre et rien n'est publié
   const waiting = useRef<((accepted: boolean) => void)[]>([]);
   const [asked, ask] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
-    if (pending || timer.current || !waiting.current.length) return;
+    if (pending || unsent.current || !waiting.current.length) return;
     const accepted = state?.ok !== false;
     if (!accepted) showRefused(form.current);
     for (const done of waiting.current.splice(0)) done(accepted);
@@ -196,17 +201,23 @@ export function SettingsForm({
   useEffect(() => {
     const el = form.current;
     const leave = registerAutosave(() => {
-      if (timer.current) send();
+      if (unsent.current) send();
       return new Promise((done) => {
         waiting.current.push(done);
         ask();
       });
     });
+    // l'écran quitté, calendrier de l'iPhone encore ouvert : la date choisie part sans attendre qu'il se ferme
+    const hidden = () => {
+      if (document.hidden && unsent.current && !timer.current) send();
+    };
+    document.addEventListener("visibilitychange", hidden);
     return () => {
+      document.removeEventListener("visibilitychange", hidden);
       leave();
       for (const done of waiting.current.splice(0)) done(false);
       // la page quittée moins d'une seconde après la dernière touche : enregistrée aussi, au lieu d'être perdue
-      if (timer.current && el) void save(null, content(el));
+      if (unsent.current && el) void save(null, content(el));
       stopTimer();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -247,6 +258,11 @@ export function SettingsForm({
       <form
         ref={form}
         onChange={schedule}
+        onBlur={() => {
+          // le calendrier de l'iPhone s'est fermé : la date choisie s'enregistre
+          if (unsent.current && !timer.current)
+            timer.current = setTimeout(send, 1000);
+        }}
         onSubmit={(e) => e.preventDefault()}
         className={section ? "-mt-[18px] grid" : "grid gap-10"}
         noValidate

@@ -243,6 +243,116 @@ describe("« Publier » attend l'enregistrement automatique (RG-EVT-13)", () => 
   });
 });
 
+describe("date de fin choisie dans le calendrier de l'iPhone (RG-EVT-01)", () => {
+  // relevé dans Safari sur iPhone : un champ vide reçoit « maintenant » 127 à 190 ms après le focus ; ensuite, une valeur
+  // par toucher ; le calendrier fermé, seulement « blur » ; « Réinitialiser », « maintenant » puis vide
+  const now = "2026-12-10T14:32";
+  beforeEach(() => {
+    vi.setSystemTime(new Date(`${now}:20`));
+    vi.stubGlobal("CSS", {
+      supports: (name: string) => name === "-webkit-touch-callout",
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const calls = () => actions.saveEventSettingsAction.mock.calls;
+  const wait = (ms: number) =>
+    act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  const end = () => document.getElementById("endsAtLocal") as HTMLInputElement;
+  const set = (value: string) => fireEvent.change(end(), { target: { value } });
+  /** Le champ touché : son calendrier s'ouvre, et le téléphone y écrit « maintenant » s'il est vide. */
+  const open = async () => {
+    act(() => end().focus());
+    await wait(150);
+    if (!end().value) set(now);
+  };
+  const close = () => act(() => end().blur());
+
+  it("ouvert puis fermé sans choisir : le champ redevient vide, rien ne s'enregistre", async () => {
+    draw();
+    await open();
+    expect(end().value).toBe(now);
+    await wait(3_000);
+    close();
+    await wait(3_000);
+    expect(end().value).toBe("");
+    expect(calls()).toHaveLength(0);
+    expect(screen.queryByText(t.unsaved!)).toBeNull();
+  });
+
+  it("un autre réglage tapé juste avant s'enregistre pendant que le calendrier est ouvert, sans « maintenant »", async () => {
+    draw();
+    fireEvent.change(document.getElementById("title")!, {
+      target: { value: "Gala d'hiver" },
+    });
+    await open();
+    const data = await sent();
+    expect([data.get("title"), data.get("endsAtLocal")]).toEqual([
+      "Gala d'hiver",
+      "",
+    ]);
+  });
+
+  it("une date choisie en plusieurs touchers : un seul enregistrement, une fois le calendrier fermé", async () => {
+    draw();
+    await open();
+    await wait(2_000);
+    set("2026-12-21T14:32");
+    await wait(4_000);
+    set("2026-12-21T02:00");
+    await wait(4_000);
+    expect(calls()).toHaveLength(0);
+    expect(screen.getByText(t.unsaved!)).toBeTruthy();
+    close();
+    expect((await sent()).get("endsAtLocal")).toBe("2026-12-21T02:00");
+    expect(calls()).toHaveLength(1);
+  });
+
+  it("« Réinitialiser » : le champ finit vide, « maintenant » n'est jamais envoyé", async () => {
+    draw(values({ endsAtLocal: "2026-12-21T02:00" }));
+    await open();
+    await wait(2_000);
+    set(now);
+    set("");
+    close();
+    expect((await sent()).get("endsAtLocal")).toBe("");
+    expect(calls()).toHaveLength(1);
+  });
+
+  it("« Publier », l'écran ou la page quittés, calendrier encore ouvert : la date choisie est enregistrée", async () => {
+    const r = draw();
+    await open();
+    await wait(2_000);
+    set("2026-12-21T02:00");
+    await act(async () => void saveFirst());
+    expect((calls()[0]!.at(-1) as FormData).get("endsAtLocal")).toBe(
+      "2026-12-21T02:00",
+    );
+    set("2026-12-21T03:00");
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    await act(
+      async () => void fireEvent(document, new Event("visibilitychange")),
+    );
+    expect((calls()[1]!.at(-1) as FormData).get("endsAtLocal")).toBe(
+      "2026-12-21T03:00",
+    );
+    vi.restoreAllMocks();
+    set("2026-12-21T04:00");
+    r.unmount();
+    expect((calls()[2]!.at(-1) as FormData).get("endsAtLocal")).toBe(
+      "2026-12-21T04:00",
+    );
+  });
+
+  it("sur un ordinateur ou un Android, rien ne change : la date choisie s'enregistre une seconde après, champ encore actif", async () => {
+    vi.stubGlobal("CSS", { supports: () => false });
+    draw();
+    act(() => end().focus());
+    await wait(150);
+    set(now);
+    expect((await sent()).get("endsAtLocal")).toBe(now);
+  });
+});
+
 describe("limites d'achat : la phrase d'exemple suit la saisie", () => {
   it("commande, personne, tarifs et prévente", () => {
     render(

@@ -198,6 +198,8 @@ test("le lien d'aperçu d'un brouillon ouvre sa page à qui l'a, sans achat, jus
     visitor.getByRole("heading", { name: title, level: 1 }),
   ).toBeVisible();
   await expect(visitor.getByText("Entrée", { exact: true })).toBeVisible();
+  // « Modifier » n'est que dans l'aperçu de l'espace organisateur
+  await expect(visitor.getByRole("link", { name: /^Modifier/ })).toHaveCount(0);
   await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,

@@ -380,7 +380,7 @@
   top: calc(100% + 0.375rem);
   left: 0;
   right: 0;
-  z-index: 15;
+  z-index: 25; /* sur la barre du bas du téléphone (.pf-bas, 20), sous l'en-tête (.pf-top, 30) */
   max-height: 18.5rem;
   overflow: auto;
   box-shadow:

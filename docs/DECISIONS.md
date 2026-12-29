@@ -3,6 +3,30 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 29 décembre 2026 : créer un événement au téléphone, quatre corrections
+
+Quatre défauts du parcours, corrigés avec l'accord du porteur (« Oui, corrigez »). Le clavier et le calendrier ont d'abord été
+mesurés dans Safari, sur un iPhone simulé (RG-EVT-01, RG-EVT-03, RG-EVT-18).
+
+- **La liste des lieux reste sous les yeux** : le clavier en cachait la fin, et le fermer la faisait disparaître. Elle reste ouverte
+  jusqu'au choix ou au toucher à côté, et retoucher le champ la rouvre. Si elle dépasse, la page défile une seule fois et met le champ
+  en haut ; ensuite, la personne la fait défiler où elle veut. La liste ne défile en elle-même que sur un écran trop court pour elle :
+  deux défilements l'un dans l'autre se gênent sous le doigt. Même chose à la création rapide et dans les réglages, où elle passe
+  aussi devant la rangée « Aperçu » et « Publier » et devant les onglets.
+- **« Modifier » dans l'aperçu**, au style d'« Itinéraire » : au bout des lignes de la date et du lieu au téléphone, sous la date et à
+  côté d'« Itinéraire » sur ordinateur, au bout du titre « Billets » partout. Le lieu souligné, qui faisait défiler l'aperçu, mène à
+  son réglage. Un écart avec la maquette de la page de vente, dans l'aperçu de l'espace organisateur seulement : ni la page en ligne ni
+  le lien d'aperçu donné à d'autres ne le montrent.
+- **« En ligne » puis « Sur place »** : le lieu et l'adresse tapés reviennent, et de même le lien. Rien de plus n'est enregistré :
+  l'adresse d'un événement en ligne reste vide.
+- **La date de fin sur iPhone** : ouvrir son calendrier écrit l'heure qu'il est dans le champ vide. Elle s'enregistrait aussitôt, et le
+  refus « La fin doit être après le début. » s'affichait avant tout choix. Elle ne compte plus, et s'efface si rien n'est choisi.
+- **Attendre la fermeture du calendrier, sur iPhone seulement** : chaque toucher y change la date, sans la valider. Sur Android, le
+  calendrier est déjà fermé quand la date arrive et le champ garde le focus : attendre retarderait l'enregistrement sans raison.
+- **Essayé avant la mise en ligne** dans Safari, sur un iPhone simulé, avec le clavier et le calendrier d'iOS : la liste à la création
+  rapide et dans les réglages, « Modifier », « En ligne » puis « Sur place », la date de fin. **Pas vérifié** : un vrai iPhone et un vrai
+  Android. Dans les tests, la hauteur du clavier et le calendrier de l'iPhone sont imités d'après les mesures.
+
 ## 28 décembre 2026 : l'image de partage et la connexion, un billet par sorte d'organisateur
 
 Pour son post Facebook, le porteur a demandé si un lien s'affichait en grand. Oui, avec l'image de partage du site, qui montrait encore

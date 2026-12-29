@@ -1,15 +1,34 @@
 "use client";
 
-import { type InputHTMLAttributes, useState } from "react";
+import { type InputHTMLAttributes, useRef, useState } from "react";
+import { isIos } from "@/lib/ios";
 import { Input } from "./Field";
 import { Picto } from "./Picto";
 import { cn } from "./cn";
+
+/**
+ * Une date encore en train de se choisir : sur iPhone, chaque toucher du calendrier change déjà la date, jusqu'à ce qu'il se
+ * ferme et que le champ perde le focus.
+ */
+export const stillPicking = (el: EventTarget) =>
+  el instanceof HTMLInputElement &&
+  el.type === "datetime-local" &&
+  el === document.activeElement &&
+  isIos();
+
+/** « Maintenant », à deux minutes près, à l'heure du téléphone. */
+const isNow = (local: string) =>
+  Math.abs(new Date(local).getTime() - Date.now()) < 120_000;
 
 /**
  * Date et heure (nouvelle charte, UIUX/appli-charte « Nouveau tarif ») : le calendrier gris à gauche, 16 px du bord, le
  * texte 12 px après lui ; au repos, le champ montre « 21 nov. 2026, 19:00 » dans la langue de l'interface, sans l'icône
  * du navigateur ; un clic ouvre le calendrier du navigateur et la saisie native (clavier, lecteurs d'écran) reprend la
  * main tant que le champ a le focus.
+ *
+ * Sur iPhone, ouvrir le calendrier d'un champ vide y écrit « maintenant », sans que personne l'ait choisi : cette valeur
+ * reste à l'écran le temps du calendrier, sans prévenir ni s'envoyer avec le formulaire, et s'efface s'il se ferme sans
+ * choix (RG-EVT-01).
  */
 export function DateTimeField({
   value: controlled,
@@ -18,6 +37,7 @@ export function DateTimeField({
   className,
   placeholder,
   dateOnly = false,
+  name,
   onFocus,
   onBlur,
   onClick,
@@ -38,6 +58,8 @@ export function DateTimeField({
   const [editing, setEditing] = useState(false);
   const [own, setOwn] = useState(defaultValue ?? "");
   const value = controlled ?? own;
+  const [filled, setFilled] = useState<string | null>(null); // « maintenant », écrit par l'iPhone
+  const focused = useRef(0);
   const shown = value
     ? formatLocal(value, locale, dateOnly)
     : (placeholder ?? "");
@@ -50,16 +72,32 @@ export function DateTimeField({
       <Input
         {...rest}
         type="datetime-local"
-        value={value}
+        name={filled === null ? name : undefined}
+        value={filled ?? value}
         onChange={(e) => {
-          if (controlled === undefined) setOwn(e.target.value);
+          const next = e.target.value;
+          if (
+            next &&
+            !value &&
+            Date.now() - focused.current < 1000 &&
+            isNow(next) &&
+            isIos()
+          ) {
+            setFilled(next);
+            e.stopPropagation(); // ni enregistrement automatique, ni erreur
+            return;
+          }
+          setFilled(null);
+          if (controlled === undefined) setOwn(next);
           onChange?.(e);
         }}
         onFocus={(e) => {
+          focused.current = Date.now();
           setEditing(true);
           onFocus?.(e);
         }}
         onBlur={(e) => {
+          setFilled(null);
           setEditing(false);
           onBlur?.(e);
         }}
@@ -74,6 +112,9 @@ export function DateTimeField({
           className,
         )}
       />
+      {filled === null || !name ? null : (
+        <input type="hidden" name={name} value={value} />
+      )}
       {!editing && shown ? (
         <span
           aria-hidden="true"

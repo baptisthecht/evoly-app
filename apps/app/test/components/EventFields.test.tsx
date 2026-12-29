@@ -50,8 +50,10 @@ const draw = (
       </form>
     </Fr>,
   );
-const address = () => screen.queryByLabelText(new RegExp(ev.address!));
-const online = () => screen.queryByLabelText(new RegExp(ev.onlineUrl!));
+// les champs du lieu et le lien restent dans la page, masqués et désactivés quand ils ne servent pas
+const shown = (el: HTMLElement | null) => (el?.closest("[hidden]") ? null : el);
+const address = () => shown(screen.queryByLabelText(new RegExp(ev.address!)));
+const online = () => shown(screen.queryByLabelText(new RegExp(ev.onlineUrl!)));
 const pick = (type: "PHYSICAL" | "ONLINE" | "HYBRID") =>
   fireEvent.click(screen.getByLabelText(ev[`locationType_${type}`]!));
 
@@ -63,6 +65,63 @@ describe("informations d'un événement : champs du lieu (section 9.6)", () => {
     expect([!!address(), !!online()]).toEqual([false, true]);
     pick("HYBRID");
     expect([!!address(), !!online()]).toEqual([true, true]);
+  });
+
+  it("« En ligne » puis « Sur place » : le lieu et l'adresse tapés reviennent, le lien aussi ; masqués, ils ne partent pas (RG-EVT-01)", () => {
+    const { container, rerender } = draw(
+      values({ addressLine1: "Rue Haute 1", city: "Bruxelles" }),
+      { venue },
+    );
+    const sent = () =>
+      Object.fromEntries(new FormData(container.querySelector("form")!));
+    const fill = (id: string, value: string) =>
+      fireEvent.change(document.getElementById(id)!, { target: { value } });
+    fireEvent.click(screen.getByRole("checkbox")); // une autre salle que celle du partenaire
+    fill("locationName", "Salle des fêtes");
+    fill("postalCode", "1000");
+    expect(sent()).toMatchObject({ locationName: "Salle des fêtes" });
+    expect(sent()).not.toHaveProperty("onlineUrl");
+
+    pick("ONLINE");
+    fill("onlineUrl", "https://exemple.fr/direct");
+    expect(address()).toBeNull();
+    expect(Object.keys(sent())).not.toEqual(
+      expect.arrayContaining(["locationName"]),
+    );
+    for (const name of ["addressLine1", "postalCode", "city", "country"])
+      expect(sent(), name).not.toHaveProperty(name);
+    // l'enregistrement automatique : l'événement en ligne n'a plus d'adresse, la page relit ses réglages
+    rerender(
+      <Fr>
+        <form>
+          <EventFields
+            values={values({
+              locationType: "ONLINE",
+              onlineUrl: "https://exemple.fr/direct",
+            })}
+            venue={venue}
+            error={() => null}
+          />
+        </form>
+      </Fr>,
+    );
+
+    pick("PHYSICAL");
+    expect(sent()).toMatchObject({
+      locationName: "Salle des fêtes",
+      addressLine1: "Rue Haute 1",
+      postalCode: "1000",
+      city: "Bruxelles",
+      country: "BE",
+    });
+    expect(sent()).not.toHaveProperty("onlineUrl");
+    // la salle du partenaire, puis non : de même
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(sent()).not.toHaveProperty("locationName");
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(sent()).toMatchObject({ locationName: "Salle des fêtes" });
+    pick("HYBRID");
+    expect(sent()).toMatchObject({ onlineUrl: "https://exemple.fr/direct" });
   });
 
   it("heure de début laissée à plus tard : le champ la demande, au lieu d'écrire « 00:00 » (RG-ONB-06)", () => {

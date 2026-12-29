@@ -5,6 +5,7 @@ test.describe.configure({ mode: "serial" });
 
 test("création, aperçu, publication et page publique d'un événement gratuit", async ({
   page,
+  isMobile,
 }) => {
   const { id, slug } = await organizer(page);
   const title = `Nuit Électrique ${id}`;
@@ -33,6 +34,34 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: title }).last()).toBeVisible();
   await expect(page.getByText("Fosse")).toBeVisible();
+  // « Modifier » mène de la date, du lieu et des billets à leur réglage ; au téléphone, le lieu souligné aussi
+  const edit = (what: string) =>
+    page
+      .getByRole("link", { name: `Modifier (${what})` })
+      .filter({ visible: true });
+  for (const [what, to] of [
+    ["Date", "/settings#startsAtLocal"],
+    ["Lieu", "/settings/venue"],
+    ["Billets", "/tickets"],
+  ] as const) {
+    await edit(what).click();
+    await page.waitForURL(`${eventPath}${to}`);
+    await page.goto(`${eventPath}/preview`);
+  }
+  if (isMobile) {
+    await page.getByRole("link", { name: "La Madeleine, Bruxelles" }).click();
+    await page.waitForURL(`${eventPath}/settings/venue`);
+  }
+  // sans le droit de modifier l'événement, l'aperçu reste une page à regarder
+  const role = (key: string) =>
+    sql(
+      `update "OrganizationMember" set "roleId" = (select id from "Role" where "systemKey" = '${key}') where "organizationId" = (select id from "Organization" where slug = '${slug}')`,
+    );
+  role("VIEWER");
+  await page.goto(`${eventPath}/preview`);
+  await expect(page.getByText("Fosse")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Modifier/ })).toHaveCount(0);
+  role("OWNER");
 
   // publication : le billet gratuit ne demande pas de compte Mollie
   await page.goto(eventPath);
@@ -47,6 +76,7 @@ test("création, aperçu, publication et page publique d'un événement gratuit"
   const res = await page.goto(siteUrl(slug, `/${eventSlug}`));
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Modifier/ })).toHaveCount(0);
   await expect(page.getByText("Gratuit").first()).toBeVisible();
   // le lieu : sous le titre, dans les repères et dans la section « Lieu » (maquette) ; l'un d'eux au moins se voit
   await expect(

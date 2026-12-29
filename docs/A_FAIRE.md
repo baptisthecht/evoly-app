@@ -274,6 +274,16 @@ Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, �
 Les blocages avant « Publier », relevés le 26 décembre 2026 en rejouant le parcours au téléphone, sont corrigés (RG-ONB-08,
 RG-EVT-13 à 15 ; `docs/DECISIONS.md`, « Publier un événement, puis le personnaliser »).
 
+Les quatre défauts de la création au téléphone, relevés dans la nuit du 28 au 29 décembre 2026, sont corrigés (RG-EVT-01,
+RG-EVT-03, RG-EVT-18 ; `docs/DECISIONS.md`, « créer un événement au téléphone, quatre corrections »). En les essayant sur un
+iPhone simulé, deux autres points sont apparus, à décider avec le porteur :
+
+- **L'iPhone agrandit la page dès qu'on touche un champ** de l'espace organisateur : Safari le fait sous 16 px, et ces champs
+  sont en 15 px (`--field-text`, `packages/ui/src/styles/tokens.css`). Les passer à 16 px au téléphone ; les pages des
+  acheteurs y sont déjà.
+- **Une date de fin enregistrée ne s'enlève pas sur iPhone** : « Réinitialiser » y remet la date d'avant. Ajouter de quoi
+  vider une date facultative.
+
 ## Passage à Mollie
 
 Depuis le 18 novembre 2026, Evoly encaisse avec Mollie Connect pour plateformes. Règles, historique et points à

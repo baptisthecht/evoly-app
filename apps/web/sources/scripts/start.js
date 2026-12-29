@@ -749,20 +749,83 @@
   });
 
   /* ---------- Le lieu : une recherche dans les lieux et les adresses (ceux de l'app), la ville vient avec ---------- */
+  /* Au téléphone, le clavier prend la moitié de l'écran. Quand la liste en dépasse, la page défile une fois : le champ
+     vient en haut, sous l'en-tête s'il y est encore, et la suite est à la personne. La liste ne défile en elle-même qu'en
+     dernier recours (un écran très court). Tout se compte depuis le haut de la partie visible : sur iPhone, les rectangles
+     en partent déjà et c'est elle qui bouge d'abord, sans l'en-tête ; ailleurs, la page défile dessous. Sur un ordinateur,
+     rien ne bouge. */
+  const ecran = window.visualViewport;
+  const mqDoigt = matchMedia("(pointer: coarse)");
+  const iphone = CSS.supports("-webkit-touch-callout", "none");
+  // Ce que la page montre au plus bas de son défilement, clavier ouvert : sur iPhone, la partie visible seule ; ailleurs,
+  // tout l'écran, dont le clavier cache le bas
+  const pleinEcran = () => (iphone ? ecran.height : innerHeight);
+  let reserve = null; // la place ajoutée au bas d'une page courte, rendue dès qu'elle n'est plus à l'écran
+  const rendreLaPlace = () => {
+    if (!reserve || $(".pf-list:not([hidden])")) return;
+    const fin = d.body.getBoundingClientRect().bottom + scrollY;
+    if (scrollY > Math.max(0, fin - pleinEcran()) + 1) return;
+    reserve.remove();
+    reserve = null;
+  };
+  addEventListener("scroll", rendreLaPlace, { passive: true });
+  const degager = (champ, liste) => {
+    liste.style.maxHeight = "";
+    if (!ecran || !mqDoigt.matches) return;
+    const marge = 8;
+    const { pageTop, offsetTop, height } = ecran;
+    const haut = (el) => el.getBoundingClientRect().top + scrollY - pageTop;
+    const tete = $(".pf-top");
+    const colle = getComputedStyle(tete).position === "sticky";
+    const carte = $(".ck:not(.ck-flux, .ck-ecart, .ck-part)"); // la question des cookies, posée en bas
+    // De combien la partie visible bouge dans la page quand on la fait défiler de `dy` : ce qui est collé en sort d'autant
+    const glisse = (dy) =>
+      iphone ? clamp(offsetTop + dy, 0, Math.max(0, root.clientHeight - height)) - offsetTop : 0;
+    const dessus = (dy) => (colle ? Math.max(0, haut(tete) + tete.offsetHeight - glisse(dy)) : 0);
+    const dessous = (dy) => (carte ? Math.min(height, haut(carte) - glisse(dy)) : height);
+    const y = haut(champ);
+    const debut = haut(liste);
+    const h = liste.offsetHeight;
+    if (y >= dessus(0) && debut + h <= dessous(0)) return; // tout se voit : rien ne bouge
+    let dy = y - marge;
+    dy -= dessus(dy);
+    const libre = dessous(dy) - (debut - dy) - marge;
+    if (h > libre) liste.style.maxHeight = Math.max(libre, 52) + "px"; // un lieu au moins
+    const fin = scrollY + dy + pleinEcran();
+    if (fin > root.scrollHeight) {
+      if (!reserve) {
+        reserve = d.body.appendChild(d.createElement("div"));
+        reserve.style.cssText = "position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none";
+      }
+      reserve.style.top = Math.ceil(fin) - 1 + "px";
+    }
+    scrollTo({ top: scrollY + dy, behavior: mqReduce.matches ? "instant" : "smooth" });
+  };
+
   const AUCUN_LIEU = "Aucun lieu trouvé : essayez la ville ou la rue.";
   $$("[data-combo='lieu']").forEach((box, n) => {
     const input = $("input", box);
     const liste = $(".pf-list", box);
     const note = $(".pf-picked", box.parentElement);
     let options = [];
+    let connu = null; // le texte dont ces lieux sont la réponse
     let actif = -1;
     let attente = 0;
     let demande = 0;
+    let hauteur = 0; // celle de la partie visible, la dernière fois que la liste y a été placée
+    // Fermée, la liste ne revient pas d'elle-même : la recherche en cours est abandonnée
     const fermer = () => {
+      clearTimeout(attente);
+      demande++;
       liste.hidden = true;
       input.setAttribute("aria-expanded", "false");
       input.removeAttribute("aria-activedescendant");
       actif = -1;
+      rendreLaPlace();
+    };
+    const placerListe = () => {
+      hauteur = ecran?.height ?? 0;
+      degager(box, liste);
     };
     const montrer = (lieux) => {
       options = lieux;
@@ -775,8 +838,10 @@
             .join("")
         : `<li class="pf-none" role="presentation">${echapper(AUCUN_LIEU)}</li>`;
       liste.hidden = false;
+      liste.scrollTop = 0;
       input.setAttribute("aria-expanded", "true");
       actif = -1;
+      placerListe();
     };
     const chercher = () => {
       const q = input.value.trim();
@@ -788,13 +853,15 @@
           const r = await appel(
             `/api/start/lieux?q=${encodeURIComponent(q.slice(0, 120))}&fuseau=${encodeURIComponent(fuseau() || "")}`,
           );
-          if (n0 !== demande || d.activeElement !== input) return;
+          if (n0 !== demande) return;
+          connu = r.ok ? q : null;
           montrer(r.ok && Array.isArray(r.data.lieux) ? r.data.lieux : []);
         } catch {
           if (n0 === demande) fermer();
         }
       }, 220);
     };
+    const rouvrir = () => (input.value.trim() === connu ? montrer(options) : chercher());
     const surligner = (i) => {
       const items = $$(".menu-item", liste);
       if (!items.length) return;
@@ -831,7 +898,7 @@
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        if (liste.hidden) chercher();
+        if (liste.hidden) rouvrir();
         else surligner(actif + 1);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
@@ -846,7 +913,34 @@
       const li = e.target.closest(".menu-item");
       if (li) prendre($$(".menu-item", liste).indexOf(li));
     });
-    input.addEventListener("blur", () => setTimeout(fermer, 0));
+    // Retoucher le champ ramène la liste ; pas quand le lieu est déjà choisi
+    input.addEventListener("click", () => {
+      if (liste.hidden && !S.lieu) rouvrir();
+    });
+    // Le clavier du téléphone qui se ferme (sa coche, ou la page qu'on fait défiler) ne ferme pas la liste : le champ perd
+    // le focus sans qu'un autre élément le prenne. Elle se ferme au choix, à Échap, quand un autre élément prend le focus,
+    // ou au toucher à côté : le doigt levé sans avoir bougé, jamais un défilement (`pointercancel`). iPhone n'envoie pas
+    // de `click` sur une zone vide.
+    d.addEventListener("focusin", (e) => {
+      if (!box.contains(e.target)) fermer();
+    });
+    let appui = null;
+    d.addEventListener("pointerdown", (e) => (appui = box.contains(e.target) ? null : e));
+    d.addEventListener("pointercancel", () => (appui = null));
+    d.addEventListener("pointerup", (e) => {
+      const bouge = appui ? Math.hypot(e.clientX - appui.clientX, e.clientY - appui.clientY) : Infinity;
+      if (bouge < 10 && e.pointerId === appui.pointerId && (!liste.hidden || e.pointerType === "mouse")) fermer();
+      appui = null;
+    });
+    // Le clavier s'ouvre ou se ferme : la liste reprend sa place si elle n'y est plus. Les barres du navigateur, qui
+    // rentrent et sortent quand on fait défiler, ne comptent pas
+    let pause = 0;
+    ecran?.addEventListener("resize", () => {
+      clearTimeout(pause);
+      pause = setTimeout(() => {
+        if (!liste.hidden && Math.abs(ecran.height - hauteur) > 120) placerListe();
+      }, 100);
+    });
   });
   function montrerLieu(l) {
     $$("[data-combo='lieu'] input").forEach((x) => (x.value = lieuCourt(l)));

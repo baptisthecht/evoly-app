@@ -14,6 +14,7 @@ import {
   formatTime,
   type Locale,
 } from "@evoly/i18n";
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -55,6 +56,42 @@ function faqOf(value: unknown): Array<{ question: string; answer: string }> {
 }
 
 /**
+ * US-EVT-04 : dans l'aperçu de l'espace organisateur, l'adresse du réglage de ce qu'on a sous les yeux ; absente si le
+ * membre n'a pas le droit de le changer.
+ */
+export interface PreviewEdit {
+  date?: string;
+  venue?: string;
+  tickets?: string;
+}
+
+/** « Modifier », au style d'« Itinéraire » ; au lecteur d'écran, « Modifier (Date) ». */
+function EditLink({
+  href,
+  label,
+  what,
+  className,
+}: {
+  href: string;
+  label: string;
+  what: string;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex min-h-6 flex-none items-center text-sm font-medium underline underline-offset-[0.28em]",
+        className,
+      )}
+    >
+      {label}
+      <span className="sr-only"> ({what})</span>
+    </Link>
+  );
+}
+
+/**
  * Page de vente allégée (section 9.10 ; maquette de l'application, « La page de vente, allégée ») : le premier écran
  * garde l'en-tête, le titre, l'organisateur, la date, le lieu et les billets ; plus bas, les sections choisies dans
  * l'Apparence (RG-BRD-06), dans leur ordre. Sur ordinateur, les billets dans la colonne de droite ; en étroit, une seule
@@ -65,6 +102,7 @@ export async function EventPublicView({
   data,
   theme: given,
   preview = false,
+  edit,
   seatMap = null,
   waitlistToken,
 }: {
@@ -73,6 +111,11 @@ export async function EventPublicView({
   /** Thème de la page (PublicShell) ; l'aperçu de l'espace organisateur n'en prend que la disposition et les sections. */
   theme?: PublicTheme;
   preview?: boolean;
+  /**
+   * L'aperçu de l'espace organisateur seulement (RG-EVT-03) : ni la page en ligne, ni le lien d'aperçu donné à d'autres ne
+   * le reçoivent.
+   */
+  edit?: PreviewEdit;
   seatMap?: PublicSeatMap | null;
   waitlistToken?: string;
 }) {
@@ -84,6 +127,7 @@ export async function EventPublicView({
     given ??
     publicTheme(withEventTheme(org, event).brand, event, ".pub-preview");
   const t = await getTranslations("public");
+  const editLabel = edit ? (await getTranslations("common"))("edit") : "";
   const locale = (await getLocale()) as Locale;
   const now = new Date();
   const orgName = org.brand?.displayName ?? org.name;
@@ -453,21 +497,41 @@ export async function EventPublicView({
             <div className="grid gap-3 lg:min-w-0 lg:flex-[1_1_12rem] lg:gap-6">
               {titleBelow ? titleBlock : null}
               {notices}
-              {/* au téléphone : la date, puis le lieu, qui mène à la section « Lieu » */}
+              {/* au téléphone : la date, puis le lieu, qui mène à la section « Lieu », ou à son réglage dans l'aperçu */}
               <p className="flex items-start gap-2 lg:hidden">
                 <Picto name="i-cal" className="mt-0.5 size-5 flex-none" />
                 <span>{when}</span>
+                {edit?.date ? (
+                  <EditLink
+                    href={edit.date}
+                    label={editLabel}
+                    what={t("date")}
+                    className="ml-auto pl-2"
+                  />
+                ) : null}
               </p>
               {placeLine ? (
                 <p className="flex items-start gap-2 lg:hidden">
                   <Picto name="i-pin" className="mt-0.5 size-5 flex-none" />
                   {online ? (
                     <span>{placeLine}</span>
+                  ) : edit?.venue ? (
+                    <Link href={edit.venue} className="pub-link">
+                      {placeLine}
+                    </Link>
                   ) : (
                     <a href="#lieu" className="pub-link">
                       {placeLine}
                     </a>
                   )}
+                  {edit?.venue ? (
+                    <EditLink
+                      href={edit.venue}
+                      label={editLabel}
+                      what={t("venue")}
+                      className="ml-auto pl-2"
+                    />
+                  ) : null}
                 </p>
               ) : null}
               {/* sur ordinateur : la date et le lieu côte à côte (dessous, à côté de l'affiche) */}
@@ -482,6 +546,16 @@ export async function EventPublicView({
                 <div>
                   <dt className="mb-2 text-sm text-ink-muted">{t("date")}</dt>
                   <dd>{when}</dd>
+                  {edit?.date ? (
+                    <dd>
+                      <EditLink
+                        href={edit.date}
+                        label={editLabel}
+                        what={t("date")}
+                        className="mt-2"
+                      />
+                    </dd>
+                  ) : null}
                 </div>
                 {placeLine ? (
                   <div>
@@ -496,16 +570,26 @@ export async function EventPublicView({
                     ) : address ? (
                       <dd className="text-sm text-ink-muted">{address}</dd>
                     ) : null}
-                    {mapsUrl ? (
+                    {mapsUrl || edit?.venue ? (
                       <dd>
-                        <a
-                          href={mapsUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-[0.28em]"
-                        >
-                          {t("directions")}
-                        </a>
+                        {mapsUrl ? (
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-2 inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-[0.28em]"
+                          >
+                            {t("directions")}
+                          </a>
+                        ) : null}
+                        {edit?.venue ? (
+                          <EditLink
+                            href={edit.venue}
+                            label={editLabel}
+                            what={t("venue")}
+                            className={mapsUrl ? "mt-2 ml-4" : "mt-2"}
+                          />
+                        ) : null}
                       </dd>
                     ) : null}
                   </div>
@@ -526,9 +610,22 @@ export async function EventPublicView({
           className="grid scroll-mt-6 content-start gap-3 lg:sticky lg:top-6 lg:gap-4 lg:self-start"
         >
           {data.soldOut ? resaleCard : null}
-          <h2 id="tickets-title" className="pub-h">
-            {t("tickets")}
-          </h2>
+          {edit?.tickets ? (
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="tickets-title" className="pub-h">
+                {t("tickets")}
+              </h2>
+              <EditLink
+                href={edit.tickets}
+                label={editLabel}
+                what={t("tickets")}
+              />
+            </div>
+          ) : (
+            <h2 id="tickets-title" className="pub-h">
+              {t("tickets")}
+            </h2>
+          )}
           {state === "NOT_STARTED" && data.salesOpensAt ? (
             <SalesCountdown
               opensAt={data.salesOpensAt}
