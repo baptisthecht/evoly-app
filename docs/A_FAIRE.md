@@ -267,8 +267,9 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 - **« Remettre en brouillon »** (proposé le 26 décembre 2026, à décider) : tant que rien n'est vendu ni réservé, pour qui a
   publié trop tôt. Aujourd'hui, un événement publié se met en pause ou s'annule, mais ne redevient pas un brouillon.
 
-**Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été), la carte Google Wallet sur un vrai
-Android, les vraies messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
+**Jamais vérifié** : les vrais téléphones (seul le pass Apple Wallet l'a été, le 22 décembre 2026 ; à rouvrir, car il est signé
+sans bibliothèque depuis le 29, `apps/app/src/server/wallet/signature.ts`), la carte Google Wallet sur un vrai Android, les vraies
+messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
 langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
 vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau des billets pendant la frappe), la carte
 des cookies avec un lecteur d'écran, sur un vrai iPad, sur Firefox et dans les navigateurs d'Instagram et de LinkedIn.
@@ -278,15 +279,24 @@ Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, �
 Les blocages avant « Publier », relevés le 26 décembre 2026 en rejouant le parcours au téléphone, sont corrigés (RG-ONB-08,
 RG-EVT-13 à 15 ; `docs/DECISIONS.md`, « Publier un événement, puis le personnaliser »).
 
-Les quatre défauts de la création au téléphone, relevés dans la nuit du 28 au 29 décembre 2026, sont corrigés (RG-EVT-01,
-RG-EVT-03, RG-EVT-18 ; `docs/DECISIONS.md`, « créer un événement au téléphone, quatre corrections »). En les essayant sur un
-iPhone simulé, deux autres points sont apparus, à décider avec le porteur :
+Les quatre défauts de la création au téléphone, relevés dans la nuit du 28 au 29 décembre 2026, sont corrigés et en ligne depuis
+le 29 (RG-EVT-01, RG-EVT-03, RG-EVT-18 ; `docs/DECISIONS.md`, « créer un événement au téléphone, quatre corrections »). En les
+essayant sur un iPhone simulé, deux autres points sont apparus, à décider avec le porteur :
 
 - **L'iPhone agrandit la page dès qu'on touche un champ** de l'espace organisateur : Safari le fait sous 16 px, et ces champs
   sont en 15 px (`--field-text`, `packages/ui/src/styles/tokens.css`). Les passer à 16 px au téléphone ; les pages des
   acheteurs y sont déjà.
 - **Une date de fin enregistrée ne s'enlève pas sur iPhone** : « Réinitialiser » y remet la date d'avant. Ajouter de quoi
   vider une date facultative.
+
+Relevés la même nuit en dessinant une maquette, retrouvés dans le code, pas encore corrigés :
+
+- **L'image de partage d'un événement ou d'une organisation** est restée à l'ancienne charte (`apps/app/src/app/api/og/`). C'est
+  elle que voit chaque personne à qui un organisateur envoie son lien. À dessiner d'abord, il n'y a pas de maquette.
+- **Le téléphone dessiné en haut de l'accueil**, dans Safari : l'heure est rognée et la batterie disparaît (`.status`,
+  `apps/web/sources/styles/base.css` : des colonnes en `rem` dans un bloc réduit par `zoom`). De même dans « Voir ma page ».
+- **« Comment ça marche »**, sur l'accueil : trois pistes en maquette, avec une page de vente d'exemple. Rien ne se code avant le
+  choix du porteur.
 
 ## Passage à Mollie
 

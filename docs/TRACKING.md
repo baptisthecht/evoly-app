@@ -215,6 +215,9 @@ Caddyfile modifié est vérifié par `ops/deploy.sh` avant de remplacer Caddy.
 - **Tableau « Conversions »** (épinglé, créé le 23 décembre 2026) : visiteurs du site, inscriptions, organisations créées,
   événements publiés ; visiteurs par jour, de l'inscription au premier billet vendu, provenances, pages les plus vues,
   organisations par source. Sans accord, une visite n'est pas reliée à un compte : les totaux se comparent.
+- **Visites par lien** (tableau « Attendu contre réel », depuis le 28 décembre 2026) : les personnes venues par chaque lien
+  étiqueté, sur 30 jours, accord ou non, sans les essais d'Evoly. Un nouveau lien y apparaît tout seul ; son nom lisible est
+  une ligne du `multiIf … AS lien` de la requête.
 - **Parcours** (Product analytics › Funnel) : `sign_up` → `email_verified` → `organization_created` → `event_created`
   → `event_published` → `payments_ready` → `first_ticket_sold`, par personne, sur 30 jours ; le décomposer par
   `source` ou `campaign` (propriétés de `organization_created`).
@@ -244,6 +247,11 @@ Toujours des paramètres `utm_*` sur les liens partagés (e-mails, réseaux, par
 `https://evoly.me/?utm_source=newsletter&utm_medium=email&utm_campaign=rentree-2026`. Ceux des profils Instagram et
 LinkedIn sont dans `social-networks/profils/textes.md` (`utm_campaign=profil`). Google Ads ajoute lui-même `gclid`
 (balisage automatique, activé par défaut).
+
+**Des e-mails aux organisateurs** (depuis le 28 décembre 2026) : `utm_source=invitation`, `utm_medium=email`, et la famille
+d'événements dans `utm_campaign` (`soirees`, `concerts`, `spectacles`, `festivals`, `sport`), jamais le destinataire. Le lien
+ouvre la création rapide avec le nom de l'événement déjà écrit (`/start/?evenement=…`) ; ce nom ne part ni à PostHog ni à
+Google (RG-RGPD-04).
 
 **Des billets vers Evoly** (RG-BRD-08, depuis le 28 décembre 2026) : les liens d'Evoly vus par les acheteurs portent
 `utm_source=billets`, et l'endroit dans `utm_campaign`. L'étiquette est la même pour tous les acheteurs : elle dit d'où vient

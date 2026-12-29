@@ -134,7 +134,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - Le site pendant une mise à jour se mesure avec `ops/mesure.sh`, jamais avec une connexion neuve par seconde : la ligne du Mac
   finit par en perdre, vers n'importe quel site, et Evoly a l'air en panne (`docs/DEPLOIEMENT.md`, section 9).
 
-## État au 28 décembre 2026
+## État au 29 décembre 2026
 
 - **Modèle économique** (13 décembre 2026, en ligne depuis le 20) : Evoly gratuit pour l'organisateur, formule unique
   avec toutes les fonctions, plus d'abonnement ni de commission ; frais de service de 0,49 € + 3 % (plafond 1,49 €)
@@ -158,8 +158,10 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   été vérifié : `docs/A_FAIRE.md`, « Après la sortie de la nouvelle charte ».
 - **Publier un événement** (en ligne depuis le 26 décembre 2026) : un brouillon reste sous les yeux, « Aperçu » et « Publier » toujours à l'écran
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
-  personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). À venir, à la demande du porteur : relancer
-  par e-mail les événements jamais publiés (`docs/A_FAIRE.md`).
+  personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). En ligne depuis le 29 : quatre corrections de la
+  création au téléphone (la liste des lieux, « Modifier » dans l'aperçu, l'adresse après « En ligne », la date de fin sur iPhone ;
+  RG-EVT-18), pas encore vues sur un vrai téléphone. À venir, à la demande du porteur : relancer par e-mail les événements jamais
+  publiés (`docs/A_FAIRE.md`).
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
