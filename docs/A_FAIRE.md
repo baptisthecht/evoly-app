@@ -28,10 +28,14 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
   e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
   enregistrée.
-- **Vitesse du site pendant une mise à jour, et pendant la sauvegarde d'OVH** : lancer `ops/mesure.sh` à la prochaine mise à
-  jour, et une fois pendant la sauvegarde automatique d'OVH, jamais mesurée seule. L'image construite par GitHub, étudiée le
-  29 décembre 2026, n'est pas faite : le serveur construit l'app sans gêner les visiteurs (`docs/DEPLOIEMENT.md`, « Mesurer le
-  site pendant une mise à jour »). Y revenir seulement si les pages ralentissent.
+- **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
+  vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
+  surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
+  chaque minute depuis plusieurs pays dirait si une coupure est réelle, et depuis quand.
+- **Vitesse du site pendant la sauvegarde d'OVH** : jamais mesurée seule, lancer `ops/mesure.sh` à son heure. Pendant une mise à
+  jour, c'est fait : aucun ralentissement mesuré (`docs/DEPLOIEMENT.md`, « Mesurer le site pendant une mise à jour »).
+  L'image construite par GitHub, étudiée le 29 décembre 2026, n'est donc pas faite ; y revenir seulement si les pages
+  ralentissent.
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 

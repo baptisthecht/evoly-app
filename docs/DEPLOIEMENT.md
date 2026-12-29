@@ -191,7 +191,7 @@ docker compose exec db psql -U evoly -d evoly -c "update \"User\" set \"platform
 ops/deploy.sh
 ```
 
-Récupère le code, reconstruit l'image, applique les migrations, redémarre l'app (coupure de quelques secondes) et vérifie qu'elle répond. À éviter pendant un événement (scanner, ouverture des ventes).
+Récupère le code, reconstruit l'image, applique les migrations, démarre la nouvelle version à côté de l'ancienne, puis bascule sans coupure une fois qu'elle répond. À éviter pendant un événement (scanner, ouverture des ventes).
 
 Compter une dizaine de minutes.
 
@@ -225,8 +225,15 @@ réseaux sur 60 l'ouvraient. À traitement égal, une page par seconde chacun, E
 python.org 17. Un autre site sans perte n'accuse pas le serveur pour autant : cela dépend aussi de la façon dont le contrôle
 ferme ses connexions.
 
-Construire l'app sur le serveur ne gêne pas les visiteurs : pendant la mise à jour, la moitié des pages arrivaient en 0,13 s,
-contre 0,12 s après, et une sur dix mettait jusqu'à une demi-seconde, contre une sur vingt.
+**Une perte qui ne touche qu'Evoly, sur les connexions gardées ouvertes comme sur les neuves, ne vient pas de la ligne du
+poste**, mais du serveur ou du chemin jusqu'à lui. C'est arrivé la même nuit, de 3 h 32 à 3 h 37, hors mise à jour
+(`docs/A_FAIRE.md`, « Production »).
+
+Construire l'app sur le serveur n'a pas ralenti les pages mesurées. Mise à jour du 29 décembre 2026, de 4 h 09 à 4 h 19, toutes
+les dépendances réinstallées, mesurée pendant vingt minutes : 1 200 pages reçues sur 1 200 pour l'app, autant pour le site, et
+80 nouveaux visiteurs sur 80. La moitié des pages arrivaient en 30 ms pour l'app et 20 ms pour le site, comme avant et après. La
+bascule ne se voit que sur une page de l'app, arrivée en une seconde. Limite : deux adresses légères (`/api/health` et
+`robots.txt`), pas une page d'achat.
 
 ### Le site vitrine
 
