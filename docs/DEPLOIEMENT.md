@@ -12,6 +12,7 @@ Installation sur un seul serveur, sans outil de déploiement tiers : **Caddy** (
 | `ops/new-env.sh`, `ops/env.production.example` | fichier d'environnement, secrets générés                                                             |
 | `ops/first-start.sh`                           | premier démarrage : migration initiale, contraintes, données de départ                               |
 | `ops/deploy.sh`                                | mises à jour                                                                                         |
+| `ops/mesure.sh`                                | vitesse du site pendant une mise à jour, mesurée depuis un poste                                     |
 | `apps/web/build.py`, `apps/web/tools/`         | site vitrine, construit sur le serveur par `ops/deploy.sh` ; contrôle des adresses, IndexNow         |
 | `ops/cron.sh`, `ops/crontab`                   | tâches planifiées                                                                                    |
 | `ops/backup.sh`, `ops/restore.sh`              | sauvegarde quotidienne vers R2, restauration                                                         |
@@ -205,6 +206,27 @@ restrict,command="cd /opt/evoly && case $SSH_ORIGINAL_COMMAND in deploiement) op
 - Avec le mot `deploiement` : sauvegarde de la base, puis mise à jour. Une sauvegarde ratée arrête tout avant la mise à jour.
 - Sans rien, ou avec n'importe quoi d'autre : la version en place, une ligne. Terminal, fichiers et tunnels sont refusés.
 - Une clé par poste, créée avec `ssh-keygen -t ed25519`. Pour la retirer, effacer sa ligne.
+
+### Mesurer le site pendant une mise à jour
+
+Depuis un poste, en commençant trois minutes avant la mise à jour :
+
+```
+ops/mesure.sh 20
+```
+
+Une page par seconde vers l'app, le site et Cloudflare, le témoin, chacun sur une connexion gardée ouverte, et un nouveau
+visiteur toutes les 15 secondes vers le site et Cloudflare ; à la fin, le bilan minute par minute.
+
+**Jamais une connexion neuve par seconde.** Vue d'Internet, la ligne du poste n'a qu'une centaine de ports de sortie ; le même
+ressert sans doute trop tôt vers le même site, et la connexion se perd. Dans la nuit du 28 au 29 décembre 2026, le site a
+ainsi semblé en panne pendant deux mises à jour, et encore après : une connexion sur trois perdue, pendant que 58 autres
+réseaux sur 60 l'ouvraient. À traitement égal, une page par seconde chacun, Evoly en perdait 5 sur 75, Cloudflare 10 et
+python.org 17. Un autre site sans perte n'accuse pas le serveur pour autant : cela dépend aussi de la façon dont le contrôle
+ferme ses connexions.
+
+Construire l'app sur le serveur ne gêne pas les visiteurs : pendant la mise à jour, la moitié des pages arrivaient en 0,13 s,
+contre 0,12 s après, et une sur dix mettait jusqu'à une demi-seconde, contre une sur vingt.
 
 ### Le site vitrine
 

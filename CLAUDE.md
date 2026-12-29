@@ -131,6 +131,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   (utilisateur `evoly`).
 - Vérifications de l'extérieur après un déploiement : `https://app.evoly.me/api/health`, les pages, l'en-tête CSP, une
   tâche planifiée qui répond 401 sans secret, les webhooks Mollie (`GET` 405, `POST` sans identifiant 400).
+- Le site pendant une mise à jour se mesure avec `ops/mesure.sh`, jamais avec une connexion neuve par seconde : la ligne du Mac
+  finit par en perdre, vers n'importe quel site, et Evoly a l'air en panne (`docs/DEPLOIEMENT.md`, section 9).
 
 ## État au 28 décembre 2026
 

@@ -28,6 +28,10 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   ouvrir un vrai enregistrement de `evoly.me/start/` et vérifier que l'événement, le jour, le lieu, le prix et l'adresse
   e-mail n'y sont plus lisibles ; et, connecté avec un mot de passe, que « Sécurité » dans le compte n'est jamais
   enregistrée.
+- **Vitesse du site pendant une mise à jour, et pendant la sauvegarde d'OVH** : lancer `ops/mesure.sh` à la prochaine mise à
+  jour, et une fois pendant la sauvegarde automatique d'OVH, jamais mesurée seule. L'image construite par GitHub, étudiée le
+  29 décembre 2026, n'est pas faite : le serveur construit l'app sans gêner les visiteurs (`docs/DEPLOIEMENT.md`, « Mesurer le
+  site pendant une mise à jour »). Y revenir seulement si les pages ralentissent.
 
 ## Evoly gratuit, frais de service payés par l'acheteur
 
