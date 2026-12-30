@@ -105,7 +105,8 @@ publicité y trouve les mots clés du référencement). Règle du porteur, pour 
   une la suspend à la fin.
 - **Variables des tests** : celles du bloc `env` du travail `verify` de `.github/workflows/ci.yml`, plus des
   identifiants Wallet de test générés comme à l'étape de la CI (deux `openssl`, valeurs en base64 sur une ligne). Les
-  tests des PDF demandent `pdftotext` (`brew install poppler`).
+  tests des PDF demandent `pdftotext` (`brew install poppler`). Jamais la clé PostHog d'Evoly dans un essai : le serveur envoie
+  lui-même les étapes du parcours, et de faux comptes entrent dans les statistiques (`docs/TRACKING.md`).
 - **psql** : absent du Mac. Un petit script `psql` placé en tête du `PATH` appelle celui du conteneur
   (`docker exec -i evoly-dev-db psql "$@"`), en passant un fichier `-f` sur l'entrée standard et en gardant l'adresse de
   connexion donnée (la garde d'envoi crée sa propre base `evoly_garde_<pid>`).
@@ -179,9 +180,12 @@ publicité y trouve les mots clés du référencement). Règle du porteur, pour 
   création au téléphone (la liste des lieux, « Modifier » dans l'aperçu, l'adresse après « En ligne », la date de fin sur iPhone ;
   RG-EVT-18), pas encore vues sur un vrai téléphone. En ligne depuis le 30 : deux rappels par e-mail au plus à qui n'a encore
   rien publié (RG-EVT-19, `docs/DECISIONS.md`).
-- **Date, heure ou lieu changés** (codé le 30 décembre 2026, pas encore en ligne) : les acheteurs reçoivent un seul e-mail, dix minutes
+- **Date, heure ou lieu changés** (en ligne depuis le 30 décembre 2026) : les acheteurs reçoivent un seul e-mail, dix minutes
   après la dernière modification ; l'organisateur voit avant qui sera prévenu et quoi remettre pour ne rien envoyer (RG-EVT-05,
   `docs/DECISIONS.md`).
+- **Vitesse** : le porteur veut que chaque page s'affiche en 100 ms (30 décembre 2026). En ligne depuis ce jour : le navigateur ne
+  reçoit que les textes de la partie visitée, avec une limite de poids testée (`docs/INTERFACE.md`, `page-weight.spec.ts`). Mesurer ce
+  que l'œil lit, image par image : une animation d'entrée retarde le texte sans que les outils le voient.
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).

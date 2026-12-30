@@ -35,9 +35,8 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 - **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), en ligne depuis le 30 décembre 2026 : vérifier avec le porteur qu'il
   arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redit la même chose une heure
   après (`docs/TRACKING.md`).
-- **E-mail d'une date, d'une heure ou d'un lieu changés** (RG-EVT-05), codé le 30 décembre 2026, pas encore en ligne : après la mise
-  en ligne, changer l'heure d'un événement d'essai qui a un billet gratuit, attendre dix minutes, puis lire l'e-mail dans une vraie
-  messagerie (iPhone et Gmail).
+- **E-mail d'une date, d'une heure ou d'un lieu changés** (RG-EVT-05), en ligne depuis le 30 décembre 2026 : changer l'heure d'un
+  événement d'essai qui a un billet gratuit, attendre dix minutes, puis lire l'e-mail dans une vraie messagerie (iPhone et Gmail).
 - **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
