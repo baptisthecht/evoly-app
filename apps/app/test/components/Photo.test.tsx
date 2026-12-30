@@ -54,6 +54,25 @@ describe("photo qui ne se charge pas (pages publiques, RG-UI-03)", () => {
     expect(container.querySelector("img")).toBeTruthy();
   });
 
+  it("à la taille de l'écran : le navigateur reçoit les largeurs et la place qu'elle prend", () => {
+    const url = "https://app.evoly.me/files/events/e1/cover-abc.jpg";
+    const { container, rerender } = render(<Photo src={url} sizes="100vw" />);
+    const img = container.querySelector("img")!;
+    expect(img.getAttribute("sizes")).toBe("100vw");
+    expect(img.getAttribute("srcset")).toContain(
+      "/files/events/e1/cover-abc.jpg?w=1280 1280w",
+    );
+    // Safari et Firefox demandent une image dès que `src` est posé : les largeurs d'abord
+    expect(img.outerHTML.indexOf("srcset")).toBeLessThan(
+      img.outerHTML.indexOf(" src="),
+    );
+    // l'aperçu des réglages, une photo d'ailleurs : l'adresse seule
+    rerender(<Photo src="blob:apercu" sizes="100vw" />);
+    expect(img.getAttribute("srcset")).toBeNull();
+    expect(img.getAttribute("sizes")).toBeNull();
+    expect(img.getAttribute("src")).toBe("blob:apercu");
+  });
+
   it("logo d'une organisation en échec : ses initiales", () => {
     const { container } = render(
       <OrgMark name="Les Nuits Mosanes" logoUrl="/media/logo.png" />,

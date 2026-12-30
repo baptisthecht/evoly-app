@@ -120,7 +120,7 @@ y crée les paiements avec sa commission en frais d'application. Le compte Molli
 
 ## 5. Fichiers et sauvegardes (Cloudflare R2)
 
-- **Images** : bucket public (par exemple `evoly-uploads`), accessible par `files.evoly.me`, avec un jeton limité à ce bucket (`R2_*`). Sans R2, les images restent sur le serveur (volume `uploads`) et sont incluses dans la sauvegarde.
+- **Images** : bucket public (par exemple `evoly-uploads`), accessible par `files.evoly.me`, avec un jeton limité à ce bucket (`R2_*`). Sans R2, les images restent sur le serveur (volume `uploads`) et sont incluses dans la sauvegarde. Leur sous-dossier `tailles/` garde les photos réduites à la taille des écrans, refaites à la demande : hors de la sauvegarde, il peut être vidé à tout moment.
 - **Sauvegardes** : un **second bucket, privé** (par exemple `evoly-backups`), avec son propre jeton _Object Read & Write_ limité à ce bucket (`BACKUP_R2_*`, R2 → _Account Details_ → _Manage_ à côté d'_API Tokens_). Il ne doit jamais être public : les sauvegardes contiennent des données personnelles.
 - **Rétention** : dans ce bucket, _Settings_ → _Object lifecycle rules_ → ajouter une règle qui supprime les objets **30 jours** après leur envoi. Les scripts envoient et téléchargent avec `curl` (signature S3), sans autre outil.
 

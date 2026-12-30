@@ -31,6 +31,7 @@ export function ProductGrid({
                 <Photo
                   src={p.imageUrl}
                   alt={p.imageAlt || ""}
+                  sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 50vw, 85vw"
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover"
                 />

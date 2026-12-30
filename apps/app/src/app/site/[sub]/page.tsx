@@ -234,6 +234,7 @@ export default async function OrganizationPublicPage({
     return e.coverImageUrl ? (
       <Photo
         src={e.coverImageUrl}
+        sizes="12rem"
         loading="lazy"
         className="size-full object-cover"
         fallback={tint}
@@ -303,6 +304,8 @@ export default async function OrganizationPublicPage({
               {featuredImage ? (
                 <Photo
                   src={featuredImage}
+                  sizes="(min-width: 46rem) 46rem, max(100vw, 27rem)"
+                  fetchPriority="high"
                   className="absolute inset-0 size-full object-cover"
                 />
               ) : null}

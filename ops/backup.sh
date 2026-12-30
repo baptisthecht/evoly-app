@@ -26,7 +26,7 @@ r2_put "$file" "base/$(basename "$file")"
 # fichiers envoyés par les organisateurs : seulement s'ils sont sur le serveur (sans bucket R2 pour les images)
 if [ -z "$(r2_env R2_BUCKET)" ]; then
   up="$dir/uploads-$stamp.tgz"
-  docker run --rm -v evoly_uploads:/data:ro -v "$dir":/backup debian:trixie-slim tar czf "/backup/$(basename "$up")" -C /data .
+  docker run --rm -v evoly_uploads:/data:ro -v "$dir":/backup debian:trixie-slim tar czf "/backup/$(basename "$up")" --exclude=./tailles -C /data .
   r2_put "$up" "fichiers/$(basename "$up")"
 fi
 

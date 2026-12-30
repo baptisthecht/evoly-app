@@ -20,6 +20,8 @@ function r2(): AwsClient | null {
   return client;
 }
 const localDir = () => env().UPLOADS_DIR ?? "/tmp/evoly-uploads";
+/** Photos réduites (photoSizes.ts) : refaites à la demande, donc hors de la sauvegarde (ops/backup.sh). */
+export const resizedDir = () => path.join(localDir(), "tailles");
 const SAFE_KEY = /^[a-z0-9][a-z0-9/_.-]{0,200}$/;
 
 export function publicFileUrl(key: string): string {
@@ -92,11 +94,13 @@ export async function deletePublicFile(
         `https://${env().R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${env().R2_BUCKET}/${key}`,
         { method: "DELETE" },
       );
-    else if (SAFE_KEY.test(key) && !key.includes(".."))
+    else if (SAFE_KEY.test(key) && !key.includes("..")) {
+      await (await import("./photoSizes")).deleteSizes(key);
       await Promise.all([
         unlink(path.join(localDir(), key)),
         unlink(path.join(localDir(), `${key}.type`)),
       ]);
+    }
   } catch {
     /* fichier déjà absent */
   }

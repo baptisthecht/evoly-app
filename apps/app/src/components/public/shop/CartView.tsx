@@ -107,7 +107,11 @@ export function CartView({
           >
             <span className="block size-16 overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)] bg-surface-sunken sm:size-20">
               {l.imageUrl ? (
-                <Photo src={l.imageUrl} className="size-full object-cover" />
+                <Photo
+                  src={l.imageUrl}
+                  sizes="10rem"
+                  className="size-full object-cover"
+                />
               ) : null}
             </span>
             <div className="grid content-start gap-1">

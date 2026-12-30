@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@evoly/i18n";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "../ui/cn";
+import { photoAt } from "@/lib/photoSizes";
 import { buyerSiteLink } from "@/lib/siteLinks";
 import type { PublicOrganization } from "@/server/publicEvents";
 import { onCustomDomain } from "@/server/requestInfo";
@@ -59,7 +60,10 @@ export async function PublicShell({
         <div
           aria-hidden="true"
           className="pub-backdrop"
-          style={{ backgroundImage: `url(${JSON.stringify(theme.backdrop)})` }}
+          style={{
+            // floutée : une petite taille suffit
+            backgroundImage: `url(${JSON.stringify(photoAt(theme.backdrop, 640))})`,
+          }}
         />
       ) : null}
       <div className="relative z-[1] flex min-h-dvh flex-col">

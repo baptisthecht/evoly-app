@@ -18,10 +18,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   ou 26 (maintenus jusqu'en avril 2028 et avril 2029), en mars 2027 au plus tard : l'image de l'app (`Dockerfile`), la CI
   (`node-version`) et `@types/node`, en une fois. npm vient avec l'image : le message « New major version of npm » du
   déploiement ne demande rien.
-- **Photos des organisateurs à la taille de l'écran** (mesuré le 30 décembre 2026, pas codé) : une vignette de 104 px de la
-  page d'un organisateur charge la photo entière de l'événement, et une photo importée avant le 23 décembre 2026 n'a jamais
-  été réduite (`uploadImage`, `apps/app/src/server/brand.ts`). Piste : `/files/<clé>?w=<largeur>`, trois largeurs permises,
-  fabriquées à la première demande et gardées à côté de l'original ; la page d'un organisateur d'abord, puis la page de vente.
+- **Photos à la taille de l'écran avec R2** : les largeurs réduites (`/files/<clé>?w=<largeur>`, `apps/app/src/server/photoSizes.ts`)
+  viennent de l'app. Si les images passent un jour sur R2 (`files.evoly.me`), les pages chargeront de nouveau les originaux : prévoir
+  ce jour-là la réduction de Cloudflare, ou garder `/files` devant R2.
 - **Google Ads** : aucune campagne payante lancée (le porteur, 24 décembre 2026). À la première : retirer d'abord le titre
   « 3 mois de Pro offerts » s'il est encore dans l'annonce (par exemple « Billetterie 100 % gratuite » ou « Ni abonnement ni
   commission », dans la limite de 30 caractères) ; l'origine et les conversions des comptes créés sur `evoly.me/start/`

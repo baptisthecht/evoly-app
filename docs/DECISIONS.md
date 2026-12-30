@@ -42,6 +42,13 @@ ne sait pas remplir l'en-tête, la barre latérale et la barre du bas, qui sont 
 - **Préparer ne change rien** : les pages qui écrivent en s'affichant attendent le clic, comme les fichiers, les exports, les liens à
   usage unique et l'espace d'une autre organisation (`apps/app/src/lib/preparePages.ts`). Un test passe toutes les adresses en revue.
 - **Préparer n'est pas visiter** : une page de vente ne compte une visite qu'une fois ouverte.
+
+## 30 décembre 2026 : les photos des organisateurs à la taille de l'écran
+
+- **Sept largeurs, de 320 à 2 400 px** : le navigateur choisit celle qu'il lui faut, le serveur la prépare à la première demande et la
+  garde (`apps/app/src/server/photoSizes.ts`). L'original n'est jamais modifié, et sert encore si la réduction échoue.
+- **Bannière et Plein écran** : la photo du haut, un fond posé par le style, est maintenant une vraie image. Demandée la première, elle
+  prenait la ligne aux styles et retardait le texte ; elle part donc une fois la page mise en forme. Rien ne change à l'écran.
 - **Pas touché** : la transition de « Créer mon événement » vers la création rapide, validée par le porteur, garde ses 240 à 280 ms.
 
 ## 30 décembre 2026 : une date, une heure ou un lieu changés, les acheteurs l'apprennent

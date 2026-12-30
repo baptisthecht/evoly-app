@@ -19,9 +19,9 @@
 }
 /* Une photo de fond, posée sur la teinte de la page : si elle ne se charge pas, la teinte reste et le titre se lit */
 .pub-photo {
-  background-image: var(--photo), var(--cover);
-  background-position: center;
-  background-size: cover;
+  position: relative;
+  overflow: hidden;
+  background-image: var(--cover);
 }
 
 /* Titres : Stack Sans Headline en 500, ou la police réglée, avec sa graisse et son interlettrage */

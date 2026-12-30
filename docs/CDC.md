@@ -487,6 +487,7 @@ Repris de la charte Evoly et du site. Il est implémenté une seule fois dans `p
 
 - Pages publiques : premier affichage utile en moins de 2,5 secondes sur un réseau mobile moyen, score Lighthouse Performance d'au moins 90.
 - D'une page d'Evoly à la suivante : moins de 100 ms entre le clic et la page. Elle est préparée quand on s'approche de son lien, ne compte une visite qu'une fois ouverte, et se relit aussitôt affichée si elle a plus de deux secondes : jamais un prix ni un nombre de places périmé.
+- Une photo d'organisateur arrive à la taille où elle s'affiche, jamais en entier pour une vignette.
 - Le navigateur ne reçoit que les textes de sa langue et de la partie visitée (billetterie, scanner, connexion et compte, espace organisateur), jamais tout le catalogue. Une page de vente reste sous 45 Ko et son code sous 300 Ko, compressés.
 - Paiement : moins de 500 ms côté serveur pour créer une réservation, hors appel à Mollie.
 - Tenue en charge : 2 000 achats en 5 minutes sur un même événement sans survente ni erreur.

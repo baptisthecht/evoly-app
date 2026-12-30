@@ -53,6 +53,7 @@ export function ProductGallery({
       <Photo
         src={main.url}
         alt={main.alt || name}
+        sizes="(min-width: 64rem) 60rem, 150vw"
         className="aspect-square w-full rounded-[var(--r-xl)] [corner-shape:var(--corner)] bg-surface-sunken object-cover"
         fallback={empty}
       />
@@ -67,7 +68,11 @@ export function ProductGallery({
                 aria-pressed={i === shown}
                 className={`block size-16 overflow-hidden rounded-[var(--r-md)] [corner-shape:var(--corner)] ring-2 ${i === shown ? "ring-ink" : "ring-transparent"}`}
               >
-                <Photo src={img.url} className="size-full object-cover" />
+                <Photo
+                  src={img.url}
+                  sizes="8rem"
+                  className="size-full object-cover"
+                />
               </button>
             </li>
           ))}

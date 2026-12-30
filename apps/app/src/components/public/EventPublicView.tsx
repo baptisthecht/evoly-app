@@ -16,7 +16,7 @@ import {
 } from "@evoly/i18n";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   hasPaidOrders,
   type PublicEventData,
@@ -217,11 +217,21 @@ export async function EventPublicView({
   const title = displayTitle(event.title);
   const photo = event.coverImageUrl;
   const poster = event.posterImageUrl;
+  // la même taille pour ses deux places (téléphone, ordinateur) : une seule image demandée
+  const posterSizes = "(min-width: 64rem) 20rem, 100vw";
   const gallery = event.galleryImageUrls ?? [];
   const faq = faqOf(event.faq);
   const socials = brandSocials(org.brand?.socialLinks);
-  const photoStyle = (url: string) =>
-    ({ "--photo": `url(${JSON.stringify(url)})` }) as CSSProperties;
+  // la photo du haut de page, posée sur la teinte, qui reste si elle ne se charge pas. `lazy` : demandée une fois la page mise en
+  // forme, jamais en même temps que les styles, que le texte attend
+  const headPhoto = (url: string, sizes: string) => (
+    <Photo
+      src={url}
+      sizes={sizes}
+      loading="lazy"
+      className="absolute inset-0 size-full object-cover"
+    />
+  );
 
   // le nom de l'organisation sous le titre ; au téléphone, son logo devant (la barre du haut, qui le porte sur
   // ordinateur, y est masquée) : un organisateur qui a un logo le voit sur sa page. Sur l'en-tête (couleur ou photo),
@@ -311,6 +321,7 @@ export async function EventPublicView({
                 >
                   <Photo
                     src={url}
+                    sizes={`(min-width: 64rem) 15rem, ${i ? 90 : 100}vw`}
                     loading="lazy"
                     className="size-full object-cover"
                   />
@@ -456,15 +467,14 @@ export async function EventPublicView({
         <div
           aria-hidden="true"
           className="pub-photo h-[12.25rem] lg:h-auto lg:min-h-[22rem]"
-          style={photoStyle(photo)}
-        />
+        >
+          {headPhoto(photo, "100vw")}
+        </div>
       ) : null}
       {layout === "full" && photo ? (
-        <header
-          className="pub-photo flex min-h-[min(24.25rem,calc(100svh-6rem))] flex-col justify-end lg:min-h-[min(32rem,calc(100svh-4rem))]"
-          style={photoStyle(photo)}
-        >
-          <div className="pub-veil px-5 pt-12 pb-6 text-white lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-16">
+        <header className="pub-photo flex min-h-[min(24.25rem,calc(100svh-6rem))] flex-col justify-end lg:min-h-[min(32rem,calc(100svh-4rem))]">
+          {headPhoto(photo, "max(100vw, 44rem)")}
+          <div className="pub-veil relative px-5 pt-12 pb-6 text-white lg:px-[max(3rem,calc((100%-74rem)/2))] lg:pb-16">
             <h1 className="pub-display pub-cover-title max-w-[16ch] break-words hyphens-auto">
               {title}
             </h1>
@@ -478,6 +488,7 @@ export async function EventPublicView({
       {layout === "poster" && poster ? (
         <Photo
           src={poster}
+          sizes={posterSizes}
           frame="mx-5 mt-2 aspect-[4/5] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:hidden"
           className="size-full object-cover"
         />
@@ -490,6 +501,7 @@ export async function EventPublicView({
             {layout === "poster" && poster ? (
               <Photo
                 src={poster}
+                sizes={posterSizes}
                 frame="hidden aspect-[4/5] max-w-80 flex-[1_1_15rem] overflow-hidden rounded-[var(--r-image,var(--r-lg))] [corner-shape:var(--corner)] lg:block"
                 className="size-full object-cover"
               />
