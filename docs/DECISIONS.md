@@ -3,6 +3,27 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 30 décembre 2026 : le site affiché et parcouru plus vite
+
+Le porteur trouve l'accueil trop lent et vise 100 ms. Une première ouverture ne peut pas y arriver (la connexion en prend déjà
+presque autant) ; une page ouverte depuis Evoly, souvent. Une fois affichées, les pages sont les mêmes, au pixel près, et l'entrée
+animée aussi, image par image.
+
+Mesuré le même jour, avant puis après, sur une ligne simulée. Premier affichage de l'accueil dans Safari (iPhone simulé) : 0,23 puis
+0,12 s. Du clic au premier affichage de la page suivante : 85 puis 48 ms dans Chrome sur un ordinateur, 230 puis 126 ms sur un
+téléphone en 4G, 127 puis 113 ms dans Safari.
+
+- **Le haut de page d'abord** : les scripts et les sections sous l'écran attendent qu'il soit affiché (`apps/web/README.md`). Envoyer
+  d'abord les seuls styles du haut de page a été essayé et mesuré : rien de gagné sur une ligne normale, une page plus lourde ; écarté.
+- **Un lien dont on s'approche demande sa page** (`pret.js`), dans Chrome, Edge et Firefox : souris posée 65 ms, ou doigt qui touche
+  l'écran, avant même qu'il se lève. Traverser une liste ne demande rien. Safari ne sait pas s'en servir (`apps/web/README.md`) :
+  rien n'y est demandé. Chrome sait aussi dessiner la page d'avance : essayé dans un vrai Chrome, sans gain mesuré, et l'entrée du
+  haut de page n'y serait plus jouée ; écarté.
+- **L'entrée animée du haut de page reste** (choix du porteur, 30 décembre 2026) : le titre, la phrase et la barre arrivent comme avant,
+  et n'ont pas été rendus lisibles plus tôt en l'enlevant.
+- **Préparer n'est pas visiter** : la mesure ne part qu'une fois la page ouverte.
+- **Pas touché** : la transition de « Créer mon événement » vers la création rapide, validée par le porteur, garde ses 240 à 280 ms.
+
 ## 30 décembre 2026 : une date, une heure ou un lieu changés, les acheteurs l'apprennent
 
 L'aide du site promettait cet e-mail, il ne partait pas (RG-EVT-05). Le porteur a dit oui à un envoi automatique, dix minutes après.

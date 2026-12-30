@@ -785,6 +785,20 @@ def _bloc_pied_css(pages_css):
     return pages_css[i:j]
 
 
+def en_ligne(nom):
+    """Un petit script écrit dans la page même, sans ses commentaires ni ses retraits : il voyage avec le haut de page."""
+    texte = re.sub(r"/\*.*?\*/", "", lire(f"scripts/{nom}.js"), flags=re.S)
+    return re.sub(r"\n\s*", "\n", texte).strip()
+
+
+def apres_le_premier_affichage(scripts):
+    """Les scripts d'une page, dans leur ordre : le navigateur les demande dès qu'il lit la fin de la page, et
+    scripts/apres.js les lance une fois le haut de page à l'écran (30 décembre 2026). Pas la création rapide : son arrivée
+    prolonge celle de l'accueil, son script passe avant le premier affichage."""
+    annonces = "".join(f'    <link rel="preload" href="{x}" as="script" />\n' for x in scripts)
+    return f"{annonces}    <script>{en_ligne('apres')}</script>"
+
+
 class Site:
     def __init__(self, apercu=False, tables_langues=None, purger=True):
         self.apercu = apercu
@@ -851,12 +865,13 @@ class Site:
         js = {"commun": script("commun", lire("scripts/commun.js")), "haut": script("haut", lire("scripts/haut.js")),
               "sections": self.script("sections", self.sections_js(cle, lg), langue),
               "liaison": script("liaison", lire("scripts/liaison.js")),
-              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"), langue)}
-        fin = ""
+              "suivi": self.script("suivi", (ICI / "tracking.js").read_text(encoding="utf-8"), langue),
+              "pret": script("pret", lire("scripts/pret.js"))}
+        fin = []
         if m["clavier"]:
-            fin += f'  <script src="{script("clavier", lire("scripts/clavier.js"))}"></script>\n'
+            fin.append(script("clavier", lire("scripts/clavier.js")))
         if m["barre"]:
-            fin += f'  <script src="{script("barre", lire("scripts/barre.js"))}"></script>\n'
+            fin.append(script("barre", lire("scripts/barre.js")))
         themes = lire("cadre/themes.json").strip()
         if lg:
             themes = lg.json(themes, ("n", "nom", "cover"), "themes.json")
@@ -879,18 +894,13 @@ class Site:
 {pied(cle, langue)}
 </div>
 
-    <script src="{js["commun"]}"></script>
   {lire("cadre/calendrier.html").rstrip(chr(10))}{couleurs}
     <script type="application/json" id="hx-conf">{themes}</script>
-    <script src="{js["haut"]}"></script>
-
     <script type="application/json" id="sx-conf">{lire(f"cadre/sx-conf-{m['sx_conf']}.json").strip()}</script>
-    <script src="{js["sections"]}"></script>
     {self.modele_prets(langue)}
-  <script src="{js["liaison"]}"></script>
     <!--suivi:conf-->
-    <script src="{js["suivi"]}"></script>
-{fin}  </body>
+{apres_le_premier_affichage([*(js[x] for x in ("commun", "haut", "sections", "liaison", "suivi")), *fin, js["pret"]])}
+  </body>
 </html>
 """
         if lg:
@@ -970,7 +980,7 @@ class Site:
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
             '<meta name="color-scheme" content="light" />',
             '<meta name="theme-color" content="#ffffff" />',
-            f"<script>\n{lire('scripts/tete.js').rstrip()}\n    </script>",
+            f"<script>{en_ligne('tete')}</script>",
             f"<style>{css}</style>",
         ]
         if cle == INTROUVABLE:  # elle répond à n'importe quelle adresse : ni la sienne, ni autre langue, ni aperçu
@@ -1198,11 +1208,32 @@ def construire(sortie, apercu=False, cles=None, langues=None, adresse=None, app=
     return pages
 
 
+# un fichier nommé d'après son contenu, gardé un an par les navigateurs (ops/Caddyfile)
+EMPREINTE = re.compile(r"/[\w./-]+\.[0-9a-f]{10}\.(?:js|woff2|svg|png|jpg|webp|avif)\b")
+
+
+def fichiers_cites(dossier):
+    """Les fichiers à empreinte dont les pages d'un site déjà construit ont besoin : cités par elles, ou par leurs scripts."""
+    cites, a_lire = set(), sorted(dossier.rglob("*.html"))
+    while a_lire:
+        for chemin in EMPREINTE.findall(a_lire.pop().read_text(encoding="utf-8")):
+            p = dossier / re.sub(r"^//[^/]+/|^/", "", chemin)  # avec ou sans le nom du site (images de partage)
+            if p in cites or not p.is_file():
+                continue
+            cites.add(p)
+            if p.suffix == ".js":
+                a_lire.append(p)
+    return {p.relative_to(dossier) for p in cites}
+
+
 def synchroniser(source, cible, retirer=True):
     """Copie le site construit dans cible sans jamais supprimer cible elle-même (Caddy la monte telle quelle) : les
-    fichiers changés sont remplacés, ceux qui ne sont plus produits retirés (sauf avec retirer=False)."""
+    fichiers changés sont remplacés, ceux qui ne sont plus produits retirés (sauf avec retirer=False). Les scripts, polices
+    et images de la version d'avant restent jusqu'à la suivante : une page déjà reçue, valable cinq minutes, les demande
+    encore quand elle s'ouvre."""
     cible.mkdir(parents=True, exist_ok=True)
-    voulus = set()
+    voulus = fichiers_cites(cible) if retirer else set()
+    voulus |= {dossier for rel in voulus for dossier in rel.parents}
     for p in sorted(source.rglob("*")):
         rel = p.relative_to(source)
         voulus.add(rel)

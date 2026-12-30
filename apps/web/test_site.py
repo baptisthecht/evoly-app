@@ -51,6 +51,11 @@ def langue_du_fichier(nom):
     return tete if tete in plan.LANGUES[1:] else "fr"
 
 
+def scripts_de(h):
+    """Les scripts d'une page, dans leur ordre : annoncés en fin de page (scripts/apres.js), ou lancés tels quels."""
+    return re.findall(r'<(?:script src|link rel="preload" href)="(/js/[^"]+)"', h)
+
+
 def tearDownModule():
     if _SITE:
         shutil.rmtree(_SITE["site"][0], ignore_errors=True)
@@ -468,7 +473,7 @@ class Langues(unittest.TestCase):
 
     def test_scripts_et_donnees_dans_la_langue(self):
         for nom, lg, h in pages_traduites(self.pages):
-            for url in re.findall(r'<script src="(/js/[^"]+)"', h):
+            for url in scripts_de(h):
                 texte = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
                 self.assertNotIn('"fr-BE"', texte, f"{nom} : {url}")
             for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h):
@@ -489,7 +494,7 @@ class Langues(unittest.TestCase):
                   "pt": [r"\d" + nb + "%", r"(?<!\d)\d" + nb + r"\d{3}(?!\d|" + nb + r"\d)", "\u202f|&#8239;"]}
         for nom, lg, h in pages_traduites(self.pages):
             textes = [re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", h, flags=re.S)]
-            for url in re.findall(r'<script src="(/js/[^"]+)"', h):
+            for url in scripts_de(h):
                 js = (self.dossier / url.lstrip("/")).read_text(encoding="utf-8")
                 textes += [traduction.js_lire(x) for _, _, _, x in traduction.chaines_js(js)]
             for motif in restes[lg]:
@@ -793,12 +798,61 @@ class Start(unittest.TestCase):
         caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
         site = caddy[caddy.index("{$SITE_DOMAIN} {"):]
         site = site[:site.index("\n}\n")]
-        self.assertIn("@start path_regexp start ^(/[a-z]{2})?/start/$", site)
-        self.assertIn('header @start No-Vary-Search "params"', site)
-        self.assertTrue(all(re.match(r"^(/[a-z]{2})?/start/$", build.start_de(lg)) for lg in plan.LANGUES))
+        self.assertIn('\t\theader @page {\n\t\t\tCache-Control "public, max-age=300"\n'
+                      '\t\t\tNo-Vary-Search `params, except=("interne")`\n\t\t}\n', site)
+        self.assertTrue(all(build.start_de(lg).endswith("/") for lg in plan.LANGUES))
         liaison = (ICI / "sources" / "scripts" / "liaison.js").read_text(encoding="utf-8")
         self.assertIn('expects_no_vary_search: "params"', liaison)
         self.assertIn("navigator.connection?.saveData", liaison)
+
+    def test_le_premier_affichage_d_abord(self):
+        # les scripts, annoncés en fin de page dans leur ordre, ne partent qu'une fois le haut de page à l'écran
+        # (scripts/apres.js) ; les sections sous l'écran attendent aussi (.cv, posé par scripts/tete.js)
+        for nom, h in self.pages.items():
+            if "/start/" in f"/{nom}":
+                continue
+            noms = [re.match(r"/js/([a-z-]+)\.", u).group(1) for u in scripts_de(h)]
+            self.assertEqual(noms[:5], ["commun", "haut", "sections", "liaison", "suivi"], nom)
+            self.assertEqual(noms[-1], "pret", nom)
+            self.assertNotIn('<script src="/', h, nom)
+            fin = h[h.rindex('as="script" />'):]
+            self.assertEqual(len(re.findall(r"<script>.*?</script>", fin, re.S)), 1, nom)
+            self.assertRegex(re.search(r"<style>(.*?)</style>", h, re.S).group(1), r"content-visibility:\s*auto", nom)
+        # la page qui doit s'ouvrir plus bas (lien vers une section, retour, rechargement) garde l'ordre d'avant : ses
+        # scripts changent la hauteur de ce qui précède
+        tete, apres = (build.lire(f"scripts/{x}.js") for x in ("tete", "apres"))
+        self.assertIn('n?.type === "navigate" && !location.hash && !n.name.includes("#")', tete)
+        self.assertIn('if (!page.classList.contains("cv")) {\n    d.write(', apres)
+
+    def test_page_suivante_prete(self):
+        # la page d'un lien du site est demandée au survol ou au toucher (scripts/pret.js), par le navigateur lui-même : en
+        # route au moment du clic, elle n'est pas demandée deux fois. Safari ne s'en sert pas : rien n'y est demandé, et
+        # surtout pas par fetch, dont la réponse n'y sert jamais au clic (essayé sur un iPhone simulé)
+        pret = build.en_ligne("pret")
+        self.assertIn('if (!document.createElement("link").relList?.supports?.("prefetch")) return;', pret)
+        self.assertIn('demande.rel = "prefetch";', pret)
+        self.assertNotIn("fetch(", pret.replace("prefetch", ""))
+        # le clic n'est jamais intercepté
+        self.assertNotIn("preventDefault", pret)
+        # jamais dessinée d'avance : l'entrée du haut de page n'y serait plus jouée (choix du porteur)
+        for nom, h in self.pages.items():
+            self.assertNotIn("speculationrules", h, nom)
+        # elle n'est pas demandée une deuxième fois tant qu'elle est valable (ops/Caddyfile, en secondes)
+        valable = int(re.search(r"const VALABLE = (\d+);", pret).group(1))
+        caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
+        self.assertLess(valable, 1000 * int(re.search(r'"public, max-age=(\d+)"\n\t\t\tNo-Vary', caddy).group(1)))
+        # une page que le navigateur dessine de lui-même n'est pas une visite : la mesure et le bandeau attendent
+        suivi = (ICI / "tracking.js").read_text(encoding="utf-8")
+        self.assertIn("document.prerendering", suivi)
+        self.assertIn('addEventListener("prerenderingchange"', suivi)
+
+    def test_interne_jamais_garde(self):
+        # ?interne=oui et ?interne=non posent et enlèvent un cookie (RG-RGPD-07) : gardées cinq minutes comme les autres
+        # pages, la deuxième demande ne changerait rien
+        caddy = (ICI.parent.parent / "ops" / "Caddyfile").read_text(encoding="utf-8")
+        self.assertIn("\t\t@page {\n\t\t\tpath_regexp /$\n\t\t\tnot query interne=*\n\t\t}\n", caddy)
+        self.assertIn("\t\t@pageInterne {\n\t\t\tpath_regexp /$\n\t\t\tquery interne=*\n\t\t}\n"
+                      '\t\theader @pageInterne Cache-Control "public, no-cache"\n', caddy)
 
     def test_l_app_d_un_apercu(self):
         # --app : l'aperçu appelle une app de développement (le parcours se teste en local, contre localhost:3002)
@@ -1076,7 +1130,7 @@ class Suivi(unittest.TestCase):
                 conf = json.loads(m.group(1).replace("<\\/", "</"))
                 self.assertEqual(conf["textes"], textes, f"{cle} ({lg})")
                 self.assertEqual({k: conf[k] for k in build.SUIVI}, build.SUIVI)
-                self.assertEqual(len(re.findall(r'<script src="/js/suivi\.[0-9a-f]{10}\.js"></script>', h)), 1, cle)
+                self.assertEqual(len([u for u in scripts_de(h) if u.startswith("/js/suivi.")]), 1, cle)
                 bouton = f'<button type="button" data-evoly-cookies>{html.escape(textes["manage"], quote=False)}</button>'
                 self.assertEqual(h.count(bouton), 1, f"{cle} ({lg})")
                 self.assertNotIn("<!--suivi:", h)
@@ -1262,6 +1316,38 @@ class Synchronisation(unittest.TestCase):
             self.assertEqual(cible.stat().st_ino, avant)
             self.assertEqual((cible / "a" / "index.html").read_text(), "neuf")
             self.assertFalse((cible / "vieux").exists())
+
+    def test_les_scripts_de_la_version_d_avant_restent_une_fois(self):
+        # une page reçue d'avance, valable cinq minutes, s'ouvre parfois juste après une mise en ligne : ce qu'elle cite
+        # est encore là ; à la mise en ligne suivante, plus personne n'en a besoin
+        def version(dossier, n, image):
+            (dossier / "js").mkdir(parents=True)
+            (dossier / "img").mkdir()
+            (dossier / "js" / f"haut.{n * 10}.js").write_text(f'poser("/img/plan.{image * 10}.webp")')
+            (dossier / "img" / f"plan.{image * 10}.webp").write_text(image)
+            (dossier / "img" / f"partage.{n * 10}.png").write_text(n)
+            (dossier / "index.html").write_text(
+                f'<meta property="og:image" content="https://evoly.me/img/partage.{n * 10}.png" />'
+                f'<link rel="preload" href="/js/haut.{n * 10}.js" as="script" />')
+
+        def fichiers(dossier):
+            return sorted(str(p.relative_to(dossier)) for p in dossier.rglob("*") if p.is_file())
+
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            cible = d / "dist"
+            for n, image in (("a", "0"), ("b", "1"), ("c", "1")):
+                version(d / n, n, image)
+            build.synchroniser(d / "a", cible)
+            self.assertEqual(fichiers(cible), fichiers(d / "a"))
+            (cible / "js" / "inconnu.ffffffffff.js").write_text("cité par personne")
+            build.synchroniser(d / "b", cible)
+            self.assertEqual(fichiers(cible), sorted({*fichiers(d / "a"), *fichiers(d / "b")}))
+            self.assertIn("haut.bbbbbbbbbb.js", (cible / "index.html").read_text())
+            build.synchroniser(d / "c", cible)
+            self.assertEqual(fichiers(cible), sorted({*fichiers(d / "b"), *fichiers(d / "c")}))
+            build.synchroniser(d / "c", cible)
+            self.assertEqual(fichiers(cible), fichiers(d / "c"))
 
     def test_une_partie_des_pages_garde_les_autres(self):
         with tempfile.TemporaryDirectory() as d:

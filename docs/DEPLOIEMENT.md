@@ -244,6 +244,9 @@ construction qui échoue (« Site non construit ») arrête le déploiement sans
 `ops/Caddyfile` change, le script vérifie le nouveau fichier avant de recréer Caddy (une ou deux secondes de
 coupure) ; refusé, l'ancien reste en service et le script le dit.
 
+Une page du site reste valable cinq minutes dans le navigateur, pour être prête avant le clic (`ops/Caddyfile`) : qui a déjà le
+site ouvert voit la nouvelle version cinq minutes plus tard au plus.
+
 Après un déploiement qui change des pages, les signaler aux moteurs qui suivent IndexNow (Bing, Yandex, Seznam,
 Naver, Yep), à partir d'une copie du plan du site faite avant :
 

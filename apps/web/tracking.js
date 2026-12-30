@@ -5,8 +5,14 @@
    « Mesure d'audience » : PostHog complet (cookie sur tout evoly.me, sessions rejouées sans les saisies) et Google
    Analytics ; avec « Publicité » : Google Ads. Les outils ne sont chargés que sur evoly.me : jamais dans un aperçu ni
    un test, ni sur un appareil d'Evoly (RG-RGPD-07). Le bandeau, lui, est partout, sauf de lui-même sur les pages
-   légales. */
-(() => {
+   légales. Une page que le navigateur dessine de lui-même avant qu'on l'ouvre (une adresse commencée dans sa barre) n'est
+   pas une visite : ni mesure ni bandeau avant qu'elle soit ouverte, ce qui n'arrive pas toujours. */
+((suivre) =>
+  document.prerendering
+    ? document.addEventListener("prerenderingchange", () => suivre(), {
+        once: true,
+      })
+    : suivre())(() => {
   const d = document;
   let conf = {};
   try {
@@ -751,4 +757,4 @@
     avis.addEventListener("animationend", () => avis.remove());
     d.body.append(avis);
   }
-})();
+});

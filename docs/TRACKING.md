@@ -65,6 +65,9 @@ pas Google : il relève lui-même les mots d'une recherche. Une connexion qui m�
 (`?next=`) non plus : il relève l'adresse d'une page ouverte sans rechargement. Un retour arrière vers l'une de ces pages
 la recharge en entier, sans lui (`Tracking.tsx`).
 
+Une page du site demandée avant le clic (`scripts/pret.js`) n'est pas une visite : rien ne s'y lance avant qu'elle soit ouverte. Une page que
+le navigateur dessine de lui-même (une adresse commencée dans sa barre) non plus (`prerenderingchange` dans `apps/web/tracking.js`).
+
 Ces outils ne se chargent que sur l'adresse de l'application, celle que le visiteur a demandée (`visitedHost`, l'en-tête
 `X-Forwarded-Host` de Caddy) : après une connexion, Next.js se demande lui-même la page suivante, sous un autre nom. Quand
 la mesure quitte la page, la session s'arrête avec elle (`productAnalyticsLeft`).

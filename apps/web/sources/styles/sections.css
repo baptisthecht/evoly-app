@@ -6,6 +6,13 @@
 .sx-slot {
   scroll-margin-top: 4.5rem;
 }
+/* Le temps du premier affichage (tete.js), les sections sous l'écran ne sont ni mises en forme ni placées ; apres.js s'en
+   occupe juste après. La hauteur prévue ne sert qu'à la barre de défilement. */
+.cv [data-sx] > *,
+.cv #pied {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56rem;
+}
 .sx-v {
   position: relative;
   padding-block: var(--sec);

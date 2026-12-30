@@ -65,16 +65,33 @@
 	handle {
 		root * /srv/web
 		rewrite / /evoly-billetterie.html
-		# scripts, polices et images portent leur empreinte dans leur nom : gardés un an ; le reste (pages, robots.txt,
-		# sitemap.xml, llms.txt) est revérifié à chaque visite, pour qu'un déploiement se voie tout de suite
+		# scripts, polices et images portent leur empreinte dans leur nom : gardés un an ; robots.txt, sitemap.xml et
+		# llms.txt sont revérifiés à chaque visite
 		@empreinte path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
 		header @empreinte Cache-Control "public, max-age=31536000, immutable"
-		@sansEmpreinte not path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
+		@sansEmpreinte {
+			not path_regexp \.[0-9a-f]{10}\.(js|woff2|svg|png|jpg|webp|avif)$
+			not path_regexp /$
+		}
 		header @sansEmpreinte Cache-Control "public, no-cache"
-		# la création rapide est la même page quelle que soit son adresse (elle lit chez le visiteur ce que la barre lui
-		# passe) : préchargée depuis une page du site (apps/web/sources/scripts/liaison.js), elle sert à toutes
-		@start path_regexp start ^(/[a-z]{2})?/start/$
-		header @start No-Vary-Search "params"
+		# une page (son adresse finit par « / ») reste valable cinq minutes : demandée au survol ou au toucher d'un lien
+		# (apps/web/sources/scripts/pret.js), elle est là au clic. Un déploiement se voit donc au plus tard cinq minutes après,
+		# et tout de suite pour qui n'avait pas la page. Elle est la même quels que soient ses paramètres (campagne, ce
+		# que la barre passe à la création rapide) : reçue pour une adresse, elle sert à toutes
+		@page {
+			path_regexp /$
+			not query interne=*
+		}
+		header @page {
+			Cache-Control "public, max-age=300"
+			No-Vary-Search `params, except=("interne")`
+		}
+		# sauf ?interne= : sa réponse pose ou enlève un cookie, elle est redemandée à chaque fois
+		@pageInterne {
+			path_regexp /$
+			query interne=*
+		}
+		header @pageInterne Cache-Control "public, no-cache"
 		file_server
 	}
 	# une adresse qui n'existe pas : une page dans la langue de l'adresse, toujours avec le statut 404 (la réponse était

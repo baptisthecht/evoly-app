@@ -115,6 +115,27 @@ Le français est écrit dans les sources ; les 6 autres langues en partent, page
   par Claude, le 23 décembre 2026, en a corrigé les fautes et les juge publiables (`i18n/relecture.md`, « Deuxième
   relecture ») ; ses propositions de style sont dans `i18n/propositions.md`.
 
+## Le premier affichage d'abord
+
+Le navigateur calculait toute la page avant d'en montrer le haut. Deux choses attendent maintenant que le haut de page soit à
+l'écran : les scripts (annoncés en fin de page, lancés par `scripts/apres.js`) et les sections sous l'écran (classe `cv`, posée
+par `scripts/tete.js`, puis levée section par section). Une page qui doit s'ouvrir plus bas (lien vers une section, retour,
+rechargement) garde l'ordre d'avant : ses scripts changent la hauteur de ce qui précède. La création rapide aussi, dont
+l'arrivée prolonge celle de l'accueil. Un script ne doit donc rien poser en haut de page qui se voie : les styles le font.
+
+## La page suivante, prête avant le clic
+
+Un lien du site survolé, ou touché du doigt, fait demander sa page par le navigateur (`<link rel="prefetch">`, `scripts/pret.js`) :
+au clic, elle est là, ou déjà en route. Le clic n'est jamais intercepté. Elle est valable cinq minutes (`ops/Caddyfile`), et sert
+quels que soient les paramètres de l'adresse, sauf `?interne=`, dont la réponse pose un cookie. La création rapide, les liens de
+l'app et les fichiers ne sont jamais demandés ainsi. Une page déjà reçue peut s'ouvrir juste après une mise en ligne : les
+scripts, polices et images de la version d'avant restent sur le serveur jusqu'à la suivante (`synchroniser` dans `build.py`).
+
+Safari ne connaît pas cette demande. Essayé le 30 décembre 2026 sur un iPhone simulé (Safari 27.2) : une page demandée par `fetch` ou
+par `XMLHttpRequest`, avec ou sans délai, n'y sert jamais au clic, elle est redemandée ; les règles de spéculation y sont
+annoncées mais sans effet. Rien n'y est donc demandé d'avance ; une page déjà ouverte depuis moins de cinq minutes, elle, y
+revient sans rien redemander.
+
 ## Référencement
 
 La liste de contrôle de `docs/SEO.md` est faite à la construction :
