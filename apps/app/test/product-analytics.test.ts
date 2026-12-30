@@ -2,6 +2,7 @@ import { acquisitionFromVisit } from "@evoly/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { EVOLY_POSTHOG_KEY } from "@/lib/posthog";
 import { reserveOrder, submitBuyer } from "@/server/checkout";
 import { findOrgContext } from "@/server/context";
 import {
@@ -76,6 +77,15 @@ describe("étapes du parcours envoyées par le serveur (RG-RGPD-05)", () => {
     captureFunnelEvent("sign_up", "u1", { method: "email" });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await organizationCreator("inconnue")).toBeNull();
+  });
+
+  it("la clé d'Evoly donnée à un essai : rien ne part, elle ne sert que sur evoly.me", () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", EVOLY_POSTHOG_KEY);
+    expect(productAnalyticsEnabled()).toBe(false);
+    captureFunnelEvent("sign_up", "u1", { method: "email" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.evoly.me");
+    expect(productAnalyticsEnabled()).toBe(true);
   });
 
   it("avec clé : envoyé à la région UE, au nom du compte (jamais son adresse) ; sans compte, rien", async () => {

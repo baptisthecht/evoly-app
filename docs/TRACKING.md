@@ -178,7 +178,7 @@ NEXT_PUBLIC_GA_ID=G-XXXXXXX
 NEXT_PUBLIC_GOOGLE_ADS_ID=AW-XXXXXXXXX
 NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL=libellé de « Inscription »
 NEXT_PUBLIC_GOOGLE_ADS_ORG_LABEL=libellé de « Organisation créée »
-NEXT_PUBLIC_POSTHOG_KEY=phc_… (pour essayer PostHog en local, par le relais de next dev)
+NEXT_PUBLIC_POSTHOG_KEY=phc_… (pour essayer PostHog en local : la clé d'un autre projet, celle d'Evoly ne sert que sur evoly.me)
 ```
 
 Site vitrine (à la construction, `pnpm --filter @evoly/web build`) : `EVOLY_GA_ID`, `EVOLY_GOOGLE_ADS_ID`,
