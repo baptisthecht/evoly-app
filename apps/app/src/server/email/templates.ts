@@ -20,8 +20,10 @@ export {
   seatChangedEmail,
   ticketsLookupEmail,
 } from "./afterSaleMails";
-/* Comptes : adresse, mot de passe, code de connexion, clés d'accès, rappel du parcours /start. */
+/* Comptes : adresse, mot de passe, code de connexion, clés d'accès, rappel du parcours /start, événement pas publié. */
 export {
+  type DraftMissing,
+  draftReminderEmail,
   passkeyAddedEmail,
   passkeyRemovedEmail,
   type PasskeyMail,

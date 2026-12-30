@@ -153,6 +153,58 @@
     "requested": "You asked for <link>this reminder</link> yesterday. It’s the only one we’ll send you.",
     "footer": "You’re receiving this email because you asked for this reminder."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "the organisation’s name",
+      "NO_TICKET_TYPE": "a ticket type",
+      "TIME_MISSING": "the time",
+      "PLACE_MISSING": "the venue"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "the organisation’s name",
+      "NO_TICKET_TYPE": "a ticket type",
+      "TIME_MISSING": "the time",
+      "PLACE_MISSING": "the venue"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "the organisation’s name",
+      "NO_TICKET_TYPE": "a ticket type",
+      "TIME_MISSING": "the start time",
+      "PLACE_MISSING": "the venue"
+    },
+    "ready": {
+      "subject": "{event} isn’t live yet",
+      "preheader": "Your page is ready, all that’s left is to publish it.",
+      "title": "Your page is ready",
+      "body": "You created {event} on Evoly, and everything is in place. All that’s left is to publish its page: until then, nobody can see it.",
+      "after": "You can still change it afterwards.",
+      "mollie": "To sell paid tickets, you’ll also need to connect a Mollie account, which handles the payments."
+    },
+    "missing": {
+      "subject": "{event}: still missing {what}",
+      "preheader": "After that, you can publish your page.",
+      "title": "Still missing: {what}",
+      "body": "You created {event} on Evoly. Add {give} to publish its page: until then, nobody can see it.",
+      "name": "You created {event} on Evoly. Add the organisation’s name to publish your page: until then, nobody can see it."
+    },
+    "list": {
+      "subject": "{event}: {count, plural, =2 {two} =3 {three} other {four}} details still missing",
+      "preheader": "After that, you can publish your page.",
+      "title": "{count, plural, =2 {Two} =3 {Three} other {Four}} details still missing",
+      "body": "You created {event} on Evoly. To publish its page, you still need to add:"
+    },
+    "last": {
+      "subject": "Need help with {event}?",
+      "preheader": "Tell us what’s holding you up, we’ll get back to you.",
+      "title": "Need help?",
+      "body": "{event} still isn’t live. If something is holding you up, reply to this email and we’ll help.",
+      "missing": "{event} isn’t live yet. Still missing: {what}. If something is holding you up, reply to this email and we’ll help.",
+      "end": "If your plans have changed, you don’t need to do anything: this is the last reminder."
+    },
+    "publish": "View and publish my page",
+    "complete": "Complete my event",
+    "question": "Any questions? Just reply to this email."
+  },
   "support": {
     "subject": "[Alert] {title}",
     "facts": {

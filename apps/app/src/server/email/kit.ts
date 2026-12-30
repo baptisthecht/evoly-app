@@ -126,7 +126,8 @@ export function mailText(locale: Locale): MailText {
  * - `event` : l'organisateur d'un événement ; `org` : sa billetterie ; `reminders` : un rappel (adresse et
  *   désinscription des rappels) ; `marketing` : une campagne (désinscription et adresse) ; `waitlist` et `alert` ;
  *   `shop` : le vendeur d'une commande de la boutique ;
- * - `evoly`, `admin`, `owner`, `news`, `internal` : les e-mails d'Evoly.
+ * - `evoly`, `admin`, `owner`, `draft`, `news`, `internal` : les e-mails d'Evoly (`draft` : le rappel d'un événement pas
+ *   encore publié, avec le lien qui les arrête).
  */
 export type FooterKind =
   | "event"
@@ -139,6 +140,7 @@ export type FooterKind =
   | "evoly"
   | "admin"
   | "owner"
+  | "draft"
   | "news"
   | "internal";
 
@@ -151,7 +153,7 @@ export interface FooterOptions {
   /** Les licences de spectacle d'une campagne (RG-ORG-09, RG-EVT-17). */
   licence?: string | null;
   event?: string;
-  /** Le lien de désinscription (rappels, campagnes, liste d'attente, alerte, lettre). */
+  /** Le lien de désinscription (rappels, campagnes, liste d'attente, alerte, événement pas encore publié, lettre). */
   unsubscribeUrl?: string;
   /** La page des e-mails reçus d'un administrateur. */
   preferencesUrl?: string;
@@ -216,13 +218,22 @@ export function footer(
         return [off("admin", o.preferencesUrl), x.h(k("evoly"))];
       case "owner":
         return [x.h(k("owner"), v), x.h(k("evoly"))];
+      case "draft":
+        return [off("draft", o.unsubscribeUrl), x.h(k("evoly"))];
       case "news":
         return [off("news", o.unsubscribeUrl), x.h(k("evolyLegal"))];
       case "internal":
         return [x.h(k("internal"))];
     }
   })();
-  const buyer = !["evoly", "admin", "owner", "news", "internal"].includes(kind);
+  const buyer = ![
+    "evoly",
+    "admin",
+    "owner",
+    "draft",
+    "news",
+    "internal",
+  ].includes(kind);
   if (!buyer || !o.mention) return lines;
   const site = (place: BuyerPlace) => ({
     link: buyerSiteLink(place, x.locale),
@@ -443,6 +454,12 @@ export function docBlocks(
 
 /** L'adresse de réponse des e-mails d'Evoly (ils invitent à répondre : la réponse arrive au support). */
 export const EVOLY_REPLY_TO = "hello@evoly.me";
+
+/** Le prénom à saluer : le premier mot du nom du compte, s'il y en a un (jamais une adresse e-mail). */
+export const firstNameOf = (name: string | null | undefined) => {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  return first && !first.includes("@") ? first : null;
+};
 
 /** « Bonjour Léa, », ou « Bonjour, » sans prénom. */
 export function hello(x: MailText, firstName?: string | null): MailBlock {

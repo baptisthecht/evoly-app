@@ -153,6 +153,58 @@
     "requested": "Pediste <link>este recordatorio</link> ayer. Es el único que te enviaremos.",
     "footer": "Recibes este e-mail porque pediste este recordatorio."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "el nombre de la organización",
+      "NO_TICKET_TYPE": "una tarifa",
+      "TIME_MISSING": "la hora",
+      "PLACE_MISSING": "el lugar"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "el nombre de la organización",
+      "NO_TICKET_TYPE": "una tarifa",
+      "TIME_MISSING": "la hora",
+      "PLACE_MISSING": "el lugar"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "el nombre de la organización",
+      "NO_TICKET_TYPE": "una tarifa",
+      "TIME_MISSING": "la hora de inicio",
+      "PLACE_MISSING": "el lugar"
+    },
+    "ready": {
+      "subject": "{event} todavía no está en línea",
+      "preheader": "Tu página está lista, solo falta publicarla.",
+      "title": "Tu página está lista",
+      "body": "Has creado {event} en Evoly y no falta nada. Solo queda publicar su página: hasta entonces, nadie puede verla.",
+      "after": "Podrás seguir modificándola después.",
+      "mollie": "Para vender entradas de pago, también tendrás que conectar una cuenta de Mollie, que gestiona los pagos."
+    },
+    "missing": {
+      "subject": "{event}: falta indicar {what}",
+      "preheader": "Después podrás publicar tu página.",
+      "title": "Falta indicar {what}",
+      "body": "Has creado {event} en Evoly. Indica {give} para publicar su página: hasta entonces, nadie puede verla.",
+      "name": "Has creado {event} en Evoly. Indica el nombre de la organización para publicar tu página: hasta entonces, nadie puede verla."
+    },
+    "list": {
+      "subject": "{event}: faltan {count, plural, =2 {dos} =3 {tres} other {cuatro}} datos",
+      "preheader": "Después podrás publicar tu página.",
+      "title": "Faltan {count, plural, =2 {dos} =3 {tres} other {cuatro}} datos",
+      "body": "Has creado {event} en Evoly. Para publicar su página, falta indicar:"
+    },
+    "last": {
+      "subject": "¿Necesitas ayuda con {event}?",
+      "preheader": "Cuéntanos qué te frena y te respondemos.",
+      "title": "¿Necesitas ayuda?",
+      "body": "{event} sigue sin estar en línea. Si algo te frena, responde a este e-mail: te ayudaremos.",
+      "missing": "{event} sigue sin estar en línea: falta indicar {what}. Si algo te frena, responde a este e-mail: te ayudaremos.",
+      "end": "Si tus planes han cambiado, no hagas nada: este es el último recordatorio."
+    },
+    "publish": "Ver y publicar mi página",
+    "complete": "Completar mi evento",
+    "question": "¿Alguna pregunta? Responde a este e-mail."
+  },
   "support": {
     "subject": "[Alerta] {title}",
     "facts": {

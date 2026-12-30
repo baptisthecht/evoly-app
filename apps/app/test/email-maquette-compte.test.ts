@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import {
   domainCertificateEmail,
   domainChecksStoppedEmail,
+  type DraftMissing,
+  draftReminderEmail,
   marketingSuspendedEmail,
   memberInvitationEmail,
   type Notice,
@@ -48,6 +50,7 @@ const MOLLIE = `${APP}/settings/payments`;
 const UNSUBSCRIBE = "https://app.evoly.me/rappel/Rk4Tz8Wq2Lm6";
 const SECURITY = "https://app.evoly.me/compte/securite";
 const WHEN = "Mardi 22 décembre 2026, 21:14";
+const CONCERT = "Concert acoustique";
 
 const notification = (
   type: Parameters<typeof notificationEmail>[0]["type"],
@@ -265,6 +268,59 @@ describe("e-mails du compte et de l'activité conformes à la maquette validée 
     );
     expect(mail.subject).toBe(`${EV}\u00a0: il reste à relier Mollie`);
     expect(mail.html).toContain(`href="${UNSUBSCRIBE}" class="es"`);
+  });
+
+  it("événement pas encore publié : prêt, ce qui manque, puis le dernier rappel", () => {
+    const complete = {
+      when: "Samedi 9 octobre 2027, 20 h",
+      where: "Grande salle",
+    };
+    const pending = { when: "Samedi 9 octobre 2027", where: null };
+    const [name, ticket, time, place]: DraftMissing[] = [
+      "ORGANIZATION_NAME_MISSING",
+      "NO_TICKET_TYPE",
+      "TIME_MISSING",
+      "PLACE_MISSING",
+    ];
+    const variants: Array<
+      [Partial<Parameters<typeof draftReminderEmail>[0]>, string]
+    > = [
+      [{ ...complete, mollie: true }, `${CONCERT} n’est pas encore en ligne`],
+      [
+        { ...pending, missing: [time!, place!] },
+        `${CONCERT}\u00a0: il manque l’heure et le lieu`,
+      ],
+      [
+        { ...complete, missing: [name!] },
+        `${CONCERT}\u00a0: il manque le nom de l’organisation`,
+      ],
+      [
+        { ...pending, missing: [name!, ticket!, time!, place!] },
+        `${CONCERT}\u00a0: il manque quatre détails`,
+      ],
+      [{ ...complete, last: true }, `Besoin d’aide pour ${CONCERT}\u00a0?`],
+      [
+        { ...pending, last: true, missing: [time!, place!] },
+        `Besoin d’aide pour ${CONCERT}\u00a0?`,
+      ],
+    ];
+    variants.forEach(([o, subject], v) => {
+      const mail = draftReminderEmail({
+        locale: "fr",
+        last: false,
+        title: CONCERT,
+        firstName: "Camille",
+        when: "",
+        where: null,
+        missing: [],
+        mollie: false,
+        url: `${APP}/events/evt1`,
+        unsubscribeUrl: UNSUBSCRIBE,
+        ...o,
+      });
+      expectSame(mail.html, maquette("rappel-brouillon", v, EVOLY));
+      expect(mail.subject).toBe(subject);
+    });
   });
 
   it("alerte au support", () => {

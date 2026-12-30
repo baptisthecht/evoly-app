@@ -4408,6 +4408,13 @@
     "sent": "De herinnering voor {event} is al verstuurd, en het was de enige: er volgt geen andere.",
     "gone": "Deze herinnering bestaat niet meer."
   },
+  "draftReminder": {
+    "title": "Geen herinneringen meer ontvangen",
+    "text": "Als een evenement dat je hebt aangemaakt nog niet gepubliceerd is, herinneren we je er niet meer aan. De andere e-mails van je account veranderen niet.",
+    "button": "Herinneringen stoppen",
+    "stopped": "Klaar: je krijgt geen herinnering meer voor een evenement dat nog niet gepubliceerd is.",
+    "gone": "Deze link is niet meer geldig."
+  },
   "appearance": {
     "title": "Uiterlijk",
     "identityTitle": "Logo en naam",

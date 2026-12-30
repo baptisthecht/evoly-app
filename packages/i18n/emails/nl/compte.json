@@ -153,6 +153,58 @@
     "requested": "Je hebt <link>deze herinnering</link> gisteren aangevraagd. Het is de enige die we je sturen.",
     "footer": "Je ontvangt deze e-mail omdat je deze herinnering hebt aangevraagd."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "de naam van de organisatie",
+      "NO_TICKET_TYPE": "een tarief",
+      "TIME_MISSING": "het uur",
+      "PLACE_MISSING": "de locatie"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "de naam van de organisatie",
+      "NO_TICKET_TYPE": "een tarief",
+      "TIME_MISSING": "het uur",
+      "PLACE_MISSING": "de locatie"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "de naam van de organisatie",
+      "NO_TICKET_TYPE": "een tarief",
+      "TIME_MISSING": "het beginuur",
+      "PLACE_MISSING": "de locatie"
+    },
+    "ready": {
+      "subject": "{event} staat nog niet online",
+      "preheader": "Je pagina is klaar, nu alleen nog publiceren.",
+      "title": "Je pagina is klaar",
+      "body": "Je hebt {event} aangemaakt op Evoly, en alles is ingevuld. Je hoeft de pagina alleen nog te publiceren: tot dan kan niemand die zien.",
+      "after": "Daarna kun je de pagina nog aanpassen.",
+      "mollie": "Om betaalde tickets te verkopen, moet je ook een Mollie-account koppelen, dat de betalingen verwerkt."
+    },
+    "missing": {
+      "subject": "{event}: vul nog {what} in",
+      "preheader": "Daarna kun je je pagina publiceren.",
+      "title": "Vul nog {what} in",
+      "body": "Je hebt {event} aangemaakt op Evoly. Vul {give} in om de pagina te publiceren: tot dan kan niemand die zien.",
+      "name": "Je hebt {event} aangemaakt op Evoly. Vul de naam van de organisatie in om je pagina te publiceren: tot dan kan niemand die zien."
+    },
+    "list": {
+      "subject": "{event}: vul nog {count, plural, =2 {twee} =3 {drie} other {vier}} gegevens in",
+      "preheader": "Daarna kun je je pagina publiceren.",
+      "title": "Vul nog {count, plural, =2 {twee} =3 {drie} other {vier}} gegevens in",
+      "body": "Je hebt {event} aangemaakt op Evoly. Om de pagina te publiceren, moet je nog invullen:"
+    },
+    "last": {
+      "subject": "Hulp nodig met {event}?",
+      "preheader": "Vertel ons wat je tegenhoudt, we antwoorden je.",
+      "title": "Hulp nodig?",
+      "body": "{event} staat nog altijd niet online. Houdt iets je tegen? Beantwoord deze e-mail: we helpen je verder.",
+      "missing": "{event} staat nog altijd niet online, je moet nog {what} invullen. Houdt iets je tegen? Beantwoord deze e-mail: we helpen je verder.",
+      "end": "Zijn je plannen veranderd, dan hoef je niets te doen: dit is de laatste herinnering."
+    },
+    "publish": "Pagina bekijken en publiceren",
+    "complete": "Evenement aanvullen",
+    "question": "Een vraag? Beantwoord deze e-mail."
+  },
   "support": {
     "subject": "[Waarschuwing] {title}",
     "facts": {

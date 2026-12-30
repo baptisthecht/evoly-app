@@ -4408,6 +4408,13 @@
     "sent": "El recordatorio de {event} ya se envió y era el único: no habrá otro.",
     "gone": "Este recordatorio ya no existe."
   },
+  "draftReminder": {
+    "title": "Dejar de recibir recordatorios",
+    "text": "Cuando un evento que has creado todavía no esté publicado, ya no te lo recordaremos. Los demás e-mails de tu cuenta no cambian.",
+    "button": "Detener los recordatorios",
+    "stopped": "Hecho: ya no recibirás recordatorios de un evento sin publicar.",
+    "gone": "Este enlace ya no es válido."
+  },
   "appearance": {
     "title": "Apariencia",
     "identityTitle": "Logo y nombre",

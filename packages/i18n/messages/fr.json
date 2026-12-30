@@ -4408,6 +4408,13 @@
     "sent": "Le rappel de {event} est déjà parti, et c’était le seul : aucun autre ne suivra.",
     "gone": "Ce rappel n’existe plus."
   },
+  "draftReminder": {
+    "title": "Ne plus recevoir de rappels",
+    "text": "Quand un événement que vous avez créé n’est pas encore publié, nous ne vous le rappellerons plus. Les autres e-mails de votre compte ne changent pas.",
+    "button": "Arrêter les rappels",
+    "stopped": "C’est fait : vous ne recevrez plus de rappel pour un événement pas encore publié.",
+    "gone": "Ce lien n’est plus valable."
+  },
   "appearance": {
     "title": "Apparence",
     "identityTitle": "Logo et nom",

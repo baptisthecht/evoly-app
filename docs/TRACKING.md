@@ -6,7 +6,7 @@ inscriptions venues des annonces ; la personnalisation des annonces reste toujou
 suffit pour refuser comme pour accepter, et le choix se change à tout moment (« Gérer les cookies »). **Jamais** de
 traçage sur les billetteries des organisateurs, la billetterie intégrée (`/integre`), le scanner, le back-office, les
 pages des acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) ni les liens à jeton
-(invitation, nouveau mot de passe, rappel de la création rapide) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
+(invitation, nouveau mot de passe, rappel de la création rapide, arrêt des rappels) : les acheteurs de billets ne sont pas suivis (RG-RGPD-04).
 
 ## Ce qui est mesuré
 

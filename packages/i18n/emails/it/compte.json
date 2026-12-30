@@ -153,6 +153,58 @@
     "requested": "Hai chiesto <link>questo promemoria</link> ieri. È l’unico che ti invieremo.",
     "footer": "Ricevi questa e-mail perché hai chiesto questo promemoria."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "il nome dell’organizzazione",
+      "NO_TICKET_TYPE": "una tariffa",
+      "TIME_MISSING": "l’orario",
+      "PLACE_MISSING": "il luogo"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "il nome dell’organizzazione",
+      "NO_TICKET_TYPE": "una tariffa",
+      "TIME_MISSING": "l’orario",
+      "PLACE_MISSING": "il luogo"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "il nome dell’organizzazione",
+      "NO_TICKET_TYPE": "una tariffa",
+      "TIME_MISSING": "l’orario di inizio",
+      "PLACE_MISSING": "il luogo"
+    },
+    "ready": {
+      "subject": "{event} non è ancora online",
+      "preheader": "La tua pagina è pronta, non resta che pubblicarla.",
+      "title": "La tua pagina è pronta",
+      "body": "Hai creato {event} su Evoly e non manca nulla. Non resta che pubblicare la sua pagina: fino ad allora nessuno può vederla.",
+      "after": "Potrai modificarla anche dopo.",
+      "mollie": "Per vendere biglietti a pagamento dovrai anche collegare un account Mollie, che gestisce i pagamenti."
+    },
+    "missing": {
+      "subject": "{event}: ancora da indicare {what}",
+      "preheader": "Poi potrai pubblicare la tua pagina.",
+      "title": "Ancora da indicare: {what}",
+      "body": "Hai creato {event} su Evoly. Indica {give} per pubblicare la sua pagina: fino ad allora nessuno può vederla.",
+      "name": "Hai creato {event} su Evoly. Indica il nome dell’organizzazione per pubblicare la tua pagina: fino ad allora nessuno può vederla."
+    },
+    "list": {
+      "subject": "{event}: mancano {count, plural, =2 {due} =3 {tre} other {quattro}} dettagli",
+      "preheader": "Poi potrai pubblicare la tua pagina.",
+      "title": "Mancano {count, plural, =2 {due} =3 {tre} other {quattro}} dettagli",
+      "body": "Hai creato {event} su Evoly. Per pubblicare la sua pagina, devi ancora indicare:"
+    },
+    "last": {
+      "subject": "Ti serve aiuto con {event}?",
+      "preheader": "Dicci cosa ti blocca, ti rispondiamo.",
+      "title": "Ti serve aiuto?",
+      "body": "{event} non è ancora online. Se qualcosa ti blocca, rispondi a questa e-mail: ti aiuteremo.",
+      "missing": "{event} non è ancora online: devi indicare {what}. Se qualcosa ti blocca, rispondi a questa e-mail: ti aiuteremo.",
+      "end": "Se i tuoi programmi sono cambiati, non fare nulla: questo è l’ultimo promemoria."
+    },
+    "publish": "Vedi e pubblica la pagina",
+    "complete": "Completa l’evento",
+    "question": "Hai una domanda? Rispondi a questa e-mail."
+  },
   "support": {
     "subject": "[Avviso] {title}",
     "facts": {

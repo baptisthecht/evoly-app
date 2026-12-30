@@ -4408,6 +4408,13 @@
     "sent": "O lembrete de {event} já foi enviado e era o único: não haverá outro.",
     "gone": "Este lembrete já não existe."
   },
+  "draftReminder": {
+    "title": "Deixar de receber lembretes",
+    "text": "Quando um evento que criou ainda não estiver publicado, deixaremos de lhe enviar lembretes. Os outros e-mails da sua conta não mudam.",
+    "button": "Parar os lembretes",
+    "stopped": "Feito: não receberá mais lembretes de um evento por publicar.",
+    "gone": "Este link já não é válido."
+  },
   "appearance": {
     "title": "Aparência",
     "identityTitle": "Logótipo e nome",

@@ -24,6 +24,7 @@
       "evolyLegal": "Evoly Solutions, Mouscron (Belgique), BCE 1043.315.766. Domande? hello@evoly.me.",
       "admin": "Ricevi questa e-mail perché amministri {organization} su Evoly. <link>Scegli quali e-mail ricevere</link>.",
       "owner": "Ricevi questa e-mail perché sei proprietario di {organization} su Evoly.",
+      "draft": "Ricevi questa e-mail perché hai creato questo evento su Evoly. <link>Non ricevere più promemoria</link>.",
       "news": "Ricevi la newsletter di Evoly perché organizzi eventi con Evoly. <link>Annulla l’iscrizione</link>.",
       "internal": "E-mail interna, inviata all’indirizzo del supporto di Evoly."
     },

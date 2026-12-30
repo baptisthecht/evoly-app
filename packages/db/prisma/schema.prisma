@@ -83,6 +83,7 @@ model User {
   importBatchesCreated ImportBatch[]        @relation("ImportBatchCreatedBy")
   importBatchesDeleted ImportBatch[]        @relation("ImportBatchDeletedBy")
   startReminders       StartReminder[]
+  draftReminder        DraftReminder?
   passkeys             Passkey[]
 }
 
@@ -787,6 +788,7 @@ model Event {
   publishNotifiedAt         DateTime? // e-mail « événement publié » envoyé à l'organisation
   alerts                    EventAlert[]
   startReminders            StartReminder[]
+  draftReminders            DraftReminder[]
   presaleStartsAt           DateTime? // prévente privée : début facultatif ; elle s'arrête à l'ouverture publique des ventes
   presaleCodes              PresaleCode[]
   lastMajorChangeAt         DateTime? // date, heure ou lieu modifiés après publication (RG-EVT-05)
@@ -2083,6 +2085,20 @@ model StartReminder {
 
   @@unique([eventId, userId])
   @@index([doneAt, dueAt])
+}
+
+/// Rappels d'un événement resté en brouillon (RG-EVT-19) : une ligne par personne, donc un seul événement à la fois et jamais
+/// deux fois le même rappel. Elle se garde : c'est elle qui retient « Ne plus recevoir de rappels ».
+model DraftReminder {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  since     DateTime  @default(now()) // seul un événement créé après cet instant peut recevoir ses rappels
+  eventId   String? // l'événement des derniers rappels
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  firstAt   DateTime? // premier rappel parti
+  lastAt    DateTime? // second et dernier rappel parti
+  stoppedAt DateTime? // « Ne plus recevoir de rappels » : plus jamais, pour aucun événement
+  token     String    @unique @default(uuid()) // lien d'arrêt des e-mails, sans connexion
 }
 
 /// Jusqu'où l'équipe d'Evoly a été prévenue des nouveautés (RG-ADM-05) : une seule ligne, avancée chaque minute par la

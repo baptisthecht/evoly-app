@@ -46,7 +46,8 @@ DECLARE
     'Order.accessTokenHash', 'Order.optionsCode', 'Order.optionsShortCode', 'Order.friendCode',
     'Ticket.code', 'Ticket.shortCode', 'Ticket.walletHash', 'ExternalTicket.code', 'ExternalTicket.reservation',
     'WalletPass.serialNumber', 'WalletPass.authTokenHash', 'WalletPass.deviceRegistrations',
-    'ResaleListing.linkCode', 'EventAlert.token', 'StartReminder.token', 'WaitlistEntry.token', 'Ambassador.statsToken',
+    'ResaleListing.linkCode', 'EventAlert.token', 'StartReminder.token', 'DraftReminder.token', 'WaitlistEntry.token',
+    'Ambassador.statsToken',
     'CustomDomain.verificationToken',
     'ShopOrder.accessTokenHash', 'ShopOrder.pickupCode',
     'AuditLog.ip', 'AuditLog.userAgent'

@@ -19,6 +19,7 @@ const VALUES = [
     amount: "21,08 €",
     buyer: "Marie Dubois",
     count: 1,
+    what: "l’heure",
   },
   {
     event: "Gala de fin d’année de la Faculté de médecine",
@@ -27,6 +28,7 @@ const VALUES = [
     amount: "1 234,56 €",
     buyer: "Marie-Christine Van den Abeele",
     count: 3,
+    what: "l’heure et le lieu",
   },
 ];
 const BRANDS: MailBrand[] = [

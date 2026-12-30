@@ -24,6 +24,7 @@
       "evolyLegal": "Evoly Solutions, Mouscron (Belgique), CBE 1043.315.766. Questions? hello@evoly.me.",
       "admin": "You’re receiving this email because you manage {organization} on Evoly. <link>Choose which emails you receive</link>.",
       "owner": "You’re receiving this email because you’re the owner of {organization} on Evoly.",
+      "draft": "You’re receiving this email because you created this event on Evoly. <link>Stop receiving reminders</link>.",
       "news": "You’re receiving the Evoly newsletter because you organise events with Evoly. <link>Unsubscribe</link>.",
       "internal": "Internal email, sent to the Evoly support address."
     },

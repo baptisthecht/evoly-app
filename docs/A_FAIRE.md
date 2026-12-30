@@ -31,8 +31,6 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 - **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), en ligne depuis le 30 décembre 2026 : vérifier avec le porteur qu'il
   arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redit la même chose une heure
   après (`docs/TRACKING.md`).
-- **Lecture de la base de production depuis un poste** (RG-ADM-06), codée le 30 décembre 2026 : fermée tant que le porteur ne l'a
-  pas ouverte lui-même sur le serveur (`docs/DEPLOIEMENT.md`, « Lire la base depuis un poste »).
 - **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
@@ -243,34 +241,29 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 - **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
   la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
   1. **Le monde d'exemple** du site : le concert que le porteur a choisi sur trois maquettes est posé sur les pages, dans les 7
-     langues, depuis le 30 décembre 2026 (`docs/DECISIONS.md`, `apps/web/i18n/exemples.md`) ; accepté par lui le même jour, sur les
-     images avant et après.
+     langues, et en ligne depuis le 30 décembre 2026 (`docs/DECISIONS.md`, `apps/web/i18n/exemples.md`).
      Restent les pages en français seulement sur les cercles, les galas, les bals de rhéto et les soupers, belges par leur sujet : à
      garder ou à refaire.
-  2. **Une page par type d'organisateur** : trois pages en français sont écrites depuis le 29 décembre 2026, « Concerts et spectacles »
-     et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`), acceptées par le porteur le 30. Restent
-     les bars et les clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type
-     d'événement »).
+  2. **Une page par type d'organisateur** : trois pages en français sont en ligne depuis le 30 décembre 2026, « Concerts et
+     spectacles » et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`). Restent les bars et les
+     clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type d'événement »).
   3. **Ce que demandent les salles et les spectacles en France** : le numéro de licence et la raison sociale sont en ligne
      depuis le 28 décembre 2026 (RG-ORG-09, RG-EVT-17) ; les pass Wallet restent à voir sur un vrai téléphone. Restent l'export
      pour SIBIL (`docs/COMPATIBILITE_RESEAUX.md`), le dossier technique que l'organisateur joint à sa déclaration aux impôts
      (BOFiP, BOI-TVA-DECLA-20-30-20-30, § 270) et la déclaration demandée aux éditeurs de billetterie (§ 340 ; à trancher : un
      billet PDF compte-t-il comme un billet papier ?). Le guide « Organiser un concert » dit à l'organisateur de signaler sa
-     billetterie aux impôts : une fois en ligne, il fera demander ce dossier.
+     billetterie aux impôts : il fera demander ce dossier.
   4. **Les frais de Mollie estimés** pour un remboursement « moins les frais » (RG-REF-10) suivent la grille belge, 1,8 % + 0,25 € ;
      en France, une carte CB de particulier coûte 1,2 % + 0,25 € (mollie.com/fr/pricing, lu le 28 décembre 2026). Prendre la grille
      du pays du compte (`packages/core/src/bankFees.ts`).
   5. **La création rapide écrit les prix en euros**, même pour un organisateur suisse ou britannique, dont l'événement naît en francs
      suisses ou en livres : montrer sa devise, avant de démarcher ces deux pays.
-- **Relancer les événements jamais publiés** (26 décembre 2026) : un e-mail à qui a créé un événement et l'a laissé en brouillon,
-  quelques heures après, puis quelques jours après. Aujourd'hui, rien ne part : le seul rappel existant concerne Mollie, après la
-  publication et à la demande de la personne (RG-ONB-07).
-  - À proposer : un premier e-mail 3 à 4 heures après la dernière modification, en journée ; un second 2 à 3 jours après ; puis
-    plus rien. Tout s'arrête dès que l'événement est publié, supprimé ou passé, ou que la personne se désinscrit.
-  - Le message : le nom de l'événement, ce qui manque encore (les mêmes conditions que « Avant de publier », RG-EVT-02), un seul
-    bouton qui ouvre l'événement, et l'invitation à répondre si quelque chose bloque. Un seul e-mail par personne, même avec
-    plusieurs brouillons. Modèle C des e-mails, 7 langues, lien de désinscription.
-  - Jamais aux comptes d'essai. À mesurer : combien reviennent, combien publient.
+- **Relancer les événements jamais publiés** (demandé le 26 décembre 2026, validé et codé le 30) : deux e-mails au plus à qui a créé
+  un événement et l'a laissé en brouillon (RG-EVT-19, `docs/DECISIONS.md`). Reste :
+  - la mise en ligne, avec l'accord du porteur ; les brouillons d'avant ne recevront rien ;
+  - voir ces e-mails dans de vraies messageries ;
+  - après quelques semaines, compter combien reviennent et combien publient : les e-mails `event.draft_reminder` et
+    `event.draft_last_reminder` du journal, comparés à la date de publication de l'événement. Aucun suivi des ouvertures ni des clics.
 - **« Remettre en brouillon »** (proposé le 26 décembre 2026, à décider) : tant que rien n'est vendu ni réservé, pour qui a
   publié trop tôt. Aujourd'hui, un événement publié se met en pause ou s'annule, mais ne redevient pas un brouillon.
 

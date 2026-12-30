@@ -153,6 +153,58 @@
     "requested": "Sie haben <link>diese Erinnerung</link> gestern angefordert. Es ist die einzige, die wir Ihnen senden.",
     "footer": "Sie erhalten diese E-Mail, weil Sie diese Erinnerung angefordert haben."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "der Name der Organisation",
+      "NO_TICKET_TYPE": "ein Tarif",
+      "TIME_MISSING": "die Uhrzeit",
+      "PLACE_MISSING": "der Ort"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "den Namen der Organisation",
+      "NO_TICKET_TYPE": "einen Tarif",
+      "TIME_MISSING": "die Uhrzeit",
+      "PLACE_MISSING": "den Ort"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "der Name der Organisation",
+      "NO_TICKET_TYPE": "ein Tarif",
+      "TIME_MISSING": "die Beginnzeit",
+      "PLACE_MISSING": "der Ort"
+    },
+    "ready": {
+      "subject": "{event} ist noch nicht online",
+      "preheader": "Ihre Seite ist fertig, Sie müssen sie nur noch veröffentlichen.",
+      "title": "Ihre Seite ist fertig",
+      "body": "Sie haben {event} auf Evoly erstellt, und alles ist ausgefüllt. Sie müssen die Seite nur noch veröffentlichen: Bis dahin kann sie niemand sehen.",
+      "after": "Sie können sie danach noch ändern.",
+      "mollie": "Um kostenpflichtige Tickets zu verkaufen, müssen Sie außerdem ein Mollie-Konto verbinden, über das die Zahlungen laufen."
+    },
+    "missing": {
+      "subject": "Noch offen für {event}: {what}",
+      "preheader": "Danach können Sie Ihre Seite veröffentlichen.",
+      "title": "Noch offen: {what}",
+      "body": "Sie haben {event} auf Evoly erstellt. Geben Sie {give} an, um die Seite zu veröffentlichen: Bis dahin kann sie niemand sehen.",
+      "name": "Sie haben {event} auf Evoly erstellt. Geben Sie den Namen der Organisation an, um Ihre Seite zu veröffentlichen: Bis dahin kann sie niemand sehen."
+    },
+    "list": {
+      "subject": "{event}: Es fehlen noch {count, plural, =2 {zwei} =3 {drei} other {vier}} Angaben",
+      "preheader": "Danach können Sie Ihre Seite veröffentlichen.",
+      "title": "Es fehlen noch {count, plural, =2 {zwei} =3 {drei} other {vier}} Angaben",
+      "body": "Sie haben {event} auf Evoly erstellt. Zum Veröffentlichen der Seite fehlen noch:"
+    },
+    "last": {
+      "subject": "Brauchen Sie Hilfe bei {event}?",
+      "preheader": "Sagen Sie uns, was Sie aufhält, wir antworten Ihnen.",
+      "title": "Brauchen Sie Hilfe?",
+      "body": "{event} ist immer noch nicht online. Wenn Sie etwas aufhält, antworten Sie auf diese E-Mail: Wir helfen Ihnen.",
+      "missing": "{event} ist immer noch nicht online. Noch offen: {what}. Wenn Sie etwas aufhält, antworten Sie auf diese E-Mail: Wir helfen Ihnen.",
+      "end": "Wenn sich Ihre Pläne geändert haben, müssen Sie nichts tun: Das ist die letzte Erinnerung."
+    },
+    "publish": "Seite ansehen und veröffentlichen",
+    "complete": "Veranstaltung vervollständigen",
+    "question": "Haben Sie eine Frage? Antworten Sie auf diese E-Mail."
+  },
   "support": {
     "subject": "[Warnung] {title}",
     "facts": {

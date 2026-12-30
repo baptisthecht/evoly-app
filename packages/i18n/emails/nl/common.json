@@ -24,6 +24,7 @@
       "evolyLegal": "Evoly Solutions, Mouscron (Belgique), KBO 1043.315.766. Vragen? hello@evoly.me.",
       "admin": "Je ontvangt deze e-mail omdat je {organization} beheert op Evoly. <link>Kiezen welke e-mails je ontvangt</link>.",
       "owner": "Je ontvangt deze e-mail omdat je eigenaar bent van {organization} op Evoly.",
+      "draft": "Je ontvangt deze e-mail omdat je dit evenement hebt aangemaakt op Evoly. <link>Geen herinneringen meer ontvangen</link>.",
       "news": "Je ontvangt de nieuwsbrief van Evoly omdat je evenementen organiseert met Evoly. <link>Uitschrijven</link>.",
       "internal": "Interne e-mail, verstuurd naar het supportadres van Evoly."
     },

@@ -245,8 +245,8 @@ export const parseEvents = (raw: string | null | undefined): TrackedEvent[] =>
 /**
  * Pages jamais mesurées, par aucun outil (RG-RGPD-04) : billetterie intégrée, scanner, back-office d'Evoly, pages des
  * acheteurs (espace participant, liste d'attente, alerte, désinscription, ambassadeur) et liens à jeton (invitation,
- * nouveau mot de passe, rappel de la création rapide). Les billetteries des organisateurs sont sur d'autres hôtes, où
- * rien n'est chargé.
+ * nouveau mot de passe, rappel de la création rapide, arrêt des rappels). Les billetteries des organisateurs sont sur
+ * d'autres hôtes, où rien n'est chargé.
  */
 const UNTRACKED = [
   "/integre",
@@ -261,6 +261,7 @@ const UNTRACKED = [
   "/invitations",
   "/reset-password",
   "/rappel",
+  "/arret-rappels",
 ];
 const under = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(`${p}/`));

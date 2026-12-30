@@ -4,6 +4,7 @@ import { complaintRateExceeded } from "@evoly/core";
 import { toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { audit } from "./audit";
+import { stopDraftRemindersAfter } from "./draftReminders";
 import { marketingSuspendedEmail } from "./email/accountMails";
 import { EVOLY_REPLY_TO } from "./email/kit";
 import { sendEmail } from "./email/send";
@@ -124,7 +125,10 @@ export async function applyResendEvent(
         data: { status: "BOUNCED" },
       });
       await inc("bounceCount");
-      if (event.data.bounce?.type !== "Transient") await block("HARD_BOUNCE");
+      if (event.data.bounce?.type !== "Transient") {
+        await block("HARD_BOUNCE");
+        await stopDraftRemindersAfter(msg, now);
+      }
       return "PROCESSED";
     }
     case "email.complained": {
@@ -135,6 +139,7 @@ export async function applyResendEvent(
       });
       await inc("complaintCount");
       await block("COMPLAINT");
+      await stopDraftRemindersAfter(msg, now);
       if (msg.organizationId) await checkComplaintRate(msg.organizationId, now);
       return "PROCESSED";
     }

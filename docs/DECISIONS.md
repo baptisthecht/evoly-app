@@ -3,6 +3,24 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 30 décembre 2026 : rappeler un événement jamais publié
+
+Rien ne rappelait à la personne un événement laissé en brouillon. Le porteur a demandé une relance par e-mail (26 décembre), puis validé
+le 30 les e-mails et les règles d'envoi, sur maquette (`UIUX/emails.html`, « Événement pas encore publié »). Règle : RG-EVT-19.
+
+- **Deux e-mails au plus** : trois heures après le dernier changement, en journée, puis trois jours après. Le premier dit que la page est
+  prête, ou nomme ce qui manque ; le dernier demande ce qui bloque et invite à répondre.
+- **Un seul bouton**, qui ne publie rien : l'aperçu avec « Publier » à l'écran, ou l'événement et sa liste « Avant de publier ».
+- **Rien à vendre** dans ces e-mails : ni « gratuit », ni fonction, ni offre. Ils aident à finir ce que la personne a commencé ; la CNIL
+  range ce message parmi ceux qui se passent en principe d'un accord préalable
+  (cnil.fr/fr/communication-electronique-quelles-regles, lu le 30 décembre 2026). La politique de confidentialité l'annonce, et l'arrêt
+  vaut pour toujours.
+- **Personne n'est surpris** : les brouillons créés avant la mise en ligne ne reçoivent rien (la migration retient leurs auteurs), les
+  organisateurs qui ont déjà publié non plus.
+- **Écart avec la maquette validée** : un sixième cas, « il ne manque que le nom de l'organisation », dessiné avec les mêmes blocs. Sa
+  phrase parle de « votre page », car « sa page » aurait désigné celle de l'organisation. « Indiquez » remplace « Donnez », qui n'allait
+  pas avec « un tarif ». La page « Ne plus recevoir de rappels » reprend celle du rappel de Mollie (RG-ONB-07).
+
 ## 30 décembre 2026 : le Concert acoustique, nouvel exemple du site
 
 Suite de « la France d'abord, tous les organisateurs » (28 décembre). Le porteur a choisi le concert, parmi trois exemples dessinés sur

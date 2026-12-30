@@ -160,8 +160,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
   personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). En ligne depuis le 29 : quatre corrections de la
   création au téléphone (la liste des lieux, « Modifier » dans l'aperçu, l'adresse après « En ligne », la date de fin sur iPhone ;
-  RG-EVT-18), pas encore vues sur un vrai téléphone. À venir, à la demande du porteur : relancer par e-mail les événements jamais
-  publiés (`docs/A_FAIRE.md`).
+  RG-EVT-18), pas encore vues sur un vrai téléphone. Codés le 30 avec l'accord du porteur, à mettre en ligne : deux rappels par
+  e-mail au plus à qui n'a encore rien publié (RG-EVT-19, `docs/DECISIONS.md`).
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
@@ -176,8 +176,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Site vitrine** : l'ancien site est remplacé par le nouveau ; plan du site, mots clés des 7 langues et
   liste de contrôle dans `docs/SEO.md` ; maquettes de référence dans `UIUX/` (`page-accueil.html`,
   `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`). Analyse du référencement faite le 29 décembre
-  2026 : « Concerts et spectacles » et deux guides « Organiser », en français, acceptés par le porteur le 30 ; le
-  même jour, l'exemple du site devient un concert, choisi puis accepté par lui sur des images (`apps/web/i18n/exemples.md`).
+  2026 ; en ligne depuis le 30, avec l'accord du porteur : « Concerts et spectacles » et deux guides « Organiser », en français, et un
+  concert comme exemple du site, choisi par lui sur des images (`apps/web/i18n/exemples.md`).
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
   et Google Ads restent tels quels, avec des adresses de page nettoyées ; l'origine d'un compte le suit jusqu'à
@@ -186,7 +186,7 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   d'Evoly ne comptent pas : `evoly.me/?interne=oui` dans chaque navigateur, étiquette « Test » sur les comptes d'essai
   (RG-RGPD-07). Depuis le 30 décembre 2026, un e-mail à l'équipe pour chaque compte, organisation et événement créé (RG-ADM-05).
 - **Lire la base de production** (demandé par le porteur le 29 décembre 2026) : en lecture seule, par `ops/lecture.sh`, sans les
-  secrets ni l'identité des acheteurs ; fermé tant qu'il ne l'a pas ouvert sur le serveur (RG-ADM-06, `docs/DEPLOIEMENT.md`).
+  secrets ni l'identité des acheteurs ; ouvert par lui le 30, `ops/lecture.sh fermer` le referme (RG-ADM-06, `docs/DEPLOIEMENT.md`).
 - **Réseaux sociaux** : l'éventail retenu pour les profils le 24 décembre 2026 ; trois autres pistes gardées comme exemples.
   Les publications seront fréquentes : partir de `social-networks/README.md` et de ses modèles, jamais d'une feuille
   blanche. Le porteur publie lui-même. Depuis le 25 décembre 2026, une astuce par semaine pour les organisateurs, en

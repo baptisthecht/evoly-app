@@ -259,6 +259,7 @@ describe("PostHog : pages mesurées et données transmises (RG-RGPD-04)", () => 
       "/invitations/jeton",
       "/reset-password",
       "/rappel/jeton",
+      "/arret-rappels/jeton",
     ])
       expect(trackingAllowed(p)).toBe(false);
     expect(trackingAllowed("/scanners-pro")).toBe(true); // une rubrique, pas un début de mot

@@ -4408,6 +4408,13 @@
     "sent": "The reminder for {event} has already been sent, and it was the only one: no other will follow.",
     "gone": "This reminder no longer exists."
   },
+  "draftReminder": {
+    "title": "Stop receiving reminders",
+    "text": "When an event you created isn’t published yet, we won’t remind you about it any more. The other emails about your account don’t change.",
+    "button": "Stop the reminders",
+    "stopped": "Done: you won’t receive any more reminders about an unpublished event.",
+    "gone": "This link is no longer valid."
+  },
   "appearance": {
     "title": "Appearance",
     "identityTitle": "Logo and name",

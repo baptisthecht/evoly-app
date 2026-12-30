@@ -4408,6 +4408,13 @@
     "sent": "Die Erinnerung für {event} wurde bereits gesendet, und es war die einzige: Es folgt keine weitere.",
     "gone": "Diese Erinnerung gibt es nicht mehr."
   },
+  "draftReminder": {
+    "title": "Keine Erinnerungen mehr erhalten",
+    "text": "Wenn eine von Ihnen erstellte Veranstaltung noch nicht veröffentlicht ist, erinnern wir Sie nicht mehr daran. Die anderen E-Mails zu Ihrem Konto ändern sich nicht.",
+    "button": "Erinnerungen beenden",
+    "stopped": "Erledigt: Sie erhalten keine Erinnerungen mehr an noch nicht veröffentlichte Veranstaltungen.",
+    "gone": "Dieser Link ist nicht mehr gültig."
+  },
   "appearance": {
     "title": "Erscheinungsbild",
     "identityTitle": "Logo und Name",

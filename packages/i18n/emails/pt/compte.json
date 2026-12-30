@@ -153,6 +153,58 @@
     "requested": "Pediu <link>este lembrete</link> ontem. É o único que lhe enviaremos.",
     "footer": "Recebe este e-mail porque pediu este lembrete."
   },
+  "draft": {
+    "what": {
+      "ORGANIZATION_NAME_MISSING": "o nome da organização",
+      "NO_TICKET_TYPE": "uma tarifa",
+      "TIME_MISSING": "a hora",
+      "PLACE_MISSING": "o local"
+    },
+    "give": {
+      "ORGANIZATION_NAME_MISSING": "o nome da organização",
+      "NO_TICKET_TYPE": "uma tarifa",
+      "TIME_MISSING": "a hora",
+      "PLACE_MISSING": "o local"
+    },
+    "item": {
+      "ORGANIZATION_NAME_MISSING": "o nome da organização",
+      "NO_TICKET_TYPE": "uma tarifa",
+      "TIME_MISSING": "a hora de início",
+      "PLACE_MISSING": "o local"
+    },
+    "ready": {
+      "subject": "{event} ainda não está online",
+      "preheader": "A sua página está pronta, só falta publicá-la.",
+      "title": "A sua página está pronta",
+      "body": "Criou {event} na Evoly e está tudo preenchido. Só falta publicar a página: até lá, ninguém a pode ver.",
+      "after": "Poderá alterá-la mesmo depois de publicada.",
+      "mollie": "Para vender bilhetes pagos, terá também de ligar uma conta Mollie, que gere os pagamentos."
+    },
+    "missing": {
+      "subject": "{event}: falta indicar {what}",
+      "preheader": "Depois poderá publicar a sua página.",
+      "title": "Falta indicar {what}",
+      "body": "Criou {event} na Evoly. Indique {give} para publicar a página: até lá, ninguém a pode ver.",
+      "name": "Criou {event} na Evoly. Indique o nome da organização para publicar a sua página: até lá, ninguém a pode ver."
+    },
+    "list": {
+      "subject": "{event}: faltam {count, plural, =2 {dois} =3 {três} other {quatro}} dados",
+      "preheader": "Depois poderá publicar a sua página.",
+      "title": "Faltam {count, plural, =2 {dois} =3 {três} other {quatro}} dados",
+      "body": "Criou {event} na Evoly. Para publicar a página, falta indicar:"
+    },
+    "last": {
+      "subject": "Precisa de ajuda com {event}?",
+      "preheader": "Diga-nos qual é a dificuldade, nós respondemos.",
+      "title": "Precisa de ajuda?",
+      "body": "{event} continua sem estar online. Se tiver alguma dificuldade, responda a este e-mail: nós ajudamos.",
+      "missing": "{event} continua sem estar online: falta indicar {what}. Se tiver alguma dificuldade, responda a este e-mail: nós ajudamos.",
+      "end": "Se os seus planos mudaram, não faça nada: este é o último lembrete."
+    },
+    "publish": "Ver e publicar a minha página",
+    "complete": "Completar o meu evento",
+    "question": "Tem alguma dúvida? Responda a este e-mail."
+  },
   "support": {
     "subject": "[Alerta] {title}",
     "facts": {

@@ -1,17 +1,31 @@
 import "server-only";
+import type { PublicationBlocker } from "@evoly/core";
 import type { NotificationType } from "@evoly/db";
-import { EMAIL_MESSAGES, formatMoney, type Locale } from "@evoly/i18n";
-import { footer, hello, linkFallback, mailText, type MailText } from "./kit";
+import {
+  EMAIL_MESSAGES,
+  formatMoney,
+  INTL_LOCALE,
+  type Locale,
+} from "@evoly/i18n";
+import {
+  eventLines,
+  footer,
+  hello,
+  linkFallback,
+  mailText,
+  type MailText,
+} from "./kit";
 import { renderEmail } from "./mail";
 import { esc, type MailBlock, type MailBrand } from "./render";
 import type { RenderedEmail } from "./templates";
 
 /*
  * Les e-mails d'Evoly aux organisateurs : le compte (adresse, mot de passe, code de connexion, clés d'accès), l'équipe
- * (invitation), l'activité de l'organisation (notifications importantes, domaine, suspensions), le rappel de la création
- * rapide, et l'alerte interne au support. Toujours au thème d'Evoly, dans la langue du destinataire (celle du compte pour
- * le compte, celle de l'organisation pour le reste). Maquette validée : `UIUX/emails.html` (« Compte et équipe »,
- * « Activité », « À venir » et « Interne »). Textes : `packages/i18n/emails/<langue>/compte.json`.
+ * (invitation), l'activité de l'organisation (notifications importantes, domaine, suspensions, événement pas encore
+ * publié), le rappel de la création rapide, et l'alerte interne au support. Toujours au thème d'Evoly, dans la langue du
+ * destinataire (celle du compte pour le compte, celle de l'organisation pour le reste). Maquette validée :
+ * `UIUX/emails.html` (« Compte et équipe », « Activité », « À venir » et « Interne »). Textes :
+ * `packages/i18n/emails/<langue>/compte.json`.
  */
 
 const EVOLY: MailBrand = { kind: "evoly" };
@@ -467,6 +481,91 @@ export function startMollieReminderEmail(o: {
     footer: organization
       ? footer(x, "owner", { organization })
       : [x.h("startReminder.footer"), ...footer(x, "evoly")],
+  });
+}
+
+/* ---------- Un événement pas encore publié ---------- */
+
+/** Ce qu'il reste à donner pour publier (RG-EVT-02) ; un événement déjà passé ne reçoit pas de rappel. */
+export type DraftMissing = Exclude<PublicationBlocker, "IN_THE_PAST">;
+
+/**
+ * Rappels d'un événement resté en brouillon (modèles `event.draft_reminder` et `event.draft_last_reminder`, catégorie
+ * SERVICE, RG-EVT-19). Le premier dit qu'il ne reste qu'à publier, ou ce qui manque ; le dernier propose de l'aide. Aucun
+ * avantage d'Evoly n'y est cité : le message aide à finir ce que la personne a commencé, et ne promeut rien.
+ */
+export function draftReminderEmail(o: {
+  locale: Locale;
+  last: boolean;
+  title: string;
+  firstName: string | null;
+  /** La date, déjà mise en forme ; sans l'heure tant qu'elle manque. */
+  when: string;
+  where: string | null;
+  missing: readonly DraftMissing[];
+  /** Un tarif payant attend un compte Mollie, pas encore relié. */
+  mollie: boolean;
+  /** L'aperçu et son bouton « Publier », ou l'événement et sa liste « Avant de publier » s'il manque un détail. */
+  url: string;
+  unsubscribeUrl: string;
+}): RenderedEmail {
+  const x = mailText(o.locale);
+  const ready = o.missing.length === 0;
+  const named = o.missing.includes("ORGANIZATION_NAME_MISSING");
+  const details = (form: "what" | "give" | "item") =>
+    o.missing.map((m) => x.t(`draft.${form}.${m}`));
+  const and = new Intl.ListFormat(INTL_LOCALE[o.locale], {
+    type: "conjunction",
+  });
+  const v = {
+    event: o.title,
+    count: o.missing.length,
+    what: and.format(details("what")),
+    give: and.format(details("give")),
+  };
+  const p = (key: string): MailBlock => ({
+    t: "p",
+    html: x.h(`draft.${key}`, v),
+  });
+  // deux détails tiennent dans le titre ; plus, ou deux avec le nom de l'organisation, font une liste
+  const kind = o.last
+    ? "last"
+    : ready
+      ? "ready"
+      : o.missing.length + (named ? 1 : 0) > 2
+        ? "list"
+        : "missing";
+  const body: Record<typeof kind, MailBlock[]> = {
+    ready: [p("ready.body")],
+    missing: [p(named ? "missing.name" : "missing.body")],
+    list: [p("list.body"), { t: "list", items: details("item") }],
+    last: [p(ready ? "last.body" : "last.missing")],
+  };
+  return renderEmail({
+    lang: o.locale,
+    subject: x.t(`draft.${kind}.subject`, v),
+    preheader: x.t(`draft.${kind}.preheader`),
+    brand: EVOLY,
+    event: {
+      name: o.title,
+      lines: eventLines(x, { when: o.when, where: o.where }),
+    },
+    blocks: [
+      { t: "title", text: x.t(`draft.${kind}.title`, v) },
+      hello(x, o.firstName),
+      ...body[kind],
+      {
+        t: "btn",
+        label: x.t(ready ? "draft.publish" : "draft.complete"),
+        href: o.url,
+      },
+      ...(kind === "ready" ? [p("ready.after")] : []),
+      p(o.last ? "last.end" : "question"),
+      ...(kind === "ready" && o.mollie
+        ? [{ t: "small" as const, html: x.h("draft.ready.mollie") }]
+        : []),
+    ],
+    footer: footer(x, "draft", { unsubscribeUrl: o.unsubscribeUrl }),
   });
 }
 

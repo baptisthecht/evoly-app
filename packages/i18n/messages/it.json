@@ -4408,6 +4408,13 @@
     "sent": "Il promemoria per {event} è già stato inviato, ed era l’unico: non ne arriveranno altri.",
     "gone": "Questo promemoria non esiste più."
   },
+  "draftReminder": {
+    "title": "Non ricevere più promemoria",
+    "text": "Quando un evento che hai creato non è ancora pubblicato, non te lo ricorderemo più. Le altre e-mail del tuo account non cambiano.",
+    "button": "Interrompi i promemoria",
+    "stopped": "Fatto: non riceverai più promemoria per un evento non ancora pubblicato.",
+    "gone": "Questo link non è più valido."
+  },
   "appearance": {
     "title": "Aspetto",
     "identityTitle": "Logo e nome",

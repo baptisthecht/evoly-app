@@ -5,7 +5,7 @@ import { formatDateTime, toLocale } from "@evoly/i18n";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { findOrgContext } from "@/server/context";
-import { EVOLY_REPLY_TO } from "@/server/email/kit";
+import { EVOLY_REPLY_TO, firstNameOf } from "@/server/email/kit";
 import { sendEmail } from "@/server/email/send";
 import { startMollieReminderEmail } from "@/server/email/templates";
 import { salesOpenFor } from "./create";
@@ -96,12 +96,6 @@ export async function cancelStartReminderByToken(token: string) {
     where: { token: token.slice(0, 64), doneAt: null },
   });
 }
-
-/** Le prénom de l'en-tête de l'e-mail : le premier mot du nom du compte, s'il y en a un (jamais une adresse e-mail). */
-const firstNameOf = (name: string | null | undefined) => {
-  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
-  return first && !first.includes("@") ? first : null;
-};
 
 /**
  * Tâche planifiée (chaque minute, avec la publication programmée) : les rappels dont l'heure est venue. Chacun est pris
