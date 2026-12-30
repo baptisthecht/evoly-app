@@ -24,6 +24,16 @@ téléphone en 4G, 127 puis 113 ms dans Safari.
 - **Préparer n'est pas visiter** : la mesure ne part qu'une fois la page ouverte.
 - **Pas touché** : la transition de « Créer mon événement » vers la création rapide, validée par le porteur, garde ses 240 à 280 ms.
 
+## 30 décembre 2026 : un filtre ou un onglet, une seule demande
+
+Dans l'espace de l'organisateur, cliquer un filtre ou un onglet demandait la page deux fois : la première réponse était refusée, et
+toute la page repartait, textes compris. Next.js devine la page suivante d'après son adresse (`optimisticRouting`, actif d'office), mais
+ne sait pas remplir l'en-tête, la barre latérale et la barre du bas, qui sont des emplacements en `[...rest]`.
+
+- **Cette option est coupée** (`apps/app/next.config.ts`). Du clic à la page, en local (7 passages, médianes) : 940 puis 230 ms au
+  téléphone en 4G lente, 270 puis 115 en 4G, 105 puis 57 sur ordinateur ; 75 puis 4 Ko reçus. Rien ne change à l'écran.
+- **À réessayer à une prochaine version de Next.js** : le parcours `clics.spec.ts` échoue tant que le défaut y est.
+
 ## 30 décembre 2026 : une date, une heure ou un lieu changés, les acheteurs l'apprennent
 
 L'aide du site promettait cet e-mail, il ne partait pas (RG-EVT-05). Le porteur a dit oui à un envoi automatique, dix minutes après.

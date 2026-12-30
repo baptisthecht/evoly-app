@@ -63,12 +63,13 @@ const coverage = process.env.E2E_COVERAGE === "1";
 
 const config: NextConfig = {
   reactStrictMode: true,
-  ...(coverage
-    ? {
-        productionBrowserSourceMaps: true,
-        experimental: { serverSourceMaps: true },
-      }
-    : {}),
+  ...(coverage ? { productionBrowserSourceMaps: true } : {}),
+  experimental: {
+    ...(coverage ? { serverSourceMaps: true } : {}),
+    // Next.js devine la page suivante d'après son adresse, sans savoir remplir nos emplacements en [...rest] (en-tête, barre latérale,
+    // barre du bas) : un filtre ou un onglet demandait la page deux fois, et une page préparée pouvait ne jamais s'afficher
+    optimisticRouting: false,
+  },
   poweredByHeader: false,
   ...posthogRelay,
   transpilePackages: ["@evoly/core", "@evoly/db", "@evoly/i18n", "@evoly/ui"],
