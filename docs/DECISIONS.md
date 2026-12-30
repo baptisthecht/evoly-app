@@ -36,7 +36,9 @@ ne sait pas remplir l'en-tête, la barre latérale et la barre du bas, qui sont 
 ## 30 décembre 2026 : dans l'application, la page suivante prête avant le clic
 
 - **Un lien dont on s'approche prépare sa page**, comme sur le site (`PreparePages`) : souris posée 65 ms, ou doigt qui touche
-  l'écran, avant même qu'il se lève. Traverser une liste ne prépare rien.
+  l'écran, avant même qu'il se lève. Traverser une liste ne prépare rien. Safari en profite aussi, à la différence du site, car
+  l'application garde la page elle-même : du clic à la page, 127 puis 59 ms pour un onglet, 144 puis 60 ms pour un événement (iPhone
+  simulé, 10 passages par cas).
 - **Jamais un prix ni un nombre de places périmé** : une page préparée depuis plus de deux secondes s'affiche, puis se relit aussitôt ;
   après 30 secondes elle est oubliée. L'achat vérifie toujours les places et le prix au moment de réserver.
 - **Préparer ne change rien** : les pages qui écrivent en s'affichant attendent le clic, comme les fichiers, les exports, les liens à

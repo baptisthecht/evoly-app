@@ -40,6 +40,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
   chaque minute depuis plusieurs pays dirait si une coupure est réelle, et depuis quand.
+- **Application plus rapide** (30 décembre 2026 : filtres et onglets, page prête avant le clic, photos, page de vente) : mesurée sur
+  des appareils simulés seulement. Une fois en ligne, l'essayer sur un vrai téléphone et remesurer le premier octet d'une page de vente ;
+  s'il dépasse 50 ms, garder prêt ce qui ne change que quand l'organisateur modifie.
 - **Vitesse du site pendant la sauvegarde d'OVH** : jamais mesurée seule, lancer `ops/mesure.sh` à son heure. Pendant une mise à
   jour, c'est fait : aucun ralentissement mesuré (`docs/DEPLOIEMENT.md`, « Mesurer le site pendant une mise à jour »).
   L'image construite par GitHub, étudiée le 29 décembre 2026, n'est donc pas faite ; y revenir seulement si les pages
