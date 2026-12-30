@@ -283,45 +283,49 @@ async function loadPublicEventUncached(
   });
   if (!event) return null;
   const now = new Date();
-  const totals = await db.ticketType.aggregate({
-    where: { eventId: event.id },
-    _sum: { quantitySold: true, quantityHeld: true, quantityAllocated: true },
-  });
+  const opensAt = salesOpeningAt(event); // RG-PRG-02 : jamais avant la publication programmée
+  const onlineClosed = now >= onlineSalesEnd(event);
+  const ticketTypeIds = event.ticketTypes.map((t) => t.id);
+  // lues ensemble, jamais l'une après l'autre : l'attente d'une page de vente est celle de la plus longue
+  const [totals, presale, includedRows, waitlisted, mollie] = await Promise.all(
+    [
+      db.ticketType.aggregate({
+        where: { eventId: event.id },
+        _sum: {
+          quantitySold: true,
+          quantityHeld: true,
+          quantityAllocated: true,
+        },
+      }),
+      // RG-PRV-02 : un code de prévente valable ouvre la vente avant l'ouverture publique, pour ce visiteur
+      !!options.presaleCode &&
+        !!opensAt &&
+        opensAt > now &&
+        event.status === "PUBLISHED" &&
+        presaleUsable(event, options.presaleCode, now),
+      db.includedOption.findMany({
+        where: { ticketTypeId: { in: ticketTypeIds } },
+        include: { option: { select: { name: true } } },
+      }),
+      // section 9.30 : places réservées aux inscrits, tant qu'ils peuvent les acheter en ligne (RG-POS-09)
+      options.atDoor && onlineClosed
+        ? new Set<string>()
+        : blockedForPublic(db, ticketTypeIds, now),
+      db.mollieAccount.findUnique({
+        where: { organizationId: event.organizationId },
+      }),
+    ],
+  );
   const eventStock = {
     capacity: event.capacity,
     soldTotal: totals._sum.quantitySold ?? 0,
     heldTotal: totals._sum.quantityHeld ?? 0,
     allocatedTotal: totals._sum.quantityAllocated ?? 0,
   };
-  const opensAt = salesOpeningAt(event); // RG-PRG-02 : jamais avant la publication programmée
-  // RG-PRV-02 : un code de prévente valable ouvre la vente avant l\'ouverture publique, pour ce visiteur
-  const presale =
-    !!options.presaleCode &&
-    !!opensAt &&
-    opensAt > now &&
-    event.status === "PUBLISHED" &&
-    (await presaleUsable(event, options.presaleCode, now));
-  const onlineClosed = now >= onlineSalesEnd(event);
   const salesOpen =
     event.status === "PUBLISHED" &&
     (presale || !opensAt || opensAt <= now) &&
     (!onlineClosed || !!options.atDoor);
-  const includedRows = await db.includedOption.findMany({
-    where: { ticketTypeId: { in: event.ticketTypes.map((t) => t.id) } },
-    include: { option: { select: { name: true } } },
-  });
-  // section 9.30 : places réservées aux inscrits, tant qu'ils peuvent les acheter en ligne (RG-POS-09)
-  const waitlisted =
-    options.atDoor && onlineClosed
-      ? new Set<string>()
-      : await blockedForPublic(
-          db,
-          event.ticketTypes.map((t) => t.id),
-          now,
-        );
-  const mollie = await db.mollieAccount.findUnique({
-    where: { organizationId: event.organizationId },
-  });
   const paymentsReady = !!mollie && mollieReady(mollie);
   const ticketTypes: PublicTicketType[] = event.ticketTypes.map((t) => {
     const tiers = t.priceTiers.map(toTier);
@@ -405,8 +409,10 @@ export async function publicEventCards(events: { id: string }[], limit = 12) {
       currency: string;
     }
   >();
-  for (const e of events.slice(0, limit)) {
-    const data = await loadPublicEvent({ id: e.id });
+  const shown = await Promise.all(
+    events.slice(0, limit).map((e) => loadPublicEvent({ id: e.id })),
+  );
+  for (const data of shown) {
     if (!data) continue;
     const available = data.ticketTypes.filter((t) => t.remaining > 0);
     const open = available.filter((t) => !t.awaitingPayments);
@@ -420,7 +426,7 @@ export async function publicEventCards(events: { id: string }[], limit = 12) {
       0,
     );
     const left = data.stockLeft == null ? sum : Math.min(sum, data.stockLeft);
-    cards.set(e.id, {
+    cards.set(data.event.id, {
       fromPriceMinor: prices.length ? Math.min(...prices) : null,
       remaining: left >= UNLIMITED ? null : left,
       soldOut: data.soldOut,

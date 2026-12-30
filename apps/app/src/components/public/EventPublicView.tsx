@@ -25,8 +25,8 @@ import {
 import type { PublicSeatMap } from "@/server/seating";
 import { publicListings } from "@/server/resale";
 import { eventPublicUrl } from "@/server/urls";
-import { saleOptions } from "@/server/options";
-import { serviceFeeFor } from "@/server/plans";
+import { publicOptions } from "@/server/options";
+import { serviceFeeOfPlan } from "@/server/plans";
 import { waitlistOfferView } from "@/server/waitlist";
 import { Picto } from "../ui/Picto";
 import { cn } from "../ui/cn";
@@ -126,10 +126,36 @@ export async function EventPublicView({
   const theme =
     given ??
     publicTheme(withEventTheme(org, event).brand, event, ".pub-preview");
-  const t = await getTranslations("public");
-  const editLabel = edit ? (await getTranslations("common"))("edit") : "";
-  const locale = (await getLocale()) as Locale;
+  const layout = theme.layout;
+  const logoUrl = org.brand?.logoUrl ?? null;
   const now = new Date();
+  // lus ensemble, jamais l'un après l'autre : l'attente de la page est celle de la lecture la plus longue
+  const [
+    t,
+    common,
+    locale,
+    resale,
+    logoPx,
+    refunded,
+    options,
+    serviceFee,
+    waitlistOffer,
+  ] = await Promise.all([
+    getTranslations("public"),
+    getTranslations("common"),
+    getLocale() as Promise<Locale>,
+    !preview && event.resaleEnabled && event.showResaleSection
+      ? publicListings(event.id)
+      : [],
+    logoUrl && layout !== "banner" && layout !== "poster"
+      ? logoPixels(logoUrl)
+      : null,
+    event.status === "CANCELLED" && hasPaidOrders(event.id),
+    publicOptions(event.id, org.features, now),
+    serviceFeeOfPlan(org.plan, event.currency),
+    waitlistToken ? waitlistOfferView(waitlistToken, event.id) : null,
+  ]);
+  const editLabel = edit ? common("edit") : "";
   const orgName = org.brand?.displayName ?? org.name;
   // la date et l'heure du début ; la fin, si l'organisateur l'a donnée : l'heure seule dans les 24 heures (une soirée
   // qui finit à 1 h), sinon le jour et l'heure ; dans l'aperçu d'un brouillon, une heure pas encore choisie ne s'écrit pas
@@ -166,10 +192,6 @@ export async function EventPublicView({
           : data.salesOpensAt && data.salesOpensAt > now
             ? "NOT_STARTED"
             : "CLOSED";
-  const resale =
-    !preview && event.resaleEnabled && event.showResaleSection
-      ? await publicListings(event.id)
-      : [];
   const resaleCard = resale.length ? (
     <section aria-labelledby="resale-title" className="grid gap-3">
       <h2 id="resale-title" className="pub-h">
@@ -213,7 +235,6 @@ export async function EventPublicView({
         }
       : null,
   }));
-  const layout = theme.layout;
   const title = displayTitle(event.title);
   const photo = event.coverImageUrl;
   const poster = event.posterImageUrl;
@@ -238,17 +259,14 @@ export async function EventPublicView({
   // le logo se pose comme sur le billet : sur une pastille blanche, sauf un logo blanc, à même la couleur ; un logo
   // opaque est sa propre pastille ; rien de lisible : le nom seul ; un logo que le serveur ne lit pas (SVG) : la
   // pastille
-  const logoUrl = org.brand?.logoUrl ?? null;
   const onHead =
     logoUrl && layout !== "banner" && layout !== "poster"
-      ? await logoPixels(logoUrl).then((px) =>
-          px
-            ? logoPlacement(
-                px,
-                headTint(withEventTheme(org, event).brand ?? {}).from,
-              )
-            : { chip: true, opaque: false },
-        )
+      ? logoPx
+        ? logoPlacement(
+            logoPx,
+            headTint(withEventTheme(org, event).brand ?? {}).from,
+          )
+        : { chip: true, opaque: false }
       : null;
   const logo = (head: boolean) =>
     !logoUrl || (head && !onHead) ? null : (
@@ -430,8 +448,6 @@ export async function EventPublicView({
   ) : null;
 
   // RG-REF-12 : annulé sans une commande payée, l'événement ne parle pas de remboursement
-  const refunded =
-    event.status === "CANCELLED" && (await hasPaidOrders(event.id));
   const notices = (
     <>
       {event.status === "CANCELLED" ? (
@@ -655,16 +671,9 @@ export async function EventPublicView({
               timeZone={event.timezone}
               maxPerOrder={event.maxTicketsPerOrder}
               state={state}
-              options={await saleOptions(event.id)}
-              serviceFee={await serviceFeeFor(
-                event.organizationId,
-                event.currency,
-              )}
-              waitlistOffer={
-                waitlistToken
-                  ? await waitlistOfferView(waitlistToken, event.id)
-                  : null
-              }
+              options={options}
+              serviceFee={serviceFee}
+              waitlistOffer={waitlistOffer}
               checkout={
                 preview
                   ? undefined

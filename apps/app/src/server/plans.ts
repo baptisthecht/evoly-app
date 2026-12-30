@@ -83,8 +83,15 @@ export async function serviceFeeFor(
     select: { subscription: { select: PLAN_SUBSCRIPTION_SELECT } },
   });
   if (!org) return null;
-  const terms = (await getPlans())[effectivePlan(org.subscription, now)]
-    .serviceTerms[currency];
+  return serviceFeeOfPlan(effectivePlan(org.subscription, now), currency);
+}
+
+/** Les mêmes frais, quand l'offre de l'organisation est déjà connue (page publique) : aucune lecture de plus. */
+export async function serviceFeeOfPlan(
+  plan: PlanId,
+  currency: string,
+): Promise<PublicServiceFee | null> {
+  const terms = (await getPlans())[plan].serviceTerms[currency];
   return terms
     ? {
         fixedMinor: terms.fixedMinor,
