@@ -170,14 +170,14 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 - **Connexion** : le panneau est l'éventail de billets, choisi parmi quatre pistes le 23 décembre 2026 (maquette
   `UIUX/connexion`) ; il est à part du formulaire, dans `apps/app/src/components/connexion`. Le même éventail fait
   l'image de partage du site et de la connexion (`apps/web/tools/og.mjs`) ; depuis le 28 décembre 2026, un billet par sorte
-  d'organisateur (`loginTickets`), que l'accueil n'a pas encore.
+  d'organisateur (`loginTickets`), que l'accueil montre aussi depuis le 30.
 - **Bracelets tissés** : le porteur « adore » ceux de `UIUX/connexion/bracelet.html`, à garder tels quels pour les vendre
   plus tard depuis l'espace de l'organisateur (`docs/A_FAIRE.md`, « Plus tard »).
 - **Site vitrine** : l'ancien site est remplacé par le nouveau ; plan du site, mots clés des 7 langues et
   liste de contrôle dans `docs/SEO.md` ; maquettes de référence dans `UIUX/` (`page-accueil.html`,
   `fonctionnalites.html`, `page-*.html`, `gabarits.html`, `creation-rapide*.html`). Analyse du référencement faite le 29 décembre
-  2026 : « Concerts et spectacles » et deux guides « Organiser », en français, acceptés par le porteur le 30 ; l'exemple du site
-  devient un concert en France (son choix du même jour).
+  2026 : « Concerts et spectacles » et deux guides « Organiser », en français, acceptés par le porteur le 30 ; le
+  même jour, l'exemple du site devient un concert, choisi puis accepté par lui sur des images (`apps/web/i18n/exemples.md`).
 - **Suivi des visiteurs** : PostHog (région UE) dans l'application depuis le 22 décembre 2026, sans cookie sans accord,
   complet après accord (`docs/TRACKING.md`, RG-RGPD-04 et 05), et sur le nouveau site. Google Analytics
   et Google Ads restent tels quels, avec des adresses de page nettoyées ; l'origine d'un compte le suit jusqu'à

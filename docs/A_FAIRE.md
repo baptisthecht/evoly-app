@@ -243,7 +243,8 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 - **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
   la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
   1. **Le monde d'exemple** du site : le concert que le porteur a choisi sur trois maquettes est posé sur les pages, dans les 7
-     langues, depuis le 30 décembre 2026 (`docs/DECISIONS.md`, `apps/web/i18n/exemples.md`) ; à lui montrer avant la mise en ligne.
+     langues, depuis le 30 décembre 2026 (`docs/DECISIONS.md`, `apps/web/i18n/exemples.md`) ; accepté par lui le même jour, sur les
+     images avant et après.
      Restent les pages en français seulement sur les cercles, les galas, les bals de rhéto et les soupers, belges par leur sujet : à
      garder ou à refaire.
   2. **Une page par type d'organisateur** : trois pages en français sont écrites depuis le 29 décembre 2026, « Concerts et spectacles »
