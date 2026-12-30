@@ -258,12 +258,17 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
      du pays du compte (`packages/core/src/bankFees.ts`).
   5. **La création rapide écrit les prix en euros**, même pour un organisateur suisse ou britannique, dont l'événement naît en francs
      suisses ou en livres : montrer sa devise, avant de démarcher ces deux pays.
-- **Relancer les événements jamais publiés** (demandé le 26 décembre 2026, validé et codé le 30) : deux e-mails au plus à qui a créé
-  un événement et l'a laissé en brouillon (RG-EVT-19, `docs/DECISIONS.md`). Reste :
-  - la mise en ligne, avec l'accord du porteur ; les brouillons d'avant ne recevront rien ;
+- **Relancer les événements jamais publiés** (demandé le 26 décembre 2026, en ligne depuis le 30) : deux e-mails au plus à qui a créé
+  un événement et l'a laissé en brouillon (RG-EVT-19, `docs/DECISIONS.md`) ; les brouillons d'avant ne reçoivent rien. Reste :
   - voir ces e-mails dans de vraies messageries ;
   - après quelques semaines, compter combien reviennent et combien publient : les e-mails `event.draft_reminder` et
     `event.draft_last_reminder` du journal, comparés à la date de publication de l'événement. Aucun suivi des ouvertures ni des clics.
+- **Le choix de la place dans une salle** (demandé le 30 décembre 2026) : il existe déjà, sur le plan ou attribué au paiement (section 9.9
+  du CDC). À améliorer : l'essayer au téléphone comme un acheteur, donner une place aux billets offerts et la retirer de la vente,
+  reprendre le plan quand on duplique un événement (les deux défauts relevés plus bas).
+- **La revente sécurisée, plus en avant ?** (à réfléchir, demandé le 30 décembre 2026) : elle a une section sur l'accueil et une question
+  dans l'aide, pas de page à elle. À savoir d'abord : qui la cherche, des organisateurs ou surtout des acheteurs (`docs/SEO.md`), et ce
+  que proposent les autres billetteries ; ensuite seulement, une page à essayer.
 - **« Remettre en brouillon »** (proposé le 26 décembre 2026, à décider) : tant que rien n'est vendu ni réservé, pour qui a
   publié trop tôt. Aujourd'hui, un événement publié se met en pause ou s'annule, mais ne redevient pas un brouillon.
 
@@ -503,7 +508,7 @@ Décidé le 27 octobre 2026 (les lots 1 à 3 sont en ligne : limites par acheteu
   nouvelles à tous les clients d'Evoly, les organisations, après un changement du produit ou simplement pour
   communiquer. Depuis le back-office : choix des destinataires (membres des organisations, par rôle), modèle tiré du
   nouveau gabarit des e-mails, aperçu et envoi d'essai, envoi par lots, désinscription en un clic, ouvertures et clics.
-- **Notifications par Wallet** (demandées par le porteur le 25 décembre 2026) : prévenir les participants sur l'écran de leur
+- **Notifications par Wallet** (demandées par le porteur le 25 décembre 2026, de nouveau le 30) : prévenir les participants sur l'écran de leur
   téléphone, sans application, par le billet qu'ils ont mis dans Apple Wallet ou Google Wallet. Aujourd'hui, le pass se met à
   jour seul quand l'heure ou la salle change (RG-POST-04), mais sans rien annoncer.
   - Deux usages : l'annonce automatique d'un changement (date, heure, lieu, ouverture des portes, annulation), et un message

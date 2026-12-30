@@ -23,6 +23,23 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
 | `UIUX/README.md`            | Maquettes de référence (nouvelle charte), skills de `.claude/skills`, archives      |
 | `social-networks/README.md` | Images d'Instagram et de LinkedIn : pistes, règles, formats, outil, légendes        |
 
+## La mémoire du projet : le coffre Obsidian
+
+Depuis le 30 décembre 2026, tout ce que l'on sait d'Evoly est rangé dans un coffre Obsidian, sur le Mac du porteur : `~/Documents/Obsidian Vault`.
+C'est la mémoire commune de toutes les sessions : elle survit aux résumés de conversation, et chacune y lit ce que les autres ont appris (la
+publicité y trouve les mots clés du référencement). Règle du porteur, pour chaque session et chaque agent :
+
+- **Avant de travailler**, y lire `Mode d'emploi du coffre.md`, `État du moment.md`, `1 Porteur/Règles permanentes.md`, puis la note du sujet et
+  celles qu'elle cite. Pour chercher : `python3 -I "$HOME/Documents/Obsidian Vault/Outils/coffre.py" chercher <mots>`. Ne jamais redemander au porteur
+  ce qui y est écrit.
+- **Pendant le travail**, y écrire dès que c'est établi : une décision du porteur (la date et ses mots), un fait avec sa source, un piège, une
+  question qui attend. Une ligne au journal du jour (`coffre.py journal`).
+- **En finissant**, corriger `État du moment.md` et la note du sujet, puis garder une version (`coffre.py enregistrer`).
+- **Une session ou un agent que l'on ouvre** reçoit cette règle et le nom des notes à lire dans son premier message.
+- Le coffre est privé et ce dépôt est public : rien n'est recopié du coffre ici. Dans le coffre, jamais de secret, ni de nom, d'adresse ou de téléphone
+  d'une personne.
+- Sur un poste sans ce coffre, ce fichier et `docs/` suffisent pour travailler : le dire au porteur.
+
 ## Travailler avec le porteur
 
 - **Répondre en français.** Les démarches à faire de son côté (Mollie, serveur, réglages) se guident une étape à la
@@ -160,8 +177,8 @@ vitrine, `packages/core` les règles pures, `packages/db` Prisma, `packages/i18n
   au téléphone, un refus dit tout ce qui manque avec un lien vers chaque champ, puis « Prochaines étapes » mène à la
   personnalisation et au partage (RG-EVT-13 à 15, RG-ONB-08, `docs/DECISIONS.md`). En ligne depuis le 29 : quatre corrections de la
   création au téléphone (la liste des lieux, « Modifier » dans l'aperçu, l'adresse après « En ligne », la date de fin sur iPhone ;
-  RG-EVT-18), pas encore vues sur un vrai téléphone. Codés le 30 avec l'accord du porteur, à mettre en ligne : deux rappels par
-  e-mail au plus à qui n'a encore rien publié (RG-EVT-19, `docs/DECISIONS.md`).
+  RG-EVT-18), pas encore vues sur un vrai téléphone. En ligne depuis le 30 : deux rappels par e-mail au plus à qui n'a encore
+  rien publié (RG-EVT-19, `docs/DECISIONS.md`).
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).
