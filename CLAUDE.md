@@ -179,6 +179,9 @@ publicité y trouve les mots clés du référencement). Règle du porteur, pour 
   création au téléphone (la liste des lieux, « Modifier » dans l'aperçu, l'adresse après « En ligne », la date de fin sur iPhone ;
   RG-EVT-18), pas encore vues sur un vrai téléphone. En ligne depuis le 30 : deux rappels par e-mail au plus à qui n'a encore
   rien publié (RG-EVT-19, `docs/DECISIONS.md`).
+- **Date, heure ou lieu changés** (codé le 30 décembre 2026, pas encore en ligne) : les acheteurs reçoivent un seul e-mail, dix minutes
+  après la dernière modification ; l'organisateur voit avant qui sera prévenu et quoi remettre pour ne rien envoyer (RG-EVT-05,
+  `docs/DECISIONS.md`).
 - **Chaque acheteur peut vendre ses propres billets** (en ligne depuis le 28 décembre 2026) : « Vous organisez aussi ? »
   après l'achat, et l'origine « billets » comptée dans Administration › Acquisition (RG-BRD-08). Avec la même sortie : la
   France par défaut dans l'application (RG-ONB-09, RG-EVT-16, `docs/DECISIONS.md`).

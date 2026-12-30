@@ -89,5 +89,28 @@
     "was": "instead of {from}",
     "name": "Row {row}, seat {seat}",
     "cta": "View my tickets"
+  },
+  "change": {
+    "subject": "{what, select, date {The date has changed} time {The time has changed} dateEnd {The end date has changed} timeEnd {The end time has changed} place {The venue has changed} datePlace {The date and venue have changed} other {The time and venue have changed}}: {event}",
+    "preheader": "{what, select, dateEnd {New end time: {now}} timeEnd {New end time: {now}} other {{now}}}. {count, plural, one {Your ticket is still valid.} other {Your tickets are still valid.}}",
+    "title": "{what, select, date {The date has changed} time {The time has changed} dateEnd {The end date has changed} timeEnd {The end time has changed} place {The venue has changed} datePlace {The date and venue have changed} other {The time and venue have changed}}",
+    "body": "The organiser has changed the event. {count, plural, one {Your ticket is still valid, even if you’ve already printed it} other {Your tickets are still valid, even if you’ve already printed them}}: you don’t need to do anything.",
+    "label": {
+      "date": "New date",
+      "time": "New time",
+      "end": "New end time",
+      "place": "New venue"
+    },
+    "was": {
+      "date": "instead of {from}",
+      "time": "instead of {from}",
+      "place": "instead of {from}",
+      "online": "instead of an online event"
+    },
+    "online": "Online",
+    "hybrid": "{place}, and online",
+    "refund": "Can’t make it any more? Request your refund from your tickets page by {day} at {time}.",
+    "cancel": "Can’t make it any more? {count, plural, one {Cancel your place} other {Cancel your places}} from your tickets page by {day} at {time}.",
+    "cta": "View my tickets"
   }
 }

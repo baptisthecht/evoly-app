@@ -1,6 +1,8 @@
 import { can, utcToZonedLocal } from "@evoly/core";
 import { requireOrgContext } from "@/server/context";
+import { eventChangeState } from "@/server/eventChanges";
 import { getEventWithTickets } from "@/server/events";
+import { ChangeNote } from "./ChangeNote";
 import { SettingsForm } from "./SettingsForm";
 import { partnerVenueFor } from "@/server/events";
 
@@ -21,12 +23,30 @@ export async function EventSettingsSection({
     !can(ctx.membership, "EVENTS_EDIT") ||
     ctx.readOnly ||
     ["CANCELLED", "ENDED", "ARCHIVED"].includes(e.status);
+  // RG-EVT-05 : une date ou un lieu changés, ses acheteurs l'apprennent. Un seul e-mail pour les deux : tant qu'il n'est pas
+  // parti, il se dit dans les deux onglets ; ensuite, là où quelque chose a changé
+  const state = section === "sales" ? null : await eventChangeState(eventId);
+  const moved =
+    section === "venue"
+      ? state?.change?.place
+      : state?.change?.start || state?.change?.end;
+  const note =
+    section !== "sales" && state && (state.kind !== "sent" || moved) ? (
+      <ChangeNote
+        state={state}
+        timezone={e.timezone}
+        organizerZone={ctx.organization.timezone}
+        section={section}
+      />
+    ) : null;
   return (
     <SettingsForm
       orgSlug={orgSlug}
       venue={await partnerVenueFor(ctx.organization.id)}
       eventId={eventId}
       section={section}
+      whenNote={section === "general" ? note : null}
+      whereNote={section === "venue" ? note : null}
       typeLimits={e.ticketTypes.map((tt) => ({
         name: tt.name,
         maxPerBuyer: tt.maxPerBuyer ?? null,

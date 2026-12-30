@@ -3,6 +3,31 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 30 décembre 2026 : une date, une heure ou un lieu changés, les acheteurs l'apprennent
+
+L'aide du site promettait cet e-mail, il ne partait pas (RG-EVT-05). Le porteur a dit oui à un envoi automatique, dix minutes après.
+
+- **Dix minutes après la dernière modification.** Les réglages s'enregistrent seuls une seconde après la dernière touche : sans cette
+  attente, une date puis une heure feraient deux e-mails, et une faute de frappe partirait chez tout le monde. L'ancienne valeur remise
+  d'ici là, rien ne part.
+- **Chacun apprend ce qui change pour lui.** L'annonce garde ce que la page de vente a affiché, et depuis quand. Qui a commandé pendant
+  qu'une mauvaise date s'affichait est prévenu même si l'ancienne est revenue, et peut être remboursé comme les autres ; qui a réservé
+  avant et paie après aussi.
+- **Un seul e-mail pour tout ce qui a changé**, avec la nouvelle valeur et l'ancienne, « au lieu du ». Il commence par ce qui rassure :
+  les billets restent valables, même déjà imprimés. Le remboursement vient après, avec son dernier jour. Quand seule la fin change,
+  l'objet et le titre parlent de la fin : sinon l'acheteur lirait que l'heure du début a bougé.
+- **Ne compte que ce qui ferait rater l'événement.** Une faute corrigée dans l'adresse, une fin ajoutée ou un lien en plus de la salle ne
+  préviennent personne. La même adresse sous un autre nom reste le même endroit ; sans adresse, un autre nom est un autre endroit.
+- **L'organisateur le voit avant que cela parte** : combien d'acheteurs, à quelle heure, et tout ce qu'il faut remettre pour ne rien
+  envoyer, puisque l'enregistrement a déjà remplacé l'ancienne valeur. La phrase est dans les deux onglets, Général et Lieu, car c'est un
+  seul e-mail ; la page la montre quand elle arrive, au-dessus de la barre du téléphone. Ni fenêtre ni case à cocher : la phrase de la
+  charte (`Banner`), qui devient verte une fois l'e-mail parti et s'efface quand les billets ne se rendent plus.
+- **Une date déjà passée au moment de l'écrire ne part jamais** (une année mal tapée) : la phrase le dit, et attend la correction.
+- **Limites** : un nouveau lien pour un événement en ligne n'est pas annoncé (il est sur la page des billets, à jour) ; un événement déjà
+  terminé puis reporté non plus, l'organisateur écrit alors lui-même. Les 14 jours pour rendre ses billets ne tiennent pas compte du jour
+  de l'événement : changé la veille, il se rembourse encore après.
+- **Écarts avec les maquettes** : l'e-mail est ajouté à `UIUX/emails.html`, dans le modèle C ; la phrase des réglages n'a pas de maquette.
+
 ## 30 décembre 2026 : rappeler un événement jamais publié
 
 Rien ne rappelait à la personne un événement laissé en brouillon. Le porteur a demandé une relance par e-mail (26 décembre), puis validé

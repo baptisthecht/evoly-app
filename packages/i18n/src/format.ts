@@ -92,6 +92,10 @@ export function formatTime(
   }).format(date);
 }
 
+/** Un morceau de date, le premier du mois en ordinal en français. */
+const ordinal = (locale: Locale) => (p: Intl.DateTimeFormatPart) =>
+  p.type === "day" && locale === "fr" && p.value === "1" ? "1er" : p.value;
+
 /** Date courte (« 21 nov. », « 1er déc. »), dans le fuseau de l'événement ; en français, le premier du mois en ordinal. */
 export function formatShortDate(
   date: Date,
@@ -104,9 +108,28 @@ export function formatShortDate(
     month: "short",
   })
     .formatToParts(date)
-    .map((p) =>
-      p.type === "day" && locale === "fr" && p.value === "1" ? "1er" : p.value,
-    )
+    .map(ordinal(locale))
+    .join("");
+}
+
+/**
+ * Jour et date dans une phrase : « samedi 21 novembre 2026 », « vendredi 1er janvier 2027 », avec la majuscule des langues
+ * qui en mettent une.
+ */
+export function formatLongDay(
+  date: Date,
+  timeZone: string,
+  locale: Locale,
+): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  })
+    .formatToParts(date)
+    .map(ordinal(locale))
     .join("");
 }
 
@@ -121,13 +144,7 @@ export function formatEventWhen(
   locale: Locale,
   timePending = false,
 ): string {
-  const day = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    timeZone,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  const day = formatLongDay(date, timeZone, locale);
   const text = timePending
     ? day
     : `${day}, ${formatTime(date, timeZone, locale)}`;
@@ -150,9 +167,7 @@ export function shortEventWhen(
     month: "short",
   })
     .formatToParts(date)
-    .map((p) =>
-      p.type === "day" && locale === "fr" && p.value === "1" ? "1er" : p.value,
-    )
+    .map(ordinal(locale))
     .join("");
   const text = `${day}, ${formatTime(date, timeZone, locale)}`;
   return text.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + text.slice(1);

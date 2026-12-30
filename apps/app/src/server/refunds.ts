@@ -24,6 +24,7 @@ import type { OrgContext } from "./context";
 import { sendEmail } from "./email/send";
 import { MAIL_EVENT, mailEvent, refundEmail } from "./email/afterSaleMails";
 import { emailBrandFor } from "./email/brand";
+import { orderChangedAt } from "./eventChanges";
 import { findEvent } from "./events";
 import { cancelListingsForEvent, cancelListingsForTicket } from "./resale";
 import { ticketsUrl } from "./orders";
@@ -379,7 +380,10 @@ export async function requestRefund(
     deadlineAt: order.event.refundDeadlineAt,
     eventStatus: order.event.status,
     eventStartsAt: order.event.startsAt,
-    lastMajorChangeAt: order.event.lastMajorChangeAt,
+    lastMajorChangeAt: await orderChangedAt(
+      order.id,
+      order.event.lastMajorChangeAt,
+    ),
     now,
   });
   if (!check.canRequest) throw new CoreError("REFUND_NOT_ALLOWED");

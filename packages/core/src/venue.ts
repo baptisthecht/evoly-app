@@ -57,3 +57,28 @@ export function venueFull(v: VenueFields): string | null {
   const { name, address } = venueLines(v);
   return [name, address].filter(Boolean).join(", ") || null;
 }
+
+/** Les mots d'un texte, dans n'importe quel ordre : « 25, rue de Fer » et « Rue de Fer 25 ». */
+const words = (s: string | null | undefined) =>
+  key(clean(s)).split(" ").sort().join(" ");
+
+/**
+ * Le même endroit, écrit autrement (RG-EVT-05) : la même rue dans la même ville, quel que soit le nom du lieu ; sinon, une
+ * description qui dit tout ce que l'autre disait, un détail en plus ou en moins.
+ */
+export function samePlace(a: VenueFields, b: VenueFields): boolean {
+  const street = words(a.addressLine1);
+  if (
+    street &&
+    street === words(b.addressLine1) &&
+    words(a.city) === words(b.city)
+  )
+    return true;
+  const facts = (v: VenueFields) =>
+    [v.locationName, v.addressLine1, v.postalCode, v.city]
+      .flatMap((s) => clean(s).split(","))
+      .map(words)
+      .filter(Boolean);
+  const [x, y] = [facts(a), facts(b)];
+  return x.every((f) => y.includes(f)) || y.every((f) => x.includes(f));
+}

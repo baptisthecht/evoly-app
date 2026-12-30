@@ -28,6 +28,7 @@ import {
   productAnalyticsEnabled,
 } from "./productAnalytics";
 import type { OrgContext } from "./context";
+import { recordEventChange } from "./eventChanges";
 import { savePublication, type PublicationInput } from "./publication";
 
 export type LocationType = "PHYSICAL" | "ONLINE" | "HYBRID";
@@ -480,62 +481,71 @@ export async function updateEventSettings(
   }
   const published =
     event.status === "PUBLISHED" || event.status === "SALES_PAUSED";
-  const majorChange =
-    published &&
-    (event.startsAt.getTime() !== startsAt.getTime() ||
-      (event.endsAt?.getTime() ?? null) !== (endsAt?.getTime() ?? null) ||
-      event.locationType !== location.locationType ||
-      event.locationName !== location.locationName ||
-      event.addressLine1 !== location.addressLine1 ||
-      event.city !== location.city);
   // RG-EVT-10 : un autre membre a enregistré depuis l'affichage du formulaire → on enregistre quand même, et on prévient
   const concurrent =
     !!input.version &&
     event.updatedAt.getTime() > Date.parse(input.version) + 500;
-  const updated = await db.event.update({
-    where: { id: event.id },
-    data: {
-      title: input.title.trim(),
-      summary: input.summary?.trim() || null,
-      ...(input.producerLicence !== undefined
-        ? { producerLicence: parseLicences(input.producerLicence) }
-        : {}),
-      timezone: input.timezone,
-      startsAt,
-      endsAt,
-      ...location,
-      ...(partner ? { venuePartnerId: venue ? venue.id : null } : {}),
-      capacity: input.capacity ?? null,
-      maxTicketsPerOrder: input.maxTicketsPerOrder,
-      maxTicketsPerBuyer: input.maxTicketsPerBuyer ?? null,
-      presaleMaxTicketsPerBuyer: input.presaleMaxTicketsPerBuyer ?? null,
-      visibility: input.visibility,
-      ...(await accessCodeData(event.id, event.accessCodeHash, input)),
-      refundPolicy: input.refundPolicy,
-      refundDeadlineAt,
-      ...(input.refundFeeMode ? { refundFeeMode: input.refundFeeMode } : {}),
-      salesStartAt,
-      salesEndAt,
-      resaleEnabled: input.resaleEnabled,
-      resaleCutoffMinutes: input.resaleCutoffMinutes,
-      ...(input.resaleWaitlistFirst !== undefined
-        ? { resaleWaitlistFirst: input.resaleWaitlistFirst }
-        : {}),
-      ...(input.resaleWaitlistMinutes !== undefined
-        ? { resaleWaitlistMinutes: input.resaleWaitlistMinutes }
-        : {}),
-      showResaleSection: input.showResaleSection,
-      ...(timeGiven ? { startTimePending: false } : {}),
-      ...(placeGiven ? { placePending: false } : {}),
-      ...(majorChange ? { lastMajorChangeAt: new Date() } : {}),
-    },
+  const access = await accessCodeData(event.id, event.accessCodeHash, input);
+  const save = async (tx: Prisma.TransactionClient) => {
+    // RG-EVT-05 : ses acheteurs l'apprendront par e-mail, dix minutes après la dernière modification
+    const change = published
+      ? await recordEventChange(tx, event.id, {
+          startsAt,
+          endsAt,
+          timezone: input.timezone,
+          ...location,
+        })
+      : null;
+    const updated = await tx.event.update({
+      where: { id: event.id },
+      data: {
+        title: input.title.trim(),
+        summary: input.summary?.trim() || null,
+        ...(input.producerLicence !== undefined
+          ? { producerLicence: parseLicences(input.producerLicence) }
+          : {}),
+        timezone: input.timezone,
+        startsAt,
+        endsAt,
+        ...location,
+        ...(partner ? { venuePartnerId: venue ? venue.id : null } : {}),
+        capacity: input.capacity ?? null,
+        maxTicketsPerOrder: input.maxTicketsPerOrder,
+        maxTicketsPerBuyer: input.maxTicketsPerBuyer ?? null,
+        presaleMaxTicketsPerBuyer: input.presaleMaxTicketsPerBuyer ?? null,
+        visibility: input.visibility,
+        ...access,
+        refundPolicy: input.refundPolicy,
+        refundDeadlineAt,
+        ...(input.refundFeeMode ? { refundFeeMode: input.refundFeeMode } : {}),
+        salesStartAt,
+        salesEndAt,
+        resaleEnabled: input.resaleEnabled,
+        resaleCutoffMinutes: input.resaleCutoffMinutes,
+        ...(input.resaleWaitlistFirst !== undefined
+          ? { resaleWaitlistFirst: input.resaleWaitlistFirst }
+          : {}),
+        ...(input.resaleWaitlistMinutes !== undefined
+          ? { resaleWaitlistMinutes: input.resaleWaitlistMinutes }
+          : {}),
+        showResaleSection: input.showResaleSection,
+        ...(timeGiven ? { startTimePending: false } : {}),
+        ...(placeGiven ? { placePending: false } : {}),
+        lastMajorChangeAt: change?.lastMajorChangeAt,
+      },
+    });
+    return { updated, major: change?.major ?? false };
+  };
+  // le temps d'une file de réservations, à l'ouverture des ventes
+  const { updated, major } = await db.$transaction(save, {
+    timeout: 15_000,
+    maxWait: 10_000,
   });
   if (event.resaleEnabled && !input.resaleEnabled) {
     const { cancelListingsForEvent } = await import("./resale");
     await cancelListingsForEvent(event.id); // RG-RSL-09 : annonces ouvertes retirées, vendeurs prévenus
   }
-  if (majorChange) {
-    // Les e-mails aux acheteurs (anciennes et nouvelles valeurs) partiront avec la file d'envoi (étape 6).
+  if (major) {
     await audit({
       action: "event.major_change",
       organizationId: ctx.organization.id,

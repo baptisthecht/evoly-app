@@ -65,6 +65,8 @@ export function SettingsForm({
   venue,
   typeLimits = [],
   section,
+  whenNote,
+  whereNote,
 }: {
   orgSlug: string;
   eventId: string;
@@ -78,6 +80,9 @@ export function SettingsForm({
    * pour les règles qui les croisent.
    */
   section?: "general" | "venue" | "sales";
+  /** RG-EVT-05 : ce que les acheteurs apprendront d'une date ou d'un lieu changés (`ChangeNote`). */
+  whenNote?: ReactNode;
+  whereNote?: ReactNode;
 }) {
   const t = useTranslations("eventSettings");
   const locale = useLocale();
@@ -300,6 +305,8 @@ export function SettingsForm({
               essentials: !section || section === "general",
               location: !section || section === "venue",
             }}
+            whenNote={whenNote}
+            whereNote={whereNote}
           />
 
           {/* absents de la maquette Vente : la jauge commune et la visibilité de la page, avec l'essentiel (onglet Général) */}

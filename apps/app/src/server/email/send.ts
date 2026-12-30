@@ -5,6 +5,7 @@ import path from "node:path";
 import { Resend } from "resend";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { stillTrue } from "../eventChanges";
 import type { RenderedEmail } from "./templates";
 
 type Category = "TRANSACTIONAL" | "SERVICE" | "MARKETING";
@@ -26,6 +27,8 @@ interface SendInput extends RenderedEmail {
   /** Langue de l'e-mail (destinataire), enregistrée avec l'e-mail envoyé. */
   locale?: string | null;
   automationId?: string;
+  /** Annonce d'un changement de date ou de lieu (RG-EVT-05) : jamais deux fois à la même commande. */
+  eventChangeId?: string;
   campaignId?: string;
   contactId?: string;
   /** RG-MKT-02 et RFC 8058 : désinscription en un clic depuis la messagerie (List-Unsubscribe). */
@@ -178,6 +181,7 @@ export async function sendEmail(input: SendInput): Promise<void> {
       orderId: input.orderId ?? null,
       locale: input.locale ?? null,
       automationId: input.automationId ?? null,
+      eventChangeId: input.eventChangeId ?? null,
       campaignId: input.campaignId ?? null,
       contactId: input.contactId ?? null,
       category: input.category,
@@ -230,6 +234,21 @@ export async function retryFailedEmails(
   let sent = 0;
   let failed = 0;
   for (const m of due) {
+    // RG-EVT-05 : l'événement annulé, terminé ou changé encore depuis, ce qu'il annonçait n'est plus vrai
+    if (
+      m.template === "event.changed" &&
+      !(await stillTrue(m.eventChangeId, now))
+    ) {
+      await db.emailMessage.updateMany({
+        where: { id: m.id, attempts: m.attempts },
+        data: {
+          status: "SUPPRESSED",
+          retryPayload: Prisma.DbNull,
+          nextAttemptAt: null,
+        },
+      });
+      continue;
+    }
     const attempts = m.attempts + 1;
     const last = attempts >= MAX_ATTEMPTS;
     // l'essai est pris avant l'envoi : deux tâches qui se croisent ne renvoient pas deux fois le même e-mail

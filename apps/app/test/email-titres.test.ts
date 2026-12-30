@@ -31,6 +31,16 @@ const VALUES = [
     what: "l’heure et le lieu",
   },
 ];
+/** Chaque titre de « Date, horaire ou lieu changés » (RG-EVT-05). */
+const CHANGES = [
+  "date",
+  "time",
+  "dateEnd",
+  "timeEnd",
+  "place",
+  "datePlace",
+  "timePlace",
+];
 const BRANDS: MailBrand[] = [
   { kind: "evoly" },
   {
@@ -70,7 +80,9 @@ describe("titres de l'en-tête des e-mails", () => {
       expect(keys.length).toBeGreaterThan(40);
       const problems: string[] = [];
       for (const key of keys)
-        for (const values of VALUES)
+        for (const values of VALUES.flatMap((v) =>
+          key === "change.title" ? CHANGES.map((what) => ({ ...v, what })) : v,
+        ))
           for (const brand of BRANDS) {
             const raw = t(key, values);
             const text = locale === "fr" ? frenchSpacing(raw) : raw;

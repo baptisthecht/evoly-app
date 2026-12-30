@@ -89,5 +89,28 @@
     "was": "statt {from}",
     "name": "Reihe {row}, Platz {seat}",
     "cta": "Meine Tickets ansehen"
+  },
+  "change": {
+    "subject": "{what, select, date {Das Datum hat sich geändert} time {Die Uhrzeit hat sich geändert} dateEnd {Das Enddatum hat sich geändert} timeEnd {Die Endzeit hat sich geändert} place {Der Ort hat sich geändert} datePlace {Datum und Ort haben sich geändert} other {Uhrzeit und Ort haben sich geändert}}: {event}",
+    "preheader": "{what, select, dateEnd {Neues Ende: {now}} timeEnd {Neues Ende: {now}} other {{now}}}. {count, plural, one {Ihr Ticket bleibt gültig.} other {Ihre Tickets bleiben gültig.}}",
+    "title": "{what, select, date {Das Datum hat sich geändert} time {Die Uhrzeit hat sich geändert} dateEnd {Das Enddatum hat sich geändert} timeEnd {Die Endzeit hat sich geändert} place {Der Ort hat sich geändert} datePlace {Datum und Ort haben sich geändert} other {Uhrzeit und Ort haben sich geändert}}",
+    "body": "Der Veranstalter hat die Veranstaltung geändert. {count, plural, one {Ihr Ticket bleibt gültig, auch wenn Sie es schon ausgedruckt haben} other {Ihre Tickets bleiben gültig, auch wenn Sie sie schon ausgedruckt haben}}: Sie müssen nichts tun.",
+    "label": {
+      "date": "Neues Datum",
+      "time": "Neue Uhrzeit",
+      "end": "Neues Ende",
+      "place": "Neuer Ort"
+    },
+    "was": {
+      "date": "statt {from}",
+      "time": "statt {from}",
+      "place": "statt {from}",
+      "online": "statt einer Online-Veranstaltung"
+    },
+    "online": "Online",
+    "hybrid": "{place}, und online",
+    "refund": "Sie können nicht mehr kommen? Beantragen Sie die Erstattung auf der Seite mit Ihren Tickets, bis {day}, {time} Uhr.",
+    "cancel": "Sie können nicht mehr kommen? {count, plural, one {Stornieren Sie Ihren Platz} other {Stornieren Sie Ihre Plätze}} auf der Seite mit Ihren Tickets, bis {day}, {time} Uhr.",
+    "cta": "Meine Tickets ansehen"
   }
 }

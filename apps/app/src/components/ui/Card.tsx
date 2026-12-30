@@ -100,6 +100,7 @@ export function Banner({
   children,
   action,
   inline = false,
+  live = true,
 }: {
   /** « neutral » : l'avis sans état de la maquette, le « i » à l'encre. */
   tone?: "warning" | "info" | "danger" | "success" | "neutral";
@@ -111,6 +112,8 @@ export function Banner({
    * l'action en lien ; sans elle, le titre sur sa ligne, le texte en gris dessous et l'action en bouton à droite.
    */
   inline?: boolean;
+  /** `false` dans une région que les lecteurs d'écran suivent déjà : l'avis ne se lit pas deux fois. */
+  live?: boolean;
 }) {
   // nouvelle charte (« .notice ») : un avis gris, plat, coins de 9 px, la pastille pleine de son état (badges A)
   const icons = {
@@ -124,7 +127,7 @@ export function Banner({
   if (inline)
     return (
       <div
-        role="status"
+        role={live ? "status" : undefined}
         data-tone={tone}
         className="evoly-corner flex items-start gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45]"
       >
@@ -143,7 +146,7 @@ export function Banner({
     );
   return (
     <div
-      role="status"
+      role={live ? "status" : undefined}
       data-tone={tone}
       className="evoly-corner flex flex-col gap-3 rounded-[var(--r-md)] bg-surface-sunken px-4 py-3.5 text-[0.9375rem] leading-[1.45] sm:flex-row sm:items-center sm:justify-between"
     >

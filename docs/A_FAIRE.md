@@ -31,6 +31,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 - **E-mail de chaque nouveauté à l'équipe** (RG-ADM-05), en ligne depuis le 30 décembre 2026 : vérifier avec le porteur qu'il
   arrive au premier vrai compte créé, puis arrêter l'alerte PostHog « Du nouveau sur Evoly », qui redit la même chose une heure
   après (`docs/TRACKING.md`).
+- **E-mail d'une date, d'une heure ou d'un lieu changés** (RG-EVT-05), codé le 30 décembre 2026, pas encore en ligne : après la mise
+  en ligne, changer l'heure d'un événement d'essai qui a un billet gratuit, attendre dix minutes, puis lire l'e-mail dans une vraie
+  messagerie (iPhone et Gmail).
 - **Coupures du 29 décembre 2026, de 3 h 32 à 3 h 37** : neuf, de 3 à 32 secondes, l'app et le site ensemble, hors mise à jour,
   vues d'un seul poste pendant que Cloudflare répondait. Cause inconnue : lire le journal du serveur à cette heure-là. Rien ne
   surveille le site de l'extérieur, Healthchecks.io ne reçoit que les signaux des tâches du serveur : un service qui l'ouvre
@@ -304,10 +307,6 @@ Relevés la même nuit en dessinant une maquette, retrouvés dans le code, pas e
 
 Relevés le 29 décembre 2026 en vérifiant les guides « Organiser », retrouvés dans le code, pas encore corrigés :
 
-- **Un changement de date, d'heure ou de lieu n'envoie aucun e-mail aux acheteurs** (RG-EVT-05) : seule une ligne du journal est
-  écrite (`apps/app/src/server/events.ts`, `event.major_change`). L'aide du site promet pourtant cet e-mail dans les 7 langues, et
-  `docs/TRACABILITE.md` dit la règle faite. Le remboursement demandé pendant 14 jours, lui, marche. D'ici là, les nouvelles pages
-  disent à l'organisateur d'écrire lui-même à ses acheteurs.
 - **Un événement dupliqué ne reprend ni les questions, ni les options, ni le plan de salle** (RG-EVT-07 et l'aide disent les questions
   copiées), et ses paliers de prix gardent leurs anciennes dates.
 - **Un billet offert sur un tarif à places numérotées n'a pas de place** (`apps/app/src/server/complimentary.ts`), et rien ne retire

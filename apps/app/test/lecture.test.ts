@@ -70,6 +70,7 @@ FeatureFlag: key
 SeatingLayout: name city plan
 EventAlert: locale
 StartReminder: locale
+EventChangeNotice: before interim after
 PresaleCode: label
 Prospect: email organisation notes source
 ProspectActivity: label

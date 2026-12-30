@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { eventChange, type EventWhenWhere, zonedLocalToUtc } from "@evoly/core";
 import { EMAIL_MESSAGES, LOCALES, type Locale } from "@evoly/i18n";
 import {
+  type ChangeFacts,
+  changeFacts,
+  eventChangedEmail,
   latePaymentRefundEmail,
   participantLinkEmail,
   refundEmail,
@@ -22,8 +26,8 @@ import {
 } from "./helpers/maquette";
 
 /*
- * Les e-mails après l'achat (billets retrouvés, Mon espace, paiement tardif, remboursements, revente, place changée)
- * suivent la maquette validée (`UIUX/emails.html`), au caractère près, avec plusieurs réglages de marque.
+ * Les e-mails après l'achat (billets retrouvés, Mon espace, paiement tardif, remboursements, revente, place changée, date
+ * ou lieu changés) suivent la maquette validée (`UIUX/emails.html`), au caractère près, avec plusieurs réglages de marque.
  */
 
 const URL = "https://cercle.evoly.me/billets/jeton";
@@ -43,6 +47,36 @@ const base = (s: Setting) => ({
   brand: brandOf(s),
   image: s.image ? { dark: s.image } : null,
 });
+
+/** « Date, horaire ou lieu changés » : le nouveau rendez-vous de la maquette, dans l'en-tête et dans la fiche. */
+const NEW_WHEN = "Samedi 16 janvier 2027, 20 h";
+const NEW_WHERE = "Salle du Moulin, Namur";
+const LATER = "Samedi 9 janvier 2027, 20 h 30";
+const DATE_ROW: ChangeFacts["rows"][number] = {
+  label: "date",
+  now: NEW_WHEN,
+  was: ["date", "samedi 9 janvier 2027, 20 h"],
+};
+const PLACE_ROW: ChangeFacts["rows"][number] = {
+  label: "place",
+  now: NEW_WHERE,
+  was: ["place", WHERE],
+};
+const changed = (
+  s: Setting,
+  facts: ChangeFacts,
+  event: { when?: string; where?: string },
+  free = false,
+) =>
+  eventChangedEmail({
+    ...base(s),
+    ...event,
+    facts,
+    count: 2,
+    free,
+    until: { day: "mercredi 6 janvier 2027", time: "15 h 10" },
+    url: URL,
+  });
 
 /** Chaque variante de la maquette et l'e-mail de l'application qui la rend, pour un réglage de marque. */
 const VARIANTS: Array<[string, number, (s: Setting) => RenderedEmail]> = [
@@ -152,6 +186,72 @@ const VARIANTS: Array<[string, number, (s: Setting) => RenderedEmail]> = [
         to: "Rang B, place 8",
         url: URL,
       }),
+  ],
+  [
+    "changement",
+    0,
+    (s) =>
+      changed(
+        s,
+        { what: "date", now: NEW_WHEN, rows: [DATE_ROW] },
+        { when: NEW_WHEN },
+      ),
+  ],
+  [
+    "changement",
+    1,
+    (s) =>
+      changed(
+        s,
+        {
+          what: "time",
+          now: LATER,
+          rows: [
+            { label: "time", now: LATER, was: ["time", "20 h"] },
+            { label: "end", now: "3 h", was: ["time", "2 h"] },
+          ],
+        },
+        { when: LATER },
+        true,
+      ),
+  ],
+  [
+    "changement",
+    2,
+    (s) =>
+      changed(
+        s,
+        {
+          what: "timeEnd",
+          now: "3 h",
+          rows: [{ label: "end", now: "3 h", was: ["time", "2 h"] }],
+        },
+        {},
+      ),
+  ],
+  [
+    "changement",
+    3,
+    (s) =>
+      changed(
+        s,
+        { what: "place", now: NEW_WHERE, rows: [PLACE_ROW] },
+        { where: NEW_WHERE },
+      ),
+  ],
+  [
+    "changement",
+    4,
+    (s) =>
+      changed(
+        s,
+        {
+          what: "datePlace",
+          now: `${NEW_WHEN}, ${NEW_WHERE}`,
+          rows: [DATE_ROW, PLACE_ROW],
+        },
+        { when: NEW_WHEN, where: NEW_WHERE },
+      ),
   ],
 ];
 
@@ -353,6 +453,210 @@ describe("cas que la maquette ne dessine pas", () => {
   });
 });
 
+describe("date, horaire ou lieu changés (RG-EVT-05) : ce que dit l'e-mail", () => {
+  const at = (local: string, zone = "Europe/Paris") =>
+    zonedLocalToUtc(local, zone);
+  const concert: EventWhenWhere = {
+    startsAt: at("2027-01-09T20:00"),
+    endsAt: at("2027-01-10T02:00"),
+    timezone: "Europe/Paris",
+    locationType: "PHYSICAL",
+    locationName: "Le Grand Mix",
+    addressLine1: "5 place Notre-Dame",
+    postalCode: "59200",
+    city: "Tourcoing",
+  };
+  /** Le texte de l'e-mail pour un changement réel, de la règle à la mise en page. */
+  const text = (
+    after: Partial<EventWhenWhere>,
+    before = concert,
+    locale: Locale = "fr",
+    o: Partial<Parameters<typeof eventChangedEmail>[0]> = {},
+  ) => {
+    const next = { ...before, ...after };
+    const change = eventChange(before, next)!;
+    const m = eventChangedEmail({
+      ...BASE,
+      locale,
+      facts: changeFacts(before, next, change, locale),
+      count: 2,
+      free: false,
+      until: { day: "mercredi 6 janvier 2027", time: "15:10" },
+      url: URL,
+      ...o,
+    });
+    return m.subject + "\n" + m.text.replace(/\u00a0/g, " ");
+  };
+
+  it("la date : la nouvelle en entier, l'ancienne dans la phrase, sans majuscule", () => {
+    const t = text({
+      startsAt: at("2027-01-16T20:00"),
+      endsAt: at("2027-01-17T02:00"),
+    });
+    expect(t).toMatch(/^La date a changé/);
+    expect(t).toContain(
+      "Nouvelle date : Samedi 16 janvier 2027, 20:00 (au lieu du samedi 9 janvier 2027, 20:00)",
+    );
+    expect(t).not.toContain("Nouvelle fin");
+  });
+
+  it("l'horaire : la date rappelée, l'ancienne heure seule ; la fin quand elle change aussi", () => {
+    const t = text({
+      startsAt: at("2027-01-09T21:00"),
+      endsAt: at("2027-01-10T04:00"),
+    });
+    expect(t).toMatch(/^L’horaire a changé/);
+    expect(t).toContain(
+      "Nouvel horaire : Samedi 9 janvier 2027, 21:00 (au lieu de 20:00)",
+    );
+    expect(t).toContain("Nouvelle fin : 04:00 (au lieu de 02:00)");
+  });
+
+  it("la fin seule : l'objet, le titre et l'aperçu parlent de la fin, dans les sept langues", () => {
+    const after = { ...concert, endsAt: at("2027-01-10T03:00") };
+    const seen = LOCALES.map((l) => {
+      const m = eventChangedEmail({
+        ...BASE,
+        locale: l,
+        facts: changeFacts(concert, after, eventChange(concert, after)!, l),
+        count: 2,
+        free: false,
+        until: null,
+        url: URL,
+      });
+      const preheader = /<div[^>]*display: ?none[^>]*>([^<&]*)/.exec(m.html);
+      return `${m.subject.split(":")[0]!.trim()} | ${preheader?.[1]!.replace(/\u00a0/g, " ").trim()}`;
+    });
+    expect(seen).toEqual([
+      "L’heure de fin a changé | Nouvelle fin : 03:00. Vos billets restent valables.",
+      "The end time has changed | New end time: 03:00. Your tickets are still valid.",
+      "La hora de fin ha cambiado | Nuevo final: 03:00. Tus entradas siguen siendo válidas.",
+      "Die Endzeit hat sich geändert | Neues Ende: 03:00. Ihre Tickets bleiben gültig.",
+      "L’orario di fine è cambiato | Nuova fine: 03:00. I tuoi biglietti restano validi.",
+      "A hora de fim mudou | Novo fim: 03:00. Os seus bilhetes continuam válidos.",
+      "De eindtijd is gewijzigd | Nieuw einde: 03:00. Je tickets blijven geldig.",
+    ]);
+  });
+
+  it("un festival : la fin avec son jour, et « la date » dans l'objet quand ce jour change", () => {
+    const festival = { ...concert, endsAt: at("2027-01-11T18:00") };
+    const day = text({ endsAt: at("2027-01-12T18:00") }, festival);
+    expect(day).toMatch(/^La date de fin a changé/);
+    expect(day).toContain(
+      "Nouvelle fin : Mardi 12 janvier 2027, 18:00 (au lieu du lundi 11 janvier 2027, 18:00)",
+    );
+    const hour = text({ endsAt: at("2027-01-11T17:00") }, festival);
+    expect(hour).toMatch(/^L’heure de fin a changé/);
+    expect(hour).toContain(
+      "Nouvelle fin : Lundi 11 janvier 2027, 17:00 (au lieu de 18:00)",
+    );
+  });
+
+  it("le lieu : l'ancien et le nouveau avec leur adresse", () => {
+    const t = text({
+      locationName: "L’Aéronef",
+      addressLine1: "168 avenue Willy Brandt",
+      postalCode: "59777",
+      city: "Lille",
+    });
+    expect(t).toMatch(/^Le lieu a changé/);
+    expect(t).toContain(
+      "Nouveau lieu : L’Aéronef, 168 avenue Willy Brandt, 59777 Lille (au lieu de Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing)",
+    );
+  });
+
+  it("en ligne, sur place, les deux : toujours dit en mots", () => {
+    const type = (
+      from: EventWhenWhere["locationType"],
+      to: EventWhenWhere["locationType"],
+    ) => text({ locationType: to }, { ...concert, locationType: from });
+    const salle = "Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing";
+    expect(type("PHYSICAL", "ONLINE")).toContain(
+      `Nouveau lieu : En ligne (au lieu de ${salle})`,
+    );
+    expect(type("ONLINE", "PHYSICAL")).toContain(
+      `Nouveau lieu : ${salle} (au lieu d’un événement en ligne)`,
+    );
+    expect(type("HYBRID", "PHYSICAL")).toContain(
+      `Nouveau lieu : ${salle} (au lieu de ${salle}, et en ligne)`,
+    );
+    // un ancien événement publié sans lieu : rien à mettre en face
+    const none = { locationName: null, addressLine1: null, postalCode: null };
+    expect(
+      text({ locationType: "ONLINE" }, { ...concert, ...none, city: null }),
+    ).toContain("Nouveau lieu : En ligne\n");
+  });
+
+  it("en ligne, un autre fuseau : dit avec l'heure", () => {
+    const online: EventWhenWhere = { ...concert, locationType: "ONLINE" };
+    const t = text(
+      {
+        timezone: "Europe/London",
+        startsAt: at("2027-01-09T20:00", "Europe/London"),
+        endsAt: at("2027-01-10T02:00", "Europe/London"),
+      },
+      online,
+    );
+    expect(t).toContain(
+      "Nouvel horaire : Samedi 9 janvier 2027, 20:00 (UTC+0) (au lieu de 20:00 (UTC+1))",
+    );
+  });
+
+  it("un billet au singulier ; une commande gratuite s'annule ; rien à rendre, rien à proposer", () => {
+    const after = { startsAt: at("2027-01-16T20:00"), endsAt: null };
+    const one = text(after, concert, "fr", { count: 1 });
+    expect(one).toContain(
+      "Votre billet reste valable, même déjà imprimé : vous n’avez rien à faire.",
+    );
+    expect(one).toContain(
+      "Demandez le remboursement depuis la page de vos billets, jusqu’au mercredi 6 janvier 2027 à 15:10.",
+    );
+    const free = text(after, concert, "fr", { count: 1, free: true });
+    expect(free).toContain("Annulez votre place depuis la page de vos billets");
+    expect(free).not.toMatch(/rembours/i);
+    expect(text(after, concert, "fr", { until: null })).not.toContain(
+      "Vous ne pouvez plus venir",
+    );
+  });
+
+  it("les sept langues : l'ancienne valeur s'accorde dans la phrase", () => {
+    const seen = LOCALES.map((l) =>
+      [
+        text({ startsAt: at("2027-01-16T20:00"), city: "Lille" }, concert, l),
+        text({ startsAt: at("2027-01-09T21:00") }, concert, l),
+      ]
+        .join("\n")
+        .match(
+          /\((?:au lieu|instead|en lugar|statt|invece|em vez|in plaats)[^)]*\)/g,
+        )!
+        .join(" "),
+    );
+    expect(Object.fromEntries(LOCALES.map((l, i) => [l, seen[i]]))).toEqual({
+      fr: "(au lieu du samedi 9 janvier 2027, 20:00) (au lieu de Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (au lieu de 20:00)",
+      en: "(instead of Saturday, 9 January 2027, 20:00) (instead of Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (instead of 20:00)",
+      es: "(en lugar del sábado, 9 de enero de 2027, 20:00) (en lugar de Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (en lugar de las 20:00)",
+      de: "(statt Samstag, 9. Januar 2027, 20:00) (statt Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (statt 20:00)",
+      it: "(invece di sabato 9 gennaio 2027, 20:00) (invece di Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (invece delle 20:00)",
+      pt: "(em vez de sábado, 9 de janeiro de 2027, 20:00) (em vez de Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (em vez das 20:00)",
+      nl: "(in plaats van zaterdag 9 januari 2027, 20:00) (in plaats van Le Grand Mix, 5 place Notre-Dame, 59200 Tourcoing) (in plaats van 20:00)",
+    });
+  });
+
+  it("le nom d'un lieu est échappé", () => {
+    const next = { ...concert, locationName: "<b>Salle</b>", city: "Lille" };
+    const m = eventChangedEmail({
+      ...BASE,
+      facts: changeFacts(concert, next, eventChange(concert, next)!, "fr"),
+      count: 1,
+      free: false,
+      until: null,
+      url: URL,
+    });
+    expect(m.html).toContain("&lt;b&gt;Salle&lt;/b&gt;");
+    expect(m.html).not.toContain("<b>Salle</b>");
+  });
+});
+
 /** Tous les e-mails du lot, dans une langue. */
 function all(locale: Locale): Array<[string, RenderedEmail]> {
   const b = { ...BASE, locale, brand: brandOf({ brand: "color" }) };
@@ -416,6 +720,21 @@ function all(locale: Locale): Array<[string, RenderedEmail]> {
         url: URL,
       }),
     ],
+    [
+      "change",
+      eventChangedEmail({
+        ...b,
+        facts: {
+          what: "datePlace",
+          now: `${NEW_WHEN}, ${NEW_WHERE}`,
+          rows: [DATE_ROW, PLACE_ROW],
+        },
+        count: 2,
+        free: false,
+        until: { day: "mercredi 6 janvier 2027", time: "15:10" },
+        url: URL,
+      }),
+    ],
   ];
 }
 const NAMESPACES = [
@@ -425,6 +744,7 @@ const NAMESPACES = [
   "refund",
   "resale",
   "seat",
+  "change",
 ] as const;
 const RAW = new RegExp(
   `\\b(?:common|${NAMESPACES.join("|")})\\.[a-zA-Z]+(?:\\.[a-zA-Z]+)*\\b`,

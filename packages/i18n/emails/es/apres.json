@@ -89,5 +89,28 @@
     "was": "en lugar de {from}",
     "name": "Fila {row}, plaza {seat}",
     "cta": "Ver mis entradas"
+  },
+  "change": {
+    "subject": "{what, select, date {La fecha ha cambiado} time {El horario ha cambiado} dateEnd {La fecha de fin ha cambiado} timeEnd {La hora de fin ha cambiado} place {El lugar ha cambiado} datePlace {La fecha y el lugar han cambiado} other {El horario y el lugar han cambiado}}: {event}",
+    "preheader": "{what, select, dateEnd {Nuevo final: {now}} timeEnd {Nuevo final: {now}} other {{now}}}. {count, plural, one {Tu entrada sigue siendo válida.} other {Tus entradas siguen siendo válidas.}}",
+    "title": "{what, select, date {La fecha ha cambiado} time {El horario ha cambiado} dateEnd {La fecha de fin ha cambiado} timeEnd {La hora de fin ha cambiado} place {El lugar ha cambiado} datePlace {La fecha y el lugar han cambiado} other {El horario y el lugar han cambiado}}",
+    "body": "El organizador ha modificado el evento. {count, plural, one {Tu entrada sigue siendo válida, aunque ya la hayas impreso} other {Tus entradas siguen siendo válidas, aunque ya las hayas impreso}}: no tienes que hacer nada.",
+    "label": {
+      "date": "Nueva fecha",
+      "time": "Nuevo horario",
+      "end": "Nuevo final",
+      "place": "Nuevo lugar"
+    },
+    "was": {
+      "date": "en lugar del {from}",
+      "time": "en lugar de las {from}",
+      "place": "en lugar de {from}",
+      "online": "en lugar de un evento online"
+    },
+    "online": "Online",
+    "hybrid": "{place}, y online",
+    "refund": "¿Ya no puedes venir? Pide el reembolso desde la página de tus entradas, hasta el {day} a las {time}.",
+    "cancel": "¿Ya no puedes venir? {count, plural, one {Cancela tu plaza} other {Cancela tus plazas}} desde la página de tus entradas, hasta el {day} a las {time}.",
+    "cta": "Ver mis entradas"
   }
 }

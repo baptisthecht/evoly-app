@@ -1571,6 +1571,15 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
   );
   const PICKUP =
     "Local du cercle<br>Rue des Lumières 12, Namur<br>Le mardi de 12 h à 14 h.";
+  /* Date, horaire ou lieu changés (RG-EVT-05, 30 décembre 2026) */
+  const NEW_WHEN = "Samedi 16 janvier 2027, 20 h";
+  const NEW_WHERE = "Salle du Moulin, Namur";
+  const STILL_VALID = P(
+    "L’organisateur a modifié l’événement. Vos billets restent valables, même déjà imprimés : vous n’avez rien à faire.",
+  );
+  const GIVE_BACK = P(
+    "Vous ne pouvez plus venir ? Demandez le remboursement depuis la page de vos billets, jusqu’au mercredi 6 janvier 2027 à 15 h 10.",
+  );
 
   const GROUPS = [
     {
@@ -1891,6 +1900,108 @@ aside.panel h2{font:500 1.125rem/1.3 var(--fd)}
               t: "facts",
               rows: [["Votre place", "Rang B, place 8", "au lieu de Rang C, place 12"]],
             },
+            B("Voir mes billets"),
+          ],
+        },
+      ],
+    },
+    {
+      id: "changement",
+      group: "suite",
+      name: "Date, horaire ou lieu changés",
+      to: "l’acheteur",
+      when: "dix minutes après la dernière modification de l’organisateur",
+      kind: "transactionnel",
+      keys: "event.changed",
+      brand: "org",
+      label: "Changement",
+      variants: [
+        {
+          name: "Date",
+          subject: "La date a changé : " + EV,
+          preheader: NEW_WHEN + ". Vos billets restent valables.",
+          foot: "T",
+          event: { name: EV, lines: [NEW_WHEN, WHERE] },
+          blocks: [
+            T("La date a changé"),
+            HELLO,
+            STILL_VALID,
+            { t: "facts", rows: [["Nouvelle date", NEW_WHEN, "au lieu du samedi 9 janvier 2027, 20 h"]] },
+            GIVE_BACK,
+            B("Voir mes billets"),
+          ],
+        },
+        {
+          name: "Horaire, billets gratuits",
+          subject: "L’horaire a changé : " + EV,
+          preheader: "Samedi 9 janvier 2027, 20 h 30. Vos billets restent valables.",
+          foot: "T",
+          event: { name: EV, lines: ["Samedi 9 janvier 2027, 20 h 30", WHERE] },
+          blocks: [
+            T("L’horaire a changé"),
+            HELLO,
+            STILL_VALID,
+            {
+              t: "facts",
+              rows: [
+                ["Nouvel horaire", "Samedi 9 janvier 2027, 20 h 30", "au lieu de 20 h"],
+                ["Nouvelle fin", "3 h", "au lieu de 2 h"],
+              ],
+            },
+            P(
+              "Vous ne pouvez plus venir ? Annulez vos places depuis la page de vos billets, jusqu’au mercredi 6 janvier 2027 à 15 h 10.",
+            ),
+            B("Voir mes billets"),
+          ],
+        },
+        {
+          name: "Heure de fin",
+          subject: "L’heure de fin a changé : " + EV,
+          preheader: "Nouvelle fin : 3 h. Vos billets restent valables.",
+          foot: "T",
+          event: { name: EV, lines: [WHEN, WHERE] },
+          blocks: [
+            T("L’heure de fin a changé"),
+            HELLO,
+            STILL_VALID,
+            { t: "facts", rows: [["Nouvelle fin", "3 h", "au lieu de 2 h"]] },
+            GIVE_BACK,
+            B("Voir mes billets"),
+          ],
+        },
+        {
+          name: "Lieu",
+          subject: "Le lieu a changé : " + EV,
+          preheader: NEW_WHERE + ". Vos billets restent valables.",
+          foot: "T",
+          event: { name: EV, lines: [WHEN, NEW_WHERE] },
+          blocks: [
+            T("Le lieu a changé"),
+            HELLO,
+            STILL_VALID,
+            { t: "facts", rows: [["Nouveau lieu", NEW_WHERE, "au lieu de " + WHERE]] },
+            GIVE_BACK,
+            B("Voir mes billets"),
+          ],
+        },
+        {
+          name: "Date et lieu",
+          subject: "La date et le lieu ont changé : " + EV,
+          preheader: NEW_WHEN + ", " + NEW_WHERE + ". Vos billets restent valables.",
+          foot: "T",
+          event: { name: EV, lines: [NEW_WHEN, NEW_WHERE] },
+          blocks: [
+            T("La date et le lieu ont changé"),
+            HELLO,
+            STILL_VALID,
+            {
+              t: "facts",
+              rows: [
+                ["Nouvelle date", NEW_WHEN, "au lieu du samedi 9 janvier 2027, 20 h"],
+                ["Nouveau lieu", NEW_WHERE, "au lieu de " + WHERE],
+              ],
+            },
+            GIVE_BACK,
             B("Voir mes billets"),
           ],
         },

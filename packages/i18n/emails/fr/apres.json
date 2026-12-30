@@ -89,5 +89,28 @@
     "was": "au lieu de {from}",
     "name": "Rang {row}, place {seat}",
     "cta": "Voir mes billets"
+  },
+  "change": {
+    "subject": "{what, select, date {La date a changé} time {L’horaire a changé} dateEnd {La date de fin a changé} timeEnd {L’heure de fin a changé} place {Le lieu a changé} datePlace {La date et le lieu ont changé} other {L’horaire et le lieu ont changé}} : {event}",
+    "preheader": "{what, select, dateEnd {Nouvelle fin : {now}} timeEnd {Nouvelle fin : {now}} other {{now}}}. {count, plural, one {Votre billet reste valable.} other {Vos billets restent valables.}}",
+    "title": "{what, select, date {La date a changé} time {L’horaire a changé} dateEnd {La date de fin a changé} timeEnd {L’heure de fin a changé} place {Le lieu a changé} datePlace {La date et le lieu ont changé} other {L’horaire et le lieu ont changé}}",
+    "body": "L’organisateur a modifié l’événement. {count, plural, one {Votre billet reste valable, même déjà imprimé} other {Vos billets restent valables, même déjà imprimés}} : vous n’avez rien à faire.",
+    "label": {
+      "date": "Nouvelle date",
+      "time": "Nouvel horaire",
+      "end": "Nouvelle fin",
+      "place": "Nouveau lieu"
+    },
+    "was": {
+      "date": "au lieu du {from}",
+      "time": "au lieu de {from}",
+      "place": "au lieu de {from}",
+      "online": "au lieu d’un événement en ligne"
+    },
+    "online": "En ligne",
+    "hybrid": "{place}, et en ligne",
+    "refund": "Vous ne pouvez plus venir ? Demandez le remboursement depuis la page de vos billets, jusqu’au {day} à {time}.",
+    "cancel": "Vous ne pouvez plus venir ? {count, plural, one {Annulez votre place} other {Annulez vos places}} depuis la page de vos billets, jusqu’au {day} à {time}.",
+    "cta": "Voir mes billets"
   }
 }

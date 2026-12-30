@@ -6,8 +6,8 @@ import {
   EventFields,
   type EventFieldValues,
   type PartnerVenueOption,
-  utcOffset,
 } from "@/components/events/EventFields";
+import { utcOffset } from "@/components/events/zones";
 import { Fr } from "./intl";
 
 const ev = fr.events as unknown as Record<string, string>; // espace de traduction avec des sous-objets (statuts…)
@@ -252,5 +252,48 @@ describe("lieu de l'événement : recherche d'adresse", () => {
         .value,
     ).toBe("FR");
     vi.unstubAllGlobals();
+  });
+});
+
+describe("RG-EVT-05 : la place de la phrase sous les dates et sous le lieu", () => {
+  const tree = (whenNote?: string | null) => (
+    <Fr>
+      <EventFields values={values()} error={() => null} whenNote={whenNote} />
+    </Fr>
+  );
+  const scroll = vi.fn();
+  const phrase = "Vos acheteurs seront prévenus";
+  /** Les réglages ouverts sans phrase, puis elle arrive après l'enregistrement. */
+  const arrive = (before?: () => void) => {
+    scroll.mockClear();
+    Element.prototype.scrollIntoView = scroll;
+    const { container, rerender } = render(tree(null));
+    const place = container.querySelector<HTMLElement>("[role=status]")!;
+    expect(place.textContent).toBe("");
+    before?.();
+    rerender(tree(phrase));
+    expect(place.isConnected).toBe(true); // la même place : les lecteurs d'écran l'annoncent
+    expect(place.textContent).toBe(phrase);
+    return scroll.mock.calls.length;
+  };
+
+  it("toujours dans la page des réglages, sans écart tant qu'elle est vide ; absente à la création", () => {
+    const { container, unmount } = render(tree(null));
+    expect(container.querySelector("[role=status]")!.className).toBe(
+      "absolute",
+    );
+    unmount();
+    expect(render(tree()).container.querySelector("[role=status]")).toBeNull();
+  });
+
+  it("elle arrive : la page la montre, sauf pendant la saisie d'un texte ; déjà là à l'ouverture, rien ne bouge", () => {
+    expect(arrive()).toBe(1);
+    expect(
+      arrive(() => document.getElementById("startsAtLocal")!.focus()),
+    ).toBe(1);
+    expect(arrive(() => document.getElementById("title")!.focus())).toBe(0);
+    scroll.mockClear();
+    render(tree(phrase));
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

@@ -33,6 +33,7 @@ import { db } from "@/lib/db";
 import { PublicShell } from "@/components/public/PublicShell";
 import { buttonClass } from "@/components/ui/Button";
 import { findOrderIdByToken } from "@/server/checkout";
+import { orderChangedAt } from "@/server/eventChanges";
 import { syncPaymentFromMollie } from "@/server/molliePayments";
 import { getBuyerOrder } from "@/server/orders";
 import { getPublicOrganization } from "@/server/publicEvents";
@@ -175,7 +176,7 @@ export default async function BuyerTicketsPage({
     deadlineAt: e.refundDeadlineAt,
     eventStatus: e.status,
     eventStartsAt: e.startsAt,
-    lastMajorChangeAt: e.lastMajorChangeAt,
+    lastMajorChangeAt: await orderChangedAt(order.id, e.lastMajorChangeAt),
     now: new Date(),
   });
   const refundableTickets = order.tickets.filter(

@@ -89,5 +89,28 @@
     "was": "in plaats van {from}",
     "name": "Rij {row}, plaats {seat}",
     "cta": "Mijn tickets bekijken"
+  },
+  "change": {
+    "subject": "{what, select, date {De datum is gewijzigd} time {Het tijdstip is gewijzigd} dateEnd {De einddatum is gewijzigd} timeEnd {De eindtijd is gewijzigd} place {De locatie is gewijzigd} datePlace {De datum en de locatie zijn gewijzigd} other {Het tijdstip en de locatie zijn gewijzigd}}: {event}",
+    "preheader": "{what, select, dateEnd {Nieuw einde: {now}} timeEnd {Nieuw einde: {now}} other {{now}}}. {count, plural, one {Je ticket blijft geldig.} other {Je tickets blijven geldig.}}",
+    "title": "{what, select, date {De datum is gewijzigd} time {Het tijdstip is gewijzigd} dateEnd {De einddatum is gewijzigd} timeEnd {De eindtijd is gewijzigd} place {De locatie is gewijzigd} datePlace {De datum en de locatie zijn gewijzigd} other {Het tijdstip en de locatie zijn gewijzigd}}",
+    "body": "De organisator heeft het evenement gewijzigd. {count, plural, one {Je ticket blijft geldig, ook als je het al hebt afgedrukt} other {Je tickets blijven geldig, ook als je ze al hebt afgedrukt}}: je hoeft niets te doen.",
+    "label": {
+      "date": "Nieuwe datum",
+      "time": "Nieuw tijdstip",
+      "end": "Nieuw einde",
+      "place": "Nieuwe locatie"
+    },
+    "was": {
+      "date": "in plaats van {from}",
+      "time": "in plaats van {from}",
+      "place": "in plaats van {from}",
+      "online": "in plaats van een online evenement"
+    },
+    "online": "Online",
+    "hybrid": "{place}, en online",
+    "refund": "Kun je niet meer komen? Vraag je terugbetaling aan op de pagina met je tickets, tot {day} om {time}.",
+    "cancel": "Kun je niet meer komen? {count, plural, one {Annuleer je plaats} other {Annuleer je plaatsen}} op de pagina met je tickets, tot {day} om {time}.",
+    "cta": "Mijn tickets bekijken"
   }
 }

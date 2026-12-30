@@ -45,4 +45,5 @@ export * from "./startReminder";
 export * from "./draftReminder";
 export * from "./appearance";
 export * from "./venue";
+export * from "./eventChange";
 export * from "./licences";

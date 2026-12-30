@@ -11,8 +11,10 @@ export interface RenderedEmail {
 }
 
 export { orderConfirmationEmail } from "./orderMails";
-/* Après l'achat : retrouver ses billets, « Mon espace », paiement tardif, remboursements, revente, place changée. */
+/* Après l'achat : retrouver ses billets, « Mon espace », paiement tardif, remboursements, revente, place changée, date ou
+ * lieu changés. */
 export {
+  eventChangedEmail,
   latePaymentRefundEmail,
   participantLinkEmail,
   refundEmail,

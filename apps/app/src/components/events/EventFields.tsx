@@ -1,12 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Field, Input, Select, TEXTAREA_CLASS } from "../ui/Field";
 import { segClass, segItemClass, SettingsRow } from "@/components/ui/Controls";
 import { cn } from "../ui/cn";
 import { AddressSearch, fillInput } from "@/components/places/AddressSearch";
+import { zoneLabel } from "./zones";
 
 export const TIMEZONES = [
   "Europe/Paris",
@@ -25,39 +26,10 @@ export const TIMEZONES = [
   "UTC",
 ];
 
-/** Décalage du jour par rapport à UTC, comme la maquette « Paramètres » : « UTC+1 », « UTC+5:30 », « UTC ». */
-export function utcOffset(zone: string, at: Date = new Date()): string {
-  let name = "";
-  try {
-    name =
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: zone,
-        timeZoneName: "longOffset",
-      })
-        .formatToParts(at)
-        .find((p) => p.type === "timeZoneName")?.value ?? "";
-  } catch {
-    return "";
-  }
-  const m = /([+-])(\d{2}):(\d{2})/.exec(name);
-  if (!m || (m[2] === "00" && m[3] === "00")) return "UTC";
-  return `UTC${m[1]}${Number(m[2])}${m[3] === "00" ? "" : `:${m[3]}`}`;
-}
-
-/**
- * Libellé d'un fuseau, comme la maquette « Paramètres » : la ville traduite et le décalage du jour (« Bruxelles
- * (UTC+1) ») ; la valeur enregistrée reste l'identifiant (« Europe/Brussels »). Un fuseau hors de la liste garde le nom
- * de sa ville en anglais.
- */
+/** Libellé d'un fuseau (`zoneLabel`), dans la langue de la page. */
 export function useZoneLabel(): (zone: string) => string {
   const t = useTranslations("timezones");
-  return (zone) => {
-    if (zone === "UTC") return "UTC";
-    const key = zone.split("/").pop() ?? zone;
-    const city = t.has(key) ? t(key) : key.replace(/_/g, " ");
-    const offset = utcOffset(zone);
-    return offset ? `${city} (${offset})` : city;
-  };
+  return (zone) => zoneLabel(zone, (key) => (t.has(key) ? t(key) : null));
 }
 
 export interface EventFieldValues {
@@ -80,6 +52,42 @@ export interface EventFieldValues {
   onlineUrl: string;
 }
 
+/** Un texte est en train de s'écrire : la page ne bouge pas sous le clavier. */
+const TYPING =
+  "textarea, select, input:not([type=datetime-local], [type=radio], [type=checkbox])";
+
+/**
+ * RG-EVT-05 : la phrase sous les dates ou sous le lieu. Sa place est toujours dans la page, même vide, pour que les lecteurs
+ * d'écran la lisent quand elle arrive ; au téléphone, où la barre du bas la cacherait, la page défile alors juste assez pour
+ * la montrer.
+ */
+function ChangeSlot({ children }: { children: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const shown = !!children;
+  const before = useRef(shown);
+  useEffect(() => {
+    const arrives = shown && !before.current;
+    before.current = shown;
+    if (!arrives || document.activeElement?.matches(TYPING)) return;
+    slot.current?.scrollIntoView?.({
+      block: "nearest",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [shown]);
+  return (
+    <div
+      ref={slot}
+      role="status"
+      // vide, elle sort de la grille : aucun écart de plus sous les champs
+      className={shown ? "scroll-mb-28 lg:scroll-mb-4" : "absolute"}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Champs communs à la création et aux réglages : l'essentiel et le lieu (section 9.6). */
 /** Salle du lieu partenaire qui a parrainé l'organisation (section 9.32). */
 export type PartnerVenueOption = {
@@ -94,12 +102,17 @@ export function EventFields({
   error,
   venue,
   show = { essentials: true, location: true },
+  whenNote,
+  whereNote,
 }: {
   values: EventFieldValues;
   error: (name: string) => string | null;
   venue?: PartnerVenueOption | null;
   /** Sections montrées (réglages en parties) : les autres restent dans le formulaire, masquées. */
   show?: { essentials: boolean; location: boolean };
+  /** Sous les dates et sous le lieu : ce que les acheteurs apprendront d'un changement (RG-EVT-05). */
+  whenNote?: ReactNode;
+  whereNote?: ReactNode;
 }) {
   const t = useTranslations("events");
   const locale = useLocale();
@@ -199,6 +212,7 @@ export function EventFields({
             />
           </Field>
         </div>
+        {whenNote === undefined ? null : <ChangeSlot>{whenNote}</ChangeSlot>}
         <Field
           label={t("summary")}
           htmlFor="summary"
@@ -385,6 +399,7 @@ export function EventFields({
             />
           </Field>
         </fieldset>
+        {whereNote === undefined ? null : <ChangeSlot>{whereNote}</ChangeSlot>}
       </SettingsRow>
     </>
   );

@@ -825,6 +825,8 @@ model Event {
 
   importBatches ImportBatch[]
 
+  changeNotices EventChangeNotice[]
+
   featuredBy Organization[] @relation("OrgFeaturedEvent")
 
   @@unique([organizationId, slug])
@@ -1845,7 +1847,7 @@ enum EmailStatus {
   BOUNCED
   COMPLAINED
   FAILED
-  SUPPRESSED // non envoyé : adresse désinscrite ou bloquée
+  SUPPRESSED // non envoyé : adresse désinscrite ou bloquée, ou devenu faux avant son renvoi (RG-EVT-05)
 }
 
 // Journal de chaque e-mail envoyé (délivrabilité, statistiques, support)
@@ -1856,6 +1858,7 @@ model EmailMessage {
   campaignId        String?
   automationId      String?
   orderId           String?
+  eventChangeId     String? // annonce d'un changement de date ou de lieu (RG-EVT-05)
   category          EmailCategory
   template          String // clé du modèle, ex. « order_confirmation »
   toEmail           String
@@ -1879,11 +1882,14 @@ model EmailMessage {
   automation   EmailAutomation? @relation(fields: [automationId], references: [id], onDelete: SetNull)
   order        Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
+  eventChange EventChangeNotice? @relation(fields: [eventChangeId], references: [id], onDelete: SetNull)
+
   @@index([campaignId])
   @@index([toEmail])
   @@index([orderId])
   @@index([organizationId, category, queuedAt]) // plafond quotidien et taux de plaintes (RG-MKT-07)
   @@index([automationId])
+  @@index([eventChangeId])
   @@index([status, nextAttemptAt])
 }
 
@@ -2099,6 +2105,29 @@ model DraftReminder {
   lastAt    DateTime? // second et dernier rappel parti
   stoppedAt DateTime? // « Ne plus recevoir de rappels » : plus jamais, pour aucun événement
   token     String    @unique @default(uuid()) // lien d'arrêt des e-mails, sans connexion
+}
+
+/// Changement de date, d'heure ou de lieu d'un événement publié (RG-EVT-05) : ses acheteurs l'apprennent par e-mail, dix minutes
+/// après la dernière modification. Une seule annonce en attente par événement (index partiel de la migration).
+model EventChangeNotice {
+  id                    String    @id @default(cuid())
+  eventId               String
+  event                 Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  before                Json // la date et le lieu d'avant la première modification
+  interim               Json      @default("[]") // ceux affichés entre deux modifications, et depuis quand : qui a commandé alors les a crus bons
+  after                 Json? // ceux qui sont annoncés, figés au début de l'envoi
+  previousMajorChangeAt DateTime? // rendu à l'événement si tout revient comme avant
+  changedAt             DateTime // dernière modification
+  startedAt             DateTime? // début de l'envoi : une modification suivante fera une autre annonce
+  lockedUntil           DateTime? // un seul envoi à la fois ; repris au-delà si le serveur a redémarré
+  sentAt                DateTime?
+  buyers                Int? // acheteurs prévenus
+  createdAt             DateTime  @default(now())
+
+  emails EmailMessage[]
+
+  @@index([eventId, createdAt])
+  @@index([sentAt, changedAt])
 }
 
 /// Jusqu'où l'équipe d'Evoly a été prévenue des nouveautés (RG-ADM-05) : une seule ligne, avancée chaque minute par la

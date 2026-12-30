@@ -96,6 +96,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "event.duplicated": "Événement dupliqué",
   "event.images_updated": "Images d’un événement modifiées",
   "event.major_change": "Date ou lieu d’un événement modifié",
+  "event.change_announced":
+    "Changement de date ou de lieu annoncé aux acheteurs",
   "event.published": "Événement publié",
   "event.sales_paused": "Ventes suspendues",
   "event.sales_resumed": "Ventes reprises",

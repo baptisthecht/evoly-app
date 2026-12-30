@@ -3,6 +3,9 @@ import { sum, type Minor } from "./money";
 export type RefundPolicy =
   "NON_REFUNDABLE" | "UNTIL_DEADLINE" | "ON_REQUEST" | "ALWAYS";
 
+/** Jours pour rendre ses billets après un changement de date ou de lieu (RG-EVT-05, décision 9). */
+export const EVENT_CHANGE_REFUND_DAYS = 14;
+
 export interface RefundRequestInput {
   policy: RefundPolicy;
   deadlineAt?: Date | null;
@@ -25,7 +28,7 @@ export interface RefundRequestCheck {
 
 /** RG-REF-01 et RG-EVT-05 : un acheteur peut-il demander un remboursement ? */
 export function checkRefundRequest(i: RefundRequestInput): RefundRequestCheck {
-  const days = i.changeWindowDays ?? 14;
+  const days = i.changeWindowDays ?? EVENT_CHANGE_REFUND_DAYS;
   const changed =
     i.lastMajorChangeAt != null &&
     i.now.getTime() < i.lastMajorChangeAt.getTime() + days * 86_400_000;

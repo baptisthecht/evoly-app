@@ -89,5 +89,28 @@
     "was": "invece di {from}",
     "name": "Fila {row}, posto {seat}",
     "cta": "Vedi i miei biglietti"
+  },
+  "change": {
+    "subject": "{what, select, date {La data è cambiata} time {L’orario è cambiato} dateEnd {La data di fine è cambiata} timeEnd {L’orario di fine è cambiato} place {Il luogo è cambiato} datePlace {La data e il luogo sono cambiati} other {L’orario e il luogo sono cambiati}}: {event}",
+    "preheader": "{what, select, dateEnd {Nuova fine: {now}} timeEnd {Nuova fine: {now}} other {{now}}}. {count, plural, one {Il tuo biglietto resta valido.} other {I tuoi biglietti restano validi.}}",
+    "title": "{what, select, date {La data è cambiata} time {L’orario è cambiato} dateEnd {La data di fine è cambiata} timeEnd {L’orario di fine è cambiato} place {Il luogo è cambiato} datePlace {La data e il luogo sono cambiati} other {L’orario e il luogo sono cambiati}}",
+    "body": "L’organizzatore ha modificato l’evento. {count, plural, one {Il tuo biglietto resta valido, anche se l’hai già stampato} other {I tuoi biglietti restano validi, anche se li hai già stampati}}: non devi fare nulla.",
+    "label": {
+      "date": "Nuova data",
+      "time": "Nuovo orario",
+      "end": "Nuova fine",
+      "place": "Nuovo luogo"
+    },
+    "was": {
+      "date": "invece di {from}",
+      "time": "invece delle {from}",
+      "place": "invece di {from}",
+      "online": "invece di un evento online"
+    },
+    "online": "Online",
+    "hybrid": "{place}, e online",
+    "refund": "Non puoi più venire? Chiedi il rimborso dalla pagina dei tuoi biglietti, entro {day} alle {time}.",
+    "cancel": "Non puoi più venire? {count, plural, one {Annulla il tuo posto} other {Annulla i tuoi posti}} dalla pagina dei tuoi biglietti, entro {day} alle {time}.",
+    "cta": "Vedi i miei biglietti"
   }
 }

@@ -1,6 +1,18 @@
-import { venueFull } from "@evoly/core";
+import {
+  type EventChange,
+  type EventWhenWhere,
+  lastsDays,
+  venueFull,
+} from "@evoly/core";
 import "server-only";
-import { formatEventWhen, type Locale, toLocale } from "@evoly/i18n";
+import {
+  formatEventWhen,
+  formatLongDay,
+  formatTime,
+  type Locale,
+  timeZoneLabel,
+  toLocale,
+} from "@evoly/i18n";
 import type { EmailBrand } from "./brand";
 import { eventImage } from "./cover";
 import {
@@ -19,8 +31,9 @@ import type { RenderedEmail } from "./templates";
  * Les e-mails aux acheteurs après l'achat, dans le gabarit de la nouvelle charte (maquette validée `UIUX/emails.html`,
  * « La commande » et « Remboursements et revente ») : billets retrouvés (RG-POST-02), lien de l'espace participant
  * (section 9.23), paiement arrivé trop tard (RG-BUY-02), remboursements (section 9.14), revente au vendeur
- * (section 9.13) et place changée (section 9.9). Ceux d'un organisateur sont à sa marque (RG-BRD-02) et posent
- * l'événement dont ils parlent dans l'en-tête ; le lien de l'espace participant est un e-mail d'Evoly.
+ * (section 9.13), place changée (section 9.9), date, horaire ou lieu changés (RG-EVT-05). Ceux d'un organisateur sont à
+ * sa marque (RG-BRD-02) et posent l'événement dont ils parlent dans l'en-tête ; le lien de l'espace participant est un
+ * e-mail d'Evoly.
  *
  * Le lien d'un événement en ligne (révélé seulement après l'achat) ne s'affiche qu'à qui garde un billet valable :
  * jamais dans le paiement arrivé trop tard, un remboursement, une annulation ni une place revendue.
@@ -478,6 +491,180 @@ export function seatChangedEmail(
         rows: [[x.t("seat.label"), esc(o.to), x.h("seat.was", v)]],
       },
       { t: "btn", label: x.t("seat.cta"), href: o.url },
+    ],
+    footer: eventFooter(x, o.organizationName, side),
+  });
+}
+
+/* ---------- Date, horaire ou lieu changés ---------- */
+
+/** Une ligne de l'e-mail : ce qui est annoncé, et ce que c'était. */
+interface ChangeRow {
+  label: "date" | "time" | "end" | "place";
+  now: string;
+  was: ["date" | "time" | "place", string] | ["online"] | null;
+}
+
+/** Un changement tel que l'e-mail le dit, dans la langue de l'acheteur. */
+export interface ChangeFacts {
+  what:
+    | "date"
+    | "time"
+    | "dateEnd"
+    | "timeEnd"
+    | "place"
+    | "datePlace"
+    | "timePlace";
+  /** Le nouveau rendez-vous, ou la nouvelle fin, pour l'aperçu dans la boîte de réception. */
+  now: string;
+  rows: ChangeRow[];
+}
+
+/** RG-EVT-05 : les anciennes et les nouvelles valeurs d'un changement, l'heure toujours à la pendule de l'événement. */
+export function changeFacts(
+  before: EventWhenWhere,
+  after: EventWhenWhere,
+  change: EventChange,
+  locale: Locale,
+): ChangeFacts {
+  const x = textOf(locale);
+  // en ligne, l'heure d'un autre fuseau se dit avec lui
+  const zones =
+    before.timezone !== after.timezone &&
+    [before, after].every((e) => e.locationType === "ONLINE");
+  const zone = (e: EventWhenWhere, d: Date) =>
+    zones ? ` (${timeZoneLabel(d, e.timezone, x.locale)})` : "";
+  const day = (e: EventWhenWhere, d: Date) =>
+    formatLongDay(d, e.timezone, x.locale);
+  const time = (e: EventWhenWhere, d: Date) =>
+    formatTime(d, e.timezone, x.locale) + zone(e, d);
+  /** Un moment et son ancienne valeur : l'heure seule quand le jour n'a pas bougé. */
+  const moment = (from: Date, to: Date, dated: boolean) => ({
+    now: dated
+      ? formatEventWhen(to, after.timezone, x.locale) + zone(after, to)
+      : time(after, to),
+    was: (dated && day(before, from) !== day(after, to)
+      ? ["date", `${day(before, from)}, ${time(before, from)}`]
+      : ["time", time(before, from)]) as ChangeRow["was"],
+  });
+  const rows: ChangeRow[] = [];
+  if (change.start)
+    rows.push({
+      label: change.start,
+      ...moment(before.startsAt, after.startsAt, true),
+    });
+  if (change.end && before.endsAt && after.endsAt)
+    rows.push({
+      label: "end",
+      ...moment(
+        before.endsAt,
+        after.endsAt,
+        change.end === "date" || lastsDays(after),
+      ),
+    });
+  if (change.place) {
+    const was = venueOf(before, x);
+    rows.push({
+      label: "place",
+      now: venueOf(after, x).text,
+      was: was.room
+        ? ["place", was.text]
+        : before.locationType === "ONLINE"
+          ? ["online"]
+          : null,
+    });
+  }
+  // la fin seule : l'heure du début n'a pas bougé, ni l'objet ni le titre ne la mettent en avant
+  if (change.end && !change.start && !change.place)
+    return { what: `${change.end}End`, now: rows[0]!.now, rows };
+  const when =
+    change.start === "date" || change.end === "date"
+      ? "date"
+      : change.start || change.end
+        ? "time"
+        : null;
+  return {
+    what: !when ? "place" : change.place ? `${when}Place` : when,
+    now: [
+      when
+        ? formatEventWhen(after.startsAt, after.timezone, x.locale) +
+          zone(after, after.startsAt)
+        : null,
+      change.place ? venueOf(after, x).text : null,
+    ]
+      .filter(Boolean)
+      .join(", "),
+    rows,
+  };
+}
+
+/** Le lieu d'un événement en une ligne : la salle, « En ligne », ou les deux. */
+function venueOf(e: EventWhenWhere, x: MailText) {
+  const room = e.locationType === "ONLINE" ? "" : venueFull(e);
+  return {
+    room,
+    text:
+      room && e.locationType === "HYBRID"
+        ? x.t("change.hybrid", { place: room })
+        : room || x.t("change.online"),
+  };
+}
+
+/**
+ * `event.changed` (RG-EVT-05) : la date, l'horaire ou le lieu d'un événement a changé. Le nouveau rendez-vous, l'ancien
+ * dessous, les billets qui restent valables, et jusqu'à quand les rendre.
+ */
+export function eventChangedEmail(
+  o: EventArgs & {
+    brand?: EmailBrand | null;
+    locale: Locale;
+    organizationName: string;
+    firstName: string;
+    facts: ChangeFacts;
+    /** Billets valables de la commande. */
+    count: number;
+    /** RG-REF-12 : une commande gratuite s'annule, elle ne se rembourse pas. */
+    free: boolean;
+    /** Le jour et l'heure où la demande n'est plus acceptée d'office, déjà mis en forme ; rien s'il n'y a rien à rendre. */
+    until: { day: string; time: string } | null;
+    url: string;
+  },
+): RenderedEmail {
+  const x = textOf(o.locale);
+  const side = buyerSide(o.brand, o.organizationName, o.eventColor);
+  const { what, now } = o.facts;
+  const v = { event: o.eventTitle, what, now, count: o.count };
+  return renderEmail({
+    lang: x.locale,
+    subject: x.t("change.subject", v),
+    preheader: x.t("change.preheader", v),
+    brand: side.brand,
+    image: o.image ?? null,
+    event: eventOf(x, o, true),
+    blocks: [
+      { t: "title", text: x.t("change.title", v) },
+      hello(x, o.firstName),
+      { t: "p", html: x.h("change.body", v) },
+      {
+        t: "facts",
+        rows: o.facts.rows.map((r) => [
+          x.t(`change.label.${r.label}`),
+          esc(r.now),
+          r.was ? x.h(`change.was.${r.was[0]}`, { from: r.was[1] }) : undefined,
+        ]),
+      },
+      ...(o.until
+        ? [
+            {
+              t: "p",
+              html: x.h(o.free ? "change.cancel" : "change.refund", {
+                ...v,
+                ...o.until,
+              }),
+            } satisfies MailBlock,
+          ]
+        : []),
+      { t: "btn", label: x.t("change.cta"), href: o.url },
     ],
     footer: eventFooter(x, o.organizationName, side),
   });
