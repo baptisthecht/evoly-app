@@ -4882,6 +4882,8 @@ legend {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: 3.25rem;
+  /* 0,95 coupait le bas d'un g, d'un p ou d'un q (« acoustique »), que la ligne masquée ne laisse pas dépasser */
+  line-height: 1.08;
   overflow-wrap: anywhere;
 }
 .cv .cover-s {
@@ -4979,6 +4981,8 @@ legend {
     radial-gradient(90% 50% at 0% 100%, color-mix(in srgb, var(--c-glow) 45%, transparent) 0%, transparent 70%),
     linear-gradient(168deg, var(--c-from) 0%, var(--c-to) 100%);
   color: #ffffff;
+  /* un billet s'aligne toujours à gauche, même dans une section centrée */
+  text-align: left;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.24),
     inset 0 0 0 1px rgb(255 255 255 / 0.08);

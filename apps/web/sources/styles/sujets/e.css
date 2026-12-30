@@ -197,6 +197,7 @@
 }
 .e-pdf-body > p {
   display: grid;
+  align-content: start; /* une date sur deux lignes ne fait pas descendre le lieu d'à côté */
   gap: 0.0625rem;
   margin: 0;
 }
@@ -716,7 +717,7 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-/* Le logo du cercle remplace l'initiale ; sans logo, l'initiale revient, en gris, sur les quatre supports */
+/* Le logo du club remplace l'initiale ; sans logo, l'initiale revient, en gris, sur les quatre supports */
 .e45-logo {
   display: block;
   width: 78%;

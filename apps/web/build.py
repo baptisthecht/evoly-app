@@ -375,6 +375,40 @@ def css_ecrire(noeuds):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Les écrans dessinés dans Safari
+#
+# Les téléphones, les billets et les cartes dessinés sont mesurés en rem, puis ramenés à leur place par `zoom`. Safari
+# réduit alors une largeur, une marge ou un texte, mais ni un écart (gap), ni une grille, ni un déplacement (transform,
+# translate) écrits en rem : sur iPhone, l'heure et la batterie du téléphone étaient coupées, ses rangées débordaient.
+# Il réduit en revanche une propriété déclarée comme une longueur. La construction écrit donc « 3rem » comme
+# calc(3*var(--rem)) à ces endroits-là, et déclare --rem et les espacements --s-1 à --s-10. Ailleurs, rien ne change.
+# Sur Mac, et pas sur iPhone, son moteur remonte aussi à 9 px un petit texte réduit par `zoom` : `scale` quand il doit tenir.
+
+_REM = re.compile(r"(?<![\w.#-])(-?\d*\.?\d+)rem\b")
+_NON_REDUITES = r"(?:row-|column-)?gap|grid(?:-(?:template|auto)(?:-[a-z]+)?)?|transform|translate"
+_ESPACEMENT = re.compile(r"(--s-\d+)\s*:\s*(\d*\.?\d+)rem\b")
+
+
+def longueurs_reduites(css, corps):
+    """Les styles et le corps d'une page, avec leurs écarts, leurs grilles et leurs déplacements que Safari réduit aussi."""
+
+    def declaration(m):
+        return m.group(1) + m.group(2) + _REM.sub(r"calc(\1*var(--rem))", m.group(3))
+
+    def declarations(noms):
+        return re.compile(r"(?<![\w-])(" + "|".join([_NON_REDUITES] + noms) + r")(\s*:\s*)([^;{}\"]*)")
+
+    # les propriétés de la page (--gap, --tx…) que ces déclarations lisent s'écrivent de la même façon
+    lues = {n for m in declarations([]).finditer(css) for n in re.findall(r"var\((--[\w-]+)", m.group(3))}
+    espacements = dict(_ESPACEMENT.findall(css))
+    motif = declarations(sorted(re.escape(n) for n in lues - set(espacements)))
+    declarees = "".join(f'@property {n}{{syntax:"<length>";inherits:true;initial-value:{float(v) * 16:g}px}}\n'
+                        for n, v in [("--rem", "1"), *espacements.items()])
+    corps = re.sub(r'(\sstyle=")([^"]*)(")', lambda m: m.group(1) + motif.sub(declaration, m.group(2)) + m.group(3), corps)
+    return declarees + ":root{--rem:1rem}\n" + motif.sub(declaration, css), corps
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Fichiers servis : polices, images et scripts, nommés d'après leur contenu
 
 
@@ -881,6 +915,7 @@ class Site:
             gardes = _sans_keyframes_inutiles(gardes, _animations(gardes, set()) | presents.mots)
             css = css_ecrire(gardes)
         css = polices_en_fichiers(images_en_fichiers(css, self.fichiers), self.fichiers)
+        css, corps = longueurs_reduites(css, corps)
         tete = self.tete(cle, langue, css, lg)
         if lg:
             self.manques.setdefault(langue, []).extend(x + (cle,) for x in lg.manques)
@@ -1030,6 +1065,7 @@ class Site:
             gardes = _sans_keyframes_inutiles(gardes, _animations(gardes, set()) | presents.mots)
             css = css_ecrire(gardes)
         css = polices_en_fichiers(images_en_fichiers(css, self.fichiers), self.fichiers)
+        css, corps = longueurs_reduites(css, corps)
         deja = tuple(f"/fonts/{nom}." for nom in PRECHARGEES)  # dans toutes les pages du site
         fichiers = dict.fromkeys(re.findall(r'url\("(/(?:img|fonts)/[^"]+)"\)', css))
         self.prets[langue] = [js["start"]] + [u for u in fichiers if not u.startswith(deja)]

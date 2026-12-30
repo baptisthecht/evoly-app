@@ -3,6 +3,30 @@
 Les décisions d'interface prises par le porteur du projet. Elles priment sur les habitudes et sur les règles générales
 du design system. Les maquettes de référence sont dans `UIUX/`.
 
+## 30 décembre 2026 : le Concert acoustique, nouvel exemple du site
+
+Suite de « la France d'abord, tous les organisateurs » (28 décembre). Le porteur a choisi le concert, parmi trois exemples dessinés sur
+l'accueil : un concert, un match, une soirée d'humour. Il remplace, dans les 7 langues, le Bal des Lumières d'un cercle de droit à
+Dinant. Seul l'exemple change, ni la mise en page ni les textes autour. Noms de chaque langue : `apps/web/i18n/exemples.md`.
+
+- **Le même exemple partout** : le « Concert acoustique » du « club de jazz », dans la « Grande salle », le samedi 9 octobre 2027 à 20 h.
+  Les portes ouvrent à 19 h, et le scanner montre 19 h 37. Avec lui, un concert de Noël et un dîner-concert. Le bleu reste.
+- **L'éventail de billets de l'accueil** montre les cinq de la connexion et de l'image de partage, plus un gala de boxe et une pièce de
+  théâtre. Aucun nom de ville, ni d'un organisateur ou d'un événement réel. À la connexion, « La cave » devient « Grande salle ».
+- **Les moyens de paiement de l'accueil** : la carte bancaire d'abord ; Bancontact rejoint ceux des autres pays. Dans l'aide et sur À
+  propos, la liste des 13 pays commence par la France.
+- **Gardés** : l'exemple de la page Associations, et celui des pages en français sur les cercles, les galas, les bals de rhéto et les
+  soupers, belges par leur sujet.
+- **Les écrans dessinés sont justes dans Safari** : l'heure et la batterie du téléphone y étaient coupées, les rangées trop écartées.
+  Safari ne réduit pas avec le reste un écart, une grille ou un déplacement écrits en `rem` dans un bloc réduit par `zoom` ; la
+  construction du site les écrit autrement (`longueurs_reduites`, `apps/web/build.py`). Chrome ne change pas d'un pixel.
+- **Petits réglages dus aux nouveaux mots**, trouvés en relisant les 7 langues : un peu plus d'air entre les deux lignes d'un titre
+  d'affiche, où le q d'« acoustique » touchait la ligne suivante ; l'adresse un peu plus petite dans la fenêtre d'achat du téléphone
+  et le titre du site dessiné sur deux lignes au plus (« Billetterie sur votre site ») ; les titres des billets de gauche de
+  l'éventail sur deux lignes, leur fin passait sous le billet voisin ; le lieu à côté de la date sur le billet PDF, et les deux
+  billets de la page Scanner entiers au téléphone et sur une tablette couchée.
+- **Écart avec les maquettes** : celles de `UIUX/` gardent l'ancien exemple.
+
 ## 29 décembre 2026 : Evoly prévient son équipe de chaque nouveauté
 
 Le porteur voulait être prévenu de « chaque événement compte et organisation par mail ». PostHog le fait depuis le soir même, une

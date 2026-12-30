@@ -244,14 +244,28 @@
   margin-left: -1.25rem;
   rotate: 3deg;
 }
+/* Deux colonnes étroites (tablette couchée) : le pass tient dans le panneau, avec son lieu et son titulaire entiers. À
+   l'échelle, pas par zoom : le moteur de Safari sur Mac y garde les petits textes à 9 px, et la date prend trois lignes */
+@media (62.5em <= width < 71em) {
+  .fn-st {
+    justify-content: center;
+  }
+  .fn-st-in {
+    scale: 0.84;
+  }
+}
 @media (width < 30em) {
   .fn-st {
     min-height: 22rem;
   }
   .fn-st-in {
-    zoom: 0.72;
+    zoom: 0.7;
   }
   .fn-st .pzw {
-    margin-left: -3rem;
+    margin-left: -2.5rem;
+  }
+  /* Le titre du PDF tient dans ce que le pass laisse voir */
+  .fn-st .e-pdf-ev {
+    font-size: 1.125rem;
   }
 }

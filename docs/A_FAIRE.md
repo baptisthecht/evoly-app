@@ -4,9 +4,9 @@ Points en attente, par ordre d'urgence. Les tests restants à écrire sont list�
 
 ## Production
 
-- **Exemples datés du site** : le Bal des Lumières est au samedi 9 octobre 2027 depuis le 24 décembre 2026. Prochaines
-  échéances, à déplacer un peu avant : la page « Bal de rhéto » (24 avril 2027), la page « Gala étudiant » (5 juin 2027), puis
-  toutes les autres (9 octobre 2027). Méthode et règle des noms : `apps/web/i18n/exemples.md`.
+- **Exemples datés du site** : le Concert acoustique est au samedi 9 octobre 2027, comme le Bal des Lumières de la page
+  Associations. Prochaines échéances, à déplacer un peu avant : la page « Bal de rhéto » (24 avril 2027), la page « Gala
+  étudiant » (5 juin 2027), puis toutes les autres (9 octobre 2027). Méthode et règle des noms : `apps/web/i18n/exemples.md`.
 - **Ne plus compter Evoly dans ses statistiques** (RG-RGPD-07), par le porteur, possible depuis la mise en ligne du
   26 décembre 2026 : ouvrir `https://evoly.me/?interne=oui` dans chaque navigateur de chaque appareil (téléphone, ordinateur),
   puis mettre l'étiquette « Test » aux comptes d'essai déjà créés (Administration › Comptes). Détail :
@@ -242,13 +242,10 @@ les webhooks. Le pas à pas suivi est dans l'historique de ce fichier (commit 39
 
 - **La France d'abord, tous les organisateurs** (28 décembre 2026) : fait dans l'application, sur la page de création rapide et dans
   la documentation (`docs/DECISIONS.md`). Reste, à décider avec lui :
-  1. **Le monde d'exemple** du site (Bal des Lumières, Cercle de droit, Dinant, asbl) : un événement et des lieux français, des
-     organisateurs variés, dans les 7 langues (`apps/web/i18n/exemples.md`). Le porteur a choisi le concert, sur trois maquettes, le
-     30 décembre 2026 : à poser sur toutes les pages, puis à lui montrer avant la mise en ligne. Aucun nom d'un vrai organisateur :
-     « Les Nuits du Parc » est presque celui d'un événement de l'Ain. Faits : l'écran de connexion et les images de partage le 28
-     décembre 2026 (`loginTickets`), le guide et la page Associations le 29 (`docs/DECISIONS.md`). Restent l'accueil, dont l'éventail
-     (section Wallet) n'est plus le même que celui de la connexion, les fonctionnalités, les tarifs, les pages de fonction et les
-     comparatifs ; l'aide et À propos nomment encore la Belgique avant la France dans la liste des pays.
+  1. **Le monde d'exemple** du site : le concert que le porteur a choisi sur trois maquettes est posé sur les pages, dans les 7
+     langues, depuis le 30 décembre 2026 (`docs/DECISIONS.md`, `apps/web/i18n/exemples.md`) ; à lui montrer avant la mise en ligne.
+     Restent les pages en français seulement sur les cercles, les galas, les bals de rhéto et les soupers, belges par leur sujet : à
+     garder ou à refaire.
   2. **Une page par type d'organisateur** : trois pages en français sont écrites depuis le 29 décembre 2026, « Concerts et spectacles »
      et les guides « Organiser un concert » et « Organiser un tournoi » (`docs/DECISIONS.md`), acceptées par le porteur le 30. Restent
      les bars et les clubs, et l'événement sportif, si leurs mots sont cherchés (`docs/SEO.md`, « Pages par type
@@ -281,7 +278,8 @@ sans bibliothèque depuis le 29, `apps/app/src/server/wallet/signature.ts`), la 
 messageries (Gmail sur iPhone en thème sombre, Outlook pour Windows, Apple Mail), les six autres
 langues par des personnes qui les parlent, le kit de salle sur une vraie planche d'autocollants, la connexion sur un
 vrai iPhone clavier ouvert (Safari peut remonter la page et cacher le bandeau des billets pendant la frappe), la carte
-des cookies avec un lecteur d'écran, sur un vrai iPad, sur Firefox et dans les navigateurs d'Instagram et de LinkedIn.
+des cookies avec un lecteur d'écran, sur un vrai iPad, sur Firefox et dans les navigateurs d'Instagram et de LinkedIn, les écrans
+dessinés du site dans Firefox et sur un vrai iPhone (corrigés pour Safari le 30 décembre 2026, mesurés sur un iPhone simulé).
 
 Les finitions relevées le 23 décembre 2026 sont faites (`docs/DECISIONS.md`, « Les finitions de la nouvelle charte »).
 
@@ -302,14 +300,6 @@ Relevés la même nuit en dessinant une maquette, retrouvés dans le code, pas e
 
 - **L'image de partage d'un événement ou d'une organisation** est restée à l'ancienne charte (`apps/app/src/app/api/og/`). C'est
   elle que voit chaque personne à qui un organisateur envoie son lien. À dessiner d'abord, il n'y a pas de maquette.
-- **Le téléphone dessiné en haut de l'accueil**, dans Safari : l'heure est rognée et la batterie disparaît (`.status`,
-  `apps/web/sources/styles/base.css` : des colonnes en `rem` dans un bloc réduit par `zoom`). De même dans « Voir ma page » et
-  dans tous les écrans dessinés du site, les nouvelles pages comprises : les lignes s'y écartent et passent à deux lignes. Mesuré
-  le 29 décembre 2026 : Safari ne réduit ni `gap`, ni les colonnes et rangées de grille, ni `transform` et `translate` quand ils
-  sont en `rem` ; en `px`, ou par une propriété déclarée `@property` de type `<length>`, il les réduit. Essayé sur une copie de
-  l'accueil : une propriété `--rem` déclarée ainsi (1 rem), les espacements `--s-1` à `--s-10` aussi, et `calc(3 * var(--rem))` à la
-  place de `3rem` dans ces règles ; tout est juste sur l'iPhone simulé, et Chrome ne change pas d'un pixel. À faire avec le nouvel
-  exemple français, qui redessine les mêmes écrans (« La France d'abord »).
 - **« Comment ça marche »**, sur l'accueil : en pause depuis le 29 décembre 2026. Le porteur préfère garder la section actuelle,
   simple et efficace ; trois pistes dessinées restent de côté, avec une page de vente d'exemple. Rien ne se code sans sa demande.
 

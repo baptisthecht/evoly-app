@@ -41,7 +41,7 @@
     let mode = "sous";
     const montrerUrl = () => {
       const s = propre(slug.value).replace(/-+$/, "") || "votre-evenement";
-      url.textContent = mode === "sous" ? `${s}.evoly.me` : "billets.cercle-droit.be";
+      url.textContent = mode === "sous" ? `${s}.evoly.me` : "billets.club-de-jazz.fr";
     };
     /* Les règles du nom (RG-SDM-01, RG-DOM-02), dites dans l'aide sous le titre, sans bloquer la saisie */
     const RESERVES = ["app", "api", "www", "scanner", "admin", "mail", "support", "blog", "help", "docs", "status", "evoly",
@@ -106,7 +106,7 @@
   SX.def("E3", (v) => {
     const boutons = $$("[data-e3-go]", v);
     const statut = v.querySelector("[data-e3-status]");
-    const noms = { cercle: "cercle étudiant, Bal des Lumières", festival: "festival, Les Nuits du Parc", club: "club sportif, Souper du club" };
+    const noms = { jazz: "club de jazz, Concert acoustique", festival: "festival, Festival d’été", rugby: "club de rugby, Soir de derby" };
     for (const b of boutons)
       b.addEventListener("click", () => {
         const k = b.dataset.e3Go;
@@ -123,9 +123,9 @@
   const THEME = {
     bleu: { "--c": "#1e6bff", "--c-ink": "#ffffff", "--c-glow": "#3b6dff", "--c-from": "#1a2a66", "--c-to": "#0b1230" },
   };
-  const DOM = ["bal-des-lumieres.evoly.me", "billets.cercle-droit.be"];
+  const DOM = ["concert-acoustique.evoly.me", "billets.club-de-jazz.fr"];
   const NOIR = { "--c": "#17171c", "--c-ink": "#ffffff", "--c-glow": "#55555f", "--c-from": "#26262c", "--c-to": "#0b0b0e" };
-  // Chaque marque de l'organisation reçoit le logo du cercle à côté de son initiale ; la classe no-logo choisit
+  // Chaque marque de l'organisation reçoit le logo du club à côté de son initiale ; la classe no-logo choisit
   const logos = (liste) =>
     liste.querySelectorAll(".pz-org, .e-org").forEach((o) => {
       if (o.querySelector(".e45-logo")) return;
@@ -146,7 +146,7 @@
     };
     logos(liste);
     /* « À votre marque » prend la couleur choisie dans le haut de page (bleu par défaut), comme les billets des autres
-       sections : un seul Bal des Lumières (relecture du deuxième tour) */
+       sections : un seul Concert acoustique (relecture du deuxième tour) */
     const choisie = () => {
       const r = document.querySelector('[data-e-sw] input[name="couleur"]:checked');
       return r ? { "--c": r.value, "--c-ink": r.dataset.ink, "--c-glow": r.dataset.glow, "--c-from": r.dataset.from, "--c-to": r.dataset.to } : THEME.bleu;

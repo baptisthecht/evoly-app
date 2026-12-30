@@ -254,6 +254,20 @@ class Styles(unittest.TestCase):
         self.assertNotIn("perdue", out)
         self.assertNotIn("commentaire", out)
 
+    def test_longueurs_que_safari_ne_reduit_pas(self):
+        # un écart, une grille ou un déplacement en rem s'écrit avec --rem ; une largeur, une marge et un texte, non
+        css, corps = build.longueurs_reduites(
+            ":root{--s-2: 0.5rem;--g: 1.25rem;--h: 2rem}"
+            ".a{gap: var(--g) 2rem;margin: 3rem var(--h);transform: translate(-.5rem, var(--s-2))}",
+            '<p class="a" style="--g:3rem;width:2rem">1rem</p>')
+        self.assertIn('@property --rem{syntax:"<length>";inherits:true;initial-value:16px}', css)
+        self.assertIn('@property --s-2{syntax:"<length>";inherits:true;initial-value:8px}', css)
+        self.assertIn(":root{--rem:1rem}", css)
+        self.assertIn("--s-2: 0.5rem;--g: calc(1.25*var(--rem));--h: 2rem", css)
+        self.assertIn("gap: var(--g) calc(2*var(--rem));margin: 3rem var(--h);", css)
+        self.assertIn("transform: translate(calc(-.5*var(--rem)), var(--s-2))", css)
+        self.assertEqual(corps, '<p class="a" style="--g:calc(3*var(--rem));width:2rem">1rem</p>')
+
 
 class Pages(unittest.TestCase):
     @classmethod
@@ -276,6 +290,18 @@ class Pages(unittest.TestCase):
             self.assertNotIn(";base64,", html_, nom)
             for url in re.findall(r'(?:src|href)="(/(?:js|fonts|img)/[^"]+)"', html_):
                 self.assertTrue((self.dossier / url.lstrip("/")).is_file(), f"{nom} : {url}")
+
+    def test_les_ecrans_dessines_dans_safari(self):
+        # Safari ne réduit pas avec le reste un écart, une grille ou un déplacement écrits en rem (build.py) : ni les
+        # styles, ni le corps, ni les scripts d'une page n'en gardent un
+        rem = re.compile(r"(?<![\w-])(?:(?:row-|column-)?gap|grid(?:-template|-auto)?(?:-[a-z]+)?|transform|translate)"
+                         r"\s*:[^;{}\"]*\d\s*rem\b")
+        for nom, html_ in self.pages.items():
+            self.assertIn('@property --rem{syntax:"<length>"', html_, nom)
+            reste = rem.search(html_)
+            self.assertIsNone(reste, f"{nom} : {reste.group(0) if reste else ''}")
+        for js in (self.dossier / "js").iterdir():
+            self.assertNotRegex(js.read_text(encoding="utf-8"), r"--t[xy]\"[^;]*\drem\b", js.name)
 
     def test_html_sans_les_defauts_vus_par_html_validate(self):
         # tools/html.mjs passe html-validate (il faut les outils de tools/package.json) ; ces défauts déjà corrigés
@@ -553,7 +579,7 @@ class Start(unittest.TestCase):
         for lg in plan.LANGUES[1:]:
             h = self.page(lg)
             corps = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", h[h.index("<body"):], flags=re.S)
-            for fr in ("Créer mon événement", "Votre organisation", "Bal des Lumières", "bal-des-lumieres", "Mollie pour"):
+            for fr in ("Créer mon événement", "Votre organisation", "Concert acoustique", "concert-acoustique", "Mollie pour"):
                 self.assertNotIn(fr, corps, lg)
             self.assertIsNone(re.search(r"(?:\u00a0|\u202f|&nbsp;|&#8239;)[?!:;]", corps), lg)
             url = re.search(r'<script src="/(js/start\.[0-9a-f]{10}\.js)"', h).group(1)

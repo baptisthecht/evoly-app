@@ -537,9 +537,11 @@ INCLURE_JS = {
     '${NOMS[cle]} : ${o.querySelector(".g4-ot").textContent}',
     '${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")}\u00a0€',
     'aria-label="${JOURS[(x.getDay() + 6) % 7]} ${j} ${MOIS[x.getMonth()]} ${x.getFullYear()}"',
-    "Adam Janssens", "Camille", "Camille Renard", "Claes", "Dubois", "El Amrani", "Emma", "Emma Willems", "Hugo",
-    "Hugo Simon", "Jade Mertens", "Lambert", "Louis Lambert", "Lucas", "Martens", "Nina Hermans", "Noah",
-    "Noah Dubois", "Peeters", "Renard", "Sacha Lemaire", "Simon", "Tom Leclercq", "Yanis",
+    "Adam Roussel", "Camille", "Camille Renard", "Dubois", "El Amrani", "Emma", "Emma Girard", "Garnier", "Hugo",
+    "Hugo Simon", "Jade Mercier", "Lambert", "Louis Lambert", "Lucas", "Moreau", "Nina Hubert", "Noah",
+    "Noah Dubois", "Renard", "Sacha Lemaire", "Simon", "Tom Leclercq", "Yanis",
+    # l'exemple des pages (sources/scripts/sections)
+    "au Concert acoustique", "concert-acoustique.evoly.me",
     # la création rapide (sources/scripts/start.js)
     "Votre organisation", "Heure", "Lieu", "Compte", "En ligne", "Copier", "${nom}, fait", "${nom}, en cours",
     ". Infos et billets${nbsp}: ${url}",

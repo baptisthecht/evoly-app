@@ -365,6 +365,13 @@
   margin-right: 0.24em;
   vertical-align: 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  /* Sans mouvement, la liste garde la largeur des sections : aucun moyen de paiement seul sur sa ligne */
+  .a5-mq .sx-mq-track {
+    max-width: 75rem;
+    margin-inline: auto;
+  }
+}
 /* A6. La bande de A2 en grand : les filets et la légende de A2, la rangée de A5 */
 .a6 {
   overflow-x: clip;

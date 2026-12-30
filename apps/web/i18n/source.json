@@ -269,8 +269,8 @@
       "accueil"
     ]
   },
-  "69cf7d763a": {
-    "fr": "Bal des<br />Lumières",
+  "fa8b10e6d3": {
+    "fr": "Concert<br />acoustique",
     "genre": "phrase",
     "ou": "p.cover-t.ph-no-capture",
     "pages": [
@@ -295,16 +295,16 @@
       "introuvable"
     ]
   },
-  "8ac0509abe": {
-    "fr": "Cercle des étudiants en droit · <span class=\"ph-no-capture\" data-o=\"dateCourte\">9 octobre 2027</span>",
+  "c0db12205b": {
+    "fr": "Le club de jazz · <span class=\"ph-no-capture\" data-o=\"dateCourte\">9 octobre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
       "accueil"
     ]
   },
-  "d7d54cb61a": {
-    "fr": "Bal des Lumières",
+  "d493a3c739": {
+    "fr": "Concert acoustique",
     "genre": "phrase",
     "ou": "p.h-screen.ph-no-capture",
     "pages": [
@@ -337,14 +337,16 @@
       "accueil"
     ]
   },
-  "ef8ebe8b69": {
-    "fr": "Salle des fêtes, Dinant",
+  "872cfa6129": {
+    "fr": "Grande salle",
     "genre": "phrase",
     "ou": "p.cluster",
     "pages": [
       "accueil",
+      "guide",
       "fonctionnalites",
       "tarifs",
+      "associations",
       "ouverture",
       "prix-dynamiques",
       "marque",
@@ -539,12 +541,13 @@
       "start"
     ]
   },
-  "6ec264ad12": {
-    "fr": "D",
+  "439b6a286b": {
+    "fr": "J",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
       "accueil",
+      "guide",
       "fonctionnalites",
       "tarifs",
       "ouverture",
@@ -562,12 +565,13 @@
     ],
     "sens": "span.pz-org"
   },
-  "5888a3ac2a": {
-    "fr": "Cercle des étudiants en droit",
+  "c1ed31460e": {
+    "fr": "Le club de jazz",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil",
+      "guide",
       "fonctionnalites",
       "tarifs",
       "ouverture",
@@ -693,28 +697,6 @@
       "start"
     ]
   },
-  "5eda54ee6e": {
-    "fr": "Dinant",
-    "genre": "phrase",
-    "ou": "b",
-    "pages": [
-      "accueil",
-      "fonctionnalites",
-      "tarifs",
-      "ouverture",
-      "prix-dynamiques",
-      "marque",
-      "plan-de-salle",
-      "scanner",
-      "site",
-      "eventbrite",
-      "weezevent",
-      "billetweb",
-      "comparatifs",
-      "apropos",
-      "aide"
-    ]
-  },
   "915e818c2e": {
     "fr": "Tarif",
     "genre": "phrase",
@@ -830,15 +812,6 @@
     "pages": [
       "accueil",
       "guide"
-    ]
-  },
-  "ebb0fac666": {
-    "fr": "<span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> · Normal",
-    "genre": "phrase",
-    "ou": "span.nt-s",
-    "pages": [
-      "accueil",
-      "start"
     ]
   },
   "f709c8dc63": {
@@ -965,8 +938,8 @@
       "accueil"
     ]
   },
-  "0add2c6166": {
-    "fr": "bal-des-lumieres.evoly.me",
+  "9f4d8f8075": {
+    "fr": "concert-acoustique.evoly.me",
     "genre": "phrase",
     "ou": "span.ph-no-capture",
     "pages": [
@@ -1369,12 +1342,13 @@
       "marque"
     ]
   },
-  "5292b57250": {
-    "fr": "Cercle des étudiants en droit · 9 octobre 2027",
+  "ba6dbb1b23": {
+    "fr": "Le club de jazz · 9 octobre 2027",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
       "accueil",
+      "guide",
       "fonctionnalites",
       "tarifs",
       "ouverture",
@@ -1448,8 +1422,8 @@
       "marque"
     ]
   },
-  "490d7f29a3": {
-    "fr": "Vos billets pour Bal des Lumières",
+  "6a6ad99dcc": {
+    "fr": "Vos billets pour Concert acoustique",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -1457,8 +1431,8 @@
       "marque"
     ]
   },
-  "2b4f16eea6": {
-    "fr": "Cercle des étudiants en droit · aujourd’hui, 21:14",
+  "7456ee546c": {
+    "fr": "Le club de jazz · aujourd’hui, 21:14",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -1466,8 +1440,8 @@
       "marque"
     ]
   },
-  "eb72703d55": {
-    "fr": "D",
+  "7e9cf90b11": {
+    "fr": "J",
     "genre": "phrase",
     "ou": "span.e-org.pz-org",
     "pages": [
@@ -1503,8 +1477,8 @@
       "marque"
     ]
   },
-  "591e678306": {
-    "fr": "Organisé par Cercle des étudiants en droit.",
+  "ec26568a68": {
+    "fr": "Organisé par Le club de jazz.",
     "genre": "phrase",
     "ou": "p.e-mail-f",
     "pages": [
@@ -1652,8 +1626,8 @@
       "guide"
     ]
   },
-  "a458bb9ce5": {
-    "fr": "Bancontact",
+  "37899f2d9d": {
+    "fr": "Carte bancaire",
     "genre": "phrase",
     "ou": "li.a5-pm",
     "pages": [
@@ -1662,14 +1636,6 @@
   },
   "fa9237d521": {
     "fr": "Apple Pay",
-    "genre": "phrase",
-    "ou": "li.a5-pm",
-    "pages": [
-      "accueil"
-    ]
-  },
-  "37899f2d9d": {
-    "fr": "Carte bancaire",
     "genre": "phrase",
     "ou": "li.a5-pm",
     "pages": [
@@ -1702,6 +1668,14 @@
   },
   "559ef5544c": {
     "fr": "PayPal",
+    "genre": "phrase",
+    "ou": "li.a5-pm",
+    "pages": [
+      "accueil"
+    ]
+  },
+  "a458bb9ce5": {
+    "fr": "Bancontact",
     "genre": "phrase",
     "ou": "li.a5-pm",
     "pages": [
@@ -1814,16 +1788,16 @@
       "accueil"
     ]
   },
-  "e59b9cc80e": {
-    "fr": "Aperçu de l’espace organisateur pour le Bal des Lumières : en vente, en avance sur le rythme, complet prévu vers le 2 octobre ; 312 billets vendus sur 450 ; 6 244 euros encaissés ; 148 commandes ; 27 billets vendus aujourd’hui, le meilleur jour des deux dernières semaines.",
+  "2ed7473502": {
+    "fr": "Aperçu de l’espace organisateur pour le Concert acoustique : en vente, en avance sur le rythme, complet prévu vers le 2 octobre ; 312 billets vendus sur 450 ; 6 244 euros encaissés ; 148 commandes ; 27 billets vendus aujourd’hui, le meilleur jour des deux dernières semaines.",
     "genre": "attribut",
     "ou": "aria-label de div.i1-move",
     "pages": [
       "accueil"
     ]
   },
-  "5e49a946aa": {
-    "fr": "D",
+  "7c145964b9": {
+    "fr": "J",
     "genre": "phrase",
     "ou": "span.org-mark",
     "pages": [
@@ -1991,8 +1965,8 @@
       "accueil"
     ]
   },
-  "b58e145cea": {
-    "fr": "Samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
+  "cc9701d589": {
+    "fr": "Samedi 9 octobre 2027, 20 h, Grande salle",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -2343,8 +2317,8 @@
       "accueil"
     ]
   },
-  "764a16e80a": {
-    "fr": "D",
+  "a1a8629651": {
+    "fr": "J",
     "genre": "phrase",
     "ou": "span.g-mail-i",
     "pages": [
@@ -2360,8 +2334,8 @@
       "accueil"
     ]
   },
-  "75ffc9539f": {
-    "fr": "Plus que quelques places pour le Bal des Lumières",
+  "eda0cc8768": {
+    "fr": "Plus que quelques places pour le Concert acoustique",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -2409,8 +2383,8 @@
       "accueil"
     ]
   },
-  "d914a84924": {
-    "fr": "Le Bal des Lumières, c’est dans 7 jours",
+  "cc03214162": {
+    "fr": "Le Concert acoustique, c’est dans 7 jours",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -2442,16 +2416,16 @@
     ],
     "sens": "b"
   },
-  "672243d6b3": {
-    "fr": "C’est demain : votre billet pour le Bal des Lumières",
+  "d3fd194eaa": {
+    "fr": "C’est demain : votre billet pour le Concert acoustique",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "3647b34343": {
-    "fr": "Salle des fêtes, Dinant. Ouverture des portes à 20 h.",
+  "a0200fe5ba": {
+    "fr": "Grande salle. Ouverture des portes à 19 h.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -2507,8 +2481,8 @@
       "accueil"
     ]
   },
-  "626bf918f0": {
-    "fr": "Le bal",
+  "23fec0a351": {
+    "fr": "Le concert",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -2642,16 +2616,16 @@
       "accueil"
     ]
   },
-  "b67240b5f9": {
-    "fr": "Événement : du Bal des Lumières",
+  "8961ebbf5e": {
+    "fr": "Événement : du Concert acoustique",
     "genre": "attribut",
     "ou": "aria-label de button.g4-btn",
     "pages": [
       "accueil"
     ]
   },
-  "7fe2f15a8b": {
-    "fr": "du Bal des Lumières",
+  "926fc5df78": {
+    "fr": "du Concert acoustique",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -2681,8 +2655,8 @@
       "aide"
     ]
   },
-  "41ec8cdd8c": {
-    "fr": "du Gala d’hiver",
+  "e94f54a4d3": {
+    "fr": "du Concert de Noël",
     "genre": "phrase",
     "ou": "span.g4-ot",
     "pages": [
@@ -2808,8 +2782,8 @@
       "accueil"
     ]
   },
-  "39455710ed": {
-    "fr": "Merci d’être venus au Bal des Lumières !",
+  "a5cee1b207": {
+    "fr": "Merci d’être venus au Concert acoustique !",
     "genre": "phrase",
     "ou": "p.h-block",
     "pages": [
@@ -3053,8 +3027,8 @@
       "accueil"
     ]
   },
-  "26eea8029c": {
-    "fr": "M",
+  "55250be878": {
+    "fr": "B",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3062,40 +3036,40 @@
     ],
     "sens": "span.pz-org"
   },
-  "1480beccbb": {
-    "fr": "Collectif Minuit",
+  "5bc849a2ca": {
+    "fr": "Le club de boxe",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil"
     ]
   },
-  "eba270cf84": {
-    "fr": "Minuit Électro",
+  "d2de57ce92": {
+    "fr": "Grand gala<br />de boxe",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
       "accueil"
     ]
   },
-  "628caa12f4": {
-    "fr": "Ven. 15 oct., 23 h",
+  "f17863d743": {
+    "fr": "Ven. 15 oct., 19 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "b58f5927b6": {
-    "fr": "Bruxelles",
+  "57468a75f6": {
+    "fr": "Gymnase",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "10a9a4994f": {
-    "fr": "Entrée · 12,00 €",
+  "519192e397": {
+    "fr": "Tribune · 12,00 €",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3118,8 +3092,8 @@
       "accueil"
     ]
   },
-  "439b6a286b": {
-    "fr": "J",
+  "e6576cd7f8": {
+    "fr": "T",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3127,24 +3101,24 @@
     ],
     "sens": "span.pz-org"
   },
-  "7d5de2874d": {
-    "fr": "Les Amis du Jazz",
+  "60796b5dd3": {
+    "fr": "La troupe de théâtre",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil"
     ]
   },
-  "3c0fcfd117": {
-    "fr": "Soirée Jazz &amp; Vin",
+  "3ae0e9e439": {
+    "fr": "Contes en duo",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
       "accueil"
     ]
   },
-  "a28a131c6c": {
-    "fr": "nov.",
+  "4870a46801": {
+    "fr": "déc.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -3152,16 +3126,24 @@
       "associations"
     ]
   },
-  "3b1470fd48": {
-    "fr": "Sam. 27 nov., 20 h",
+  "a322cb4de5": {
+    "fr": "Sam. 4 déc., 20 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "47d631fa44": {
-    "fr": "Normal · 28,00 €",
+  "fa5763f653": {
+    "fr": "Théâtre",
+    "genre": "phrase",
+    "ou": "b",
+    "pages": [
+      "accueil"
+    ]
+  },
+  "72b0e1efa5": {
+    "fr": "Normal · 18,00 €",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3184,8 +3166,8 @@
       "accueil"
     ]
   },
-  "f7266d26d3": {
-    "fr": "G",
+  "6ec264ad12": {
+    "fr": "D",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3193,54 +3175,61 @@
     ],
     "sens": "span.pz-org"
   },
-  "fca93f4804": {
-    "fr": "Comité du gala",
+  "06de2bc1e4": {
+    "fr": "La discothèque",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil"
     ]
   },
-  "1352a4355c": {
-    "fr": "Gala des Ingénieurs",
+  "57ad63f8dc": {
+    "fr": "Nuit<br />électro",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
       "accueil"
     ]
   },
-  "94ae93fc02": {
-    "fr": "Sam. 13 nov., 19 h",
+  "a28a131c6c": {
+    "fr": "nov.",
+    "genre": "phrase",
+    "ou": "span",
+    "pages": [
+      "accueil",
+      "associations"
+    ]
+  },
+  "5b96417e7c": {
+    "fr": "Sam. 13 nov., 23 h",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "97869aa309": {
-    "fr": "Spa",
-    "genre": "phrase",
-    "ou": "b",
-    "pages": [
-      "accueil"
-    ],
-    "sens": "b"
-  },
-  "20f30d2568": {
-    "fr": "Gala · 45,00 €",
+  "1e11895d3d": {
+    "fr": "Salle 2",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "bf810c9d75": {
-    "fr": "Inès Lambert",
+  "6f65d754bc": {
+    "fr": "Normal · 15,00 €",
+    "genre": "phrase",
+    "ou": "b",
+    "pages": [
+      "accueil"
+    ]
+  },
+  "00285d4b63": {
+    "fr": "Inès Blin",
     "genre": "phrase",
     "ou": "b.pz-who",
     "pages": [
-      "accueil",
-      "fonctionnalites"
+      "accueil"
     ]
   },
   "0e03f8495a": {
@@ -3251,8 +3240,8 @@
       "accueil"
     ]
   },
-  "e6576cd7f8": {
-    "fr": "T",
+  "6be112009c": {
+    "fr": "R",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3260,16 +3249,16 @@
     ],
     "sens": "span.pz-org"
   },
-  "7d29517b5f": {
-    "fr": "Tennis Club du Lac",
+  "4835cf3a1d": {
+    "fr": "Le club de rugby",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil"
     ]
   },
-  "c72b59dd6d": {
-    "fr": "Souper du club",
+  "9efb592b1b": {
+    "fr": "Soir de derby",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
@@ -3284,24 +3273,24 @@
       "accueil"
     ]
   },
-  "39673a1a19": {
-    "fr": "Genval",
+  "1a762e1c48": {
+    "fr": "Stade",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "4a3b2cf098": {
-    "fr": "Adulte · 25,00 €",
+  "20d611e982": {
+    "fr": "Adulte · 10,00 €",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "5a19310c7a": {
-    "fr": "Emma Dubois",
+  "29a8edf246": {
+    "fr": "Emma Colin",
     "genre": "phrase",
     "ou": "b.pz-who",
     "pages": [
@@ -3316,27 +3305,25 @@
       "accueil"
     ]
   },
-  "5d5132a859": {
+  "5b4d966e05": {
     "fr": "C",
     "genre": "phrase",
-    "ou": "span.pz-org",
+    "ou": "span.pz-cafe.pz-org",
     "pages": [
-      "accueil",
-      "associations"
+      "accueil"
     ],
-    "sens": "span.pz-org"
+    "sens": "span.pz-cafe.pz-org"
   },
-  "436b7f06e8": {
-    "fr": "Comité des fêtes",
+  "7b1f29845d": {
+    "fr": "Le café-théâtre",
     "genre": "phrase",
     "ou": "span",
     "pages": [
-      "accueil",
-      "associations"
+      "accueil"
     ]
   },
-  "a451234125": {
-    "fr": "Bal de Printemps",
+  "50ecd8510d": {
+    "fr": "Soirée humour",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
@@ -3352,16 +3339,16 @@
       "associations"
     ]
   },
-  "d6961e686f": {
-    "fr": "Sam. 20 mars, 20 h",
+  "f01e470d46": {
+    "fr": "Sam. 20 mars",
     "genre": "phrase",
     "ou": "b",
     "pages": [
       "accueil"
     ]
   },
-  "511a314e3c": {
-    "fr": "Lille",
+  "1937508c68": {
+    "fr": "Petite salle",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3376,8 +3363,8 @@
       "accueil"
     ]
   },
-  "036b77aeac": {
-    "fr": "Chloé Girard",
+  "0fd5c7dd26": {
+    "fr": "Chloé Roy",
     "genre": "phrase",
     "ou": "b.pz-who",
     "pages": [
@@ -3392,8 +3379,8 @@
       "accueil"
     ]
   },
-  "a032e97452": {
-    "fr": "N",
+  "7ecbaa969a": {
+    "fr": "F",
     "genre": "phrase",
     "ou": "span.pz-org",
     "pages": [
@@ -3401,16 +3388,16 @@
     ],
     "sens": "span.pz-org"
   },
-  "479c72ff8c": {
-    "fr": "Les Nuits du Parc, asbl",
+  "f5359a36bb": {
+    "fr": "L’équipe du festival",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "accueil"
     ]
   },
-  "d491efa71d": {
-    "fr": "Les Nuits du Parc",
+  "7583148bff": {
+    "fr": "Festival d’été",
     "genre": "phrase",
     "ou": "p.pz-ev",
     "pages": [
@@ -3433,8 +3420,8 @@
       "accueil"
     ]
   },
-  "fd131cce79": {
-    "fr": "Liège",
+  "0fe9861aa5": {
+    "fr": "Bord du lac",
     "genre": "phrase",
     "ou": "b",
     "pages": [
@@ -3449,8 +3436,8 @@
       "accueil"
     ]
   },
-  "16f05b2e91": {
-    "fr": "Noah Peeters",
+  "ab178eed93": {
+    "fr": "Noah Petit",
     "genre": "phrase",
     "ou": "b.pz-who",
     "pages": [
@@ -6061,8 +6048,8 @@
       "aide"
     ]
   },
-  "2614ac409b": {
-    "fr": "Claes",
+  "eb7af35c1d": {
+    "fr": "Moreau",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6084,8 +6071,8 @@
       "aide"
     ]
   },
-  "de13daa800": {
-    "fr": "Martens",
+  "d12e3900d5": {
+    "fr": "Garnier",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6153,8 +6140,8 @@
       "aide"
     ]
   },
-  "ab95971abf": {
-    "fr": "Peeters",
+  "78fdf3afe3": {
+    "fr": "Lefèvre",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6337,8 +6324,8 @@
       "aide"
     ]
   },
-  "312a8bc9e0": {
-    "fr": "Ce QR code n’appartient pas au Bal des Lumières. Ne laissez pas entrer.",
+  "9786d2f021": {
+    "fr": "Ce QR code n’appartient pas au Concert acoustique. Ne laissez pas entrer.",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6360,8 +6347,8 @@
       "aide"
     ]
   },
-  "1b299e104d": {
-    "fr": "Billet inconnu : ce QR code n’appartient pas au Bal des Lumières.",
+  "465802c06b": {
+    "fr": "Billet inconnu : ce QR code n’appartient pas au Concert acoustique.",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6383,8 +6370,8 @@
       "aide"
     ]
   },
-  "eba590ff13": {
-    "fr": "Inès Martens",
+  "0765aa46ef": {
+    "fr": "Inès Garnier",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6429,8 +6416,8 @@
       "aide"
     ]
   },
-  "f550b2938f": {
-    "fr": "Léna Peeters",
+  "4d695ad106": {
+    "fr": "Léna Lefèvre",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6498,8 +6485,8 @@
       "aide"
     ]
   },
-  "bae54b83b7": {
-    "fr": "Adam Janssens",
+  "dde344cae9": {
+    "fr": "Adam Roussel",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6521,8 +6508,8 @@
       "aide"
     ]
   },
-  "eb814bc9da": {
-    "fr": "Emma Willems",
+  "3ffd04582a": {
+    "fr": "Emma Girard",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6567,8 +6554,8 @@
       "aide"
     ]
   },
-  "b548f9fc95": {
-    "fr": "Jade Mertens",
+  "6a0887bd3a": {
+    "fr": "Jade Mercier",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6590,8 +6577,8 @@
       "aide"
     ]
   },
-  "5e2de10a6d": {
-    "fr": "Nina Hermans",
+  "e640983359": {
+    "fr": "Nina Hubert",
     "genre": "js",
     "ou": "sections/c.js",
     "pages": [
@@ -6823,8 +6810,8 @@
       "start"
     ]
   },
-  "6ad5f2f794": {
-    "fr": "billets.cercle-droit.be",
+  "aedc598047": {
+    "fr": "billets.club-de-jazz.fr",
     "genre": "js",
     "ou": "sections/e.js",
     "pages": [
@@ -6961,8 +6948,8 @@
       "aide"
     ]
   },
-  "b9b77173a5": {
-    "fr": "cercle étudiant, Bal des Lumières",
+  "d5f1010946": {
+    "fr": "club de jazz, Concert acoustique",
     "genre": "js",
     "ou": "sections/e.js",
     "pages": [
@@ -6984,8 +6971,8 @@
       "aide"
     ]
   },
-  "efc548d561": {
-    "fr": "festival, Les Nuits du Parc",
+  "044a442b81": {
+    "fr": "festival, Festival d’été",
     "genre": "js",
     "ou": "sections/e.js",
     "pages": [
@@ -7007,8 +6994,8 @@
       "aide"
     ]
   },
-  "6a71f74adb": {
-    "fr": "club sportif, Souper du club",
+  "26af4e2658": {
+    "fr": "club de rugby, Soir de derby",
     "genre": "js",
     "ou": "sections/e.js",
     "pages": [
@@ -7099,8 +7086,8 @@
       "aide"
     ]
   },
-  "3362c70cdc": {
-    "fr": "au Bal des Lumières",
+  "89fa275ee3": {
+    "fr": "au Concert acoustique",
     "genre": "js",
     "ou": "sections/g.js",
     "pages": [
@@ -7122,8 +7109,8 @@
       "aide"
     ]
   },
-  "61249eceb9": {
-    "fr": "au Gala d’hiver",
+  "59d66adc07": {
+    "fr": "au Concert de Noël",
     "genre": "js",
     "ou": "sections/g.js",
     "pages": [
@@ -7787,14 +7774,6 @@
       "guide"
     ]
   },
-  "d493a3c739": {
-    "fr": "Concert acoustique",
-    "genre": "attribut",
-    "ou": "placeholder de input",
-    "pages": [
-      "guide"
-    ]
-  },
   "654c870c75": {
     "fr": "Date : aucune, choisir une date",
     "genre": "attribut",
@@ -7845,26 +7824,19 @@
       "aide"
     ]
   },
-  "c9f9a11333": {
-    "fr": "Exemple de page de vente : Concert acoustique, Le club de jazz, Samedi 9 octobre 2027, 20 h, La cave. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "d269cec605": {
+    "fr": "Exemple de page de vente : Concert acoustique, Le club de jazz, Samedi 9 octobre 2027, 20 h, Grande salle. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
-      "guide"
+      "guide",
+      "site"
     ]
   },
-  "6cbadf9d21": {
-    "fr": "Exemple de page de vente : {n}, Le club de jazz, {d}, La cave. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "f198b56883": {
+    "fr": "Exemple de page de vente : {n}, Le club de jazz, {d}, Grande salle. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
-    "pages": [
-      "guide"
-    ]
-  },
-  "fa8b10e6d3": {
-    "fr": "Concert<br />acoustique",
-    "genre": "phrase",
-    "ou": "p.cover-t",
     "pages": [
       "guide"
     ]
@@ -7874,15 +7846,10 @@
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
-      "guide"
-    ]
-  },
-  "11d13aa4b5": {
-    "fr": "La cave",
-    "genre": "phrase",
-    "ou": "p.cluster",
-    "pages": [
-      "guide"
+      "guide",
+      "ouverture",
+      "marque",
+      "site"
     ]
   },
   "686e4f7f11": {
@@ -7945,14 +7912,6 @@
     "fr": "Ajoutez vos tarifs, par exemple une prévente et un tarif réduit, puis une description, une image et vos couleurs. L’aperçu vous montre la page telle que vos acheteurs la verront, avant de la publier.",
     "genre": "phrase",
     "ou": "p",
-    "pages": [
-      "guide"
-    ]
-  },
-  "ba6dbb1b23": {
-    "fr": "Le club de jazz · 9 octobre 2027",
-    "genre": "phrase",
-    "ou": "p.cover-s",
     "pages": [
       "guide"
     ]
@@ -8038,14 +7997,6 @@
       "guide"
     ]
   },
-  "9f4d8f8075": {
-    "fr": "concert-acoustique.evoly.me",
-    "genre": "phrase",
-    "ou": "span",
-    "pages": [
-      "guide"
-    ]
-  },
   "e42cb43bd3": {
     "fr": "Concert acoustique · Normal",
     "genre": "phrase",
@@ -8082,23 +8033,6 @@
     "fr": "Le jour de l’événement, le scanner s’ouvre dans le navigateur du téléphone, sans application. Votre équipe reçoit un lien, sans compte à créer, et le scan marche aussi sans réseau. Un billet déjà scanné est signalé.",
     "genre": "phrase",
     "ou": "p",
-    "pages": [
-      "guide"
-    ]
-  },
-  "e708679706": {
-    "fr": "J",
-    "genre": "phrase",
-    "ou": "span.pz-jazz.pz-org",
-    "pages": [
-      "guide"
-    ],
-    "sens": "span.pz-jazz.pz-org"
-  },
-  "c1ed31460e": {
-    "fr": "Le club de jazz",
-    "genre": "phrase",
-    "ou": "span",
     "pages": [
       "guide"
     ]
@@ -8751,8 +8685,8 @@
       "ouverture"
     ]
   },
-  "569582c4d1": {
-    "fr": "Bal des Lumières · gardée 30 min",
+  "9496e94e2a": {
+    "fr": "Concert acoustique · gardée 30 min",
     "genre": "phrase",
     "ou": "span.nt-s",
     "pages": [
@@ -8834,6 +8768,14 @@
       "fonctionnalites"
     ]
   },
+  "bf810c9d75": {
+    "fr": "Inès Lambert",
+    "genre": "phrase",
+    "ou": "b",
+    "pages": [
+      "fonctionnalites"
+    ]
+  },
   "d1b8084826": {
     "fr": "Noah Mertens",
     "genre": "phrase",
@@ -8874,8 +8816,8 @@
       "fonctionnalites"
     ]
   },
-  "210b8d4fe4": {
-    "fr": "cercle-droit.be/bal",
+  "74c9ab89ad": {
+    "fr": "club-de-jazz.fr/concert",
     "genre": "phrase",
     "ou": "span.sx-nw",
     "pages": [
@@ -8892,8 +8834,8 @@
       "site"
     ]
   },
-  "b22e1da32c": {
-    "fr": "Le cercle",
+  "47eb0d0740": {
+    "fr": "Le club",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -8910,16 +8852,16 @@
       "site"
     ]
   },
-  "ffa187e9f9": {
-    "fr": "Le Bal des Lumières revient le 9 octobre.",
+  "8f34f9f5c4": {
+    "fr": "Le Concert acoustique revient le 9 octobre.",
     "genre": "phrase",
     "ou": "p.d1-site-h",
     "pages": [
       "fonctionnalites"
     ]
   },
-  "efda0fb61c": {
-    "fr": "Salle des fêtes de Dinant, dès 20 h.",
+  "1f6ef665ed": {
+    "fr": "Grande salle, à 20 h.",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -9347,8 +9289,8 @@
       "fonctionnalites"
     ]
   },
-  "ffaf3e19ca": {
-    "fr": "Ajoute un tarif membre à 18 € au Bal des Lumières",
+  "cbea082a19": {
+    "fr": "Ajoute un tarif membre à 18 € au Concert acoustique",
     "genre": "phrase",
     "ou": "button.j1-chip",
     "pages": [
@@ -9491,16 +9433,16 @@
       "fonctionnalites"
     ]
   },
-  "03bcd9b0a7": {
-    "fr": "Décembre",
+  "08d23f3135": {
+    "fr": "Septembre",
     "genre": "phrase",
     "ou": "span",
     "pages": [
       "fonctionnalites"
     ]
   },
-  "632580af04": {
-    "fr": "Novembre",
+  "460b6696b2": {
+    "fr": "Août",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -9515,8 +9457,8 @@
       "fonctionnalites"
     ]
   },
-  "6e35a3dd4c": {
-    "fr": "Voici le tarif <b>Membre à 18 €</b> pour le Bal des Lumières. Je l’ajoute ?",
+  "9e0933195f": {
+    "fr": "Voici le tarif <b>Membre à 18 €</b> pour le Concert acoustique. Je l’ajoute ?",
     "genre": "phrase",
     "ou": "p.j1-t",
     "pages": [
@@ -9975,6 +9917,14 @@
       "associations"
     ]
   },
+  "436b7f06e8": {
+    "fr": "Comité des fêtes",
+    "genre": "phrase",
+    "ou": "p.cover-t",
+    "pages": [
+      "associations"
+    ]
+  },
   "83b76f52af": {
     "fr": "3 dates à venir",
     "genre": "phrase",
@@ -9987,6 +9937,14 @@
     "fr": "À l’affiche",
     "genre": "phrase",
     "ou": "p.h-block",
+    "pages": [
+      "associations"
+    ]
+  },
+  "d7d54cb61a": {
+    "fr": "Bal des Lumières",
+    "genre": "phrase",
+    "ou": "b",
     "pages": [
       "associations"
     ]
@@ -10051,14 +10009,6 @@
     "fr": "Sam. 10 oct., 21 h · Grande salle",
     "genre": "phrase",
     "ou": "span.t-k",
-    "pages": [
-      "associations"
-    ]
-  },
-  "4870a46801": {
-    "fr": "déc.",
-    "genre": "phrase",
-    "ou": "span",
     "pages": [
       "associations"
     ]
@@ -10517,6 +10467,14 @@
       "scanner"
     ]
   },
+  "69cf7d763a": {
+    "fr": "Bal des<br />Lumières",
+    "genre": "phrase",
+    "ou": "p.cover-t",
+    "pages": [
+      "associations"
+    ]
+  },
   "1eae260415": {
     "fr": "Comité des fêtes · 9 octobre 2027",
     "genre": "phrase",
@@ -10525,13 +10483,14 @@
       "associations"
     ]
   },
-  "872cfa6129": {
-    "fr": "Grande salle",
+  "5d5132a859": {
+    "fr": "C",
     "genre": "phrase",
-    "ou": "p.cluster",
+    "ou": "span.pz-org",
     "pages": [
       "associations"
-    ]
+    ],
+    "sens": "span.pz-org"
   },
   "0a5197b93e": {
     "fr": "Programmer l’ouverture des ventes de billets | Evoly",
@@ -10565,8 +10524,8 @@
       "ouverture"
     ]
   },
-  "c77c0869c6": {
-    "fr": "Exemple de page de vente avant l’ouverture : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, 22,00 €.",
+  "1bc9c259d7": {
+    "fr": "Exemple de page de vente avant l’ouverture : Concert acoustique, Samedi 9 octobre 2027, 20 h. Ouverture des ventes le lundi 2 août 2027, 12 h, dans 2 jours, 2 heures et 18 minutes. Prévenez-moi : recevez un e-mail dès l’ouverture des ventes, bouton M’avertir. Prévente, 18,00 € ; Normal, 22,00 €.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -10579,16 +10538,6 @@
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "ouverture"
-    ]
-  },
-  "290b8009d2": {
-    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">9 octobre 2027</span>",
-    "genre": "phrase",
-    "ou": "p.cover-s",
-    "pages": [
-      "ouverture",
-      "marque",
-      "site"
     ]
   },
   "280c5a8267": {
@@ -10719,8 +10668,8 @@
       "ouverture"
     ]
   },
-  "7eaf420534": {
-    "fr": "Démonstration : choisissez un moment de la vente pour voir la page de vente du Bal des Lumières et le compteur du tarif Prévente dans l’espace organisateur.",
+  "fb78669b18": {
+    "fr": "Démonstration : choisissez un moment de la vente pour voir la page de vente du Concert acoustique et le compteur du tarif Prévente dans l’espace organisateur.",
     "genre": "phrase",
     "ou": "p.sr-only",
     "pages": [
@@ -10928,8 +10877,8 @@
       "ouverture"
     ]
   },
-  "745d63e9f4": {
-    "fr": "Exemple de réglages des ventes du Bal des Lumières : ouverture le 2 août 2027 à 12 h, fermeture le 9 octobre 2027 à 20 h, jauge totale de 450 places, visibilité publique, et une prévente de 120 billets en vente du 2 au 31 août, à 18 €.",
+  "6742eaefbb": {
+    "fr": "Exemple de réglages des ventes du Concert acoustique : ouverture le 2 août 2027 à 12 h, fermeture le 9 octobre 2027 à 20 h, jauge totale de 450 places, visibilité publique, et une prévente de 120 billets en vente du 2 au 31 août, à 18 €.",
     "genre": "attribut",
     "ou": "aria-label de div.f1-panel.sx-fade.sx-panel",
     "pages": [
@@ -11392,32 +11341,32 @@
       "prix-dynamiques"
     ]
   },
-  "0eeea48308": {
-    "fr": "Exemple de page de vente : Souper du cercle, Vendredi 26 novembre 2027, 19 h, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 novembre ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
+  "5d5b63c801": {
+    "fr": "Exemple de page de vente : Dîner-concert, Vendredi 26 novembre 2027, 19 h, Grande salle. Repas, 25,00 €, palier Prévente, passe à 30,00 € le 26 novembre ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "12803e1ab0": {
-    "fr": "Exemple de page de vente : {n}, {d}, Salle des fêtes, Dinant. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
+  "c23e6c84d4": {
+    "fr": "Exemple de page de vente : {n}, {d}, Grande salle. Repas, 25,00 €, palier Prévente, passe à 30,00 € le {l} ; Repas membre, 20,00 €. 2 billets Repas, bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "ddc3e9140e": {
-    "fr": "Souper du cercle",
+  "057a8c0611": {
+    "fr": "Dîner-concert",
     "genre": "phrase",
     "ou": "p.cover-t",
     "pages": [
       "prix-dynamiques"
     ]
   },
-  "5916b51498": {
-    "fr": "Cercle des étudiants en droit · <span data-ev=\"a\">26 novembre 2027</span>",
+  "e2b6e4f324": {
+    "fr": "Le club de jazz · <span data-ev=\"a\">26 novembre 2027</span>",
     "genre": "phrase",
     "ou": "p.cover-s",
     "pages": [
@@ -11520,8 +11469,8 @@
       "prix-dynamiques"
     ]
   },
-  "d9eb55e4e9": {
-    "fr": "Démonstration : choisissez une date pour voir le prix du tarif Entrée sur la page de vente du Bal des Lumières, et ses paliers dans l’espace organisateur.",
+  "e0a4419272": {
+    "fr": "Démonstration : choisissez une date pour voir le prix du tarif Entrée sur la page de vente du Concert acoustique, et ses paliers dans l’espace organisateur.",
     "genre": "phrase",
     "ou": "p.sr-only",
     "pages": [
@@ -12304,16 +12253,16 @@
       "marque"
     ]
   },
-  "3d8085f776": {
-    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : Bal des Lumières, Cercle des étudiants en droit, 9 octobre 2027. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
+  "92a093cbec": {
+    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : Concert acoustique, Le club de jazz, 9 octobre 2027. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.fr. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
       "marque"
     ]
   },
-  "da8dbeef93": {
-    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : {n}, Cercle des étudiants en droit, {a}. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.be. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
+  "42a3ba9d5e": {
+    "fr": "Exemple de page de confirmation aux couleurs de l’organisateur, ici l’orange : {n}, Le club de jazz, {a}. C’est réservé ! Vos billets ont été envoyés à lea.martin@exemple.fr. Vos 2 billets sont prêts : billet 1 sur 2, Léa Martin, Normal, avec son QR code. Boutons Ajouter au Wallet et Télécharger en PDF, en orange.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -12328,8 +12277,8 @@
       "marque"
     ]
   },
-  "9e6516fbc8": {
-    "fr": "Vos billets ont été envoyés à lea.martin@exemple.be.",
+  "a2e121421e": {
+    "fr": "Vos billets ont été envoyés à lea.martin@exemple.fr.",
     "genre": "phrase",
     "ou": "p.muted",
     "pages": [
@@ -12497,16 +12446,16 @@
       "marque"
     ]
   },
-  "a23c1a48f2": {
-    "fr": "Exemple de réglages de la marque du Cercle des étudiants en droit : logo importé ; couleur principale bleue et couleur d’accent jaune, proposées d’après le logo, avec le contraste du texte ; nom d’expéditeur et adresse de réponse des e-mails ; mention d’Evoly retirée.",
+  "c0bc54898b": {
+    "fr": "Exemple de réglages de la marque du club de jazz : logo importé ; couleur principale bleue et couleur d’accent jaune, proposées d’après le logo, avec le contraste du texte ; nom d’expéditeur et adresse de réponse des e-mails ; mention d’Evoly retirée.",
     "genre": "attribut",
     "ou": "aria-label de div.f2-panel.sx-fade.sx-panel",
     "pages": [
       "marque"
     ]
   },
-  "841f25bd64": {
-    "fr": "logo-cercle.png",
+  "13cf46d137": {
+    "fr": "logo-club.png",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -12593,8 +12542,8 @@
       "marque"
     ]
   },
-  "915081239e": {
-    "fr": "bal@cercle-droit.be",
+  "3384f3893c": {
+    "fr": "contact@club-de-jazz.fr",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -12753,8 +12702,8 @@
       "marque"
     ]
   },
-  "8afe882810": {
-    "fr": "cercle-droit.evoly.me",
+  "40e8345e4d": {
+    "fr": "club-de-jazz.evoly.me",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -12825,8 +12774,8 @@
       "marque"
     ]
   },
-  "ea8a24e538": {
-    "fr": "Un sous-domaine de votre site, par exemple billets.cercle-droit.be, et ce qu’il affiche : toute l’organisation ou un seul événement.",
+  "82152d7f64": {
+    "fr": "Un sous-domaine de votre site, par exemple billets.club-de-jazz.fr, et ce qu’il affiche : toute l’organisation ou un seul événement.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -12865,8 +12814,8 @@
       "marque"
     ]
   },
-  "53e7b4c3cb": {
-    "fr": "Exemple : le domaine billets.cercle-droit.be, pour toute l’organisation, en attente du DNS, avec l’enregistrement à créer : type CNAME, nom billets.cercle-droit.be, valeur domains.evoly.me.",
+  "34a58d7e54": {
+    "fr": "Exemple : le domaine billets.club-de-jazz.fr, pour toute l’organisation, en attente du DNS, avec l’enregistrement à créer : type CNAME, nom billets.club-de-jazz.fr, valeur domains.evoly.me.",
     "genre": "attribut",
     "ou": "aria-label de div.f2-panel.sx-fade.sx-panel",
     "pages": [
@@ -13012,8 +12961,8 @@
       "marque"
     ]
   },
-  "64cde69e3d": {
-    "fr": "Oui, sur un sous-domaine de votre site, par exemple billets.cercle-droit.be. Créez chez votre registraire l’enregistrement CNAME qu’Evoly vous affiche : une fois le DNS vérifié, le certificat SSL est émis automatiquement, puis renouvelé sans vous. Une organisation peut relier jusqu’à 10 domaines.",
+  "e46087718c": {
+    "fr": "Oui, sur un sous-domaine de votre site, par exemple billets.club-de-jazz.fr. Créez chez votre registraire l’enregistrement CNAME qu’Evoly vous affiche : une fois le DNS vérifié, le certificat SSL est émis automatiquement, puis renouvelé sans vous. Une organisation peut relier jusqu’à 10 domaines.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -13060,8 +13009,8 @@
       "marque"
     ]
   },
-  "2eab29e1f5": {
-    "fr": "Oui : <span class=\"sx-nw\">donnez-lui</span> un sous-domaine dédié, par exemple bal-des-lumieres.evoly.me, ou <span class=\"sx-nw\">reliez-lui</span> votre propre domaine. Quand un événement a plusieurs adresses, la plus précise devient son adresse principale.",
+  "9c3d5126dd": {
+    "fr": "Oui : <span class=\"sx-nw\">donnez-lui</span> un sous-domaine dédié, par exemple concert-acoustique.evoly.me, ou <span class=\"sx-nw\">reliez-lui</span> votre propre domaine. Quand un événement a plusieurs adresses, la plus précise devient son adresse principale.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -13164,8 +13113,8 @@
       "plan-de-salle"
     ]
   },
-  "72214d62d5": {
-    "fr": "Exemple de choix des places : Bal des Lumières, Samedi 9 octobre 2027, 20 h. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
+  "d9e0e03a14": {
+    "fr": "Exemple de choix des places : Concert acoustique, Samedi 9 octobre 2027, 20 h. Sur le plan, l’acheteur a choisi le rang B, places 8 et 9, aux premiers rangs à 22,00 €. Bouton Réserver ces places.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -13188,8 +13137,8 @@
       "plan-de-salle"
     ]
   },
-  "de7b5af40b": {
-    "fr": "<span data-ev=\"n\">Bal des Lumières</span> · <span data-ev=\"d\">Samedi 9 octobre 2027, 20 h</span>",
+  "e23788234c": {
+    "fr": "<span data-ev=\"n\">Concert acoustique</span> · <span data-ev=\"d\">Samedi 9 octobre 2027, 20 h</span>",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -13418,8 +13367,8 @@
       "plan-de-salle"
     ]
   },
-  "2fee54a1b6": {
-    "fr": "Bal des Lumières · samedi 9 octobre, 20 h",
+  "47133c0a4e": {
+    "fr": "Concert acoustique · samedi 9 octobre, 20 h",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -13434,8 +13383,8 @@
       "plan-de-salle"
     ]
   },
-  "8a4cf6ff84": {
-    "fr": "Bal des Lumières · samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
+  "167d258833": {
+    "fr": "Concert acoustique · samedi 9 octobre 2027, 20 h · Grande salle",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -13594,8 +13543,8 @@
       "plan-de-salle"
     ]
   },
-  "ec9278fbe0": {
-    "fr": "Exemple de plan du Bal des Lumières : catégorie Premiers rangs, rangs A et B, reliée au tarif à 22 € ; catégorie Salle, rangs C à F, reliée au tarif à 18 € ; le rang C compte 10 places numérotées de 1 à 10 ; l’acheteur choisit ses places ; 36 places libres, 2 retenues, 20 vendues et 2 bloquées.",
+  "e5f65ee842": {
+    "fr": "Exemple de plan du Concert acoustique : catégorie Premiers rangs, rangs A et B, reliée au tarif à 22 € ; catégorie Salle, rangs C à F, reliée au tarif à 18 € ; le rang C compte 10 places numérotées de 1 à 10 ; l’acheteur choisit ses places ; 36 places libres, 2 retenues, 20 vendues et 2 bloquées.",
     "genre": "attribut",
     "ou": "aria-label de div.f1-panel.sx-fade.sx-panel",
     "pages": [
@@ -14315,8 +14264,8 @@
       "scanner"
     ]
   },
-  "4037047c74": {
-    "fr": "Exemple d’écran du scanner : Bal des Lumières, entrée principale, 287 entrées sur 450. Billet valide : Hugo Lambert, Prévente, billet 1 sur 1. Bouton Scanner le suivant.",
+  "8d45cd2580": {
+    "fr": "Exemple d’écran du scanner : Concert acoustique, entrée principale, 287 entrées sur 450. Billet valide : Hugo Lambert, Prévente, billet 1 sur 1. Bouton Scanner le suivant.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -14451,8 +14400,8 @@
       "scanner"
     ]
   },
-  "f6b6fe2e8d": {
-    "fr": "Exemple de liens de contrôle pour le Bal des Lumières : Entrée principale, pour le jour de l’événement, actif ; Entrée du parc, 24 heures, recherche désactivée, actif ; Hugo, 48 heures, révoqué.",
+  "595b1bf012": {
+    "fr": "Exemple de liens de contrôle pour le Concert acoustique : Entrée principale, pour le jour de l’événement, actif ; Entrée du parc, 24 heures, recherche désactivée, actif ; Hugo, 48 heures, révoqué.",
     "genre": "attribut",
     "ou": "aria-label de div.fn-panel.sx-fade.sx-panel",
     "pages": [
@@ -14475,8 +14424,8 @@
       "scanner"
     ]
   },
-  "d4cf5bfcc4": {
-    "fr": "Jour de l’événement · utilisé à 21:07",
+  "ff74852724": {
+    "fr": "Jour de l’événement · utilisé à 19:37",
     "genre": "phrase",
     "ou": "span.t-k",
     "pages": [
@@ -14996,16 +14945,8 @@
       "site"
     ]
   },
-  "3c179d2b21": {
-    "fr": "Exemple de page de vente : Bal des Lumières, Cercle des étudiants en droit, Samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
-    "genre": "attribut",
-    "ou": "aria-label de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
-    "pages": [
-      "site"
-    ]
-  },
-  "c25a4fdea5": {
-    "fr": "Exemple de page de vente : {n}, Cercle des étudiants en droit, {d}, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "39c4cb9a24": {
+    "fr": "Exemple de page de vente : {n}, Le club de jazz, {d}, Grande salle. Prévente, épuisé ; Normal, {p}, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "data-ev-aria de div.pg-scene.ph-mask.ph-sensitive.sx-fade",
     "pages": [
@@ -15092,24 +15033,24 @@
       "site"
     ]
   },
-  "45f2aabff5": {
-    "fr": "Aperçu : la page du Bal des Lumières sur le site du Cercle des étudiants en droit, avec le module de billetterie : Prévente à 18 €, complet ; Normal à 22 € ; Tarif réduit à 15 € ; et le bouton « Réserver ».",
+  "6f8b496480": {
+    "fr": "Aperçu : la page du Concert acoustique sur le site du club de jazz, avec le module de billetterie : Prévente à 18 €, complet ; Normal à 22 € ; Tarif réduit à 15 € ; et le bouton « Réserver ».",
     "genre": "attribut",
     "ou": "aria-label de div.f2-web.sx-panel",
     "pages": [
       "site"
     ]
   },
-  "cf442c2d38": {
-    "fr": "Aperçu : la page du Bal des Lumières sur le site du Cercle des étudiants en droit, avec son bouton « Réserver », qui ouvre la billetterie par-dessus la page.",
+  "f3a9385ea5": {
+    "fr": "Aperçu : la page du Concert acoustique sur le site du club de jazz, avec son bouton « Réserver », qui ouvre la billetterie par-dessus la page.",
     "genre": "attribut",
     "ou": "data-label-bouton de div.f2-web.sx-panel",
     "pages": [
       "site"
     ]
   },
-  "bfa35e01dd": {
-    "fr": "Le Bal des Lumières revient le 9 octobre.",
+  "05ff9454c3": {
+    "fr": "Le Concert acoustique revient le 9 octobre.",
     "genre": "phrase",
     "ou": "p.d1-site-h",
     "pages": [
@@ -15124,8 +15065,8 @@
       "site"
     ]
   },
-  "be75909809": {
-    "fr": "Samedi 9 octobre 2027, 20 h · Salle des fêtes, Dinant",
+  "194291dd0a": {
+    "fr": "Samedi 9 octobre 2027, 20 h · Grande salle",
     "genre": "phrase",
     "ou": "p.t-k",
     "pages": [
@@ -15148,8 +15089,8 @@
       "site"
     ]
   },
-  "e931614513": {
-    "fr": "&lt;script src=&quot;https://app.evoly.me/embed.js&quot; defer&gt;&lt;/script&gt;\n&lt;a href=&quot;https://bal-des-lumieres.evoly.me&quot; data-evoly-button&gt;Réserver&lt;/a&gt;",
+  "4b266652e1": {
+    "fr": "&lt;script src=&quot;https://app.evoly.me/embed.js&quot; defer&gt;&lt;/script&gt;\n&lt;a href=&quot;https://concert-acoustique.evoly.me&quot; data-evoly-button&gt;Réserver&lt;/a&gt;",
     "genre": "phrase",
     "ou": "code",
     "pages": [
@@ -15252,8 +15193,8 @@
       "site"
     ]
   },
-  "b0166d8d8f": {
-    "fr": "Exemple : sur le site du Cercle des étudiants en droit, la page de vente du Bal des Lumières ouverte dans une fenêtre au premier plan, avec ses tarifs et le bouton Continuer.",
+  "66254cc80c": {
+    "fr": "Exemple : sur le site du club de jazz, la page de vente du Concert acoustique ouverte dans une fenêtre au premier plan, avec ses tarifs et le bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.f2-buy.sx-fade.sx-panel",
     "pages": [
@@ -15324,8 +15265,8 @@
       "site"
     ]
   },
-  "f9c165c2d8": {
-    "fr": "Exemple de la rubrique « Sur votre site » du Bal des Lumières : le site https://cercle-droit.be autorisé, puis le code du bouton « Réserver » et celui du module à copier.",
+  "ceb9bf9474": {
+    "fr": "Exemple de la rubrique « Sur votre site » du Concert acoustique : le site https://club-de-jazz.fr autorisé, puis le code du bouton « Réserver » et celui du module à copier.",
     "genre": "attribut",
     "ou": "aria-label de div.f2-panel.sx-fade.sx-panel",
     "pages": [
@@ -15356,8 +15297,8 @@
       "site"
     ]
   },
-  "3e123b9324": {
-    "fr": "https://cercle-droit.be",
+  "7e1f3ed9bf": {
+    "fr": "https://club-de-jazz.fr",
     "genre": "phrase",
     "ou": "span.num",
     "pages": [
@@ -15801,8 +15742,8 @@
       "billetweb"
     ]
   },
-  "5da726dde4": {
-    "fr": "Exemple de page de vente sur Evoly : Bal des Lumières, Cercle des étudiants en droit, samedi 9 octobre 2027, 20 h, Salle des fêtes, Dinant. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
+  "bf33cb09d1": {
+    "fr": "Exemple de page de vente sur Evoly : Concert acoustique, Le club de jazz, samedi 9 octobre 2027, 20 h, Grande salle. Prévente, épuisé ; Normal, 22,00 €, 2 billets ; Tarif réduit, 15,00 €, étudiants ; bouton Continuer.",
     "genre": "attribut",
     "ou": "aria-label de div.pg-scene.sx-fade",
     "pages": [
@@ -17790,8 +17731,8 @@
       "apropos"
     ]
   },
-  "dd32be3da7": {
-    "fr": "7 langues : français, néerlandais, allemand, anglais, espagnol, italien et portugais. 13 pays : Belgique, France, Luxembourg, Pays-Bas, Irlande, Allemagne, Autriche, Espagne, Italie, Portugal, Finlande, Royaume-Uni et Suisse.",
+  "520e0ec84f": {
+    "fr": "7 langues : français, néerlandais, allemand, anglais, espagnol, italien et portugais. 13 pays : France, Belgique, Luxembourg, Pays-Bas, Irlande, Allemagne, Autriche, Espagne, Italie, Portugal, Finlande, Royaume-Uni et Suisse.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18127,8 +18068,8 @@
       "aide"
     ]
   },
-  "f0cd5e80a0": {
-    "fr": "Dans 13 pays : la Belgique, la France, le Luxembourg, les Pays-Bas, l’Irlande, l’Allemagne, l’Autriche, l’Espagne, l’Italie, le Portugal, la Finlande, le Royaume-Uni et la Suisse. Votre espace et vos pages existent en 7 langues : français, anglais, néerlandais, allemand, espagnol, italien et portugais.",
+  "25ec36f344": {
+    "fr": "Dans 13 pays : la France, la Belgique, le Luxembourg, les Pays-Bas, l’Irlande, l’Allemagne, l’Autriche, l’Espagne, l’Italie, le Portugal, la Finlande, le Royaume-Uni et la Suisse. Votre espace et vos pages existent en 7 langues : français, anglais, néerlandais, allemand, espagnol, italien et portugais.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -18864,8 +18805,8 @@
       "start"
     ]
   },
-  "e9e48dfaf8": {
-    "fr": "À quelle heure commence <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> ?",
+  "21b64e570a": {
+    "fr": "À quelle heure commence <span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span> ?",
     "genre": "phrase",
     "ou": "h1.pf-q",
     "pages": [
@@ -18960,8 +18901,8 @@
       "start"
     ]
   },
-  "735b1f79c3": {
-    "fr": "Enregistrez <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>",
+  "acce886404": {
+    "fr": "Enregistrez <span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18976,8 +18917,8 @@
       "start"
     ]
   },
-  "ff80eb477b": {
-    "fr": "Connectez-vous pour enregistrer <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>",
+  "b54bb4a47b": {
+    "fr": "Connectez-vous pour enregistrer <span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -18992,8 +18933,8 @@
       "start"
     ]
   },
-  "2b70f37885": {
-    "fr": "Gratuit, sans mot de passe ni carte bancaire. <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> y est enregistré.",
+  "8c4caa71df": {
+    "fr": "Gratuit, sans mot de passe ni carte bancaire. <span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span> y est enregistré.",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -19008,8 +18949,8 @@
       "start"
     ]
   },
-  "dfe4b99f99": {
-    "fr": "L’adresse <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b> est libre. Elle est à vous dès l’enregistrement.",
+  "89710e0161": {
+    "fr": "L’adresse <b class=\"ph-no-capture\" data-o=\"url\">concert-acoustique.evoly.me</b> est libre. Elle est à vous dès l’enregistrement.",
     "genre": "phrase",
     "ou": "p",
     "pages": [
@@ -19145,8 +19086,8 @@
       "start"
     ]
   },
-  "693f7cc747": {
-    "fr": "Création de <span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span>…",
+  "8c310a70a5": {
+    "fr": "Création de <span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span>…",
     "genre": "phrase",
     "ou": "p.h-block.pf-cr-t",
     "pages": [
@@ -19169,8 +19110,8 @@
       "start"
     ]
   },
-  "50121abc10": {
-    "fr": "Adresse réservée : <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b>",
+  "c4a8b482a1": {
+    "fr": "Adresse réservée : <b class=\"ph-no-capture\" data-o=\"url\">concert-acoustique.evoly.me</b>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -19289,8 +19230,8 @@
       "start"
     ]
   },
-  "67fc1e25ce": {
-    "fr": "Aperçu de votre page · <b class=\"ph-no-capture\" data-o=\"url\">bal-des-lumieres.evoly.me</b>",
+  "5edf0b82bc": {
+    "fr": "Aperçu de votre page · <b class=\"ph-no-capture\" data-o=\"url\">concert-acoustique.evoly.me</b>",
     "genre": "phrase",
     "ou": "span",
     "pages": [
@@ -19417,8 +19358,8 @@
       "start"
     ]
   },
-  "14b892b4b4": {
-    "fr": "<span class=\"ph-no-capture\" data-o=\"nom\">Bal des Lumières</span> est en ligne",
+  "bfa876d5f6": {
+    "fr": "<span class=\"ph-no-capture\" data-o=\"nom\">Concert acoustique</span> est en ligne",
     "genre": "phrase",
     "ou": "h2.h-block",
     "pages": [
@@ -19961,8 +19902,8 @@
       "start"
     ]
   },
-  "b923d59deb": {
-    "fr": "Vérifiez l’adresse : elle doit ressembler à nom@exemple.be.",
+  "50f74f4ec1": {
+    "fr": "Vérifiez l’adresse : elle doit ressembler à nom@exemple.fr.",
     "genre": "js",
     "ou": "start.js",
     "pages": [

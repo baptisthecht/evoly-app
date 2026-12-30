@@ -52,7 +52,7 @@
   /* Le champ ne cite son message que quand il s'affiche : un message caché, cité, serait lu comme une description */
   for (const f of F) f.prix.removeAttribute("aria-describedby");
   /* L'exemple de la case Date, en gris tant qu'aucune date n'est choisie (comme sur l'accueil) */
-  /* La date d'exemple : celle de l'événement du téléphone de la page (data-ex, AAAA-MM-JJ), sinon le Bal des Lumières */
+  /* La date d'exemple : celle de l'événement du téléphone de la page (data-ex, AAAA-MM-JJ), sinon le Concert acoustique */
   const EX = (() => {
     const [a, m, j] = (barres[0].dataset.ex || "2027-10-09").split("-").map(Number);
     return new Date(a, m - 1, j, 12);

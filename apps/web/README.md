@@ -27,7 +27,10 @@ Python 3.9 suffit (aucune dépendance). `dist/` n'est jamais supprimé, seulemen
 - `build.py` : assemble chaque page : tête (title, description, canonical, hreflang, Open Graph, JSON-LD), barre du
   site, contenu, pied de page à quatre colonnes, scripts. Chaque page reçoit dans un seul `<style>` les règles qu'elle
   peut utiliser (celles dont les classes et les identifiants se trouvent dans la page ou dans ses scripts) ; polices,
-  images et scripts sont des fichiers nommés d'après leur contenu (`/fonts`, `/img`, `/js`).
+  images et scripts sont des fichiers nommés d'après leur contenu (`/fonts`, `/img`, `/js`). Un écart, une grille ou un
+  déplacement en `rem` y devient `calc(…*var(--rem))`, que Safari réduit avec les écrans dessinés (`longueurs_reduites`) ;
+  dans un script, l'écrire ainsi à la main. Sur Mac, le moteur de Safari garde en plus à 9 px les petits textes réduits par
+  `zoom` : `scale` quand un texte doit tenir.
 - `sources/` : tiré des maquettes par `tools/importer.py`, sans rien changer à ce qui s'affiche :
   - `pages/<clé>.html` : le contenu de `<main>` de chaque page, en français ;
   - `styles/` : `base.css` (le système), `sections.css` et `sujets/<lettre>.css` (les sections de l'accueil),
@@ -70,7 +73,8 @@ node apps/web/tools/pixels.mjs <dossier UIUX> http://127.0.0.1:8081/ <sortie> [c
 
 Quatre pages n'ont pas de maquette et se modifient directement dans `sources/` : Concerts et spectacles, les guides « Organiser »
 un concert et un tournoi, et la page d'une adresse qui n'existe pas. L'import récrit `maquettes.json` à partir des seules
-maquettes : relire son diff et garder ces pages, comme les textes changés depuis.
+maquettes : relire son diff et garder ces pages, comme les textes changés depuis. Les maquettes gardent aussi l'ancien exemple
+(le Bal des Lumières) ; celui du site est le Concert acoustique depuis le 30 décembre 2026.
 
 Pour chaque page et chaque largeur, l'outil donne le nombre de pixels qui diffèrent et la première ligne touchée,
 à comparer au haut du pied de page ; chaque écran qui diffère est écrit dans `<sortie>` (maquette, site, différence).
@@ -102,7 +106,7 @@ Le français est écrit dans les sources ; les 6 autres langues en partent, page
 - Les prix, pourcentages et grands nombres seuls (« 18,00 € », « −15 % ») n'ont pas de traduction :
   `traduction.nombres()` les écrit au format de la langue, celui d'`Intl.NumberFormat`. Les scripts font de même avec
   `EVF` (`sources/scripts/commun.js`) : prix, heure (« 8 pm », « 20 Uhr », « 20:00 ») et date courte d'un billet.
-- Les exemples de démonstration (bal, organisateurs, personnes, villes) sont adaptés au pays principal de chaque
+- Les exemples de démonstration (concert, organisateurs, personnes, lieux) sont adaptés au pays principal de chaque
   langue : `i18n/exemples.md`, à reprendre à l'identique dans un texte nouveau.
 - Un texte nouveau ou modifié : `python3 apps/web/build.py --catalogue`, puis sa traduction dans chaque
   `i18n/<langue>.json` ; la construction s'arrête tant qu'il en manque une.

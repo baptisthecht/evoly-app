@@ -67,7 +67,7 @@ SX.def("I2", (v) => {
     const [px, py, jour, total] = pts[i];
     sc.style.setProperty("--sx", px);
     sc.style.setProperty("--sy", py);
-    sc.style.setProperty("--tx", px < 12 ? "-0.5rem" : px > 88 ? "calc(-100% + 0.5rem)" : "-50%");
+    sc.style.setProperty("--tx", px < 12 ? "calc(-0.5 * var(--rem))" : px > 88 ? "calc(-100% + 0.5 * var(--rem))" : "-50%");
     b.textContent = jour;
     s.textContent = billets(total);
     plot.setAttribute("aria-valuenow", String(i + 1));

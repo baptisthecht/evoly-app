@@ -46,14 +46,14 @@ const essai = (v, SX) => {
   if (!vf || !res) return;
   const TOTAL = 450;
   let presents = 312;
-  let heure = 7;
+  let heure = 37;
   let qrValide = "83";
-  // Léa Martin vient d'entrer : l'écran la montre à 21:07, l'heure de la barre d'état
-  let dernier = { nom: "Léa Martin", tarif: "Normal", heure: "21:07" };
+  // Léa Martin vient d'entrer : l'écran la montre à 19:37, l'heure de la barre d'état
+  let dernier = { nom: "Léa Martin", tarif: "Normal", heure: "19:37" };
   // Huit prénoms et huit noms : 64 participants différents avant qu'un nom revienne (la relecture du troisième tour
   // voyait Camille Renard validée une deuxième fois au septième scan, « Billet 1 sur 1 », contre « Un billet, une entrée »)
   const prenoms = ["Camille", "Yanis", "Zoé", "Inès", "Hugo", "Noah", "Emma", "Lucas"];
-  const noms = ["Renard", "El Amrani", "Claes", "Martens", "Simon", "Dubois", "Peeters", "Lambert"];
+  const noms = ["Renard", "El Amrani", "Moreau", "Garnier", "Simon", "Dubois", "Lefèvre", "Lambert"];
   const tarifs = ["Normal", "Prévente", "Tarif réduit", "Prévente", "Normal", "Normal"];
   const suivant = (i) => [`${prenoms[i % 8]} ${noms[(i + Math.floor(i / 8)) % 8]}`, tarifs[i % tarifs.length]];
   const horloge = v.querySelector(".st-t");
@@ -96,7 +96,7 @@ const essai = (v, SX) => {
       montrerQr(id);
       minuteur = setTimeout(
         () => {
-          const hh = "21:" + String(heure).padStart(2, "0");
+          const hh = "19:" + String(heure).padStart(2, "0");
           if (type === "ok") {
             const [nom, tarif] = suivant(k++ % 64);
             presents = Math.min(TOTAL, presents + 1);
@@ -115,8 +115,8 @@ const essai = (v, SX) => {
             poser("warn", "s-warn", "Déjà scanné", `${dernier.nom}\u00a0· ${dernier.tarif}`, `Scanné à ${dernier.heure}, entrée principale`);
             annoncer(`Déjà scanné : ${dernier.nom}, scanné à ${dernier.heure}. Le compteur ne bouge pas.`);
           } else {
-            poser("ko", "s-ko", "Billet inconnu", "Ce QR code n’appartient pas au Bal des Lumières. Ne laissez pas entrer.");
-            annoncer("Billet inconnu : ce QR code n’appartient pas au Bal des Lumières.");
+            poser("ko", "s-ko", "Billet inconnu", "Ce QR code n’appartient pas au Concert acoustique. Ne laissez pas entrer.");
+            annoncer("Billet inconnu : ce QR code n’appartient pas au Concert acoustique.");
           }
         },
         SX.reduce() ? 0 : 420,
@@ -149,19 +149,19 @@ SX.def("C3", (v, SX) => {
   let n = 0;
   let vu = false;
   let arret = false;
-  let heure = 7;
+  let heure = 37;
   const gens = [
-    ["Inès Martens", 0, "ok"],
+    ["Inès Garnier", 0, "ok"],
     ["Noah Dubois", 1, "ok"],
-    ["Léna Peeters", 0, "ok"],
+    ["Léna Lefèvre", 0, "ok"],
     ["Hugo Simon", 0, "ok"],
     ["Camille Renard", 0, "warn"],
     ["Sacha Lemaire", 1, "ok"],
-    ["Adam Janssens", 0, "ok"],
-    ["Emma Willems", 1, "ok"],
+    ["Adam Roussel", 0, "ok"],
+    ["Emma Girard", 1, "ok"],
     ["Louis Lambert", 0, "ok"],
-    ["Jade Mertens", 0, "ok"],
-    ["Nina Hermans", 1, "ok"],
+    ["Jade Mercier", 0, "ok"],
+    ["Nina Hubert", 1, "ok"],
     ["Tom Leclercq", 0, "ok"],
   ];
   const PORTES = ["Principale", "Côté parc"];
@@ -171,7 +171,7 @@ SX.def("C3", (v, SX) => {
     if (n % 2 === 0) heure = Math.min(59, heure + 1);
     const li = document.createElement("li");
     li.className = "is-new";
-    const hh = "21:" + String(heure).padStart(2, "0");
+    const hh = "19:" + String(heure).padStart(2, "0");
     const etatTexte = etat === "ok" ? "Valide" : "Déjà scanné";
     li.innerHTML = `<time class="num">${hh}</time><span class="c3-n"></span><span class="c3-d">${PORTES[p]}</span><span class="state state-${etat}"><i class="state-pt"></i>${etatTexte}</span>`;
     li.querySelector(".c3-n").textContent = nom;

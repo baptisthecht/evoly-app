@@ -467,6 +467,7 @@
 }
 .d1-nt {
   grid-area: 1 / 1;
+  padding-inline: 0.75rem;
   z-index: 1;
   align-self: start;
   grid-template-columns: auto minmax(0, 1fr);
@@ -614,7 +615,7 @@
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
 }
-/* Le logo du cercle suit la couleur choisie plus haut : son initiale en blanc ou en encre, toujours lisible */
+/* Le logo du club suit la couleur choisie plus haut : son initiale en blanc ou en encre, toujours lisible */
 .d1-site-head .org-mark {
   color: var(--c-ink, #ffffff);
 }
@@ -640,7 +641,7 @@
   padding-top: var(--s-2);
 }
 .d1-site-h {
-  max-width: 16ch;
+  max-width: 20ch;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 400;
@@ -731,6 +732,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-4);
   }
+}
+/* Tuile étroite (petite tablette, téléphone) : le titre tient en deux lignes, la ligne du lieu reste entière dessous */
+@container (width < 37rem) {
   .d1-site-h {
     font-size: 1.25rem;
   }

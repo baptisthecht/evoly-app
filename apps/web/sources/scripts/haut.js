@@ -70,7 +70,7 @@
   const errF = $("#hxf-prix-err");
 
   const DEF = conf.defaut; /* { date, prix } : la page de vente du système */
-  const ex = conf.ex; /* le nom d'exemple, « Bal des Lumières » */
+  const ex = conf.ex; /* le nom d'exemple, « Concert acoustique » */
   const prixNet = (v) => v.replace(/\s|€|euros?/gi, "");
   const prixOk = (v) => /^\d+([.,]\d{1,2})?$/.test(prixNet(v));
   const cents = (v) => Math.round(parseFloat(prixNet(v).replace(",", ".")) * 100);

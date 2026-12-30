@@ -24,12 +24,12 @@
     const texte = v.querySelector("[data-g2-texte]");
     const cta = v.querySelector("[data-g2-cta]");
     if (!phrase || sels.length !== 3) return;
-    // Participants par événement (Bal, Gala, tous), part des présents, part des contacts d'accord pour les e-mails
-    // Acheteurs en prévente : moins que les billets de prévente (120 pour le Bal), certains en ont pris deux
-    const BASE = { p: { bal: 450, gala: 380, tous: 1260 }, v: { bal: 96, gala: 80, tous: 250 }, e: { bal: 50, gala: 70, tous: 160 } };
+    // Participants par événement (concert, Noël, tous), part des présents, part des contacts d'accord pour les e-mails
+    // Acheteurs en prévente : moins que les billets de prévente (120 pour le concert), certains en ont pris deux
+    const BASE = { p: { concert: 450, noel: 380, tous: 1260 }, v: { concert: 96, noel: 80, tous: 250 }, e: { concert: 50, noel: 70, tous: 160 } };
     const PRES = { oui: 0.69, non: 0.31, tous: 1 };
     const ACCORD = 0.78;
-    const LIEU = { bal: "au Bal des Lumières", gala: "au Gala d’hiver", tous: "à nos soirées" };
+    const LIEU = { concert: "au Concert acoustique", noel: "au Concert de Noël", tous: "à nos soirées" };
 
     // Un anneau au clavier seulement : la souris pose data-pointer, le clavier l'enlève
     phrase.addEventListener("pointerdown", () => phrase.setAttribute("data-pointer", ""));
@@ -122,12 +122,12 @@
     const texte = v.querySelector("[data-g2-texte]");
     const cta = v.querySelector("[data-g2-cta]");
     if (btns.length !== 3) return;
-    const BASE = { p: { bal: 450, gala: 380, tous: 1260 }, v: { bal: 96, gala: 80, tous: 250 }, e: { bal: 50, gala: 70, tous: 160 } };
+    const BASE = { p: { concert: 450, noel: 380, tous: 1260 }, v: { concert: 96, noel: 80, tous: 250 }, e: { concert: 50, noel: 70, tous: 160 } };
     const PRES = { oui: 0.69, non: 0.31, tous: 1 };
     const ACCORD = 0.78;
-    const LIEU = { bal: "au Bal des Lumières", gala: "au Gala d’hiver", tous: "à nos soirées" };
+    const LIEU = { concert: "au Concert acoustique", noel: "au Concert de Noël", tous: "à nos soirées" };
     const NOMS = { a: "Destinataires", b: "Événement", c: "Présence" };
-    const val = { a: "p", b: "bal", c: "oui" };
+    const val = { a: "p", b: "concert", c: "oui" };
     const menuDe = (b) => document.getElementById(b.getAttribute("aria-controls"));
     const options = (m) => Array.from(m.querySelectorAll('[role="option"]'));
     let ouvert = null;

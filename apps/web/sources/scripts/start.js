@@ -1395,7 +1395,7 @@
       if (!valider(requis())) return;
       const v = champMail.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) {
-        erreur("email", "Vérifiez l’adresse : elle doit ressembler à nom@exemple.be.", box);
+        erreur("email", "Vérifiez l’adresse : elle doit ressembler à nom@exemple.fr.", box);
         champMail.focus();
         return;
       }

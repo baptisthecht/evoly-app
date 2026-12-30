@@ -169,7 +169,7 @@
 .f2-rows .switch {
   flex: none;
 }
-/* Le logo du cercle (le symbole de l'accueil), sur la couleur principale */
+/* Le logo du club (le symbole de l'accueil), sur la couleur principale */
 .f2-logo {
   --size: 2.75rem;
   color: var(--c-ink, #ffffff);
@@ -448,7 +448,7 @@ html:not(.js) .f2-code-b[hidden] {
   font: inherit;
 }
 
-/* L'aperçu : le site du cercle dans le cadre de navigateur de la page Fonctionnalités, posé à plat. Le cadre réagit à
+/* L'aperçu : le site du club dans le cadre de navigateur de la page Fonctionnalités, posé à plat. Le cadre réagit à
    sa propre largeur (requêtes de conteneur des cadres d1) : sous 34 rem, le texte et le module s'empilent. */
 .f2-web {
   display: grid;
@@ -561,7 +561,7 @@ html:not(.js) .f2-code-b[hidden] {
   font-weight: 500;
 }
 
-/* Que vit l'acheteur : le site du cercle, et la page de vente dans sa fenêtre, au premier plan (la fenêtre d'achat
+/* Que vit l'acheteur : le site du club, et la page de vente dans sa fenêtre, au premier plan (la fenêtre d'achat
    fait 480 × 820 au plus : un portrait, comme l'écran de vente du téléphone). La scène suit la largeur de son panneau :
    sous 30 rem, le site se réduit à son titre, au-dessus de la fenêtre. */
 .f2-buy {
@@ -638,6 +638,11 @@ html:not(.js) .f2-code-b[hidden] {
   }
   .f2-pop {
     top: 10.5rem;
+  }
+  /* L'adresse de l'exemple tient en entier, dans chaque langue */
+  .f2-pop .d1-addr {
+    padding-inline: 0.5rem;
+    font-size: 0.6875rem;
   }
 }
 
