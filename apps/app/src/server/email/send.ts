@@ -230,6 +230,19 @@ export async function retryFailedEmails(
   let sent = 0;
   let failed = 0;
   for (const m of due) {
+    const attempts = m.attempts + 1;
+    const last = attempts >= MAX_ATTEMPTS;
+    // l'essai est pris avant l'envoi : deux tâches qui se croisent ne renvoient pas deux fois le même e-mail
+    const { count } = await db.emailMessage.updateMany({
+      where: { id: m.id, attempts: m.attempts },
+      data: {
+        attempts,
+        nextAttemptAt: last
+          ? null
+          : new Date(now.getTime() + RETRY_BASE_MS * 2 ** (attempts - 1)),
+      },
+    });
+    if (count === 0) continue;
     try {
       const providerMessageId = await deliver(fromStored(m.retryPayload), m.id);
       await db.emailMessage.update({
@@ -238,7 +251,6 @@ export async function retryFailedEmails(
           status: "SENT",
           sentAt: new Date(),
           providerMessageId,
-          attempts: m.attempts + 1,
           retryPayload: Prisma.DbNull,
           nextAttemptAt: null,
           error: null,
@@ -246,17 +258,11 @@ export async function retryFailedEmails(
       });
       sent += 1;
     } catch (err) {
-      const attempts = m.attempts + 1;
       await db.emailMessage.update({
         where: { id: m.id },
         data: {
-          attempts,
           error: String(err).slice(0, 500),
-          nextAttemptAt:
-            attempts >= MAX_ATTEMPTS
-              ? null
-              : new Date(now.getTime() + RETRY_BASE_MS * 2 ** (attempts - 1)),
-          ...(attempts >= MAX_ATTEMPTS ? { retryPayload: Prisma.DbNull } : {}),
+          ...(last ? { retryPayload: Prisma.DbNull } : {}),
         },
       });
       failed += 1;

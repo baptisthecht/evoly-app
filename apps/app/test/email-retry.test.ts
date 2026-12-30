@@ -74,4 +74,24 @@ describe("renvoi des e-mails en échec (RG-ARC-06)", () => {
     });
     emailTestHooks.failNext = 0;
   });
+
+  it("trois tâches qui se croisent ne renvoient l'e-mail qu'une fois", async () => {
+    const later = new Date(Date.now() + 6 * 60_000);
+    await retryFailedEmails(later); // les échecs des autres tests
+    const to = `croise.${rid()}@exemple.be`;
+    emailTestHooks.failNext = 1;
+    await expect(sendEmail(mail(to))).rejects.toThrow("panne simulée");
+    // trois connexions déjà ouvertes : sinon la première tâche finit pendant que les autres se connectent
+    await Promise.all(
+      [1, 2, 3].map(() => db.$queryRaw`SELECT pg_sleep(0.05)::text`),
+    );
+    const runs = await Promise.all(
+      [1, 2, 3].map(() => retryFailedEmails(later)),
+    );
+    // un seul essai, réussi ou non : les deux autres tâches ne prennent rien
+    expect(runs.reduce((total, r) => total + r.sent + r.failed, 0)).toBe(1);
+    expect(
+      await db.emailMessage.findFirst({ where: { toEmail: to } }),
+    ).toMatchObject({ status: "SENT", attempts: 2 });
+  });
 });
