@@ -7,6 +7,7 @@ import {
 } from "@evoly/i18n";
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import type { BrowserArea } from "./browser";
 
 export const LOCALE_COOKIE = "evoly_locale";
 
@@ -22,6 +23,13 @@ export async function resolveLocale(): Promise<Locale> {
     isLocale(remembered) ? remembered : null,
     DEFAULT_LOCALE,
   );
+}
+
+/** La partie du produit que sert cet hôte, d'après l'intercepteur (proxy.ts) : ses textes partent au navigateur, pas les autres. */
+export async function visitedArea(): Promise<BrowserArea> {
+  const h = await headers();
+  if (h.has("x-evoly-site")) return "site";
+  return h.has("x-evoly-scanner") ? "scanner" : "app";
 }
 
 export default getRequestConfig(async () => {

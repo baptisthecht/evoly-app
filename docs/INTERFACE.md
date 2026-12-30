@@ -100,4 +100,7 @@ ce n'est pas fini.
   chiffres.
 - Typographie française : apostrophes courbes, espaces insécables avant « : ; ? ! € % ».
 - Les frais de service et Mollie restent discrets : une note en petit, jamais une section, un tableau ni un calculateur.
-- Chaque nouveau texte dans les 7 langues (`packages/i18n`).
+- Chaque nouveau texte dans les 7 langues (`packages/i18n`). Le navigateur ne reçoit que les espaces de textes de la
+  partie visitée : un composant `"use client"` qui en lit un nouveau l'ajoute à `apps/app/src/i18n/browser.ts` (le test
+  `browser-texts.test.ts` nomme l'oubli). Un paquet partagé avec le navigateur se déclare sans effet de bord
+  (`"sideEffects": false`), sinon tout ce qu'il contient part avec la page.

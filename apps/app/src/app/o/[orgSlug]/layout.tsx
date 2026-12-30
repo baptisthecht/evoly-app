@@ -1,11 +1,14 @@
+import type { Locale } from "@evoly/i18n";
 import type { ReactNode } from "react";
+import { MoreTexts } from "@/components/MoreTexts";
 import { AccountMenu } from "@/components/shell/AccountMenu";
 import { OrgSwitcher } from "@/components/shell/OrgSwitcher";
 import { Shell } from "@/components/shell/Sidebar";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { daysBeforeDowngrade } from "@evoly/core";
 import Link from "next/link";
 import { unreadCount } from "@/server/notifications";
+import { browserTexts } from "@/i18n/browser";
 import { db } from "@/lib/db";
 import { requireOrgContext } from "@/server/context";
 import { IdentifyVisitor } from "@/components/tracking/IdentifyVisitor";
@@ -67,7 +70,7 @@ export default async function OrgLayout({
       ? (await getTranslations("billing"))("pastDueBanner", { count: days })
       : null;
   const unread = await unreadCount(ctx.organization.id, ctx.user.id); // section 9.20
-  return (
+  const page = (
     <Shell
       nav={sidebar}
       orgSwitcher={
@@ -157,5 +160,10 @@ export default async function OrgLayout({
       <ThemePro />
       {children}
     </Shell>
+  );
+  return (
+    <MoreTexts texts={browserTexts((await getLocale()) as Locale, "space")}>
+      {page}
+    </MoreTexts>
   );
 }

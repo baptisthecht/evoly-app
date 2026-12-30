@@ -1,12 +1,15 @@
 import "@evoly/ui/fonts.css";
 import "./globals.css";
+import type { Locale } from "@evoly/i18n";
 import { charte } from "@evoly/ui";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { Tracking } from "@/components/tracking/Tracking";
+import { browserTexts } from "@/i18n/browser";
+import { visitedArea } from "@/i18n/request";
 import { isAppHost } from "@/lib/pwa";
 
 const BASE: Metadata = {
@@ -40,15 +43,18 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const [locale, messages, appHost] = await Promise.all([
+  const [locale, area, appHost] = await Promise.all([
     getLocale(),
-    getMessages(),
+    visitedArea(),
     isAppHost(),
   ]);
   return (
     <html lang={locale} className={appHost ? "app-host" : undefined}>
       <body className="min-h-dvh">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={browserTexts(locale as Locale, area)}
+        >
           {/* sur app.evoly.me seulement : jamais sur les billetteries des organisateurs ; avant la page : au clavier et
               au lecteur d'écran, le bandeau des cookies vient en premier */}
           {appHost && <Tracking />}

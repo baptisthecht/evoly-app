@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Langues, messages traduits et formats (montants, dates) d'Evoly.",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./messages/*": "./messages/*.json"
