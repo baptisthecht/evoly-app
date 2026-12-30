@@ -179,7 +179,7 @@ export async function EventPublicView({
       <ul className="border-t border-line">
         {resale.map((g) => (
           <li key={g.ticketTypeId} className="border-b border-line">
-            <a
+            <Link
               href={`/revente/${g.listings[0]!.linkCode}`}
               className="flex min-h-16 items-center justify-between gap-3 py-3"
             >
@@ -196,7 +196,7 @@ export async function EventPublicView({
                       price: formatMoney(g.fromMinor, event.currency, locale),
                     })}
               </span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -670,12 +670,12 @@ export async function EventPublicView({
             <p className="text-ink-muted">{t("noTickets")}</p>
           )}
           {!preview ? (
-            <a
+            <Link
               href="/billets"
               className="inline-flex min-h-6 items-center justify-self-start text-sm text-ink-muted underline underline-offset-[0.28em]"
             >
               {t("findTickets")}
-            </a>
+            </Link>
           ) : null}
           {data.soldOut ? null : resaleCard}
         </section>

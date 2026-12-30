@@ -7,6 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
+import { PreparePages } from "@/components/shell/PreparePages";
 import { Tracking } from "@/components/tracking/Tracking";
 import { browserTexts } from "@/i18n/browser";
 import { visitedArea } from "@/i18n/request";
@@ -60,6 +61,8 @@ export default async function RootLayout({
           {appHost && <Tracking />}
           {children}
         </NextIntlClientProvider>
+        {/* pas au scanner, qui marche sans réseau et n'a qu'un écran */}
+        {area !== "scanner" && <PreparePages />}
         {appHost && <PwaRegister />}
       </body>
     </html>

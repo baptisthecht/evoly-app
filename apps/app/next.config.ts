@@ -1,4 +1,5 @@
 import { buildCsp } from "./src/lib/csp";
+import { PREPARED_SECONDS } from "./src/lib/preparePages";
 import {
   POSTHOG_ASSETS,
   POSTHOG_INGEST,
@@ -66,6 +67,9 @@ const config: NextConfig = {
   ...(coverage ? { productionBrowserSourceMaps: true } : {}),
   experimental: {
     ...(coverage ? { serverSourceMaps: true } : {}),
+    // une page préparée avant le clic (PreparePages) n'est gardée que 30 secondes, le minimum de Next.js, au lieu de cinq
+    // minutes
+    staleTimes: { static: PREPARED_SECONDS },
     // Next.js devine la page suivante d'après son adresse, sans savoir remplir nos emplacements en [...rest] (en-tête, barre latérale,
     // barre du bas) : un filtre ou un onglet demandait la page deux fois, et une page préparée pouvait ne jamais s'afficher
     optimisticRouting: false,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { hasFeature, salesOpeningAt, PALETTE } from "@evoly/core";
@@ -142,12 +143,12 @@ export async function PrepublishedEvent({
             url: eventPublicUrl(org, e),
           }}
         />
-        <a
+        <Link
           href={homeHref}
           className="pub-tap text-sm underline underline-offset-4"
         >
           {t("teaserSeeOrg", { org: name })}
-        </a>
+        </Link>
       </section>
     </div>
   );

@@ -22,7 +22,6 @@ téléphone en 4G, 127 puis 113 ms dans Safari.
 - **L'entrée animée du haut de page reste** (choix du porteur, 30 décembre 2026) : le titre, la phrase et la barre arrivent comme avant,
   et n'ont pas été rendus lisibles plus tôt en l'enlevant.
 - **Préparer n'est pas visiter** : la mesure ne part qu'une fois la page ouverte.
-- **Pas touché** : la transition de « Créer mon événement » vers la création rapide, validée par le porteur, garde ses 240 à 280 ms.
 
 ## 30 décembre 2026 : un filtre ou un onglet, une seule demande
 
@@ -33,6 +32,17 @@ ne sait pas remplir l'en-tête, la barre latérale et la barre du bas, qui sont 
 - **Cette option est coupée** (`apps/app/next.config.ts`). Du clic à la page, en local (7 passages, médianes) : 940 puis 230 ms au
   téléphone en 4G lente, 270 puis 115 en 4G, 105 puis 57 sur ordinateur ; 75 puis 4 Ko reçus. Rien ne change à l'écran.
 - **À réessayer à une prochaine version de Next.js** : le parcours `clics.spec.ts` échoue tant que le défaut y est.
+
+## 30 décembre 2026 : dans l'application, la page suivante prête avant le clic
+
+- **Un lien dont on s'approche prépare sa page**, comme sur le site (`PreparePages`) : souris posée 65 ms, ou doigt qui touche
+  l'écran, avant même qu'il se lève. Traverser une liste ne prépare rien.
+- **Jamais un prix ni un nombre de places périmé** : une page préparée depuis plus de deux secondes s'affiche, puis se relit aussitôt ;
+  après 30 secondes elle est oubliée. L'achat vérifie toujours les places et le prix au moment de réserver.
+- **Préparer ne change rien** : les pages qui écrivent en s'affichant attendent le clic, comme les fichiers, les exports, les liens à
+  usage unique et l'espace d'une autre organisation (`apps/app/src/lib/preparePages.ts`). Un test passe toutes les adresses en revue.
+- **Préparer n'est pas visiter** : une page de vente ne compte une visite qu'une fois ouverte.
+- **Pas touché** : la transition de « Créer mon événement » vers la création rapide, validée par le porteur, garde ses 240 à 280 ms.
 
 ## 30 décembre 2026 : une date, une heure ou un lieu changés, les acheteurs l'apprennent
 

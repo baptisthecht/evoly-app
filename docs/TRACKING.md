@@ -67,6 +67,8 @@ la recharge en entier, sans lui (`Tracking.tsx`).
 
 Une page du site demandée avant le clic (`scripts/pret.js`) n'est pas une visite : rien ne s'y lance avant qu'elle soit ouverte. Une page que
 le navigateur dessine de lui-même (une adresse commencée dans sa barre) non plus (`prerenderingchange` dans `apps/web/tracking.js`).
+Dans l'application, une page préparée avant le clic (`PreparePages`) non plus : la mesure et le compteur de visites d'un événement
+attendent qu'elle soit ouverte.
 
 Ces outils ne se chargent que sur l'adresse de l'application, celle que le visiteur a demandée (`visitedHost`, l'en-tête
 `X-Forwarded-Host` de Caddy) : après une connexion, Next.js se demande lui-même la page suivante, sous un autre nom. Quand
