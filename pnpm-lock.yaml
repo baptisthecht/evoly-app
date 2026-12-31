@@ -14,7 +14,7 @@ overrides:
   source-map-js@<1.2.2: '>=1.2.2'
   semver@>=7.0.0 <7.8.6: 7.8.6
   domutils@<4.1.0: 4.1.2
-  ws@>=8.0.0 <8.23.1: 8.23.1
+  ws@>=8.0.0 <8.23.3: 8.23.3
   vite: ^7.3.8
 
 importers:
@@ -3508,8 +3508,8 @@ packages:
     resolution: {integrity: sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA==}
     engines: {node: '>=8'}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.3:
+    resolution: {integrity: sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -5609,7 +5609,7 @@ snapshots:
       webidl-conversions: 8.0.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 15.1.0
-      ws: 8.23.1
+      ws: 8.23.3
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -6491,7 +6491,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  ws@8.23.1: {}
+  ws@8.23.3: {}
 
   xml-name-validator@5.0.0: {}
 
